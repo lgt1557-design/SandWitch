@@ -1,4 +1,5 @@
 ## CheckList
+막혔을때  멍하니 보고있지말고 뭐가 부족한지 빨리 찾아서 공부해야 시간 단축.
 
 # IngredientBin
 TryTake 함수의 호출 타이밍에 따른 오류?
@@ -19,3 +20,4 @@ SandWitch가 아니라 SandWich. SanWitch는 나중에 나올 캐릭터 이름�
 # 문법 공부
 문법적으로 바로 이해안되는건 바로 복습하기.
 프로퍼티 딕셔너리 IEnumerable 
+

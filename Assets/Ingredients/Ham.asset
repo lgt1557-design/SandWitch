@@ -15,5 +15,5 @@ MonoBehaviour:
   displayName: Ham
   category: 0
   icon: {fileID: 0}
-  price: 0
+  price: 600
   unitsPerbin: 30

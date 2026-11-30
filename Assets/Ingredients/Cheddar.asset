@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abb1f3400a0a0f94dada021a5a92a4d1, type: 3}
   m_Name: Cheddar
   m_EditorClassIdentifier: Assembly-CSharp::IngredientData
-  displayName: 
-  category: 0
+  displayName: Cheddar
+  category: 1
   icon: {fileID: 0}
-  price: 0
+  price: 1300
   unitsPerbin: 30
