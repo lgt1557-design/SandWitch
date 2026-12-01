@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum IngredientCaterory
+public enum IngredientCategory
 {
     Meat,
     Cheese,
@@ -18,13 +18,13 @@ public enum ZoneType
 public class IngredientData : ScriptableObject
 {
     [SerializeField] private string displayName;
-    [SerializeField] private IngredientCaterory category;
+    [SerializeField] private IngredientCategory category; 
     [SerializeField] private Sprite icon;
     [SerializeField] private int price;
     [SerializeField] private int unitsPerbin = 30;
 
     public string DisplayName => displayName;
-    public IngredientCaterory Category => category;
+    public IngredientCategory Category => category;
     public Sprite Icon => icon;
     public int Price => price;
     public int UnitsPerBin => unitsPerbin;
@@ -32,8 +32,8 @@ public class IngredientData : ScriptableObject
 
     public ZoneType Zone => category switch
     { 
-        IngredientCaterory.Meat => ZoneType.Meat,
-        IngredientCaterory.Cheese => ZoneType.Meat,
+        IngredientCategory.Meat => ZoneType.Meat,
+        IngredientCategory.Cheese => ZoneType.Meat,
         _=> ZoneType.Vegetable
     }; 
 }

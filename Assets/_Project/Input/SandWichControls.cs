@@ -143,7 +143,7 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
-                    ""name"": ""IngredientLey"",
+                    ""name"": ""IngredientKey"",
                     ""type"": ""PassThrough"",
                     ""id"": ""73e1decb-31b3-40b1-b234-0756ba199fa0"",
                     ""expectedControlType"": """",
@@ -216,7 +216,7 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""IngredientLey"",
+                    ""action"": ""IngredientKey"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -227,7 +227,7 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""IngredientLey"",
+                    ""action"": ""IngredientKey"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -238,7 +238,7 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""IngredientLey"",
+                    ""action"": ""IngredientKey"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -249,7 +249,7 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""IngredientLey"",
+                    ""action"": ""IngredientKey"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -260,7 +260,7 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""IngredientLey"",
+                    ""action"": ""IngredientKey"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -271,7 +271,7 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""IngredientLey"",
+                    ""action"": ""IngredientKey"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -282,7 +282,7 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""IngredientLey"",
+                    ""action"": ""IngredientKey"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -293,7 +293,7 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""IngredientLey"",
+                    ""action"": ""IngredientKey"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -304,7 +304,7 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""IngredientLey"",
+                    ""action"": ""IngredientKey"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -320,7 +320,7 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
         m_Making_Confirm = m_Making.FindAction("Confirm", throwIfNotFound: true);
         m_Making_Undo = m_Making.FindAction("Undo", throwIfNotFound: true);
         m_Making_Toast = m_Making.FindAction("Toast", throwIfNotFound: true);
-        m_Making_IngredientLey = m_Making.FindAction("IngredientLey", throwIfNotFound: true);
+        m_Making_IngredientKey = m_Making.FindAction("IngredientKey", throwIfNotFound: true);
     }
 
     ~@SandWichControls()
@@ -406,7 +406,7 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Making_Confirm;
     private readonly InputAction m_Making_Undo;
     private readonly InputAction m_Making_Toast;
-    private readonly InputAction m_Making_IngredientLey;
+    private readonly InputAction m_Making_IngredientKey;
     /// <summary>
     /// Provides access to input actions defined in input action map "Making".
     /// </summary>
@@ -439,9 +439,9 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Toast => m_Wrapper.m_Making_Toast;
         /// <summary>
-        /// Provides access to the underlying input action "Making/IngredientLey".
+        /// Provides access to the underlying input action "Making/IngredientKey".
         /// </summary>
-        public InputAction @IngredientLey => m_Wrapper.m_Making_IngredientLey;
+        public InputAction @IngredientKey => m_Wrapper.m_Making_IngredientKey;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -483,9 +483,9 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
             @Toast.started += instance.OnToast;
             @Toast.performed += instance.OnToast;
             @Toast.canceled += instance.OnToast;
-            @IngredientLey.started += instance.OnIngredientLey;
-            @IngredientLey.performed += instance.OnIngredientLey;
-            @IngredientLey.canceled += instance.OnIngredientLey;
+            @IngredientKey.started += instance.OnIngredientKey;
+            @IngredientKey.performed += instance.OnIngredientKey;
+            @IngredientKey.canceled += instance.OnIngredientKey;
         }
 
         /// <summary>
@@ -512,9 +512,9 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
             @Toast.started -= instance.OnToast;
             @Toast.performed -= instance.OnToast;
             @Toast.canceled -= instance.OnToast;
-            @IngredientLey.started -= instance.OnIngredientLey;
-            @IngredientLey.performed -= instance.OnIngredientLey;
-            @IngredientLey.canceled -= instance.OnIngredientLey;
+            @IngredientKey.started -= instance.OnIngredientKey;
+            @IngredientKey.performed -= instance.OnIngredientKey;
+            @IngredientKey.canceled -= instance.OnIngredientKey;
         }
 
         /// <summary>
@@ -591,11 +591,11 @@ public partial class @SandWichControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnToast(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "IngredientLey" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "IngredientKey" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnIngredientLey(InputAction.CallbackContext context);
+        void OnIngredientKey(InputAction.CallbackContext context);
     }
 }
