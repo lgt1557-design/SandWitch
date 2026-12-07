@@ -9,14 +9,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0950dadd15cc4c1478827e921e355664, type: 3}
-  m_Name: HamSandWich
-  m_EditorClassIdentifier: Assembly-CSharp::SandWichRecipe
-  displayName: HamSandWich
+  m_Script: {fileID: 0}
+  m_Name: HamSandwich
+  m_EditorClassIdentifier: Assembly-CSharp::SandwichRecipe
+  displayName: HamSandwich
   bread: {fileID: 11400000, guid: fd69b6d24bc9f46419c1fcea347e723f, type: 2}
   items:
   - ingredient: {fileID: 11400000, guid: 335c3e6f9954b0f46b09322a47070b72, type: 2}
     amount: 4
-  - ingredient: {fileID: 11400000, guid: 42e456d661e1e904696479acfa242175, type: 2}
+  - ingredient: {fileID: 11400000, guid: 27794849a2503374d969e8bbd6e4d3e5, type: 2}
     amount: 2
-  price: 6000
+  price: 7000

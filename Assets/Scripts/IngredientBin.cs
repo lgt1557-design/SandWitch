@@ -18,7 +18,7 @@ public class IngredientBin
         Key = key;
     }
 
-        public void Assign(IngredientData ingredient)
+    public void Assign(IngredientData ingredient)
     {
         Ingredient = ingredient;
         Remaining = ingredient != null?ingredient.UnitsPerBin : 0;

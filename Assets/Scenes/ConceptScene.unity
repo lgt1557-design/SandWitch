@@ -719,6 +719,57 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 211774773}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &214782999
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 214783001}
+  - component: {fileID: 214783000}
+  m_Layer: 0
+  m_Name: Test
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &214783000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214782999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 615f3b4cc8819834cb9dd67518b7a769, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PrepTable
+  testSetup:
+  - key: 31
+    ingredient: {fileID: 11400000, guid: 335c3e6f9954b0f46b09322a47070b72, type: 2}
+  - key: 37
+    ingredient: {fileID: 11400000, guid: 42e456d661e1e904696479acfa242175, type: 2}
+  - key: 19
+    ingredient: {fileID: 11400000, guid: 27794849a2503374d969e8bbd6e4d3e5, type: 2}
+--- !u!4 &214783001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214782999}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.72786, y: 0, z: -0.7666}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &222794261
 GameObject:
   m_ObjectHideFlags: 0
@@ -5011,3 +5062,4 @@ SceneRoots:
   - {fileID: 832575519}
   - {fileID: 901014554}
   - {fileID: 2142676886}
+  - {fileID: 214783001}

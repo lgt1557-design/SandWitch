@@ -1,13 +1,10 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;   // Key
+using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
-// 조리대. 고기 구역과 야채 구역(통 묶음 2개)을 가진다.
-// MonoBehaviour: 씬의 GameObject에 붙여야 하는 스크립트. (Awake, Start, Update 같은 Unity 이벤트를 받음)
 public class PrepTable : MonoBehaviour
 {
-    // 기획서 4.3: 처음에는 Q W E / A S D / Z X C 9칸만 쓴다.
     // static readonly: 모든 조리대가 함께 쓰는, 바뀌지 않는 값.
     private static readonly Key[] StartKeys =
     {
@@ -17,9 +14,8 @@ public class PrepTable : MonoBehaviour
     };
 
     // Inspector에서 "어느 키에 어떤 재료"를 적는 한 줄.
-    // private 클래스라 밖에서는 못 쓴다. 그래서 안의 필드는 public이어도 괜찮다.
     [Serializable]
-    private class TestBinSetup
+    private class TestBinSetup//Inspector 한 줄의 모양
     {
         public Key key;
         public IngredientData ingredient;
@@ -27,6 +23,7 @@ public class PrepTable : MonoBehaviour
 
     // [임시] 오픈 전 배치 화면이 생기기 전까지 Inspector로 통을 채운다.
     // 구역은 적지 않는다. 재료의 종류(Zone)로 자동 결정된다.
+    //Inspector 에서 통 배치 테스트용으로 쓰는 리스트. 오픈 전 배치 화면이 생기면 삭제 예정.
     [Header("테스트용 통 배치 (오픈 전 배치 화면이 생기면 삭제)")]
     [SerializeField] private List<TestBinSetup> testSetup = new List<TestBinSetup>();
 

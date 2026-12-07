@@ -1,5 +1,5 @@
 using UnityEngine.InputSystem;
-using System.Collections.Generic; //Key
+using System.Collections.Generic;
 
 //구역 하나 와 그 안의 통들
 //키를 누르면 "지금 구역"에서 TryGetBin(키)로 통을 찾는다.
@@ -21,7 +21,7 @@ public class IngredientZone
 
     public bool TryGetBinOf(IngredientData ingredient, out IngredientBin found)
     {
-        if (ingredient != null)
+        if (ingredient != null)//벨류와 일치하는 값이 있으면 그 통을 found에 넣고 true 반환, 없으면 null과 false 반환
         {
             foreach(IngredientBin bin in bins.Values)
             {
@@ -43,7 +43,7 @@ public class IngredientZone
             return false;
         }
 
-        if (ingredient != null)
+        if (ingredient != null) 
         {
             if (ingredient.Zone != Type)
             {
