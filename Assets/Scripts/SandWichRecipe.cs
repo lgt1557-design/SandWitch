@@ -13,7 +13,7 @@ public class RecipeItem //재료,양
 }
 
 // 커스텀/스페셜 샌드위치(손님이 재료를 정함)는 나중에 "주문" 클래스를 따로 만들 때 다룬다.
-[CreateAssetMenu(fileName = "NewRecipe", menuName = "SandWich/Recipe")]
+[CreateAssetMenu(fileName = "NewRecipe", menuName = "Sandwich/Recipe")]
 public class SandwichRecipe : ScriptableObject
 {
     [SerializeField] private string displayName;
