@@ -139,3 +139,5 @@ crashlytics-build.properties
 
 /[Aa]ssets/[Aa]rt/
 /[Aa]ssets/[Aa]rt.meta
+# Claude Code 개인 설정
+.claude/settings.local.json
