@@ -1,0 +1,53 @@
+using System.Collections.Generic;
+using UnityEngine.InputSystem;
+
+// 타이핑 키 격자의 고정 배치 (기획서 4.3 구역과 키, 밤전투 2장).
+// 실제 키보드 배열 그대로: 윗줄 12, 가운데 줄 11, 아랫줄 10. 키의 위치는 절대 변하지 않는다.
+// 낮(제조·포장·손질)과 밤(전투)이 모두 이 배치를 쓴다.
+public static class TypingKeyLayout
+{
+    public static readonly Key[][] Rows =
+    {
+        new[] { Key.Q, Key.W, Key.E, Key.R, Key.T, Key.Y, Key.U, Key.I, Key.O, Key.P, Key.LeftBracket, Key.RightBracket },
+        new[] { Key.A, Key.S, Key.D, Key.F, Key.G, Key.H, Key.J, Key.K, Key.L, Key.Semicolon, Key.Quote },
+        new[] { Key.Z, Key.X, Key.C, Key.V, Key.B, Key.N, Key.M, Key.Comma, Key.Period, Key.Slash },
+    };
+
+    // 처음에 여는 9칸 (QWE / ASD / ZXC). 성장하면서 오른쪽으로 넓혀 간다.
+    public static readonly Key[] StartKeys =
+    {
+        Key.Q, Key.W, Key.E,
+        Key.A, Key.S, Key.D,
+        Key.Z, Key.X, Key.C,
+    };
+
+    public static IEnumerable<Key> AllKeys
+    {
+        get
+        {
+            foreach (Key[] row in Rows)
+                foreach (Key key in row)
+                    yield return key;
+        }
+    }
+
+    // 화면에 보여 줄 글자. 예: Key.Semicolon → ";"
+    public static string Label(Key key) => key switch
+    {
+        Key.LeftBracket => "[",
+        Key.RightBracket => "]",
+        Key.Semicolon => ";",
+        Key.Quote => "'",
+        Key.Comma => ",",
+        Key.Period => ".",
+        Key.Slash => "/",
+        _ => key.ToString(),
+    };
+
+    // Input System 바인딩 경로. 예: Key.LeftBracket → "<Keyboard>/leftBracket"
+    public static string BindingPath(Key key)
+    {
+        string name = key.ToString();
+        return "<Keyboard>/" + char.ToLowerInvariant(name[0]) + name.Substring(1);
+    }
+}
