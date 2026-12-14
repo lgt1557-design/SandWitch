@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName ="NewBrad",menuName = "SandWich/Bread")]
+[CreateAssetMenu(fileName ="NewBrad",menuName = "Sandwich/Bread")]
 public class BreadData : ScriptableObject
 {
     [SerializeField] private string displayName;

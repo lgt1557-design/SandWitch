@@ -1,9 +1,9 @@
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
 
-//±¸¿ª ÇÏ³ª ¿Í ±× ¾ÈÀÇ Åëµé
-//Å°¸¦ ´©¸£¸é "Áö±İ ±¸¿ª"¿¡¼­ TryGetBin(Å°)·Î ÅëÀ» Ã£´Â´Ù.
-//Àç·á ¹èÄ¡¿Í Àç·á·Î Åë Ã£±â Ãß°¡
+//êµ¬ì—­ í•˜ë‚˜ ì™€ ê·¸ ì•ˆì˜ í†µë“¤
+//í‚¤ë¥¼ ëˆ„ë¥´ë©´ "ì§€ê¸ˆ êµ¬ì—­"ì—ì„œ TryGetBin(í‚¤)ë¡œ í†µì„ ì°¾ëŠ”ë‹¤.
+//ì¬ë£Œ ë°°ì¹˜ì™€ ì¬ë£Œë¡œ í†µ ì°¾ê¸° ì¶”ê°€
 public class IngredientZone 
 {
     public ZoneType Type { get; }
@@ -21,7 +21,7 @@ public class IngredientZone
 
     public bool TryGetBinOf(IngredientData ingredient, out IngredientBin found)
     {
-        if (ingredient != null)//º§·ù¿Í ÀÏÄ¡ÇÏ´Â °ªÀÌ ÀÖÀ¸¸é ±× ÅëÀ» found¿¡ ³Ö°í true ¹İÈ¯, ¾øÀ¸¸é null°ú false ¹İÈ¯
+        if (ingredient != null)//ë²¨ë¥˜ì™€ ì¼ì¹˜í•˜ëŠ” ê°’ì´ ìˆìœ¼ë©´ ê·¸ í†µì„ foundì— ë„£ê³  true ë°˜í™˜, ì—†ìœ¼ë©´ nullê³¼ false ë°˜í™˜
         {
             foreach(IngredientBin bin in bins.Values)
             {
@@ -39,7 +39,7 @@ public class IngredientZone
     {
         if (!bins.TryGetValue(key, out IngredientBin bin))
         {
-            failReason = $"{Type} ±¸¿ª¿¡ {key} Ä­ÀÌ ¾ø½À´Ï´Ù.";
+            failReason = $"{Type} êµ¬ì—­ì— {key} ì¹¸ì´ ì—†ìŠµë‹ˆë‹¤.";
             return false;
         }
 
@@ -47,13 +47,13 @@ public class IngredientZone
         {
             if (ingredient.Zone != Type)
             {
-                failReason = $"{ingredient.DisplayName}Àº(´Â) {ingredient.Zone} ±¸¿ª Àç·á¶ó {Type} ±¸¿ª¿¡ ³ÖÀ» ¼ö ¾ø½À´Ï´Ù.";
+                failReason = $"{ingredient.DisplayName}ì€(ëŠ”) {ingredient.Zone} êµ¬ì—­ ì¬ë£Œë¼ {Type} êµ¬ì—­ì— ë„£ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤.";
                 return false;
             }
 
             if (TryGetBinOf(ingredient, out IngredientBin other) && other != bin)
             {
-                failReason = $"{ingredient.DisplayName}Àº(´Â) ÀÌ¹Ì {other.Key} Åë¿¡ ÀÖ½À´Ï´Ù.";
+                failReason = $"{ingredient.DisplayName}ì€(ëŠ”) ì´ë¯¸ {other.Key} í†µì— ìˆìŠµë‹ˆë‹¤.";
                 return false;
             }
         }
@@ -63,7 +63,7 @@ public class IngredientZone
         return true;
     }
 
-    // Å° È®Àå: ¿À¸¥ÂÊÀ¸·Î Ä­À» ´Ã¸± ¶§ È£Ãâ.
+    // í‚¤ í™•ì¥: ì˜¤ë¥¸ìª½ìœ¼ë¡œ ì¹¸ì„ ëŠ˜ë¦´ ë•Œ í˜¸ì¶œ.
     public void AddBin(Key key)
     {
         if (!bins.ContainsKey(key))

@@ -14,7 +14,7 @@ public enum ZoneType
     Vegetable
 }
 
-[CreateAssetMenu(fileName = "NewIngredient", menuName = "SandWich/Ingredient")]
+[CreateAssetMenu(fileName = "NewIngredient", menuName = "Sandwich/Ingredient")]
 public class IngredientData : ScriptableObject
 {
     [SerializeField] private string displayName;
@@ -30,10 +30,13 @@ public class IngredientData : ScriptableObject
     public int UnitsPerBin => unitsPerbin;
 
 
-    public ZoneType Zone => category switch
-    { 
+    public ZoneType Zone => ZoneOf(category);
+
+    // 종류 → 구역. 고기·치즈는 고기 구역(오븐 전), 야채·소스는 야채 구역(오븐 후). (기획서 4.3 구역과 키)
+    public static ZoneType ZoneOf(IngredientCategory category) => category switch
+    {
         IngredientCategory.Meat => ZoneType.Meat,
         IngredientCategory.Cheese => ZoneType.Meat,
-        _=> ZoneType.Vegetable
-    }; 
+        _ => ZoneType.Vegetable
+    };
 }

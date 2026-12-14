@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ea8d241dbe55c54d86d68d13a5639dc, type: 3}
+  m_Name: MakingRules
+  m_EditorClassIdentifier: Assembly-CSharp::MakingRules
+  meatQueueLimit: 10
+  vegetableQueueLimit: 10
+  ovenCapacity: 5
+  bakeSeconds: 10
+  holdSeconds: 5
+  abandonSeconds: 20
+  speedStarSeconds: 60
+  refundMaxAccuracyStars: 2
+  tipTiers:
+  - fasterRatio: 0.5
+    percent: 20
+  - fasterRatio: 0.25
+    percent: 10
+  restockThreshold: 10

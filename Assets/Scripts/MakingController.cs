@@ -1,246 +1,204 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;            // InputAction
-using UnityEngine.InputSystem.Controls;   // KeyControl
+using UnityEngine.InputSystem;
 
-// Á¦Á¶ ´Ü°è. ±âÈ¹¼­ 4.3 "Á¦Á¶ ´Ü°è (¼ø¼­ °íÁ¤)"
-// ¼ø¼­°¡ °íÁ¤ÀÌ°í ´Ü°è°¡ 4°³»ÓÀÌ¶ó enum + switch·Î ÃæºĞÇÏ´Ù.
-// (´Ü°è¸¶´Ù Å¬·¡½º¸¦ ¸¸µå´Â State ÆĞÅÏÀº ´Ü°è°¡ ¸¹¾ÆÁö°Å³ª ´Ü°èº° ·ÎÁ÷ÀÌ Ä¿Áú ¶§ °í·Á)
-public enum MakingStep
-{
-    ChooseBread,     // 1. »§ °í¸£±â (¡ç¡æ + Enter)
-    MeatZone,        // 2. °í±â¡¤Ä¡Áî ³Ö±â ¡æ Enter
-    Toasting,        // 3. Åä½ºÆÃ (Space·Î ´ÜÃà)
-    VegetableZone,   // 4. ¾ßÃ¤¡¤¼Ò½º ³Ö±â ¡æ Enter ¡æ ¿Ï¼º ÆÇÁ¤
-    Done             // ¿Ï¼º(ÆÇÁ¤ Ç¥½Ã) ¶Ç´Â ½ÃÀÛ ½ÇÆĞ. Enter·Î ´ÙÀ½ ÁÖ¹®
-}
-
-// Á¦Á¶ ¸ğµåÀÇ ÀÔ·ÂÀ» ¹Ş¾Æ ´Ü°è¸¦ ÁøÇàÇÑ´Ù.
-// ±ÔÄ¢ °è»êÀº Á÷Á¢ ÇÏÁö ¾Ê°í Sandwich(Àç·á¡¤¿¹¾à)¿Í SandwichJudge(ÆÇÁ¤)¿¡ ¸Ã±ä´Ù.
-// ¡æ ÀÌ ½ºÅ©¸³Æ®´Â "¾î¶² Å°¸¦ ´©¸£¸é ´©±¸¿¡°Ô ¹«¾ùÀ» ½ÃÅ³Áö"¸¸ ¾È´Ù.
+// ì¡°ë¦¬í•˜ëŠ” ì† (í”Œë ˆì´ì–´). íƒ€ì´í•‘ ê³µí†µ í‹€ 1ì¸µ(TypingInput, KeyGridView)ì˜ ì…ë ¥ì„ ë°›ì•„
+// ì§€ê¸ˆ êµ¬ì—­ì˜ ì‘ì—… ìë¦¬(MakingStation)ì— "ë¬´ì—‡ì„ ì‹œí‚¬ì§€"ë§Œ ì •í•œë‹¤.
+// ì¬ê³  ê³„ì‚°ì€ Sandwich, ì§„í–‰Â·íŒì •ì€ WorkSession(2ì¸µ), ë¼ì¸ íë¦„ì€ MakingLineì´ í•œë‹¤.
 public class MakingController : MonoBehaviour
 {
-    [Header("¿¬°á")]
     [SerializeField] private PrepTable prepTable;
+    [SerializeField] private MakingLine line;
+    [SerializeField] private TypingInput typingInput;
+    [SerializeField] private KeyGridView grid;
 
-    [Header("Å×½ºÆ®¿ë (¼Õ´Ô¡¤ÁÖ¹® ½Ã½ºÅÛÀÌ »ı±â¸é ±³Ã¼)")]
-    [SerializeField] private SandwichRecipe testOrder;
-    [SerializeField] private List<BreadData> breads = new List<BreadData>();
+    private readonly Dictionary<ZoneType, MakingStation> stations = new Dictionary<ZoneType, MakingStation>();
 
-    [Header("Åä½ºÆÃ (±âÈ¹¼­ v0.21)")]
-    [SerializeField] private float toastSeconds = 10f;        // ±âº» 10ÃÊ
-    [SerializeField] private float toastSkipPerPress = 1f;    // ½ºÆäÀÌ½º ÇÑ ¹ø¿¡ 1ÃÊ ´ÜÃà
+    // TODO(ì„ì‹œ): ë§¤ì¥(ê±¸ì–´ê°€ì„œ Eë¡œ ì¤Œì¸)ì´ ìƒê¸°ê¸° ì „ê¹Œì§€ â† â†’ë¡œ êµ¬ì—­ì„ ì˜¤ê°„ë‹¤ (êµ¬í˜„ ì¤‘ ê²°ì • 2026-12-14).
+    // F5ëŠ” í†µì„ ë‹¤ì‹œ ì±„ìš°ëŠ” í…ŒìŠ¤íŠ¸ í‚¤.
+    private InputAction zoneLeftAction;
+    private InputAction zoneRightAction;
+    private InputAction refillAction;
 
-    // È­¸é(UI)ÀÌ ÀĞ¾î °¥ Á¤º¸. ¹Ù²Ù´Â °Ç ÀÌ ½ºÅ©¸³Æ®¸¸.
-    public MakingStep Step { get; private set; } = MakingStep.Done;
-    public Sandwich Current { get; private set; }
-    public IReadOnlyList<BreadData> Breads => breads;
-    public int BreadIndex { get; private set; }
-    public float ToastRemaining { get; private set; }
-    public SandwichResult LastResult { get; private set; }
+    public ZoneType CurrentZone { get; private set; } = ZoneType.Meat;
+    public MakingStation CurrentStation => stations[CurrentZone];
+    public MakingStation StationOf(ZoneType zone) => stations[zone];
+    public ComboCounter Combo { get; } = new ComboCounter();
     public string Message { get; private set; } = "";
 
-    // Áö±İ ´Ü°èÀÇ ±¸¿ª. Àç·á¸¦ ³Ö´Â ´Ü°è°¡ ¾Æ´Ï¸é null.
-    // switch ½Ä: Step °ª¿¡ µû¶ó ¿À¸¥ÂÊ °ªÀ» °í¸¥´Ù. _ ´Â "±× ¿Ü ÀüºÎ".
-    public IngredientZone CurrentZone => Step switch
-    {
-        MakingStep.MeatZone => prepTable.GetZone(ZoneType.Meat),
-        MakingStep.VegetableZone => prepTable.GetZone(ZoneType.Vegetable),
-        _ => null
-    };
-
-    // Input Actions ¿¡¼Â¿¡¼­ "Generate C# Class"·Î ÀÚµ¿ »ı¼ºµÈ Å¬·¡½º.
-    private SandWichControls controls;
-
-    // ---------- Unity ÀÌº¥Æ® (½ÇÇà ¼ø¼­: Awake ¡æ OnEnable ¡æ Start ¡æ Update ¹İº¹) ----------
+    // Enterë¡œ êµ¬ì—­ì„ í™•ì •í–ˆì„ ë•Œ. í™”ë©´ì´ Perfect/Good/Badë¥¼ ë„ìš´ë‹¤.
+    public event Action<TypingVerdict> ZoneSubmitted;
 
     private void Awake()
     {
-        controls = new SandWichControls();
-    }
-
-    // ÄÑÁú ¶§ ÀÔ·ÂÀ» ¿¬°áÇÑ´Ù. += : "ÀÌ Å°°¡ ´­¸®¸é ÀÌ ¸Ş¼­µå¸¦ ºÒ·¯Áà"¶ó°í µî·Ï
-    private void OnEnable()
-    {
-        controls.Making.Left.performed += OnLeft;
-        controls.Making.Right.performed += OnRight;
-        controls.Making.Confirm.performed += OnConfirm;
-        controls.Making.Undo.performed += OnUndo;
-        controls.Making.Toast.performed += OnToast;
-        controls.Making.IngredientKey.performed += OnIngredientKey;
-        controls.Making.Enable();   // Making Action Map ÄÑ±â (³ªÁß¿¡ ÀÌµ¿ ¸ğµå·Î ¹Ù²Ü ¶§´Â Move¸¦ ÄÑ°í ÀÌ°É ²ö´Ù)
-    }
-
-    // ²¨Áú ¶§ µî·ÏÀ» ÇØÁ¦ÇÑ´Ù. ÇØÁ¦ÇÏÁö ¾ÊÀ¸¸é ²¨Áø ¿ÀºêÁ§Æ®°¡ °è¼Ó ÀÔ·ÂÀ» ¹Ş´Â ¹ö±×°¡ »ı±ä´Ù.
-    private void OnDisable()
-    {
-        controls.Making.Left.performed -= OnLeft;
-        controls.Making.Right.performed -= OnRight;
-        controls.Making.Confirm.performed -= OnConfirm;
-        controls.Making.Undo.performed -= OnUndo;
-        controls.Making.Toast.performed -= OnToast;
-        controls.Making.IngredientKey.performed -= OnIngredientKey;
-        controls.Making.Disable();
-    }
-
-    private void OnDestroy()
-    {
-        controls.Dispose();   // ÀÔ·Â ½Ã½ºÅÛÀÌ ¾²´ø ¸Ş¸ğ¸® Á¤¸®
+        zoneLeftAction = new InputAction("ZoneLeft", InputActionType.Button, "<Keyboard>/leftArrow");
+        zoneRightAction = new InputAction("ZoneRight", InputActionType.Button, "<Keyboard>/rightArrow");
+        refillAction = new InputAction("RefillForTest", InputActionType.Button, "<Keyboard>/f5");
+        zoneLeftAction.performed += _ => SwitchZone(ZoneType.Meat);
+        zoneRightAction.performed += _ => SwitchZone(ZoneType.Vegetable);
+        refillAction.performed += _ => RefillForTest();
     }
 
     private void Start()
     {
-        StartOrder(testOrder);
+        foreach (ZoneType zone in new[] { ZoneType.Meat, ZoneType.Vegetable })
+            stations[zone] = new MakingStation(prepTable.GetZone(zone), line.QueueOf(zone));
+
+        typingInput.KeyPressed += OnKey;
+        typingInput.BackspacePressed += OnBackspace;
+        typingInput.EnterPressed += OnEnter;
+        RefreshGrid();
     }
 
-    // ¸Å ÇÁ·¹ÀÓ ½ÇÇà. Åä½ºÆÃ ½Ã°£¸¸ ¿©±â¼­ ÁÙÀÎ´Ù.
+    private void OnEnable()
+    {
+        zoneLeftAction.Enable();
+        zoneRightAction.Enable();
+        refillAction.Enable();
+    }
+
+    private void OnDisable()
+    {
+        zoneLeftAction.Disable();
+        zoneRightAction.Disable();
+        refillAction.Disable();
+    }
+
+    private void OnDestroy()
+    {
+        zoneLeftAction.Dispose();
+        zoneRightAction.Dispose();
+        refillAction.Dispose();
+
+        if (typingInput == null)
+            return;
+        typingInput.KeyPressed -= OnKey;
+        typingInput.BackspacePressed -= OnBackspace;
+        typingInput.EnterPressed -= OnEnter;
+    }
+
     private void Update()
     {
-        if (Step != MakingStep.Toasting)
+        if (stations.Count == 0)
             return;
 
-        ToastRemaining -= Time.deltaTime;   // deltaTime: Áö³­ ÇÁ·¹ÀÓºÎÅÍ Áö±İ±îÁö °É¸° ½Ã°£(ÃÊ)
-        if (ToastRemaining <= 0f)
-            FinishToasting();
+        // ë– ë‚˜ ì˜¨ ìë¦¬ì˜ ë§Œë“¤ë‹¤ ë§Œ ìƒŒë“œìœ„ì¹˜: ì‹œê°„ì´ ì§€ë‚˜ë©´ ì¬ë£Œë¥¼ í†µì— ëŒë ¤ì¤€ë‹¤.
+        foreach (MakingStation station in stations.Values)
+            if (station.CheckAbandon(Time.time, line.Rules.AbandonSeconds))
+                RefreshGrid();
+
+        // ìë¦¬ê°€ ë¹„ì–´ ìˆìœ¼ë©´ ëŒ€ê¸°ì—´ ë§¨ ì• ìƒŒë“œìœ„ì¹˜ë¥¼ ë§¡ëŠ”ë‹¤.
+        MakingStation current = CurrentStation;
+        if (current.Current == null)
+        {
+            if (current.TryClaim(out string failReason))
+            {
+                Message = "";
+                RefreshGrid();
+            }
+            else if (failReason != null)
+            {
+                Message = $"{failReason}  (F5: í†µ ì±„ìš°ê¸°)";
+            }
+        }
     }
 
-    // ---------- ´Ü°è ÀüÈ¯ ----------
+    // ---------- ì…ë ¥ ----------
 
-    private void StartOrder(SandwichRecipe recipe)
+    private void OnKey(Key key)
     {
-        LastResult = null;
-        Current = Sandwich.TryStart(recipe, prepTable, Time.time, out string failReason);
-
-        if (Current == null)
+        MakingStation station = CurrentStation;
+        if (station.Current == null || !station.Zone.TryGetBin(key, out IngredientBin bin))
         {
-            // ±âÈ¹¼­: ºÎÁ·ÇÏ¸é ¿¹¾àÇÏÁö ¸øÇÏ°í Áï½Ã ¾Ë¸°´Ù.
-            Step = MakingStep.Done;
-            Message = $"{failReason} (Enter: ´Ù½Ã ½Ãµµ)";
-            Debug.LogWarning($"[Á¦Á¶] ½ÃÀÛ ½ÇÆĞ: {failReason}");
+            grid.Flash(key, false);   // ë‹«íŒ ì¹¸ì´ê±°ë‚˜ ë§¡ì€ ìƒŒë“œìœ„ì¹˜ê°€ ì—†ìŒ
             return;
         }
 
-        BreadIndex = 0;
+        AddResult result = station.Current.TryAdd(bin);
+        if (result == AddResult.Added)
+        {
+            Message = "";
+            var ingredient = bin.Ingredient;
+            station.Session.Add(new WorkEntry(key, ingredient, ingredient.Category.ToString(), ingredient.DisplayName));
+        }
+        else
+        {
+            Message = result switch
+            {
+                AddResult.EmptyBin => $"{TypingKeyLayout.Label(key)} ì¹¸ì— ë°°ì¹˜ëœ ì¬ë£Œê°€ ì—†ìŠµë‹ˆë‹¤.",
+                AddResult.OutOfStock => "ì¬ë£Œê°€ ë¶€ì¡±í•©ë‹ˆë‹¤.",
+                _ => ""
+            };
+        }
+
+        RefreshGrid();
+        grid.Flash(key, result == AddResult.Added);
+    }
+
+    private void OnBackspace()
+    {
+        MakingStation station = CurrentStation;
+        if (station.Current == null)
+            return;
+
+        // 1ì¸µ ì…ë ¥ ì¹¸(WorkSession ì•ˆì˜ TypingBuffer)ê³¼ ì¬ê³ (Sandwich)ë¥¼ ê°™ì´ ë˜ëŒë¦°ë‹¤.
+        if (station.Session.RemoveLast())
+        {
+            station.Current.Undo();
+            RefreshGrid();
+        }
+    }
+
+    private void OnEnter()
+    {
+        MakingStation station = CurrentStation;
+        if (station.Current == null)
+            return;
+
+        if (!line.CanSendOn(CurrentZone, out string blockedReason))
+        {
+            Message = blockedReason;
+            return;
+        }
+
+        Sandwich done = station.Submit(out TypingVerdict verdict);
+        line.SendOn(CurrentZone, done);
+        Combo.Record(verdict);
         Message = "";
-        Step = MakingStep.ChooseBread;
+        RefreshGrid();
+        ZoneSubmitted?.Invoke(verdict);
     }
 
-    private void StartToasting()
+    private void SwitchZone(ZoneType zone)
     {
-        ToastRemaining = toastSeconds;
-        Step = MakingStep.Toasting;
-    }
-
-    private void FinishToasting()
-    {
-        ToastRemaining = 0f;
-        Step = MakingStep.VegetableZone;
-    }
-
-    private void FinishSandwich()
-    {
-        Current.Finish();   // ³²Àº ¿¹¾àºĞ ¹İÈ¯
-        LastResult = SandwichJudge.Judge(Current, Time.time);
-        Step = MakingStep.Done;
-        Message = "Enter: ´ÙÀ½ ÁÖ¹®";
-        Debug.Log(LastResult);   // SandwichResult.ToString()ÀÌ ÀÚµ¿À¸·Î ¾²ÀÎ´Ù
-    }
-
-    // ---------- ÀÔ·Â Ã³¸® ----------
-    // ÀÔ·Â Äİ¹éÀº ¸ğµÎ (InputAction.CallbackContext ctx) ¸ğ¾çÀÌ¾î¾ß µî·ÏÇÒ ¼ö ÀÖ´Ù.
-
-    private void OnLeft(InputAction.CallbackContext ctx)
-    {
-        if (Step != MakingStep.ChooseBread || breads.Count == 0)
+        if (zone == CurrentZone || stations.Count == 0)
             return;
 
-        // % (³ª¸ÓÁö): ¸Ç ¿ŞÂÊ¿¡¼­ ¡ç¸¦ ´©¸£¸é ¸Ç ¿À¸¥ÂÊÀ¸·Î µ¹¾Æ°£´Ù.
-        BreadIndex = (BreadIndex - 1 + breads.Count) % breads.Count;
+        CurrentStation.Leave(Time.time);
+        CurrentZone = zone;
+        CurrentStation.Return();
+        Message = "";
+        RefreshGrid();
     }
 
-    private void OnRight(InputAction.CallbackContext ctx)
+    private void RefillForTest()
     {
-        if (Step != MakingStep.ChooseBread || breads.Count == 0)
-            return;
-
-        BreadIndex = (BreadIndex + 1) % breads.Count;
+        prepTable.RefillAllForTest();
+        Message = "í…ŒìŠ¤íŠ¸: ëª¨ë“  í†µì„ ê°€ë“ ì±„ì› ìŠµë‹ˆë‹¤.";
+        RefreshGrid();
     }
 
-    private void OnConfirm(InputAction.CallbackContext ctx)
+    // í‚¤ ê²©ì: ì§€ê¸ˆ êµ¬ì—­ì˜ í†µ 9ì¹¸ì„ ì—´ê³  "ì¬ë£Œ ì´ë¦„ / ë‚¨ì€ ì–‘"ì„ ì“´ë‹¤.
+    private void RefreshGrid()
     {
-        switch (Step)
+        IngredientZone zone = prepTable.GetZone(CurrentZone);
+        foreach (Key key in TypingKeyLayout.AllKeys)
         {
-            case MakingStep.ChooseBread:
-                if (breads.Count == 0)
-                    return;
-                Current.SetBread(breads[BreadIndex]);   // Ä¿ÆÃÀº ÀÚµ¿ (±âÈ¹¼­)
-                Step = MakingStep.MeatZone;
-                break;
-
-            case MakingStep.MeatZone:
-                Current.ConfirmZone();
-                StartToasting();
-                break;
-
-            case MakingStep.Toasting:
-                break;   // Åä½ºÆÃ Áß Enter´Â ¾Æ¹« ÀÏµµ ¾È ÇÔ
-
-            case MakingStep.VegetableZone:
-                Current.ConfirmZone();   // ¼Ò½º°¡ »Ñ·ÁÁö´Â ½ÃÁ¡ (¿¬ÃâÀº ³ªÁß¿¡)
-                FinishSandwich();        // Æ÷Àå ´Ü°è´Â ÀÌ¹ø ¹üÀ§ ¹Û ¡æ ¹Ù·Î ÆÇÁ¤
-                break;
-
-            case MakingStep.Done:
-                StartOrder(testOrder);
-                break;
+            if (zone.TryGetBin(key, out IngredientBin bin) && bin.HasIngredient)
+                grid.SetCell(key, $"{bin.Ingredient.DisplayName}\n{bin.Remaining}", true);
+            else
+                grid.SetCell(key, "", zone.TryGetBin(key, out _));
         }
-    }
-
-    private void OnUndo(InputAction.CallbackContext ctx)
-    {
-        if (CurrentZone == null)
-            return;   // Àç·á ³Ö´Â ´Ü°è°¡ ¾Æ´Ï¸é ¹«½Ã
-
-        // »ïÇ× ¿¬»êÀÚ: Á¶°Ç ? ÂüÀÏ ¶§ : °ÅÁşÀÏ ¶§
-        Message = Current.Undo() ? "" : "µÇµ¹¸± Àç·á°¡ ¾ø½À´Ï´Ù.";
-    }
-
-    private void OnToast(InputAction.CallbackContext ctx)
-    {
-        if (Step != MakingStep.Toasting)
-            return;
-
-        ToastRemaining -= toastSkipPerPress;
-        if (ToastRemaining <= 0f)
-            FinishToasting();
-    }
-
-    // Àç·á Å° 9°³(Q W E A S D Z X C)°¡ ¸ğµÎ ÀÌ ÇÏ³ªÀÇ ¾×¼ÇÀ¸·Î µé¾î¿Â´Ù.
-    // ¾×¼Ç Å¸ÀÔÀÌ Pass Through¶ó¼­ "´©¸¦ ¶§"¿Í "¶¿ ¶§" µÑ ´Ù ºÒ¸°´Ù. ¡æ ¶¿ ¶§´Â ¹«½Ã.
-    private void OnIngredientKey(InputAction.CallbackContext ctx)
-    {
-        if (!ctx.ReadValueAsButton())
-            return;   // ¶¿ ¶§
-
-        // ctx.control: ½ÇÁ¦·Î ´­¸° Å°. KeyControlÀÌ¸é keyCode·Î ¾î¶² Å°ÀÎÁö ¾Ë ¼ö ÀÖ´Ù.
-        // is not ... º¯¼ö: "ÀÌ Å¸ÀÔÀÌ ¾Æ´Ï¸é" °Ë»ç + ¸ÂÀ¸¸é ±× Å¸ÀÔ º¯¼ö·Î ¹Ù·Î ²¨³» ¾²±â
-        if (ctx.control is not KeyControl keyControl)
-            return;
-
-        IngredientZone zone = CurrentZone;
-        if (zone == null)
-            return;
-
-        if (!zone.TryGetBin(keyControl.keyCode, out IngredientBin bin))
-            return;   // ¾ÆÁ÷ ¿­¸®Áö ¾ÊÀº Ä­ÀÇ Å°
-
-        AddResult result = Current.TryAdd(bin);
-
-        Message = result switch
-        {
-            AddResult.EmptyBin => $"{keyControl.keyCode} Ä­¿¡ ¹èÄ¡µÈ Àç·á°¡ ¾ø½À´Ï´Ù.",
-            AddResult.OutOfStock => "Àç·á°¡ ºÎÁ·ÇÕ´Ï´Ù.",
-            _ => ""
-        };
     }
 }

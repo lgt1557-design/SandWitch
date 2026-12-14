@@ -5,41 +5,42 @@ using System.Collections.Generic;
 
 public class PrepTable : MonoBehaviour
 {
-    // static readonly: ¸ğµç Á¶¸®´ë°¡ ÇÔ²² ¾²´Â, ¹Ù²îÁö ¾Ê´Â °ª.
-    private static readonly Key[] StartKeys =
-    {
-        Key.Q, Key.W, Key.E,
-        Key.A, Key.S, Key.D,
-        Key.Z, Key.X, Key.C
-    };
-
-    // Inspector¿¡¼­ "¾î´À Å°¿¡ ¾î¶² Àç·á"¸¦ Àû´Â ÇÑ ÁÙ.
+    // Inspectorì—ì„œ "ì–´ëŠ í‚¤ì— ì–´ë–¤ ì¬ë£Œ"ë¥¼ ì ëŠ” í•œ ì¤„.
     [Serializable]
-    private class TestBinSetup//Inspector ÇÑ ÁÙÀÇ ¸ğ¾ç
+    private class TestBinSetup//Inspector í•œ ì¤„ì˜ ëª¨ì–‘
     {
         public Key key;
         public IngredientData ingredient;
     }
 
-    // [ÀÓ½Ã] ¿ÀÇÂ Àü ¹èÄ¡ È­¸éÀÌ »ı±â±â Àü±îÁö Inspector·Î ÅëÀ» Ã¤¿î´Ù.
-    // ±¸¿ªÀº ÀûÁö ¾Ê´Â´Ù. Àç·áÀÇ Á¾·ù(Zone)·Î ÀÚµ¿ °áÁ¤µÈ´Ù.
-    //Inspector ¿¡¼­ Åë ¹èÄ¡ Å×½ºÆ®¿ëÀ¸·Î ¾²´Â ¸®½ºÆ®. ¿ÀÇÂ Àü ¹èÄ¡ È­¸éÀÌ »ı±â¸é »èÁ¦ ¿¹Á¤.
-    [Header("Å×½ºÆ®¿ë Åë ¹èÄ¡ (¿ÀÇÂ Àü ¹èÄ¡ È­¸éÀÌ »ı±â¸é »èÁ¦)")]
+    // [ì„ì‹œ] ì˜¤í”ˆ ì „ ë°°ì¹˜ í™”ë©´ì´ ìƒê¸°ê¸° ì „ê¹Œì§€ Inspectorë¡œ í†µì„ ì±„ìš´ë‹¤.
+    // êµ¬ì—­ì€ ì ì§€ ì•ŠëŠ”ë‹¤. ì¬ë£Œì˜ ì¢…ë¥˜(Zone)ë¡œ ìë™ ê²°ì •ëœë‹¤.
+    //Inspector ì—ì„œ í†µ ë°°ì¹˜ í…ŒìŠ¤íŠ¸ìš©ìœ¼ë¡œ ì“°ëŠ” ë¦¬ìŠ¤íŠ¸. ì˜¤í”ˆ ì „ ë°°ì¹˜ í™”ë©´ì´ ìƒê¸°ë©´ ì‚­ì œ ì˜ˆì •.
+    [Header("í…ŒìŠ¤íŠ¸ìš© í†µ ë°°ì¹˜ (ì˜¤í”ˆ ì „ ë°°ì¹˜ í™”ë©´ì´ ìƒê¸°ë©´ ì‚­ì œ)")]
     [SerializeField] private List<TestBinSetup> testSetup = new List<TestBinSetup>();
 
     private readonly Dictionary<ZoneType, IngredientZone> zones = new Dictionary<ZoneType, IngredientZone>();
 
-    // Awake: ¾ÀÀÌ ½ÃÀÛµÉ ¶§ °¡Àå ¸ÕÀú ÇÑ ¹ø ½ÇÇàµÈ´Ù. (´Ù¸¥ ½ºÅ©¸³Æ®ÀÇ Startº¸´Ù ¸ÕÀú)
-    // ±×·¡¼­ MakingController.Start()¿¡¼­ ±¸¿ªÀ» ²¨³» ½áµµ ÀÌ¹Ì ÁØºñµÇ¾î ÀÖ´Ù.
+    // Awake: ì”¬ì´ ì‹œì‘ë  ë•Œ ê°€ì¥ ë¨¼ì € í•œ ë²ˆ ì‹¤í–‰ëœë‹¤. (ë‹¤ë¥¸ ìŠ¤í¬ë¦½íŠ¸ì˜ Startë³´ë‹¤ ë¨¼ì €)
+    // ê·¸ë˜ì„œ MakingController.Start()ì—ì„œ êµ¬ì—­ì„ êº¼ë‚´ ì¨ë„ ì´ë¯¸ ì¤€ë¹„ë˜ì–´ ìˆë‹¤.
+    // ì²˜ìŒ ì—¬ëŠ” 9ì¹¸ì€ íƒ€ì´í•‘ ê³µí†µ í‹€ì˜ ë°°ì¹˜ë„(TypingKeyLayout)ë¥¼ ë”°ë¥¸ë‹¤.
     private void Awake()
     {
-        zones[ZoneType.Meat] = new IngredientZone(ZoneType.Meat, StartKeys);
-        zones[ZoneType.Vegetable] = new IngredientZone(ZoneType.Vegetable, StartKeys);
+        zones[ZoneType.Meat] = new IngredientZone(ZoneType.Meat, TypingKeyLayout.StartKeys);
+        zones[ZoneType.Vegetable] = new IngredientZone(ZoneType.Vegetable, TypingKeyLayout.StartKeys);
 
         ApplyTestSetup();
     }
 
     public IngredientZone GetZone(ZoneType type) => zones[type];
+
+    // TODO(ì„ì‹œ): í…ŒìŠ¤íŠ¸ìš©. ëª¨ë“  í†µì„ ìƒˆ í†µ(ê°€ë“)ìœ¼ë¡œ ë˜ëŒë¦°ë‹¤. ë³´ì¶© ì‹œìŠ¤í…œ(3.1-4ë‹¨ê³„)ì´ ìƒê¸°ë©´ ì§€ìš´ë‹¤.
+    public void RefillAllForTest()
+    {
+        foreach (IngredientZone zone in zones.Values)
+            foreach (IngredientBin bin in zone.Bins)
+                bin.Assign(bin.Ingredient);
+    }
 
     private void ApplyTestSetup()
     {
@@ -50,11 +51,11 @@ public class PrepTable : MonoBehaviour
 
             IngredientZone zone = GetZone(setup.ingredient.Zone);
 
-            // ±ÔÄ¢ È®ÀÎÀº ±¸¿ªÀÌ ÇÑ´Ù. Á¶¸®´ë´Â °á°ú¸¸ Ãâ·ÂÇÑ´Ù.
+            // ê·œì¹™ í™•ì¸ì€ êµ¬ì—­ì´ í•œë‹¤. ì¡°ë¦¬ëŒ€ëŠ” ê²°ê³¼ë§Œ ì¶œë ¥í•œë‹¤.
             if (zone.TryAssign(setup.key, setup.ingredient, out string failReason))
-                Debug.Log($"[Á¶¸®´ë] {zone.Type} ±¸¿ª {setup.key} ¡ç {setup.ingredient.DisplayName} ({setup.ingredient.UnitsPerBin}Àå)");
+                Debug.Log($"[ì¡°ë¦¬ëŒ€] {zone.Type} êµ¬ì—­ {setup.key} â† {setup.ingredient.DisplayName} ({setup.ingredient.UnitsPerBin}ì¥)");
             else
-                Debug.LogWarning($"[Á¶¸®´ë] ¹èÄ¡ ½ÇÆĞ: {failReason}");
+                Debug.LogWarning($"[ì¡°ë¦¬ëŒ€] ë°°ì¹˜ ì‹¤íŒ¨: {failReason}");
         }
     }
 }

@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 
-// Àç·á ÇÏ³ªÀÇ ºñ±³ °á°ú. ¿¹: ÇÜ ÇÊ¿ä 4, ³ÖÀ½ 5 ¡æ 1Àå ´õ ³ÖÀ½
+// ì¬ë£Œ í•˜ë‚˜ì˜ ë¹„êµ ê²°ê³¼. ì˜ˆ: í–„ í•„ìš” 4, ë„£ìŒ 5 â†’ 1ì¥ ë” ë„£ìŒ
 public readonly struct IngredientDiff
 {
     public IngredientData Ingredient { get; }
-    public int Required { get; }   // ÁÖ¹®¼­¿¡ ÀûÈù ¾ç (ÁÖ¹®¿¡ ¾ø´Â Àç·á¸é 0)
-    public int Actual { get; }     // ½ÇÁ¦·Î ³ÖÀº ¾ç
+    public int Required { get; }   // ì£¼ë¬¸ì„œì— ì íŒ ì–‘ (ì£¼ë¬¸ì— ì—†ëŠ” ì¬ë£Œë©´ 0)
+    public int Actual { get; }     // ì‹¤ì œë¡œ ë„£ì€ ì–‘
 
-    public int Missing => Math.Max(0, Required - Actual);   // ´ú ³ÖÀº Àå ¼ö
-    public int Extra => Math.Max(0, Actual - Required);     // ´õ ³ÖÀº Àå ¼ö (ÁÖ¹®¿¡ ¾ø´Â Àç·á Æ÷ÇÔ)
+    public int Missing => Math.Max(0, Required - Actual);
+    public int Extra => Math.Max(0, Actual - Required);
     public bool IsCorrect => Required == Actual;
 
     public IngredientDiff(IngredientData ingredient, int required, int actual)
@@ -20,30 +21,71 @@ public readonly struct IngredientDiff
     }
 }
 
-// »÷µåÀ§Ä¡ ÇÑ °³ÀÇ ÆÇÁ¤ °á°ú. ¸¸µé°í ³ª¸é ¹Ù²îÁö ¾ÊÀ¸¹Ç·Î ÀüºÎ { get; }.
+// ë³„ì  ì¹´í…Œê³ ë¦¬ 6ê°œ = ì •í™•ë„ 5(ê³ ê¸°Â·ì¹˜ì¦ˆÂ·ì•¼ì±„Â·ì†ŒìŠ¤Â·í¬ì¥) + ì†ë„ 1. (ê¸°íšì„œ 4.4)
+public enum StarCategory
+{
+    Meat,
+    Cheese,
+    Vegetable,
+    Sauce,
+    Packaging,
+    Speed
+}
+
+// ìƒŒë“œìœ„ì¹˜ í•œ ê°œì˜ íŒì •ì„œ. ë§Œë“¤ì–´ì§„ ë’¤ ë°”ë€Œì§€ ì•ŠëŠ”ë‹¤. ë§ˆê° ë¦¬ë·°(4.4)ê°€ ì´ê±¸ ëª¨ì•„ ë³´ì—¬ ì¤€ë‹¤.
 public class SandwichResult
 {
-    public bool BreadCorrect { get; }
-    public IReadOnlyList<IngredientDiff> Diffs { get; }
-    public float AccuracyScore { get; }    // Á¤È®µµ Á¡¼ö (0 ~ 5)
-    public bool IsRefund { get; }          // È¯ºÒ ¿©ºÎ (±âÈ¹¼­ v0.21: Á¤È®µµ 2Á¡ ÀÌÇÏ)
-    public float ElapsedSeconds { get; }   // °É¸° ½Ã°£. ¼Óµµ Á¡¼ö °è»êÀº ±âÈ¹ ¹ÌÁ¤ÀÌ¶ó ½Ã°£¸¸ ±â·Ï
+    private readonly Dictionary<StarCategory, bool> stars;
 
-    public SandwichResult(bool breadCorrect, IReadOnlyList<IngredientDiff> diffs,
-                          float accuracyScore, bool isRefund, float elapsedSeconds)
+    public int OrderNumber { get; }
+    public string MenuName { get; }
+    public IReadOnlyList<IngredientDiff> Diffs { get; }   // ë³„ì´ ê¹ì¸ ì´ìœ ë¥¼ ë³´ì—¬ ì¤„ ë•Œ ì“´ë‹¤
+    public int AccuracyStars { get; }    // 0 ~ 5
+    public int TotalStars { get; }       // 0 ~ 6
+    public bool IsRefund { get; }
+    public int Price { get; }
+    public int Tip { get; }
+    public float ElapsedSeconds { get; }
+
+    public SandwichResult(int orderNumber, string menuName, Dictionary<StarCategory, bool> stars,
+                          IReadOnlyList<IngredientDiff> diffs, bool isRefund, int price, int tip, float elapsedSeconds)
     {
-        BreadCorrect = breadCorrect;
+        OrderNumber = orderNumber;
+        MenuName = menuName;
+        this.stars = stars;
         Diffs = diffs;
-        AccuracyScore = accuracyScore;
         IsRefund = isRefund;
+        Price = price;
+        Tip = tip;
         ElapsedSeconds = elapsedSeconds;
+
+        foreach (KeyValuePair<StarCategory, bool> pair in stars)
+        {
+            if (!pair.Value)
+                continue;
+            TotalStars++;
+            if (pair.Key != StarCategory.Speed)
+                AccuracyStars++;
+        }
     }
 
-    // override ToString: Debug.Log(result) ÇßÀ» ¶§ º¸±â ÁÁ°Ô ÇÑ ÁÙ·Î Ãâ·ÂµÈ´Ù.
-    // :F1 = ¼Ò¼öÁ¡ Ã¹Â° ÀÚ¸®±îÁö
+    public bool HasStar(StarCategory category) => stars.TryGetValue(category, out bool got) && got;
+
+    // ì˜ˆ: [íŒì •] #3 HamSandwich â˜…â˜…â˜…â˜†â˜…â˜… 5/6 | 42.1ì´ˆ | íŒë§¤ 7,000ì› + íŒ 700ì› | ë†“ì¹œ ë³„: Sauce
     public override string ToString()
     {
-        return $"[ÆÇÁ¤] Á¤È®µµ {AccuracyScore:F1}/{SandwichJudge.MaxScore} | »§ {(BreadCorrect ? "O" : "X")} | " +
-               $"{ElapsedSeconds:F1}ÃÊ | {(IsRefund ? "È¯ºÒ" : "Åë°ú")}";
+        var starText = new StringBuilder();
+        var missed = new List<string>();
+        foreach (StarCategory category in Enum.GetValues(typeof(StarCategory)))
+        {
+            bool got = HasStar(category);
+            starText.Append(got ? 'â˜…' : 'â˜†');
+            if (!got)
+                missed.Add(category.ToString());
+        }
+
+        string money = IsRefund ? "í™˜ë¶ˆ" : $"íŒë§¤ {Price:N0}ì› + íŒ {Tip:N0}ì›";
+        string missedText = missed.Count > 0 ? $" | ë†“ì¹œ ë³„: {string.Join(", ", missed)}" : "";
+        return $"[íŒì •] #{OrderNumber} {MenuName} {starText} {TotalStars}/6 | {ElapsedSeconds:F1}ì´ˆ | {money}{missedText}";
     }
 }

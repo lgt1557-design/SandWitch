@@ -1,0 +1,93 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// 제조 라인 전체: [고기 구역 대기열] → [오븐] → [야채 구역 대기열] → 완성·판정. (기획서 4.3 제조 라인)
+// 대기열과 오븐을 갖고, 시간을 흘려 오븐을 돌리고, 완성된 샌드위치를 판정한다.
+// 누가 만드는지(플레이어, 직원)는 모른다. 만드는 쪽은 작업 자리(MakingStation)로 대기열에서 꺼내 간다.
+// TODO(포장 단계): 야채 구역 다음에 포장 대기열(5)을 넣는다.
+public class MakingLine : MonoBehaviour
+{
+    [SerializeField] private MakingRules rules;
+
+    [Header("TODO(임시): 테스트 주문. 손님·키오스크가 생기면 지운다")]
+    [SerializeField] private List<SandwichRecipe> testMenu = new List<SandwichRecipe>();
+    [Tooltip("고기 구역 대기열을 항상 이 수만큼 채워 둔다 (구현 중 결정 2026-12-14)")]
+    [SerializeField, Min(0)] private int testKeepOrders = 5;
+
+    private readonly List<Sandwich> burnedThisFrame = new List<Sandwich>();
+    private int nextOrderNumber = 1;
+
+    public MakingRules Rules => rules;
+    public SandwichQueue MeatQueue { get; private set; }
+    public Oven Oven { get; private set; }
+    public SandwichQueue VegetableQueue { get; private set; }
+    public SandwichResult LastResult { get; private set; }
+    public int BurnedCount { get; private set; }
+
+    public event Action<SandwichResult> SandwichCompleted;
+    public event Action<Sandwich> SandwichBurned;
+
+    private void Awake()
+    {
+        MeatQueue = new SandwichQueue("고기 구역", rules.MeatQueueLimit);
+        Oven = new Oven(rules.OvenCapacity, rules.BakeSeconds, rules.HoldSeconds);
+        VegetableQueue = new SandwichQueue("야채 구역", rules.VegetableQueueLimit);
+    }
+
+    private void Update()
+    {
+        FillTestOrders();
+
+        burnedThisFrame.Clear();
+        Oven.Tick(Time.deltaTime, VegetableQueue, burnedThisFrame);
+        foreach (Sandwich burned in burnedThisFrame)
+        {
+            BurnedCount++;
+            Debug.LogWarning($"[제조 라인] #{burned.Order.Number} 빵이 탔습니다 (손실)");
+            SandwichBurned?.Invoke(burned);
+        }
+    }
+
+    // 지금 구역의 대기열. 확정한 샌드위치를 받을 다음 칸이 꽉 찼는지 판단할 때도 쓴다.
+    public SandwichQueue QueueOf(ZoneType zone) => zone == ZoneType.Meat ? MeatQueue : VegetableQueue;
+
+    // 이 구역에서 Enter로 내보낼 수 있는가. 안 되면 이유 (기획서 4.3 대기열 한도와 막힘)
+    public bool CanSendOn(ZoneType zone, out string blockedReason)
+    {
+        blockedReason = null;
+        if (zone == ZoneType.Meat && Oven.IsFull)
+        {
+            blockedReason = "대기열 포화 상태 (오븐이 꽉 찼어요)";
+            return false;
+        }
+        return true;
+    }
+
+    // 확정된 샌드위치를 다음 칸으로 보낸다. 고기 구역 → 오븐, 야채 구역 → 완성·판정.
+    public void SendOn(ZoneType zone, Sandwich sandwich)
+    {
+        if (zone == ZoneType.Meat)
+        {
+            Oven.TryPut(sandwich);
+            return;
+        }
+
+        LastResult = SandwichJudge.Judge(sandwich, Time.time, rules);
+        Debug.Log(LastResult);
+        SandwichCompleted?.Invoke(LastResult);
+    }
+
+    private void FillTestOrders()
+    {
+        if (testMenu.Count == 0)
+            return;
+
+        while (MeatQueue.Count < testKeepOrders && !MeatQueue.IsFull)
+        {
+            SandwichRecipe recipe = testMenu[UnityEngine.Random.Range(0, testMenu.Count)];
+            var order = new SandwichOrder(nextOrderNumber++, recipe, Time.time);
+            MeatQueue.TryEnqueue(new Sandwich(order));
+        }
+    }
+}

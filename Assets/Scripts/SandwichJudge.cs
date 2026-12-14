@@ -1,54 +1,67 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// ¿Ï¼ºµÈ »÷µåÀ§Ä¡¸¦ ÁÖ¹®¼­¿Í ºñ±³ÇØ Á¡¼ö¸¦ ¸Å±ä´Ù.
-// static class: ±â¾ïÇÒ Á¤º¸ ¾øÀÌ "ÀÔ·Â ¡æ °á°ú"¸¸ °è»êÇÏ´Â µµ±¸¶ó °´Ã¼¸¦ ¸¸µé ÇÊ¿ä°¡ ¾ø´Ù.
-// »ç¿ë¹ı: SandwichResult result = SandwichJudge.Judge(sandwich, Time.time);
+// ì™„ì„±ëœ ìƒŒë“œìœ„ì¹˜ë¥¼ ì£¼ë¬¸ì„œì™€ ë¹„êµí•´ ë³„ì ì„ ë§¤ê¸´ë‹¤. (ê¸°íšì„œ 4.4 íŒì •ê³¼ ë¦¬ë·°)
+//  - ì •í™•ë„ ë³„: ì¹´í…Œê³ ë¦¬(ê³ ê¸°Â·ì¹˜ì¦ˆÂ·ì•¼ì±„Â·ì†ŒìŠ¤Â·í¬ì¥)ê°€ ì£¼ë¬¸ê³¼ ì •í™•íˆ ê°™ìœ¼ë©´ 1ê°œ.
+//    í•˜ë‚˜ë¼ë„ í‹€ë¦¬ë©´(ë¹ ì§, ë” ë„£ìŒ, ì£¼ë¬¸ì— ì—†ëŠ” ì¬ë£Œ) ê·¸ ì¹´í…Œê³ ë¦¬ ì „ì²´ê°€ í‹€ë¦¼.
+//    ì£¼ë¬¸ì— ì—†ëŠ” ì¹´í…Œê³ ë¦¬ëŠ” ì•„ë¬´ê²ƒë„ ì•ˆ ë„£ì–´ì•¼ ë³„.
+//  - ì†ë„ ë³„: ì£¼ë¬¸ë¶€í„° ì™„ì„±ê¹Œì§€ ê¸°ì¤€ ì‹œê°„ ì•ˆì´ë©´ 1ê°œ.
+//  - ì •í™•ë„ ë³„ì´ ê¸°ì¤€ ì´í•˜ì´ë©´ í™˜ë¶ˆ. ë¹ ë¥´ë©´ íŒ.
+// ìˆ˜ì¹˜ëŠ” MakingRules(ë°ì´í„° ì—ì…‹)ì—ì„œ ì½ëŠ”ë‹¤.
 public static class SandwichJudge
 {
-    // ===== [ÀÓ½Ã ¼öÄ¡] ±âÈ¹¼­ 7. ¹ÌÁ¤ Ç×¸ñ 2¹ø(Á¤È®µµ Á¡¼ö °è»ê)ÀÌ Á¤ÇØÁö¸é ¿©±â¸¸ ¹Ù²Û´Ù =====
-    public const float MaxScore = 5f;
-    public const float PenaltyPerWrongUnit = 1f;   // ºüÁö°Å³ª ´õ µé¾î°£ Àç·á 1Àå´ç °¨Á¡
-    public const float WrongBreadPenalty = 1f;     // »§À» Àß¸ø °ñ¶úÀ» ¶§ °¨Á¡
-
-    // ===== ±âÈ¹¼­ v0.21 =====
-    public const float RefundThreshold = 2f;       // Á¤È®µµ°¡ ÀÌ Á¡¼ö ÀÌÇÏ¸é È¯ºÒ
-
-    public static SandwichResult Judge(Sandwich sandwich, float finishTime)
+    public static SandwichResult Judge(Sandwich sandwich, float finishTime, MakingRules rules)
     {
         Dictionary<IngredientData, int> required = sandwich.Recipe.BuildRequiredAmounts();
         IReadOnlyDictionary<IngredientData, int> actual = sandwich.Confirmed;
 
-        // ºñ±³ÇÒ Àç·á ¸ñ·Ï = ÁÖ¹®¼­ Àç·á + ½ÇÁ¦·Î ³ÖÀº Àç·á (ÁÖ¹®¿¡ ¾ø´Â Àç·áµµ Àâ¾Æ³»±â À§ÇØ)
-        // HashSet: Áßº¹ ¾ø´Â ¸ğÀ½. UnionWith·Î µÎ ¸ñ·ÏÀ» ÇÕÃÄµµ °°Àº Àç·á´Â ÇÑ ¹ø¸¸ µé¾î°£´Ù.
         var allIngredients = new HashSet<IngredientData>(required.Keys);
         allIngredients.UnionWith(actual.Keys);
 
-        var diffs = new List<IngredientDiff>();
-        int wrongUnits = 0;
+        var stars = new Dictionary<StarCategory, bool>
+        {
+            [StarCategory.Meat] = true,
+            [StarCategory.Cheese] = true,
+            [StarCategory.Vegetable] = true,
+            [StarCategory.Sauce] = true,
+            // TODO(í¬ì¥ ë‹¨ê³„): ì‚¬ì´ë“œê°€ ìƒê¸°ë©´ í¬ì¥ ì‘ì—…ì„œë¡œ íŒì •í•œë‹¤. ì§€ê¸ˆì€ ì‚¬ì´ë“œ ì—†ëŠ” ì£¼ë¬¸ì´ë¼ í•­ìƒ ë³„.
+            [StarCategory.Packaging] = true,
+        };
 
+        var diffs = new List<IngredientDiff>();
         foreach (IngredientData ingredient in allIngredients)
         {
-            required.TryGetValue(ingredient, out int requiredAmount);   // ÁÖ¹®¿¡ ¾øÀ¸¸é 0
-            actual.TryGetValue(ingredient, out int actualAmount);       // ¾È ³Ö¾úÀ¸¸é 0
+            required.TryGetValue(ingredient, out int requiredAmount);
+            actual.TryGetValue(ingredient, out int actualAmount);
 
             var diff = new IngredientDiff(ingredient, requiredAmount, actualAmount);
             diffs.Add(diff);
-            wrongUnits += diff.Missing + diff.Extra;
+            if (!diff.IsCorrect)
+                stars[ToStar(ingredient.Category)] = false;
         }
 
-        bool breadCorrect = sandwich.Bread == sandwich.Recipe.Bread;
+        float elapsed = finishTime - sandwich.Order.OrderTime;
+        stars[StarCategory.Speed] = elapsed <= rules.SpeedStarSeconds;
 
-        float accuracy = MaxScore
-                         - wrongUnits * PenaltyPerWrongUnit
-                         - (breadCorrect ? 0f : WrongBreadPenalty);
-        accuracy = Mathf.Clamp(accuracy, 0f, MaxScore);   // 0 ~ 5 »çÀÌ·Î ÀÚ¸£±â
+        int accuracyStars = 0;
+        foreach (KeyValuePair<StarCategory, bool> pair in stars)
+            if (pair.Value && pair.Key != StarCategory.Speed)
+                accuracyStars++;
 
-        return new SandwichResult(
-            breadCorrect,
-            diffs,
-            accuracy,
-            isRefund: accuracy <= RefundThreshold,
-            elapsedSeconds: finishTime - sandwich.StartTime);
+        // í™˜ë¶ˆì€ ì •í™•ë„ ë³„ë§Œ ë³¸ë‹¤ (ì†ë„ ë³„ ì œì™¸). íŒì€ ì£¼ë¬¸ ê¸ˆì•¡ ê¸°ì¤€, ê°€ê²©ì€ ê¹ì§€ ì•ŠëŠ”ë‹¤.
+        bool refund = accuracyStars <= rules.RefundMaxAccuracyStars;
+        int price = sandwich.Recipe.Price;
+        int tip = refund ? 0 : Mathf.RoundToInt(price * rules.TipPercentFor(elapsed) / 100f);
+
+        return new SandwichResult(sandwich.Order.Number, sandwich.Recipe.DisplayName, stars, diffs,
+                                  refund, price, tip, elapsed);
     }
+
+    private static StarCategory ToStar(IngredientCategory category) => category switch
+    {
+        IngredientCategory.Meat => StarCategory.Meat,
+        IngredientCategory.Cheese => StarCategory.Cheese,
+        IngredientCategory.Vegetable => StarCategory.Vegetable,
+        _ => StarCategory.Sauce,
+    };
 }

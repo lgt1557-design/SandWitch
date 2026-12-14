@@ -2,8 +2,6 @@ using UnityEngine.InputSystem;
 
 public class IngredientBin
 {
-    public const int RestockThreshold = 10;
-
     public Key Key { get; }
 
     public IngredientData Ingredient { get; private set; }
@@ -11,7 +9,8 @@ public class IngredientBin
 
 
     public bool HasIngredient => Ingredient != null;
-    public bool CanRestock => HasIngredient && Remaining < RestockThreshold;
+    // 보충 기준(10장 미만, 기획서 4.3)은 MakingRules 데이터에서 받는다.
+    public bool CanRestock(int threshold) => HasIngredient && Remaining < threshold;
 
     public IngredientBin(Key key)
     {
@@ -39,9 +38,9 @@ public class IngredientBin
             Remaining+= amount; 
     }
 
-    public bool TryRestock()
+    public bool TryRestock(int threshold)
     {
-        if(!CanRestock)
+        if(!CanRestock(threshold))
             return false;
 
         Remaining += Ingredient.UnitsPerBin;

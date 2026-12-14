@@ -1,24 +1,22 @@
 using System.Collections.Generic;
+using System.Linq;
 
-// Àç·á Å°¸¦ ´­·¶À» ¶§ÀÇ °á°ú.
-// bool(¼º°ø/½ÇÆĞ) ´ë½Å enumÀ» ¾²¸é "¿Ö ½ÇÆĞÇß´ÂÁö"±îÁö ¾Ë·ÁÁÙ ¼ö ÀÖ´Ù. ¡æ ¾Ë¸ÂÀº ¾È³» ¹®±¸¸¦ ¶ç¿ï ¼ö ÀÖÀ½
+// ì¬ë£Œ í‚¤ë¥¼ ëˆŒë €ì„ ë•Œì˜ ê²°ê³¼. ì•Œë¦¼ ë¬¸êµ¬ë¥¼ ê³ ë¥´ëŠ” ë° ì“´ë‹¤.
 public enum AddResult
 {
-    Added,        // ³Ö¾ú´Ù
-    EmptyBin,     // ±× Ä­¿¡ ¹èÄ¡µÈ Àç·á°¡ ¾ø´Ù
-    OutOfStock,   // Åë¿¡ ³²Àº Àç·á°¡ ¾ø´Ù ¡æ "Àç·á°¡ ºÎÁ·ÇÕ´Ï´Ù."
-    Finished      // ÀÌ¹Ì ¿Ï¼ºµÈ »÷µåÀ§Ä¡
+    Added,        // ë„£ì—ˆë‹¤
+    EmptyBin,     // ê·¸ ì¹¸ì— ë°°ì¹˜ëœ ì¬ë£Œê°€ ì—†ë‹¤
+    OutOfStock,   // í†µì— ë‚¨ì€ ì¬ë£Œê°€ ì—†ë‹¤ â†’ "ì¬ë£Œê°€ ë¶€ì¡±í•©ë‹ˆë‹¤."
+    NotReserved   // ì•„ì§ ì‘ì—… ìë¦¬ì— ì˜¬ë¼ì˜¤ì§€ ì•Šì€ ìƒŒë“œìœ„ì¹˜
 }
 
-// Àç·á ÇÏ³ª¸¦ ³ÖÀº ±â·Ï.
-// Backspace·Î µÇµ¹¸± ¶§ "¾îµğ¼­ ²¨³Â´ÂÁö" ¾Ë¾Æ¾ß Á¦ÀÚ¸®¿¡ µ¹·ÁÁÙ ¼ö ÀÖ´Ù.
-//  - ¿¹¾àºĞ¿¡¼­ ²¨³¿ ¡æ ¿¹¾àºĞÀ¸·Î µ¹·ÁÁÜ
-//  - ¿¹¾àÀ» ³Ñ¾î¼­ Åë¿¡¼­ Á÷Á¢ ²¨³¿ ¡æ ÅëÀ¸·Î µ¹·ÁÁÜ
-// readonly struct: ÇÑ ¹ø ¸¸µé¸é ¾È ¹Ù²î´Â ÀÛÀº °ª ¹­À½. (±â·ÏÀº °íÄ¥ ÀÏÀÌ ¾øÀ¸´Ï±î)
+// ì¬ë£Œ í•˜ë‚˜ë¥¼ ë„£ì€ ê¸°ë¡. Backspaceë¡œ ë˜ëŒë¦´ ë•Œ "ì–´ë””ì„œ êº¼ëƒˆëŠ”ì§€" ì•Œì•„ì•¼ ì œìë¦¬ë¡œ ëŒë ¤ì¤„ ìˆ˜ ìˆë‹¤.
+//  - ì˜ˆì•½ë¶„ì—ì„œ êº¼ëƒ„ â†’ ì˜ˆì•½ë¶„ìœ¼ë¡œ ëŒë ¤ì¤Œ
+//  - ì˜ˆì•½ì„ ë„˜ì–´ í†µì—ì„œ ì§ì ‘ êº¼ëƒ„ â†’ í†µìœ¼ë¡œ ëŒë ¤ì¤Œ
 public readonly struct PlacedIngredient
 {
     public IngredientBin Bin { get; }
-    public IngredientData Ingredient { get; }   // ³Ö´ø ¼ø°£ÀÇ Àç·á (ÅëÀÇ Àç·á°¡ ¹Ù²î¾îµµ ±â·ÏÀº ±×´ë·Î)
+    public IngredientData Ingredient { get; }   // ë„£ë˜ ìˆœê°„ì˜ ì¬ë£Œ
     public bool FromReservation { get; }
 
     public PlacedIngredient(IngredientBin bin, bool fromReservation)
@@ -29,109 +27,86 @@ public readonly struct PlacedIngredient
     }
 }
 
-// Á¶¸®´ë À§¿¡¼­ ¸¸µé¾îÁö°í ÀÖ´Â »÷µåÀ§Ä¡ ÇÏ³ª.
-// ÀÏ¹İ C# Å¬·¡½º´Ù. (MonoBehaviour ¾Æ´Ô ¡æ ¾À¿¡ ºÙÀÌÁö ¾ÊÀ½, new·Î ¸¸µéÁö ¾Ê°í TryStart·Î ¸¸µç´Ù)
+// ì œì¡° ë¼ì¸ì„ ë”°ë¼ í˜ëŸ¬ê°€ëŠ” ìƒŒë“œìœ„ì¹˜ í•œ ê°œ. ì¼ë°˜ C# í´ë˜ìŠ¤.
+// ë¹µì€ ì£¼ë¬¸ëŒ€ë¡œ ìë™ìœ¼ë¡œ ë†“ì¸ë‹¤ (ê¸°íšì„œ 4.1). ê³ ë¥´ì§€ ì•ŠëŠ”ë‹¤.
 //
-// ±âÈ¹¼­ 4.3 "Àç·á ¿¹¾à(¼±Â÷°¨)":
-//  - Á¦Á¶¸¦ ½ÃÀÛÇÏ´Â ¼ø°£ ·¹½ÃÇÇ¸¸Å­ Åë¿¡¼­ »«´Ù.
-//  - µ¹·ÁÁÙ ¾çÀº »÷µåÀ§Ä¡ ÂÊÀÌ ±â¾ïÇÑ´Ù. (ÅëÀº ¿¹¾à·®À» µû·Î °®Áö ¾Ê´Â´Ù)
-//  ¡æ ÀÌ »÷µåÀ§Ä¡ÀÇ ¿¹¾àÀº ÀÌ »÷µåÀ§Ä¡°¡ °¡Áø´Ù. ("Á¤º¸´Â ÁÖÀÎÀÌ °¡Áø´Ù")
-//
-// ½Ã°£(Time.time)À» Á÷Á¢ ÀĞÁö ¾Ê°í ¹Û¿¡¼­ ¹Ş´Â´Ù.
-// ±×·¯¸é ÀÌ Å¬·¡½º´Â Unity ¾øÀÌµµ µ¿ÀÛÇØ¼­ ³ªÁß¿¡ Å×½ºÆ® ÄÚµå·Î °Ë»çÇÏ±â ½±´Ù.
+// ì¬ë£Œ ì˜ˆì•½(ì„ ì°¨ê°, ê¸°íšì„œ 4.3): ì‚¬ëŒì´ ìƒŒë“œìœ„ì¹˜ë¥¼ ë§¡ëŠ” ìˆœê°„ "ê·¸ êµ¬ì—­ ì¬ë£Œë§Œ" ì˜ˆì•½í•œë‹¤.
+//  - ì˜ˆì•½í•œ ì–‘ì€ í†µì—ì„œ ë°”ë¡œ ëº€ë‹¤. ë‚¨ì€ ì˜ˆì•½ë¶„ì€ ì´ ìƒŒë“œìœ„ì¹˜ê°€ ê¸°ì–µí•œë‹¤. (í†µì€ ì˜ˆì•½ëŸ‰ì„ ëª¨ë¥¸ë‹¤)
+//  - êµ¬ì—­ì„ í™•ì •í•˜ê±°ë‚˜, ìë¦¬ë¥¼ ë– ë‚œ ì±„ ì‹œê°„ì´ ì§€ë‚˜ ì·¨ì†Œë˜ë©´ ë‚¨ì€ ì˜ˆì•½ë¶„ì„ í†µì— ëŒë ¤ì¤€ë‹¤.
+// ì‹œê°„(Time.time)ì„ ì§ì ‘ ì½ì§€ ì•ŠëŠ”ë‹¤. ê·¸ë˜ì„œ Unity ì—†ì´ë„ ê²€ì‚¬í•˜ê¸° ì‰½ë‹¤.
 public class Sandwich
 {
-    public SandwichRecipe Recipe { get; }
-    public BreadData Bread { get; private set; }
-    public float StartTime { get; }
-    public bool IsFinished { get; private set; }
-
-    // ¾ÆÁ÷ ¾²Áö ¾ÊÀº ¿¹¾àºĞ: Åë ¡æ ³²Àº ¿¹¾à Àå ¼ö
     private readonly Dictionary<IngredientBin, int> reservedLeft = new Dictionary<IngredientBin, int>();
-
-    // °øÁß¿¡ ¶° ÀÖ´Â(È®Á¤ Àü) Àç·á. ³ÖÀº ¼ø¼­´ë·Î ½×ÀÌ°í, µÇµ¹¸± ¶§´Â ¸Ç ³¡(¸¶Áö¸·¿¡ ³ÖÀº °Í)ºÎÅÍ »«´Ù.
     private readonly List<PlacedIngredient> floating = new List<PlacedIngredient>();
-
-    // Enter·Î È®Á¤µÇ¾î »§ À§¿¡ ½×ÀÎ Àç·á: Àç·á ¡æ Àå ¼ö
     private readonly Dictionary<IngredientData, int> confirmed = new Dictionary<IngredientData, int>();
 
-    // ¹Û¿¡¼­´Â ÀĞ±â Àü¿ëÀ¸·Î¸¸ º¸¿©ÁØ´Ù.
+    public SandwichOrder Order { get; }
+    public SandwichRecipe Recipe => Order.Recipe;
+    public BreadData Bread => Recipe.Bread;
+    public IngredientZone ReservedZone { get; private set; }   // ì§€ê¸ˆ ë§¡ì€ êµ¬ì—­. ì•„ë¬´ë„ ì•ˆ ë§¡ì•˜ìœ¼ë©´ null
     public IReadOnlyList<PlacedIngredient> Floating => floating;
     public IReadOnlyDictionary<IngredientData, int> Confirmed => confirmed;
 
-    // private »ı¼ºÀÚ: ¹Û¿¡¼­ new Sandwich(...)¸¦ ¸ø ÇÑ´Ù.
-    // ¹İµå½Ã TryStart¸¦ °ÅÄ¡°Ô ÇØ¼­ "¿¹¾à ¾øÀÌ ½ÃÀÛµÈ »÷µåÀ§Ä¡"°¡ »ı±âÁö ¾Ê°Ô ¸·´Â´Ù.
-    private Sandwich(SandwichRecipe recipe, float startTime)
+    public Sandwich(SandwichOrder order)
     {
-        Recipe = recipe;
-        StartTime = startTime;
+        Order = order;
     }
 
-    // Á¦Á¶ ½ÃÀÛ + ¿¹¾à. ¼º°øÇÏ¸é »÷µåÀ§Ä¡¸¦, ½ÇÆĞÇÏ¸é null°ú ÀÌÀ¯¸¦ µ¹·ÁÁØ´Ù.
-    // static: »÷µåÀ§Ä¡°¡ ¾ÆÁ÷ ¾øÀ» ¶§ ºÎ¸£´Â ¸Ş¼­µå¶ó °´Ã¼ ¾øÀÌ Sandwich.TryStart(...)·Î ºÎ¸¥´Ù.
-    public static Sandwich TryStart(SandwichRecipe recipe, PrepTable prepTable, float startTime, out string failReason)
+    // ì´ êµ¬ì—­ì—ì„œ ë„£ì–´ì•¼ í•  ì¬ë£Œì™€ ì–‘.
+    public Dictionary<IngredientData, int> RequiredIn(ZoneType zone) =>
+        Recipe.BuildRequiredAmounts()
+              .Where(pair => pair.Key.Zone == zone)
+              .ToDictionary(pair => pair.Key, pair => pair.Value);
+
+    // êµ¬ì—­ í•˜ë‚˜ì˜ ì¬ë£Œë¥¼ ì˜ˆì•½í•œë‹¤. í•˜ë‚˜ë¼ë„ ë¶€ì¡±í•˜ë©´ ì•„ë¬´ê²ƒë„ ë¹¼ì§€ ì•Šê³  ì‹¤íŒ¨í•œë‹¤.
+    public bool TryReserve(IngredientZone zone, out string failReason)
     {
-        // 1´Ü°è: È®ÀÎ¸¸ ÇÑ´Ù. ÇÏ³ª¶óµµ ¸ğÀÚ¶ó¸é ¾Æ¹«°Íµµ »©Áö ¾Ê°í ³¡³½´Ù.
-        // (È®ÀÎÇÏ¸é¼­ ¹Ù·Î »©¸é, 3¹øÂ° Àç·á¿¡¼­ ½ÇÆĞÇßÀ» ¶§ 1¡¤2¹øÂ°¸¦ ´Ù½Ã µ¹·ÁÁà¾ß ÇØ¼­ º¹ÀâÇØÁø´Ù)
+        failReason = null;
+        if (ReservedZone != null)
+            return ReservedZone == zone;
+
         var needs = new Dictionary<IngredientBin, int>();
-
-        foreach (KeyValuePair<IngredientData, int> pair in recipe.BuildRequiredAmounts())
+        foreach (KeyValuePair<IngredientData, int> pair in RequiredIn(zone.Type))
         {
-            IngredientData ingredient = pair.Key;
-            int amount = pair.Value;
-            IngredientZone zone = prepTable.GetZone(ingredient.Zone);
-
-            if (!zone.TryGetBinOf(ingredient, out IngredientBin bin))
+            if (!zone.TryGetBinOf(pair.Key, out IngredientBin bin))
             {
-                failReason = $"{ingredient.DisplayName} ÅëÀÌ Á¶¸®´ë¿¡ ¾ø½À´Ï´Ù.";
-                return null;
+                failReason = $"{pair.Key.DisplayName} í†µì´ ì¡°ë¦¬ëŒ€ì— ì—†ìŠµë‹ˆë‹¤.";
+                return false;
             }
-
-            if (bin.Remaining < amount)
+            if (bin.Remaining < pair.Value)
             {
-                failReason = $"Àç·á°¡ ºÎÁ·ÇÕ´Ï´Ù. ({ingredient.DisplayName} ÇÊ¿ä {amount}, ³²Àº ¾ç {bin.Remaining})";
-                return null;
+                failReason = $"ì¬ë£Œê°€ ë¶€ì¡±í•©ë‹ˆë‹¤. ({pair.Key.DisplayName} í•„ìš” {pair.Value}, í†µì— {bin.Remaining})";
+                return false;
             }
-
-            needs[bin] = amount;
+            needs[bin] = pair.Value;
         }
 
-        // 2´Ü°è: ÀüºÎ ÃæºĞÇÏ´Ù´Â °É È®ÀÎÇßÀ¸´Ï ½ÇÁ¦·Î »«´Ù.
-        var sandwich = new Sandwich(recipe, startTime);
         foreach (KeyValuePair<IngredientBin, int> pair in needs)
         {
             pair.Key.TryTake(pair.Value);
-            sandwich.reservedLeft[pair.Key] = pair.Value;
+            reservedLeft[pair.Key] = pair.Value;
         }
 
-        failReason = null;
-        return sandwich;
+        ReservedZone = zone;
+        return true;
     }
 
-    public void SetBread(BreadData bread)
-    {
-        if (!IsFinished)
-            Bread = bread;
-    }
-
-    // Àç·á Å° ÇÑ ¹ø = ÇÑ Àå. ¿¹¾àºĞÀÌ ÀÖÀ¸¸é ¿¹¾àºĞ¿¡¼­, ¾øÀ¸¸é Åë¿¡¼­ Á÷Á¢ ²¨³½´Ù.
+    // ì¬ë£Œ í‚¤ í•œ ë²ˆ = í•œ ì¥. ì˜ˆì•½ë¶„ì´ ìˆìœ¼ë©´ ì˜ˆì•½ë¶„ì—ì„œ, ì—†ìœ¼ë©´ í†µì—ì„œ ì§ì ‘ êº¼ë‚¸ë‹¤.
     public AddResult TryAdd(IngredientBin bin)
     {
-        if (IsFinished)
-            return AddResult.Finished;
-
+        if (ReservedZone == null)
+            return AddResult.NotReserved;
         if (!bin.HasIngredient)
             return AddResult.EmptyBin;
 
-        // ¿¹¾àºĞÀÌ ³²¾Æ ÀÖÀ¸¸é °Å±â¼­ ¾´´Ù. (ÅëÀÇ ³²Àº ¾çÀº ÀÌ¹Ì ºüÁ® ÀÖÀ¸¹Ç·Î °Çµå¸®Áö ¾ÊÀ½)
         if (reservedLeft.TryGetValue(bin, out int left) && left > 0)
         {
             reservedLeft[bin] = left - 1;
-            floating.Add(new PlacedIngredient(bin, fromReservation: true));   // ÀÌ¸§ ºÙÀÎ ÀÎÀÚ: ¹«½¼ °ªÀÎÁö ÀĞ±â ½±°Ô
+            floating.Add(new PlacedIngredient(bin, fromReservation: true));
             return AddResult.Added;
         }
 
-        // ¿¹¾àº¸´Ù ´õ ³Ö°Å³ª, ÁÖ¹®¿¡ ¾ø´Â Àç·á ¡æ Åë¿¡¼­ Á÷Á¢ ²¨³½´Ù.
+        // ì˜ˆì•½ë³´ë‹¤ ë” ë„£ê±°ë‚˜ ì£¼ë¬¸ì— ì—†ëŠ” ì¬ë£Œ â†’ í†µì—ì„œ ì§ì ‘ êº¼ë‚¸ë‹¤. íŒì •ì—ì„œ í‹€ë¦° ê²ƒìœ¼ë¡œ ë³¸ë‹¤.
         if (bin.TryTake(1))
         {
             floating.Add(new PlacedIngredient(bin, fromReservation: false));
@@ -141,25 +116,23 @@ public class Sandwich
         return AddResult.OutOfStock;
     }
 
-    // Backspace: È®Á¤ Àü(¶° ÀÖ´Â) Àç·á Áß ¸¶Áö¸· ÇÏ³ª¸¦ µÇµ¹¸°´Ù. µÇµ¹¸± °Ô ¾øÀ¸¸é false.
+    // Backspace: ë–  ìˆëŠ” ì¬ë£Œ ì¤‘ ë§ˆì§€ë§‰ í•˜ë‚˜ë¥¼ êº¼ë‚¸ ê³³ìœ¼ë¡œ ë˜ëŒë¦°ë‹¤.
     public bool Undo()
     {
-        if (IsFinished || floating.Count == 0)
+        if (floating.Count == 0)
             return false;
 
-        int lastIndex = floating.Count - 1;
-        PlacedIngredient last = floating[lastIndex];
-        floating.RemoveAt(lastIndex);
+        PlacedIngredient last = floating[floating.Count - 1];
+        floating.RemoveAt(floating.Count - 1);
 
         if (last.FromReservation)
-            reservedLeft[last.Bin] += 1;   // ¿¹¾àºĞÀ¸·Î µ¹·ÁÁØ´Ù (ÅëÀº ±×´ë·Î)
+            reservedLeft[last.Bin] += 1;
         else
-            last.Bin.Return(1);            // Åë¿¡¼­ ²¨³Â´ø °ÍÀº ÅëÀ¸·Î
-
+            last.Bin.Return(1);
         return true;
     }
 
-    // Enter: ¶° ÀÖ´Â Àç·á¸¦ »§ À§¿¡ ½×´Â´Ù. ÀÌÈÄ¿¡´Â µÇµ¹¸± ¼ö ¾ø´Ù.
+    // Enter: ë–  ìˆëŠ” ì¬ë£Œë¥¼ ë¹µ ìœ„ì— ìŒ“ê³ , ì•ˆ ì“´ ì˜ˆì•½ë¶„ì„ í†µì— ëŒë ¤ì¤€ë‹¤. ì´í›„ë¡œëŠ” ë˜ëŒë¦´ ìˆ˜ ì—†ë‹¤.
     public void ConfirmZone()
     {
         foreach (PlacedIngredient placed in floating)
@@ -167,36 +140,38 @@ public class Sandwich
             confirmed.TryGetValue(placed.Ingredient, out int count);
             confirmed[placed.Ingredient] = count + 1;
         }
-
         floating.Clear();
+        ReturnReservation();
     }
 
-    // ¿Ï¼º. ¾²Áö ¾ÊÀº ¿¹¾àºĞÀ» Åë¿¡ µ¹·ÁÁØ´Ù. (±âÈ¹¼­: ¿¹¾àº¸´Ù Àû°Ô ³Ö°í ¿Ï¼ºÇÏ¸é ³²Àº ¿¹¾àºĞÀº ÅëÀ¸·Î)
-    public void Finish()
+    // ìë¦¬ë¥¼ ë– ë‚œ ì§€ ì˜¤ë˜ë˜ì–´ ì·¨ì†Œ: ë–  ìˆëŠ” ì¬ë£Œì™€ ì˜ˆì•½ë¶„ì„ ëª¨ë‘ í†µì— ëŒë ¤ì¤€ë‹¤. (ê¸°íšì„œ 4.3 ë§Œë“¤ë‹¤ ë§Œ ìƒŒë“œìœ„ì¹˜)
+    public void CancelZone()
     {
-        if (IsFinished)
-            return;
+        while (Undo()) { }
+        ReturnReservation();
+    }
 
-        ConfirmZone();   // ¾ÈÀüÀåÄ¡: È¤½Ã ¶° ÀÖ´Â Àç·á°¡ ³²¾Æ ÀÖÀ¸¸é È®Á¤
-
+    private void ReturnReservation()
+    {
         foreach (KeyValuePair<IngredientBin, int> pair in reservedLeft)
             pair.Key.Return(pair.Value);
-
         reservedLeft.Clear();
-        IsFinished = true;
+        ReservedZone = null;
     }
 
-    // È®Á¤ + ¶° ÀÖ´Â Àç·á¸¦ ÇÕÄ£ °³¼ö. ÁÖ¹®¼­ÀÇ ¡Ü¡Û Ç¥½Ã¿¡ ¾´´Ù. (Å°¸¦ ´©¸£´Â ¼ø°£ ¾ÆÀÌÄÜÀÌ ¹à¾ÆÁö¹Ç·Î)
-    public Dictionary<IngredientData, int> CountAll()
+    // ì´ êµ¬ì—­ì˜ ì‘ì—…ì„œ. ì£¼ë¬¸ì„œì—ëŠ” ê·¸ ë‹¨ê³„ì— í•„ìš”í•œ ì¤„ë§Œ ë³´ì¸ë‹¤ (ê³ ê¸° êµ¬ì—­: MeatÂ·Cheese).
+    public WorkOrder BuildWorkOrder(ZoneType zone)
     {
-        var counts = new Dictionary<IngredientData, int>(confirmed);   // confirmed¸¦ º¹»çÇØ¼­ ½ÃÀÛ
+        var groups = System.Enum.GetValues(typeof(IngredientCategory))
+                                .Cast<IngredientCategory>()
+                                .Where(category => IngredientData.ZoneOf(category) == zone)
+                                .Select(category => category.ToString());
 
-        foreach (PlacedIngredient placed in floating)
-        {
-            counts.TryGetValue(placed.Ingredient, out int count);
-            counts[placed.Ingredient] = count + 1;
-        }
+        var lines = RequiredIn(zone)
+                    .Select(pair => new WorkOrderLine(pair.Key.Category.ToString(), pair.Key,
+                                                      pair.Key.DisplayName, pair.Value));
 
-        return counts;
+        return new WorkOrder($"#{Order.Number} {Recipe.DisplayName}", groups, lines,
+                             footer: $"{Recipe.Price:N0}ì›");
     }
 }

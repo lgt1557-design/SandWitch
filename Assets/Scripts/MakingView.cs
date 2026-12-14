@@ -1,0 +1,143 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 제조 화면의 글자들 (기획서 4.2 배치: 위 영수증 줄, 가운데 왼쪽 도마, 아래 키 격자).
+// 보여 주기만 한다. 정보는 MakingController·MakingLine에서 읽는다.
+// TODO(임시): 회색 임시 UI(legacy Text). 2주차에 HTML 시안으로 골라서 바꾼다.
+public class MakingView : MonoBehaviour
+{
+    [SerializeField] private MakingController controller;
+    [SerializeField] private MakingLine line;
+
+    [Header("글자")]
+    [SerializeField] private Text receiptText;        // 지금 만드는 영수증 (가운데, 강조)
+    [SerializeField] private Text nextReceiptsText;   // 다음 영수증들 (오른쪽)
+    [SerializeField] private Text boardText;          // 도마 위 샌드위치
+    [SerializeField] private Text verdictText;        // Perfect / Good / Bad (샌드위치 바로 위, 구현 중 결정 2026-12-14)
+    [SerializeField] private Text comboText;
+    [SerializeField] private Text statusText;         // 구역, 대기열, 오븐
+    [SerializeField] private Text messageText;
+    [SerializeField] private Text lastResultText;
+
+    [Header("판정 연출 (입력을 막지 않는다)")]
+    [SerializeField] private Color perfectColor = new Color(1f, 0.85f, 0.2f);
+    [SerializeField] private Color goodColor = new Color(0.5f, 0.9f, 0.5f);
+    [SerializeField] private Color badColor = new Color(0.95f, 0.35f, 0.35f);
+    [SerializeField, Min(0f)] private float verdictHoldSeconds = 0.5f;
+    [SerializeField, Min(0f)] private float verdictFadeSeconds = 0.4f;
+    [SerializeField, Min(0)] private int maxNextReceipts = 3;
+
+    private void Start()
+    {
+        controller.ZoneSubmitted += ShowVerdict;
+        verdictText.text = "";
+        comboText.text = "";
+    }
+
+    private void OnDestroy()
+    {
+        if (controller != null)
+            controller.ZoneSubmitted -= ShowVerdict;
+    }
+
+    private void Update()
+    {
+        MakingStation station = controller.CurrentStation;
+
+        receiptText.text = station.Session != null
+            ? WorkSheetText.Build(station.Session.Order, station.Session)
+            : "대기 중인 주문 없음";
+
+        nextReceiptsText.text = BuildNextReceipts(station);
+        boardText.text = BuildBoard(station);
+        statusText.text = BuildStatus();
+        messageText.text = controller.Message;
+        lastResultText.text = line.LastResult != null ? line.LastResult.ToString() : "";
+    }
+
+    private void ShowVerdict(TypingVerdict verdict)
+    {
+        verdictText.text = verdict switch
+        {
+            TypingVerdict.Perfect => "Perfect!",
+            TypingVerdict.Good => "Good",
+            _ => "Bad"
+        };
+        Color color = verdict switch
+        {
+            TypingVerdict.Perfect => perfectColor,
+            TypingVerdict.Good => goodColor,
+            _ => badColor
+        };
+
+        verdictText.DOKill();
+        verdictText.transform.DOKill();
+        verdictText.color = color;
+        verdictText.transform.localScale = Vector3.one;
+        verdictText.transform.DOPunchScale(Vector3.one * 0.3f, 0.2f);
+        verdictText.DOFade(0f, verdictFadeSeconds).SetDelay(verdictHoldSeconds);
+
+        int combo = controller.Combo.Combo;
+        comboText.text = combo >= 2 ? $"{combo} Combo" : "";
+    }
+
+    private string BuildNextReceipts(MakingStation station)
+    {
+        IEnumerable<Sandwich> next = station.Queue.Items
+                                            .Where(s => s != station.Current)
+                                            .Take(maxNextReceipts);
+        return string.Join("\n\n", next.Select(s => WorkSheetText.Build(s.BuildWorkOrder(station.Zone.Type), null)));
+    }
+
+    private static string BuildBoard(MakingStation station)
+    {
+        Sandwich sandwich = station.Current;
+        if (sandwich == null)
+            return "(도마 비어 있음)";
+
+        var sb = new StringBuilder();
+        sb.AppendLine($"빵: {sandwich.Bread.DisplayName}");
+
+        string stacked = string.Join(", ", sandwich.Confirmed.Select(pair => $"{pair.Key.DisplayName} x{pair.Value}"));
+        sb.AppendLine($"쌓임: {(stacked.Length > 0 ? stacked : "-")}");
+
+        string floating = string.Join(" ", sandwich.Floating.Select(p => p.Ingredient.DisplayName));
+        sb.Append($"떠 있음: {(floating.Length > 0 ? floating : "-")}");
+        return sb.ToString();
+    }
+
+    private string BuildStatus()
+    {
+        var sb = new StringBuilder();
+        string zoneName = controller.CurrentZone == ZoneType.Meat ? "고기 구역" : "야채 구역";
+        sb.AppendLine($"<b>{zoneName}</b>   (← 고기 / 야채 →, F5 통 채우기)");
+        sb.AppendLine($"고기 {line.MeatQueue.Count}/{line.MeatQueue.Limit} → 오븐 {line.Oven.Slots.Count}/{line.Oven.Capacity} → 야채 {line.VegetableQueue.Count}/{line.VegetableQueue.Limit}");
+
+        foreach (OvenSlot slot in line.Oven.Slots)
+        {
+            if (line.Oven.IsBaked(slot))
+                sb.AppendLine($"<color=#ff5a5a>빵이 타는 중! #{slot.Sandwich.Order.Number} {line.Oven.HoldLeft(slot):F1}초</color>");
+            else
+                sb.AppendLine($"오븐 #{slot.Sandwich.Order.Number} {line.Oven.BakeSeconds - slot.Elapsed:F1}초");
+        }
+
+        foreach (ZoneType zone in new[] { ZoneType.Meat, ZoneType.Vegetable })
+        {
+            if (zone == controller.CurrentZone)
+                continue;
+            MakingStation other = controller.StationOf(zone);
+            if (other.Current != null && other.LeftAt.HasValue)
+            {
+                float left = line.Rules.AbandonSeconds - (Time.time - other.LeftAt.Value);
+                sb.AppendLine($"두고 온 샌드위치 #{other.Current.Order.Number} ({left:F0}초 뒤 재료 반환)");
+            }
+        }
+
+        sb.Append($"Perfect {controller.Combo.PerfectCount} | 최고 콤보 {controller.Combo.BestCombo} | 탄 빵 {line.BurnedCount}");
+        return sb.ToString();
+    }
+}

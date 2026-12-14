@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [Serializable]
-public class RecipeItem //Àç·á,¾ç
+public class RecipeItem //ì¬ë£Œ,ì–‘
 {
     [SerializeField] private IngredientData ingredient;
     [SerializeField, Min(1)] private int amount = 1;
@@ -12,7 +12,7 @@ public class RecipeItem //Àç·á,¾ç
     public int Amount => amount;
 }
 
-// Ä¿½ºÅÒ/½ºÆä¼È »÷µåÀ§Ä¡(¼Õ´ÔÀÌ Àç·á¸¦ Á¤ÇÔ)´Â ³ªÁß¿¡ "ÁÖ¹®" Å¬·¡½º¸¦ µû·Î ¸¸µé ¶§ ´Ù·é´Ù.
+// ì»¤ìŠ¤í…€/ìŠ¤í˜ì…œ ìƒŒë“œìœ„ì¹˜(ì†ë‹˜ì´ ì¬ë£Œë¥¼ ì •í•¨)ëŠ” ë‚˜ì¤‘ì— "ì£¼ë¬¸" í´ë˜ìŠ¤ë¥¼ ë”°ë¡œ ë§Œë“¤ ë•Œ ë‹¤ë£¬ë‹¤.
 [CreateAssetMenu(fileName = "NewRecipe", menuName = "Sandwich/Recipe")]
 public class SandwichRecipe : ScriptableObject
 {
@@ -23,22 +23,22 @@ public class SandwichRecipe : ScriptableObject
 
     public string DisplayName => displayName;
     public BreadData Bread => bread;
-    // IReadOnlyList: ¹Û¿¡¼­´Â ÀĞ±â¸¸ ÇÒ ¼ö ÀÖ´Ù. Add, Remove ºÒ°¡ÇÏ°Ô ÇÏ±â À§ÇØ¼­.
+    // IReadOnlyList: ë°–ì—ì„œëŠ” ì½ê¸°ë§Œ í•  ìˆ˜ ìˆë‹¤. Add, Remove ë¶ˆê°€í•˜ê²Œ í•˜ê¸° ìœ„í•´ì„œ.
     public IReadOnlyList<RecipeItem> Items => items;
     public int Price => price;
 
-    // "Àç·á ¡æ ÇÊ¿äÇÑ Àå ¼ö" Ç¥¸¦ »õ·Î ¸¸µé¾î µ¹·ÁÁØ´Ù.
-    // ½Ç¼ö·Î °°Àº Àç·á¸¦ µÎ ÁÙ¿¡ Àû¾îµµ ÇÕÃÄ¼­ °è»êµÈ´Ù. (ÇÜ x2, ÇÜ x2 ¡æ ÇÜ 4)
-    // ¿¹¾à(Sandwich)°ú ÆÇÁ¤(SandwichJudge)ÀÌ µÑ ´Ù ÀÌ Ç¥¸¦ ¾´´Ù.
+    // "ì¬ë£Œ â†’ í•„ìš”í•œ ì¥ ìˆ˜" í‘œë¥¼ ìƒˆë¡œ ë§Œë“¤ì–´ ëŒë ¤ì¤€ë‹¤.
+    // ì‹¤ìˆ˜ë¡œ ê°™ì€ ì¬ë£Œë¥¼ ë‘ ì¤„ì— ì ì–´ë„ í•©ì³ì„œ ê³„ì‚°ëœë‹¤. (í–„ x2, í–„ x2 â†’ í–„ 4)
+    // ì˜ˆì•½(Sandwich)ê³¼ íŒì •(SandwichJudge)ì´ ë‘˜ ë‹¤ ì´ í‘œë¥¼ ì“´ë‹¤.
     public Dictionary<IngredientData, int> BuildRequiredAmounts()
     {
-        var required = new Dictionary<IngredientData, int>();//varÀº ÇÑ¹ø ¼±¾ğÇÏ¸é Å¸ÀÔÀÌ °íÁ¤µÊ. ¼º´É»ó ¹®Á¦ Å©°Ô ¾øÀ½
+        var required = new Dictionary<IngredientData, int>();//varì€ í•œë²ˆ ì„ ì–¸í•˜ë©´ íƒ€ì…ì´ ê³ ì •ë¨. ì„±ëŠ¥ìƒ ë¬¸ì œ í¬ê²Œ ì—†ìŒ
 
         foreach (RecipeItem item in items)
         {
             if (item.Ingredient == null)
                 continue;
-            //amount¸¦ Ã£´Â°Ô ¾Æ´Ï¶ó Ç¥¿¡ °ªÀÌ ÀÖ´ÂÁö Ã£´Â°ÅÀÓ.
+            //amountë¥¼ ì°¾ëŠ”ê²Œ ì•„ë‹ˆë¼ í‘œì— ê°’ì´ ìˆëŠ”ì§€ ì°¾ëŠ”ê±°ì„.
             required.TryGetValue(item.Ingredient, out int current);
             required[item.Ingredient] = current + item.Amount;
         }
