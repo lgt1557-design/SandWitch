@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54db85dcf8f4dc646839a21f98af84e5, type: 3}
+  m_Name: BattleRules
+  m_EditorClassIdentifier: Assembly-CSharp::BattleRules
+  maxHp: 100
+  maxStamina: 100
+  staminaPerSecond: 5
+  moveCost: 10
+  moveSeconds: 0.4
+  skill1:
+    name: "\uC2A4\uD0AC1"
+    staminaCost: 20
+    damage: 20
+    seconds: 0.6
+    hitDistances: 01000000
+  skill2:
+    name: "\uC2A4\uD0AC2"
+    staminaCost: 35
+    damage: 40
+    seconds: 0.8
+    hitDistances: 01000000
+  guardCost: 15
+  guardSeconds: 2
+  guardAbsorb: 50
+  healCost: 25
+  healAmount: 20
+  healSeconds: 0.5
+  emergencyRecoveryEquipped: 0
+  emergencyRecoveryAmount: 50
+  emergencyRecoveryUses: 3
+  hitPauseSeconds: 0.4
+  spots:
+  - name: "\uC2DC\uC791"
+    enemySeatDistances: 01000000020000000300000002000000
+    moveTargets: 010000000200000003000000
+  - name: "\uC67C\uCABD"
+    enemySeatDistances: 02000000010000000200000003000000
+    moveTargets: 020000000300000000000000
+  - name: "\uBC18\uB300\uD3B8"
+    enemySeatDistances: 03000000020000000100000002000000
+    moveTargets: 030000000000000001000000
+  - name: "\uC624\uB978\uCABD"
+    enemySeatDistances: 02000000030000000200000001000000
+    moveTargets: 000000000100000002000000
+  enemySeats:
+  - neighbors: 0100000003000000
+  - neighbors: 0000000002000000
+  - neighbors: 0100000003000000
+  - neighbors: 0000000002000000
+  enemies:
+  - enemy: {fileID: 11400000, guid: 05d17b796b3d98d4b868673cd39f4128, type: 2}
+    seat: 0
+  - enemy: {fileID: 11400000, guid: ff01258f272a4bd48bc2bf22cbba558c, type: 2}
+    seat: 1
+  - enemy: {fileID: 11400000, guid: 1e70f5e2a2013b94eab7f7f5e1cb7941, type: 2}
+    seat: 2

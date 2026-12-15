@@ -27,6 +27,8 @@ public class KeyGridView : MonoBehaviour
     {
         public Image Background;
         public Text LabelText;
+        public Image DimFill;      // 아래에서 차오르는 채움. 필요한 칸만 만든다 (밤 전투의 체력·기력 칸)
+        public Image BrightFill;
         public bool Open;
     }
 
@@ -44,6 +46,34 @@ public class KeyGridView : MonoBehaviour
         cell.LabelText.text = label;
         cell.Background.DOKill();
         cell.Background.color = open ? openColor : closedColor;
+    }
+
+    // 글자만 바꾼다. 반짝임을 끊지 않아서 매 프레임 불러도 된다.
+    public void SetLabel(Key key, string label)
+    {
+        if (cells.TryGetValue(key, out Cell cell))
+            cell.LabelText.text = label;
+    }
+
+    // 칸을 아래에서 위로 채운다 (0~1). bright까지 밝게, 그 위로 total까지 흐리게.
+    // 예: 기력 칸 = 남는 기력은 밝게, 조합 중인 명령이 예약한 기력은 흐리게.
+    public void SetFill(Key key, float bright, float total, Color color)
+    {
+        if (!cells.TryGetValue(key, out Cell cell))
+            return;
+
+        if (cell.DimFill == null)
+        {
+            cell.DimFill = CreateFill(cell, "DimFill", 0);
+            cell.BrightFill = CreateFill(cell, "BrightFill", 1);
+        }
+
+        color.a = 0.3f;
+        cell.DimFill.color = color;
+        color.a = 0.6f;
+        cell.BrightFill.color = color;
+        cell.DimFill.rectTransform.anchorMax = new Vector2(1f, Mathf.Clamp01(total));
+        cell.BrightFill.rectTransform.anchorMax = new Vector2(1f, Mathf.Clamp01(bright));
     }
 
     // 눌렀을 때 반짝임. 받아들인 입력은 흰색, 받아들이지 않은 입력(닫힌 칸, 틀린 키)은 빨간색.
@@ -102,6 +132,22 @@ public class KeyGridView : MonoBehaviour
         Text labelText = CreateText(rect, "LabelText", font, Mathf.RoundToInt(cellSize * 0.2f), TextAnchor.MiddleCenter);
 
         return new Cell { Background = background, LabelText = labelText, Open = false };
+    }
+
+    private static Image CreateFill(Cell cell, string name, int order)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        var rect = (RectTransform)go.transform;
+        rect.SetParent(cell.Background.transform, false);
+        rect.SetSiblingIndex(order);   // 글자보다 뒤에 그린다
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+
+        var image = go.GetComponent<Image>();
+        image.raycastTarget = false;
+        return image;
     }
 
     private static Text CreateText(RectTransform parent, string name, Font font, int fontSize, TextAnchor alignment)

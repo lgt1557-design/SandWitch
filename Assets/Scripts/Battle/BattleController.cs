@@ -1,0 +1,191 @@
+using System;
+using System.Collections.Generic;
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// 싸우는 손 (플레이어). 공통 틀 1층의 키 입력을 전투 행동으로 바꿔 명령을 조합하고, Enter로 실행한다.
+// 규칙과 계산은 Battle이 한다. 여기서는 전투의 시간을 흘려보내고 키 격자에 상태를 쓴다.
+public class BattleController : MonoBehaviour
+{
+    [SerializeField] private BattleRules rules;
+    [SerializeField] private TypingInput typingInput;
+    [SerializeField] private KeyGridView grid;
+
+    [Header("키 격자 색 (임시)")]
+    [SerializeField] private Color hpColor = new Color(0.85f, 0.3f, 0.3f);
+    [SerializeField] private Color staminaColor = new Color(0.95f, 0.75f, 0.2f);
+
+    // 밤전투 2장 기본 배치를 낮의 9칸(QWE/ASD/ZXC)과 같은 위치에 놓는다. ZXC는 빈칸.
+    private static readonly Dictionary<Key, BattleAction> KeyActions = new Dictionary<Key, BattleAction>
+    {
+        [Key.Q] = BattleAction.Heal,
+        [Key.W] = BattleAction.Guard,
+        [Key.E] = BattleAction.StaminaSkill,
+        [Key.A] = BattleAction.Skill1,
+        [Key.S] = BattleAction.Move,
+        [Key.D] = BattleAction.Skill2,
+    };
+
+    public Battle Battle { get; private set; }
+    private const string ExecutingMessage = "아직 실행 중입니다.";
+
+    public string Message { get; private set; } = "";
+    public bool IsPaused { get; private set; }
+    public float Speed { get; set; } = 1f;   // 디버그 속도 배율 (8장)
+
+    private InputAction escapeAction;
+    private IReadOnlyList<EnemyPlacement> placements;
+
+    public event Action BattleStarted;
+    public event Action EnterRejected;   // 실행 중에 Enter를 눌렀다
+
+    private void Awake()
+    {
+        escapeAction = new InputAction("BattleEscape", InputActionType.Button, "<Keyboard>/escape");
+        escapeAction.performed += _ => TogglePause();
+    }
+
+    private void OnEnable() => escapeAction.Enable();
+    private void OnDisable() => escapeAction.Disable();
+
+    private void Start()
+    {
+        typingInput.KeyPressed += OnKey;
+        typingInput.BackspacePressed += OnBackspace;
+        typingInput.EnterPressed += OnEnter;
+        StartBattle(rules.enemies);
+    }
+
+    private void OnDestroy()
+    {
+        escapeAction.Dispose();
+        if (typingInput == null)
+            return;
+        typingInput.KeyPressed -= OnKey;
+        typingInput.BackspacePressed -= OnBackspace;
+        typingInput.EnterPressed -= OnEnter;
+    }
+
+    private void Update()
+    {
+        if (!IsPaused)
+            Battle.Tick(Time.deltaTime * Speed);
+        if (!Battle.IsExecuting && Message == ExecutingMessage)
+            Message = "";
+        RefreshGauges();
+    }
+
+    // 설정창이 열린 동안 전투는 완전히 멈춘다: 게이지, 명령 실행, 연출, 타이핑. (9장)
+    public void TogglePause()
+    {
+        if (!IsPaused && Battle.Outcome != BattleOutcome.Fighting)
+            return;
+        SetPaused(!IsPaused);
+    }
+
+    private void SetPaused(bool paused)
+    {
+        IsPaused = paused;
+        typingInput.enabled = !paused;
+        if (paused)
+            DOTween.PauseAll();
+        else
+            DOTween.PlayAll();
+    }
+
+    public void Retreat()
+    {
+        SetPaused(false);
+        Battle.Retreat();
+    }
+
+    public void StartBattle(IReadOnlyList<EnemyPlacement> enemies)
+    {
+        SetPaused(false);
+        placements = enemies;
+        Battle = new Battle(rules, placements);
+        Battle.Logged += line => Debug.Log($"[전투] {line}");
+        Message = "";
+
+        foreach (Key key in TypingKeyLayout.AllKeys)
+            grid.SetCell(key, KeyActions.TryGetValue(key, out BattleAction action) ? NameOf(action) : "",
+                         KeyActions.ContainsKey(key));
+        RefreshGauges();
+        BattleStarted?.Invoke();
+    }
+
+    private void OnKey(Key key)
+    {
+        if (Battle.Outcome != BattleOutcome.Fighting || !KeyActions.TryGetValue(key, out BattleAction action))
+        {
+            grid.Flash(key, false);
+            return;
+        }
+
+        // 패시브 기력 스킬: 눌러도 아무 일도 없다 (2장). 깜빡이면 기력 부족으로 보인다.
+        if (action == BattleAction.StaminaSkill && !rules.emergencyRecoveryEquipped)
+            return;
+
+        CommandAddResult result = Battle.Command.TryAdd(key, action, Battle.Stamina, Battle.RecoveryUsesLeft);
+        Message = result switch
+        {
+            CommandAddResult.NotEnoughStamina => "기력이 부족합니다.",
+            CommandAddResult.MoveAlreadyUsed => "이동은 Enter 한 번에 한 번만 넣을 수 있습니다.",
+            CommandAddResult.NoEffect => "긴급 회복을 모두 썼습니다.",
+            _ => ""
+        };
+
+        grid.Flash(key, result == CommandAddResult.Added);
+        if (result == CommandAddResult.NotEnoughStamina)
+            grid.Flash(Key.E, false);   // 기력 칸이 깜빡여 알려 준다 (5.1)
+    }
+
+    private void OnBackspace()
+    {
+        if (Battle.Command.RemoveLast())
+            Message = "";
+    }
+
+    private void OnEnter()
+    {
+        // TODO(임시): 전투가 끝나면 Enter로 다시 시작. 하루 사이클이 생기면 다음 날로 넘어간다.
+        if (Battle.Outcome != BattleOutcome.Fighting)
+        {
+            StartBattle(placements);
+            return;
+        }
+
+        if (Battle.IsExecuting)
+        {
+            Message = ExecutingMessage;
+            EnterRejected?.Invoke();
+            return;
+        }
+
+        if (Battle.TryExecute())
+            Message = "";
+    }
+
+    // 체력 칸과 기력 칸은 상태를 보여 주는 UI이기도 하다 (2장).
+    private void RefreshGauges()
+    {
+        float hp = (float)Battle.Hp / rules.maxHp;
+        grid.SetFill(Key.Q, hp, hp, hpColor);
+        grid.SetLabel(Key.Q, $"체력\n{Battle.Hp}");
+
+        float free = Mathf.Max(0f, Battle.Stamina + Battle.Command.Recovery - Battle.Command.Cost);
+        grid.SetFill(Key.E, free / rules.maxStamina, Battle.Stamina / rules.maxStamina, staminaColor);
+        grid.SetLabel(Key.E, $"기력\n{Mathf.FloorToInt(free)}");
+    }
+
+    public string NameOf(BattleAction action) => action switch
+    {
+        BattleAction.Heal => "체력",
+        BattleAction.Guard => "가드",
+        BattleAction.StaminaSkill => "기력",
+        BattleAction.Skill1 => rules.skill1.name,
+        BattleAction.Skill2 => rules.skill2.name,
+        _ => "이동"
+    };
+}
