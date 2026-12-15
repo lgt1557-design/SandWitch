@@ -12,6 +12,7 @@ public class BattleEnemy
     public int? TargetSpot { get; private set; }    // 공격 모션 중에 노리는 플레이어 자리. 모션 중이 아니면 null
     public float MotionLeft { get; private set; }
     public float DefendLeft { get; private set; }
+    public int FollowsLeft { get; private set; }    // 이번 방어에서 플레이어를 더 따라갈 수 있는 횟수
 
     public bool IsAlive => Hp > 0;
     public bool IsAttacking => TargetSpot.HasValue;
@@ -69,8 +70,11 @@ public class BattleEnemy
     public void StartDefend()
     {
         DefendLeft = Data.DefendSeconds;
+        FollowsLeft = Data.DefendFollows;
         Charge = 0f;
     }
+
+    public void UseFollow() => FollowsLeft--;
 
     // 방어가 끝난 순간 true.
     public bool AdvanceDefend(float seconds)

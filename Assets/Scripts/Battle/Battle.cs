@@ -244,6 +244,10 @@ public class Battle
             if (enemy.AdvanceDefend(dt))
                 Log($"{enemy.Data.DisplayName} 방어 끝");
 
+            // 플레이어가 옆으로 빠지면 방패를 든 채 따라간다. 게이지가 아니므로 연출 중에도 움직인다.
+            if (enemy.IsDefending && enemy.FollowsLeft > 0 && MoveToFront(enemy))
+                enemy.UseFollow();
+
             if (paused)
                 continue;
 
@@ -267,6 +271,7 @@ public class Battle
         {
             enemy.StartDefend();
             Log($"{enemy.Data.DisplayName} 방어 시작");
+            MoveToFront(enemy);
         }
         else if (enemy.IsMoveCharged)
         {
@@ -274,22 +279,41 @@ public class Battle
         }
     }
 
-    // 이웃한 자리 중 원하는 거리에 가장 가까운 곳으로 한 칸 간다. 같으면 빈자리를 먼저 고른다.
-    // 다른 적이 서 있으면 서로 자리를 바꾼다. (3장)
+    // 이동 게이지가 찼을 때. 원거리는 반대편으로 한 번에, 나머지는 원하는 거리에 가까워지게 옆자리로 한 칸.
     private void MoveEnemy(BattleEnemy enemy)
     {
         int[] distances = Rules.spots[Spot].enemySeatDistances;
-        int target = Rules.enemySeats[enemy.Seat].neighbors
-            .OrderBy(seat => enemy.Data.DistanceGap(distances[seat]))
-            .ThenBy(seat => EnemyAt(seat) == null ? 0 : 1)
-            .First();
+        int target = enemy.Data.JumpDistance > 0
+            ? SeatAtDistance(enemy.Data.JumpDistance)
+            : Rules.enemySeats[enemy.Seat].neighbors
+                .OrderBy(seat => enemy.Data.DistanceGap(distances[seat]))
+                .ThenBy(seat => EnemyAt(seat) == null ? 0 : 1)
+                .First();
+        MoveToSeat(enemy, target);
+    }
 
+    // 방패: 플레이어 바로 앞으로 즉시 간다. 이미 앞이거나, 앞에서 다른 적이 방어 중이면 가지 않는다.
+    private bool MoveToFront(BattleEnemy enemy)
+    {
+        int front = SeatAtDistance(1);
+        if (enemy.Seat == front || EnemyAt(front) is { IsDefending: true })
+            return false;
+        MoveToSeat(enemy, front);
+        return true;
+    }
+
+    // 다른 적이 서 있으면 서로 자리를 바꾼다. (3장)
+    private void MoveToSeat(BattleEnemy enemy, int target)
+    {
         BattleEnemy other = EnemyAt(target);
         other?.MoveTo(enemy.Seat, false);
         enemy.MoveTo(target, true);
         Log($"{enemy.Data.DisplayName} 이동 → 거리 {DistanceTo(enemy)}" +
             (other != null ? $" ({other.Data.DisplayName}와 자리 교환)" : ""));
     }
+
+    private int SeatAtDistance(int distance) =>
+        System.Array.IndexOf(Rules.spots[Spot].enemySeatDistances, distance);
 
     private BattleEnemy EnemyAt(int seat) => enemies.Find(e => e.IsAlive && e.Seat == seat);
 

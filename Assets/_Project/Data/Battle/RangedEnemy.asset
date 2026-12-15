@@ -22,6 +22,8 @@ MonoBehaviour:
   canDefend: 0
   defendChargeSeconds: 7
   defendSeconds: 3
+  defendFollows: 1
   minDistance: 2
   maxDistance: 3
   moveChargeSeconds: 5
+  jumpDistance: 3

@@ -20,12 +20,16 @@ public class EnemyData : ScriptableObject
     [SerializeField] private bool canDefend = false;
     [SerializeField, Min(0.1f)] private float defendChargeSeconds = 7f;
     [SerializeField, Min(0.1f)] private float defendSeconds = 3f;
+    [Tooltip("방어하는 동안 플레이어가 이동하면 다시 앞으로 따라가는 횟수")]
+    [SerializeField, Min(0)] private int defendFollows = 1;
 
     [Header("이동 (연두 게이지)")]
     [Tooltip("플레이어와의 거리가 이 범위를 벗어났을 때만 이동 게이지가 찬다")]
     [SerializeField, Range(1, 3)] private int minDistance = 1;
     [SerializeField, Range(1, 3)] private int maxDistance = 2;
     [SerializeField, Min(0.1f)] private float moveChargeSeconds = 6f;
+    [Tooltip("0: 옆자리로 한 칸씩. 1~3: 플레이어와의 거리가 이 값인 자리로 한 번에 간다 (3 = 반대편)")]
+    [SerializeField, Range(0, 3)] private int jumpDistance = 0;
 
     public string DisplayName => displayName;
     public int MaxHp => maxHp;
@@ -37,7 +41,9 @@ public class EnemyData : ScriptableObject
     public bool CanDefend => canDefend;
     public float DefendChargeSeconds => defendChargeSeconds;
     public float DefendSeconds => defendSeconds;
+    public int DefendFollows => defendFollows;
     public float MoveChargeSeconds => moveChargeSeconds;
+    public int JumpDistance => jumpDistance;
 
     // 원하는 거리에서 몇 칸 벗어났는가. 0이면 움직일 필요가 없다.
     public int DistanceGap(int distance) =>

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GuardEnemy
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   displayName: "\uBC29\uC5B4"
-  maxHp: 80
+  maxHp: 100
   canAttack: 0
   attackRange: 1
   attackChargeSeconds: 4
@@ -22,6 +22,8 @@ MonoBehaviour:
   canDefend: 1
   defendChargeSeconds: 7
   defendSeconds: 3
+  defendFollows: 1
   minDistance: 1
   maxDistance: 1
-  moveChargeSeconds: 5
+  moveChargeSeconds: 3
+  jumpDistance: 0
