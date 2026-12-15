@@ -53,10 +53,10 @@ public class PrepView : MonoBehaviour
             : BuildNothingLeft();
         nextText.text = $"<b>다음 재료</b>\n{string.Join("\n", controller.Tray.Skip(1).Select(item => item.DisplayName))}";
         stockText.text = BuildStock();
-        messageText.text = controller.Message;
+        messageText.text = controller.IsReadyToFinish ? "Enter: 완료" : controller.Message;
     }
 
-    private string BuildNothingLeft() => controller.Stock.BackupCount >= controller.Stock.BackupLimit
+    private string BuildNothingLeft() => controller.Stock.BackupSpace <= 0
         ? "백업 냉장고가 꽉 찼습니다."
         : "손질할 재료가 없습니다.";
 

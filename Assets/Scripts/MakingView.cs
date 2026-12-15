@@ -114,7 +114,7 @@ public class MakingView : MonoBehaviour
     {
         var sb = new StringBuilder();
         string zoneName = line.QueueOf(controller.CurrentZone).Name;
-        sb.AppendLine($"<b>{zoneName}</b>   ({(controller.ArrowZonesForTest ? "← →: 구역 이동" : "Esc: 매장으로")}, F5 통 채우기)");
+        sb.AppendLine($"<b>{zoneName}</b>   ({(controller.ArrowZonesForTest ? "← →: 구역 이동" : "Esc: 매장으로")}{(controller.NeedsTestRefill ? ", F5 통 채우기" : "")})");
         sb.AppendLine($"고기 {line.MeatQueue.Count}/{line.MeatQueue.Limit} → 오븐 {line.Oven.Slots.Count}/{line.Oven.Capacity} → 야채 {line.VegetableQueue.Count}/{line.VegetableQueue.Limit} → 포장 {line.PackagingQueue.Count}/{line.PackagingQueue.Limit}");
 
         foreach (OvenSlot slot in line.Oven.Slots)

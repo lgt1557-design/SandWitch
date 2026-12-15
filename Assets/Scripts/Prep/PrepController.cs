@@ -19,6 +19,7 @@ public class PrepController : MonoBehaviour
     public IngredientData Current => tray.Count > 0 ? tray[0] : null;
     public WorkSession Session { get; private set; }   // 손질할 것이 없으면 null
     public bool IsWorking { get; private set; }
+    public bool IsReadyToFinish => Session != null && Session.ExpectedNext() == null;   // 순서를 다 했다. Enter만 남았다
     public ComboCounter Combo { get; } = new ComboCounter();
     public string Message { get; private set; } = "";
     public PrepRules Rules => rules;
@@ -39,12 +40,15 @@ public class PrepController : MonoBehaviour
         }
 
         typingInput.KeyPressed += OnKey;
+        typingInput.EnterPressed += OnEnter;
     }
 
     private void OnDestroy()
     {
-        if (typingInput != null)
-            typingInput.KeyPressed -= OnKey;
+        if (typingInput == null)
+            return;
+        typingInput.KeyPressed -= OnKey;
+        typingInput.EnterPressed -= OnEnter;
     }
 
     public void Enter()
@@ -79,11 +83,21 @@ public class PrepController : MonoBehaviour
 
         Message = "";
         Session.Add(rules.EntryFor(tool));
-        if (Session.ExpectedNext() == null)
-            FinishCurrent();
     }
 
-    // 마지막 단계(담기)까지 했다. Enter 없이 통이 백업 냉장고로 들어가고 다음 재료로 넘어간다.
+    // 제조와 같이 Enter로 확정한다 (구현 중 결정 2026-12-15). 순서를 다 하기 전의 Enter는 실수로 세지 않는다.
+    private void OnEnter()
+    {
+        if (!IsWorking || Session == null)
+            return;
+
+        if (IsReadyToFinish)
+            FinishCurrent();
+        else
+            Message = "아직 손질이 끝나지 않았습니다.";
+    }
+
+    // 통이 백업 냉장고로 들어가고 다음 재료로 넘어간다.
     private void FinishCurrent()
     {
         IngredientData done = Current;
@@ -118,7 +132,7 @@ public class PrepController : MonoBehaviour
     // 백업이 적은 재료부터 자동으로 가져온다 (구현 중 결정 2026-12-15).
     private void FillTray()
     {
-        int room = Mathf.Min(rules.CarryLimit, Stock.BackupLimit - Stock.BackupCount);
+        int room = Mathf.Min(rules.CarryLimit, Stock.BackupSpace);
         while (tray.Count < room)
         {
             IngredientData next = FindLowestBackup();

@@ -25,6 +25,8 @@ public class MakingController : MonoBehaviour
     public ZoneType CurrentZone { get; private set; } = ZoneType.Meat;
     public bool IsInZone { get; private set; }   // 구역에 들어와 있는가. 매장을 돌아다니는 중이면 false
     public bool ArrowZonesForTest => arrowZonesForTest;
+    // 보충할 방법이 F5뿐인 곳: 포장 구역(사이드는 발주가 생기기 전까지), 매장이 없는 MakingTest 씬.
+    public bool NeedsTestRefill => arrowZonesForTest || CurrentZone == ZoneType.Packaging;
     public MakingStation CurrentStation => stations[CurrentZone];
     public MakingStation StationOf(ZoneType zone) => stations[zone];
     public ComboCounter Combo { get; } = new ComboCounter();
@@ -106,7 +108,7 @@ public class MakingController : MonoBehaviour
             }
             else if (failReason != null)
             {
-                Message = $"{failReason}  (F5: 통 채우기)";
+                Message = $"{failReason}  ({(NeedsTestRefill ? "F5: 통 채우기" : "백업 냉장고에서 R로 통을 가져오세요")})";
             }
         }
     }

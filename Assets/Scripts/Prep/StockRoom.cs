@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 
 // 재료 창고: 손질 전 재료(냉장고·냉동고)와 손질을 마친 통(백업 냉장고). (기획서 4.5 저장 공간)
-// 양만 안다. 손질도 화면도 모른다. 조리대 보충(다음 단계)도 여기서 통을 꺼내 간다.
+// 양만 안다. 손질도 화면도 모른다. 조리대 보충(BinCarrier)도 여기서 통을 꺼내 간다.
+// 꺼낸 통의 자리는 조리대에 합쳐질 때까지 비워 둔다. 그래서 언제든 되돌려 놓을 수 있다.
 public class StockRoom
 {
     private readonly Dictionary<IngredientData, int> raw = new Dictionary<IngredientData, int>();
@@ -9,6 +10,8 @@ public class StockRoom
 
     public int BackupLimit { get; }
     public int BackupCount { get; private set; }
+    public int TakenCount { get; private set; }   // 꺼내서 아직 밖에 있는 통
+    public int BackupSpace => BackupLimit - BackupCount - TakenCount;
 
     public StockRoom(int backupLimit)
     {
@@ -34,7 +37,7 @@ public class StockRoom
     // 손질을 마친 통 하나를 넣는다. 꽉 찼으면 false.
     public bool TryAddBackup(IngredientData ingredient, int units)
     {
-        if (BackupCount >= BackupLimit)
+        if (BackupSpace <= 0)
             return false;
         if (!backup.TryGetValue(ingredient, out List<int> bins))
             backup[ingredient] = bins = new List<int>();
@@ -42,4 +45,27 @@ public class StockRoom
         BackupCount++;
         return true;
     }
+
+    // 보충하려고 통 하나를 꺼낸다. 먼저 넣은 것부터.
+    public bool TryTakeBackup(IngredientData ingredient, out int units)
+    {
+        units = 0;
+        if (BackupOf(ingredient) == 0)
+            return false;
+        units = backup[ingredient][0];
+        backup[ingredient].RemoveAt(0);
+        BackupCount--;
+        TakenCount++;
+        return true;
+    }
+
+    // 꺼낸 통을 되돌려 놓는다.
+    public void ReturnBackup(IngredientData ingredient, int units)
+    {
+        ReleaseTaken();
+        TryAddBackup(ingredient, units);
+    }
+
+    // 꺼낸 통이 조리대에 합쳐졌다. 비워 둔 자리가 풀린다.
+    public void ReleaseTaken() => TakenCount--;
 }

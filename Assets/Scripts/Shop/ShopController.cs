@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,6 +23,9 @@ public class ShopController : MonoBehaviour
 
     public ShopZone CurrentZone { get; private set; }   // 들어가 있는 구역. 매장을 돌아다니는 중이면 null
     public ShopZone NearZone { get; private set; }      // E로 들어갈 수 있는 구역. 없으면 null
+
+    // 구역에 들어가는 순간. 작업이 시작되기 전이라 들고 온 통을 먼저 넣을 수 있다.
+    public event Action<ShopZone> ZoneEntered;
 
     private void Awake()
     {
@@ -63,7 +67,7 @@ public class ShopController : MonoBehaviour
         typingInput.enabled = CurrentZone != null;
     }
 
-    private static ZoneType MakingZoneOf(ShopZoneKind kind) => kind switch
+    public static ZoneType MakingZoneOf(ShopZoneKind kind) => kind switch
     {
         ShopZoneKind.Meat => ZoneType.Meat,
         ShopZoneKind.Vegetable => ZoneType.Vegetable,
@@ -78,6 +82,7 @@ public class ShopController : MonoBehaviour
         CurrentZone = NearZone;
         NearZone = null;
         ApplyMode();   // 화면을 먼저 켜야 키 격자에 글자를 쓸 수 있다
+        ZoneEntered?.Invoke(CurrentZone);
         if (CurrentZone.Kind == ShopZoneKind.Prep)
             prep.Enter();
         else

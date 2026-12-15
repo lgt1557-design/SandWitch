@@ -40,12 +40,13 @@ public class IngredientBin
             Remaining+= amount; 
     }
 
-    public bool TryRestock(int threshold)
+    // 새 통을 합친다. 손질하다 틀린 만큼 새 통의 양이 적을 수 있다.
+    public bool TryRestock(int units, int threshold)
     {
         if(!CanRestock(threshold))
             return false;
 
-        Remaining += Ingredient.UnitsPerBin;
+        Remaining += units;
         return true;
     }
 

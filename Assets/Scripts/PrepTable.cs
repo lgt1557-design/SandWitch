@@ -35,7 +35,7 @@ public class PrepTable : MonoBehaviour
 
     public IngredientZone GetZone(ZoneType type) => zones[type];
 
-    // TODO(임시): 테스트용. 모든 통을 새 통(가득)으로 되돌린다. 보충 시스템(3.1-4단계)이 생기면 지운다.
+    // TODO(임시): 테스트용. 모든 통을 새 통(가득)으로 되돌린다. 사이드를 채울 방법(발주)이 생기면 지운다.
     public void RefillAllForTest()
     {
         foreach (IngredientZone zone in zones.Values)
