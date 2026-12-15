@@ -49,7 +49,7 @@ public class BattleDebugPanel : MonoBehaviour
 
     private void Build()
     {
-        BattleUi.CreateImage(transform, "Back", new Vector2(0f, -227f), new Vector2(300f, 494f), new Color(0.15f, 0.15f, 0.2f, 0.9f));
+        TempUi.CreateImage(transform, "Back", new Vector2(0f, -227f), new Vector2(300f, 494f), new Color(0.15f, 0.15f, 0.2f, 0.9f));
         AddTitle("디버그 (출시 빌드에는 없음)");
 
         AddButton(() => $"속도 {Speeds[speedIndex]}배", () =>
@@ -74,7 +74,7 @@ public class BattleDebugPanel : MonoBehaviour
 
     private void AddTitle(string title)
     {
-        Text text = BattleUi.CreateText(transform, "Title", new Vector2(0f, nextY), ButtonSize, 18, TextAnchor.MiddleCenter);
+        Text text = TempUi.CreateText(transform, "Title", new Vector2(0f, nextY), ButtonSize, 18, TextAnchor.MiddleCenter);
         text.text = title;
         nextY -= 36f;
     }
@@ -82,7 +82,7 @@ public class BattleDebugPanel : MonoBehaviour
     private void AddButton(Func<string> label, Action onClick)
     {
         Text text = null;
-        text = BattleUi.CreateButton(transform, label(), new Vector2(0f, nextY), ButtonSize, 18, () =>
+        text = TempUi.CreateButton(transform, label(), new Vector2(0f, nextY), ButtonSize, 18, () =>
         {
             onClick();
             ApplyCheats();

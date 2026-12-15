@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-// TODO(임시): 전투의 회색 임시 UI를 코드로 그리는 도구. 실제 UI를 만들면 지운다.
-public static class BattleUi
+// TODO(임시): 회색 임시 UI를 코드로 그리는 도구. 실제 UI를 만들면 지운다.
+public static class TempUi
 {
     public static Image CreateImage(Transform parent, string name, Vector2 position, Vector2 size, Color color)
     {

@@ -13,14 +13,14 @@ public class BattlePauseWindow : MonoBehaviour
     private void Awake()
     {
         // 어두운 배경이 화면 전체의 클릭을 막는다.
-        Image shade = BattleUi.CreateImage(transform, "Window", Vector2.zero, new Vector2(4000f, 4000f), new Color(0f, 0f, 0f, 0.75f));
+        Image shade = TempUi.CreateImage(transform, "Window", Vector2.zero, new Vector2(4000f, 4000f), new Color(0f, 0f, 0f, 0.75f));
         shade.raycastTarget = true;
         window = shade.gameObject;
 
-        Text title = BattleUi.CreateText(window.transform, "Title", new Vector2(0f, 130f), new Vector2(600f, 70f), 48, TextAnchor.MiddleCenter);
+        Text title = TempUi.CreateText(window.transform, "Title", new Vector2(0f, 130f), new Vector2(600f, 70f), 48, TextAnchor.MiddleCenter);
         title.text = "일시정지";
-        BattleUi.CreateButton(window.transform, "계속하기 (Esc)", new Vector2(0f, 30f), new Vector2(320f, 70f), 28, controller.TogglePause);
-        BattleUi.CreateButton(window.transform, "후퇴", new Vector2(0f, -60f), new Vector2(320f, 70f), 28, controller.Retreat);
+        TempUi.CreateButton(window.transform, "계속하기 (Esc)", new Vector2(0f, 30f), new Vector2(320f, 70f), 28, controller.TogglePause);
+        TempUi.CreateButton(window.transform, "후퇴", new Vector2(0f, -60f), new Vector2(320f, 70f), 28, controller.Retreat);
         window.SetActive(false);
     }
 

@@ -1,0 +1,149 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 하루의 화면: 낮에는 왼쪽 위 시계, 마감 뒤에는 리뷰·정산·하루 끝 화면. (기획서 4.0, 4.4)
+// 보여 주기만 한다. 정보는 DayController에서 읽는다.
+// TODO(임시): 회색 임시 UI. 시작할 때 스스로 그린다. 디자인은 HTML 시안으로 고른다.
+[RequireComponent(typeof(RectTransform))]
+public class DayView : MonoBehaviour
+{
+    [SerializeField] private DayController controller;
+
+    private Text clockText;
+    private Image page;
+    private Text titleText;
+    private Text bodyText;
+    private Text hintText;
+
+    private void Awake()
+    {
+        clockText = TempUi.CreateText(transform, "Clock", new Vector2(-640f, 440f), new Vector2(560f, 160f), 26, TextAnchor.UpperLeft);
+
+        page = TempUi.CreateImage(transform, "Page", Vector2.zero, new Vector2(4000f, 4000f), new Color(0.12f, 0.12f, 0.15f));
+        titleText = TempUi.CreateText(page.transform, "Title", new Vector2(0f, 420f), new Vector2(1400f, 80f), 52, TextAnchor.MiddleCenter);
+        bodyText = TempUi.CreateText(page.transform, "Body", new Vector2(0f, 10f), new Vector2(1400f, 680f), 28, TextAnchor.UpperLeft);
+        hintText = TempUi.CreateText(page.transform, "Hint", new Vector2(0f, -430f), new Vector2(1400f, 50f), 28, TextAnchor.MiddleCenter);
+    }
+
+    private void Update()
+    {
+        Day day = controller.Day;
+        bool making = day.Phase <= DayPhase.Closing;
+        clockText.gameObject.SetActive(making);
+        page.gameObject.SetActive(day.Phase > DayPhase.Closing && day.Phase != DayPhase.Night);
+
+        if (making)
+            clockText.text = BuildClock(day);
+        else
+            ShowPage(day.Phase);
+    }
+
+    private string BuildClock(Day day)
+    {
+        var sb = new StringBuilder();
+        if (day.Phase == DayPhase.Closing)
+        {
+            sb.AppendLine($"<b>마감  {day.ClockText()}</b>");
+            sb.AppendLine("남은 주문을 모두 내보내면 하루를 정리합니다");
+        }
+        else
+        {
+            int left = Mathf.CeilToInt(day.SecondsLeft);
+            sb.AppendLine($"<b>{day.Period.name}  {day.ClockText()}</b>   (남은 시간 {left / 60}:{left % 60:00})");
+            if (day.Phase == DayPhase.Prep)
+                sb.AppendLine("Enter: 바로 가게 열기");
+        }
+
+        sb.AppendLine($"기다리는 손님 {day.Waiting}/{controller.Rules.waitingLimit}");
+        if (Debug.isDebugBuild)
+            sb.Append("<size=18>F6: 다음 시간대로 (테스트)</size>");
+        return sb.ToString();
+    }
+
+    private void ShowPage(DayPhase phase)
+    {
+        switch (phase)
+        {
+            case DayPhase.Review:
+                titleText.text = $"오늘의 리뷰  ({controller.ReviewPage + 1}/{controller.ReviewPageCount})";
+                bodyText.text = BuildReviews();
+                hintText.text = "Enter: 계속";
+                break;
+            case DayPhase.Settlement:
+                titleText.text = "정산";
+                bodyText.text = BuildSettlement();
+                hintText.text = "Enter: 밤으로";
+                break;
+            case DayPhase.Finished:
+                titleText.text = "하루 끝";
+                bodyText.text = BuildSummary();
+                hintText.text = "Enter: 처음부터 다시";
+                break;
+        }
+    }
+
+    private string BuildReviews()
+    {
+        DayLedger ledger = controller.Ledger;
+        if (ledger.Results.Count == 0)
+            return "오늘은 리뷰가 없습니다.";
+
+        IEnumerable<string> lines = ledger.Results
+            .Skip(controller.ReviewPage * DayController.ReviewsPerPage)
+            .Take(DayController.ReviewsPerPage)
+            .Select(BuildReviewLine);
+        return $"평균 별점 {ledger.AverageStars:F1} / 6\n\n{string.Join("\n", lines)}";
+    }
+
+    private static string BuildReviewLine(SandwichResult result)
+    {
+        string stars = new string('★', result.TotalStars) + new string('☆', 6 - result.TotalStars);
+        string refund = result.IsRefund ? "  <color=#ff5a5a>환불</color>" : "";
+        return $"{stars}  #{result.OrderNumber} {result.MenuName}{refund}   <size=22>{BuildReason(result)}</size>";
+    }
+
+    // 별이 깎인 이유. 예: 햄 1 더 넣음, 양상추 2 빠짐, 늦음 (75초)
+    private static string BuildReason(SandwichResult result)
+    {
+        var reasons = new List<string>();
+        foreach (IngredientDiff diff in result.Diffs)
+        {
+            if (diff.Missing > 0)
+                reasons.Add($"{diff.Ingredient.DisplayName} {diff.Missing} 빠짐");
+            else if (diff.Extra > 0)
+                reasons.Add($"{diff.Ingredient.DisplayName} {diff.Extra} 더 넣음");
+        }
+
+        if (!result.HasStar(StarCategory.Speed))
+            reasons.Add($"늦음 ({result.ElapsedSeconds:F0}초)");
+        return reasons.Count > 0 ? string.Join(", ", reasons) : "완벽해요!";
+    }
+
+    private string BuildSettlement()
+    {
+        DayLedger ledger = controller.Ledger;
+        return $"판매   {ledger.Sales:N0}원\n" +
+               $"팁   +{ledger.Tips:N0}원\n" +
+               $"환불 {ledger.RefundCount}건   -{ledger.RefundLoss:N0}원\n" +
+               $"탄 빵 {ledger.BurnedCount}개   -{ledger.BurnedLoss:N0}원\n" +
+               $"전기세   -{ledger.Electricity:N0}원\n\n" +
+               $"<b><size=40>순이익   {ledger.NetProfit:N0}원</size></b>";
+    }
+
+    private string BuildSummary()
+    {
+        string night = controller.NightOutcome switch
+        {
+            BattleOutcome.Win => "승리",
+            BattleOutcome.Retreat => "후퇴",
+            _ => "패배"
+        };
+        return $"만든 샌드위치   {controller.Ledger.Results.Count}개\n" +
+               $"평균 별점   {controller.Ledger.AverageStars:F1} / 6\n" +
+               $"순이익   {controller.Ledger.NetProfit:N0}원\n" +
+               $"밤 전투   {night}";
+    }
+}

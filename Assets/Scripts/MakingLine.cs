@@ -10,7 +10,7 @@ public class MakingLine : MonoBehaviour
 {
     [SerializeField] private MakingRules rules;
 
-    [Header("TODO(임시): 테스트 주문. 손님·키오스크가 생기면 지운다")]
+    [Header("TODO(임시): MakingTest 씬의 테스트 주문. 비워 두면 주문은 밖(DayController)에서만 들어온다")]
     [SerializeField] private List<SandwichRecipe> testMenu = new List<SandwichRecipe>();
     [Tooltip("고기 구역 대기열을 항상 이 수만큼 채워 둔다 (구현 중 결정 2026-12-14)")]
     [SerializeField, Min(0)] private int testKeepOrders = 5;
@@ -49,6 +49,14 @@ public class MakingLine : MonoBehaviour
         }
     }
 
+    // 키오스크 주문: 고기 구역 대기열에 새 주문을 넣는다. 꽉 찼으면 false.
+    public bool TryAddOrder(SandwichRecipe recipe)
+    {
+        if (MeatQueue.IsFull)
+            return false;
+        return MeatQueue.TryEnqueue(new Sandwich(new SandwichOrder(nextOrderNumber++, recipe, Time.time)));
+    }
+
     // 지금 구역의 대기열. 확정한 샌드위치를 받을 다음 칸이 꽉 찼는지 판단할 때도 쓴다.
     public SandwichQueue QueueOf(ZoneType zone) => zone == ZoneType.Meat ? MeatQueue : VegetableQueue;
 
@@ -85,9 +93,7 @@ public class MakingLine : MonoBehaviour
 
         while (MeatQueue.Count < testKeepOrders && !MeatQueue.IsFull)
         {
-            SandwichRecipe recipe = testMenu[UnityEngine.Random.Range(0, testMenu.Count)];
-            var order = new SandwichOrder(nextOrderNumber++, recipe, Time.time);
-            MeatQueue.TryEnqueue(new Sandwich(order));
+            TryAddOrder(testMenu[UnityEngine.Random.Range(0, testMenu.Count)]);
         }
     }
 }

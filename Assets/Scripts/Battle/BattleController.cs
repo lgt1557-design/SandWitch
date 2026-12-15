@@ -38,6 +38,7 @@ public class BattleController : MonoBehaviour
     private IReadOnlyList<EnemyPlacement> placements;
 
     public event Action BattleStarted;
+    public event Action<BattleOutcome> Closed;   // 전투 화면을 닫을 때. 하루(DayController)가 받아 다음으로 넘어간다
     public event Action EnterRejected;   // 실행 중에 Enter를 눌렀다
 
     private void Awake()
@@ -80,7 +81,11 @@ public class BattleController : MonoBehaviour
     public void TogglePause()
     {
         if (!IsPaused && Battle.Outcome != BattleOutcome.Fighting)
+        {
+            if (Battle.Outcome == BattleOutcome.Lose)
+                Closed?.Invoke(Battle.Outcome);   // 패배: 다시 싸우지 않고 넘어가기 (9장)
             return;
+        }
         SetPaused(!IsPaused);
     }
 
@@ -141,6 +146,12 @@ public class BattleController : MonoBehaviour
             grid.Flash(Key.E, false);   // 기력 칸이 깜빡여 알려 준다 (5.1)
     }
 
+    // 전투가 끝난 화면에 보여 줄 키 안내.
+    public string OutcomeHint =>
+        Closed == null ? "Enter: 다시 시작"
+        : Battle.Outcome == BattleOutcome.Lose ? "Enter: 다시 싸우기    Esc: 하루 마치기"
+        : "Enter: 계속";
+
     private void OnBackspace()
     {
         if (Battle.Command.RemoveLast())
@@ -149,10 +160,13 @@ public class BattleController : MonoBehaviour
 
     private void OnEnter()
     {
-        // TODO(임시): 전투가 끝나면 Enter로 다시 시작. 하루 사이클이 생기면 다음 날로 넘어간다.
         if (Battle.Outcome != BattleOutcome.Fighting)
         {
-            StartBattle(placements);
+            // 패배는 그날 밤부터 다시. 받아 줄 하루가 없으면(BattleTest 씬만 실행) 언제나 다시 시작한다.
+            if (Closed == null || Battle.Outcome == BattleOutcome.Lose)
+                StartBattle(placements);
+            else
+                Closed.Invoke(Battle.Outcome);
             return;
         }
 

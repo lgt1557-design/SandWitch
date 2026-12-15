@@ -162,9 +162,9 @@ public class BattleView : MonoBehaviour
         logText.text = string.Join("\n", log);
         outcomeText.text = battle.Outcome switch
         {
-            BattleOutcome.Win => "승리!\n<size=28>Enter: 다시 시작</size>",
-            BattleOutcome.Lose => "패배\n<size=28>Enter: 다시 시작</size>",
-            BattleOutcome.Retreat => "후퇴\n<size=28>Enter: 다시 시작</size>",
+            BattleOutcome.Win => $"승리!\n<size=28>{controller.OutcomeHint}</size>",
+            BattleOutcome.Lose => $"패배\n<size=28>{controller.OutcomeHint}</size>",
+            BattleOutcome.Retreat => $"후퇴\n<size=28>{controller.OutcomeHint}</size>",
             _ => ""
         };
     }
@@ -224,20 +224,20 @@ public class BattleView : MonoBehaviour
         spotImages = new Image[names.Length];
         for (int i = 0; i < names.Length; i++)
         {
-            Image spot = BattleUi.CreateImage(transform, $"Spot{i}", PositionAt(i, spotRadius), new Vector2(230f, 64f), spotColor);
+            Image spot = TempUi.CreateImage(transform, $"Spot{i}", PositionAt(i, spotRadius), new Vector2(230f, 64f), spotColor);
             spotImages[i] = spot;
-            Text text = BattleUi.CreateText(spot.transform, "Text", Vector2.zero, new Vector2(230f, 64f), 20, TextAnchor.MiddleCenter);
+            Text text = TempUi.CreateText(spot.transform, "Text", Vector2.zero, new Vector2(230f, 64f), 20, TextAnchor.MiddleCenter);
             text.text = names[i];
             if (i == 0)
                 playerText = text;
         }
 
-        commandText = BattleUi.CreateText(transform, "CommandText", new Vector2(0f, -305f), new Vector2(1300f, 40f), 28, TextAnchor.MiddleCenter);
-        messageText = BattleUi.CreateText(transform, "MessageText", new Vector2(0f, -345f), new Vector2(1300f, 34f), 22, TextAnchor.MiddleCenter);
+        commandText = TempUi.CreateText(transform, "CommandText", new Vector2(0f, -305f), new Vector2(1300f, 40f), 28, TextAnchor.MiddleCenter);
+        messageText = TempUi.CreateText(transform, "MessageText", new Vector2(0f, -345f), new Vector2(1300f, 34f), 22, TextAnchor.MiddleCenter);
         messageText.color = new Color(1f, 0.55f, 0.55f);
-        logText = BattleUi.CreateText(transform, "LogText", new Vector2(-720f, -190f), new Vector2(440f, 220f), 17, TextAnchor.LowerLeft);
+        logText = TempUi.CreateText(transform, "LogText", new Vector2(-720f, -190f), new Vector2(440f, 220f), 17, TextAnchor.LowerLeft);
         logText.color = new Color(0.75f, 0.75f, 0.75f);
-        outcomeText = BattleUi.CreateText(transform, "OutcomeText", Vector2.zero, new Vector2(800f, 200f), 80, TextAnchor.MiddleCenter);
+        outcomeText = TempUi.CreateText(transform, "OutcomeText", Vector2.zero, new Vector2(800f, 200f), 80, TextAnchor.MiddleCenter);
         outcomeText.color = new Color(1f, 0.85f, 0.2f);
     }
 
@@ -248,13 +248,13 @@ public class BattleView : MonoBehaviour
         rect.SetParent(transform, false);
         rect.anchoredPosition = PositionAt(RelativeSide(enemy.Seat), enemyRadius);
 
-        Image body = BattleUi.CreateImage(rect, "Body", Vector2.zero, new Vector2(170f, 92f), enemyColor);
-        Text label = BattleUi.CreateText(body.transform, "Label", Vector2.zero, new Vector2(170f, 92f), 18, TextAnchor.MiddleCenter);
+        Image body = TempUi.CreateImage(rect, "Body", Vector2.zero, new Vector2(170f, 92f), enemyColor);
+        Text label = TempUi.CreateText(body.transform, "Label", Vector2.zero, new Vector2(170f, 92f), 18, TextAnchor.MiddleCenter);
 
         // 왼쪽: 장비 게이지(공격 빨강, 방어 파랑), 오른쪽: 이동 게이지(연두). 아래에서 위로 차오른다.
         Image charge = CreateGauge(rect, "Charge", -98f, enemy.Data.CanAttack ? attackGaugeColor : defendGaugeColor);
         Image moveCharge = CreateGauge(rect, "MoveCharge", 98f, moveGaugeColor);
-        Text numbers = BattleUi.CreateText(rect, "Numbers", new Vector2(0f, -56f), new Vector2(300f, 20f), 15, TextAnchor.MiddleCenter);
+        Text numbers = TempUi.CreateText(rect, "Numbers", new Vector2(0f, -56f), new Vector2(300f, 20f), 15, TextAnchor.MiddleCenter);
 
         outcomeText.transform.SetAsLastSibling();
         return new EnemyNode
@@ -266,8 +266,8 @@ public class BattleView : MonoBehaviour
 
     private static Image CreateGauge(Transform parent, string name, float x, Color color)
     {
-        Image back = BattleUi.CreateImage(parent, name + "Back", new Vector2(x, 0f), new Vector2(16f, 92f), new Color(0f, 0f, 0f, 0.6f));
-        Image fill = BattleUi.CreateImage(back.transform, name, Vector2.zero, Vector2.zero, color);
+        Image back = TempUi.CreateImage(parent, name + "Back", new Vector2(x, 0f), new Vector2(16f, 92f), new Color(0f, 0f, 0f, 0.6f));
+        Image fill = TempUi.CreateImage(back.transform, name, Vector2.zero, Vector2.zero, color);
         fill.rectTransform.anchorMin = Vector2.zero;
         fill.rectTransform.anchorMax = new Vector2(1f, 0f);
         return fill;
