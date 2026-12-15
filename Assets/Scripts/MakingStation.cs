@@ -45,10 +45,21 @@ public class MakingStation
         return done;
     }
 
+    // 자리를 떠난다. 아무것도 넣지 않은 샌드위치는 바로 놓아준다(예약 반환, 대기열 맨 앞에 그대로).
+    // 하나라도 넣었으면 "만들다 만 샌드위치"로 자리에 남긴다. (구현 중 결정 2026-12-15)
     public void Leave(float now)
     {
-        if (Current != null)
-            LeftAt = now;
+        if (Current == null)
+            return;
+
+        if (Session.Entries.Count == 0)
+        {
+            Current.CancelZone();
+            Clear();
+            return;
+        }
+
+        LeftAt = now;
     }
 
     public void Return() => LeftAt = null;
