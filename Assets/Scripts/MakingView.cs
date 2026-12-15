@@ -114,7 +114,7 @@ public class MakingView : MonoBehaviour
     {
         var sb = new StringBuilder();
         string zoneName = controller.CurrentZone == ZoneType.Meat ? "고기 구역" : "야채 구역";
-        sb.AppendLine($"<b>{zoneName}</b>   (← 고기 / 야채 →, F5 통 채우기)");
+        sb.AppendLine($"<b>{zoneName}</b>   ({(controller.ArrowZonesForTest ? "← 고기 / 야채 →" : "Esc: 매장으로")}, F5 통 채우기)");
         sb.AppendLine($"고기 {line.MeatQueue.Count}/{line.MeatQueue.Limit} → 오븐 {line.Oven.Slots.Count}/{line.Oven.Capacity} → 야채 {line.VegetableQueue.Count}/{line.VegetableQueue.Limit}");
 
         foreach (OvenSlot slot in line.Oven.Slots)

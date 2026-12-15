@@ -12,16 +12,19 @@ public class MakingController : MonoBehaviour
     [SerializeField] private MakingLine line;
     [SerializeField] private TypingInput typingInput;
     [SerializeField] private KeyGridView grid;
+    [Tooltip("TODO(임시): 매장이 없는 MakingTest 씬에서만 켠다. 시작부터 고기 구역에 있고 ← →로 구역을 오간다")]
+    [SerializeField] private bool arrowZonesForTest = true;
 
     private readonly Dictionary<ZoneType, MakingStation> stations = new Dictionary<ZoneType, MakingStation>();
 
-    // TODO(임시): 매장(걸어가서 E로 줌인)이 생기기 전까지 ← →로 구역을 오간다 (구현 중 결정 2026-12-14).
-    // F5는 통을 다시 채우는 테스트 키.
+    // TODO(임시): ← →는 arrowZonesForTest일 때만. F5는 통을 다시 채우는 테스트 키.
     private InputAction zoneLeftAction;
     private InputAction zoneRightAction;
     private InputAction refillAction;
 
     public ZoneType CurrentZone { get; private set; } = ZoneType.Meat;
+    public bool IsInZone { get; private set; }   // 구역에 들어와 있는가. 매장을 돌아다니는 중이면 false
+    public bool ArrowZonesForTest => arrowZonesForTest;
     public MakingStation CurrentStation => stations[CurrentZone];
     public MakingStation StationOf(ZoneType zone) => stations[zone];
     public ComboCounter Combo { get; } = new ComboCounter();
@@ -48,7 +51,8 @@ public class MakingController : MonoBehaviour
         typingInput.KeyPressed += OnKey;
         typingInput.BackspacePressed += OnBackspace;
         typingInput.EnterPressed += OnEnter;
-        RefreshGrid();
+        if (arrowZonesForTest)
+            EnterZone(ZoneType.Meat);
     }
 
     private void OnEnable()
@@ -87,6 +91,9 @@ public class MakingController : MonoBehaviour
         foreach (MakingStation station in stations.Values)
             if (station.CheckAbandon(Time.time, line.Rules.AbandonSeconds))
                 RefreshGrid();
+
+        if (!IsInZone)
+            return;
 
         // 자리가 비어 있으면 대기열 맨 앞 샌드위치를 맡는다.
         MakingStation current = CurrentStation;
@@ -172,14 +179,30 @@ public class MakingController : MonoBehaviour
 
     private void SwitchZone(ZoneType zone)
     {
-        if (zone == CurrentZone || stations.Count == 0)
+        if (!arrowZonesForTest || zone == CurrentZone || !IsInZone)
             return;
 
-        CurrentStation.Leave(Time.time);
+        LeaveZone();
+        EnterZone(zone);
+    }
+
+    // 구역에 들어온다. 만들다 만 샌드위치가 있으면 이어서 만든다.
+    public void EnterZone(ZoneType zone)
+    {
+        IsInZone = true;
         CurrentZone = zone;
         CurrentStation.Return();
         Message = "";
         RefreshGrid();
+    }
+
+    // 구역에서 나간다. 만들다 만 샌드위치는 자리에 남는다. (4.3 작업 자리)
+    public void LeaveZone()
+    {
+        if (!IsInZone)
+            return;
+        IsInZone = false;
+        CurrentStation.Leave(Time.time);
     }
 
     private void RefillForTest()

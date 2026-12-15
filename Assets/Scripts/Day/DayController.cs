@@ -12,10 +12,8 @@ public class DayController : MonoBehaviour
 {
     [SerializeField] private DayRules rules;
     [SerializeField] private MakingLine line;
-    [Tooltip("낮에만 움직이는 것들 (입력, 조리하는 손, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
+    [Tooltip("낮에만 움직이는 것들 (매장, 조리하는 손, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
     [SerializeField] private Behaviour[] makingParts;
-    [Tooltip("제조 화면의 UI 묶음. 마감 화면과 밤에는 숨긴다")]
-    [SerializeField] private GameObject makingScreen;
     [SerializeField] private Camera dayCamera;
     [Tooltip("화면이 바뀐 직후 Enter를 무시하는 시간. 타이핑하던 Enter로 화면을 넘기지 않게 한다")]
     [SerializeField, Min(0f)] private float enterGuardSeconds = 0.5f;
@@ -108,7 +106,6 @@ public class DayController : MonoBehaviour
         bool making = Day.Phase <= DayPhase.Closing;
         foreach (Behaviour part in makingParts)
             part.enabled = making;
-        makingScreen.SetActive(making);
 
         if (Day.Phase == DayPhase.Night)
             StartCoroutine(OpenNight());
