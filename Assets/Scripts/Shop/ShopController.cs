@@ -2,16 +2,19 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 매장 돌아다니기 ↔ 구역 작업 전환. 구역 앞에서 E로 들어가고 Esc로 나온다. (기획서 4.1)
-// 구역 안에서 무엇을 하는지는 모른다. 제조는 MakingController에 "들어왔다 / 나갔다"만 알린다.
+// 구역 안에서 무엇을 하는지는 모른다. 제조는 MakingController, 손질은 PrepController에 "들어왔다 / 나갔다"만 알린다.
 // 영업이 끝나면 DayController가 이 컴포넌트를 끈다. 그때 구역에서 나온다.
 public class ShopController : MonoBehaviour
 {
     [SerializeField] private PlayerMover player;
     [SerializeField] private ShopCamera shopCamera;
     [SerializeField] private MakingController making;
+    [SerializeField] private PrepController prep;
     [SerializeField] private TypingInput typingInput;
     [Tooltip("제조 화면의 UI 묶음. 구역 안에서만 보인다")]
     [SerializeField] private GameObject makingScreen;
+    [Tooltip("손질 화면의 UI 묶음. 손질대 안에서만 보인다")]
+    [SerializeField] private GameObject prepScreen;
     [SerializeField] private ShopZone[] zones;
 
     private InputAction enterAction;
@@ -60,9 +63,6 @@ public class ShopController : MonoBehaviour
         typingInput.enabled = CurrentZone != null;
     }
 
-    // TODO(손질 단계): 손질대는 아직 들어갈 수 없다.
-    public static bool IsOpen(ShopZone zone) => zone.Kind != ShopZoneKind.Prep;
-
     private static ZoneType MakingZoneOf(ShopZoneKind kind) => kind switch
     {
         ShopZoneKind.Meat => ZoneType.Meat,
@@ -72,13 +72,16 @@ public class ShopController : MonoBehaviour
 
     public void EnterNearZone()
     {
-        if (CurrentZone != null || NearZone == null || !IsOpen(NearZone))
+        if (CurrentZone != null || NearZone == null)
             return;
 
         CurrentZone = NearZone;
         NearZone = null;
-        ApplyMode();   // 제조 화면을 먼저 켜야 키 격자에 글자를 쓸 수 있다
-        making.EnterZone(MakingZoneOf(CurrentZone.Kind));
+        ApplyMode();   // 화면을 먼저 켜야 키 격자에 글자를 쓸 수 있다
+        if (CurrentZone.Kind == ShopZoneKind.Prep)
+            prep.Enter();
+        else
+            making.EnterZone(MakingZoneOf(CurrentZone.Kind));
         shopCamera.ShowZone(CurrentZone);
     }
 
@@ -89,7 +92,8 @@ public class ShopController : MonoBehaviour
 
         CurrentZone = null;
         typingInput.enabled = false;
-        making.LeaveZone();
+        making.LeaveZone();   // 들어가 있지 않은 쪽은 아무 일도 하지 않는다
+        prep.Leave();
         shopCamera.ShowShop();
         ApplyMode();
     }
@@ -97,7 +101,9 @@ public class ShopController : MonoBehaviour
     private void ApplyMode()
     {
         player.enabled = CurrentZone == null;
-        makingScreen.SetActive(CurrentZone != null);
+        bool prepping = CurrentZone != null && CurrentZone.Kind == ShopZoneKind.Prep;
+        makingScreen.SetActive(CurrentZone != null && !prepping);
+        prepScreen.SetActive(prepping);
     }
 
     private ShopZone FindNearZone()

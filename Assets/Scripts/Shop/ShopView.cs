@@ -32,9 +32,7 @@ public class ShopView : MonoBehaviour
 
         lineText.text = BuildLine();
         if (shop.NearZone != null)
-            promptText.text = ShopController.IsOpen(shop.NearZone)
-                ? $"E: {shop.NearZone.DisplayName}"
-                : $"{shop.NearZone.DisplayName} (아직 준비 중)";
+            promptText.text = $"E: {shop.NearZone.DisplayName}";
     }
 
     private string BuildLine()

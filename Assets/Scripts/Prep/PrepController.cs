@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// 손질하는 손 (플레이어). 타이핑 공통 틀의 입력을 손질 도구로 바꿔 작업서 순서대로 진행한다. (기획서 4.5)
+// 재고는 StockRoom, 진행·판정은 WorkSession(2층)이 한다.
+// 손질대를 떠나도 가져온 재료와 하던 작업은 그대로 남고, 돌아오면 이어서 한다.
+public class PrepController : MonoBehaviour
+{
+    [SerializeField] private PrepRules rules;
+    [SerializeField] private TypingInput typingInput;
+    [SerializeField] private KeyGridView grid;
+
+    private readonly List<IngredientData> tray = new List<IngredientData>();   // 가져온 재료. 맨 앞이 지금 손질하는 것
+
+    public StockRoom Stock { get; private set; }
+    public IReadOnlyList<IngredientData> Tray => tray;
+    public IngredientData Current => tray.Count > 0 ? tray[0] : null;
+    public WorkSession Session { get; private set; }   // 손질할 것이 없으면 null
+    public bool IsWorking { get; private set; }
+    public ComboCounter Combo { get; } = new ComboCounter();
+    public string Message { get; private set; } = "";
+    public PrepRules Rules => rules;
+
+    // 재료 하나를 마쳤을 때. 화면이 Perfect/Good을 띄운다.
+    public event Action<TypingVerdict> IngredientFinished;
+
+    private void Awake()
+    {
+        Stock = new StockRoom(rules.BackupLimit);
+        foreach (IngredientData ingredient in rules.Ingredients)
+        {
+            // 손질 틀이 없는 재료를 가져오면 끝낼 수 없으므로 처음부터 넣지 않는다.
+            if (rules.BuildWorkOrder(ingredient).TotalRequired == 0)
+                Debug.LogError($"[손질] {ingredient.DisplayName}의 손질 순서가 PrepRules에 없습니다.", rules);
+            else
+                Stock.AddRaw(ingredient, rules.StartingRawPerIngredient);
+        }
+
+        typingInput.KeyPressed += OnKey;
+    }
+
+    private void OnDestroy()
+    {
+        if (typingInput != null)
+            typingInput.KeyPressed -= OnKey;
+    }
+
+    public void Enter()
+    {
+        IsWorking = true;
+        Message = "";
+        RefreshGrid();
+        StartNext();
+    }
+
+    public void Leave() => IsWorking = false;
+
+    private void OnKey(Key key)
+    {
+        if (!IsWorking)
+            return;
+
+        PrepTool tool = ToolAt(key);
+        if (tool == null || Session == null)
+        {
+            grid.Flash(key, false);   // 닫힌 칸이거나 손질할 것이 없음. 실수로 세지 않는다 (제조와 같다)
+            return;
+        }
+
+        bool right = Session.ExpectedNext() == tool;
+        grid.Flash(key, right);
+        if (!right)
+        {
+            Session.RecordWrongKey();
+            return;
+        }
+
+        Message = "";
+        Session.Add(rules.EntryFor(tool));
+        if (Session.ExpectedNext() == null)
+            FinishCurrent();
+    }
+
+    // 마지막 단계(담기)까지 했다. Enter 없이 통이 백업 냉장고로 들어가고 다음 재료로 넘어간다.
+    private void FinishCurrent()
+    {
+        IngredientData done = Current;
+        int wrongKeys = Session.WrongKeyCount;
+        TypingVerdict verdict = Session.Submit();
+        int units = rules.UnitsAfter(done, wrongKeys);
+
+        // 가져올 때 백업 냉장고의 남은 자리만큼만 가져오므로 항상 들어간다.
+        if (!Stock.TryAddBackup(done, units))
+            Debug.LogError($"[손질] 백업 냉장고가 꽉 차 {done.DisplayName} 통을 넣지 못했습니다.", this);
+        Combo.Record(verdict);
+        Message = wrongKeys == 0
+            ? $"{done.DisplayName} {units}장 → 백업 냉장고"
+            : $"{done.DisplayName} {units}장 → 백업 냉장고 (틀린 키 {wrongKeys}번)";
+
+        tray.RemoveAt(0);
+        Session = null;
+        StartNext();
+        IngredientFinished?.Invoke(verdict);
+    }
+
+    private void StartNext()
+    {
+        if (Session != null)
+            return;
+        if (tray.Count == 0)
+            FillTray();
+        if (Current != null)
+            Session = new WorkSession(rules.BuildWorkOrder(Current), allowBackspace: false);
+    }
+
+    // 백업이 적은 재료부터 자동으로 가져온다 (구현 중 결정 2026-12-15).
+    private void FillTray()
+    {
+        int room = Mathf.Min(rules.CarryLimit, Stock.BackupLimit - Stock.BackupCount);
+        while (tray.Count < room)
+        {
+            IngredientData next = FindLowestBackup();
+            if (next == null || !Stock.TryTakeRaw(next))
+                return;
+            tray.Add(next);
+        }
+    }
+
+    private IngredientData FindLowestBackup()
+    {
+        IngredientData lowest = null;
+        int lowestCount = int.MaxValue;
+        foreach (IngredientData ingredient in rules.Ingredients)
+        {
+            if (Stock.RawOf(ingredient) == 0)
+                continue;
+            int count = Stock.BackupOf(ingredient) + tray.FindAll(item => item == ingredient).Count;
+            if (count >= lowestCount)
+                continue;
+            lowest = ingredient;
+            lowestCount = count;
+        }
+        return lowest;
+    }
+
+    private PrepTool ToolAt(Key key)
+    {
+        foreach (PrepTool tool in rules.Tools)
+            if (tool.Key == key)
+                return tool;
+        return null;
+    }
+
+    private void RefreshGrid()
+    {
+        foreach (Key key in TypingKeyLayout.AllKeys)
+        {
+            PrepTool tool = ToolAt(key);
+            grid.SetCell(key, tool != null ? tool.DisplayName : "", tool != null);
+        }
+    }
+}

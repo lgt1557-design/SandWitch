@@ -113,8 +113,12 @@ public class MakingController : MonoBehaviour
 
     // ---------- 입력 ----------
 
+    // 손질대와 같은 입력(TypingInput)을 쓰므로, 제조 구역에 있을 때만 받는다.
     private void OnKey(Key key)
     {
+        if (!IsInZone)
+            return;
+
         MakingStation station = CurrentStation;
         if (station.Current == null || !station.Zone.TryGetBin(key, out IngredientBin bin))
         {
@@ -148,7 +152,7 @@ public class MakingController : MonoBehaviour
     private void OnBackspace()
     {
         MakingStation station = CurrentStation;
-        if (station.Current == null)
+        if (!IsInZone || station.Current == null)
             return;
 
         // 1층 입력 칸(WorkSession 안의 TypingBuffer)과 재고(Sandwich)를 같이 되돌린다.
@@ -162,7 +166,7 @@ public class MakingController : MonoBehaviour
     private void OnEnter()
     {
         MakingStation station = CurrentStation;
-        if (station.Current == null)
+        if (!IsInZone || station.Current == null)
             return;
 
         if (!line.CanSendOn(CurrentZone, out string blockedReason))

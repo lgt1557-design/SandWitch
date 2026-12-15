@@ -12,6 +12,7 @@ public class DayController : MonoBehaviour
 {
     [SerializeField] private DayRules rules;
     [SerializeField] private MakingLine line;
+    [SerializeField] private ShopController shop;
     [Tooltip("낮에만 움직이는 것들 (매장, 조리하는 손, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
     [SerializeField] private Behaviour[] makingParts;
     [SerializeField] private Camera dayCamera;
@@ -28,6 +29,9 @@ public class DayController : MonoBehaviour
     public DayRules Rules => rules;
     public BattleOutcome? NightOutcome { get; private set; }
     public int ReviewPage { get; private set; }
+
+    // 준비 시간에 Enter로 가게를 일찍 열 수 있는가. 구역 안에서 작업하던 Enter로 열리지 않게 한다.
+    public bool CanOpenEarly => Day.Phase == DayPhase.Prep && shop.CurrentZone == null;
 
     public const int ReviewsPerPage = 10;
     public int ReviewPageCount => Mathf.Max(1, Mathf.CeilToInt((float)Ledger.Results.Count / ReviewsPerPage));
@@ -118,7 +122,10 @@ public class DayController : MonoBehaviour
 
         switch (Day.Phase)
         {
-            case DayPhase.Prep:   // TODO(손질 단계): 지금은 준비할 일이 없어 바로 가게를 열 수 있다
+            case DayPhase.Prep:
+                if (CanOpenEarly)
+                    Day.Next();
+                break;
             case DayPhase.Settlement:
                 Day.Next();
                 break;

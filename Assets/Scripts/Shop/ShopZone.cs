@@ -5,7 +5,7 @@ public enum ShopZoneKind
     Meat,
     Vegetable,
     Packaging,
-    Prep         // TODO(손질 단계): 주방 안 백업 냉장고 위가 작업대다
+    Prep         // 손질대: 주방 안 백업 냉장고 위가 작업대다
 }
 
 // 매장에서 E로 들어가는 자리 하나. 이 오브젝트의 위치가 서는 곳이다. (기획서 4.1)

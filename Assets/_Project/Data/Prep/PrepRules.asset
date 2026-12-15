@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9f6898cbbc7940dda03e9bb4ddd6dd5, type: 3}
+  m_Name: PrepRules
+  m_EditorClassIdentifier: Assembly-CSharp::PrepRules
+  tools:
+  - {fileID: 11400000, guid: 79485d744c01240e9b6307aee83cbcae, type: 2}
+  - {fileID: 11400000, guid: 445d701c5b41c8e219f8e50c5ae76aab, type: 2}
+  - {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+  - {fileID: 11400000, guid: bc056553122e2483d95400c6fec8321e, type: 2}
+  recipes:
+  - category: 0
+    steps:
+    - tool: {fileID: 11400000, guid: 79485d744c01240e9b6307aee83cbcae, type: 2}
+      count: 1
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 2
+    - tool: {fileID: 11400000, guid: bc056553122e2483d95400c6fec8321e, type: 2}
+      count: 1
+  - category: 1
+    steps:
+    - tool: {fileID: 11400000, guid: 79485d744c01240e9b6307aee83cbcae, type: 2}
+      count: 1
+    - tool: {fileID: 11400000, guid: bc056553122e2483d95400c6fec8321e, type: 2}
+      count: 1
+  - category: 2
+    steps:
+    - tool: {fileID: 11400000, guid: 79485d744c01240e9b6307aee83cbcae, type: 2}
+      count: 1
+    - tool: {fileID: 11400000, guid: 445d701c5b41c8e219f8e50c5ae76aab, type: 2}
+      count: 1
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 3
+    - tool: {fileID: 11400000, guid: bc056553122e2483d95400c6fec8321e, type: 2}
+      count: 1
+  - category: 3
+    steps:
+    - tool: {fileID: 11400000, guid: 79485d744c01240e9b6307aee83cbcae, type: 2}
+      count: 1
+    - tool: {fileID: 11400000, guid: bc056553122e2483d95400c6fec8321e, type: 2}
+      count: 1
+  carryLimit: 9
+  unitsLostPerWrongKey: 1
+  maxUnitsLost: 6
+  ingredients:
+  - {fileID: 11400000, guid: 335c3e6f9954b0f46b09322a47070b72, type: 2}
+  - {fileID: 11400000, guid: 7153230b4af16e249a36a35f55c8f171, type: 2}
+  - {fileID: 11400000, guid: e04880dcd39f8d64397a7060aad3e356, type: 2}
+  - {fileID: 11400000, guid: 27794849a2503374d969e8bbd6e4d3e5, type: 2}
+  - {fileID: 11400000, guid: 42e456d661e1e904696479acfa242175, type: 2}
+  - {fileID: 11400000, guid: a64153a9dbe80154899cb133da299d6e, type: 2}
+  - {fileID: 11400000, guid: fc0c02a0398933a49a3a0998b5486694, type: 2}
+  - {fileID: 11400000, guid: 1ff34dc0881ce6c46b1ab0910c4849fc, type: 2}
+  - {fileID: 11400000, guid: 394652a8f50b00a45ac61a848f861ef1, type: 2}
+  - {fileID: 11400000, guid: 1199c55148b59dd42bca0c4b9e78032f, type: 2}
+  - {fileID: 11400000, guid: a4461f113f835a743bbe5aea1c4ab690, type: 2}
+  - {fileID: 11400000, guid: 78f4d7dbab1e4ee4894bdc196db148d6, type: 2}
+  - {fileID: 11400000, guid: 46a0fa48e1d1a3a4d801f696932b104e, type: 2}
+  - {fileID: 11400000, guid: 01b35367deae4c24e980b142ad7da61b, type: 2}
+  - {fileID: 11400000, guid: ab515d630dca6f24f9f893ae059819b9, type: 2}
+  - {fileID: 11400000, guid: 2a5886e210c1b134cb9b3bd653ebbaea, type: 2}
+  - {fileID: 11400000, guid: 2ccefdd8d0e3a984eb710f3ab62277f5, type: 2}
+  - {fileID: 11400000, guid: 0a0fe30597acef6469629afc85459b90, type: 2}
+  startingRawPerIngredient: 3
+  backupLimit: 40

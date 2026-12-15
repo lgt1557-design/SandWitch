@@ -53,7 +53,7 @@ public class DayView : MonoBehaviour
         {
             int left = Mathf.CeilToInt(day.SecondsLeft);
             sb.AppendLine($"<b>{day.Period.name}  {day.ClockText()}</b>   (남은 시간 {left / 60}:{left % 60:00})");
-            if (day.Phase == DayPhase.Prep)
+            if (controller.CanOpenEarly)
                 sb.AppendLine("Enter: 바로 가게 열기");
         }
 
