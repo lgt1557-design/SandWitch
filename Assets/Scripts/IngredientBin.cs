@@ -9,6 +9,7 @@ public class IngredientBin
 
 
     public bool HasIngredient => Ingredient != null;
+    public bool Has(int amount) => HasIngredient && (Ingredient.IsUnlimited || Remaining >= amount);
     // 보충 기준(10장 미만, 기획서 4.3)은 MakingRules 데이터에서 받는다.
     public bool CanRestock(int threshold) => HasIngredient && Remaining < threshold;
 
@@ -25,16 +26,17 @@ public class IngredientBin
 
     public bool TryTake(int amount)
     {
-        if(!HasIngredient || amount <= 0 || Remaining < amount)
+        if(amount <= 0 || !Has(amount))
             return false;
 
-        Remaining -= amount;
+        if(!Ingredient.IsUnlimited)
+            Remaining -= amount;
         return true;
     }
 
     public void Return(int amount)
     {
-        if(amount >0)
+        if(amount >0 && !Ingredient.IsUnlimited)
             Remaining+= amount; 
     }
 

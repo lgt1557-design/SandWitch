@@ -60,7 +60,15 @@ public class ShopController : MonoBehaviour
         typingInput.enabled = CurrentZone != null;
     }
 
-    public static bool IsOpen(ShopZone zone) => zone.Kind == ShopZoneKind.Meat || zone.Kind == ShopZoneKind.Vegetable;
+    // TODO(손질 단계): 손질대는 아직 들어갈 수 없다.
+    public static bool IsOpen(ShopZone zone) => zone.Kind != ShopZoneKind.Prep;
+
+    private static ZoneType MakingZoneOf(ShopZoneKind kind) => kind switch
+    {
+        ShopZoneKind.Meat => ZoneType.Meat,
+        ShopZoneKind.Vegetable => ZoneType.Vegetable,
+        _ => ZoneType.Packaging
+    };
 
     public void EnterNearZone()
     {
@@ -70,7 +78,7 @@ public class ShopController : MonoBehaviour
         CurrentZone = NearZone;
         NearZone = null;
         ApplyMode();   // 제조 화면을 먼저 켜야 키 격자에 글자를 쓸 수 있다
-        making.EnterZone(CurrentZone.Kind == ShopZoneKind.Meat ? ZoneType.Meat : ZoneType.Vegetable);
+        making.EnterZone(MakingZoneOf(CurrentZone.Kind));
         shopCamera.ShowZone(CurrentZone);
     }
 

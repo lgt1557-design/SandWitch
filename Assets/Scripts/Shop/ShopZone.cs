@@ -4,7 +4,7 @@ public enum ShopZoneKind
 {
     Meat,
     Vegetable,
-    Packaging,   // TODO(포장 단계)
+    Packaging,
     Prep         // TODO(손질 단계): 주방 안 백업 냉장고 위가 작업대다
 }
 

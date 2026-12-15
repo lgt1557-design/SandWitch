@@ -82,7 +82,7 @@ public class DayController : MonoBehaviour
     private void OnCustomerArrived()
     {
         SandwichRecipe recipe = rules.menu[Random.Range(0, rules.menu.Count)];
-        if (!line.TryAddOrder(recipe))
+        if (!line.TryAddOrder(recipe, rules.sides.Pick()))
             Day.FinishOrder();   // 대기열이 꽉 차 주문을 못 넣었으면 기다리는 손님으로 세지 않는다
     }
 
@@ -94,7 +94,7 @@ public class DayController : MonoBehaviour
 
     private void OnSandwichBurned(Sandwich sandwich)
     {
-        Ledger.AddBurned(sandwich.Recipe.Price);
+        Ledger.AddBurned(sandwich.Order.Price);
         Day.FinishOrder();
     }
 

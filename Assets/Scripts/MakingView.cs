@@ -113,9 +113,9 @@ public class MakingView : MonoBehaviour
     private string BuildStatus()
     {
         var sb = new StringBuilder();
-        string zoneName = controller.CurrentZone == ZoneType.Meat ? "고기 구역" : "야채 구역";
-        sb.AppendLine($"<b>{zoneName}</b>   ({(controller.ArrowZonesForTest ? "← 고기 / 야채 →" : "Esc: 매장으로")}, F5 통 채우기)");
-        sb.AppendLine($"고기 {line.MeatQueue.Count}/{line.MeatQueue.Limit} → 오븐 {line.Oven.Slots.Count}/{line.Oven.Capacity} → 야채 {line.VegetableQueue.Count}/{line.VegetableQueue.Limit}");
+        string zoneName = line.QueueOf(controller.CurrentZone).Name;
+        sb.AppendLine($"<b>{zoneName}</b>   ({(controller.ArrowZonesForTest ? "← →: 구역 이동" : "Esc: 매장으로")}, F5 통 채우기)");
+        sb.AppendLine($"고기 {line.MeatQueue.Count}/{line.MeatQueue.Limit} → 오븐 {line.Oven.Slots.Count}/{line.Oven.Capacity} → 야채 {line.VegetableQueue.Count}/{line.VegetableQueue.Limit} → 포장 {line.PackagingQueue.Count}/{line.PackagingQueue.Limit}");
 
         foreach (OvenSlot slot in line.Oven.Slots)
         {
@@ -125,7 +125,7 @@ public class MakingView : MonoBehaviour
                 sb.AppendLine($"오븐 #{slot.Sandwich.Order.Number} {line.Oven.BakeSeconds - slot.Elapsed:F1}초");
         }
 
-        foreach (ZoneType zone in new[] { ZoneType.Meat, ZoneType.Vegetable })
+        foreach (ZoneType zone in System.Enum.GetValues(typeof(ZoneType)))
         {
             if (zone == controller.CurrentZone)
                 continue;

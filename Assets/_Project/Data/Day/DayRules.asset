@@ -49,5 +49,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: eced4678f683ca64080f782a45828816, type: 2}
   - {fileID: 11400000, guid: bba5922702de25f4084469f925ae437a, type: 2}
   - {fileID: 11400000, guid: b8bc702610a377e4cbea0d35a7de7ca6, type: 2}
+  sides: {fileID: 11400000, guid: 13941a72d9f5f9345b08be6232edbcb2, type: 2}
   electricityCost: 1000
   nightScene: BattleTest

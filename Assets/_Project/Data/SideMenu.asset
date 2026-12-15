@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50b01e81652b4f048a3299168a509eec, type: 3}
+  m_Name: SideMenu
+  m_EditorClassIdentifier: Assembly-CSharp::SideMenu
+  sides:
+  - {fileID: 11400000, guid: 5ae90edd526101e479a4ddf3c0eb8371, type: 2}
+  - {fileID: 11400000, guid: 1a88d654c6a92df418173ee04b445fd3, type: 2}
+  - {fileID: 11400000, guid: 2946d2145200a034bbdd213c2877357f, type: 2}
+  - {fileID: 11400000, guid: 0092c9f2a6ec5f44d8c269e936a789fc, type: 2}
+  - {fileID: 11400000, guid: 280309dbc3df3ed49a930c197d64268a, type: 2}
+  oneSideChance: 0.4
+  twoSidesChance: 0.2

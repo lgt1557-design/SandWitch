@@ -12,7 +12,7 @@ public static class SandwichJudge
 {
     public static SandwichResult Judge(Sandwich sandwich, float finishTime, MakingRules rules)
     {
-        Dictionary<IngredientData, int> required = sandwich.Recipe.BuildRequiredAmounts();
+        Dictionary<IngredientData, int> required = sandwich.Order.BuildRequiredAmounts();
         IReadOnlyDictionary<IngredientData, int> actual = sandwich.Confirmed;
 
         var allIngredients = new HashSet<IngredientData>(required.Keys);
@@ -24,7 +24,6 @@ public static class SandwichJudge
             [StarCategory.Cheese] = true,
             [StarCategory.Vegetable] = true,
             [StarCategory.Sauce] = true,
-            // TODO(포장 단계): 사이드가 생기면 포장 작업서로 판정한다. 지금은 사이드 없는 주문이라 항상 별.
             [StarCategory.Packaging] = true,
         };
 
@@ -50,7 +49,7 @@ public static class SandwichJudge
 
         // 환불은 정확도 별만 본다 (속도 별 제외). 팁은 주문 금액 기준, 가격은 깎지 않는다.
         bool refund = accuracyStars <= rules.RefundMaxAccuracyStars;
-        int price = sandwich.Recipe.Price;
+        int price = sandwich.Order.Price;
         int tip = refund ? 0 : Mathf.RoundToInt(price * rules.TipPercentFor(elapsed) / 100f);
 
         return new SandwichResult(sandwich.Order.Number, sandwich.Recipe.DisplayName, stars, diffs,
@@ -62,6 +61,7 @@ public static class SandwichJudge
         IngredientCategory.Meat => StarCategory.Meat,
         IngredientCategory.Cheese => StarCategory.Cheese,
         IngredientCategory.Vegetable => StarCategory.Vegetable,
-        _ => StarCategory.Sauce,
+        IngredientCategory.Sauce => StarCategory.Sauce,
+        _ => StarCategory.Packaging,
     };
 }

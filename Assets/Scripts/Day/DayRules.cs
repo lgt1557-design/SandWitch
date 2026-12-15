@@ -50,6 +50,7 @@ public class DayRules : ScriptableObject
     [Tooltip("음식을 못 받은 손님이 이만큼 쌓이면 새 손님이 오지 않는다")]
     [Min(1)] public int waitingLimit = 10;
     public List<SandwichRecipe> menu = new List<SandwichRecipe>();
+    public SideMenu sides;
 
     [Header("비용")]
     [Min(0)] public int electricityCost = 1000;

@@ -1176,6 +1176,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: eced4678f683ca64080f782a45828816, type: 2}
   - {fileID: 11400000, guid: bba5922702de25f4084469f925ae437a, type: 2}
   - {fileID: 11400000, guid: b8bc702610a377e4cbea0d35a7de7ca6, type: 2}
+  testSides: {fileID: 11400000, guid: 13941a72d9f5f9345b08be6232edbcb2, type: 2}
   testKeepOrders: 5
 --- !u!4 &1471279809
 Transform:
@@ -1258,6 +1259,20 @@ MonoBehaviour:
     ingredient: {fileID: 11400000, guid: 2ccefdd8d0e3a984eb710f3ab62277f5, type: 2}
   - key: 17
     ingredient: {fileID: 11400000, guid: 0a0fe30597acef6469629afc85459b90, type: 2}
+  - key: 31
+    ingredient: {fileID: 11400000, guid: 5ae90edd526101e479a4ddf3c0eb8371, type: 2}
+  - key: 37
+    ingredient: {fileID: 11400000, guid: 1a88d654c6a92df418173ee04b445fd3, type: 2}
+  - key: 19
+    ingredient: {fileID: 11400000, guid: 2946d2145200a034bbdd213c2877357f, type: 2}
+  - key: 15
+    ingredient: {fileID: 11400000, guid: 0092c9f2a6ec5f44d8c269e936a789fc, type: 2}
+  - key: 33
+    ingredient: {fileID: 11400000, guid: 280309dbc3df3ed49a930c197d64268a, type: 2}
+  - key: 40
+    ingredient: {fileID: 11400000, guid: 0c2cf886da3d76b4093b0d7aade3648b, type: 2}
+  - key: 38
+    ingredient: {fileID: 11400000, guid: 256093edacd6a314fa982b148b4d1ad2, type: 2}
 --- !u!4 &1563191199
 Transform:
   m_ObjectHideFlags: 0
@@ -1306,6 +1321,7 @@ MonoBehaviour:
   line: {fileID: 1471279808}
   typingInput: {fileID: 838285173}
   grid: {fileID: 1464703741}
+  arrowZonesForTest: 1
 --- !u!4 &1913917039
 Transform:
   m_ObjectHideFlags: 0

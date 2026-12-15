@@ -28,6 +28,7 @@ public class PrepTable : MonoBehaviour
     {
         zones[ZoneType.Meat] = new IngredientZone(ZoneType.Meat, TypingKeyLayout.StartKeys);
         zones[ZoneType.Vegetable] = new IngredientZone(ZoneType.Vegetable, TypingKeyLayout.StartKeys);
+        zones[ZoneType.Packaging] = new IngredientZone(ZoneType.Packaging, TypingKeyLayout.StartKeys);
 
         ApplyTestSetup();
     }

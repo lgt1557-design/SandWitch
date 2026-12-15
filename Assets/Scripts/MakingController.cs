@@ -38,14 +38,14 @@ public class MakingController : MonoBehaviour
         zoneLeftAction = new InputAction("ZoneLeft", InputActionType.Button, "<Keyboard>/leftArrow");
         zoneRightAction = new InputAction("ZoneRight", InputActionType.Button, "<Keyboard>/rightArrow");
         refillAction = new InputAction("RefillForTest", InputActionType.Button, "<Keyboard>/f5");
-        zoneLeftAction.performed += _ => SwitchZone(ZoneType.Meat);
-        zoneRightAction.performed += _ => SwitchZone(ZoneType.Vegetable);
+        zoneLeftAction.performed += _ => SwitchZone(CurrentZone - 1);
+        zoneRightAction.performed += _ => SwitchZone(CurrentZone + 1);
         refillAction.performed += _ => RefillForTest();
     }
 
     private void Start()
     {
-        foreach (ZoneType zone in new[] { ZoneType.Meat, ZoneType.Vegetable })
+        foreach (ZoneType zone in Enum.GetValues(typeof(ZoneType)))
             stations[zone] = new MakingStation(prepTable.GetZone(zone), line.QueueOf(zone));
 
         typingInput.KeyPressed += OnKey;
@@ -135,6 +135,8 @@ public class MakingController : MonoBehaviour
             {
                 AddResult.EmptyBin => $"{TypingKeyLayout.Label(key)} 칸에 배치된 재료가 없습니다.",
                 AddResult.OutOfStock => "재료가 부족합니다.",
+                AddResult.NotWrapped => "먼저 종이로 싸 주세요.",
+                AddResult.AlreadyBagged => "이미 봉투에 담았어요. Enter로 내보내거나 Backspace로 꺼내세요.",
                 _ => ""
             };
         }
@@ -179,7 +181,7 @@ public class MakingController : MonoBehaviour
 
     private void SwitchZone(ZoneType zone)
     {
-        if (!arrowZonesForTest || zone == CurrentZone || !IsInZone)
+        if (!arrowZonesForTest || !IsInZone || !stations.ContainsKey(zone))
             return;
 
         LeaveZone();
@@ -219,7 +221,7 @@ public class MakingController : MonoBehaviour
         foreach (Key key in TypingKeyLayout.AllKeys)
         {
             if (zone.TryGetBin(key, out IngredientBin bin) && bin.HasIngredient)
-                grid.SetCell(key, $"{bin.Ingredient.DisplayName}\n{bin.Remaining}", true);
+                grid.SetCell(key, bin.Ingredient.IsUnlimited ? bin.Ingredient.DisplayName : $"{bin.Ingredient.DisplayName}\n{bin.Remaining}", true);
             else
                 grid.SetCell(key, "", zone.TryGetBin(key, out _));
         }

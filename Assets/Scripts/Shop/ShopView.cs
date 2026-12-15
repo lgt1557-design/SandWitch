@@ -43,6 +43,7 @@ public class ShopView : MonoBehaviour
         sb.AppendLine($"고기 구역  {line.MeatQueue.Count}/{line.MeatQueue.Limit}");
         sb.AppendLine($"오븐  {line.Oven.Slots.Count}/{line.Oven.Capacity}");
         sb.AppendLine($"야채 구역  {line.VegetableQueue.Count}/{line.VegetableQueue.Limit}");
+        sb.AppendLine($"포장 구역  {line.PackagingQueue.Count}/{line.PackagingQueue.Limit}");
         foreach (OvenSlot slot in line.Oven.Slots)
             if (line.Oven.IsBaked(slot))
                 sb.AppendLine($"<color=#ff5a5a>빵이 타는 중! {line.Oven.HoldLeft(slot):F1}초</color>");
