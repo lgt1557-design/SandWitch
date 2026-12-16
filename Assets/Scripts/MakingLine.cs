@@ -53,11 +53,14 @@ public class MakingLine : MonoBehaviour
 
     // 키오스크 주문: 고기 구역 대기열에 새 주문을 넣는다. 꽉 찼으면 false.
     // soldOutWishes: 손님이 원했지만 품절이라 못 받은 것.
-    public bool TryAddOrder(SandwichRecipe recipe, IReadOnlyList<IngredientData> sides, IReadOnlyList<string> soldOutWishes = null)
+    public bool TryAddOrder(SandwichRecipe recipe, IReadOnlyList<IngredientData> sides, IReadOnlyList<string> soldOutWishes,
+                            out int orderNumber)
     {
+        orderNumber = 0;
         if (MeatQueue.IsFull)
             return false;
-        return MeatQueue.TryEnqueue(new Sandwich(new SandwichOrder(nextOrderNumber++, recipe, sides, Time.time, soldOutWishes)));
+        orderNumber = nextOrderNumber++;
+        return MeatQueue.TryEnqueue(new Sandwich(new SandwichOrder(orderNumber, recipe, sides, Time.time, soldOutWishes)));
     }
 
     // 아직 아무도 맡지 않은 주문을 줄에서 뺀다 (재료가 떨어져 취소).
@@ -150,7 +153,7 @@ public class MakingLine : MonoBehaviour
 
         while (MeatQueue.Count < testKeepOrders && !MeatQueue.IsFull)
         {
-            TryAddOrder(testMenu[UnityEngine.Random.Range(0, testMenu.Count)], testSides.Pick());
+            TryAddOrder(testMenu[UnityEngine.Random.Range(0, testMenu.Count)], testSides.Pick(), null, out _);
         }
     }
 }

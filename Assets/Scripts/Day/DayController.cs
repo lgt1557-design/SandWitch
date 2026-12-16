@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// 하루를 진행하는 사람: Day(흐름)의 시간을 흘리고, 손님이 오면 제조 라인에 주문을 넣고,
+// 하루를 진행하는 사람: Day(흐름)의 시간을 흘리고, 손님이 오면 매장에 들여보내고, 손님이 주문하면 제조 라인에 넣고,
 // 결과를 장부(DayLedger)에 적고, 밤이 되면 전투 씬을 불러왔다가 끝나면 닫는다.
 // 제조와 전투의 규칙은 모른다. 각자(MakingLine, BattleController)가 한다.
 public class DayController : MonoBehaviour
@@ -15,7 +15,8 @@ public class DayController : MonoBehaviour
     [SerializeField] private MakingLine line;
     [SerializeField] private ShopController shop;
     [SerializeField] private KitchenStock stock;
-    [Tooltip("낮에만 움직이는 것들 (매장, 조리하는 손, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
+    [SerializeField] private CustomerFloor customers;
+    [Tooltip("낮에만 움직이는 것들 (매장, 손님, 조리하는 손, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
     [SerializeField] private Behaviour[] makingParts;
     [SerializeField] private Camera dayCamera;
     [Tooltip("화면이 바뀐 직후 Enter를 무시하는 시간. 타이핑하던 Enter로 화면을 넘기지 않게 한다")]
@@ -59,6 +60,7 @@ public class DayController : MonoBehaviour
         Day.PhaseChanged += OnPhaseChanged;
         line.SandwichCompleted += OnSandwichCompleted;
         line.SandwichBurned += OnSandwichBurned;
+        customers.Ordering += OnCustomerOrdering;
     }
 
     private void OnEnable()
@@ -93,19 +95,39 @@ public class DayController : MonoBehaviour
 
     // ---------- 낮 ----------
 
+    // 원하는 것은 들어올 때 정해진다. 만들 수 있는 메뉴가 하나도 없으면 들어오지 않는다.
     private void OnCustomerArrived()
     {
-        SandwichRecipe wanted = rules.menu[Random.Range(0, rules.menu.Count)];
-        if (TryOrder(wanted, rules.sides.Pick(), new List<string>()))
+        if (rules.menu.Any(stock.CanMake))
+            customers.Enter(rules.menu[Random.Range(0, rules.menu.Count)], rules.sides.Pick());
+        else
+            MissCustomer();
+    }
+
+    // 손님이 키오스크에서 주문한다. 품절은 이 순간의 재고로 판단한다.
+    private void OnCustomerOrdering(Customer customer)
+    {
+        if (TryOrder(customer.WantedRecipe, customer.WantedSides, new List<string>(), out int orderNumber))
+        {
+            customers.TakeOrder(customer, orderNumber);
             return;
+        }
+        customers.SendAway(customer);
+        MissCustomer();
+    }
+
+    private void MissCustomer()
+    {
         Ledger.AddMissedCustomer();
         Day.FinishOrder();
     }
 
     // 재료를 확인하고 주문을 넣는다. 만들 수 있는 메뉴가 하나도 없으면 false. (기획서 4.3 품절)
     // 원하던 메뉴가 품절이면 다른 메뉴를, 원하던 사이드가 품절이면 그 사이드를 빼고 주문하고 별을 깎는다.
-    private bool TryOrder(SandwichRecipe wanted, IReadOnlyList<IngredientData> wantedSides, List<string> soldOutWishes)
+    private bool TryOrder(SandwichRecipe wanted, IReadOnlyList<IngredientData> wantedSides, List<string> soldOutWishes,
+                          out int orderNumber)
     {
+        orderNumber = 0;
         List<SandwichRecipe> available = rules.menu.Where(stock.CanMake).ToList();
         if (available.Count == 0)
             return false;
@@ -119,7 +141,7 @@ public class DayController : MonoBehaviour
 
         List<IngredientData> sides = wantedSides.Where(stock.HasSpare).ToList();
         soldOutWishes.AddRange(wantedSides.Except(sides).Select(side => side.DisplayName));
-        return line.TryAddOrder(recipe, sides, soldOutWishes);
+        return line.TryAddOrder(recipe, sides, soldOutWishes, out orderNumber);
     }
 
     // 주문을 받은 뒤 재료를 잘못 써서 못 만들게 된 주문: 환불하고 다른 메뉴로 다시 주문한다.
@@ -145,20 +167,30 @@ public class DayController : MonoBehaviour
         {
             SandwichOrder order = sandwich.Order;
             Ledger.AddSoldOutRefund(order.Price);
-            if (!TryOrder(order.Recipe, order.Sides, order.SoldOutWishes.ToList()))
-                Day.FinishOrder();
+            if (TryOrder(order.Recipe, order.Sides, order.SoldOutWishes.ToList(), out int newNumber))
+            {
+                customers.ChangeOrder(order.Number, newNumber);
+                continue;
+            }
+            customers.SendAway(order.Number);
+            Day.FinishOrder();
         }
     }
 
     private void OnSandwichCompleted(SandwichResult result)
     {
         Ledger.Add(result);
+        if (result.IsRefund)
+            customers.SendAway(result.OrderNumber);
+        else
+            customers.Serve(result.OrderNumber);
         Day.FinishOrder();
     }
 
     private void OnSandwichBurned(Sandwich sandwich)
     {
         Ledger.AddBurned(sandwich.Order.Price);
+        customers.SendAway(sandwich.Order.Number);
         Day.FinishOrder();
     }
 
