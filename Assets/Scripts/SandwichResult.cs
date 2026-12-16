@@ -41,14 +41,16 @@ public class SandwichResult
     public string MenuName { get; }
     public IReadOnlyList<IngredientDiff> Diffs { get; }   // 별이 깎인 이유를 보여 줄 때 쓴다
     public int AccuracyStars { get; }    // 0 ~ 5
-    public int TotalStars { get; }       // 0 ~ 6
+    public int TotalStars { get; }       // 0 ~ 6 (품절로 깎인 별까지 뺀 최종 별)
+    public IReadOnlyList<string> SoldOutWishes { get; }   // 원했지만 품절이라 못 받은 것
     public bool IsRefund { get; }
     public int Price { get; }
     public int Tip { get; }
     public float ElapsedSeconds { get; }
 
     public SandwichResult(int orderNumber, string menuName, Dictionary<StarCategory, bool> stars,
-                          IReadOnlyList<IngredientDiff> diffs, bool isRefund, int price, int tip, float elapsedSeconds)
+                          IReadOnlyList<IngredientDiff> diffs, bool isRefund, int price, int tip, float elapsedSeconds,
+                          IReadOnlyList<string> soldOutWishes, int soldOutPenalty)
     {
         OrderNumber = orderNumber;
         MenuName = menuName;
@@ -58,6 +60,7 @@ public class SandwichResult
         Price = price;
         Tip = tip;
         ElapsedSeconds = elapsedSeconds;
+        SoldOutWishes = soldOutWishes;
 
         foreach (KeyValuePair<StarCategory, bool> pair in stars)
         {
@@ -67,6 +70,7 @@ public class SandwichResult
             if (pair.Key != StarCategory.Speed)
                 AccuracyStars++;
         }
+        TotalStars = Math.Max(0, TotalStars - soldOutPenalty);
     }
 
     public bool HasStar(StarCategory category) => stars.TryGetValue(category, out bool got) && got;
@@ -86,6 +90,8 @@ public class SandwichResult
 
         string money = IsRefund ? "환불" : $"판매 {Price:N0}원 + 팁 {Tip:N0}원";
         string missedText = missed.Count > 0 ? $" | 놓친 별: {string.Join(", ", missed)}" : "";
+        if (SoldOutWishes.Count > 0)
+            missedText += $" | 품절: {string.Join(", ", SoldOutWishes)}";
         return $"[판정] #{OrderNumber} {MenuName} {starText} {TotalStars}/6 | {ElapsedSeconds:F1}초 | {money}{missedText}";
     }
 }

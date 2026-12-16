@@ -104,6 +104,16 @@ public class BinCarrier : MonoBehaviour
         return low;
     }
 
+    // 냉장고 밖에 나와 있는(들고 있거나 떠 있는) 이 재료의 장 수.
+    public int UnitsOutside(IngredientData ingredient)
+    {
+        int units = Held != null && Held.Ingredient == ingredient ? Held.Units : 0;
+        foreach (CarryBin bin in floating)
+            if (bin.Ingredient == ingredient)
+                units += bin.Units;
+        return units;
+    }
+
     private void OnCarry()
     {
         if (!IsWalking)

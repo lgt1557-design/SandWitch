@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using DG.Tweening;
 using UnityEngine;
@@ -13,6 +14,7 @@ public class DayController : MonoBehaviour
     [SerializeField] private DayRules rules;
     [SerializeField] private MakingLine line;
     [SerializeField] private ShopController shop;
+    [SerializeField] private KitchenStock stock;
     [Tooltip("낮에만 움직이는 것들 (매장, 조리하는 손, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
     [SerializeField] private Behaviour[] makingParts;
     [SerializeField] private Camera dayCamera;
@@ -23,10 +25,13 @@ public class DayController : MonoBehaviour
     private InputAction skipAction;
     private float phaseStartedAt;
     private bool nightEnding;
+    private readonly List<Sandwich> hopeless = new List<Sandwich>();
+    private readonly List<(Sandwich sandwich, IngredientData side)> sideless = new List<(Sandwich sandwich, IngredientData side)>();
 
     public Day Day { get; private set; }
     public DayLedger Ledger { get; private set; }
     public DayRules Rules => rules;
+    public KitchenStock Stock => stock;
     public BattleOutcome? NightOutcome { get; private set; }
     public int ReviewPage { get; private set; }
 
@@ -79,15 +84,66 @@ public class DayController : MonoBehaviour
 
     private void Start() => Day.Begin();
 
-    private void Update() => Day.Tick(Time.deltaTime);
+    private void Update()
+    {
+        ResolveShortages();
+        Day.Tick(Time.deltaTime);
+    }
 
     // ---------- 낮 ----------
 
     private void OnCustomerArrived()
     {
-        SandwichRecipe recipe = rules.menu[Random.Range(0, rules.menu.Count)];
-        if (!line.TryAddOrder(recipe, rules.sides.Pick()))
-            Day.FinishOrder();   // 대기열이 꽉 차 주문을 못 넣었으면 기다리는 손님으로 세지 않는다
+        SandwichRecipe wanted = rules.menu[Random.Range(0, rules.menu.Count)];
+        if (TryOrder(wanted, rules.sides.Pick(), new List<string>()))
+            return;
+        Ledger.AddMissedCustomer();
+        Day.FinishOrder();
+    }
+
+    // 재료를 확인하고 주문을 넣는다. 만들 수 있는 메뉴가 하나도 없으면 false. (기획서 4.3 품절)
+    // 원하던 메뉴가 품절이면 다른 메뉴를, 원하던 사이드가 품절이면 그 사이드를 빼고 주문하고 별을 깎는다.
+    private bool TryOrder(SandwichRecipe wanted, IReadOnlyList<IngredientData> wantedSides, List<string> soldOutWishes)
+    {
+        List<SandwichRecipe> available = rules.menu.Where(stock.CanMake).ToList();
+        if (available.Count == 0)
+            return false;
+
+        SandwichRecipe recipe = wanted;
+        if (!available.Contains(wanted))
+        {
+            soldOutWishes.Add(wanted.DisplayName);
+            recipe = available[Random.Range(0, available.Count)];
+        }
+
+        List<IngredientData> sides = wantedSides.Where(stock.HasSpare).ToList();
+        soldOutWishes.AddRange(wantedSides.Except(sides).Select(side => side.DisplayName));
+        return line.TryAddOrder(recipe, sides, soldOutWishes);
+    }
+
+    // 주문을 받은 뒤 재료를 잘못 써서 못 만들게 된 주문: 환불하고 다른 메뉴로 다시 주문한다.
+    // 만들 수 있는 메뉴가 없으면 손님이 떠난다. 사이드만 떨어졌으면 그 사이드만 뺀다. (기획서 4.3 품절)
+    private void ResolveShortages()
+    {
+        if (Day.Phase > DayPhase.Closing)
+            return;
+
+        hopeless.Clear();
+        sideless.Clear();
+        stock.FindShortages(hopeless, sideless);
+
+        foreach ((Sandwich sandwich, IngredientData side) in sideless)
+            sandwich.DropSoldOutSide(side);
+        foreach (Sandwich sandwich in hopeless)   // 모두 뺀 다음에 다시 주문해야 남은 재료가 맞게 계산된다
+            line.CancelOrder(sandwich);
+
+        foreach (Sandwich sandwich in hopeless)
+        {
+            SandwichOrder order = sandwich.Order;
+            Ledger.AddSoldOutRefund(order.Price);
+            if (!TryOrder(order.Recipe, order.Sides, order.SoldOutWishes.ToList()))
+                Day.FinishOrder();
+        }
     }
 
     private void OnSandwichCompleted(SandwichResult result)

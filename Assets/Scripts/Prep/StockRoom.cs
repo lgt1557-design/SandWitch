@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 // 재료 창고: 손질 전 재료(냉장고·냉동고)와 손질을 마친 통(백업 냉장고). (기획서 4.5 저장 공간)
 // 양만 안다. 손질도 화면도 모른다. 조리대 보충(BinCarrier)도 여기서 통을 꺼내 간다.
@@ -22,6 +23,10 @@ public class StockRoom
 
     public int BackupOf(IngredientData ingredient) =>
         backup.TryGetValue(ingredient, out List<int> bins) ? bins.Count : 0;
+
+    // 백업 냉장고에 있는 이 재료의 장 수 합계.
+    public int BackupUnitsOf(IngredientData ingredient) =>
+        backup.TryGetValue(ingredient, out List<int> bins) ? bins.Sum() : 0;
 
     public void AddRaw(IngredientData ingredient, int count) => raw[ingredient] = RawOf(ingredient) + count;
 

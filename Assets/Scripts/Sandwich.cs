@@ -42,7 +42,7 @@ public class Sandwich
     private readonly List<PlacedIngredient> floating = new List<PlacedIngredient>();
     private readonly Dictionary<IngredientData, int> confirmed = new Dictionary<IngredientData, int>();
 
-    public SandwichOrder Order { get; }
+    public SandwichOrder Order { get; private set; }
     public SandwichRecipe Recipe => Order.Recipe;
     public BreadData Bread => Recipe.Bread;
     public IngredientZone ReservedZone { get; private set; }   // 지금 맡은 구역. 아무도 안 맡았으면 null
@@ -126,6 +126,13 @@ public class Sandwich
 
         return AddResult.OutOfStock;
     }
+
+    // 예약보다 더 넣어 떠 있는 양. Enter 전이라 Backspace로 통에 돌아갈 수 있다.
+    public int FloatingExtraOf(IngredientData ingredient) =>
+        floating.Count(placed => !placed.FromReservation && placed.Ingredient == ingredient);
+
+    // 기다리는 동안 떨어진 사이드를 주문에서 뺀다. (기획서 4.3 품절)
+    public void DropSoldOutSide(IngredientData side) => Order = Order.WithoutSide(side);
 
     // Backspace: 떠 있는 재료 중 마지막 하나를 꺼낸 곳으로 되돌린다.
     public bool Undo()

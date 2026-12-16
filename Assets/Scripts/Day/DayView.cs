@@ -20,7 +20,7 @@ public class DayView : MonoBehaviour
 
     private void Awake()
     {
-        clockText = TempUi.CreateText(transform, "Clock", new Vector2(-640f, 440f), new Vector2(560f, 160f), 26, TextAnchor.UpperLeft);
+        clockText = TempUi.CreateText(transform, "Clock", new Vector2(-640f, 420f), new Vector2(560f, 200f), 26, TextAnchor.UpperLeft);
 
         page = TempUi.CreateImage(transform, "Page", Vector2.zero, new Vector2(4000f, 4000f), new Color(0.12f, 0.12f, 0.15f));
         titleText = TempUi.CreateText(page.transform, "Title", new Vector2(0f, 420f), new Vector2(1400f, 80f), 52, TextAnchor.MiddleCenter);
@@ -58,9 +58,26 @@ public class DayView : MonoBehaviour
         }
 
         sb.AppendLine($"기다리는 손님 {day.Waiting}/{controller.Rules.waitingLimit}");
+        if (day.Period != null)   // 마감에는 새 손님이 없으므로 품절을 알리지 않는다
+            AppendSoldOut(sb);
+        if (controller.Ledger.MissedCustomers > 0)
+            sb.AppendLine($"<color=#ff5a5a>재료가 없어 못 받은 손님 {controller.Ledger.MissedCustomers}명</color>");
+        if (controller.Ledger.SoldOutRefundCount > 0)
+            sb.AppendLine($"<color=#ff5a5a>재료가 떨어져 환불한 주문 {controller.Ledger.SoldOutRefundCount}건</color>");
         if (Debug.isDebugBuild)
             sb.Append("<size=18>F6: 다음 시간대로 (테스트)</size>");
         return sb.ToString();
+    }
+
+    private void AppendSoldOut(StringBuilder sb)
+    {
+        List<SandwichRecipe> menu = controller.Rules.menu;
+        List<string> soldOut = menu.Where(recipe => !controller.Stock.CanMake(recipe)).Select(recipe => recipe.DisplayName).ToList();
+        if (soldOut.Count == menu.Count)
+            soldOut = new List<string> { "모든 메뉴" };
+        soldOut.AddRange(controller.Rules.sides.Sides.Where(side => !controller.Stock.HasSpare(side)).Select(side => side.DisplayName));
+        if (soldOut.Count > 0)
+            sb.AppendLine($"<size=20><color=#ffb347>품절: {string.Join(", ", soldOut)}</color></size>");
     }
 
     private void ShowPage(DayPhase phase)
@@ -117,6 +134,8 @@ public class DayView : MonoBehaviour
                 reasons.Add($"{diff.Ingredient.DisplayName} {diff.Extra} 더 넣음");
         }
 
+        if (result.SoldOutWishes.Count > 0)
+            reasons.Add($"원하던 {string.Join(", ", result.SoldOutWishes)} 품절");
         if (!result.HasStar(StarCategory.Speed))
             reasons.Add($"늦음 ({result.ElapsedSeconds:F0}초)");
         return reasons.Count > 0 ? string.Join(", ", reasons) : "완벽해요!";
@@ -128,8 +147,10 @@ public class DayView : MonoBehaviour
         return $"판매   {ledger.Sales:N0}원\n" +
                $"팁   +{ledger.Tips:N0}원\n" +
                $"환불 {ledger.RefundCount}건   -{ledger.RefundLoss:N0}원\n" +
+               $"재료가 떨어져 환불 {ledger.SoldOutRefundCount}건   -{ledger.SoldOutRefundLoss:N0}원\n" +
                $"탄 빵 {ledger.BurnedCount}개   -{ledger.BurnedLoss:N0}원\n" +
-               $"전기세   -{ledger.Electricity:N0}원\n\n" +
+               $"전기세   -{ledger.Electricity:N0}원\n" +
+               $"재료가 없어 못 받은 손님   {ledger.MissedCustomers}명\n\n" +
                $"<b><size=40>순이익   {ledger.NetProfit:N0}원</size></b>";
     }
 

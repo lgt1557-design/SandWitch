@@ -52,11 +52,36 @@ public class MakingLine : MonoBehaviour
     }
 
     // 키오스크 주문: 고기 구역 대기열에 새 주문을 넣는다. 꽉 찼으면 false.
-    public bool TryAddOrder(SandwichRecipe recipe, IReadOnlyList<IngredientData> sides)
+    // soldOutWishes: 손님이 원했지만 품절이라 못 받은 것.
+    public bool TryAddOrder(SandwichRecipe recipe, IReadOnlyList<IngredientData> sides, IReadOnlyList<string> soldOutWishes = null)
     {
         if (MeatQueue.IsFull)
             return false;
-        return MeatQueue.TryEnqueue(new Sandwich(new SandwichOrder(nextOrderNumber++, recipe, sides, rules.Packing, Time.time)));
+        return MeatQueue.TryEnqueue(new Sandwich(new SandwichOrder(nextOrderNumber++, recipe, sides, rules.Packing, Time.time, soldOutWishes)));
+    }
+
+    // 아직 아무도 맡지 않은 주문을 줄에서 뺀다 (재료가 떨어져 취소).
+    public void CancelOrder(Sandwich sandwich)
+    {
+        MeatQueue.Remove(sandwich);
+        VegetableQueue.Remove(sandwich);
+        PackagingQueue.Remove(sandwich);
+    }
+
+    // 이미 받은 주문을 모두 끝내려면 앞으로 통에서 더 꺼내야 하는 양. (품절 계산용)
+    // 지나온 구역의 재료와 지금 예약해 둔 재료는 통에서 이미 빠졌으므로 세지 않는다.
+    public int PledgedOf(IngredientData ingredient)
+    {
+        int total = 0;
+        for (ZoneType at = ZoneType.Meat; at <= ingredient.Zone; at++)   // ZoneType은 라인 순서대로다
+            foreach (Sandwich sandwich in QueueOf(at).Items)
+                if (sandwich.ReservedZone == null || sandwich.ReservedZone.Type != ingredient.Zone)
+                    total += sandwich.Order.AmountOf(ingredient);
+
+        if (ingredient.Zone != ZoneType.Meat)
+            foreach (OvenSlot slot in Oven.Slots)
+                total += slot.Sandwich.Order.AmountOf(ingredient);
+        return total;
     }
 
     // 지금 구역의 대기열. 확정한 샌드위치를 받을 다음 칸이 꽉 찼는지 판단할 때도 쓴다.

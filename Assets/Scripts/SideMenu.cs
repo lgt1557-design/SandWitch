@@ -10,6 +10,8 @@ public class SideMenu : ScriptableObject
     [SerializeField, Range(0f, 1f)] private float oneSideChance = 0.4f;
     [SerializeField, Range(0f, 1f)] private float twoSidesChance = 0.2f;
 
+    public IReadOnlyList<IngredientData> Sides => sides;
+
     // 손님 한 명의 사이드를 무작위로 정한다.
     public List<IngredientData> Pick()
     {

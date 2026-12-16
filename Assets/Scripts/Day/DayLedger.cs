@@ -11,14 +11,18 @@ public class DayLedger
 
     public IReadOnlyList<SandwichResult> Results => results;
     public int BurnedCount { get; private set; }
+    public int MissedCustomers { get; private set; }   // 만들 수 있는 메뉴가 없어 못 받은 손님
     public int Electricity { get; }
 
-    public int Sales => results.Sum(r => r.Price) + burnedLoss;
+    public int SoldOutRefundCount { get; private set; }   // 주문을 받은 뒤 재료가 떨어져 환불
+    public int SoldOutRefundLoss { get; private set; }
+
+    public int Sales => results.Sum(r => r.Price) + burnedLoss + SoldOutRefundLoss;
     public int Tips => results.Sum(r => r.Tip);
     public int RefundCount => results.Count(r => r.IsRefund);
     public int RefundLoss => results.Where(r => r.IsRefund).Sum(r => r.Price);
     public int BurnedLoss => burnedLoss;
-    public int NetProfit => Sales + Tips - RefundLoss - BurnedLoss - Electricity;
+    public int NetProfit => Sales + Tips - RefundLoss - SoldOutRefundLoss - BurnedLoss - Electricity;
     public float AverageStars => results.Count > 0 ? (float)results.Average(r => r.TotalStars) : 0f;
 
     public DayLedger(int electricity)
@@ -27,6 +31,14 @@ public class DayLedger
     }
 
     public void Add(SandwichResult result) => results.Add(result);
+
+    public void AddMissedCustomer() => MissedCustomers++;
+
+    public void AddSoldOutRefund(int price)
+    {
+        SoldOutRefundCount++;
+        SoldOutRefundLoss += price;
+    }
 
     public void AddBurned(int price)
     {
