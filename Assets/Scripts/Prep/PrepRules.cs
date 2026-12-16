@@ -10,7 +10,8 @@ public class PrepStep
     [Min(1)] public int count = 1;
 }
 
-// 카테고리 하나의 손질 틀. 예: 야채 = 가위 → 씻기 → 칼 ×3 → 담기
+// 카테고리 하나의 손질 틀. 예: 야채 = 씻기 → 칼 ×3. 포장 뜯기와 담기는 자동이다.
+// 순서가 비어 있으면 손질하지 않는 재료다 (치즈, 소스).
 [Serializable]
 public class PrepRecipe
 {
@@ -39,31 +40,36 @@ public class PrepRules : ScriptableObject
     [SerializeField, Min(0)] private int maxUnitsLost = 6;
 
     [Header("창고 (TODO(임시): 발주가 생기면 손질 전 재고는 발주한 만큼이 된다)")]
-    [Tooltip("손질하는 재료. 백업 수가 같으면 위에 있는 것부터 가져온다")]
+    [Tooltip("창고에 두는 재료. 백업 수가 같으면 위에 있는 것부터 가져온다")]
     [SerializeField] private List<IngredientData> ingredients = new List<IngredientData>();
-    [Tooltip("첫날 손질 전 재고 (재료마다)")]
-    [SerializeField, Min(0)] private int startingRawPerIngredient = 3;
+    [Tooltip("첫날 재고 (재료마다). 손질하지 않는 재료는 백업 냉장고에 바로 들어간다")]
+    [SerializeField, Min(0)] private int startingStockPerIngredient = 3;
     [Tooltip("백업 냉장고에 들어가는 통의 수")]
     [SerializeField, Min(1)] private int backupLimit = 40;
 
     public IReadOnlyList<PrepTool> Tools => tools;
     public int CarryLimit => carryLimit;
     public IReadOnlyList<IngredientData> Ingredients => ingredients;
-    public int StartingRawPerIngredient => startingRawPerIngredient;
+    public int StartingStockPerIngredient => startingStockPerIngredient;
     public int BackupLimit => backupLimit;
 
     // 손질을 마친 통에 담기는 양.
     public int UnitsAfter(IngredientData ingredient, int wrongKeys) =>
         Mathf.Max(0, ingredient.UnitsPerBin - Mathf.Min(wrongKeys * unitsLostPerWrongKey, maxUnitsLost));
 
+    public bool HasRecipeFor(IngredientData ingredient) => RecipeOf(ingredient) != null;
+
+    // 손질해야 쓸 수 있는가. 아니면 처음부터 백업 냉장고에 들어간다.
+    public bool NeedsPrep(IngredientData ingredient) => RecipeOf(ingredient).steps.Count > 0;
+
+    private PrepRecipe RecipeOf(IngredientData ingredient) => recipes.Find(r => r.category == ingredient.Category);
+
     // 재료 하나의 손질 작업서. 공통 틀 2층을 "순서대로" 모드로 쓴다.
     public WorkOrder BuildWorkOrder(IngredientData ingredient)
     {
         var lines = new List<WorkOrderLine>();
-        PrepRecipe recipe = recipes.Find(r => r.category == ingredient.Category);
-        if (recipe != null)
-            foreach (PrepStep step in recipe.steps)
-                lines.Add(new WorkOrderLine(StepGroup, step.tool, step.tool.DisplayName, step.count));
+        foreach (PrepStep step in RecipeOf(ingredient).steps)
+            lines.Add(new WorkOrderLine(StepGroup, step.tool, step.tool.DisplayName, step.count));
 
         return new WorkOrder(ingredient.DisplayName, new[] { StepGroup }, lines, inOrder: true);
     }

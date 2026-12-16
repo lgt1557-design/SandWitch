@@ -14,7 +14,7 @@ public class KitchenStock : MonoBehaviour
 
     // 새 주문에 쓸 수 있는 양 = 손질된 재료 전부 - 이미 받은 주문에 쓸 양. 손질 전 재료는 세지 않는다.
     public int FreeOf(IngredientData ingredient) =>
-        ingredient.IsUnlimited ? int.MaxValue : PreparedOf(ingredient) - line.PledgedOf(ingredient);
+        PreparedOf(ingredient) - line.PledgedOf(ingredient);
 
     public bool CanMake(SandwichRecipe recipe)
     {
@@ -69,7 +69,7 @@ public class KitchenStock : MonoBehaviour
     }
 
     private static bool StillNeeds(Sandwich sandwich, ZoneType at, IngredientData ingredient) =>
-        !ingredient.IsUnlimited && ingredient.Zone >= at &&
+        ingredient.Zone >= at &&
         (sandwich.ReservedZone == null || sandwich.ReservedZone.Type != ingredient.Zone);
 
     private int LeftOf(IngredientData ingredient)

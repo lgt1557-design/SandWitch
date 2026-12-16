@@ -57,7 +57,7 @@ public class MakingLine : MonoBehaviour
     {
         if (MeatQueue.IsFull)
             return false;
-        return MeatQueue.TryEnqueue(new Sandwich(new SandwichOrder(nextOrderNumber++, recipe, sides, rules.Packing, Time.time, soldOutWishes)));
+        return MeatQueue.TryEnqueue(new Sandwich(new SandwichOrder(nextOrderNumber++, recipe, sides, Time.time, soldOutWishes)));
     }
 
     // 아직 아무도 맡지 않은 주문을 줄에서 뺀다 (재료가 떨어져 취소).
@@ -93,7 +93,7 @@ public class MakingLine : MonoBehaviour
     };
 
     // 이 구역에서 Enter로 내보낼 수 있는가. 안 되면 이유 (기획서 4.3 대기열 한도와 막힘)
-    public bool CanSendOn(ZoneType zone, out string blockedReason)
+    public bool CanSendOn(ZoneType zone, Sandwich sandwich, out string blockedReason)
     {
         blockedReason = null;
         if (zone == ZoneType.Meat && Oven.IsFull)
@@ -101,7 +101,7 @@ public class MakingLine : MonoBehaviour
             blockedReason = "대기열 포화 상태 (오븐이 꽉 찼어요)";
             return false;
         }
-        if (zone == ZoneType.Vegetable && PackagingQueue.IsFull)
+        if (zone == ZoneType.Vegetable && NeedsPackaging(sandwich) && PackagingQueue.IsFull)
         {
             blockedReason = "포장 대기열이 포화 상태예요!";
             return false;
@@ -109,7 +109,17 @@ public class MakingLine : MonoBehaviour
         return true;
     }
 
-    // 확정된 샌드위치를 다음 칸으로 보낸다. 고기 구역 → 오븐, 야채 구역 → 포장, 포장 → 완성·판정.
+    // 싸고 담는 일은 자동이다. 사이드가 없으면 포장 구역에서 할 일이 없으므로 들르지 않는다. (기획서 4.3 포장)
+    private static bool NeedsPackaging(Sandwich sandwich) => sandwich.Order.Sides.Count > 0;
+
+    // 포장을 기다리는 동안 사이드가 품절로 모두 빠진 주문은 더 할 일이 없으므로 바로 완성한다.
+    public void FinishIfNothingToPack(Sandwich sandwich)
+    {
+        if (!NeedsPackaging(sandwich) && PackagingQueue.Remove(sandwich))
+            Complete(sandwich);
+    }
+
+    // 확정된 샌드위치를 다음 칸으로 보낸다. 고기 구역 → 오븐, 야채 구역 → 포장(사이드가 없으면 바로 완성), 포장 → 완성·판정.
     public void SendOn(ZoneType zone, Sandwich sandwich)
     {
         if (zone == ZoneType.Meat)
@@ -117,12 +127,17 @@ public class MakingLine : MonoBehaviour
             Oven.TryPut(sandwich);
             return;
         }
-        if (zone == ZoneType.Vegetable)
+        if (zone == ZoneType.Vegetable && NeedsPackaging(sandwich))
         {
             PackagingQueue.TryEnqueue(sandwich);
             return;
         }
 
+        Complete(sandwich);
+    }
+
+    private void Complete(Sandwich sandwich)
+    {
         LastResult = SandwichJudge.Judge(sandwich, Time.time, rules);
         Debug.Log(LastResult);
         SandwichCompleted?.Invoke(LastResult);

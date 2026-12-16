@@ -141,8 +141,6 @@ public class MakingController : MonoBehaviour
             {
                 AddResult.EmptyBin => $"{TypingKeyLayout.Label(key)} 칸에 배치된 재료가 없습니다.",
                 AddResult.OutOfStock => "재료가 부족합니다.",
-                AddResult.NotWrapped => "먼저 종이로 싸 주세요.",
-                AddResult.AlreadyBagged => "이미 봉투에 담았어요. Enter로 내보내거나 Backspace로 꺼내세요.",
                 _ => ""
             };
         }
@@ -171,7 +169,7 @@ public class MakingController : MonoBehaviour
         if (!IsInZone || station.Current == null)
             return;
 
-        if (!line.CanSendOn(CurrentZone, out string blockedReason))
+        if (!line.CanSendOn(CurrentZone, station.Current, out string blockedReason))
         {
             Message = blockedReason;
             return;
@@ -227,7 +225,7 @@ public class MakingController : MonoBehaviour
         foreach (Key key in TypingKeyLayout.AllKeys)
         {
             if (zone.TryGetBin(key, out IngredientBin bin) && bin.HasIngredient)
-                grid.SetCell(key, bin.Ingredient.IsUnlimited ? bin.Ingredient.DisplayName : $"{bin.Ingredient.DisplayName}\n{bin.Remaining}", true);
+                grid.SetCell(key, $"{bin.Ingredient.DisplayName}\n{bin.Remaining}", true);
             else
                 grid.SetCell(key, "", zone.TryGetBin(key, out _));
         }

@@ -13,41 +13,23 @@ MonoBehaviour:
   m_Name: PrepRules
   m_EditorClassIdentifier: Assembly-CSharp::PrepRules
   tools:
-  - {fileID: 11400000, guid: 79485d744c01240e9b6307aee83cbcae, type: 2}
   - {fileID: 11400000, guid: 445d701c5b41c8e219f8e50c5ae76aab, type: 2}
   - {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
-  - {fileID: 11400000, guid: bc056553122e2483d95400c6fec8321e, type: 2}
   recipes:
   - category: 0
     steps:
-    - tool: {fileID: 11400000, guid: 79485d744c01240e9b6307aee83cbcae, type: 2}
-      count: 1
     - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
       count: 2
-    - tool: {fileID: 11400000, guid: bc056553122e2483d95400c6fec8321e, type: 2}
-      count: 1
   - category: 1
-    steps:
-    - tool: {fileID: 11400000, guid: 79485d744c01240e9b6307aee83cbcae, type: 2}
-      count: 1
-    - tool: {fileID: 11400000, guid: bc056553122e2483d95400c6fec8321e, type: 2}
-      count: 1
+    steps: []
   - category: 2
     steps:
-    - tool: {fileID: 11400000, guid: 79485d744c01240e9b6307aee83cbcae, type: 2}
-      count: 1
     - tool: {fileID: 11400000, guid: 445d701c5b41c8e219f8e50c5ae76aab, type: 2}
       count: 1
     - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
       count: 3
-    - tool: {fileID: 11400000, guid: bc056553122e2483d95400c6fec8321e, type: 2}
-      count: 1
   - category: 3
-    steps:
-    - tool: {fileID: 11400000, guid: 79485d744c01240e9b6307aee83cbcae, type: 2}
-      count: 1
-    - tool: {fileID: 11400000, guid: bc056553122e2483d95400c6fec8321e, type: 2}
-      count: 1
+    steps: []
   carryLimit: 9
   unitsLostPerWrongKey: 1
   maxUnitsLost: 6
@@ -70,5 +52,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2a5886e210c1b134cb9b3bd653ebbaea, type: 2}
   - {fileID: 11400000, guid: 2ccefdd8d0e3a984eb710f3ab62277f5, type: 2}
   - {fileID: 11400000, guid: 0a0fe30597acef6469629afc85459b90, type: 2}
-  startingRawPerIngredient: 3
+  startingStockPerIngredient: 3
   backupLimit: 40

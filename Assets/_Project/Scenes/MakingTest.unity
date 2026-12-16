@@ -1269,10 +1269,6 @@ MonoBehaviour:
     ingredient: {fileID: 11400000, guid: 0092c9f2a6ec5f44d8c269e936a789fc, type: 2}
   - key: 33
     ingredient: {fileID: 11400000, guid: 280309dbc3df3ed49a930c197d64268a, type: 2}
-  - key: 40
-    ingredient: {fileID: 11400000, guid: 0c2cf886da3d76b4093b0d7aade3648b, type: 2}
-  - key: 38
-    ingredient: {fileID: 11400000, guid: 256093edacd6a314fa982b148b4d1ad2, type: 2}
 --- !u!4 &1563191199
 Transform:
   m_ObjectHideFlags: 0

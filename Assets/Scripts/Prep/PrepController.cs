@@ -32,11 +32,22 @@ public class PrepController : MonoBehaviour
         Stock = new StockRoom(rules.BackupLimit);
         foreach (IngredientData ingredient in rules.Ingredients)
         {
-            // 손질 틀이 없는 재료를 가져오면 끝낼 수 없으므로 처음부터 넣지 않는다.
-            if (rules.BuildWorkOrder(ingredient).TotalRequired == 0)
+            if (!rules.HasRecipeFor(ingredient))
+            {
                 Debug.LogError($"[손질] {ingredient.DisplayName}의 손질 순서가 PrepRules에 없습니다.", rules);
-            else
-                Stock.AddRaw(ingredient, rules.StartingRawPerIngredient);
+                continue;
+            }
+
+            if (rules.NeedsPrep(ingredient))
+            {
+                Stock.AddRaw(ingredient, rules.StartingStockPerIngredient);
+                continue;
+            }
+
+            // 손질하지 않는 재료는 바로 쓸 수 있는 통으로 들어온다.
+            for (int i = 0; i < rules.StartingStockPerIngredient; i++)
+                if (!Stock.TryAddBackup(ingredient, ingredient.UnitsPerBin))
+                    Debug.LogError($"[손질] 백업 냉장고가 꽉 차 {ingredient.DisplayName} 통을 넣지 못했습니다.", this);
         }
 
         typingInput.KeyPressed += OnKey;

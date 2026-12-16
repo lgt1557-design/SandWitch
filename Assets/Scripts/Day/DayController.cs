@@ -134,7 +134,10 @@ public class DayController : MonoBehaviour
         stock.FindShortages(hopeless, sideless);
 
         foreach ((Sandwich sandwich, IngredientData side) in sideless)
+        {
             sandwich.DropSoldOutSide(side);
+            line.FinishIfNothingToPack(sandwich);
+        }
         foreach (Sandwich sandwich in hopeless)   // 모두 뺀 다음에 다시 주문해야 남은 재료가 맞게 계산된다
             line.CancelOrder(sandwich);
 

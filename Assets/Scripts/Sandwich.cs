@@ -7,9 +7,7 @@ public enum AddResult
     Added,        // 넣었다
     EmptyBin,     // 그 칸에 배치된 재료가 없다
     OutOfStock,   // 통에 남은 재료가 없다 → "재료가 부족합니다."
-    NotReserved,  // 아직 작업 자리에 올라오지 않은 샌드위치
-    NotWrapped,   // 포장: 먼저 종이로 싸야 한다
-    AlreadyBagged // 포장: 봉투에 담은 뒤에는 더 넣을 수 없다
+    NotReserved   // 아직 작업 자리에 올라오지 않은 샌드위치
 }
 
 // 재료 하나를 넣은 기록. Backspace로 되돌릴 때 "어디서 꺼냈는지" 알아야 제자리로 돌려줄 수 있다.
@@ -100,15 +98,6 @@ public class Sandwich
             return AddResult.NotReserved;
         if (!bin.HasIngredient)
             return AddResult.EmptyBin;
-
-        // 포장은 종이로 시작해서 봉투로 끝난다 (구현 중 결정 2026-12-15). 그 사이의 사이드는 순서가 자유롭다.
-        if (ReservedZone.Type == ZoneType.Packaging)
-        {
-            if (floating.Count == 0 && bin.Ingredient.Category != IngredientCategory.Wrap)
-                return AddResult.NotWrapped;
-            if (floating.Count > 0 && floating[floating.Count - 1].Ingredient.Category == IngredientCategory.Bag)
-                return AddResult.AlreadyBagged;
-        }
 
         if (reservedLeft.TryGetValue(bin, out int left) && left > 0)
         {

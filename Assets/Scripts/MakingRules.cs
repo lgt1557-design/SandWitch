@@ -20,10 +20,6 @@ public class MakingRules : ScriptableObject
     [SerializeField, Min(1)] private int vegetableQueueLimit = 10;
     [SerializeField, Min(1)] private int packagingQueueLimit = 5;
 
-    [Header("포장")]
-    [Tooltip("모든 주문에 하나씩 쓰는 것 (포장지, 봉투)")]
-    [SerializeField] private List<IngredientData> packing = new List<IngredientData>();
-
     [Header("오븐")]
     [SerializeField, Min(1)] private int ovenCapacity = 5;
     [SerializeField, Min(0f)] private float bakeSeconds = 10f;
@@ -55,7 +51,6 @@ public class MakingRules : ScriptableObject
     public int MeatQueueLimit => meatQueueLimit;
     public int VegetableQueueLimit => vegetableQueueLimit;
     public int PackagingQueueLimit => packagingQueueLimit;
-    public IReadOnlyList<IngredientData> Packing => packing;
     public int OvenCapacity => ovenCapacity;
     public float BakeSeconds => bakeSeconds;
     public float HoldSeconds => holdSeconds;
