@@ -36,7 +36,8 @@ public class DayController : MonoBehaviour
     public int ReviewPage { get; private set; }
 
     // 준비 시간에 Enter로 가게를 일찍 열 수 있는가. 구역 안에서 작업하던 Enter로 열리지 않게 한다.
-    public bool CanOpenEarly => Day.Phase == DayPhase.Prep && shop.CurrentZone == null;
+    public bool CanOpenEarly => Day.Phase == DayPhase.Prep && IsWalking;
+    public bool IsWalking => shop.CurrentZone == null;   // 구역에 들어가지 않고 매장을 걸어 다니는 중
 
     public const int ReviewsPerPage = 10;
     public int ReviewPageCount => Mathf.Max(1, Mathf.CeilToInt((float)Ledger.Results.Count / ReviewsPerPage));

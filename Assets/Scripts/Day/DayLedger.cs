@@ -22,7 +22,10 @@ public class DayLedger
     public int RefundCount => results.Count(r => r.IsRefund);
     public int RefundLoss => results.Where(r => r.IsRefund).Sum(r => r.Price);
     public int BurnedLoss => burnedLoss;
-    public int NetProfit => Sales + Tips - RefundLoss - SoldOutRefundLoss - BurnedLoss - Electricity;
+    public int Earned => Sales + Tips - RefundLoss - SoldOutRefundLoss - BurnedLoss;   // 번 돈 (비용을 내기 전)
+    public int NetProfit => Earned - Electricity;
+    public int TotalStars => results.Sum(r => r.TotalStars);
+    public int FullStarCount => results.Count(r => r.TotalStars == SandwichResult.MaxStars);
     public float AverageStars => results.Count > 0 ? (float)results.Average(r => r.TotalStars) : 0f;
 
     public DayLedger(int electricity)

@@ -52,6 +52,14 @@ public class DayRules : ScriptableObject
     public List<SandwichRecipe> menu = new List<SandwichRecipe>();
     public SideMenu sides;
 
+    [Header("일일 목표 (기획서 4.15). TODO(임시): 목표값은 플레이 테스트로 조정한다")]
+    public List<DailyGoal> goals = new List<DailyGoal>
+    {
+        new DailyGoal { kind = DailyGoalKind.Stars, target = 40 },
+        new DailyGoal { kind = DailyGoalKind.Money, target = 80000 },
+        new DailyGoal { kind = DailyGoalKind.FullStars, target = 3 },
+    };
+
     [Header("비용")]
     [Min(0)] public int electricityCost = 1000;
 

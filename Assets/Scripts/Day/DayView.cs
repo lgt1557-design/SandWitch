@@ -13,6 +13,7 @@ public class DayView : MonoBehaviour
     [SerializeField] private DayController controller;
 
     private Text clockText;
+    private Text goalText;
     private Image page;
     private Text titleText;
     private Text bodyText;
@@ -21,6 +22,7 @@ public class DayView : MonoBehaviour
     private void Awake()
     {
         clockText = TempUi.CreateText(transform, "Clock", new Vector2(-640f, 420f), new Vector2(560f, 200f), 26, TextAnchor.UpperLeft);
+        goalText = TempUi.CreateText(transform, "Goals", new Vector2(740f, 420f), new Vector2(360f, 200f), 26, TextAnchor.UpperLeft);
 
         page = TempUi.CreateImage(transform, "Page", Vector2.zero, new Vector2(4000f, 4000f), new Color(0.12f, 0.12f, 0.15f));
         titleText = TempUi.CreateText(page.transform, "Title", new Vector2(0f, 420f), new Vector2(1400f, 80f), 52, TextAnchor.MiddleCenter);
@@ -33,13 +35,26 @@ public class DayView : MonoBehaviour
         Day day = controller.Day;
         bool making = day.Phase <= DayPhase.Closing;
         clockText.gameObject.SetActive(making);
+        goalText.gameObject.SetActive(making && controller.IsWalking);   // 구역 안에서는 영수증·손질 목록과 겹친다
         page.gameObject.SetActive(day.Phase > DayPhase.Closing && day.Phase != DayPhase.Night);
 
         if (making)
+        {
             clockText.text = BuildClock(day);
+            goalText.text = $"<b>오늘의 목표</b>\n{BuildGoals()}";
+        }
         else
+        {
             ShowPage(day.Phase);
+        }
     }
+
+    private string BuildGoals() => string.Join("\n", controller.Rules.goals.Select(goal =>
+    {
+        int progress = goal.ProgressOf(controller.Ledger);
+        string text = goal.Describe(progress);
+        return progress >= goal.target ? $"<color=#7CFC8A>{text}  달성!</color>" : text;
+    }));
 
     private string BuildClock(Day day)
     {
@@ -117,7 +132,7 @@ public class DayView : MonoBehaviour
 
     private static string BuildReviewLine(SandwichResult result)
     {
-        string stars = new string('★', result.TotalStars) + new string('☆', 6 - result.TotalStars);
+        string stars = new string('★', result.TotalStars) + new string('☆', SandwichResult.MaxStars - result.TotalStars);
         string refund = result.IsRefund ? "  <color=#ff5a5a>환불</color>" : "";
         return $"{stars}  #{result.OrderNumber} {result.MenuName}{refund}   <size=22>{BuildReason(result)}</size>";
     }
@@ -151,7 +166,8 @@ public class DayView : MonoBehaviour
                $"탄 빵 {ledger.BurnedCount}개   -{ledger.BurnedLoss:N0}원\n" +
                $"전기세   -{ledger.Electricity:N0}원\n" +
                $"재료가 없어 못 받은 손님   {ledger.MissedCustomers}명\n\n" +
-               $"<b><size=40>순이익   {ledger.NetProfit:N0}원</size></b>";
+               $"<b><size=40>순이익   {ledger.NetProfit:N0}원</size></b>\n\n" +
+               $"<b>오늘의 목표</b>\n{BuildGoals()}";
     }
 
     private string BuildSummary()

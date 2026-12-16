@@ -35,6 +35,8 @@ public enum StarCategory
 // 샌드위치 한 개의 판정서. 만들어진 뒤 바뀌지 않는다. 마감 리뷰(4.4)가 이걸 모아 보여 준다.
 public class SandwichResult
 {
+    public const int MaxStars = 6;   // 정확도 5 + 속도 1
+
     private readonly Dictionary<StarCategory, bool> stars;
 
     public int OrderNumber { get; }
