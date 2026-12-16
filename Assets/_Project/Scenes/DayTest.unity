@@ -7363,6 +7363,8 @@ MonoBehaviour:
   shop: {fileID: 503707405}
   stock: {fileID: 182866306}
   customers: {fileID: 2030995936}
+  making: {fileID: 1913917038}
+  prep: {fileID: 456558657}
   makingParts:
   - {fileID: 503707405}
   - {fileID: 1913917038}

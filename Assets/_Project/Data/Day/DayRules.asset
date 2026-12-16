@@ -57,5 +57,6 @@ MonoBehaviour:
     target: 80000
   - kind: 2
     target: 3
+  startingMoney: 100000
   electricityCost: 1000
   nightScene: BattleTest

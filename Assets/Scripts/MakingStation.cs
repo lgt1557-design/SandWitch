@@ -71,9 +71,15 @@ public class MakingStation
         if (Current == null || !LeftAt.HasValue || now - LeftAt.Value < abandonSeconds)
             return false;
 
-        Current.CancelZone();
-        Clear();
+        Abandon();
         return true;
+    }
+
+    // 만들던 것을 그만둔다. 재료를 모두 통에 돌려준다.
+    public void Abandon()
+    {
+        Current?.CancelZone();
+        Clear();
     }
 
     private void Clear()

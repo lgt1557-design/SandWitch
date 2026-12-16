@@ -61,13 +61,13 @@ public class DayView : MonoBehaviour
         var sb = new StringBuilder();
         if (day.Phase == DayPhase.Closing)
         {
-            sb.AppendLine($"<b>마감  {day.ClockText()}</b>");
+            sb.AppendLine($"<b>{controller.DayNumber}일차  마감  {day.ClockText()}</b>");
             sb.AppendLine("남은 주문을 모두 내보내면 하루를 정리합니다");
         }
         else
         {
             int left = Mathf.CeilToInt(day.SecondsLeft);
-            sb.AppendLine($"<b>{day.Period.name}  {day.ClockText()}</b>   (남은 시간 {left / 60}:{left % 60:00})");
+            sb.AppendLine($"<b>{controller.DayNumber}일차  {day.Period.name}  {day.ClockText()}</b>   (남은 시간 {left / 60}:{left % 60:00})");
             if (controller.CanOpenEarly)
                 sb.AppendLine("Enter: 바로 가게 열기");
         }
@@ -110,9 +110,9 @@ public class DayView : MonoBehaviour
                 hintText.text = "Enter: 밤으로";
                 break;
             case DayPhase.Finished:
-                titleText.text = "하루 끝";
+                titleText.text = $"{controller.DayNumber}일차 끝";
                 bodyText.text = BuildSummary();
-                hintText.text = "Enter: 처음부터 다시";
+                hintText.text = $"Enter: {controller.DayNumber + 1}일차 아침으로";
                 break;
         }
     }
@@ -166,7 +166,8 @@ public class DayView : MonoBehaviour
                $"탄 빵 {ledger.BurnedCount}개   -{ledger.BurnedLoss:N0}원\n" +
                $"전기세   -{ledger.Electricity:N0}원\n" +
                $"재료가 없어 못 받은 손님   {ledger.MissedCustomers}명\n\n" +
-               $"<b><size=40>순이익   {ledger.NetProfit:N0}원</size></b>\n\n" +
+               $"<b><size=40>순이익   {ledger.NetProfit:N0}원</size></b>\n" +
+               $"보유 금액   {BuildMoney()}\n\n" +
                $"<b>오늘의 목표</b>\n{BuildGoals()}";
     }
 
@@ -181,6 +182,11 @@ public class DayView : MonoBehaviour
         return $"만든 샌드위치   {controller.Ledger.Results.Count}개\n" +
                $"평균 별점   {controller.Ledger.AverageStars:F1} / 6\n" +
                $"순이익   {controller.Ledger.NetProfit:N0}원\n" +
+               $"보유 금액   {BuildMoney()}\n" +
                $"밤 전투   {night}";
     }
+
+    private string BuildMoney() => controller.Money < 0
+        ? $"<color=#ff5a5a>{controller.Money:N0}원</color>"
+        : $"{controller.Money:N0}원";
 }

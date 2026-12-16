@@ -51,6 +51,18 @@ public class MakingLine : MonoBehaviour
         }
     }
 
+    // 새 날: 줄과 오븐을 비우고 주문 번호를 1번부터 센다.
+    public void StartNewDay()
+    {
+        MeatQueue.Clear();
+        Oven.Clear();
+        VegetableQueue.Clear();
+        PackagingQueue.Clear();
+        nextOrderNumber = 1;
+        BurnedCount = 0;
+        LastResult = null;
+    }
+
     // 키오스크 주문: 고기 구역 대기열에 새 주문을 넣는다. 꽉 찼으면 false.
     // soldOutWishes: 손님이 원했지만 품절이라 못 받은 것.
     public bool TryAddOrder(SandwichRecipe recipe, IReadOnlyList<IngredientData> sides, IReadOnlyList<string> soldOutWishes,

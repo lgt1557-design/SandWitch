@@ -211,6 +211,15 @@ public class MakingController : MonoBehaviour
         CurrentStation.Leave(Time.time);
     }
 
+    // 새 날: 만들던 것을 치우고(재료는 통으로 돌아간다) 콤보를 처음부터 센다.
+    public void StartNewDay()
+    {
+        foreach (MakingStation station in stations.Values)
+            station.Abandon();
+        Combo.Reset();
+        Message = "";
+    }
+
     private void RefillForTest()
     {
         prepTable.RefillAllForTest();

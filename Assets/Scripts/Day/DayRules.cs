@@ -60,7 +60,9 @@ public class DayRules : ScriptableObject
         new DailyGoal { kind = DailyGoalKind.FullStars, target = 3 },
     };
 
-    [Header("비용")]
+    [Header("돈")]
+    [Tooltip("1일차 아침의 보유 금액. TODO(임시)")]
+    public int startingMoney = 100000;
     [Min(0)] public int electricityCost = 1000;
 
     [Header("밤")]

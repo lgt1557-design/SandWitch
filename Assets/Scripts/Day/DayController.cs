@@ -16,6 +16,8 @@ public class DayController : MonoBehaviour
     [SerializeField] private ShopController shop;
     [SerializeField] private KitchenStock stock;
     [SerializeField] private CustomerFloor customers;
+    [SerializeField] private MakingController making;
+    [SerializeField] private PrepController prep;
     [Tooltip("낮에만 움직이는 것들 (매장, 손님, 조리하는 손, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
     [SerializeField] private Behaviour[] makingParts;
     [SerializeField] private Camera dayCamera;
@@ -26,9 +28,12 @@ public class DayController : MonoBehaviour
     private InputAction skipAction;
     private float phaseStartedAt;
     private bool nightEnding;
+    private int morningMoney;   // 오늘 아침의 보유 금액
     private readonly List<Sandwich> hopeless = new List<Sandwich>();
     private readonly List<(Sandwich sandwich, IngredientData side)> sideless = new List<(Sandwich sandwich, IngredientData side)>();
 
+    public int DayNumber { get; private set; }
+    public int Money => morningMoney + Ledger.NetProfit;   // 지금 보유 금액. 마이너스가 될 수 있다 (기획서 4.4 돈 규칙)
     public Day Day { get; private set; }
     public DayLedger Ledger { get; private set; }
     public DayRules Rules => rules;
@@ -54,10 +59,8 @@ public class DayController : MonoBehaviour
         skipAction = new InputAction("DaySkip", InputActionType.Button, "<Keyboard>/f6");
         skipAction.performed += _ => SkipForTest();
 
-        Day = new Day(rules);
-        Ledger = new DayLedger(rules.electricityCost);
-        Day.CustomerArrived += OnCustomerArrived;
-        Day.PhaseChanged += OnPhaseChanged;
+        morningMoney = rules.startingMoney;
+        OpenNewDay();
         line.SandwichCompleted += OnSandwichCompleted;
         line.SandwichBurned += OnSandwichBurned;
         customers.Ordering += OnCustomerOrdering;
@@ -86,6 +89,31 @@ public class DayController : MonoBehaviour
     }
 
     private void Start() => Day.Begin();
+
+    // 시계와 장부를 새로 꺼낸다. 돈과 재고는 그대로 이어진다.
+    private void OpenNewDay()
+    {
+        DayNumber++;
+        Day = new Day(rules);
+        Ledger = new DayLedger(rules.electricityCost);
+        Day.CustomerArrived += OnCustomerArrived;
+        Day.PhaseChanged += OnPhaseChanged;
+    }
+
+    // 하루 끝 화면에서 다음 날 아침으로.
+    public void StartNextDay()
+    {
+        morningMoney = Money;
+        making.StartNewDay();   // 예약한 재료를 먼저 돌려준 뒤에 줄을 비운다
+        line.StartNewDay();
+        customers.StartNewDay();
+        prep.Combo.Reset();
+        ReviewPage = 0;
+        NightOutcome = null;
+        nightEnding = false;
+        OpenNewDay();
+        Day.Begin();
+    }
 
     private void Update()
     {
@@ -227,8 +255,8 @@ public class DayController : MonoBehaviour
                 else
                     Day.Next();
                 break;
-            case DayPhase.Finished:   // TODO(Day2): 다음 날로 이어진다
-                SceneManager.LoadScene(gameObject.scene.name);
+            case DayPhase.Finished:
+                StartNextDay();
                 break;
         }
     }

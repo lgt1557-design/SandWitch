@@ -44,6 +44,8 @@ public class Oven
         return true;
     }
 
+    public void Clear() => slots.Clear();
+
     public bool IsBaked(OvenSlot slot) => slot.Elapsed >= BakeSeconds;
 
     // 다 구웠는데 못 나가고 있을 때 남은 보존 시간.

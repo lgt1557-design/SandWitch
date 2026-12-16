@@ -24,6 +24,13 @@ public class ComboCounter
     public int BestCombo { get; private set; }
     public int PerfectCount { get; private set; }
 
+    public void Reset()
+    {
+        Combo = 0;
+        BestCombo = 0;
+        PerfectCount = 0;
+    }
+
     public void Record(TypingVerdict verdict)
     {
         if (verdict == TypingVerdict.Perfect)

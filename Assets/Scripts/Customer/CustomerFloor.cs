@@ -43,6 +43,16 @@ public class CustomerFloor : MonoBehaviour
         atWaitSpot = new Customer[waitSpots.Length];
     }
 
+    // 새 날: 매장에 남아 있는 손님을 모두 내보낸다.
+    public void StartNewDay()
+    {
+        foreach (Customer customer in GetComponentsInChildren<Customer>())
+            Destroy(customer.gameObject);
+        inLine.Clear();
+        Array.Clear(atKiosk, 0, atKiosk.Length);
+        Array.Clear(atWaitSpot, 0, atWaitSpot.Length);
+    }
+
     public void Enter(SandwichRecipe recipe, IReadOnlyList<IngredientData> sides)
     {
         Customer customer = Instantiate(customerPrefab, entrance.position, entrance.rotation, transform);
