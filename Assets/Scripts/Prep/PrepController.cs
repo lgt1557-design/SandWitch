@@ -18,6 +18,7 @@ public class PrepController : MonoBehaviour
     public IReadOnlyList<IngredientData> Tray => tray;
     public IngredientData Current => tray.Count > 0 ? tray[0] : null;
     public WorkSession Session { get; private set; }   // 손질할 것이 없으면 null
+    public int FreeBackupSpace => Stock.BackupSpace - tray.Count;   // 가져온 재료가 들어갈 자리를 뺀 빈자리
     public bool IsWorking { get; private set; }
     public bool IsReadyToFinish => Session != null && Session.ExpectedNext() == null;   // 순서를 다 했다. Enter만 남았다
     public ComboCounter Combo { get; } = new ComboCounter();
@@ -38,17 +39,9 @@ public class PrepController : MonoBehaviour
                 continue;
             }
 
-            if (rules.NeedsPrep(ingredient))
-            {
-                Stock.AddRaw(ingredient, rules.StartingStockPerIngredient);
-                continue;
-            }
-
-            // 손질하지 않는 재료는 바로 쓸 수 있는 통으로 들어온다.
-            for (int i = 0; i < rules.StartingStockPerIngredient; i++)
-                if (!Stock.TryAddBackup(ingredient, ingredient.UnitsPerBin))
-                    Debug.LogError($"[손질] 백업 냉장고가 꽉 차 {ingredient.DisplayName} 통을 넣지 못했습니다.", this);
+            Stock.AddRaw(ingredient, rules.StartingStockPerIngredient);
         }
+        StoreReadyIngredients();
 
         typingInput.KeyPressed += OnKey;
         typingInput.EnterPressed += OnEnter;
@@ -60,6 +53,20 @@ public class PrepController : MonoBehaviour
             return;
         typingInput.KeyPressed -= OnKey;
         typingInput.EnterPressed -= OnEnter;
+    }
+
+    private void Update() => StoreReadyIngredients();
+
+    // 손질하지 않는 재료(치즈, 소스)는 바로 쓸 수 있는 통으로 백업 냉장고에 들어간다.
+    // 자리가 없으면 창고에서 기다린다. 가져온 재료가 들어갈 자리는 남겨 둔다.
+    private void StoreReadyIngredients()
+    {
+        foreach (IngredientData ingredient in rules.Ingredients)
+            while (Stock.RawOf(ingredient) > 0 && FreeBackupSpace > 0 && !rules.NeedsPrep(ingredient))
+            {
+                Stock.TryTakeRaw(ingredient);
+                Stock.TryAddBackup(ingredient, ingredient.UnitsPerBin);
+            }
     }
 
     public void Enter()
@@ -159,7 +166,7 @@ public class PrepController : MonoBehaviour
         int lowestCount = int.MaxValue;
         foreach (IngredientData ingredient in rules.Ingredients)
         {
-            if (Stock.RawOf(ingredient) == 0)
+            if (Stock.RawOf(ingredient) == 0 || !rules.NeedsPrep(ingredient))
                 continue;
             int count = Stock.BackupOf(ingredient) + tray.FindAll(item => item == ingredient).Count;
             if (count >= lowestCount)

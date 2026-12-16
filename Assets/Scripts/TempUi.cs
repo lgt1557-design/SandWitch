@@ -47,6 +47,23 @@ public static class TempUi
         return text;
     }
 
+    // 숫자만 적는 칸.
+    public static InputField CreateNumberField(Transform parent, string name, Vector2 position, Vector2 size, int fontSize)
+    {
+        Image image = CreateImage(parent, name, position, size, new Color(0.1f, 0.1f, 0.13f));
+        image.raycastTarget = true;
+        Text text = CreateText(image.transform, "Text", Vector2.zero, size, fontSize, TextAnchor.MiddleCenter);
+        text.supportRichText = false;
+
+        var field = image.gameObject.AddComponent<InputField>();
+        field.targetGraphic = image;
+        field.textComponent = text;
+        field.contentType = InputField.ContentType.IntegerNumber;
+        field.characterLimit = 3;
+        field.navigation = new Navigation { mode = Navigation.Mode.None };
+        return field;
+    }
+
     private static void Place(GameObject go, Transform parent, Vector2 position, Vector2 size)
     {
         var rect = (RectTransform)go.transform;

@@ -1,13 +1,15 @@
 using System.Collections.Generic;
 using System.Linq;
 
-// 재료 창고: 손질 전 재료(냉장고·냉동고)와 손질을 마친 통(백업 냉장고). (기획서 4.5 저장 공간)
+// 재료 창고: 손질 전 재료(냉장고·냉동고), 손질을 마친 통(백업 냉장고), 빵. (기획서 4.5 저장 공간)
 // 양만 안다. 손질도 화면도 모른다. 조리대 보충(BinCarrier)도 여기서 통을 꺼내 간다.
 // 꺼낸 통의 자리는 조리대에 합쳐질 때까지 비워 둔다. 그래서 언제든 되돌려 놓을 수 있다.
 public class StockRoom
 {
     private readonly Dictionary<IngredientData, int> raw = new Dictionary<IngredientData, int>();
     private readonly Dictionary<IngredientData, List<int>> backup = new Dictionary<IngredientData, List<int>>();   // 통마다 담긴 장 수
+
+    private readonly Dictionary<BreadData, int> bread = new Dictionary<BreadData, int>();
 
     public int BackupLimit { get; }
     public int BackupCount { get; private set; }
@@ -27,6 +29,13 @@ public class StockRoom
     // 백업 냉장고에 있는 이 재료의 장 수 합계.
     public int BackupUnitsOf(IngredientData ingredient) =>
         backup.TryGetValue(ingredient, out List<int> bins) ? bins.Sum() : 0;
+
+    public int BreadOf(BreadData kind) => bread.TryGetValue(kind, out int count) ? count : 0;
+
+    public void AddBread(BreadData kind, int count) => bread[kind] = BreadOf(kind) + count;
+
+    // 주문 하나에 빵 하나가 빠진다.
+    public void TakeBread(BreadData kind) => bread[kind] = BreadOf(kind) - 1;
 
     public void AddRaw(IngredientData ingredient, int count) => raw[ingredient] = RawOf(ingredient) + count;
 

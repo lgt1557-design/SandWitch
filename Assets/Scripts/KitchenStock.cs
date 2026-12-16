@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // 재고를 세는 사람: 손질된 재료가 새 주문에 쓸 만큼 남아 있는지 계산한다. (기획서 4.3 품절)
@@ -18,11 +19,19 @@ public class KitchenStock : MonoBehaviour
 
     public bool CanMake(SandwichRecipe recipe)
     {
+        if (!HasBread(recipe.Bread))
+            return false;
         foreach (KeyValuePair<IngredientData, int> pair in recipe.BuildRequiredAmounts())
             if (FreeOf(pair.Key) < pair.Value)
                 return false;
         return true;
     }
+
+    public bool HasBread(BreadData bread) => prep.Stock.BreadOf(bread) >= 1;
+
+    // 빵은 주문을 받을 때 하나 빠진다. 굽기 전에 취소되면 돌아온다. (기획서 4.3 빵)
+    public void TakeBread(SandwichRecipe recipe) => prep.Stock.TakeBread(recipe.Bread);
+    public void ReturnBread(SandwichRecipe recipe) => prep.Stock.AddBread(recipe.Bread, 1);
 
     // 사이드 하나를 팔 수 있는가.
     public bool HasSpare(IngredientData ingredient) => FreeOf(ingredient) >= 1;
@@ -79,19 +88,27 @@ public class KitchenStock : MonoBehaviour
         return amount;
     }
 
-    // 가게 어디에 있든 앞으로 쓸 수 있는 가장 많은 양. 손질 전 재료와 Enter 전에 더 넣은 재료까지 센다.
+    // 앞으로 쓸 수 있는 가장 많은 양. 손질 전 재료와 Enter 전에 더 넣은 재료까지 센다.
+    // 백업 냉장고에 자리가 날 방법이 없으면 손질 전 재료는 세지 않는다. 세면 만들 수 없는 주문을 끝없이 기다린다.
     private int MostPossibleOf(IngredientData ingredient)
     {
-        int raw = prep.Stock.RawOf(ingredient);
-        foreach (IngredientData item in prep.Tray)
-            if (item == ingredient)
-                raw++;
-
+        int raw = InTray(ingredient) + (CanStoreMore() ? prep.Stock.RawOf(ingredient) : 0);
         int total = PreparedOf(ingredient) + raw * ingredient.UnitsPerBin;
         foreach (Sandwich sandwich in line.QueueOf(ingredient.Zone).Items)
             total += sandwich.FloatingExtraOf(ingredient);
         return total;
     }
+
+    // 백업 냉장고에 빈자리가 있거나, 통을 조리대로 옮겨 자리를 만들 수 있는가.
+    private bool CanStoreMore() =>
+        prep.FreeBackupSpace > 0 || prep.Stock.TakenCount > 0 ||
+        carrier.FindLowBins().Exists(bin => prep.Stock.BackupOf(bin.Ingredient) > 0);
+
+    // 가게에 있는 전부 (재고 화면용). 손질 전 재료는 통 하나의 양으로 센다.
+    public int TotalOf(IngredientData ingredient) =>
+        PreparedOf(ingredient) + (prep.Stock.RawOf(ingredient) + InTray(ingredient)) * ingredient.UnitsPerBin;
+
+    private int InTray(IngredientData ingredient) => prep.Tray.Count(item => item == ingredient);
 
     // 손질된 재료 전부: 조리대 통 + 백업 냉장고 + 밖에 나온 통.
     private int PreparedOf(IngredientData ingredient)

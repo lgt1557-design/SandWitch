@@ -17,7 +17,7 @@ public class MakingController : MonoBehaviour
 
     private readonly Dictionary<ZoneType, MakingStation> stations = new Dictionary<ZoneType, MakingStation>();
 
-    // TODO(임시): ← →는 arrowZonesForTest일 때만. F5는 통을 다시 채우는 테스트 키.
+    // TODO(임시): MakingTest 씬(arrowZonesForTest)에서만 쓰는 키. ← →는 구역 이동, F5는 통 채우기.
     private InputAction zoneLeftAction;
     private InputAction zoneRightAction;
     private InputAction refillAction;
@@ -25,8 +25,6 @@ public class MakingController : MonoBehaviour
     public ZoneType CurrentZone { get; private set; } = ZoneType.Meat;
     public bool IsInZone { get; private set; }   // 구역에 들어와 있는가. 매장을 돌아다니는 중이면 false
     public bool ArrowZonesForTest => arrowZonesForTest;
-    // 보충할 방법이 F5뿐인 곳: 포장 구역(사이드는 발주가 생기기 전까지), 매장이 없는 MakingTest 씬.
-    public bool NeedsTestRefill => arrowZonesForTest || CurrentZone == ZoneType.Packaging;
     public MakingStation CurrentStation => stations[CurrentZone];
     public MakingStation StationOf(ZoneType zone) => stations[zone];
     public ComboCounter Combo { get; } = new ComboCounter();
@@ -108,7 +106,7 @@ public class MakingController : MonoBehaviour
             }
             else if (failReason != null)
             {
-                Message = $"{failReason}  ({(NeedsTestRefill ? "F5: 통 채우기" : "백업 냉장고에서 R로 통을 가져오세요")})";
+                Message = $"{failReason}  ({(arrowZonesForTest ? "F5: 통 채우기" : "백업 냉장고에서 R로 통을 가져오세요")})";
             }
         }
     }
@@ -222,6 +220,8 @@ public class MakingController : MonoBehaviour
 
     private void RefillForTest()
     {
+        if (!arrowZonesForTest)
+            return;
         prepTable.RefillAllForTest();
         Message = "테스트: 모든 통을 가득 채웠습니다.";
         RefreshGrid();

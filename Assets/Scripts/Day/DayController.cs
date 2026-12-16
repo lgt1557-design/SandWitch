@@ -18,6 +18,7 @@ public class DayController : MonoBehaviour
     [SerializeField] private CustomerFloor customers;
     [SerializeField] private MakingController making;
     [SerializeField] private PrepController prep;
+    [SerializeField] private SupplyController supply;
     [Tooltip("낮에만 움직이는 것들 (매장, 손님, 조리하는 손, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
     [SerializeField] private Behaviour[] makingParts;
     [SerializeField] private Camera dayCamera;
@@ -64,6 +65,7 @@ public class DayController : MonoBehaviour
         line.SandwichCompleted += OnSandwichCompleted;
         line.SandwichBurned += OnSandwichBurned;
         customers.Ordering += OnCustomerOrdering;
+        supply.Confirmed += OnSupplyConfirmed;
     }
 
     private void OnEnable()
@@ -108,6 +110,7 @@ public class DayController : MonoBehaviour
         line.StartNewDay();
         customers.StartNewDay();
         prep.Combo.Reset();
+        supply.Deliver();
         ReviewPage = 0;
         NightOutcome = null;
         nightEnding = false;
@@ -169,7 +172,10 @@ public class DayController : MonoBehaviour
 
         List<IngredientData> sides = wantedSides.Where(stock.HasSpare).ToList();
         soldOutWishes.AddRange(wantedSides.Except(sides).Select(side => side.DisplayName));
-        return line.TryAddOrder(recipe, sides, soldOutWishes, out orderNumber);
+        if (!line.TryAddOrder(recipe, sides, soldOutWishes, out orderNumber))
+            return false;
+        stock.TakeBread(recipe);
+        return true;
     }
 
     // 주문을 받은 뒤 재료를 잘못 써서 못 만들게 된 주문: 환불하고 다른 메뉴로 다시 주문한다.
@@ -189,7 +195,11 @@ public class DayController : MonoBehaviour
             line.FinishIfNothingToPack(sandwich);
         }
         foreach (Sandwich sandwich in hopeless)   // 모두 뺀 다음에 다시 주문해야 남은 재료가 맞게 계산된다
+        {
+            if (line.MeatQueue.Items.Contains(sandwich))   // 아직 굽지 않은 빵
+                stock.ReturnBread(sandwich.Recipe);
             line.CancelOrder(sandwich);
+        }
 
         foreach (Sandwich sandwich in hopeless)
         {
@@ -231,8 +241,16 @@ public class DayController : MonoBehaviour
         foreach (Behaviour part in makingParts)
             part.enabled = making;
 
+        if (Day.Phase == DayPhase.Order)
+            supply.Open();
         if (Day.Phase == DayPhase.Night)
             StartCoroutine(OpenNight());
+    }
+
+    private void OnSupplyConfirmed(int cost)
+    {
+        Ledger.AddSupply(cost);
+        Day.Next();
     }
 
     private void OnEnter()

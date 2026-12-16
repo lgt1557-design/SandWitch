@@ -11,7 +11,8 @@ public enum DayPhase
     Dinner,
     Closing,      // 남은 주문 처리
     Review,       // 리뷰 일괄 확인
-    Settlement,   // 정산 (TODO(발주 단계): 리뷰와 정산 사이에 발주를 넣는다)
+    Order,        // 발주. "발주 완료"나 "발주 없음"을 눌러야 넘어간다
+    Settlement,   // 정산
     Night,
     Finished
 }

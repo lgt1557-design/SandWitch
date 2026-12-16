@@ -36,7 +36,8 @@ public class DayView : MonoBehaviour
         bool making = day.Phase <= DayPhase.Closing;
         clockText.gameObject.SetActive(making);
         goalText.gameObject.SetActive(making && controller.IsWalking);   // 구역 안에서는 영수증·손질 목록과 겹친다
-        page.gameObject.SetActive(day.Phase > DayPhase.Closing && day.Phase != DayPhase.Night);
+        // 발주는 SupplyView가, 밤은 전투 화면이 보여 준다
+        page.gameObject.SetActive(day.Phase > DayPhase.Closing && day.Phase != DayPhase.Order && day.Phase != DayPhase.Night);
 
         if (making)
         {
@@ -90,6 +91,7 @@ public class DayView : MonoBehaviour
         List<string> soldOut = menu.Where(recipe => !controller.Stock.CanMake(recipe)).Select(recipe => recipe.DisplayName).ToList();
         if (soldOut.Count == menu.Count)
             soldOut = new List<string> { "모든 메뉴" };
+        soldOut.AddRange(menu.Select(recipe => recipe.Bread).Distinct().Where(bread => !controller.Stock.HasBread(bread)).Select(bread => $"{bread.DisplayName} 빵"));
         soldOut.AddRange(controller.Rules.sides.Sides.Where(side => !controller.Stock.HasSpare(side)).Select(side => side.DisplayName));
         if (soldOut.Count > 0)
             sb.AppendLine($"<size=20><color=#ffb347>품절: {string.Join(", ", soldOut)}</color></size>");
@@ -165,6 +167,7 @@ public class DayView : MonoBehaviour
                $"재료가 떨어져 환불 {ledger.SoldOutRefundCount}건   -{ledger.SoldOutRefundLoss:N0}원\n" +
                $"탄 빵 {ledger.BurnedCount}개   -{ledger.BurnedLoss:N0}원\n" +
                $"전기세   -{ledger.Electricity:N0}원\n" +
+               $"발주   -{ledger.SupplyCost:N0}원\n" +
                $"재료가 없어 못 받은 손님   {ledger.MissedCustomers}명\n\n" +
                $"<b><size=40>순이익   {ledger.NetProfit:N0}원</size></b>\n" +
                $"보유 금액   {BuildMoney()}\n\n" +
