@@ -57,7 +57,7 @@ public static class SandwichJudge
         int soldOutPenalty = soldOutWishes.Count > 0 ? rules.SoldOutStarPenalty : 0;
 
         return new SandwichResult(sandwich.Order.Number, sandwich.Recipe.DisplayName, stars, diffs,
-                                  refund, price, tip, elapsed, soldOutWishes, soldOutPenalty);
+                                  refund, price, tip, elapsed, soldOutWishes, soldOutPenalty, sandwich.Makers);
     }
 
     private static StarCategory ToStar(IngredientCategory category) => category switch

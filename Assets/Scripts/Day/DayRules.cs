@@ -47,6 +47,9 @@ public class DayRules : ScriptableObject
         new DayPeriod { name = "저녁", phase = DayPhase.Dinner, clockFrom = 17f, clockTo = 19f, openingCustomers = 5, customerInterval = 10f },
     };
 
+    // 출근부터 영업 끝까지의 게임 안 시간. 인건비 계산에 쓴다 (09:00~19:00 = 10시간).
+    public float WorkHours => periods[periods.Count - 1].clockTo - periods[0].clockFrom;
+
     [Header("손님")]
     [Tooltip("음식을 못 받은 손님이 이만큼 쌓이면 새 손님이 오지 않는다")]
     [Min(1)] public int waitingLimit = 10;

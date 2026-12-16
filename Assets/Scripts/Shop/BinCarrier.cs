@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 
 // 통을 나르는 손 (플레이어). 백업 냉장고에서 R로 통을 들고, 재료의 구역에 도착하면 조리대 통에 저절로 합쳐진다. (기획서 4.3 재고와 보충)
 // 통을 든 채 다른 구역에 들어가면 그 자리에 떨어뜨린다. 떠 있는 통은 R로 다시 든다.
+// 통을 꺼내고 합치고 되돌려 놓는 함수는 직원(CarryJob)도 함께 쓴다.
 // 양은 StockRoom(백업 냉장고)과 IngredientBin(조리대 통)이 가진다. 여기서는 옮기기만 한다.
 public class BinCarrier : MonoBehaviour
 {
@@ -11,6 +12,7 @@ public class BinCarrier : MonoBehaviour
     [SerializeField] private PrepController prep;
     [SerializeField] private PrepTable prepTable;
     [SerializeField] private MakingLine line;
+    [SerializeField] private StaffManager staff;
     [SerializeField] private Transform player;
     [SerializeField] private Transform viewCamera;
     [SerializeField] private CarryBin binPrefab;
@@ -65,7 +67,7 @@ public class BinCarrier : MonoBehaviour
             return;
         }
 
-        if (!TryPutOnTable() && !toldTooFull)
+        if (!TryPutHeldOnTable() && !toldTooFull)
         {
             toldTooFull = true;
             Say($"{Held.Ingredient.DisplayName}이(가) 아직 {Threshold}장 이상 남아 합칠 수 없습니다. 백업 냉장고에 되돌려 놓으세요.");
@@ -104,7 +106,50 @@ public class BinCarrier : MonoBehaviour
         return low;
     }
 
-    // 냉장고 밖에 나와 있는(들고 있거나 떠 있는) 이 재료의 장 수.
+    // ---------- 직원과 함께 쓰는 통 다루기 ----------
+
+    public IReadOnlyList<CarryBin> Floating => floating;
+
+    public CarryBin FindFloating(IngredientData ingredient) => floating.Find(bin => bin.Ingredient == ingredient);
+
+    // 조리대에 새 통을 합칠 수 있을 만큼 줄었는가.
+    public bool IsLowOnTable(IngredientData ingredient) =>
+        prepTable.GetZone(ingredient.Zone).TryGetBinOf(ingredient, out IngredientBin bin) && bin.CanRestock(Threshold);
+
+    // 백업 냉장고에서 통 하나를 꺼낸다. 없으면 null.
+    public CarryBin TakeFromFridge(IngredientData ingredient)
+    {
+        if (!prep.Stock.TryTakeBackup(ingredient, out int units))
+            return null;
+        CarryBin bin = Instantiate(binPrefab);
+        bin.Fill(ingredient, units, viewCamera);
+        return bin;
+    }
+
+    // 떠 있는 통을 집는다. 누가 먼저 가져갔으면 false.
+    public bool TryPickUp(CarryBin bin) => floating.Remove(bin);
+
+    // 조리대 통에 합친다. 아직 많이 남아 있으면 합치지 못한다.
+    public bool TryPutOnTable(CarryBin bin)
+    {
+        if (!prepTable.GetZone(bin.Ingredient.Zone).TryGetBinOf(bin.Ingredient, out IngredientBin target) ||
+            !target.TryRestock(bin.Units, Threshold))
+            return false;
+
+        prep.Stock.ReleaseTaken();
+        Destroy(bin.gameObject);
+        return true;
+    }
+
+    public void PutBack(CarryBin bin)
+    {
+        prep.Stock.ReturnBackup(bin.Ingredient, bin.Units);
+        Destroy(bin.gameObject);
+    }
+
+    // ---------- 플레이어 ----------
+
+    // 냉장고 밖에 나와 있는(플레이어가 들고 있거나 떠 있는) 이 재료의 장 수.
     public int UnitsOutside(IngredientData ingredient)
     {
         int units = Held != null && Held.Ingredient == ingredient ? Held.Units : 0;
@@ -122,34 +167,24 @@ public class BinCarrier : MonoBehaviour
         if (Held != null)
         {
             if (IsAtFridge)
-                PutBack();
+                PutBackHeld();
             return;
         }
 
         CarryBin near = FindNearFloating();
         if (near != null)
         {
-            floating.Remove(near);
+            TryPickUp(near);
             Hold(near);
         }
-        else if (IsAtFridge)
+        else if (IsAtFridge && TryFindNeeded(out IngredientBin needed, out _))   // 안 되는 이유는 ActionHint가 이미 보여 주고 있다
         {
-            TakeFromFridge();
+            Hold(TakeFromFridge(needed.Ingredient));
         }
-    }
-
-    private void TakeFromFridge()
-    {
-        if (!TryFindNeeded(out IngredientBin needed, out _))
-            return;   // 이유는 ActionHint가 이미 보여 주고 있다
-
-        prep.Stock.TryTakeBackup(needed.Ingredient, out int units);
-        CarryBin bin = Instantiate(binPrefab);
-        bin.Fill(needed.Ingredient, units, viewCamera);
-        Hold(bin);
     }
 
     // 무엇을 가져올지는 고르지 않는다. 조리대에 가장 적게 남은 재료를 자동으로 고른다. (구현 중 결정 2026-12-15)
+    // 직원이 가져오는 중인 재료는 뒤로 미룬다. 그것밖에 없으면 겹쳐도 막지 않는다. (구현 중 결정 2026-12-16)
     private bool TryFindNeeded(out IngredientBin needed, out string reason)
     {
         needed = null;
@@ -160,19 +195,21 @@ public class BinCarrier : MonoBehaviour
             return false;
         }
 
-        foreach (IngredientBin bin in low)
+        List<IngredientBin> ready = low.FindAll(bin => prep.Stock.BackupOf(bin.Ingredient) > 0 && !IsFloating(bin.Ingredient));
+        if (ready.Count > 0)
         {
-            if (prep.Stock.BackupOf(bin.Ingredient) == 0 || IsFloating(bin.Ingredient))
-                continue;
-            needed = bin;
+            needed = ready.Find(bin => !staff.IsFetching(bin.Ingredient)) ?? ready[0];
             reason = "";
             return true;
         }
 
         IngredientData lowest = low[0].Ingredient;
-        reason = IsFloating(lowest)
-            ? $"{lowest.DisplayName} 통이 이미 밖에 나와 있습니다"
-            : $"{lowest.DisplayName}이(가) 부족하지만 백업 냉장고에 없습니다. 손질해 주세요";
+        if (staff.IsFetching(lowest))
+            reason = $"{lowest.DisplayName} 통은 직원이 가져오는 중입니다";
+        else if (IsFloating(lowest))
+            reason = $"{lowest.DisplayName} 통이 이미 밖에 나와 있습니다";
+        else
+            reason = $"{lowest.DisplayName}이(가) 부족하지만 백업 냉장고에 없습니다. 손질해 주세요";
         return false;
     }
 
@@ -184,40 +221,34 @@ public class BinCarrier : MonoBehaviour
         bin.transform.SetLocalPositionAndRotation(holdOffset, Quaternion.identity);
     }
 
-    private void PutBack()
+    private void PutBackHeld()
     {
-        prep.Stock.ReturnBackup(Held.Ingredient, Held.Units);
         Say($"{Held.Ingredient.DisplayName} 통을 백업 냉장고에 되돌려 놓았습니다.");
-        RemoveHeld();
+        PutBack(Held);
+        Held = null;
     }
 
-    // 조리대에 도착했을 때 확인한다. 아직 많이 남아 있으면 합치지 못하고 계속 들고 있는다.
-    private bool TryPutOnTable()
+    // 조리대에 도착했을 때 확인한다. 합치지 못하면 계속 들고 있는다.
+    private bool TryPutHeldOnTable()
     {
         IngredientData ingredient = Held.Ingredient;
-        if (!prepTable.GetZone(ingredient.Zone).TryGetBinOf(ingredient, out IngredientBin bin) ||
-            !bin.TryRestock(Held.Units, Threshold))
+        if (!TryPutOnTable(Held))
             return false;
 
-        prep.Stock.ReleaseTaken();
-        Say($"{ingredient.DisplayName} 보충! {bin.Remaining}장");
-        RemoveHeld();
-        return true;
-    }
-
-    private void RemoveHeld()
-    {
-        Destroy(Held.gameObject);
         Held = null;
+        prepTable.GetZone(ingredient.Zone).TryGetBinOf(ingredient, out IngredientBin bin);
+        Say($"{ingredient.DisplayName} 보충! {bin.Remaining}장");
+        return true;
     }
 
     private void OnZoneEntered(ShopZone zone)
     {
-        if (Held == null || (IsHomeOf(Held, zone) && TryPutOnTable()))
+        if (Held == null || (IsHomeOf(Held, zone) && TryPutHeldOnTable()))
             return;
 
         // 바닥에 닿지 않고 그 자리에 떠 있는다 (게임적 허용)
         Held.transform.SetParent(null, true);
+        Held.DroppedAt = Time.time;
         floating.Add(Held);
         Held = null;
     }

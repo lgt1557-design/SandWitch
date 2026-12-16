@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,8 +13,12 @@ public class MakingController : MonoBehaviour
     [SerializeField] private MakingLine line;
     [SerializeField] private TypingInput typingInput;
     [SerializeField] private KeyGridView grid;
+    [Tooltip("직원이 재료를 가져오는 중인지 알려 준다. 직원이 없는 MakingTest 씬에서는 비워 둔다")]
+    [SerializeField] private StaffManager staff;
     [Tooltip("TODO(임시): 매장이 없는 MakingTest 씬에서만 켠다. 시작부터 고기 구역에 있고 ← →로 구역을 오간다")]
     [SerializeField] private bool arrowZonesForTest = true;
+
+    private const string PlayerName = "나";   // 리뷰에 적히는 만든 사람
 
     private readonly Dictionary<ZoneType, MakingStation> stations = new Dictionary<ZoneType, MakingStation>();
 
@@ -21,6 +26,7 @@ public class MakingController : MonoBehaviour
     private InputAction zoneLeftAction;
     private InputAction zoneRightAction;
     private InputAction refillAction;
+    private bool gridIsOld;   // 직원이 재료를 쓰거나 채워 통의 양이 바뀌었다
 
     public ZoneType CurrentZone { get; private set; } = ZoneType.Meat;
     public bool IsInZone { get; private set; }   // 구역에 들어와 있는가. 매장을 돌아다니는 중이면 false
@@ -46,7 +52,11 @@ public class MakingController : MonoBehaviour
     private void Start()
     {
         foreach (ZoneType zone in Enum.GetValues(typeof(ZoneType)))
+        {
             stations[zone] = new MakingStation(prepTable.GetZone(zone), line.QueueOf(zone));
+            foreach (IngredientBin bin in prepTable.GetZone(zone).Bins)
+                bin.Changed += () => gridIsOld = true;
+        }
 
         typingInput.KeyPressed += OnKey;
         typingInput.BackspacePressed += OnBackspace;
@@ -106,9 +116,14 @@ public class MakingController : MonoBehaviour
             }
             else if (failReason != null)
             {
-                Message = $"{failReason}  ({(arrowZonesForTest ? "F5: 통 채우기" : "백업 냉장고에서 R로 통을 가져오세요")})";
+                Message = current.Queue.FirstUnclaimed().MissingIn(current.Zone).Any(IsBeingFetched)
+                    ? "재료를 가져오는 중입니다."
+                    : $"{failReason}  ({(arrowZonesForTest ? "F5: 통 채우기" : "백업 냉장고에서 R로 통을 가져오세요")})";
             }
         }
+
+        if (gridIsOld)
+            RefreshGrid();
     }
 
     // ---------- 입력 ----------
@@ -138,7 +153,7 @@ public class MakingController : MonoBehaviour
             Message = result switch
             {
                 AddResult.EmptyBin => $"{TypingKeyLayout.Label(key)} 칸에 배치된 재료가 없습니다.",
-                AddResult.OutOfStock => "재료가 부족합니다.",
+                AddResult.OutOfStock => IsBeingFetched(bin.Ingredient) ? "재료를 가져오는 중입니다." : "재료가 부족합니다.",
                 _ => ""
             };
         }
@@ -146,6 +161,8 @@ public class MakingController : MonoBehaviour
         RefreshGrid();
         grid.Flash(key, result == AddResult.Added);
     }
+
+    private bool IsBeingFetched(IngredientData ingredient) => staff != null && staff.IsFetching(ingredient);
 
     private void OnBackspace()
     {
@@ -173,7 +190,7 @@ public class MakingController : MonoBehaviour
             return;
         }
 
-        Sandwich done = station.Submit(out TypingVerdict verdict);
+        Sandwich done = station.Submit(PlayerName, out TypingVerdict verdict);
         line.SendOn(CurrentZone, done);
         Combo.Record(verdict);
         Message = "";
@@ -230,6 +247,7 @@ public class MakingController : MonoBehaviour
     // 키 격자: 지금 구역의 통 9칸을 열고 "재료 이름 / 남은 양"을 쓴다.
     private void RefreshGrid()
     {
+        gridIsOld = false;
         IngredientZone zone = prepTable.GetZone(CurrentZone);
         foreach (Key key in TypingKeyLayout.AllKeys)
         {

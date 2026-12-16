@@ -88,7 +88,7 @@ public class MakingView : MonoBehaviour
     private string BuildNextReceipts(MakingStation station)
     {
         IEnumerable<Sandwich> next = station.Queue.Items
-                                            .Where(s => s != station.Current)
+                                            .Where(s => s.ReservedZone == null)   // 직원이 만드는 것은 내 차례가 아니다
                                             .Take(maxNextReceipts);
         return string.Join("\n\n", next.Select(s => WorkSheetText.Build(s.BuildWorkOrder(station.Zone.Type), null)));
     }

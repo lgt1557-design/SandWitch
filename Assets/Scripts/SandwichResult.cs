@@ -38,6 +38,7 @@ public class SandwichResult
     public const int MaxStars = 6;   // 정확도 5 + 속도 1
 
     private readonly Dictionary<StarCategory, bool> stars;
+    private readonly IReadOnlyDictionary<ZoneType, string> makers;
 
     public int OrderNumber { get; }
     public string MenuName { get; }
@@ -52,8 +53,9 @@ public class SandwichResult
 
     public SandwichResult(int orderNumber, string menuName, Dictionary<StarCategory, bool> stars,
                           IReadOnlyList<IngredientDiff> diffs, bool isRefund, int price, int tip, float elapsedSeconds,
-                          IReadOnlyList<string> soldOutWishes, int soldOutPenalty)
+                          IReadOnlyList<string> soldOutWishes, int soldOutPenalty, IReadOnlyDictionary<ZoneType, string> makers)
     {
+        this.makers = makers;
         OrderNumber = orderNumber;
         MenuName = menuName;
         this.stars = stars;
@@ -74,6 +76,9 @@ public class SandwichResult
         }
         TotalStars = Math.Max(0, TotalStars - soldOutPenalty);
     }
+
+    // 이 재료의 구역을 만든 사람. 아무도 만들지 않았으면 빈 글.
+    public string MakerOf(IngredientData ingredient) => makers.TryGetValue(ingredient.Zone, out string maker) ? maker : "";
 
     public bool HasStar(StarCategory category) => stars.TryGetValue(category, out bool got) && got;
 

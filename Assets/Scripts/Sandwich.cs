@@ -39,6 +39,7 @@ public class Sandwich
     private readonly Dictionary<IngredientBin, int> reservedLeft = new Dictionary<IngredientBin, int>();
     private readonly List<PlacedIngredient> floating = new List<PlacedIngredient>();
     private readonly Dictionary<IngredientData, int> confirmed = new Dictionary<IngredientData, int>();
+    private readonly Dictionary<ZoneType, string> makers = new Dictionary<ZoneType, string>();
 
     public SandwichOrder Order { get; private set; }
     public SandwichRecipe Recipe => Order.Recipe;
@@ -46,6 +47,7 @@ public class Sandwich
     public IngredientZone ReservedZone { get; private set; }   // 지금 맡은 구역. 아무도 안 맡았으면 null
     public IReadOnlyList<PlacedIngredient> Floating => floating;
     public IReadOnlyDictionary<IngredientData, int> Confirmed => confirmed;
+    public IReadOnlyDictionary<ZoneType, string> Makers => makers;   // 구역마다 확정한 사람 (리뷰용, 기획서 4.4)
 
     public Sandwich(SandwichOrder order)
     {
@@ -58,14 +60,19 @@ public class Sandwich
               .Where(pair => pair.Key.Zone == zone)
               .ToDictionary(pair => pair.Key, pair => pair.Value);
 
-    // 구역 하나의 재료를 예약한다. 하나라도 부족하면 아무것도 빼지 않고 실패한다.
-    public bool TryReserve(IngredientZone zone, out string failReason)
+    // 이 구역 재료가 통에 모두 충분한가. 부족하면 이유. 아무것도 빼지 않는다.
+    public bool CanReserve(IngredientZone zone, out string failReason) => TryFindNeeds(zone, out _, out failReason);
+
+    // 이 구역에서 만들기에 통에 모자란 재료들.
+    public IEnumerable<IngredientData> MissingIn(IngredientZone zone) =>
+        RequiredIn(zone.Type)
+            .Where(pair => !zone.TryGetBinOf(pair.Key, out IngredientBin bin) || !bin.Has(pair.Value))
+            .Select(pair => pair.Key);
+
+    private bool TryFindNeeds(IngredientZone zone, out Dictionary<IngredientBin, int> needs, out string failReason)
     {
         failReason = null;
-        if (ReservedZone != null)
-            return ReservedZone == zone;
-
-        var needs = new Dictionary<IngredientBin, int>();
+        needs = new Dictionary<IngredientBin, int>();
         foreach (KeyValuePair<IngredientData, int> pair in RequiredIn(zone.Type))
         {
             if (!zone.TryGetBinOf(pair.Key, out IngredientBin bin))
@@ -80,6 +87,17 @@ public class Sandwich
             }
             needs[bin] = pair.Value;
         }
+        return true;
+    }
+
+    // 구역 하나의 재료를 예약한다. 하나라도 부족하면 아무것도 빼지 않고 실패한다.
+    public bool TryReserve(IngredientZone zone, out string failReason)
+    {
+        failReason = null;
+        if (ReservedZone != null)
+            return ReservedZone == zone;
+        if (!TryFindNeeds(zone, out Dictionary<IngredientBin, int> needs, out failReason))
+            return false;
 
         foreach (KeyValuePair<IngredientBin, int> pair in needs)
         {
@@ -140,8 +158,9 @@ public class Sandwich
     }
 
     // Enter: 떠 있는 재료를 빵 위에 쌓고, 안 쓴 예약분을 통에 돌려준다. 이후로는 되돌릴 수 없다.
-    public void ConfirmZone()
+    public void ConfirmZone(string maker)
     {
+        makers[ReservedZone.Type] = maker;
         foreach (PlacedIngredient placed in floating)
         {
             confirmed.TryGetValue(placed.Ingredient, out int count);

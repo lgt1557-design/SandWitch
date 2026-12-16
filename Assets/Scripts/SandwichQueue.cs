@@ -30,6 +30,19 @@ public class SandwichQueue
 
     public void Clear() => items.Clear();
 
+    // 아직 아무도 맡지 않은 샌드위치의 수. 직원이 어디가 바쁜지 볼 때 쓴다.
+    public int UnclaimedCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (Sandwich sandwich in items)
+                if (sandwich.ReservedZone == null)
+                    count++;
+            return count;
+        }
+    }
+
     // 아직 아무도 맡지 않은 맨 앞 샌드위치. 없으면 null. (같은 구역에 작업 자리가 여럿이어도 각자 다른 것을 맡는다)
     public Sandwich FirstUnclaimed()
     {

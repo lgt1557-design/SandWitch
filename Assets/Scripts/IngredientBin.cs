@@ -1,3 +1,4 @@
+using System;
 using UnityEngine.InputSystem;
 
 public class IngredientBin
@@ -5,7 +6,19 @@ public class IngredientBin
     public Key Key { get; }
 
     public IngredientData Ingredient { get; private set; }
-    public int Remaining { get; private set; }
+    public int Remaining
+    {
+        get => remaining;
+        private set
+        {
+            remaining = value;
+            Changed?.Invoke();
+        }
+    }
+    private int remaining;
+
+    // 남은 양이 바뀌었다. 직원도 같은 통을 쓰므로, 화면은 이것을 듣고 숫자를 고친다.
+    public event Action Changed;
 
 
     public bool HasIngredient => Ingredient != null;

@@ -1,6 +1,6 @@
 // 작업 자리 하나: 구역 안에서 한 사람이 샌드위치 하나를 맡는 자리. (기획서 4.3 작업 자리)
 // 대기열 맨 앞의 샌드위치를 맡아 그 구역 재료를 예약하고, 타이핑 공통 틀의 작업서(WorkSession)를 연다.
-// 지금은 구역마다 플레이어 자리 하나. 직원·자리 업그레이드가 생기면 구역마다 여러 개를 둔다.
+// 구역마다 플레이어 자리 하나, 직원 자리 하나가 있다. 각자 아무도 안 맡은 샌드위치만 맡으므로 남의 것을 가져가지 않는다.
 public class MakingStation
 {
     public IngredientZone Zone { get; }
@@ -35,11 +35,11 @@ public class MakingStation
     }
 
     // Enter: 판정하고 샌드위치를 대기열에서 내보낸다. 다음 대기열로 보내는 일은 MakingLine이 한다.
-    public Sandwich Submit(out TypingVerdict verdict)
+    public Sandwich Submit(string maker, out TypingVerdict verdict)
     {
         verdict = Session.Submit();
         Sandwich done = Current;
-        done.ConfirmZone();
+        done.ConfirmZone(maker);
         Queue.Remove(done);
         Clear();
         return done;

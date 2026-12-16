@@ -19,7 +19,8 @@ public class DayController : MonoBehaviour
     [SerializeField] private MakingController making;
     [SerializeField] private PrepController prep;
     [SerializeField] private SupplyController supply;
-    [Tooltip("낮에만 움직이는 것들 (매장, 손님, 조리하는 손, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
+    [SerializeField] private StaffManager staff;
+    [Tooltip("낮에만 움직이는 것들 (매장, 손님, 조리하는 손, 직원, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
     [SerializeField] private Behaviour[] makingParts;
     [SerializeField] private Camera dayCamera;
     [Tooltip("화면이 바뀐 직후 Enter를 무시하는 시간. 타이핑하던 Enter로 화면을 넘기지 않게 한다")]
@@ -97,7 +98,7 @@ public class DayController : MonoBehaviour
     {
         DayNumber++;
         Day = new Day(rules);
-        Ledger = new DayLedger(rules.electricityCost);
+        Ledger = new DayLedger(rules.electricityCost, Mathf.RoundToInt(staff.HourlyWages * rules.WorkHours));
         Day.CustomerArrived += OnCustomerArrived;
         Day.PhaseChanged += OnPhaseChanged;
     }
@@ -107,6 +108,7 @@ public class DayController : MonoBehaviour
     {
         morningMoney = Money;
         making.StartNewDay();   // 예약한 재료를 먼저 돌려준 뒤에 줄을 비운다
+        staff.StartNewDay();
         line.StartNewDay();
         customers.StartNewDay();
         prep.Combo.Reset();
@@ -240,6 +242,8 @@ public class DayController : MonoBehaviour
         bool making = Day.Phase <= DayPhase.Closing;
         foreach (Behaviour part in makingParts)
             part.enabled = making;
+
+        staff.IsOpen = Day.Phase != DayPhase.Prep;
 
         if (Day.Phase == DayPhase.Order)
             supply.Open();

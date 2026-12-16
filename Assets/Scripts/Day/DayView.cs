@@ -146,9 +146,9 @@ public class DayView : MonoBehaviour
         foreach (IngredientDiff diff in result.Diffs)
         {
             if (diff.Missing > 0)
-                reasons.Add($"{diff.Ingredient.DisplayName} {diff.Missing} 빠짐");
+                reasons.Add($"{diff.Ingredient.DisplayName} {diff.Missing} 빠짐{BuildMaker(result, diff)}");
             else if (diff.Extra > 0)
-                reasons.Add($"{diff.Ingredient.DisplayName} {diff.Extra} 더 넣음");
+                reasons.Add($"{diff.Ingredient.DisplayName} {diff.Extra} 더 넣음{BuildMaker(result, diff)}");
         }
 
         if (result.SoldOutWishes.Count > 0)
@@ -156,6 +156,13 @@ public class DayView : MonoBehaviour
         if (!result.HasStar(StarCategory.Speed))
             reasons.Add($"늦음 ({result.ElapsedSeconds:F0}초)");
         return reasons.Count > 0 ? string.Join(", ", reasons) : "완벽해요!";
+    }
+
+    // 누가 만들었는지. 예: " (직원)"
+    private static string BuildMaker(SandwichResult result, IngredientDiff diff)
+    {
+        string maker = result.MakerOf(diff.Ingredient);
+        return maker.Length > 0 ? $" ({maker})" : "";
     }
 
     private string BuildSettlement()
@@ -167,6 +174,7 @@ public class DayView : MonoBehaviour
                $"재료가 떨어져 환불 {ledger.SoldOutRefundCount}건   -{ledger.SoldOutRefundLoss:N0}원\n" +
                $"탄 빵 {ledger.BurnedCount}개   -{ledger.BurnedLoss:N0}원\n" +
                $"전기세   -{ledger.Electricity:N0}원\n" +
+               $"인건비   -{ledger.Wages:N0}원\n" +
                $"발주   -{ledger.SupplyCost:N0}원\n" +
                $"재료가 없어 못 받은 손님   {ledger.MissedCustomers}명\n\n" +
                $"<b><size=40>순이익   {ledger.NetProfit:N0}원</size></b>\n" +

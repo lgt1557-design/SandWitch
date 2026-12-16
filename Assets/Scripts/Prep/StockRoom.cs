@@ -3,7 +3,7 @@ using System.Linq;
 
 // 재료 창고: 손질 전 재료(냉장고·냉동고), 손질을 마친 통(백업 냉장고), 빵. (기획서 4.5 저장 공간)
 // 양만 안다. 손질도 화면도 모른다. 조리대 보충(BinCarrier)도 여기서 통을 꺼내 간다.
-// 꺼낸 통의 자리는 조리대에 합쳐질 때까지 비워 둔다. 그래서 언제든 되돌려 놓을 수 있다.
+// 꺼낸 통과 직원이 손질하는 중인 재료의 자리는 일이 끝날 때까지 비워 둔다. 그래서 언제든 되돌려 놓을 수 있다.
 public class StockRoom
 {
     private readonly Dictionary<IngredientData, int> raw = new Dictionary<IngredientData, int>();
@@ -13,7 +13,7 @@ public class StockRoom
 
     public int BackupLimit { get; }
     public int BackupCount { get; private set; }
-    public int TakenCount { get; private set; }   // 꺼내서 아직 밖에 있는 통
+    public int TakenCount { get; private set; }   // 비워 둔 자리 (밖에 있는 통 + 직원이 손질하는 중인 재료)
     public int BackupSpace => BackupLimit - BackupCount - TakenCount;
 
     public StockRoom(int backupLimit)
@@ -72,6 +72,9 @@ public class StockRoom
         TakenCount++;
         return true;
     }
+
+    // 직원이 손질을 시작했다. 들어갈 자리 하나를 비워 둔다. 다 하면 ReturnBackup으로 넣는다.
+    public void HoldSpace() => TakenCount++;
 
     // 꺼낸 통을 되돌려 놓는다.
     public void ReturnBackup(IngredientData ingredient, int units)

@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 // 손질하는 손 (플레이어). 타이핑 공통 틀의 입력을 손질 도구로 바꿔 작업서 순서대로 진행한다. (기획서 4.5)
 // 재고는 StockRoom, 진행·판정은 WorkSession(2층)이 한다.
-// 손질대를 떠나도 가져온 재료와 하던 작업은 그대로 남고, 돌아오면 이어서 한다.
+// 손질대를 떠나면 하던 재료 하나만 남기고 나머지는 창고에 돌려놓는다. 돌아오면 이어서 한다. (구현 중 결정 2026-12-16)
 public class PrepController : MonoBehaviour
 {
     [SerializeField] private PrepRules rules;
@@ -19,6 +19,7 @@ public class PrepController : MonoBehaviour
     public IngredientData Current => tray.Count > 0 ? tray[0] : null;
     public WorkSession Session { get; private set; }   // 손질할 것이 없으면 null
     public int FreeBackupSpace => Stock.BackupSpace - tray.Count;   // 가져온 재료가 들어갈 자리를 뺀 빈자리
+    public int CountInTray(IngredientData ingredient) => tray.FindAll(item => item == ingredient).Count;
     public bool IsWorking { get; private set; }
     public bool IsReadyToFinish => Session != null && Session.ExpectedNext() == null;   // 순서를 다 했다. Enter만 남았다
     public ComboCounter Combo { get; } = new ComboCounter();
@@ -74,10 +75,26 @@ public class PrepController : MonoBehaviour
         IsWorking = true;
         Message = "";
         RefreshGrid();
+        FillTray();
         StartNext();
     }
 
-    public void Leave() => IsWorking = false;
+    // 손대지 않은 재료는 창고에 돌려놓는다. 그래야 직원이 손질할 수 있다.
+    public void Leave()
+    {
+        if (!IsWorking)
+            return;
+        IsWorking = false;
+
+        bool started = Session != null && (Session.Entries.Count > 0 || Session.WrongKeyCount > 0);
+        if (!started)
+            Session = null;
+        for (int i = tray.Count - 1; i >= (started ? 1 : 0); i--)
+        {
+            Stock.AddRaw(tray[i], 1);
+            tray.RemoveAt(i);
+        }
+    }
 
     private void OnKey(Key key)
     {
@@ -147,7 +164,7 @@ public class PrepController : MonoBehaviour
             Session = new WorkSession(rules.BuildWorkOrder(Current), allowBackspace: false);
     }
 
-    // 백업이 적은 재료부터 자동으로 가져온다 (구현 중 결정 2026-12-15).
+    // 빈자리만큼, 백업이 적은 재료부터 자동으로 가져온다 (구현 중 결정 2026-12-15).
     private void FillTray()
     {
         int room = Mathf.Min(rules.CarryLimit, Stock.BackupSpace);
@@ -168,7 +185,7 @@ public class PrepController : MonoBehaviour
         {
             if (Stock.RawOf(ingredient) == 0 || !rules.NeedsPrep(ingredient))
                 continue;
-            int count = Stock.BackupOf(ingredient) + tray.FindAll(item => item == ingredient).Count;
+            int count = Stock.BackupOf(ingredient) + CountInTray(ingredient);
             if (count >= lowestCount)
                 continue;
             lowest = ingredient;

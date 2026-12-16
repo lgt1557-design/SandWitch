@@ -1,15 +1,15 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 // 재고를 세는 사람: 손질된 재료가 새 주문에 쓸 만큼 남아 있는지 계산한다. (기획서 4.3 품절)
-// 재료를 갖지 않는다. 조리대 통, 백업 냉장고, 밖에 나온 통, 받은 주문을 읽기만 한다.
+// 재료를 갖지 않는다. 조리대 통, 백업 냉장고, 밖에 나온 통(직원이 든 것까지), 받은 주문을 읽기만 한다.
 public class KitchenStock : MonoBehaviour
 {
     [SerializeField] private PrepTable prepTable;
     [SerializeField] private PrepController prep;
     [SerializeField] private BinCarrier carrier;
     [SerializeField] private MakingLine line;
+    [SerializeField] private StaffManager staff;
 
     private readonly Dictionary<IngredientData, int> left = new Dictionary<IngredientData, int>();   // FindShortages가 나눠 주고 남은 양
 
@@ -92,7 +92,7 @@ public class KitchenStock : MonoBehaviour
     // 백업 냉장고에 자리가 날 방법이 없으면 손질 전 재료는 세지 않는다. 세면 만들 수 없는 주문을 끝없이 기다린다.
     private int MostPossibleOf(IngredientData ingredient)
     {
-        int raw = InTray(ingredient) + (CanStoreMore() ? prep.Stock.RawOf(ingredient) : 0);
+        int raw = InHands(ingredient) + (CanStoreMore() ? prep.Stock.RawOf(ingredient) : 0);
         int total = PreparedOf(ingredient) + raw * ingredient.UnitsPerBin;
         foreach (Sandwich sandwich in line.QueueOf(ingredient.Zone).Items)
             total += sandwich.FloatingExtraOf(ingredient);
@@ -106,14 +106,15 @@ public class KitchenStock : MonoBehaviour
 
     // 가게에 있는 전부 (재고 화면용). 손질 전 재료는 통 하나의 양으로 센다.
     public int TotalOf(IngredientData ingredient) =>
-        PreparedOf(ingredient) + (prep.Stock.RawOf(ingredient) + InTray(ingredient)) * ingredient.UnitsPerBin;
+        PreparedOf(ingredient) + (prep.Stock.RawOf(ingredient) + InHands(ingredient)) * ingredient.UnitsPerBin;
 
-    private int InTray(IngredientData ingredient) => prep.Tray.Count(item => item == ingredient);
+    // 창고에서 꺼내 손질하려는 재료 (플레이어가 가져온 것 + 직원이 손질하는 것).
+    private int InHands(IngredientData ingredient) => prep.CountInTray(ingredient) + staff.PreppingCountOf(ingredient);
 
     // 손질된 재료 전부: 조리대 통 + 백업 냉장고 + 밖에 나온 통.
     private int PreparedOf(IngredientData ingredient)
     {
         int onTable = prepTable.GetZone(ingredient.Zone).TryGetBinOf(ingredient, out IngredientBin bin) ? bin.Remaining : 0;
-        return onTable + prep.Stock.BackupUnitsOf(ingredient) + carrier.UnitsOutside(ingredient);
+        return onTable + prep.Stock.BackupUnitsOf(ingredient) + carrier.UnitsOutside(ingredient) + staff.CarriedUnitsOf(ingredient);
     }
 }
