@@ -43,9 +43,15 @@ public class ShopView : MonoBehaviour
 
         lineText.text = BuildLine();
         if (shop.NearZone != null)
-            promptText.text = carrier.Held != null   // 합칠 수 있는 통은 도착했을 때 이미 들어갔다
-                ? $"E: {shop.NearZone.DisplayName}  (통을 떨어뜨림)"
-                : $"E: {shop.NearZone.DisplayName}";
+            promptText.text = BuildPrompt(shop.NearZone);
+    }
+
+    private string BuildPrompt(ShopZone zone)
+    {
+        if (shop.ShowsClosedNotice)
+            return "지금은 영업시간이 아닙니다.";
+        bool drops = carrier.Held != null && shop.CanEnter(zone);   // 합칠 수 있는 통은 도착했을 때 이미 들어갔다
+        return $"E: {zone.DisplayName}{(drops ? "  (통을 떨어뜨림)" : "")}";
     }
 
     private string BuildLine()

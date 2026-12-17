@@ -12,7 +12,10 @@ public class MakingController : MonoBehaviour
     [SerializeField] private PrepTable prepTable;
     [SerializeField] private MakingLine line;
     [SerializeField] private TypingInput typingInput;
+    [Tooltip("회색 키 격자. 조리대 모형이 없는 구역(포장)에서 쓴다")]
     [SerializeField] private KeyGridView grid;
+    [Tooltip("키 격자를 대신하는 조리대 모형. 모형이 없는 MakingTest 씬에서는 비워 둔다")]
+    [SerializeField] private CounterKeyGrid[] counters = Array.Empty<CounterKeyGrid>();
     [Tooltip("직원이 재료를 가져오는 중인지 알려 준다. 직원이 없는 MakingTest 씬에서는 비워 둔다")]
     [SerializeField] private StaffManager staff;
     [Tooltip("TODO(임시): 매장이 없는 MakingTest 씬에서만 켠다. 시작부터 고기 구역에 있고 ← →로 구역을 오간다")]
@@ -26,6 +29,7 @@ public class MakingController : MonoBehaviour
     private InputAction zoneLeftAction;
     private InputAction zoneRightAction;
     private InputAction refillAction;
+    private IKeyGrid currentGrid;   // 지금 구역의 키를 보여 주는 화면: 조리대 모형 또는 회색 격자
     private bool gridIsOld;   // 직원이 재료를 쓰거나 채워 통의 양이 바뀌었다
 
     public ZoneType CurrentZone { get; private set; } = ZoneType.Meat;
@@ -58,6 +62,7 @@ public class MakingController : MonoBehaviour
                 bin.Changed += () => gridIsOld = true;
         }
 
+        currentGrid = grid;   // 하루 동안 구역에 한 번도 안 들어가도 다음 날을 시작할 수 있게 한다
         typingInput.KeyPressed += OnKey;
         typingInput.BackspacePressed += OnBackspace;
         typingInput.EnterPressed += OnEnter;
@@ -137,16 +142,18 @@ public class MakingController : MonoBehaviour
         MakingStation station = CurrentStation;
         if (station.Current == null || !station.Zone.TryGetBin(key, out IngredientBin bin))
         {
-            grid.Flash(key, false);   // 닫힌 칸이거나 맡은 샌드위치가 없음
+            currentGrid.Flash(key, false);   // 닫힌 칸이거나 맡은 샌드위치가 없음
             return;
         }
 
+        bool right = false;   // 주문에 없거나 더 넣은 재료는 들어가지만 틀린 키다
         AddResult result = station.Current.TryAdd(bin);
         if (result == AddResult.Added)
         {
             Message = "";
             var ingredient = bin.Ingredient;
             station.Session.Add(new WorkEntry(key, ingredient, ingredient.Category.ToString(), ingredient.DisplayName));
+            right = !station.Session.HasExtra(ingredient);
         }
         else
         {
@@ -159,7 +166,7 @@ public class MakingController : MonoBehaviour
         }
 
         RefreshGrid();
-        grid.Flash(key, result == AddResult.Added);
+        currentGrid.Flash(key, right);
     }
 
     private bool IsBeingFetched(IngredientData ingredient) => staff != null && staff.IsFetching(ingredient);
@@ -212,6 +219,9 @@ public class MakingController : MonoBehaviour
     {
         IsInZone = true;
         CurrentZone = zone;
+        currentGrid.Show(false);
+        currentGrid = GridOf(zone);
+        currentGrid.Show(true);
         CurrentStation.Return();
         Message = "";
         RefreshGrid();
@@ -223,6 +233,7 @@ public class MakingController : MonoBehaviour
         if (!IsInZone)
             return;
         IsInZone = false;
+        currentGrid.Show(false);
         CurrentStation.Leave(Time.time);
     }
 
@@ -244,6 +255,13 @@ public class MakingController : MonoBehaviour
         RefreshGrid();
     }
 
+    // 조리대 모형이 있는 구역은 모형이, 없는 구역은 회색 격자가 키를 보여 준다.
+    private IKeyGrid GridOf(ZoneType zone)
+    {
+        CounterKeyGrid counter = Array.Find(counters, c => c.Zone == zone);
+        return counter != null ? counter : grid;
+    }
+
     // 키 격자: 지금 구역의 통 9칸을 열고 "재료 이름 / 남은 양"을 쓴다.
     private void RefreshGrid()
     {
@@ -252,9 +270,9 @@ public class MakingController : MonoBehaviour
         foreach (Key key in TypingKeyLayout.AllKeys)
         {
             if (zone.TryGetBin(key, out IngredientBin bin) && bin.HasIngredient)
-                grid.SetCell(key, $"{bin.Ingredient.DisplayName}\n{bin.Remaining}", true);
+                currentGrid.SetCell(key, bin.Ingredient.DisplayName, true, bin.Remaining.ToString());
             else
-                grid.SetCell(key, "", zone.TryGetBin(key, out _));
+                currentGrid.SetCell(key, "", zone.TryGetBin(key, out _));
         }
     }
 }

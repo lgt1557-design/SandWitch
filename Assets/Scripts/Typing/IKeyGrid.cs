@@ -1,0 +1,14 @@
+using UnityEngine.InputSystem;
+
+// 키 배열을 보여 주는 화면. 회색 격자(KeyGridView)와 조리대 모형(CounterKeyGrid)이 같은 부탁을 받는다.
+public interface IKeyGrid
+{
+    // 이 화면을 쓰는 구역에 있을 때만 보인다.
+    void Show(bool on);
+
+    // 칸에 표시할 이름과 열림 여부, 남은 양을 정한다. 남은 양이 없는 칸은 빈 글.
+    void SetCell(Key key, string label, bool open, string amount = "");
+
+    // 누른 키의 반응. right: 맞는 키인가. 틀리면(주문에 없거나 더 넣음, 재료 부족, 닫힌 칸) 빨갛게 보인다. 입력을 막지 않는다.
+    void Flash(Key key, bool right);
+}

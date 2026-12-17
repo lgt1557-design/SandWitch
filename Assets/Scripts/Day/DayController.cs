@@ -243,7 +243,9 @@ public class DayController : MonoBehaviour
         foreach (Behaviour part in makingParts)
             part.enabled = making;
 
-        staff.IsOpen = Day.Phase != DayPhase.Prep;
+        bool open = Day.Phase != DayPhase.Prep;
+        staff.IsOpen = open;
+        shop.IsOpen = open;
 
         if (Day.Phase == DayPhase.Order)
             supply.Open();

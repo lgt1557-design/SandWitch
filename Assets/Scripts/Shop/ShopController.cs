@@ -17,12 +17,20 @@ public class ShopController : MonoBehaviour
     [Tooltip("손질 화면의 UI 묶음. 손질대 안에서만 보인다")]
     [SerializeField] private GameObject prepScreen;
     [SerializeField] private ShopZone[] zones;
+    [Tooltip("영업 전에 조리대에 들어가려 할 때 안내를 보여 주는 시간")]
+    [SerializeField, Min(0f)] private float closedNoticeSeconds = 2f;
 
     private InputAction enterAction;
     private InputAction leaveAction;
+    private float closedNoticeUntil;
 
+    public bool IsOpen { get; set; } = true;   // 가게를 열었나. 하루(DayController)가 알려 준다
     public ShopZone CurrentZone { get; private set; }   // 들어가 있는 구역. 매장을 돌아다니는 중이면 null
     public ShopZone NearZone { get; private set; }      // E로 들어갈 수 있는 구역. 없으면 null
+
+    // 준비 시간에는 만들 주문이 없으므로 손질대에만 들어갈 수 있다. (구현 중 결정 2026-12-17)
+    public bool CanEnter(ShopZone zone) => IsOpen || zone.Kind == ShopZoneKind.Prep;
+    public bool ShowsClosedNotice => NearZone != null && !CanEnter(NearZone) && Time.time < closedNoticeUntil;
 
     // 구역에 들어가는 순간. 작업이 시작되기 전이라 들고 온 통을 먼저 넣을 수 있다.
     public event Action<ShopZone> ZoneEntered;
@@ -78,6 +86,12 @@ public class ShopController : MonoBehaviour
     {
         if (CurrentZone != null || NearZone == null)
             return;
+
+        if (!CanEnter(NearZone))
+        {
+            closedNoticeUntil = Time.time + closedNoticeSeconds;
+            return;
+        }
 
         CurrentZone = NearZone;
         NearZone = null;

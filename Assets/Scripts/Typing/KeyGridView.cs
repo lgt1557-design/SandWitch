@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // 칸에 무엇을 쓸지, 열렸는지는 격자를 쓰는 쪽(제조, 손질, 전투)이 SetCell로 알려 준다.
 // TODO(임시): 회색 임시 격자. 디자인은 2주차에 HTML 시안으로 골라서 입힌다. (구현 중 결정 2026-12-14)
 [RequireComponent(typeof(RectTransform))]
-public class KeyGridView : MonoBehaviour
+public class KeyGridView : MonoBehaviour, IKeyGrid
 {
     [Header("크기")]
     [SerializeField] private float cellSize = 80f;
@@ -36,14 +36,16 @@ public class KeyGridView : MonoBehaviour
 
     private void Awake() => Build();
 
+    public void Show(bool on) => gameObject.SetActive(on);
+
     // 칸에 표시할 이름(재료, 행동)과 열림 여부를 정한다.
-    public void SetCell(Key key, string label, bool open)
+    public void SetCell(Key key, string label, bool open, string amount = "")
     {
         if (!cells.TryGetValue(key, out Cell cell))
             return;
 
         cell.Open = open;
-        cell.LabelText.text = label;
+        cell.LabelText.text = amount.Length > 0 ? $"{label}\n{amount}" : label;
         cell.Background.DOKill();
         cell.Background.color = open ? openColor : closedColor;
     }
@@ -76,16 +78,16 @@ public class KeyGridView : MonoBehaviour
         cell.BrightFill.rectTransform.anchorMax = new Vector2(1f, Mathf.Clamp01(bright));
     }
 
-    // 눌렀을 때 반짝임. 받아들인 입력은 흰색, 받아들이지 않은 입력(닫힌 칸, 틀린 키)은 빨간색.
+    // 눌렀을 때 반짝임. 맞는 키는 흰색, 틀린 키(주문에 없거나 더 넣음, 재료 부족, 닫힌 칸)는 빨간색.
     // 연출은 입력을 막지 않는다. 다음 키를 누르면 바로 새 반짝임으로 바뀐다.
-    public void Flash(Key key, bool accepted)
+    public void Flash(Key key, bool right)
     {
         if (!cells.TryGetValue(key, out Cell cell))
             return;
 
         Color baseColor = cell.Open ? openColor : closedColor;
         cell.Background.DOKill();
-        cell.Background.color = accepted ? acceptedFlashColor : rejectedFlashColor;
+        cell.Background.color = right ? acceptedFlashColor : rejectedFlashColor;
         cell.Background.DOColor(baseColor, flashSeconds);
     }
 

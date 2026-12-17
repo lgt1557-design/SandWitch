@@ -87,6 +87,9 @@ public class WorkSession
         return count;
     }
 
+    // 이것을 작업서보다 더 넣었나. 작업서에 없는 것은 하나만 넣어도 그렇다.
+    public bool HasExtra(ScriptableObject item) => CountOf(item) > Order.RequiredOf(item);
+
     // 이 줄에서 채운 개수 (●의 수). 넘친 것은 세지 않는다.
     public int Filled(WorkOrderLine line) => Mathf.Min(CountOf(line.Item), Order.RequiredOf(line.Item));
 
