@@ -46,6 +46,7 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         public RectTransform Label;
         public Text NameText;
         public Text AmountText;
+        public bool Open = true;
     }
 
     private readonly Dictionary<Key, Slot> slots = new Dictionary<Key, Slot>();
@@ -92,6 +93,7 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     {
         if (!slots.TryGetValue(key, out Slot slot))
             return;
+        slot.Open = open;
         slot.NameText.text = open ? label : "";
         slot.AmountText.text = open ? amount : "";
         slot.Label.gameObject.SetActive(visible && slot.NameText.text.Length > 0);
@@ -101,7 +103,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     {
         if (!slots.TryGetValue(key, out Slot slot))
             return;
-        Press(slot);
+        if (slot.Open)   // 뚜껑이 덮인 칸은 눌리지 않고 빨간 표시만 한다
+            Press(slot);
         DOTween.Kill(slot);   // 앞서 틀린 표시가 남아 있으면 멈춘다
         if (right)
             ClearTint(slot);

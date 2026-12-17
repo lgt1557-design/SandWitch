@@ -1,0 +1,161 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 106e494391994384fa7d57bcf1d74bdb, type: 3}
+  m_Name: SandwichLook
+  m_EditorClassIdentifier: Assembly-CSharp::SandwichLook
+  breadBottom: {fileID: 7562206500545710939, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+  breadTop: {fileID: 3193227272986278473, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+  hinge: {fileID: 4254341677892003568, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+  rawMaterial: {fileID: 2100000, guid: 31ba4ad1e5eb8cf47bac2b0aa9394be3, type: 2}
+  toastedMaterial: {fileID: 2100000, guid: b3c2f576ece51d34faded623501bcb7d, type: 2}
+  toastFadeMaterial: {fileID: 2100000, guid: a9b6f7883b57b224bafaad5be3425864, type: 2}
+  pieces:
+  - ingredient: {fileID: 11400000, guid: 335c3e6f9954b0f46b09322a47070b72, type: 2}
+    mesh: {fileID: -5506878775851055244, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    height: 0.002
+    depth: 0
+    spacing: 0.132
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: 7153230b4af16e249a36a35f55c8f171, type: 2}
+    mesh: {fileID: -5506878775851055244, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 1.6, b: 1.15, a: 1}
+    height: 0.002
+    depth: 0
+    spacing: 0.132
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: e04880dcd39f8d64397a7060aad3e356, type: 2}
+    mesh: {fileID: -5506878775851055244, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 0.75, g: 0.55, b: 0.5, a: 1}
+    height: 0.004
+    depth: 0
+    spacing: 0.132
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: 1ff34dc0881ce6c46b1ab0910c4849fc, type: 2}
+    mesh: {fileID: 989697595907042063, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1.1, g: 0.22, b: 0.22, a: 1}
+    height: 0.012
+    depth: 0
+    spacing: 0.12
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: 394652a8f50b00a45ac61a848f861ef1, type: 2}
+    mesh: {fileID: 989697595907042063, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 0.35, b: 0.45, a: 1}
+    height: 0.016
+    depth: -0.02
+    spacing: 0.12
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: a64153a9dbe80154899cb133da299d6e, type: 2}
+    mesh: {fileID: -2544318000483907571, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 0.85, g: 1.2, b: 5, a: 1}
+    height: 0.006
+    depth: 0
+    spacing: 0.24
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: fc0c02a0398933a49a3a0998b5486694, type: 2}
+    mesh: {fileID: -2544318000483907571, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 1.4, b: 5, a: 1}
+    height: 0.006
+    depth: 0
+    spacing: 0.24
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: 27794849a2503374d969e8bbd6e4d3e5, type: 2}
+    mesh: {fileID: -2544318000483907571, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    height: 0.021
+    depth: -0.0097
+    spacing: 0.24
+    meltSpread: 1.08
+  - ingredient: {fileID: 11400000, guid: 42e456d661e1e904696479acfa242175, type: 2}
+    mesh: {fileID: -2544318000483907571, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 0.96, g: 0.58, b: 0.27, a: 1}
+    height: 0.022
+    depth: -0.0097
+    spacing: 0.24
+    meltSpread: 1.08
+  - ingredient: {fileID: 11400000, guid: 1199c55148b59dd42bca0c4b9e78032f, type: 2}
+    mesh: {fileID: 3340569556511490778, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    height: 0.055
+    depth: 0
+    spacing: 0.15
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: a4461f113f835a743bbe5aea1c4ab690, type: 2}
+    mesh: {fileID: -1340541719380434750, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    height: 0.068
+    depth: 0.03
+    spacing: 0.175
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: 78f4d7dbab1e4ee4894bdc196db148d6, type: 2}
+    mesh: {fileID: 989697595907042063, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    height: 0.078
+    depth: 0.048
+    spacing: 0.16
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: 46a0fa48e1d1a3a4d801f696932b104e, type: 2}
+    mesh: {fileID: -1374447774167789669, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    height: 0.085
+    depth: 0.056
+    spacing: 0.15
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: ab515d630dca6f24f9f893ae059819b9, type: 2}
+    mesh: {fileID: -5306410724225912633, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    height: 0.091
+    depth: 0.022
+    spacing: 0.165
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: 01b35367deae4c24e980b142ad7da61b, type: 2}
+    mesh: {fileID: -6108934859506840739, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    height: 0.096
+    depth: 0.03
+    spacing: 0.135
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: 2a5886e210c1b134cb9b3bd653ebbaea, type: 2}
+    mesh: {fileID: -951267328045195659, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    height: 0.111
+    depth: 0
+    spacing: 0.05
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: 2ccefdd8d0e3a984eb710f3ab62277f5, type: 2}
+    mesh: {fileID: -951267328045195659, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 0.21, g: 0.05, b: 0.026, a: 1}
+    height: 0.113
+    depth: 0.01
+    spacing: 0.05
+    meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: 0a0fe30597acef6469629afc85459b90, type: 2}
+    mesh: {fileID: -951267328045195659, guid: a8845f9f84a78844d8337a5e8c4f9eaa, type: 3}
+    tint: {r: 1, g: 0.3, b: 0.15, a: 1}
+    height: 0.115
+    depth: -0.01
+    spacing: 0.05
+    meltSpread: 1
+  halfWidth: 0.09
+  openHeight: 0.08
+  closedHeight: 0.101
+  closedAngle: 173
+  vegBase: 0.054
+  maxSpan: 0.44
+  floatHeight: 0.06
+  floatTierGap: 0.035
+  popSeconds: 0.14
+  dropStagger: 0.05
+  dropSeconds: 0.24
+  foldSeconds: 0.4
+  settleSeconds: 0.4
+  burntColor: {r: 0.3, g: 0.2, b: 0.15, a: 1}

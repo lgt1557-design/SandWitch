@@ -11,8 +11,11 @@ public class MakeJob : StaffJob
     private readonly MakingLine line;
     private readonly StaffRules rules;
     private float workLeft;
+    private float workTotal = 1f;
 
-    private ZoneType Zone => station.Zone.Type;
+    public ZoneType Zone => station.Zone.Type;
+    // 지금 맡은 샌드위치를 얼마나 만들었나 (0~1). 도마 위 모형이 재료를 하나씩 띄우는 데 쓴다
+    public float Progress => station.Current == null ? 0f : Mathf.Clamp01(1f - workLeft / workTotal);
 
     public MakeJob(StaffMember member, MakingStation station, MakingLine line, StaffRules rules, Transform spot)
     {
@@ -40,6 +43,7 @@ public class MakeJob : StaffJob
             if (!CanStart(station, line) || !station.TryClaim(out _))
                 return true;
             workLeft = rules.MakeSecondsOf(Zone) / member.Data.Speed;
+            workTotal = Mathf.Max(0.01f, workLeft);
             Label = $"#{station.Current.Order.Number} {NameOf(Zone)} 만드는 중";
         }
 

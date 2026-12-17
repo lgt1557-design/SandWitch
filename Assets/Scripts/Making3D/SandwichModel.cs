@@ -1,0 +1,480 @@
+using System.Collections.Generic;
+using System.Linq;
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// 3D 샌드위치 한 개의 모습. 보여 주기만 한다. 무엇이 떠 있고 쌓였는지는 Sandwich(데이터)가 정하고,
+// 이 샌드위치를 놓은 곳(SandwichBoard, OvenSandwichView)이 알려 준다. (기획서 4.2 도마 위 재료 표시)
+//  - 펼친 바게트: 뒤쪽이 위 빵(고기·치즈), 앞쪽이 아래 빵(야채·소스)
+//  - 재료는 종류마다 다른 높이에 가만히 떠 있다가 Land()로 한꺼번에 떨어져 쌓인다. 야채 구역은 이어서 위 빵이 덮인다.
+//  - 샌드위치 한 개에 모형 하나: 조리대 → 화덕 → 야채 조리대 → 포장대로 같은 모형이 날아간다. For()로 찾는다.
+//  - SetToast(): 0이면 굽기 전, 1이면 다 구운 모습. 빵·고기·치즈만 구워진다.
+public class SandwichModel : MonoBehaviour
+{
+    private enum PieceState { Floating, Landing, Landed }
+
+    private class PieceView
+    {
+        public IngredientData Ingredient;
+        public SandwichLook.Piece Look;
+        public Transform Transform;
+        public MeshRenderer Renderer;
+        public PieceState State;
+        public int Slot;
+    }
+
+    private const float FollowRate = 18f;   // 떠 있는 재료가 새 자리로 따라가는 빠르기 (재료가 늘고 줄 때만 움직인다)
+    private static readonly Dictionary<Sandwich, SandwichModel> live = new Dictionary<Sandwich, SandwichModel>();
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+    private SandwichLook look;
+    private Sandwich sandwich;
+    private float meatTop;
+    private float vegTop;
+    private Transform vegRoot;
+    private Transform topPivot;
+    private Transform topHalf;
+    private SkinnedMeshRenderer hinge;
+    private readonly List<Renderer> bread = new List<Renderer>();
+    private readonly List<PieceView> pieces = new List<PieceView>();
+    private readonly List<PieceView> floating = new List<PieceView>();   // 넣은 순서
+    private readonly List<IngredientData> wantedScratch = new List<IngredientData>();
+    private MaterialPropertyBlock block;
+    private float toast = -1f;
+    private float burn;
+
+    // 지금 이 모형을 맡은 곳 (도마, 화덕). 아무도 안 맡으면 null
+    public Object Holder { get; set; }
+    // 옮겨지는 중이면 true. 맡은 곳은 이동이 끝날 때까지 자리를 잡지 않는다
+    public bool Moving { get; private set; }
+
+    // 이 샌드위치의 모형. 없으면 null
+    public static SandwichModel For(Sandwich sandwich) =>
+        sandwich != null && live.TryGetValue(sandwich, out SandwichModel model) ? model : null;
+
+    public static SandwichModel Create(SandwichLook look, Transform parent, Sandwich sandwich)
+    {
+        var root = new GameObject($"Sandwich #{sandwich.Order.Number}");
+        root.transform.SetParent(parent, false);
+        SandwichModel model = root.AddComponent<SandwichModel>();
+        model.sandwich = sandwich;
+        live[sandwich] = model;
+        model.Build(look);
+        return model;
+    }
+
+    private void Build(SandwichLook sandwichLook)
+    {
+        look = sandwichLook;
+        meatTop = look.TopOf(ZoneType.Meat);
+        vegTop = look.TopOf(ZoneType.Vegetable);
+        block = new MaterialPropertyBlock();
+        bread.Add(AddMesh("BreadBottom", look.BreadBottom, transform, Vector3.zero));
+
+        var hingeObject = new GameObject("Hinge");
+        hingeObject.transform.SetParent(transform, false);
+        hinge = hingeObject.AddComponent<SkinnedMeshRenderer>();
+        hinge.sharedMesh = look.Hinge;
+        hinge.sharedMaterial = look.RawMaterial;
+        hinge.updateWhenOffscreen = true;
+        hinge.shadowCastingMode = ShadowCastingMode.Off;
+        bread.Add(hinge);
+
+        vegRoot = new GameObject("Vegetables").transform;
+        vegRoot.SetParent(transform, false);
+        vegRoot.localPosition = new Vector3(0f, look.VegBase, 0f);
+
+        // 위 빵은 뒤쪽 모서리를 축으로 책처럼 접힌다
+        topPivot = new GameObject("TopPivot").transform;
+        topPivot.SetParent(transform, false);
+        topHalf = new GameObject("TopHalf").transform;
+        topHalf.SetParent(topPivot, false);
+        topHalf.localPosition = new Vector3(0f, 0f, -look.HalfWidth);
+        bread.Add(AddMesh("BreadTop", look.BreadTop, topHalf, Vector3.zero));
+        SetFold(0f);
+        SetToast(0f, 0f);
+    }
+
+    private MeshRenderer AddMesh(string name, Mesh mesh, Transform parent, Vector3 position)
+    {
+        var part = new GameObject(name);
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = position;
+        part.AddComponent<MeshFilter>().sharedMesh = mesh;
+        MeshRenderer meshRenderer = part.AddComponent<MeshRenderer>();
+        meshRenderer.sharedMaterial = look.RawMaterial;
+        meshRenderer.shadowCastingMode = ShadowCastingMode.Off;   // 작은 조각의 그림자는 계단처럼 깨져 보여서 드리우지 않는다
+        return meshRenderer;
+    }
+
+    // ---------- 재료 ----------
+
+    // 이미 쌓인 재료를 바로 놓는다 (앞 구역에서 쌓은 것).
+    public void ShowStacked(IReadOnlyDictionary<IngredientData, int> confirmed)
+    {
+        foreach (KeyValuePair<IngredientData, int> pair in confirmed)
+            for (int i = 0; i < pair.Value; i++)
+            {
+                PieceView piece = AddPiece(pair.Key);
+                if (piece == null)
+                    break;
+                piece.State = PieceState.Landed;
+            }
+        Relayout(snap: true);
+    }
+
+    // 떠 있는 재료를 데이터와 맞춘다. 앞에서부터 같은 것은 두고, 달라진 뒤쪽만 빼고 넣는다 (Backspace는 맨 뒤를 뺀다).
+    public void SyncFloating(IReadOnlyList<PlacedIngredient> wanted)
+    {
+        wantedScratch.Clear();
+        foreach (PlacedIngredient placed in wanted)
+            wantedScratch.Add(placed.Ingredient);
+        SyncFloating(wantedScratch);
+    }
+
+    public void SyncFloating(IReadOnlyList<IngredientData> wanted)
+    {
+        int same = 0;
+        while (same < floating.Count && same < wanted.Count && floating[same].Ingredient == wanted[same])
+            same++;
+        if (same == floating.Count && same == wanted.Count)
+            return;
+
+        for (int i = floating.Count - 1; i >= same; i--)
+            RemovePiece(floating[i]);
+        floating.RemoveRange(same, floating.Count - same);
+
+        for (int i = same; i < wanted.Count; i++)
+        {
+            PieceView piece = AddPiece(wanted[i]);
+            if (piece == null)
+                continue;
+            floating.Add(piece);
+            piece.Transform.localScale = Vector3.zero;
+            if (!IsSauce(piece))   // 소스는 떠 있지 않고 확정할 때 뿌려진다 (기획서 4.2)
+                piece.Transform.DOScale(1f, look.PopSeconds).SetEase(Ease.OutBack);
+        }
+        Relayout(snap: false);
+        List<IngredientData> kinds = FloatKinds();
+        for (int i = same; i < floating.Count; i++)
+            floating[i].Transform.localPosition = FloatPosition(floating[i], kinds);   // 새로 뜬 것은 제자리에서 나타난다
+    }
+
+    // Enter: 떠 있는 재료가 아래 층부터 아주 짧은 시간차로 한꺼번에 떨어진다. close면 이어서 위 빵이 덮인다.
+    // confirmed: 확정된 재료. 키와 Enter가 같은 프레임에 눌려 아직 못 띄운 재료가 있으면 여기서 채운다.
+    // after초 뒤에 시작한다. 끝날 때까지 걸리는 시간(초, after 포함)을 돌려준다.
+    public float Land(IReadOnlyDictionary<IngredientData, int> confirmed, bool close, float after = 0f)
+    {
+        var late = new List<PieceView>();
+        foreach (KeyValuePair<IngredientData, int> pair in confirmed)
+            for (int have = pieces.Count(piece => piece.Ingredient == pair.Key); have < pair.Value; have++)
+            {
+                PieceView piece = AddPiece(pair.Key);
+                if (piece == null)
+                    break;
+                floating.Add(piece);
+                late.Add(piece);
+            }
+        Relayout(snap: false);
+        List<IngredientData> kinds = FloatKinds();
+        foreach (PieceView piece in late)
+            piece.Transform.localPosition = FloatPosition(piece, kinds);
+
+        List<PieceView> order = floating.OrderBy(piece => piece.Look.height).ToList();
+        floating.Clear();
+        float end = after;
+        for (int i = 0; i < order.Count; i++)
+        {
+            PieceView piece = order[i];
+            piece.State = PieceState.Landing;
+            float delay = after + i * look.DropStagger;
+            Transform t = piece.Transform;
+            t.DOKill();
+            Sequence drop = DOTween.Sequence().SetTarget(t).SetDelay(delay);
+            if (IsSauce(piece))
+            {
+                t.localPosition = SlotPosition(piece);
+                t.localScale = new Vector3(0f, 1f, 1f);
+                drop.Append(t.DOScale(1f, look.DropSeconds).SetEase(Ease.OutQuad));
+            }
+            else
+            {
+                drop.Join(t.DOScale(1f, look.DropSeconds * 0.5f));
+                drop.Join(t.DOLocalMove(SlotPosition(piece), look.DropSeconds).SetEase(Ease.InQuad));
+                drop.Append(t.DOScale(new Vector3(1.06f, 0.6f, 1.06f), 0.05f));
+                drop.Append(t.DOScale(1f, 0.12f).SetEase(Ease.OutBack));
+            }
+            drop.OnComplete(() => piece.State = PieceState.Landed);
+            end = Mathf.Max(end, delay + look.DropSeconds + 0.17f);
+        }
+
+        if (close)
+        {
+            float closeAt = after + (order.Count > 0 ? order.Count * look.DropStagger + look.DropSeconds : 0f);
+            Close(closeAt);
+            end = closeAt + look.FoldSeconds + look.SettleSeconds;
+        }
+        return end;
+    }
+
+    private PieceView AddPiece(IngredientData ingredient)
+    {
+        SandwichLook.Piece pieceLook = look.Find(ingredient);
+        if (pieceLook == null || pieceLook.mesh == null)
+        {
+            Debug.LogWarning($"[샌드위치 모습] {ingredient.DisplayName}의 모형이 SandwichLook에 없습니다.");
+            return null;
+        }
+
+        bool onTop = ingredient.Zone == ZoneType.Meat;
+        MeshRenderer meshRenderer = AddMesh(ingredient.name, pieceLook.mesh, onTop ? topHalf : vegRoot, Vector3.zero);
+        var piece = new PieceView { Ingredient = ingredient, Look = pieceLook, Transform = meshRenderer.transform, Renderer = meshRenderer };
+        pieces.Add(piece);
+        ApplyLook(piece);
+        return piece;
+    }
+
+    private void RemovePiece(PieceView piece)
+    {
+        pieces.Remove(piece);
+        Transform t = piece.Transform;
+        t.DOKill();
+        t.DOScale(0f, look.PopSeconds * 0.7f).SetEase(Ease.InBack).OnComplete(() => Destroy(t.gameObject));
+        Relayout(snap: false);
+    }
+
+    private static bool IsSauce(PieceView piece) => piece.Ingredient.Category == IngredientCategory.Sauce;
+
+    // 같은 재료가 몇 장인지에 따라 빵 길이를 따라 고르게 놓는다. 많으면 간격이 좁아진다.
+    private void Relayout(bool snap)
+    {
+        foreach (IGrouping<IngredientData, PieceView> group in pieces.GroupBy(piece => piece.Ingredient))
+        {
+            int slot = 0;
+            foreach (PieceView piece in group)
+            {
+                piece.Slot = slot++;
+                if (snap)
+                    piece.Transform.localPosition = SlotPosition(piece);
+            }
+        }
+    }
+
+    private Vector3 SlotPosition(PieceView piece)
+    {
+        int count = pieces.Count(other => other.Ingredient == piece.Ingredient);
+        float spacing = count > 1 ? Mathf.Min(piece.Look.spacing, look.MaxSpan / (count - 1)) : 0f;
+        float x = ((count - 1) * 0.5f - piece.Slot) * spacing;
+        float wobble = (piece.Slot % 2 == 0 ? 1f : -1f) * 0.004f;   // 겹친 장이 깜빡이지 않게 살짝 엇갈린다
+        float baseHeight = piece.Ingredient.Zone == ZoneType.Meat ? 0f : -look.VegBase;
+        return new Vector3(x, baseHeight + piece.Look.height + Mathf.Abs(wobble) * 0.5f, piece.Look.depth + wobble);
+    }
+
+    // 떠 있는 재료는 종류마다 한 줄씩: 아래 층 재료일수록 낮은 줄. 같은 종류는 같은 줄에 빵 길이를 따라 놓인다.
+    private List<IngredientData> FloatKinds() => floating
+        .Where(piece => !IsSauce(piece))
+        .Select(piece => piece.Ingredient)
+        .Distinct()
+        .OrderBy(ingredient => look.Find(ingredient).height)
+        .ThenBy(ingredient => ingredient.name)
+        .ToList();
+
+    private Vector3 FloatPosition(PieceView piece, List<IngredientData> kinds)
+    {
+        Vector3 position = SlotPosition(piece);
+        bool meat = piece.Ingredient.Zone == ZoneType.Meat;
+        float top = meat ? meatTop : vegTop - look.VegBase;
+        position.y = top + look.FloatHeight + Mathf.Max(0, kinds.IndexOf(piece.Ingredient)) * look.FloatTierGap;
+        return position;
+    }
+
+    private void Update()
+    {
+        if (floating.Count == 0)
+            return;
+        List<IngredientData> kinds = FloatKinds();
+        float follow = 1f - Mathf.Exp(-FollowRate * Time.deltaTime);
+        foreach (PieceView piece in floating)
+            if (!IsSauce(piece))
+                piece.Transform.localPosition = Vector3.Lerp(piece.Transform.localPosition, FloatPosition(piece, kinds), follow);
+    }
+
+    // ---------- 덮기 ----------
+
+    private void Close(float delay)
+    {
+        float angle = 0f;
+        Sequence fold = DOTween.Sequence().SetTarget(this).SetDelay(delay);
+        // 천천히 들려서 빠르게 덮이고, 닿는 순간 살짝 더 눌렸다가 되돌아온다
+        fold.Append(DOTween.To(() => angle, a => { angle = a; SetFold(a / look.ClosedAngle); }, look.ClosedAngle + 4f, look.FoldSeconds).SetEase(Ease.InQuad));
+        fold.Append(DOTween.To(() => angle, a => { angle = a; SetFold(a / look.ClosedAngle); }, look.ClosedAngle, look.SettleSeconds).SetEase(Ease.OutElastic, 1.2f, 0.35f));
+
+        // 야채가 눌렸다가 되올라와 조금 눌린 채로 멈춘다 (모형의 덮는 동작과 같은 값)
+        float f = look.SettleSeconds;
+        Sequence press = DOTween.Sequence().SetTarget(this).SetDelay(delay + look.FoldSeconds);
+        press.Append(vegRoot.DOScale(new Vector3(1f, 0.32f, 1.2f), f * 0.2f));
+        press.Append(vegRoot.DOScale(new Vector3(1f, 0.80f, 0.98f), f * 0.3f));
+        press.Append(vegRoot.DOScale(new Vector3(1f, 0.54f, 1.08f), f * 0.3f));
+        press.Append(vegRoot.DOScale(new Vector3(1f, 0.61f, 1.05f), f * 0.2f));
+    }
+
+    // 0 = 펼침, 1 = 덮임. 위 빵이 뒤쪽 모서리를 축으로 돌고, 이음 껍질은 모양 키 사이를 섞는다.
+    private void SetFold(float amount)
+    {
+        float clamped = Mathf.Clamp01(amount);
+        topPivot.localPosition = new Vector3(0f, Mathf.Lerp(look.OpenHeight, look.ClosedHeight, clamped), -look.HalfWidth);
+        topPivot.localRotation = Quaternion.Euler(amount * look.ClosedAngle, 0f, 0f);
+
+        int shapes = hinge.sharedMesh.blendShapeCount;
+        float step = clamped * shapes;
+        for (int k = 0; k < shapes; k++)
+            hinge.SetBlendShapeWeight(k, Mathf.Clamp01(1f - Mathf.Abs(step - (k + 1))) * 100f);
+    }
+
+    // ---------- 굽기 ----------
+
+    // amount: 0 굽기 전 ~ 1 다 구움. burnt: 다 구운 뒤 타는 정도 0~1.
+    public void SetToast(float amount, float burnt)
+    {
+        amount = Mathf.Clamp01(amount);
+        burnt = Mathf.Clamp01(burnt);
+        if (Mathf.Approximately(amount, toast) && Mathf.Approximately(burnt, burn))
+            return;
+        toast = amount;
+        burn = burnt;
+        foreach (Renderer part in bread)
+            ApplyToast(part, Color.white);
+        foreach (PieceView piece in pieces)
+            ApplyLook(piece);
+    }
+
+    private void ApplyLook(PieceView piece)
+    {
+        bool cooks = piece.Ingredient.Zone == ZoneType.Meat;
+        if (cooks)
+        {
+            ApplyToast(piece.Renderer, piece.Look.tint);
+            float spread = Mathf.Lerp(1f, piece.Look.meltSpread, Mathf.Max(toast, 0f));
+            if (piece.State == PieceState.Landed)
+                piece.Transform.localScale = new Vector3(spread, 1f, spread);
+        }
+        else
+        {
+            piece.Renderer.sharedMaterial = look.RawMaterial;
+            block.Clear();
+            block.SetColor(BaseColorId, piece.Look.tint);
+            piece.Renderer.SetPropertyBlock(block);
+        }
+    }
+
+    // 굽는 중에는 굽기 전 그림 위에 구운 그림을 점점 진하게 겹친다 (재질 두 개, 같은 모양을 두 번 그림).
+    private void ApplyToast(Renderer part, Color tint)
+    {
+        Color toasted = tint * look.ToastTint;
+        Color burnt = Color.Lerp(toasted, toasted * look.BurntColor, burn);
+        if (toast <= 0f)
+            part.sharedMaterials = new[] { look.RawMaterial };
+        else if (toast >= 1f)
+            part.sharedMaterials = new[] { look.ToastedMaterial };
+        else
+            part.sharedMaterials = new[] { look.RawMaterial, look.ToastFadeMaterial };
+
+        block.Clear();
+        block.SetColor(BaseColorId, toast >= 1f ? burnt : tint);
+        part.SetPropertyBlock(block, 0);
+        if (toast > 0f && toast < 1f)
+        {
+            block.Clear();
+            Color fade = toasted;
+            fade.a = toast;
+            block.SetColor(BaseColorId, fade);
+            part.SetPropertyBlock(block, 1);
+        }
+    }
+
+    // ---------- 옮기기 (기획서 4.2) ----------
+
+    // Enter 뒤: 빵과 재료가 slide만큼 옆으로 비키고 → 쌓이고(close면 덮이고) → 90도 돌며 작아지고 → target으로 날아간다.
+    // 다 날아간 뒤 vanishAtEnd이거나 아무도 맡지 않았으면 사라진다.
+    public void Send(Vector3 slide, IReadOnlyDictionary<IngredientData, int> confirmed, bool close, Vector3 target, bool vanishAtEnd)
+    {
+        Moving = true;
+        transform.DOKill();
+        float slideSeconds = slide == Vector3.zero ? 0f : look.SlideSeconds;   // 직원 도마는 비키지 않고 바로 쌓는다
+        float landed = Land(confirmed, close, slideSeconds);
+        Sequence go = DOTween.Sequence().SetTarget(this);
+        if (slideSeconds > 0f)
+            go.Append(transform.DOMove(transform.position + slide, slideSeconds).SetEase(Ease.OutQuad));
+        go.AppendInterval(Mathf.Max(0f, landed - slideSeconds));
+        go.Append(transform.DORotateQuaternion(transform.rotation * Quaternion.Euler(0f, 90f, 0f), look.TurnSeconds).SetEase(Ease.InOutQuad));
+        go.Join(transform.DOScale(look.TravelScale, look.TurnSeconds));
+        go.Append(transform.DOJump(target, look.FlyHeight, 1, look.FlySeconds));
+        go.OnComplete(() =>
+        {
+            Moving = false;
+            if (vanishAtEnd || Holder == null)
+                Vanish();
+        });
+    }
+
+    // 지금 자리(화덕 출구)에서 도마로 날아와, 도마 위에서 90도 돌며 원래 크기로 돌아온다.
+    public void Arrive(Transform board)
+    {
+        Moving = true;
+        DOTween.Kill(this);
+        transform.DOKill();
+        transform.SetParent(board, true);
+        Sequence go = DOTween.Sequence().SetTarget(this);
+        go.Append(transform.DOJump(board.position, look.FlyHeight, 1, look.FlySeconds));
+        go.Append(transform.DORotateQuaternion(board.rotation, look.TurnSeconds).SetEase(Ease.InOutQuad));
+        go.Join(transform.DOScale(1f, look.TurnSeconds));
+        go.OnComplete(() => Moving = false);
+    }
+
+    // 맡은 곳이 놓아준다. grace초 안에 아무도 맡지 않으면 사라진다 (화덕에서 나왔는데 야채 도마가 바로 받지 않을 때).
+    public void Release(float grace)
+    {
+        Holder = null;
+        DOVirtual.DelayedCall(grace, () =>
+        {
+            if (Holder == null && !Moving)
+                Vanish();
+        }).SetTarget(this);
+    }
+
+    // 줄어들며 사라진다. 이후 For()로 찾을 수 없다.
+    public void Vanish()
+    {
+        Unregister();
+        Holder = null;
+        Moving = true;
+        DOTween.Kill(this);
+        transform.DOKill();
+        transform.DOScale(0f, 0.25f).SetEase(Ease.InBack).OnComplete(() => Destroy(gameObject));
+    }
+
+    private void Unregister()
+    {
+        if (sandwich != null && live.TryGetValue(sandwich, out SandwichModel model) && model == this)
+            live.Remove(sandwich);
+    }
+
+    public void Pop()
+    {
+        transform.localScale = Vector3.one * 0.6f;
+        transform.DOScale(1f, 0.18f).SetEase(Ease.OutBack);
+    }
+
+    private void OnDestroy()
+    {
+        Unregister();
+        DOTween.Kill(this);
+        transform.DOKill();
+        foreach (PieceView piece in pieces)
+            if (piece.Transform != null)
+                piece.Transform.DOKill();
+        if (vegRoot != null)
+            vegRoot.DOKill();
+    }
+}
