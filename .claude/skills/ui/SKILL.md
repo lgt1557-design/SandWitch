@@ -1,6 +1,6 @@
 ---
 name: ui
-description: SandWitch UI 화면 제작 루틴(HTML 시안 → uGUI). 사용자가 /ui, "UI 시안", 화면 이름(주문서, 키 격자, 휴대폰, 정산 등)을 말하며 UI 제작을 요청할 때 사용.
+description: SandWitch UI 화면 제작 루틴(HTML 시안 → uGUI). 사용자가 /ui, "UI 시안", 화면 이름(주문서, 키 격자, 발주, 정산 등)을 말하며 UI 제작을 요청할 때 사용.
 ---
 
 # UI 시안 → 구현
