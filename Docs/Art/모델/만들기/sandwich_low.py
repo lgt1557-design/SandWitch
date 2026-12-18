@@ -1,5 +1,6 @@
 # Unity에 넣을 바게트 샌드위치 조각들: 원본(baguette.py)을 그대로 만들고, 면을 줄인 사본에 색을 굽는다.
-#  - 빵 아래·위, 이음 껍질(접히는 모양 5단계), 재료 한 장씩(햄, 치즈, 양상추, 토마토, 오이, 피클, 피망, 양파, 마요)
+#  - 빵 아래·위, 이음 껍질(접히는 모양 5단계), 재료 한 몫씩(햄, 아메리칸, 양상추, 토마토, 오이, 피클, 피망, 양파, 마요 + fillings.py의 9개)
+#  - 참치·에그마요는 두 모양: 떨어지기 전 덩어리(…Scoop)와 쌓인 뒤 펴 바른 모양
 #  - 같은 UV에 그림 두 장: 굽기 전(Raw)과 구운 뒤(Toasted). Unity가 두 그림을 섞어 서서히 굽는다.
 # 실행: blender -b --factory-startup -P sandwich_low.py -- <Unity 폴더> <저장할 _low.blend> [그림크기]
 import bpy, sys, os, math
@@ -10,6 +11,7 @@ os.makedirs(DST, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.argv = sys.argv[:sys.argv.index('--')+1] + [DST, 'unused.blend', 'none']   # baguette.py는 만들기만 하고 아무것도 찍지 않는다
 exec(compile(open(os.path.join(HERE, 'baguette.py'), encoding='utf-8').read(), 'baguette.py', 'exec'))
+exec(compile(open(os.path.join(HERE, 'fillings.py'), encoding='utf-8').read(), 'fillings.py', 'exec'))
 import numpy as np
 
 # 1. 원본 조각 만들기 (원본 그대로, 손대지 않음)
@@ -20,6 +22,10 @@ vg = layer(holder, 'VegSrc'); veg(vg)
 STEPS = 4   # 이음 껍질: 펼침 → 덮임을 4칸으로 나눈 모양
 poses = [(WEDGE*k/STEPS, TH + (CLOSED-TH)*k/STEPS) for k in range(STEPS+1)]
 hg = hinge(bot, False, poses)
+fl = layer(holder, 'FillSrc'); NEW = ['Turkey', 'Bacon', 'Pepperoni', 'Salami', 'Tuna', 'EggMayo', 'Cheddar']   # 새 재료: 한 몫씩, 가운데(x=0)에
+for n in NEW: MEATS[n][0](layer(fl, 'Layer_'+n, MEATS[n][1]), 0, 0)
+for n, f in (('Tuna', tuna), ('EggMayo', eggmayo)): f(layer(fl, 'Layer_'+n+'Scoop', MEATS[n][1]), 0, 0, False, True)
+vgl = next(o for o in vg.children if o.name.startswith('Veg')); bbq(layer(vgl, 'Layer_BBQ', VZ[-1]+.004)); chilli(layer(vgl, 'Layer_SweetChilli', VZ[-1]+.008))
 bpy.context.view_layer.update()
 kids = lambda o: [o] + list(o.children_recursive)
 find = lambda root, n: next(o for o in root.children_recursive if o.name.split('.')[0] == n)
@@ -42,6 +48,9 @@ PIECES = {
     'Onion': (kids(find(vg, 'Onion_1')), find(vg, 'Onion_1').matrix_world.translation.copy(), .35),
     'Mayo': (kids(find(vg, 'Mayo_1')), Vector((0, 0, lz('Sauce'))), .2),
 }
+RATIO = {'Turkey': .35, 'Bacon': .35, 'Pepperoni': .5, 'Salami': .5, 'Tuna': .45, 'EggMayo': .45, 'TunaScoop': .5, 'EggMayoScoop': .5, 'Cheddar': .5}
+for n in NEW + ['TunaScoop', 'EggMayoScoop']: PIECES[n] = (kids(find(fl, 'Layer_'+n)), Vector((0, 0, lz(n))), RATIO[n])
+for n in ('BBQ', 'SweetChilli'): PIECES[n] = (kids(find(vg, n+'_1')), Vector((0, 0, lz(n))), .2)
 LAYER = {'Cheese': 'Cheese', 'GreenPepper': 'GreenPepper'}
 for n, (objs, o, r) in list(PIECES.items()):
     if o is None: PIECES[n] = (objs, center_xy(objs, lz(LAYER[n])), r)
@@ -100,7 +109,7 @@ for o in lows:
 only(lows); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0, area_weight=0, scale_to_bounds=False)
 bpy.ops.object.mode_set(mode='OBJECT')
-WIDE = {'BreadTop': 1.3, 'BreadBottom': 1.3, 'Ham': 1.5, 'Cheese': 1.5, 'Tomato': 1.4, 'Cucumber': 1.4, 'Pickle': 1.4, 'Onion': 1.4}
+WIDE = {'BreadTop': 1.3, 'BreadBottom': 1.3, 'Ham': 1.5, 'Cheese': 1.5, 'Turkey': 1.5, 'Bacon': 1.2, 'Pepperoni': 1.3, 'Salami': 1.3, 'Tuna': 1.3, 'EggMayo': 1.3, 'Cheddar': 1.3, 'Tomato': 1.4, 'Cucumber': 1.4, 'Pickle': 1.4, 'Onion': 1.4}
 for n, o in low.items():
     k = WIDE.get(n, 1.0)
     for l in o.data.uv_layers[0].data: l.uv *= k
@@ -115,7 +124,7 @@ def image(n):
     i = bpy.data.images.new(n, SIZE, SIZE, alpha=True); i.pixels.foreach_set(np.zeros(SIZE*SIZE*4, np.float32)); return i
 target = bpy.data.materials.new('BakeTarget'); target.use_nodes = True; tn = target.node_tree.nodes.new('ShaderNodeTexImage'); target.node_tree.nodes.active = tn
 for o in lows: o.data.materials.clear(); o.data.materials.append(target)
-TOAST = {CRUST: CRUST_T, CRUMB: CRUMB_T, HAMM: HAM_T, HAME: HAME_T, AMER: MELT}
+TOAST = {CRUST: CRUST_T, CRUMB: CRUMB_T, HAMM: HAM_T, HAME: HAME_T, AMER: MELT, **FILL_TOAST}
 srcs = {n: [o for o in objs if o.type == 'MESH'] for n, (objs, _, _) in PIECES.items()}
 def bake_all(img, toasted):
     tn.image = img

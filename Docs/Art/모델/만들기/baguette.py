@@ -10,8 +10,11 @@ def paint_cuts():   # scoring cuts show the paler inside: blended by a 'cut' val
     at=nt.nodes.new('ShaderNodeAttribute'); at.attribute_name='cut'; mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'
     nt.links.new(at.outputs['Fac'],mx.inputs[0]); nt.links.new(src,mx.inputs[6]); mx.inputs[7].default_value=(.95,.70,.34,1); nt.links.new(mx.outputs[2],b.inputs['Base Color'])
 paint_cuts()
-HAMM,HAME=food('HamPink',(.86,.36,.36),(.78,.28,.29)),food('HamEdge',(.70,.20,.20)); AMER=food('AmericanMat',(1,.66,.13),(.93,.61,.12),.4)
-LET=food('Lettuce1',(.26,.56,.06),(.16,.42,.03),.5,22); MAYO=food('MayoMat',(.96,.89,.70),(.92,.83,.62),.3)
+# 맛있어 보이게(2026-12-18, 시안 5·6번): 채도를 올리고, 촉촉한 재료는 거칠기를 낮춰 윤기를 준다
+HAMM,HAME=food('HamPink',(.95,.36,.40),(.86,.27,.32),.32),food('HamEdge',(.72,.16,.19),None,.35); AMER=food('AmericanMat',(1,.63,.06),(.96,.55,.04),.28)
+LET=food('Lettuce1',(.30,.66,.05),(.14,.46,.02),.55,22); MAYO=food('MayoMat',(.98,.92,.74),(.94,.86,.64),.12)
+def bevel(o,w=.0022):   # 가장자리를 둥글게
+    b=o.modifiers.new('Round','BEVEL'); b.width=w; b.segments=2; b.limit_method='ANGLE'; return o
 taper=lambda u:max(0,1-abs(u)**3.0)**.52
 def half(n,top,p,mats=None):
     K,J=(150,20) if top else (60,10); vs=[];cut=[];H=TH if top else BH
@@ -52,9 +55,48 @@ def roast(m,n,c,lo,hi,scale,amt,rough=None,edge=False):   # toasted copy of a ma
         for l in list(b.inputs['Roughness'].links): nt.links.remove(l)
         b.inputs['Roughness'].default_value=rough
     return q
-CRUST_T=roast(CRUST,'CrustToasted',(.20,.070,.018),.50,.80,11,.80,None,True); CRUMB_T=roast(CRUMB,'CrumbToasted',(.70,.38,.12),.52,.86,13,.75,None,True)
-HAM_T=roast(HAMM,'HamGrilled',(.46,.11,.050),.42,.64,20,.85,.32); HAME_T=roast(HAME,'HamGrilledEdge',(.26,.055,.025),.35,.60,30,.85,.35)
-MELT=food('AmericanMelted',(1,.56,.085),(.98,.48,.06),.16); MELT=roast(MELT,'AmericanMeltedSpots',(.74,.27,.03),.60,.74,34,.60,.14)
+def toast(m,n,stops,scale,edge_w):   # 빵 굽기: 작은 자국(잡음 크기 scale)이 노릇 → 황갈 → 갈색으로 단계적으로. 가장 진한 곳도 검정이 아닌 갈색. 'edge'(위쪽·양 끝)일수록 더 구워진다
+    q=m.copy(); q.name=n; nt=q.node_tree; b=nt.nodes['Principled BSDF']; s=b.inputs['Base Color']; src=s.links[0].from_socket if s.links else None
+    N=nt.nodes.new; tc=N('ShaderNodeTexCoord'); no=N('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=scale; no.inputs['Detail'].default_value=4; no.inputs['Roughness'].default_value=.55
+    nt.links.new(tc.outputs['Object'],no.inputs['Vector'])
+    at=N('ShaderNodeAttribute'); at.attribute_name='edge'
+    mu=N('ShaderNodeMath'); mu.operation='MULTIPLY_ADD'; mu.inputs[1].default_value=edge_w; nt.links.new(at.outputs['Fac'],mu.inputs[0]); nt.links.new(no.outputs['Fac'],mu.inputs[2])
+    rp=N('ShaderNodeValToRGB'); r=rp.color_ramp; r.interpolation='B_SPLINE'
+    while len(r.elements)>1: r.elements.remove(r.elements[-1])
+    r.elements[0].position,r.elements[0].color=stops[0]
+    for p,c in stops[1:]: e=r.elements.new(p); e.color=c
+    nt.links.new(mu.outputs[0],rp.inputs[0])
+    mx=N('ShaderNodeMix'); mx.data_type='RGBA'; nt.links.new(rp.outputs['Alpha'],mx.inputs[0])
+    if src: nt.links.new(src,mx.inputs[6])
+    else: mx.inputs[6].default_value=s.default_value
+    nt.links.new(rp.outputs['Color'],mx.inputs[7]); nt.links.new(mx.outputs[2],s); return q
+CS=[(.30,(.86,.50,.16,0)),(.48,(.84,.48,.14,.55)),(.62,(.70,.34,.08,.85)),(.78,(.52,.22,.05,.95)),(.92,(.38,.15,.04,1))]; BS=[(.40,(.94,.72,.38,0)),(.58,(.90,.62,.28,.55)),(.76,(.78,.46,.17,.85)),(.92,(.62,.32,.10,1))]
+CRUST_T=toast(CRUST,'CrustToasted',CS,30,.45); CRUMB_T=toast(CRUMB,'CrumbToasted',BS,26,.40)
+# 통밀 바게트 (2026-12-18 사용자 선택, 시안 9번 C): 진한 갈색 + 작은 겨 점 + 위 빵 윗면에 귀리 조각
+def cuts(m,c):   # 칼집 속은 밝은 색 (paint_cuts와 같은 방식)
+    nt=m.node_tree; b=nt.nodes['Principled BSDF']; src=b.inputs['Base Color'].links[0].from_socket
+    at=nt.nodes.new('ShaderNodeAttribute'); at.attribute_name='cut'; mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'
+    nt.links.new(at.outputs['Fac'],mx.inputs[0]); nt.links.new(src,mx.inputs[6]); mx.inputs[7].default_value=(*c,1); nt.links.new(mx.outputs[2],b.inputs['Base Color'])
+def specks(m,c,scale,th):   # 작은 겨 점: 잡음의 높은 곳만 진한 갈색
+    nt=m.node_tree; b=nt.nodes['Principled BSDF']; src=b.inputs['Base Color'].links[0].from_socket; N=nt.nodes.new
+    tc=N('ShaderNodeTexCoord'); no=N('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=scale; no.inputs['Detail'].default_value=1; nt.links.new(tc.outputs['Object'],no.inputs['Vector'])
+    mr=N('ShaderNodeMapRange'); mr.inputs[1].default_value=th; mr.inputs[2].default_value=th+.03; nt.links.new(no.outputs['Fac'],mr.inputs[0])
+    mx=N('ShaderNodeMix'); mx.data_type='RGBA'; nt.links.new(mr.outputs[0],mx.inputs[0]); nt.links.new(src,mx.inputs[6]); mx.inputs[7].default_value=(*c,1); nt.links.new(mx.outputs[2],b.inputs['Base Color'])
+darker=lambda st,k:[(p,(c[0]*k,c[1]*k*.95,c[2]*k*.9,c[3])) for p,c in st]
+WCRUST=tex('WheatCrust',(.56,.29,.11),(.43,.20,.07),(.56,.29,.11),.74,.18,.001,.32,0,16); cuts(WCRUST,(.80,.58,.32)); WCRUMB=tex('WheatCrumb',(.80,.63,.42),(.70,.53,.33),(.80,.63,.42),.9,.12,.001,.45,0,40)
+specks(WCRUMB,(.42,.25,.11),150,.70); specks(WCRUST,(.32,.16,.06),120,.74)
+BREADS={'white':(CRUST,CRUMB,CRUST_T,CRUMB_T),'wheat':(WCRUST,WCRUMB,toast(WCRUST,'WheatCrustToasted',darker(CS,.74),30,.45),toast(WCRUMB,'WheatCrumbToasted',darker(BS,.80),26,.40))}
+BREAD='white'; OAT=food('Oat',(.92,.82,.62),(.84,.72,.50),.6)
+def use_bread(kind):   # 빵 종류 바꾸기: 뒤에 만드는 빵·이음 껍질이 이 재질을 쓴다
+    global BREAD,CRUST,CRUMB,CRUST_T,CRUMB_T; BREAD=kind; CRUST,CRUMB,CRUST_T,CRUMB_T=BREADS[kind]
+def oats(bt):   # 위 빵 껍질 위에 납작한 귀리 조각 (빵의 자기 좌표: 자른 면 z=0, 껍질이 +z)
+    rs=random.getstate(); random.seed(4)
+    for k in range(70):
+        u=random.uniform(-.82,.82); a=random.uniform(.35,2.8); r=taper(u); x=math.copysign(abs(u)**.86,u)*L/2
+        o=blob('OatFlake',(.0065,.0042,.0011),(x,-math.cos(a)*HW*r,TH*(math.sin(a)**.80)*(r**.75)+.0008),OAT,bt,1); o.rotation_euler=(-(a-math.pi/2)*.9,0,random.uniform(0,3.14))
+    random.setstate(rs)
+HAM_T=roast(HAMM,'HamGrilled',(.80,.30,.16),.50,.70,14,.55,.26); HAME_T=roast(HAME,'HamGrilledEdge',(.50,.12,.05),.35,.60,30,.80,.28)   # 구우면 분홍 위에 노릇한 반점만 (회갈색이 되지 않게)
+MELT=food('AmericanMelted',(1,.55,.04),(.98,.46,.03),.10); MELT=roast(MELT,'AmericanMeltedSpots',(.78,.27,.02),.60,.74,34,.60,.10)
 def patch(n,out,zf,t,m,p,rim=None,rings=6,c=None):   # thin sheet: outline (x,y) seen from above, height zf(x,y)
     M=len(out); cx,cy=c or (sum(a for a,_ in out)/M,sum(b for _,b in out)/M); vs=[]
     for dz in(t,0):
@@ -84,67 +126,64 @@ def inside(out,m=.008,x0=0):   # keep a slice within the bread outline plus a sm
     return [(max(-L/2+.004-x0,min(L/2-.004-x0,x)),max(-lim(x),min(lim(x),y))) for x,y in out]
 def top_half(root,cooked,meat=True,cheese=True):   # local frame: cut face up at z=0, crust below; +y is the side that ends up in front
     h=layer(root,'TopHalf_Toasted' if cooked else 'TopHalf_Raw'); b=half('BreadTop',True,h,[CRUST_T,CRUMB_T] if cooked else None); b.rotation_euler=(math.pi,0,0)
-    if meat:   # Ham x4: each slice folded in half, round edge past the front of the bread
+    if BREAD=='wheat': oats(b)
+    if meat:   # Ham x4: each slice folded in half, round edge past the front of the bread (두께 9.5mm, 빵 밖으로 3cm까지)
         e=layer(h,'Layer_Meat',.002)
         for i in range(4):
-            s=layer(e,f'Ham_{i+1}'); s.location=(-.198+.132*i,0,.004*(i%2)); s.rotation_euler=(0,0,(-.10,.07,-.05,.11)[i])
+            s=layer(e,f'Ham_{i+1}'); s.location=(-.198+.132*i,0,.006*(i%2)); s.rotation_euler=(0,0,(-.10,.07,-.05,.11)[i])
             for k in(0,1):   # the two leaves of the fold
-                rx,ry=.094-.005*k,.178-.016*k; sh=.97 if cooked else 1
-                out=[(rx*sh*math.cos(a)*(1+.02*math.sin(5*a+i)),-.080+ry*sh*max(0,math.sin(a))**.9+(.004*math.cos(a*2)) ) for a in(math.pi*j/22 for j in range(23))]; out=inside(out,.013,s.location.x)
-                wv=(.0028 if cooked else .0030); patch('HamLeaf',out,lambda x,y,k=k,i=i: edge_drop(y,.0015+.0085*k+wv*math.sin(x*62+i*2+k)*min(1,(y+.085)/.06),.007),.0055,HAM_T if cooked else HAMM,e,HAME_T if cooked else HAME).parent=s
-    if cheese:   # American x2: each slice cut into two triangles, overlapping as in the reference photo
-        e=layer(h,'Layer_Cheese',.021)
+                rx,ry=.100-.005*k,.186-.016*k; sh=.97 if cooked else 1
+                out=[(rx*sh*math.cos(a)*(1+.03*math.sin(5*a+i)),-.080+ry*sh*max(0,math.sin(a))**.9+(.004*math.cos(a*2))) for a in(math.pi*j/22 for j in range(23))]; out=inside(out,.030,s.location.x)
+                wv=.0034; o=patch('HamLeaf',out,lambda x,y,k=k,i=i: edge_drop(y,.0015+.0120*k+wv*math.sin(x*62+i*2+k)*min(1,(y+.085)/.06),.014),.0095,HAM_T if cooked else HAMM,e,HAME_T if cooked else HAME); o.parent=s; bevel(o,.003)
+    if cheese:   # American x2: each slice cut into two triangles, overlapping as in the reference photo; 구우면 녹아 가장자리로 흘러내린다
+        e=layer(h,'Layer_Cheese',.029)
         for i in range(2):
             s=layer(e,f'American_{i+1}')
             for k in(0,1):
-                j=i*2+k; x0=-.180+.120*j; up=1 if j%2==0 else -1; w,hh=.112,.076; y0=.010
+                j=i*2+k; x0=-.180+.120*j; up=1 if j%2==0 else -1; w,hh=.118,.082; y0=.010
                 P=[(x0-w,y0-hh*up*.80),(x0+w,y0-hh*up*.80),(x0+.012*up,y0+hh*up*1.12)]
                 if up<0: P=P[::-1]
                 if cooked:
-                    cx,cy=sum(q[0] for q in P)/3,sum(q[1] for q in P)/3; P=[(cx+(x-cx)*1.05,cy+(y-cy)*1.10) for x,y in P]; out=rounded(P,.040,6,4); out=[(x+.004*math.sin(y*70+j),y+.006*math.sin(x*75+j*2)) for x,y in out]; out=inside(out,.012)
-                    patch('AmericanTri',out,lambda x,y,j=j: edge_drop(y,.0020+.0022*(j%2)+.0022*math.sin(x*62+1)+.0010*math.sin(y*50),.013),.0062,MELT,s,None,8)
-                else: patch('AmericanTri',inside(rounded(P,.006,2,5),.010),lambda x,y,j=j: edge_drop(y,.0020+.0050*(j%2)+.0016*math.sin(x*30+j),.003),.0060,AMER,s,None,6)
+                    cx,cy=sum(q[0] for q in P)/3,sum(q[1] for q in P)/3; P=[(cx+(x-cx)*1.10,cy+(y-cy)*1.18) for x,y in P]; out=rounded(P,.045,6,4); out=[(x+.005*math.sin(y*70+j),y+.008*math.sin(x*75+j*2)) for x,y in out]; out=inside(out,.030)
+                    o=patch('AmericanTri',out,lambda x,y,j=j: edge_drop(y,.0020+.0022*(j%2)+.0022*math.sin(x*62+1)+.0010*math.sin(y*50),.030),.0080,MELT,s,None,8)
+                else: o=patch('AmericanTri',inside(rounded(P,.010,3,5),.026),lambda x,y,j=j: edge_drop(y,.0020+.0055*(j%2)+.0016*math.sin(x*30+j),.016),.0085,AMER,s,None,6)
+                bevel(o,.0025)
     return h
-VEG=['Lettuce','Tomato','Cucumber','Pickle','GreenPepper','Onion','Olive','Jalapeno','Sauce']; VZ=[.001,.014,.024,.031,.037,.042,.048,.052,.057]; VTOP=.062; VSQ=(1,1.05,.61); CLOSED=BH+.047; WEDGE=math.radians(173)   # back edge low, front a little open, like a real sub;  # vegetables end up pressed to 61%
+VEG=['Lettuce','Tomato','Cucumber','Pickle','GreenPepper','Onion','Sauce']; VZ=[.001,.018,.031,.040,.047,.053,.062]; VTOP=.069; VSQ=(1,1.05,.61); CLOSED=BH+.059; WEDGE=math.radians(173)   # back edge low, front a little open, like a real sub; vegetables end up pressed to 61%. 올리브·할라피뇨는 1장 메뉴에 없어 뺐다
 def rounds(e,n,k,x0,dx,ys,r,h,a,rim,tilt=-.05):
     return [slice_(f'{n}_{i+1}',r,h,(x0+dx*i,ys[i%len(ys)],.001+.0015*(i%2)),a,e,tilt,rim) for i in range(k)]
-def veg(h,upto=9,pressed=False):
-    h=layer(h,'Veg',BH); h.scale=VSQ if pressed else (1,1,1)
-    for n,z in list(zip(VEG,VZ))[:upto]:
-        e=layer(h,'Layer_'+n,z)
-        if n=='Lettuce':
-            KX,KY=90,12; vs=[]
+def veg(h,upto=9,pressed=False):   # 두껍게(토마토 15mm, 오이·피클 11mm), 양상추는 빵 밖으로 넓게, 윤기
+    h = layer(h, 'Veg', BH); h.scale = VSQ if pressed else (1, 1, 1)
+    for n, z in list(zip(VEG, VZ))[:upto]:
+        e = layer(h, 'Layer_'+n, z)
+        if n == 'Lettuce':   # ② 더 넓게 삐져나오고 주름이 큼
+            KX, KY = 90, 12; vs = []
             for i in range(KX+1):
-                u=-1+2*i/KX
+                u = -1+2*i/KX
                 for j in range(KY+1):
-                    v=-1+2*j/KY; q=max(0,abs(v)-.5)/.5; w=(HW+.017)*(1-.42*abs(u)**5)+.004*math.sin(u*23+(v>0)); ph=u*41+(1.3 if v>0 else 0)
-                    w=w if v<0 else w*(HW-.010)/(HW+.017)   # the back stays inside the hinge
-                    vs.append((u*(L/2-.026)+.004*q*math.cos(ph),v*w,edge_drop(min(0,v*w),.0085+q*q*.0065*math.sin(ph)+.0015*math.sin(u*17+v*5),.011)))
-            M=KY+1; o=meshobj('Lettuce_1',vs,[(i*M+j,(i+1)*M+j,(i+1)*M+j+1,i*M+j+1) for i in range(KX) for j in range(KY)],LET,e); o.modifiers.new('So','SOLIDIFY').thickness=.0035
-        elif n=='Tomato':
-            fl=food('TomatoFlesh',(.84,.075,.035),(.74,.05,.025),.35); sk=food('TomatoSkin',(.66,.03,.015),None,.3); sd=food('TomatoSeed',(.96,.42,.13),None,.35)
-            for o in rounds(e,n,3,-.175,.175,[-.030,-.036],.062,.010,fl,sk):
-                for k in range(5): an=k*2*math.pi/5; q=blob('TomatoSeed',(.015,.009,.002),(math.cos(an)*.037,math.sin(an)*.037,.0098),sd,o,1); q.rotation_euler=(0,0,an)
-        elif n in('Cucumber','Pickle'):
-            cu=n=='Cucumber'; a=food(n+'In',(.66,.82,.40) if cu else (.48,.50,.085),(.54,.74,.30) if cu else (.38,.41,.05),.4,45); rm=food(n+'Skin',(.07,.27,.035) if cu else (.20,.23,.02),None,.4); sd=food(n+'Seed',(.82,1,.5) if cu else (.60,.62,.11))
-            for o in rounds(e,n,3,-.085 if cu else -.215,.160 if cu else .150,[-.048,.040] if cu else [-.056,-.052],.045 if cu else .037,.008,a,rm):
-                for k in range(6): an=k*math.pi/3; b=blob(n+'Seed',(.008,.0035,.0014),(math.cos(an)*.020,math.sin(an)*.020,.0078),sd,o,1); b.rotation_euler=(0,0,an)
-        elif n=='GreenPepper':
-            gp=food('PepperGreen',(.10,.42,.035),(.06,.32,.02),.3)
-            for i in range(3): tube(f'GreenPepper_{i+1}',[(.046*(1+.16*math.cos(3*a))*math.cos(a)+(-.165+.165*i),.046*(1+.16*math.cos(3*a))*math.sin(a)*1.15-.022*(1 if i%2==0 else -.6),.004) for a in(k*2*math.pi/18 for k in range(18))],.0062,gp,e,closed=True)
-        elif n=='Onion':
-            ow=food('OnionWhite',(.90,.76,.86),(.82,.62,.78),.35); os_=food('OnionSkin',(.45,.09,.36),None,.35)
+                    v = -1+2*j/KY; q = max(0, abs(v)-.5)/.5; w = (HW+.030)*(1-.40*abs(u)**5)+.006*math.sin(u*23+(v > 0)); ph = u*41+(1.3 if v > 0 else 0)
+                    w = w if v < 0 else w*(HW-.010)/(HW+.030)
+                    vs.append((u*(L/2-.018)+.006*q*math.cos(ph), v*w, edge_drop(min(0, v*w), .0085+q*q*.011*math.sin(ph)+.0022*math.sin(u*17+v*5), .016)))
+            M = KY+1; o = meshobj('Lettuce_1', vs, [(i*M+j, (i+1)*M+j, (i+1)*M+j+1, i*M+j+1) for i in range(KX) for j in range(KY)], LET, e); o.modifiers.new('So', 'SOLIDIFY').thickness = .005
+        elif n == 'Tomato':
+            fl = food('TomatoFlesh2', (.92, .08, .03), (.80, .05, .02), .16); sk = food('TomatoSkin2', (.72, .03, .012), None, .14); sd = food('TomatoSeed2', (.98, .50, .12), None, .2)
+            for o in rounds(e, n, 3, -.175, .175, [-.036, -.042], .064, .015, fl, sk):   # ① 10 → 15mm
+                bevel(o, .003)
+                for k in range(5): an = k*2*math.pi/5; q = blob('TomatoSeed', (.015, .009, .002), (math.cos(an)*.037, math.sin(an)*.037, .0148), sd, o, 1); q.rotation_euler = (0, 0, an)
+        elif n in ('Cucumber', 'Pickle'):
+            cu = n == 'Cucumber'; a = food(n+'In2', (.70, .88, .38) if cu else (.56, .58, .08), (.56, .78, .28) if cu else (.44, .47, .04), .22, 45); rm = food(n+'Skin2', (.06, .32, .03) if cu else (.24, .28, .015), None, .2); sd = food(n+'Seed2', (.86, 1, .5) if cu else (.66, .68, .12))
+            for o in rounds(e, n, 3, -.085 if cu else -.215, .160 if cu else .150, [-.054, .046] if cu else [-.062, -.058], .047 if cu else .039, .011, a, rm):
+                bevel(o, .0025)
+                for k in range(6): an = k*math.pi/3; b = blob(n+'Seed', (.008, .0035, .0014), (math.cos(an)*.020, math.sin(an)*.020, .0108), sd, o, 1); b.rotation_euler = (0, 0, an)
+        elif n == 'GreenPepper':
+            gp = food('PepperGreen2', (.10, .50, .03), (.05, .38, .02), .15)
+            for i in range(3): tube(f'GreenPepper_{i+1}', [(.048*(1+.16*math.cos(3*a))*math.cos(a)+(-.165+.165*i), .048*(1+.16*math.cos(3*a))*math.sin(a)*1.15-.026*(1 if i % 2 == 0 else -.6), .005) for a in (k*2*math.pi/18 for k in range(18))], .0072, gp, e, closed=True)
+        elif n == 'Onion':
+            ow = food('OnionWhite2', (.94, .80, .90), (.86, .66, .82), .25); os_ = food('OnionSkin2', (.52, .09, .42), None, .25)
             for i in range(3):
-                q=layer(e,f'Onion_{i+1}'); q.location=(-.10+.135*i,(-.030,.020,-.032)[i],.004); ring=[(math.cos(a)*.050,math.sin(a)*.050,0) for a in(k*math.pi/6 for k in range(12))]
-                tube('OnionRing',ring,.0058,ow,q,closed=True); tube('OnionRingSkin',[(x*1.08,y*1.08,.0005) for x,y,_ in ring],.0038,os_,q,closed=True)
-        elif n=='Olive':   # placeholder count: not in the recipe data yet
-            ol=food('OliveBlack',(.055,.035,.045),(.035,.02,.03),.25)
-            for i in range(6): o=tube(f'Olive_{i+1}',[(math.cos(a)*.0125,math.sin(a)*.0125,0) for a in(k*math.pi/4 for k in range(8))],.0060,ol,e,.8,True); o.location=(-.235+.094*i,(-.058,.030,-.062,.044,-.056,-.010)[i],.005)
-        elif n=='Jalapeno':   # placeholder count: not in the recipe data yet
-            a=food('JalapenoIn',(.62,.76,.22),(.50,.66,.15),.4,45); rm=food('JalapenoSkin',(.05,.30,.02),None,.25); sd=food('JalapenoSeed',(.95,.86,.52))
-            for o in rounds(e,n,4,-.190,.128,[-.050,.012],.026,.007,a,rm):
-                for k in range(5): an=k*2*math.pi/5+.3; b=blob('JalapenoSeed',(.0042,.0026,.0013),(math.cos(an)*.012,math.sin(an)*.012,.0070),sd,o,1); b.rotation_euler=(0,0,an)
-        else: tube('Mayo_1',[(-.235+.47*k/64,.044*math.sin(k*math.pi/4)*(1-.35*abs(k/32-1)**4),.003) for k in range(65)],.0055,MAYO,e)
+                q = layer(e, f'Onion_{i+1}'); q.location = (-.10+.135*i, (-.034, .024, -.036)[i], .005); ring = [(math.cos(a)*.052, math.sin(a)*.052, 0) for a in (k*math.pi/6 for k in range(12))]
+                tube('OnionRing', ring, .0068, ow, q, closed=True); tube('OnionRingSkin', [(x*1.08, y*1.08, .0005) for x, y, _ in ring], .0042, os_, q, closed=True)
+        else: tube('Mayo_1', [(-.235+.47*k/64, .048*math.sin(k*math.pi/4)*(1-.35*abs(k/32-1)**4), .004) for k in range(65)], .0075, MAYO, e)   # 굵고 윤기
 def pose(th,z): return ((0,HW+HW*math.cos(th),z+HW*math.sin(th)),(th,0,0))   # the top half turns around its back edge, which sits at height z
 OPEN,SHUT=pose(0,TH),pose(WEDGE,CLOSED)
 def hinge(p,cooked,poses):   # strip of crust joining both halves at the back; one shape key per pose
@@ -164,9 +203,9 @@ def hinge(p,cooked,poses):   # strip of crust joining both halves at the back; o
             k=o.shape_key_add(name=f'Fold_{i+1}'); k.data.foreach_set('co',[v for c in pts(*q) for v in c])
     return o
 def bottom_half(root,cooked): h=layer(root,'BottomHalf_Toasted' if cooked else 'BottomHalf_Raw'); o=half('BreadBottom',False,h,[CRUST_T,CRUMB_T] if cooked else None); o.location=(0,0,BH); return h
-def sandwich(name,cooked=False,meat=True,cheese=True,nveg=0,closed=False):
-    root=bpy.data.objects.new(name,None); col.objects.link(root); root.empty_display_size=.05
-    b=bottom_half(root,cooked); veg(b,nveg,closed); hinge(b,cooked,[(WEDGE,CLOSED) if closed else (0,TH)]); t=top_half(root,cooked,meat,cheese); t.location,t.rotation_euler=SHUT if closed else OPEN; return root
+def sandwich(name,cooked=False,meat=True,cheese=True,nveg=0,closed=False,bread='white'):   # bread: 'white' 흰 바게트, 'wheat' 통밀 바게트
+    use_bread(bread); root=bpy.data.objects.new(name,None); col.objects.link(root); root.empty_display_size=.05
+    b=bottom_half(root,cooked); veg(b,nveg,closed); hinge(b,cooked,[(WEDGE,CLOSED) if closed else (0,TH)]); t=top_half(root,cooked,meat,cheese); t.location,t.rotation_euler=SHUT if closed else OPEN; use_bread('white'); return root
 def key(o,f,interp='BEZIER',**kw):
     for p,v in kw.items(): setattr(o,p,v); o.keyframe_insert(p,frame=f)
 def fcurves(o):
