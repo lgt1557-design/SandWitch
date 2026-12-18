@@ -20,8 +20,8 @@ public class DayController : MonoBehaviour
     [SerializeField] private PrepController prep;
     [SerializeField] private SupplyController supply;
     [SerializeField] private StaffManager staff;
-    [Tooltip("이야기 장면 중에는 하루가 멈춘다")]
-    [SerializeField] private StoryDialogue story;
+    [Tooltip("이야기(대화·컷신·영상) 중에는 하루가 멈춘다. 시간대가 바뀔 때와 밤에 이겼을 때 알려 준다")]
+    [SerializeField] private StoryDirector story;
     [Tooltip("낮에만 움직이는 것들 (매장, 손님, 조리하는 손, 직원, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
     [SerializeField] private Behaviour[] makingParts;
     [SerializeField] private Camera dayCamera;
@@ -68,8 +68,7 @@ public class DayController : MonoBehaviour
         line.SandwichCompleted += OnSandwichCompleted;
         customers.Ordering += OnCustomerOrdering;
         supply.Confirmed += OnSupplyConfirmed;
-        story.Started += ApplyMakingParts;
-        story.Ended += OnStoryEnded;
+        story.BusyChanged += OnStoryBusyChanged;
     }
 
     private void OnEnable()
@@ -91,8 +90,7 @@ public class DayController : MonoBehaviour
         if (line == null)
             return;
         line.SandwichCompleted -= OnSandwichCompleted;
-        story.Started -= ApplyMakingParts;
-        story.Ended -= OnStoryEnded;
+        story.BusyChanged -= OnStoryBusyChanged;
     }
 
     private void Start() => Day.Begin();
@@ -126,8 +124,8 @@ public class DayController : MonoBehaviour
 
     private void Update()
     {
-        if (story.IsTalking)
-            return;   // 이야기 장면 중에는 시계도 손님도 멈춘다 (기획서 4.1 대화창)
+        if (story.IsBusy)
+            return;   // 이야기 중에는 시계도 손님도 멈춘다 (기획서 4.1 대화창)
         ResolveShortages();
         Day.Tick(Time.deltaTime);
     }
@@ -238,6 +236,7 @@ public class DayController : MonoBehaviour
     private void OnPhaseChanged()
     {
         phaseStartedAt = Time.unscaledTime;
+        story.OnPhaseStarted(DayNumber, Day.Phase);   // 이 때의 장면이 있으면 바로 시작해서, 아래에서 멈춘 상태로 켠다
         ApplyMakingParts();
 
         bool open = Day.Phase != DayPhase.Prep;
@@ -253,15 +252,16 @@ public class DayController : MonoBehaviour
     // 낮에 움직이는 것들은 영업 시간이고 이야기 장면이 아닐 때만 켠다.
     private void ApplyMakingParts()
     {
-        bool making = Day.Phase <= DayPhase.Closing && !story.IsTalking;
+        bool making = Day.Phase <= DayPhase.Closing && !story.IsBusy;
         foreach (Behaviour part in makingParts)
             part.enabled = making;
     }
 
-    // 대화를 끝낸 Enter가 다음 화면까지 넘기지 않게, 화면이 바뀐 것으로 친다.
-    private void OnStoryEnded()
+    // 이야기가 끝나면, 대화를 끝낸 Enter가 다음 화면까지 넘기지 않게 화면이 바뀐 것으로 친다.
+    private void OnStoryBusyChanged()
     {
-        phaseStartedAt = Time.unscaledTime;
+        if (!story.IsBusy)
+            phaseStartedAt = Time.unscaledTime;
         ApplyMakingParts();
     }
 
@@ -273,7 +273,7 @@ public class DayController : MonoBehaviour
 
     private void OnEnter()
     {
-        if (story.IsTalking || Time.unscaledTime - phaseStartedAt < enterGuardSeconds)
+        if (story.IsBusy || Time.unscaledTime - phaseStartedAt < enterGuardSeconds)
             return;
 
         switch (Day.Phase)
@@ -299,7 +299,7 @@ public class DayController : MonoBehaviour
 
     private void SkipForTest()
     {
-        if (Debug.isDebugBuild && !story.IsTalking && Day.Phase <= DayPhase.Closing)
+        if (Debug.isDebugBuild && !story.IsBusy && Day.Phase <= DayPhase.Closing)
             Day.Next();
     }
 
@@ -307,24 +307,31 @@ public class DayController : MonoBehaviour
 
     private IEnumerator OpenNight()
     {
+        yield return new WaitWhile(() => story.IsBusy);   // 밤 시작 장면(모래의 재촉 등)을 먼저 본다
         yield return SceneManager.LoadSceneAsync(rules.nightScene, LoadSceneMode.Additive);
         dayCamera.enabled = false;
 
         BattleController battle = SceneManager.GetSceneByName(rules.nightScene).GetRootGameObjects()
             .Select(root => root.GetComponentInChildren<BattleController>())
             .First(found => found != null);
+        battle.CanGiveUp = !story.IsStoryNight(DayNumber);   // 이야기가 걸린 밤은 지면 다시 싸우기만 (기획서 3.0)
         battle.Closed += outcome =>
         {
             if (nightEnding)
                 return;
             nightEnding = true;
             NightOutcome = outcome;
-            StartCoroutine(CloseNight());
+            StartCoroutine(CloseNight(outcome));
         };
     }
 
-    private IEnumerator CloseNight()
+    private IEnumerator CloseNight(BattleOutcome outcome)
     {
+        if (outcome == BattleOutcome.Win)
+        {
+            story.OnNightWon(DayNumber);   // 추궁 장면은 전투 화면 위에서 본다
+            yield return new WaitWhile(() => story.IsBusy);
+        }
         DOTween.KillAll();   // 사라질 전투 화면의 연출이 남지 않게 한다
         dayCamera.enabled = true;
         yield return SceneManager.UnloadSceneAsync(rules.nightScene);

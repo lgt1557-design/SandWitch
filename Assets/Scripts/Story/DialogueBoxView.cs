@@ -95,7 +95,7 @@ public class DialogueBoxView : DialoguePresenterBase
         nameTag.gameObject.SetActive(!inner && !string.IsNullOrEmpty(shownName));
         nameText.text = shownName;
 
-        if (inner)
+        if (inner || string.IsNullOrEmpty(shownName))   // 속 대화와 이름 없는 해설(프롤로그 글 등)은 초상화 없이
         {
             HidePortraits();
             return;

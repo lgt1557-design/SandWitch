@@ -9,6 +9,7 @@ public class BattlePauseWindow : MonoBehaviour
     [SerializeField] private BattleController controller;
 
     private GameObject window;
+    private GameObject retreatButton;
 
     private void Awake()
     {
@@ -20,7 +21,8 @@ public class BattlePauseWindow : MonoBehaviour
         Text title = TempUi.CreateText(window.transform, "Title", new Vector2(0f, 130f), new Vector2(600f, 70f), 48, TextAnchor.MiddleCenter);
         title.text = "일시정지";
         TempUi.CreateButton(window.transform, "계속하기 (Esc)", new Vector2(0f, 30f), new Vector2(320f, 70f), 28, controller.TogglePause);
-        TempUi.CreateButton(window.transform, "후퇴", new Vector2(0f, -60f), new Vector2(320f, 70f), 28, controller.Retreat);
+        retreatButton = TempUi.CreateButton(window.transform, "후퇴", new Vector2(0f, -60f), new Vector2(320f, 70f), 28, controller.Retreat)
+            .transform.parent.gameObject;
         window.SetActive(false);
     }
 
@@ -28,5 +30,7 @@ public class BattlePauseWindow : MonoBehaviour
     {
         if (window.activeSelf != controller.IsPaused)
             window.SetActive(controller.IsPaused);
+        if (retreatButton.activeSelf != controller.CanGiveUp)
+            retreatButton.SetActive(controller.CanGiveUp);   // 이야기가 걸린 밤에는 후퇴할 수 없다
     }
 }

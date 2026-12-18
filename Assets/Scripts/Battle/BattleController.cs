@@ -33,6 +33,8 @@ public class BattleController : MonoBehaviour
     public string Message { get; private set; } = "";
     public bool IsPaused { get; private set; }
     public float Speed { get; set; } = 1f;   // 디버그 속도 배율 (8장)
+    // false면 후퇴와 "Esc: 하루 마치기"를 막고, 지면 다시 싸우기만 할 수 있다. 이야기가 걸린 밤에 하루(DayController)가 끈다. (기획서 3.0)
+    public bool CanGiveUp { get; set; } = true;
 
     private InputAction escapeAction;
     private IReadOnlyList<EnemyPlacement> placements;
@@ -82,7 +84,7 @@ public class BattleController : MonoBehaviour
     {
         if (!IsPaused && Battle.Outcome != BattleOutcome.Fighting)
         {
-            if (Battle.Outcome == BattleOutcome.Lose)
+            if (Battle.Outcome == BattleOutcome.Lose && CanGiveUp)
                 Closed?.Invoke(Battle.Outcome);   // 패배: 다시 싸우지 않고 넘어가기 (9장)
             return;
         }
@@ -101,6 +103,8 @@ public class BattleController : MonoBehaviour
 
     public void Retreat()
     {
+        if (!CanGiveUp)
+            return;
         SetPaused(false);
         Battle.Retreat();
     }
@@ -149,7 +153,7 @@ public class BattleController : MonoBehaviour
     // 전투가 끝난 화면에 보여 줄 키 안내.
     public string OutcomeHint =>
         Closed == null ? "Enter: 다시 시작"
-        : Battle.Outcome == BattleOutcome.Lose ? "Enter: 다시 싸우기    Esc: 하루 마치기"
+        : Battle.Outcome == BattleOutcome.Lose ? (CanGiveUp ? "Enter: 다시 싸우기    Esc: 하루 마치기" : "Enter: 다시 싸우기")
         : "Enter: 계속";
 
     private void OnBackspace()
