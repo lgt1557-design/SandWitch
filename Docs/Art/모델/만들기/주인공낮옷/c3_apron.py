@@ -130,16 +130,27 @@ TS=tree(['Cloth_Hero_Shirt','Char_Hero_Body'])
 def hit(o,d):
     h=TS.ray_cast(Vector(o),Vector(d).normalized())
     return np.array(h[0]+h[1]*STRAP_GAP) if h[0] else None
+NECK_AX=Vector((0,0.03,0))   # 목 축(위에서 본 중심)
+TC=tree(['Cloth_Hero_Shirt'])                          # 깃
+TN=tree(['Cloth_Hero_Shirt','Char_Hero_Body','Char_Hero_Head'])  # 깃 + 목(목은 머리 오브젝트에 있음)
+def collar(ang,z):
+    """목 축 둘레 각도 ang(0=앞, 90=옆, 180=뒤)에서 바깥→목 축으로 수평 광선을 쏴, 깃 바깥 면 + STRAP_GAP 자리.
+    광선은 목 축에서 멈춘다(반대편 깃에 맞지 않게)"""
+    a=math.radians(ang);d=Vector((math.sin(a),-math.cos(a),0))
+    h=TC.ray_cast(NECK_AX+d*0.35+Vector((0,0,z)),-d,0.35)
+    return np.array(h[0]+d*(STRAP_GAP+0.002))
 def ctrl(sx):
-    """한쪽(sx) 조절점: 가슴판 모서리부터 목 뒤 가운데 직전까지"""
+    """한쪽(sx) 조절점: 가슴판 모서리부터 목 뒤 가운데 직전까지.
+    목 옆은 깃 바깥 면에 얹는다(어깨에서 아래로 쏘면 깃 안쪽에 맞아 끈이 깃 속으로 들어갔음, 2026-12-18 수정)"""
     x0=sx*(BIB_W-0.015)
-    return [np.array((x0,front(x0,BIB_TOP-0.012)-0.006,BIB_TOP-0.012)),
-            hit((sx*0.104,-1,1.30),(0,1,0)),            # 가슴 위
-            hit((sx*0.112,0.000,1.7),(0,0,-1)),         # 어깨 앞
-            hit((sx*0.118,0.060,1.7),(0,0,-1)),         # 어깨 꼭대기(깃 옆)
-            hit((sx*0.088,1,1.368),(0,-1,0))]           # 목 뒤 옆
+    P=[np.array((x0,front(x0,BIB_TOP-0.012)-0.006,BIB_TOP-0.012)),
+       hit((sx*0.104,-1,1.30),(0,1,0))]             # 가슴 위
+    for ang,z in COLLAR_PTS: P.append(collar(ang,z))  # 깃 바깥을 따라 목 뒤로
+    return P
+# 깃 윗단 바로 아래(각도, 높이). 깃은 앞 옆(약 1.34m)에서 뒤(약 1.40m)로 갈수록 높아진다
+COLLAR_PTS=[(60,1.335),(80,1.355),(100,1.375),(125,1.385),(155,1.39)]
 R_=ctrl(1);L_=[p*np.array((-1,1,1)) for p in R_]   # 왼쪽은 오른쪽을 좌우로 뒤집어 씀(셔츠 틈으로 빛이 빠지는 곳이 있어 대칭으로 맞춤)
-C=L_+[hit((0,1,1.365),(0,-1,0))]+R_[::-1]
+C=L_+[collar(180,1.39)]+R_[::-1]
 def catmull(P,n=8):
     P=[P[0]]+list(P)+[P[-1]];out=[]
     for i in range(1,len(P)-2):
@@ -148,6 +159,14 @@ def catmull(P,n=8):
             out.append(0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t**3))
     out.append(P[-2]);return np.array(out)
 neckL=catmull(C)
+for k in range(len(neckL)):   # 조절점 사이 곡선이 깃 속으로 파고들면 깃 바깥으로 밀어낸다
+    p=Vector(neckL[k]);r=(p.xy-NECK_AX.xy).length
+    if p.z<1.33 or r>0.2: continue
+    d=Vector((p.x-NECK_AX.x,p.y-NECK_AX.y,0)).normalized()
+    h=TN.ray_cast(NECK_AX+d*0.35+Vector((0,0,p.z)),-d,0.35)
+    if not h[0]: continue
+    ro=(h[0].xy-NECK_AX.xy).length+STRAP_GAP
+    if r<ro and ro<0.17: neckL[k]=np.array((NECK_AX.x+d.x*ro,NECK_AX.y+d.y*ro,p.z))
 for k in range(1,len(neckL)-1):   # 곡선이 옷에 너무 붙은 곳만 띄운다
     q,nv,_,d=TS.find_nearest(Vector(neckL[k]))
     if q is not None and 1e-6<d<STRAP_GAP: neckL[k]=np.array(q+(Vector(neckL[k])-q).normalized()*STRAP_GAP)
