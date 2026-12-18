@@ -46,7 +46,7 @@ public class MakingLine : MonoBehaviour
         foreach (Sandwich burned in burnedThisFrame)
         {
             BurnedCount++;
-            Debug.LogWarning($"[제조 라인] #{burned.Order.Number} 빵이 탔습니다 (손실)");
+            Debug.LogWarning($"[제조 라인] #{burned.Order.Number} 빵이 탔습니다 (그대로 팔고 별이 깎임)");
             SandwichBurned?.Invoke(burned);
         }
     }

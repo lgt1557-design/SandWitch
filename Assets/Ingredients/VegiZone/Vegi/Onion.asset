@@ -15,5 +15,5 @@ MonoBehaviour:
   displayName: Onion
   category: 2
   icon: {fileID: 0}
-  price: 300
+  price: 150
   unitsPerbin: 30

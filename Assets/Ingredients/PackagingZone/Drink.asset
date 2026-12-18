@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abb1f3400a0a0f94dada021a5a92a4d1, type: 3}
   m_Name: Drink
   m_EditorClassIdentifier: Assembly-CSharp::IngredientData
-  displayName: "\uC74C\uB8CC"
+  displayName: "\uC0AC\uACFC \uC0AC\uC774\uB2E4"
   category: 5
   icon: {fileID: 0}
   price: 2000
   unitsPerbin: 30
-  unlimited: 0

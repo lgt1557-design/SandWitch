@@ -5,7 +5,7 @@ using UnityEngine;
 public enum DailyGoalKind
 {
     Stars,     // 오늘 받은 별의 합
-    Money,     // 번 돈 (판매 + 팁 - 환불·탄 빵)
+    Money,     // 번 돈 (판매 + 팁 - 환불)
     FullStars  // 별을 모두(6점) 받은 손님 수
 }
 

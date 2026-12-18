@@ -20,17 +20,15 @@ MonoBehaviour:
   - ingredient: {fileID: 11400000, guid: 27794849a2503374d969e8bbd6e4d3e5, type: 2}
     amount: 2
   - ingredient: {fileID: 11400000, guid: 1199c55148b59dd42bca0c4b9e78032f, type: 2}
-    amount: 1
+    amount: 2
   - ingredient: {fileID: 11400000, guid: a4461f113f835a743bbe5aea1c4ab690, type: 2}
-    amount: 3
-  - ingredient: {fileID: 11400000, guid: 78f4d7dbab1e4ee4894bdc196db148d6, type: 2}
-    amount: 3
-  - ingredient: {fileID: 11400000, guid: 46a0fa48e1d1a3a4d801f696932b104e, type: 2}
-    amount: 3
+    amount: 2
   - ingredient: {fileID: 11400000, guid: 01b35367deae4c24e980b142ad7da61b, type: 2}
-    amount: 3
-  - ingredient: {fileID: 11400000, guid: ab515d630dca6f24f9f893ae059819b9, type: 2}
-    amount: 3
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 78f4d7dbab1e4ee4894bdc196db148d6, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 46a0fa48e1d1a3a4d801f696932b104e, type: 2}
+    amount: 2
   - ingredient: {fileID: 11400000, guid: 2a5886e210c1b134cb9b3bd653ebbaea, type: 2}
     amount: 1
   price: 7000

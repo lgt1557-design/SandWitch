@@ -395,14 +395,14 @@ public class SandwichModel : MonoBehaviour
 
     // ---------- 옮기기 (기획서 4.2) ----------
 
-    // Enter 뒤: 빵과 재료가 slide만큼 옆으로 비키고 → 쌓이고(close면 덮이고) → 90도 돌며 작아지고 → target으로 날아간다.
+    // Enter 뒤: 빵과 재료가 slide만큼 옆으로 비키고 → 잠깐 멈췄다가 → 쌓이고(close면 덮이고) → 90도 돌며 작아지고 → target으로 날아간다.
     // 다 날아간 뒤 vanishAtEnd이거나 아무도 맡지 않았으면 사라진다.
     public void Send(Vector3 slide, IReadOnlyDictionary<IngredientData, int> confirmed, bool close, Vector3 target, bool vanishAtEnd)
     {
         Moving = true;
         transform.DOKill();
         float slideSeconds = slide == Vector3.zero ? 0f : look.SlideSeconds;   // 직원 도마는 비키지 않고 바로 쌓는다
-        float landed = Land(confirmed, close, slideSeconds);
+        float landed = Land(confirmed, close, slideSeconds > 0f ? slideSeconds + look.SlidePauseSeconds : 0f);
         Sequence go = DOTween.Sequence().SetTarget(this);
         if (slideSeconds > 0f)
             go.Append(transform.DOMove(transform.position + slide, slideSeconds).SetEase(Ease.OutQuad));

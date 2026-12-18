@@ -15,5 +15,5 @@ MonoBehaviour:
   displayName: BBQ
   category: 3
   icon: {fileID: 0}
-  price: 100
+  price: 150
   unitsPerbin: 30

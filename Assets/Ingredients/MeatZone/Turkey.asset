@@ -15,5 +15,5 @@ MonoBehaviour:
   displayName: Turkey
   category: 0
   icon: {fileID: 0}
-  price: 600
+  price: 900
   unitsPerbin: 30

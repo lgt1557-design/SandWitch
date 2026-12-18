@@ -21,19 +21,19 @@ MonoBehaviour:
     cost: 9000
   - ingredient: {fileID: 11400000, guid: e04880dcd39f8d64397a7060aad3e356, type: 2}
     bread: {fileID: 0}
-    cost: 10500
+    cost: 9000
   - ingredient: {fileID: 11400000, guid: a64153a9dbe80154899cb133da299d6e, type: 2}
     bread: {fileID: 0}
-    cost: 12000
+    cost: 6000
   - ingredient: {fileID: 11400000, guid: fc0c02a0398933a49a3a0998b5486694, type: 2}
     bread: {fileID: 0}
-    cost: 7500
+    cost: 6000
   - ingredient: {fileID: 11400000, guid: 1ff34dc0881ce6c46b1ab0910c4849fc, type: 2}
     bread: {fileID: 0}
     cost: 6000
   - ingredient: {fileID: 11400000, guid: 394652a8f50b00a45ac61a848f861ef1, type: 2}
     bread: {fileID: 0}
-    cost: 7500
+    cost: 6000
   - ingredient: {fileID: 11400000, guid: 27794849a2503374d969e8bbd6e4d3e5, type: 2}
     bread: {fileID: 0}
     cost: 4500
@@ -70,6 +70,9 @@ MonoBehaviour:
   - ingredient: {fileID: 0}
     bread: {fileID: 11400000, guid: fd69b6d24bc9f46419c1fcea347e723f, type: 2}
     cost: 4000
+  - ingredient: {fileID: 0}
+    bread: {fileID: 11400000, guid: ea22f04f81e9c924691c412f1161c7d6, type: 2}
+    cost: 5000
   - ingredient: {fileID: 11400000, guid: 5ae90edd526101e479a4ddf3c0eb8371, type: 2}
     bread: {fileID: 0}
     cost: 5000

@@ -15,5 +15,5 @@ MonoBehaviour:
   displayName: Tomato
   category: 2
   icon: {fileID: 0}
-  price: 500
+  price: 300
   unitsPerbin: 30

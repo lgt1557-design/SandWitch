@@ -20,6 +20,8 @@ public class DayController : MonoBehaviour
     [SerializeField] private PrepController prep;
     [SerializeField] private SupplyController supply;
     [SerializeField] private StaffManager staff;
+    [Tooltip("이야기 장면 중에는 하루가 멈춘다")]
+    [SerializeField] private StoryDialogue story;
     [Tooltip("낮에만 움직이는 것들 (매장, 손님, 조리하는 손, 직원, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
     [SerializeField] private Behaviour[] makingParts;
     [SerializeField] private Camera dayCamera;
@@ -64,9 +66,10 @@ public class DayController : MonoBehaviour
         morningMoney = rules.startingMoney;
         OpenNewDay();
         line.SandwichCompleted += OnSandwichCompleted;
-        line.SandwichBurned += OnSandwichBurned;
         customers.Ordering += OnCustomerOrdering;
         supply.Confirmed += OnSupplyConfirmed;
+        story.Started += ApplyMakingParts;
+        story.Ended += OnStoryEnded;
     }
 
     private void OnEnable()
@@ -88,7 +91,8 @@ public class DayController : MonoBehaviour
         if (line == null)
             return;
         line.SandwichCompleted -= OnSandwichCompleted;
-        line.SandwichBurned -= OnSandwichBurned;
+        story.Started -= ApplyMakingParts;
+        story.Ended -= OnStoryEnded;
     }
 
     private void Start() => Day.Begin();
@@ -122,6 +126,8 @@ public class DayController : MonoBehaviour
 
     private void Update()
     {
+        if (story.IsTalking)
+            return;   // 이야기 장면 중에는 시계도 손님도 멈춘다 (기획서 4.1 대화창)
         ResolveShortages();
         Day.Tick(Time.deltaTime);
     }
@@ -227,21 +233,12 @@ public class DayController : MonoBehaviour
         Day.FinishOrder();
     }
 
-    private void OnSandwichBurned(Sandwich sandwich)
-    {
-        Ledger.AddBurned(sandwich.Order.Price);
-        customers.SendAway(sandwich.Order.Number);
-        Day.FinishOrder();
-    }
-
     // ---------- 단계 넘기기 ----------
 
     private void OnPhaseChanged()
     {
         phaseStartedAt = Time.unscaledTime;
-        bool making = Day.Phase <= DayPhase.Closing;
-        foreach (Behaviour part in makingParts)
-            part.enabled = making;
+        ApplyMakingParts();
 
         bool open = Day.Phase != DayPhase.Prep;
         staff.IsOpen = open;
@@ -253,6 +250,21 @@ public class DayController : MonoBehaviour
             StartCoroutine(OpenNight());
     }
 
+    // 낮에 움직이는 것들은 영업 시간이고 이야기 장면이 아닐 때만 켠다.
+    private void ApplyMakingParts()
+    {
+        bool making = Day.Phase <= DayPhase.Closing && !story.IsTalking;
+        foreach (Behaviour part in makingParts)
+            part.enabled = making;
+    }
+
+    // 대화를 끝낸 Enter가 다음 화면까지 넘기지 않게, 화면이 바뀐 것으로 친다.
+    private void OnStoryEnded()
+    {
+        phaseStartedAt = Time.unscaledTime;
+        ApplyMakingParts();
+    }
+
     private void OnSupplyConfirmed(int cost)
     {
         Ledger.AddSupply(cost);
@@ -261,7 +273,7 @@ public class DayController : MonoBehaviour
 
     private void OnEnter()
     {
-        if (Time.unscaledTime - phaseStartedAt < enterGuardSeconds)
+        if (story.IsTalking || Time.unscaledTime - phaseStartedAt < enterGuardSeconds)
             return;
 
         switch (Day.Phase)
@@ -287,7 +299,7 @@ public class DayController : MonoBehaviour
 
     private void SkipForTest()
     {
-        if (Debug.isDebugBuild && Day.Phase <= DayPhase.Closing)
+        if (Debug.isDebugBuild && !story.IsTalking && Day.Phase <= DayPhase.Closing)
             Day.Next();
     }
 

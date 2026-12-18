@@ -15,5 +15,5 @@ MonoBehaviour:
   displayName: American
   category: 1
   icon: {fileID: 0}
-  price: 600
+  price: 450
   unitsPerbin: 30

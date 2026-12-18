@@ -84,7 +84,7 @@ public class CustomerFloor : MonoBehaviour
     // 음식이 나왔다. 먼저 완성된 손님이 먼저 받는다.
     public void Serve(int orderNumber) => Release(orderNumber)?.TakeFoodAndLeave(pickup.position, exit.position);
 
-    // 음식을 받지 못하고 끝난 주문 (환불, 탄 빵).
+    // 음식을 받지 못하고 끝난 주문 (환불).
     public void SendAway(int orderNumber) => Release(orderNumber)?.LeaveEmptyHanded(exit.position);
 
     private void Update()

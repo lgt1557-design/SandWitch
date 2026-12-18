@@ -37,6 +37,8 @@ public class MakingRules : ScriptableObject
     [SerializeField, Range(0, 5)] private int refundMaxAccuracyStars = 2;
     [Tooltip("원하던 샌드위치나 사이드가 품절이었던 손님의 리뷰에서 깎는 별 (손님 한 명당)")]
     [SerializeField, Range(0, 6)] private int soldOutStarPenalty = 1;
+    [Tooltip("빵이 탄 샌드위치의 리뷰에서 깎는 별. 버리지 않고 그대로 판다 (구현 중 결정 2026-12-18)")]
+    [SerializeField, Range(0, 6)] private int burntStarPenalty = 3;
     [Tooltip("빠른 단계부터 적는다")]
     [SerializeField] private List<TipTier> tipTiers = new List<TipTier>
     {
@@ -58,6 +60,7 @@ public class MakingRules : ScriptableObject
     public float SpeedStarSeconds => speedStarSeconds;
     public int RefundMaxAccuracyStars => refundMaxAccuracyStars;
     public int SoldOutStarPenalty => soldOutStarPenalty;
+    public int BurntStarPenalty => burntStarPenalty;
     public int RestockThreshold => restockThreshold;
 
     // 걸린 시간에 맞는 팁 비율(%). 해당 없으면 0.

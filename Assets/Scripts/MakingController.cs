@@ -35,8 +35,13 @@ public class MakingController : MonoBehaviour
     public ZoneType CurrentZone { get; private set; } = ZoneType.Meat;
     public bool IsInZone { get; private set; }   // 구역에 들어와 있는가. 매장을 돌아다니는 중이면 false
     public bool ArrowZonesForTest => arrowZonesForTest;
-    public MakingStation CurrentStation => stations[CurrentZone];
-    public MakingStation StationOf(ZoneType zone) => stations[zone];
+    public MakingStation CurrentStation => StationOf(CurrentZone);
+
+    public MakingStation StationOf(ZoneType zone)
+    {
+        BuildStations();
+        return stations[zone];
+    }
     public ComboCounter Combo { get; } = new ComboCounter();
     public string Message { get; private set; } = "";
 
@@ -53,15 +58,23 @@ public class MakingController : MonoBehaviour
         refillAction.performed += _ => RefillForTest();
     }
 
-    private void Start()
+    // 작업 자리는 Start에서 만들지만, 이 컴포넌트가 꺼진 채로 시작하면(예: 씬이 열리자마자 이야기 장면) Start가 늦게 돈다.
+    // 그 사이에 도마 모형(SandwichBoard)이 물어도 되도록, 처음 묻는 쪽이 있으면 그때 만든다.
+    private void BuildStations()
     {
+        if (stations.Count > 0)
+            return;
         foreach (ZoneType zone in Enum.GetValues(typeof(ZoneType)))
         {
             stations[zone] = new MakingStation(prepTable.GetZone(zone), line.QueueOf(zone));
             foreach (IngredientBin bin in prepTable.GetZone(zone).Bins)
                 bin.Changed += () => gridIsOld = true;
         }
+    }
 
+    private void Start()
+    {
+        BuildStations();
         currentGrid = grid;   // 하루 동안 구역에 한 번도 안 들어가도 다음 날을 시작할 수 있게 한다
         typingInput.KeyPressed += OnKey;
         typingInput.BackspacePressed += OnBackspace;

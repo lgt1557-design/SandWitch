@@ -153,6 +153,8 @@ public class DayView : MonoBehaviour
 
         if (result.SoldOutWishes.Count > 0)
             reasons.Add($"원하던 {string.Join(", ", result.SoldOutWishes)} 품절");
+        if (result.IsBurnt)
+            reasons.Add("빵이 탐");
         if (!result.HasStar(StarCategory.Speed))
             reasons.Add($"늦음 ({result.ElapsedSeconds:F0}초)");
         return reasons.Count > 0 ? string.Join(", ", reasons) : "완벽해요!";
@@ -172,7 +174,7 @@ public class DayView : MonoBehaviour
                $"팁   +{ledger.Tips:N0}원\n" +
                $"환불 {ledger.RefundCount}건   -{ledger.RefundLoss:N0}원\n" +
                $"재료가 떨어져 환불 {ledger.SoldOutRefundCount}건   -{ledger.SoldOutRefundLoss:N0}원\n" +
-               $"탄 빵 {ledger.BurnedCount}개   -{ledger.BurnedLoss:N0}원\n" +
+               $"탄 빵 {ledger.BurnedCount}개 (그대로 팔고 별이 깎임)\n" +
                $"전기세   -{ledger.Electricity:N0}원\n" +
                $"인건비   -{ledger.Wages:N0}원\n" +
                $"발주   -{ledger.SupplyCost:N0}원\n" +

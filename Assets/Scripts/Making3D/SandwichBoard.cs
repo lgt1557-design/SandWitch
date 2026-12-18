@@ -108,7 +108,7 @@ public class SandwichBoard : MonoBehaviour
             if (zone == ZoneType.Vegetable)
             {
                 // 화덕에서 나온 지 오래되어 모형이 없으면 화덕 출구에서 새로 만들어 날려 보낸다
-                model.SetToast(1f, 0f);
+                model.SetToast(1f, next.IsBurnt ? 1f : 0f);
                 model.transform.SetPositionAndRotation(oven.ExitPosition, oven.BeltRotation);
                 model.transform.localScale = Vector3.one * look.TravelScale;
             }

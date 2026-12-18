@@ -13,24 +13,22 @@ MonoBehaviour:
   m_Name: TurkeySandwich
   m_EditorClassIdentifier: Assembly-CSharp::SandwichRecipe
   displayName: TurkeySandwich
-  bread: {fileID: 11400000, guid: fd69b6d24bc9f46419c1fcea347e723f, type: 2}
+  bread: {fileID: 11400000, guid: ea22f04f81e9c924691c412f1161c7d6, type: 2}
   items:
   - ingredient: {fileID: 11400000, guid: 7153230b4af16e249a36a35f55c8f171, type: 2}
     amount: 4
   - ingredient: {fileID: 11400000, guid: 27794849a2503374d969e8bbd6e4d3e5, type: 2}
     amount: 2
   - ingredient: {fileID: 11400000, guid: 1199c55148b59dd42bca0c4b9e78032f, type: 2}
-    amount: 1
+    amount: 2
   - ingredient: {fileID: 11400000, guid: a4461f113f835a743bbe5aea1c4ab690, type: 2}
-    amount: 3
-  - ingredient: {fileID: 11400000, guid: 78f4d7dbab1e4ee4894bdc196db148d6, type: 2}
-    amount: 3
-  - ingredient: {fileID: 11400000, guid: 46a0fa48e1d1a3a4d801f696932b104e, type: 2}
-    amount: 3
+    amount: 2
   - ingredient: {fileID: 11400000, guid: 01b35367deae4c24e980b142ad7da61b, type: 2}
-    amount: 3
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 78f4d7dbab1e4ee4894bdc196db148d6, type: 2}
+    amount: 2
   - ingredient: {fileID: 11400000, guid: ab515d630dca6f24f9f893ae059819b9, type: 2}
-    amount: 3
-  - ingredient: {fileID: 11400000, guid: 2a5886e210c1b134cb9b3bd653ebbaea, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 0a0fe30597acef6469629afc85459b90, type: 2}
     amount: 1
-  price: 7000
+  price: 8500

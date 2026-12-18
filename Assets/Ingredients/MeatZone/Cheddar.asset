@@ -15,5 +15,5 @@ MonoBehaviour:
   displayName: Cheddar
   category: 1
   icon: {fileID: 0}
-  price: 1300
+  price: 750
   unitsPerbin: 30

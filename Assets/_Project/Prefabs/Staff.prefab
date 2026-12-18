@@ -182,7 +182,7 @@ TextMesh:
   m_GameObject: {fileID: 4448327442394073182}
   m_Text: '#12'
   m_OffsetZ: 0
-  m_CharacterSize: 0.18
+  m_CharacterSize: 0.06
   m_LineSpacing: 1
   m_Anchor: 4
   m_Alignment: 1
@@ -241,3 +241,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StaffMember
   label: {fileID: 7106762045229808735}
+  holdOffset: {x: 0, y: 1.6, z: 1.1}

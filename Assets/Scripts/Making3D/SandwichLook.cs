@@ -62,6 +62,8 @@ public class SandwichLook : ScriptableObject
     [Header("다른 곳으로 보내기 (기획서 4.2)")]
     [Tooltip("Enter 뒤 빵과 재료가 옆으로 비키는 시간")]
     [SerializeField] private float slideSeconds = 0.25f;
+    [Tooltip("비킨 뒤 재료가 떨어지기 전까지 멈추는 시간. 비키기와 쌓기가 따로 보이게 한다. TODO(임시): 플레이 테스트로 정한다")]
+    [SerializeField, Min(0f)] private float slidePauseSeconds = 0.15f;
     [Tooltip("90도 돌며 작아지는 시간")]
     [SerializeField] private float turnSeconds = 0.3f;
     [Tooltip("다음 곳까지 날아가는 시간")]
@@ -99,6 +101,7 @@ public class SandwichLook : ScriptableObject
     public float FoldSeconds => foldSeconds;
     public float SettleSeconds => settleSeconds;
     public float SlideSeconds => slideSeconds;
+    public float SlidePauseSeconds => slidePauseSeconds;
     public float TurnSeconds => turnSeconds;
     public float FlySeconds => flySeconds;
     public float FlyHeight => flyHeight;

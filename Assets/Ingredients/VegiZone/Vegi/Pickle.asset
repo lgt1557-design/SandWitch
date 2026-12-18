@@ -15,5 +15,5 @@ MonoBehaviour:
   displayName: Pickle
   category: 2
   icon: {fileID: 0}
-  price: 200
+  price: 150
   unitsPerbin: 30

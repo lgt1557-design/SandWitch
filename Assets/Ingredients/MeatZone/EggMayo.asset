@@ -15,5 +15,5 @@ MonoBehaviour:
   displayName: EggMayo
   category: 0
   icon: {fileID: 0}
-  price: 1000
+  price: 600
   unitsPerbin: 30

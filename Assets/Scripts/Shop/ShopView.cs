@@ -62,7 +62,9 @@ public class ShopView : MonoBehaviour
         sb.AppendLine($"야채 구역  {line.VegetableQueue.Count}/{line.VegetableQueue.Limit}");
         sb.AppendLine($"포장 구역  {line.PackagingQueue.Count}/{line.PackagingQueue.Limit}");
         foreach (OvenSlot slot in line.Oven.Slots)
-            if (line.Oven.IsBaked(slot))
+            if (slot.Sandwich.IsBurnt)
+                sb.AppendLine("<color=#ff5a5a>빵이 탔다! (별이 깎임)</color>");
+            else if (line.Oven.IsBaked(slot))
                 sb.AppendLine($"<color=#ff5a5a>빵이 타는 중! {line.Oven.HoldLeft(slot):F1}초</color>");
         foreach (IngredientBin bin in carrier.FindLowBins())
             sb.AppendLine($"<color=#ffb347>{bin.Ingredient.DisplayName} {bin.Remaining}장 남음</color>");

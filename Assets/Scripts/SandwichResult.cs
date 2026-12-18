@@ -44,8 +44,9 @@ public class SandwichResult
     public string MenuName { get; }
     public IReadOnlyList<IngredientDiff> Diffs { get; }   // 별이 깎인 이유를 보여 줄 때 쓴다
     public int AccuracyStars { get; }    // 0 ~ 5
-    public int TotalStars { get; }       // 0 ~ 6 (품절로 깎인 별까지 뺀 최종 별)
+    public int TotalStars { get; }       // 0 ~ 6 (품절·탄 빵으로 깎인 별까지 뺀 최종 별)
     public IReadOnlyList<string> SoldOutWishes { get; }   // 원했지만 품절이라 못 받은 것
+    public bool IsBurnt { get; }   // 빵이 탔다. 그대로 팔고 별이 깎인다
     public bool IsRefund { get; }
     public int Price { get; }
     public int Tip { get; }
@@ -53,7 +54,8 @@ public class SandwichResult
 
     public SandwichResult(int orderNumber, string menuName, Dictionary<StarCategory, bool> stars,
                           IReadOnlyList<IngredientDiff> diffs, bool isRefund, int price, int tip, float elapsedSeconds,
-                          IReadOnlyList<string> soldOutWishes, int soldOutPenalty, IReadOnlyDictionary<ZoneType, string> makers)
+                          IReadOnlyList<string> soldOutWishes, int soldOutPenalty, bool isBurnt, int burntPenalty,
+                          IReadOnlyDictionary<ZoneType, string> makers)
     {
         this.makers = makers;
         OrderNumber = orderNumber;
@@ -65,6 +67,7 @@ public class SandwichResult
         Tip = tip;
         ElapsedSeconds = elapsedSeconds;
         SoldOutWishes = soldOutWishes;
+        IsBurnt = isBurnt;
 
         foreach (KeyValuePair<StarCategory, bool> pair in stars)
         {
@@ -74,7 +77,7 @@ public class SandwichResult
             if (pair.Key != StarCategory.Speed)
                 AccuracyStars++;
         }
-        TotalStars = Math.Max(0, TotalStars - soldOutPenalty);
+        TotalStars = Math.Max(0, TotalStars - soldOutPenalty - (isBurnt ? burntPenalty : 0));
     }
 
     // 이 재료의 구역을 만든 사람. 아무도 만들지 않았으면 빈 글.
@@ -99,6 +102,8 @@ public class SandwichResult
         string missedText = missed.Count > 0 ? $" | 놓친 별: {string.Join(", ", missed)}" : "";
         if (SoldOutWishes.Count > 0)
             missedText += $" | 품절: {string.Join(", ", SoldOutWishes)}";
+        if (IsBurnt)
+            missedText += " | 빵이 탐";
         return $"[판정] #{OrderNumber} {MenuName} {starText} {TotalStars}/6 | {ElapsedSeconds:F1}초 | {money}{missedText}";
     }
 }

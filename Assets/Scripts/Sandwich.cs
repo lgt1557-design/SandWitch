@@ -48,6 +48,9 @@ public class Sandwich
     public IReadOnlyList<PlacedIngredient> Floating => floating;
     public IReadOnlyDictionary<IngredientData, int> Confirmed => confirmed;
     public IReadOnlyDictionary<ZoneType, string> Makers => makers;   // 구역마다 확정한 사람 (리뷰용, 기획서 4.4)
+    public bool IsBurnt { get; private set; }   // 화덕에서 보존 시간을 넘겼다. 그래도 팔고, 리뷰에서 별이 깎인다 (4.3)
+
+    public void MarkBurnt() => IsBurnt = true;
 
     public Sandwich(SandwichOrder order)
     {

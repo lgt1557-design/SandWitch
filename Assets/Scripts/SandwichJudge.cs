@@ -7,6 +7,7 @@ using UnityEngine;
 //    주문에 없는 카테고리는 아무것도 안 넣어야 별.
 //  - 속도 별: 주문부터 완성까지 기준 시간 안이면 1개.
 //  - 원하던 것이 품절이었으면 총 별에서 깎는다. 환불과 팁에는 영향이 없다.
+//  - 빵이 탔으면 총 별에서 깎는다(기본 3개). 그대로 팔고, 환불과 팁에는 영향이 없다.
 //  - 정확도 별이 기준 이하이면 환불. 빠르면 팁.
 // 수치는 MakingRules(데이터 에셋)에서 읽는다.
 public static class SandwichJudge
@@ -57,7 +58,8 @@ public static class SandwichJudge
         int soldOutPenalty = soldOutWishes.Count > 0 ? rules.SoldOutStarPenalty : 0;
 
         return new SandwichResult(sandwich.Order.Number, sandwich.Recipe.DisplayName, stars, diffs,
-                                  refund, price, tip, elapsed, soldOutWishes, soldOutPenalty, sandwich.Makers);
+                                  refund, price, tip, elapsed, soldOutWishes, soldOutPenalty,
+                                  sandwich.IsBurnt, rules.BurntStarPenalty, sandwich.Makers);
     }
 
     private static StarCategory ToStar(IngredientCategory category) => category switch

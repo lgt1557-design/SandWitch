@@ -119,7 +119,9 @@ public class MakingView : MonoBehaviour
 
         foreach (OvenSlot slot in line.Oven.Slots)
         {
-            if (line.Oven.IsBaked(slot))
+            if (slot.Sandwich.IsBurnt)
+                sb.AppendLine($"<color=#ff5a5a>빵이 탔다! #{slot.Sandwich.Order.Number} (별 -{line.Rules.BurntStarPenalty})</color>");
+            else if (line.Oven.IsBaked(slot))
                 sb.AppendLine($"<color=#ff5a5a>빵이 타는 중! #{slot.Sandwich.Order.Number} {line.Oven.HoldLeft(slot):F1}초</color>");
             else
                 sb.AppendLine($"오븐 #{slot.Sandwich.Order.Number} {line.Oven.BakeSeconds - slot.Elapsed:F1}초");
