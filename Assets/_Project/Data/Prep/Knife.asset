@@ -12,5 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b336dd16417a526b096eb30aa752e0c, type: 3}
   m_Name: Knife
   m_EditorClassIdentifier: Assembly-CSharp::PrepTool
-  displayName: "\uCE7C"
-  key: 19
+  displayName: "칼"
+  key: 33
+  supply: {fileID: 0}
+  supplyUnits: 5

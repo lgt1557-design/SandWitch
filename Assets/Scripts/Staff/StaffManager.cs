@@ -262,7 +262,8 @@ public class StaffManager : MonoBehaviour
         members.Count(member => member.Job is PrepJob job && job.Ingredient == ingredient);
 
     private bool CanPrep(IngredientData ingredient) =>
-        prep.Stock.RawOf(ingredient) > 0 && prep.FreeBackupSpace > 0 && prep.Rules.NeedsPrep(ingredient);
+        prep.Stock.RawOf(ingredient) > 0 && prep.FreeBackupSpace > 0 && prep.Rules.NeedsPrep(ingredient)
+        && prep.CanSupply(ingredient);
 
     private CarryJob NewCarryJob(StaffMember member, IngredientData ingredient, CarryBin floating) =>
         new CarryJob(member, bins, ingredient, floating, fridgeSpot, SpotOf(ingredient.Zone));

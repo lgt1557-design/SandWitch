@@ -26,9 +26,10 @@ public class PrepJob : StaffJob
     {
         if (!HasRaw)
         {
-            // 걸어오는 사이 플레이어가 가져갔거나 백업 냉장고가 찼으면 다른 일을 찾는다.
-            if (prep.FreeBackupSpace <= 0 || !prep.Stock.TryTakeRaw(Ingredient))
+            // 걸어오는 사이 플레이어가 가져갔거나 백업 냉장고가 찼거나 보조 재료(마요 등)가 모자라면 다른 일을 찾는다.
+            if (prep.FreeBackupSpace <= 0 || !prep.CanSupply(Ingredient) || !prep.Stock.TryTakeRaw(Ingredient))
                 return true;
+            prep.TakeSupplies(Ingredient);
             prep.Stock.HoldSpace();
             HasRaw = true;
             workLeft = rules.PrepSeconds / member.Data.Speed;
@@ -50,7 +51,7 @@ public class PrepJob : StaffJob
         if (!HasRaw)
             return;
         prep.Stock.ReleaseTaken();
-        prep.Stock.AddRaw(Ingredient, 1);
+        prep.Stock.AddRaw(Ingredient, 1);   // 이미 쓴 보조 재료(마요 등)는 돌아오지 않는다
         HasRaw = false;
     }
 }

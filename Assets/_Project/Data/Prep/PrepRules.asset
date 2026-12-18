@@ -14,21 +14,359 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PrepRules
   tools:
   - {fileID: 11400000, guid: 445d701c5b41c8e219f8e50c5ae76aab, type: 2}
+  - {fileID: 11400000, guid: dae8fcca03232b523650ccd54e8cddc6, type: 2}
+  - {fileID: 11400000, guid: 0e97474b3c54fcda2f5c55382f43e3d1, type: 2}
+  - {fileID: 11400000, guid: f46230c898247157a9c27edee300ac85, type: 2}
   - {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+  - {fileID: 11400000, guid: 9de13d9b9ebdcb9d89dbfa92cae7a7d4, type: 2}
+  - {fileID: 11400000, guid: 693acd11bd941a8559adc78fd9d74c33, type: 2}
+  - {fileID: 11400000, guid: 8ee71964dc12a82617c1322d9c5ede73, type: 2}
   recipes:
-  - category: 0
+  - ingredient: {fileID: 11400000, guid: 335c3e6f9954b0f46b09322a47070b72, type: 2}
+    startLook:
+      text: "그물 씌운 햄 덩어리"
+      sprite: {fileID: 0}
+    steps:
+    - tool: {fileID: 11400000, guid: f46230c898247157a9c27edee300ac85, type: 2}
+      count: 1
+      looks:
+      - text: "그물을 벗긴 맨 덩어리"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 5
+      looks:
+      - text: "얇은 햄 장이 쌓인다 (1/5)"
+        sprite: {fileID: 0}
+      - text: "얇은 햄 장이 쌓인다 (2/5)"
+        sprite: {fileID: 0}
+      - text: "얇은 햄 장이 쌓인다 (3/5)"
+        sprite: {fileID: 0}
+      - text: "얇은 햄 장이 쌓인다 (4/5)"
+        sprite: {fileID: 0}
+      - text: "얇은 햄 장이 쌓인다 (5/5)"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: 7153230b4af16e249a36a35f55c8f171, type: 2}
+    startLook:
+      text: "껍질 붙은 칠면조 가슴살"
+      sprite: {fileID: 0}
+    steps:
+    - tool: {fileID: 11400000, guid: f46230c898247157a9c27edee300ac85, type: 2}
+      count: 2
+      looks:
+      - text: "껍질을 반쯤 벗겼다"
+        sprite: {fileID: 0}
+      - text: "껍질을 벗긴 맨 살"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 4
+      looks:
+      - text: "칠면조 장이 쌓인다 (1/4)"
+        sprite: {fileID: 0}
+      - text: "칠면조 장이 쌓인다 (2/4)"
+        sprite: {fileID: 0}
+      - text: "칠면조 장이 쌓인다 (3/4)"
+        sprite: {fileID: 0}
+      - text: "칠면조 장이 쌓인다 (4/4)"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: e04880dcd39f8d64397a7060aad3e356, type: 2}
+    startLook:
+      text: "베이컨 덩이"
+      sprite: {fileID: 0}
     steps:
     - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 3
+      looks:
+      - text: "두꺼운 줄로 잘랐다"
+        sprite: {fileID: 0}
+      - text: "얇은 줄이 되었다"
+        sprite: {fileID: 0}
+      - text: "얇은 베이컨 줄이 가지런하다"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 0e97474b3c54fcda2f5c55382f43e3d1, type: 2}
+      count: 3
+      looks:
+      - text: "팬 위의 분홍 베이컨"
+        sprite: {fileID: 0}
+      - text: "지글지글 익는 중"
+        sprite: {fileID: 0}
+      - text: "바삭한 갈색 베이컨"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: a64153a9dbe80154899cb133da299d6e, type: 2}
+    startLook:
+      text: "날 참치 토막"
+      sprite: {fileID: 0}
+    steps:
+    - tool: {fileID: 11400000, guid: dae8fcca03232b523650ccd54e8cddc6, type: 2}
       count: 2
-  - category: 1
+      looks:
+      - text: "냄비 속 참치"
+        sprite: {fileID: 0}
+      - text: "하얗게 익은 참치 살"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 2
+      looks:
+      - text: "참치를 덩어리로 나눴다"
+        sprite: {fileID: 0}
+      - text: "잘게 부순 참치"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 693acd11bd941a8559adc78fd9d74c33, type: 2}
+      count: 1
+      looks:
+      - text: "참치 위에 마요가 얹혔다"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 8ee71964dc12a82617c1322d9c5ede73, type: 2}
+      count: 2
+      looks:
+      - text: "반쯤 섞인 참치마요"
+        sprite: {fileID: 0}
+      - text: "고소한 참치마요 완성"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: fc0c02a0398933a49a3a0998b5486694, type: 2}
+    startLook:
+      text: "날달걀 한 바구니"
+      sprite: {fileID: 0}
+    steps:
+    - tool: {fileID: 11400000, guid: dae8fcca03232b523650ccd54e8cddc6, type: 2}
+      count: 1
+      looks:
+      - text: "냄비 속에서 삶아진 달걀"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: f46230c898247157a9c27edee300ac85, type: 2}
+      count: 1
+      looks:
+      - text: "껍질을 깐 흰 달걀"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 2
+      looks:
+      - text: "반으로 가른 달걀"
+        sprite: {fileID: 0}
+      - text: "잘게 다진 달걀"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 693acd11bd941a8559adc78fd9d74c33, type: 2}
+      count: 1
+      looks:
+      - text: "다진 달걀 위에 마요가 얹혔다"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 8ee71964dc12a82617c1322d9c5ede73, type: 2}
+      count: 2
+      looks:
+      - text: "반쯤 섞인 에그마요"
+        sprite: {fileID: 0}
+      - text: "부드러운 에그마요 완성"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: 1ff34dc0881ce6c46b1ab0910c4849fc, type: 2}
+    startLook:
+      text: "긴 페퍼로니 한 줄"
+      sprite: {fileID: 0}
+    steps:
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 6
+      looks:
+      - text: "동그란 페퍼로니 장이 쌓인다 (1/6)"
+        sprite: {fileID: 0}
+      - text: "동그란 페퍼로니 장이 쌓인다 (2/6)"
+        sprite: {fileID: 0}
+      - text: "동그란 페퍼로니 장이 쌓인다 (3/6)"
+        sprite: {fileID: 0}
+      - text: "동그란 페퍼로니 장이 쌓인다 (4/6)"
+        sprite: {fileID: 0}
+      - text: "동그란 페퍼로니 장이 쌓인다 (5/6)"
+        sprite: {fileID: 0}
+      - text: "동그란 페퍼로니 장이 쌓인다 (6/6)"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: 394652a8f50b00a45ac61a848f861ef1, type: 2}
+    startLook:
+      text: "끈 묶인 살라미"
+      sprite: {fileID: 0}
+    steps:
+    - tool: {fileID: 11400000, guid: f46230c898247157a9c27edee300ac85, type: 2}
+      count: 1
+      looks:
+      - text: "끈을 푼 맨 살라미"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 5
+      looks:
+      - text: "살라미 장이 쌓인다 (1/5)"
+        sprite: {fileID: 0}
+      - text: "살라미 장이 쌓인다 (2/5)"
+        sprite: {fileID: 0}
+      - text: "살라미 장이 쌓인다 (3/5)"
+        sprite: {fileID: 0}
+      - text: "살라미 장이 쌓인다 (4/5)"
+        sprite: {fileID: 0}
+      - text: "살라미 장이 쌓인다 (5/5)"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: 27794849a2503374d969e8bbd6e4d3e5, type: 2}
+    startLook:
+      text: ""
+      sprite: {fileID: 0}
     steps: []
-  - category: 2
+  - ingredient: {fileID: 11400000, guid: 42e456d661e1e904696479acfa242175, type: 2}
+    startLook:
+      text: ""
+      sprite: {fileID: 0}
+    steps: []
+  - ingredient: {fileID: 11400000, guid: 1199c55148b59dd42bca0c4b9e78032f, type: 2}
+    startLook:
+      text: "양상추 포기"
+      sprite: {fileID: 0}
+    steps:
+    - tool: {fileID: 11400000, guid: 445d701c5b41c8e219f8e50c5ae76aab, type: 2}
+      count: 2
+      looks:
+      - text: "물방울이 맺힌 양상추"
+        sprite: {fileID: 0}
+      - text: "깨끗해진 양상추"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: f46230c898247157a9c27edee300ac85, type: 2}
+      count: 1
+      looks:
+      - text: "겉잎을 뗀 양상추"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 3
+      looks:
+      - text: "양상추 잎 장이 쌓인다 (1/3)"
+        sprite: {fileID: 0}
+      - text: "양상추 잎 장이 쌓인다 (2/3)"
+        sprite: {fileID: 0}
+      - text: "양상추 잎 장이 쌓인다 (3/3)"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: a4461f113f835a743bbe5aea1c4ab690, type: 2}
+    startLook:
+      text: "빨간 토마토"
+      sprite: {fileID: 0}
     steps:
     - tool: {fileID: 11400000, guid: 445d701c5b41c8e219f8e50c5ae76aab, type: 2}
       count: 1
+      looks:
+      - text: "반짝이는 토마토"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 5
+      looks:
+      - text: "꼭지를 도려냈다"
+        sprite: {fileID: 0}
+      - text: "둥근 토마토 조각이 쌓인다 (1/4)"
+        sprite: {fileID: 0}
+      - text: "둥근 토마토 조각이 쌓인다 (2/4)"
+        sprite: {fileID: 0}
+      - text: "둥근 토마토 조각이 쌓인다 (3/4)"
+        sprite: {fileID: 0}
+      - text: "둥근 토마토 조각이 쌓인다 (4/4)"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: 78f4d7dbab1e4ee4894bdc196db148d6, type: 2}
+    startLook:
+      text: "오이"
+      sprite: {fileID: 0}
+    steps:
+    - tool: {fileID: 11400000, guid: 445d701c5b41c8e219f8e50c5ae76aab, type: 2}
+      count: 2
+      looks:
+      - text: "물방울이 맺힌 오이"
+        sprite: {fileID: 0}
+      - text: "깨끗해진 오이"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 4
+      looks:
+      - text: "동그란 오이 조각이 쌓인다 (1/4)"
+        sprite: {fileID: 0}
+      - text: "동그란 오이 조각이 쌓인다 (2/4)"
+        sprite: {fileID: 0}
+      - text: "동그란 오이 조각이 쌓인다 (3/4)"
+        sprite: {fileID: 0}
+      - text: "동그란 오이 조각이 쌓인다 (4/4)"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: 46a0fa48e1d1a3a4d801f696932b104e, type: 2}
+    startLook:
+      text: "단지에서 꺼낸 피클"
+      sprite: {fileID: 0}
+    steps:
+    - tool: {fileID: 11400000, guid: 9de13d9b9ebdcb9d89dbfa92cae7a7d4, type: 2}
+      count: 2
+      looks:
+      - text: "국물이 뚝뚝 떨어진다"
+        sprite: {fileID: 0}
+      - text: "물기가 빠진 피클"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 4
+      looks:
+      - text: "피클 조각이 쌓인다 (1/4)"
+        sprite: {fileID: 0}
+      - text: "피클 조각이 쌓인다 (2/4)"
+        sprite: {fileID: 0}
+      - text: "피클 조각이 쌓인다 (3/4)"
+        sprite: {fileID: 0}
+      - text: "피클 조각이 쌓인다 (4/4)"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: 01b35367deae4c24e980b142ad7da61b, type: 2}
+    startLook:
+      text: "껍질 양파"
+      sprite: {fileID: 0}
+    steps:
+    - tool: {fileID: 11400000, guid: f46230c898247157a9c27edee300ac85, type: 2}
+      count: 2
+      looks:
+      - text: "껍질을 반쯤 벗겼다"
+        sprite: {fileID: 0}
+      - text: "하얀 양파"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 445d701c5b41c8e219f8e50c5ae76aab, type: 2}
+      count: 1
+      looks:
+      - text: "헹군 양파"
+        sprite: {fileID: 0}
     - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
       count: 3
-  - category: 3
+      looks:
+      - text: "양파 링이 쌓인다 (1/3)"
+        sprite: {fileID: 0}
+      - text: "양파 링이 쌓인다 (2/3)"
+        sprite: {fileID: 0}
+      - text: "양파 링이 쌓인다 (3/3)"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: ab515d630dca6f24f9f893ae059819b9, type: 2}
+    startLook:
+      text: "초록 피망"
+      sprite: {fileID: 0}
+    steps:
+    - tool: {fileID: 11400000, guid: 445d701c5b41c8e219f8e50c5ae76aab, type: 2}
+      count: 1
+      looks:
+      - text: "깨끗해진 피망"
+        sprite: {fileID: 0}
+    - tool: {fileID: 11400000, guid: 9a6e720d559d37b5d5c655ff12d1a75c, type: 2}
+      count: 5
+      looks:
+      - text: "반 갈라 씨를 뺐다"
+        sprite: {fileID: 0}
+      - text: "피망 링이 쌓인다 (1/4)"
+        sprite: {fileID: 0}
+      - text: "피망 링이 쌓인다 (2/4)"
+        sprite: {fileID: 0}
+      - text: "피망 링이 쌓인다 (3/4)"
+        sprite: {fileID: 0}
+      - text: "피망 링이 쌓인다 (4/4)"
+        sprite: {fileID: 0}
+  - ingredient: {fileID: 11400000, guid: 2a5886e210c1b134cb9b3bd653ebbaea, type: 2}
+    startLook:
+      text: ""
+      sprite: {fileID: 0}
+    steps: []
+  - ingredient: {fileID: 11400000, guid: 2ccefdd8d0e3a984eb710f3ab62277f5, type: 2}
+    startLook:
+      text: ""
+      sprite: {fileID: 0}
+    steps: []
+  - ingredient: {fileID: 11400000, guid: 0a0fe30597acef6469629afc85459b90, type: 2}
+    startLook:
+      text: ""
+      sprite: {fileID: 0}
     steps: []
   carryLimit: 9
   unitsLostPerWrongKey: 1

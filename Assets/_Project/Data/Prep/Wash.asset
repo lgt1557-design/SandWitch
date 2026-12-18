@@ -12,5 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b336dd16417a526b096eb30aa752e0c, type: 3}
   m_Name: Wash
   m_EditorClassIdentifier: Assembly-CSharp::PrepTool
-  displayName: "\uC53B\uAE30"
-  key: 37
+  displayName: "씻기"
+  key: 31
+  supply: {fileID: 0}
+  supplyUnits: 5

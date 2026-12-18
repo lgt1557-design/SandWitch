@@ -13,6 +13,7 @@ public class PrepController : MonoBehaviour
     [SerializeField] private KeyGridView grid;
 
     private readonly List<IngredientData> tray = new List<IngredientData>();   // 가져온 재료. 맨 앞이 지금 손질하는 것
+    private readonly HashSet<PrepTool> suppliedTools = new HashSet<PrepTool>();   // 지금 재료에 이미 넣은 보조 재료 칸
 
     public StockRoom Stock { get; private set; }
     public IReadOnlyList<IngredientData> Tray => tray;
@@ -24,6 +25,9 @@ public class PrepController : MonoBehaviour
     public bool IsReadyToFinish => Session != null && Session.ExpectedNext() == null;   // 순서를 다 했다. Enter만 남았다
     public ComboCounter Combo { get; } = new ComboCounter();
     public string Message { get; private set; } = "";
+    public string SupplyWarning { get; private set; } = "";   // 보조 재료가 모자라 가져오지 못한 재료 안내
+    // 오른쪽 화면에 보일 지금 재료의 모습. 맞게 누른 횟수로 정해진다.
+    public PrepLook CurrentLook => Session != null ? rules.LookAfter(Current, Session.Entries.Count) : null;
     public PrepRules Rules => rules;
 
     // 재료 하나를 마쳤을 때. 화면이 Perfect/Good을 띄운다.
@@ -117,6 +121,8 @@ public class PrepController : MonoBehaviour
         }
 
         Message = "";
+        if (tool.UsesSupply && suppliedTools.Add(tool))
+            Stock.TakeUnits(tool.Supply, tool.SupplyUnits);   // 가져올 때 확인했다. 그사이 조리대로 옮겨졌으면 있는 만큼만 쓴다
         Session.Add(rules.EntryFor(tool));
     }
 
@@ -150,6 +156,7 @@ public class PrepController : MonoBehaviour
 
         tray.RemoveAt(0);
         Session = null;
+        suppliedTools.Clear();
         StartNext();
         IngredientFinished?.Invoke(verdict);
     }
@@ -168,6 +175,7 @@ public class PrepController : MonoBehaviour
     private void FillTray()
     {
         int room = Mathf.Min(rules.CarryLimit, Stock.BackupSpace);
+        SupplyWarning = "";
         while (tray.Count < room)
         {
             IngredientData next = FindLowestBackup();
@@ -185,6 +193,11 @@ public class PrepController : MonoBehaviour
         {
             if (Stock.RawOf(ingredient) == 0 || !rules.NeedsPrep(ingredient))
                 continue;
+            if (!CanSupply(ingredient))
+            {
+                SupplyWarning = SupplyShortText(ingredient);
+                continue;
+            }
             int count = Stock.BackupOf(ingredient) + CountInTray(ingredient);
             if (count >= lowestCount)
                 continue;
@@ -192,6 +205,42 @@ public class PrepController : MonoBehaviour
             lowestCount = count;
         }
         return lowest;
+    }
+
+    // 보조 재료(예: 마요)가 백업 냉장고에 넉넉한가. 가져온 재료가 쓸 양은 이미 맡아 둔 것으로 본다. (게임데이터 2.9)
+    // 모자라면 그 재료는 가져오지 않는다. 직원도 같은 규칙을 쓴다.
+    public bool CanSupply(IngredientData ingredient)
+    {
+        foreach (PrepTool tool in rules.SupplyToolsOf(ingredient))
+            if (Stock.BackupUnitsOf(tool.Supply) - ReservedOf(tool.Supply) < tool.SupplyUnits)
+                return false;
+        return true;
+    }
+
+    // 직원은 손질을 시작할 때 보조 재료를 한꺼번에 쓴다.
+    public void TakeSupplies(IngredientData ingredient)
+    {
+        foreach (PrepTool tool in rules.SupplyToolsOf(ingredient))
+            Stock.TakeUnits(tool.Supply, tool.SupplyUnits);
+    }
+
+    // 가져온 재료가 앞으로 쓸 보조 재료의 양. 지금 재료에 이미 넣은 것은 뺀다.
+    private int ReservedOf(IngredientData supply)
+    {
+        int total = 0;
+        for (int i = 0; i < tray.Count; i++)
+            foreach (PrepTool tool in rules.SupplyToolsOf(tray[i]))
+                if (tool.Supply == supply && !(i == 0 && suppliedTools.Contains(tool)))
+                    total += tool.SupplyUnits;
+        return total;
+    }
+
+    private string SupplyShortText(IngredientData ingredient)
+    {
+        foreach (PrepTool tool in rules.SupplyToolsOf(ingredient))
+            if (Stock.BackupUnitsOf(tool.Supply) - ReservedOf(tool.Supply) < tool.SupplyUnits)
+                return $"{tool.Supply.DisplayName} 부족: {ingredient.DisplayName}는 손질할 수 없습니다.";
+        return "";
     }
 
     private PrepTool ToolAt(Key key)

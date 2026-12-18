@@ -73,6 +73,26 @@ public class StockRoom
         return true;
     }
 
+    // 손질의 보조 재료(예: 마요)로 백업 냉장고의 통에서 양을 뺀다. 먼저 넣은 통부터, 빈 통은 치운다.
+    // 있는 만큼만 뺀다. 뺀 양을 돌려준다.
+    public int TakeUnits(IngredientData ingredient, int units)
+    {
+        if (!backup.TryGetValue(ingredient, out List<int> bins))
+            return 0;
+        int taken = 0;
+        while (taken < units && bins.Count > 0)
+        {
+            int use = System.Math.Min(units - taken, bins[0]);
+            bins[0] -= use;
+            taken += use;
+            if (bins[0] > 0)
+                continue;
+            bins.RemoveAt(0);
+            BackupCount--;
+        }
+        return taken;
+    }
+
     // 직원이 손질을 시작했다. 들어갈 자리 하나를 비워 둔다. 다 하면 ReturnBackup으로 넣는다.
     public void HoldSpace() => TakenCount++;
 
