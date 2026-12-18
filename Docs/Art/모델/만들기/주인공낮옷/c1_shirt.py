@@ -60,7 +60,21 @@ for it in range(8):
         q,_,_,d=T.find_nearest(Vector(P[i]))
         if q is not None and d<g[i]*0.75:
             v=P[i]-np.array(q);l=np.linalg.norm(v);v=v/l if l>1e-6 else n[i];P[i]=np.array(q)+v*g[i]*0.75
+# 바지 속에 들어가는 아랫부분(바지 윗단 0.90 + 여유)은 몸에 붙여서 바지 밖으로 비치지 않게
+for i in np.where(P[:,2]<0.93)[0]:
+    q,_,_,d=T.find_nearest(Vector(P[i]))
+    lim=0.010+0.012*np.clip((P[i,2]-0.90)/0.03,0,1)
+    if q is not None and d>lim: P[i]=np.array(q)+(P[i]-np.array(q))/d*lim
 setco(o,P)
+# UV: 몸통은 세로 원통(이음은 등 가운데), 팔은 가로 원통(이음은 팔 아래)
+ARM=0.25
+arm={sx:P[(P[:,0]*sx>0.30)].mean(0) for sx in (1,-1)}
+def shirt_uv(f,cs):
+    c=f.calc_center_median()
+    if abs(c.x)>ARM:
+        sx=1 if c.x>0 else -1;u=cyl(cs,arm[sx],(sx,0,0),(0,0,1),0.07);return [(a+sx*3,h) for a,h in u]
+    return cyl(cs,(0,0.0,0),(0,0,1),(0,-1,0),0.17)
+set_uv(me,shirt_uv)
 
 # 깃과 걷은 소매: 경계 고리를 따라 감는 두툼한 천
 parts=[]
@@ -72,7 +86,7 @@ for sx in (1,-1):
     q=smooth_loop(resample(P[L[0]],40),3);cc=q.mean(0)
     parts.append(tube('cuff',q-np.array([sx*0.012,0,0]),cc-np.array([sx*0.012,0,0]),CUFF*0.15,CUFF*0.85,CUFF*1.55,R=14))
 # 앞섶 단추 한 개
-bmB=bmesh.new();bmesh.ops.create_uvsphere(bmB,u_segments=12,v_segments=8,radius=0.009)
+bmB=bmesh.new();uvlayer(bmB);bmesh.ops.create_uvsphere(bmB,u_segments=12,v_segments=8,radius=0.009,calc_uvs=True)
 front=neck[np.argmin(neck[:,1])]
 T2=bvh(o);hit=T2.ray_cast(Vector((front[0],-0.5,front[2]-0.05)),Vector((0,1,0)))
 pos=hit[0] if hit[0] else Vector((0,front[1],front[2]-0.05))
@@ -84,7 +98,7 @@ bm.to_mesh(me);bm.free()
 for p in me.polygons: p.use_smooth=True
 sol=o.modifiers.new('두께','SOLIDIFY');sol.thickness=0.004;sol.offset=1
 mat=bpy.data.materials.get('M_Hero_Shirt') or bpy.data.materials.new('M_Hero_Shirt')
-mat.diffuse_color=(0.86,0.78,0.60,1);mat.use_nodes=True
-bs=mat.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(0.86,0.78,0.60,1);bs.inputs['Roughness'].default_value=0.85
+mat.diffuse_color=(0.85,0.73,0.48,1);mat.use_nodes=True
+bs=mat.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(0.85,0.73,0.48,1);bs.inputs['Roughness'].default_value=0.85
 me.materials.append(mat)
 result={'verts':len(me.vertices)}
