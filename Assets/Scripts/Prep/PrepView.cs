@@ -29,7 +29,7 @@ public class PrepView : MonoBehaviour
     private Sprite shownSprite;
 
     [Header("오른쪽 재료 모습 (TODO(임시): 자리와 크기는 UI 시안으로 정함)")]
-    [SerializeField] private Vector2 lookPosition = new Vector2(520f, -200f);
+    [SerializeField] private Vector2 lookPosition = new Vector2(680f, -70f);   // 다음 재료 목록 아래, 키 격자 위
     [SerializeField] private Vector2 lookSize = new Vector2(380f, 280f);
     [SerializeField] private Color lookEmptyColor = new Color(1f, 1f, 1f, 0.12f);
     [SerializeField, Min(0f)] private float lookPunch = 0.08f;
