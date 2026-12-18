@@ -17,6 +17,7 @@ public class VideoBeatView : MonoBehaviour
 
     private InputAction skipAction;
     private bool skipped;
+    private bool clipFailed;
 
     private void Awake()
     {
@@ -30,21 +31,27 @@ public class VideoBeatView : MonoBehaviour
     public IEnumerator Play(VideoClip clip, string fallbackNode)
     {
         screen.SetActive(true);
-        if (clip == null)
+        clipFailed = false;
+        if (clip != null)
+            yield return PlayClip(clip);
+        if (clip == null || clipFailed)   // 영상이 없거나 틀 수 없으면 글로 대신한다
         {
             videoImage.enabled = false;
             dialogue.Play(fallbackNode);
             yield return new WaitWhile(() => dialogue.IsTalking);
         }
-        else
-        {
-            yield return PlayClip(clip);
-        }
         screen.SetActive(false);
+    }
+
+    private void OnVideoError(VideoPlayer _, string message)
+    {
+        Debug.LogError($"[영상] 틀 수 없습니다: {message}", this);
+        clipFailed = true;
     }
 
     private IEnumerator PlayClip(VideoClip clip)
     {
+        player.errorReceived += OnVideoError;
         var texture = new RenderTexture((int)clip.width, (int)clip.height, 0);
         player.renderMode = VideoRenderMode.RenderTexture;
         player.targetTexture = texture;
@@ -54,17 +61,21 @@ public class VideoBeatView : MonoBehaviour
         videoImage.enabled = true;
 
         player.Prepare();
-        yield return new WaitUntil(() => player.isPrepared);
-        bool finished = false;
-        void OnFinished(VideoPlayer _) => finished = true;
-        player.loopPointReached += OnFinished;
-        skipped = false;
-        skipAction.Enable();
-        player.Play();
-        yield return new WaitUntil(() => skipped || finished);
-        skipAction.Disable();
-        player.loopPointReached -= OnFinished;
+        yield return new WaitUntil(() => player.isPrepared || clipFailed);
+        if (!clipFailed)
+        {
+            bool finished = false;
+            void OnFinished(VideoPlayer _) => finished = true;
+            player.loopPointReached += OnFinished;
+            skipped = false;
+            skipAction.Enable();
+            player.Play();
+            yield return new WaitUntil(() => skipped || finished || clipFailed);
+            skipAction.Disable();
+            player.loopPointReached -= OnFinished;
+        }
 
+        player.errorReceived -= OnVideoError;
         player.Stop();
         player.targetTexture = null;
         videoImage.texture = null;

@@ -1104,7 +1104,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2293389741084515571}
   - component: {fileID: 8918476490491834663}
-  - component: {fileID: 3507375648672127219}
   - component: {fileID: 7679734189109954843}
   m_Layer: 0
   m_Name: Story
@@ -1147,22 +1146,6 @@ MonoBehaviour:
   storyRunner: {fileID: 7952232409625834690}
   tipRunner: {fileID: 8037222027457461299}
   advancer: {fileID: 3169623913141471071}
---- !u!114 &3507375648672127219
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5915263438629684169}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a877531e9ab112147a0bbc89f0774bb4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StoryTestKeys
-  story: {fileID: 8918476490491834663}
-  storyNode: Test
-  tipNode: Tip_Test
-  playOnStart: 1
 --- !u!114 &7679734189109954843
 MonoBehaviour:
   m_ObjectHideFlags: 0

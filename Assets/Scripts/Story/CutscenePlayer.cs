@@ -15,7 +15,15 @@ public class CutscenePlayer : MonoBehaviour
     {
         bool loadScene = !string.IsNullOrEmpty(sceneName);
         if (loadScene)
+        {
             yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+            if (!SceneManager.GetSceneByName(sceneName).isLoaded)
+            {
+                // 이름이 틀렸거나 Build Settings에 없는 씬: 이 장면만 건너뛰고 이야기를 이어 간다
+                Debug.LogError($"[컷신] 씬 '{sceneName}'을 불러오지 못했습니다. 이름과 Build Settings를 확인하세요.", this);
+                yield break;
+            }
+        }
 
         Cutscene cutscene = FindObjectsByType<Cutscene>(FindObjectsInactive.Include, FindObjectsSortMode.None)
             .FirstOrDefault(found => found.Id == cutsceneId);

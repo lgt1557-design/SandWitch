@@ -42,11 +42,14 @@ public class StoryDirector : MonoBehaviour
 
     // 이야기가 걸린 밤인가. 이런 밤에는 지면 다시 싸우기만 할 수 있다(기획서 3.0).
     public bool IsStoryNight(int day) =>
-        chapter.Beats.Any(beat => beat.trigger == StoryTrigger.NightWon && beat.day == day);
+        Beats.Any(beat => beat.trigger == StoryTrigger.NightWon && beat.day == day);
+
+    // 순서표가 비어 있으면(테스트 씬 등) 장면 없이 하루만 돈다.
+    private IEnumerable<StoryBeat> Beats => chapter != null ? chapter.Beats : Array.Empty<StoryBeat>();
 
     private void Enqueue(Func<StoryBeat, bool> match)
     {
-        foreach (StoryBeat beat in chapter.Beats.Where(match))
+        foreach (StoryBeat beat in Beats.Where(match))
             pending.Enqueue(beat);
         if (pending.Count > 0 && !running)
             StartCoroutine(Run());   // 첫 yield 전까지는 바로 돌아서, 부른 쪽이 같은 프레임에 IsBusy를 본다
