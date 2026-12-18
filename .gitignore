@@ -86,6 +86,7 @@ crashlytics-build.properties
 # Blender generated backup files
 /[Aa]ssets/**/*.blend1
 /[Aa]ssets/**/*.blend1.meta
+/Docs/**/*.blend1
 
 # TouchDesigner generated cache files
 /[Aa]ssets/**/TDImportCache/
