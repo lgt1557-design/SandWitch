@@ -33,8 +33,32 @@ public class KeyGridView : MonoBehaviour, IKeyGrid
     }
 
     private readonly Dictionary<Key, Cell> cells = new Dictionary<Key, Cell>();
+    private readonly List<Key> shownKeys = new List<Key>();   // 그리는 칸. 비면 키보드 전체
 
-    private void Awake() => Build();
+    private void Awake()
+    {
+        if (cells.Count == 0)
+            Build();
+    }
+
+    // 이 칸만 그린다. 위치는 키보드 배치 그대로이고 가운데로 모은다. 비우면 키보드 전체.
+    // 손질처럼 일부 칸만 쓰는 화면이 부른다 (기획서 4.5). 칸 목록의 주인은 부르는 쪽이다.
+    public void ShowOnly(IEnumerable<Key> keys)
+    {
+        var next = new List<Key>(keys);
+        if (cells.Count > 0 && next.Count == shownKeys.Count && next.TrueForAll(shownKeys.Contains))
+            return;
+
+        shownKeys.Clear();
+        shownKeys.AddRange(next);
+        foreach (Cell cell in cells.Values)
+        {
+            cell.Background.DOKill();
+            Destroy(cell.Background.gameObject);
+        }
+        cells.Clear();
+        Build();
+    }
 
     public void Show(bool on) => gameObject.SetActive(on);
 
@@ -95,10 +119,11 @@ public class KeyGridView : MonoBehaviour, IKeyGrid
     {
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         float step = cellSize + spacing;
-        int maxColumns = TypingKeyLayout.Rows[0].Length;
-        float totalWidth = maxColumns * step - spacing;
-        float totalHeight = TypingKeyLayout.Rows.Length * step - spacing;
 
+        // 그릴 칸의 키보드 위 자리(칸 단위). 가운데로 모으려고 범위를 같이 잰다.
+        var slots = new List<(Key key, Vector2 slot)>();
+        Vector2 min = new Vector2(float.MaxValue, float.MaxValue);
+        Vector2 max = new Vector2(float.MinValue, float.MinValue);
         for (int row = 0; row < TypingKeyLayout.Rows.Length; row++)
         {
             Key[] keys = TypingKeyLayout.Rows[row];
@@ -106,13 +131,18 @@ public class KeyGridView : MonoBehaviour, IKeyGrid
 
             for (int col = 0; col < keys.Length; col++)
             {
-                Vector2 position = new Vector2(
-                    (col + offset) * step - totalWidth / 2f + cellSize / 2f,
-                    totalHeight / 2f - row * step - cellSize / 2f);
-
-                cells[keys[col]] = CreateCell(keys[col], position, font);
+                if (shownKeys.Count > 0 && !shownKeys.Contains(keys[col]))
+                    continue;
+                var slot = new Vector2(col + offset, -row);
+                slots.Add((keys[col], slot));
+                min = Vector2.Min(min, slot);
+                max = Vector2.Max(max, slot);
             }
         }
+
+        Vector2 center = (min + max) / 2f;
+        foreach ((Key key, Vector2 slot) in slots)
+            cells[key] = CreateCell(key, (slot - center) * step, font);
     }
 
     private Cell CreateCell(Key key, Vector2 position, Font font)

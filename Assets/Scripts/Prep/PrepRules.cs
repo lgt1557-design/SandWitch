@@ -74,7 +74,12 @@ public class PrepRules : ScriptableObject
     public bool HasRecipeFor(IngredientData ingredient) => RecipeOf(ingredient) != null;
 
     // 손질해야 쓸 수 있는가. 아니면 처음부터 백업 냉장고에 들어간다.
-    public bool NeedsPrep(IngredientData ingredient) => RecipeOf(ingredient).steps.Count > 0;
+    // 레시피가 없는 재료(빠뜨림)도 손질 없음으로 본다. 빠뜨린 것은 OnValidate와 PrepController가 알려 준다.
+    public bool NeedsPrep(IngredientData ingredient)
+    {
+        PrepRecipe recipe = RecipeOf(ingredient);
+        return recipe != null && recipe.steps.Count > 0;
+    }
 
     // 이 재료를 손질할 때 보조 재료를 쓰는 도구들 (예: 에그마요의 마요).
     public IEnumerable<PrepTool> SupplyToolsOf(IngredientData ingredient)
@@ -122,8 +127,13 @@ public class PrepRules : ScriptableObject
     public WorkEntry EntryFor(PrepTool tool) => new WorkEntry(tool.Key, tool, StepGroup, tool.DisplayName);
 
     // 한 레시피에 같은 도구가 두 단계로 있으면 작업서 줄이 겹친다 (게임데이터 2.9).
+    // 재료 목록에 있는데 레시피가 없으면 알려 준다 (손질 없음으로 처리됨).
     private void OnValidate()
     {
+        foreach (IngredientData ingredient in ingredients)
+            if (ingredient != null && RecipeOf(ingredient) == null)
+                Debug.LogWarning($"[손질] {ingredient.DisplayName}의 레시피가 없습니다. 손질 없이 백업 냉장고로 들어갑니다.", this);
+
         foreach (PrepRecipe recipe in recipes)
         {
             var seen = new HashSet<PrepTool>();

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // TODO(임시): 회색 임시 UI를 코드로 그리는 도구. 실제 UI를 만들면 지운다.
@@ -41,10 +42,18 @@ public static class TempUi
         button.targetGraphic = image;
         button.navigation = new Navigation { mode = Navigation.Mode.None };
         button.onClick.AddListener(onClick);
+        button.onClick.AddListener(ClearSelection);
 
         Text text = CreateText(image.transform, "Text", Vector2.zero, size, fontSize, TextAnchor.MiddleCenter);
         text.text = label;
         return text;
+    }
+
+    // 누른 버튼이 선택된 채로 남으면 타이핑의 Enter가 그 버튼을 또 누른다. 누른 뒤 선택을 푼다.
+    private static void ClearSelection()
+    {
+        if (EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(null);
     }
 
     // 숫자만 적는 칸.

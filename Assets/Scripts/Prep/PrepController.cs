@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -193,9 +194,10 @@ public class PrepController : MonoBehaviour
         {
             if (Stock.RawOf(ingredient) == 0 || !rules.NeedsPrep(ingredient))
                 continue;
-            if (!CanSupply(ingredient))
+            PrepTool shortTool = ShortSupplyOf(ingredient);
+            if (shortTool != null)
             {
-                SupplyWarning = SupplyShortText(ingredient);
+                SupplyWarning = $"{shortTool.Supply.DisplayName} 부족 · {ingredient.DisplayName} 손질 불가";
                 continue;
             }
             int count = Stock.BackupOf(ingredient) + CountInTray(ingredient);
@@ -209,12 +211,15 @@ public class PrepController : MonoBehaviour
 
     // 보조 재료(예: 마요)가 백업 냉장고에 넉넉한가. 가져온 재료가 쓸 양은 이미 맡아 둔 것으로 본다. (게임데이터 2.9)
     // 모자라면 그 재료는 가져오지 않는다. 직원도 같은 규칙을 쓴다.
-    public bool CanSupply(IngredientData ingredient)
+    public bool CanSupply(IngredientData ingredient) => ShortSupplyOf(ingredient) == null;
+
+    // 보조 재료가 모자란 도구. 넉넉하면 null.
+    private PrepTool ShortSupplyOf(IngredientData ingredient)
     {
         foreach (PrepTool tool in rules.SupplyToolsOf(ingredient))
             if (Stock.BackupUnitsOf(tool.Supply) - ReservedOf(tool.Supply) < tool.SupplyUnits)
-                return false;
-        return true;
+                return tool;
+        return null;
     }
 
     // 직원은 손질을 시작할 때 보조 재료를 한꺼번에 쓴다.
@@ -235,14 +240,6 @@ public class PrepController : MonoBehaviour
         return total;
     }
 
-    private string SupplyShortText(IngredientData ingredient)
-    {
-        foreach (PrepTool tool in rules.SupplyToolsOf(ingredient))
-            if (Stock.BackupUnitsOf(tool.Supply) - ReservedOf(tool.Supply) < tool.SupplyUnits)
-                return $"{tool.Supply.DisplayName} 부족: {ingredient.DisplayName}는 손질할 수 없습니다.";
-        return "";
-    }
-
     private PrepTool ToolAt(Key key)
     {
         foreach (PrepTool tool in rules.Tools)
@@ -251,8 +248,10 @@ public class PrepController : MonoBehaviour
         return null;
     }
 
+    // 처음 여는 9칸(QWE / ASD / ZXC, 빈칸 포함)과 도구가 있는 칸만 그린다. (기획서 4.5)
     private void RefreshGrid()
     {
+        grid.ShowOnly(TypingKeyLayout.StartKeys.Concat(rules.Tools.Select(tool => tool.Key)).Distinct());
         foreach (Key key in TypingKeyLayout.AllKeys)
         {
             PrepTool tool = ToolAt(key);
