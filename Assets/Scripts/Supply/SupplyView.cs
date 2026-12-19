@@ -21,8 +21,6 @@ public class SupplyView : MonoBehaviour
 
     [SerializeField] private SupplyController supply;
     [SerializeField] private DayController day;
-    [Tooltip("마우스 입력. 밤 전투의 것과 겹치지 않게 발주 화면에서만 켠다")]
-    [SerializeField] private GameObject mouseInput;
 
     // 표의 한 줄. 탭을 바꾸면 같은 줄에 다른 품목을 쓴다.
     private class Row
@@ -74,7 +72,6 @@ public class SupplyView : MonoBehaviour
         messageText.color = new Color(1f, 0.45f, 0.45f);
         confirmText = TempUi.CreateButton(root, "Confirm", new Vector2(690f, -460f), new Vector2(260f, 70f), 32, supply.Confirm);
         page.SetActive(false);
-        mouseInput.SetActive(false);
     }
 
     private void Update()
@@ -83,7 +80,6 @@ public class SupplyView : MonoBehaviour
         if (open != page.activeSelf)
         {
             page.SetActive(open);
-            mouseInput.SetActive(open);
             if (open)
                 Show(true, SupplyTab.Meat);
         }

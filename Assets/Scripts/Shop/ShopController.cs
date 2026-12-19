@@ -17,6 +17,8 @@ public class ShopController : MonoBehaviour
     [Tooltip("손질 화면의 UI 묶음. 손질대 안에서만 보인다")]
     [SerializeField] private GameObject prepScreen;
     [SerializeField] private ShopZone[] zones;
+    [Tooltip("걸어 다닐 때 Esc로 여는 설정창. 구역 안의 Esc는 구역에서 나온다")]
+    [SerializeField] private DaySettingsWindow settings;
     [Tooltip("영업 전에 조리대에 들어가려 할 때 안내를 보여 주는 시간")]
     [SerializeField, Min(0f)] private float closedNoticeSeconds = 2f;
 
@@ -40,7 +42,7 @@ public class ShopController : MonoBehaviour
         enterAction = new InputAction("ShopEnterZone", InputActionType.Button, "<Keyboard>/e");
         leaveAction = new InputAction("ShopLeaveZone", InputActionType.Button, "<Keyboard>/escape");
         enterAction.performed += _ => EnterNearZone();
-        leaveAction.performed += _ => LeaveZone();
+        leaveAction.performed += _ => OnEscape();
         ApplyMode();
     }
 
@@ -102,6 +104,14 @@ public class ShopController : MonoBehaviour
         else
             making.EnterZone(MakingZoneOf(CurrentZone.Kind));
         shopCamera.ShowZone(CurrentZone);
+    }
+
+    private void OnEscape()
+    {
+        if (CurrentZone != null)
+            LeaveZone();
+        else if (settings != null)
+            settings.Open();
     }
 
     public void LeaveZone()

@@ -41,7 +41,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         public Transform Bin;
         public Vector3 RestPosition;
         public Vector3 PressedPosition;
-        public Renderer[] Wood;         // 통과 뚜껑. 틀린 키일 때 빨갛게 물든다
+        public Renderer[] Wood;         // 통과 뚜껑. 틀린 키일 때 빨갛게 물들고, 스킨 재질을 입는다
+        public Material[] WoodOriginal; // 모형의 원래 재질. 스킨에 재질이 없으면 이것으로 돌아간다
         public GameObject Food;
         public RectTransform Label;
         public Text NameText;
@@ -51,6 +52,9 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
 
     private readonly Dictionary<Key, Slot> slots = new Dictionary<Key, Slot>();
     private MaterialPropertyBlock tintBlock;
+    private CounterSkins skins;   // 조리대 재질과 키 소리 (기획서 4.16). 씬에 없으면 모형 그대로, 소리 없음
+    private Renderer body;        // 조리대 몸통. 통·뚜껑과 함께 스킨 재질을 입는다. 두 번째 재질 칸(있으면)은 윗면 도마
+    private Material[] bodyOriginal;
     private bool visible;
 
     public ZoneType Zone => zone;
@@ -59,6 +63,12 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     {
         tintBlock = new MaterialPropertyBlock();
         FindParts();
+        skins = CounterSkins.Active;
+        if (skins != null)
+        {
+            skins.Changed += ApplySkin;
+            ApplySkin();
+        }
     }
 
     private void Start()
@@ -74,6 +84,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
 
     private void OnDestroy()
     {
+        if (skins != null)
+            skins.Changed -= ApplySkin;
         foreach (Slot slot in slots.Values)
         {
             slot.Bin.DOKill();
@@ -103,13 +115,43 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     {
         if (!slots.TryGetValue(key, out Slot slot))
             return;
-        if (slot.Open)   // 뚜껑이 덮인 칸은 눌리지 않고 빨간 표시만 한다
+        if (slot.Open)   // 뚜껑이 덮인 칸은 눌리지 않고 빨간 표시만 한다. 소리도 없다
+        {
             Press(slot);
+            if (skins != null)
+                skins.PlayPress(right);
+        }
         DOTween.Kill(slot);   // 앞서 틀린 표시가 남아 있으면 멈춘다
         if (right)
             ClearTint(slot);
         else
             TintRed(slot);
+    }
+
+    public void Confirm()
+    {
+        if (skins != null)
+            skins.PlayConfirm();
+    }
+
+    // 스킨 재질을 몸통·통·뚜껑에 입힌다. 스킨에 재질이 없으면 모형의 원래 재질.
+    private void ApplySkin()
+    {
+        Material skinMaterial = skins.Current != null ? skins.Current.CounterMaterial : null;
+        if (body != null)
+            body.sharedMaterials = skinMaterial != null ? SkinnedBody(skins.Current) : bodyOriginal;
+        foreach (Slot slot in slots.Values)
+            for (int i = 0; i < slot.Wood.Length; i++)
+                slot.Wood[i].sharedMaterial = skinMaterial != null ? skinMaterial : slot.WoodOriginal[i];
+    }
+
+    // 몸통 재질 칸: 0번은 조리대, 1번은 도마 (도마를 따로 나눈 몸통 모형만 칸이 2개다)
+    private Material[] SkinnedBody(CounterSkin skin)
+    {
+        var materials = new Material[bodyOriginal.Length];
+        for (int i = 0; i < materials.Length; i++)
+            materials[i] = i == 1 ? skin.BoardMaterial : skin.CounterMaterial;
+        return materials;
     }
 
     // 연달아 눌러도 매번 처음부터 다시 내려간다.
@@ -173,8 +215,13 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     {
         var parts = new Dictionary<string, Transform>();
         foreach (Transform part in GetComponentsInChildren<Transform>())
-            if (part.name.StartsWith("Bin_") || part.name.StartsWith("Lid_") || part.name.StartsWith("Food_"))
+            if (part.name == "Body")
+                body = part.GetComponent<Renderer>();
+            else if (part.name.StartsWith("Bin_") || part.name.StartsWith("Lid_") || part.name.StartsWith("Food_"))
                 parts[KindAndKey(part.name)] = part;
+
+        if (body != null)
+            bodyOriginal = body.sharedMaterials;
 
         foreach (Key key in TypingKeyLayout.AllKeys)
         {
@@ -198,6 +245,7 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
                 slot.Food = food.gameObject;
             }
             slot.Wood = wood.ToArray();
+            slot.WoodOriginal = System.Array.ConvertAll(slot.Wood, renderer => renderer.sharedMaterial);
             CreateLabel(slot, key);
             slots[key] = slot;
         }

@@ -134,7 +134,10 @@ public class PrepController : MonoBehaviour
             return;
 
         if (IsReadyToFinish)
+        {
             FinishCurrent();
+            grid.Confirm();
+        }
         else
             Message = "아직 손질이 끝나지 않았습니다.";
     }

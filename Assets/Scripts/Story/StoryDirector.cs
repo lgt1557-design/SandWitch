@@ -14,6 +14,9 @@ public class StoryDirector : MonoBehaviour
     [SerializeField] private CutscenePlayer cutscenes;
     [SerializeField] private VideoBeatView video;
 
+    [Tooltip("에디터 테스트용: 켜면 이야기 장면(대화·영상·컷신) 없이 하루만 돈다. 빌드(실제 게임)에서는 무시한다")]
+    [SerializeField] private bool skipInEditor;
+
     private readonly Queue<StoryBeat> pending = new Queue<StoryBeat>();
     private bool running;
 
@@ -44,8 +47,8 @@ public class StoryDirector : MonoBehaviour
     public bool IsStoryNight(int day) =>
         Beats.Any(beat => beat.trigger == StoryTrigger.NightWon && beat.day == day);
 
-    // 순서표가 비어 있으면(테스트 씬 등) 장면 없이 하루만 돈다.
-    private IEnumerable<StoryBeat> Beats => chapter != null ? chapter.Beats : Array.Empty<StoryBeat>();
+    // 순서표가 비어 있거나(테스트 씬 등) 에디터에서 건너뛰기를 켜면 장면 없이 하루만 돈다.
+    private IEnumerable<StoryBeat> Beats => chapter != null && !(skipInEditor && Application.isEditor) ? chapter.Beats : Array.Empty<StoryBeat>();
 
     private void Enqueue(Func<StoryBeat, bool> match)
     {

@@ -212,6 +212,7 @@ public class MakingController : MonoBehaviour
 
         Sandwich done = station.Submit(PlayerName, out TypingVerdict verdict);
         line.SendOn(CurrentZone, done);
+        currentGrid.Confirm();
         Combo.Record(verdict);
         Message = "";
         RefreshGrid();

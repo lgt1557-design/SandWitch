@@ -22,9 +22,15 @@ public class DayController : MonoBehaviour
     [SerializeField] private StaffManager staff;
     [Tooltip("이야기(대화·컷신·영상) 중에는 하루가 멈춘다. 시간대가 바뀔 때와 밤에 이겼을 때 알려 준다")]
     [SerializeField] private StoryDirector story;
+    [Tooltip("설정창이 열린 동안에도 하루가 멈춘다 (이야기 중과 같다)")]
+    [SerializeField] private DaySettingsWindow settings;
     [Tooltip("낮에만 움직이는 것들 (매장, 손님, 조리하는 손, 직원, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
     [SerializeField] private Behaviour[] makingParts;
     [SerializeField] private Camera dayCamera;
+    [Tooltip("낮의 귀(소리를 듣는 곳). 밤 전투 씬은 자기 귀를 가져오므로 밤에는 끈다. 귀가 둘이면 Unity가 경고한다")]
+    [SerializeField] private AudioListener dayListener;
+    [Tooltip("낮의 마우스 입력(EventSystem). 밤 전투 씬은 자기 것을 가져오므로 밤에는 끈다. 둘이면 Unity가 경고한다")]
+    [SerializeField] private GameObject dayMouseInput;
     [Tooltip("화면이 바뀐 직후 Enter를 무시하는 시간. 타이핑하던 Enter로 화면을 넘기지 않게 한다")]
     [SerializeField, Min(0f)] private float enterGuardSeconds = 0.5f;
 
@@ -49,6 +55,9 @@ public class DayController : MonoBehaviour
     public bool CanOpenEarly => Day.Phase == DayPhase.Prep && IsWalking;
     public bool IsWalking => shop.CurrentZone == null;   // 구역에 들어가지 않고 매장을 걸어 다니는 중
 
+    // 하루가 멈춘 동안: 이야기 장면 또는 설정창. 시계, 손님, 직원, 매장이 모두 멈춘다.
+    private bool IsPaused => story.IsBusy || (settings != null && settings.IsOpen);
+
     public const int ReviewsPerPage = 10;
     public int ReviewPageCount => Mathf.Max(1, Mathf.CeilToInt((float)Ledger.Results.Count / ReviewsPerPage));
 
@@ -68,7 +77,9 @@ public class DayController : MonoBehaviour
         line.SandwichCompleted += OnSandwichCompleted;
         customers.Ordering += OnCustomerOrdering;
         supply.Confirmed += OnSupplyConfirmed;
-        story.BusyChanged += OnStoryBusyChanged;
+        story.BusyChanged += OnPauseChanged;
+        if (settings != null)
+            settings.OpenChanged += OnPauseChanged;
     }
 
     private void OnEnable()
@@ -90,7 +101,9 @@ public class DayController : MonoBehaviour
         if (line == null)
             return;
         line.SandwichCompleted -= OnSandwichCompleted;
-        story.BusyChanged -= OnStoryBusyChanged;
+        story.BusyChanged -= OnPauseChanged;
+        if (settings != null)
+            settings.OpenChanged -= OnPauseChanged;
     }
 
     private void Start() => Day.Begin();
@@ -124,8 +137,8 @@ public class DayController : MonoBehaviour
 
     private void Update()
     {
-        if (story.IsBusy)
-            return;   // 이야기 중에는 시계도 손님도 멈춘다 (기획서 4.1 대화창)
+        if (IsPaused)
+            return;   // 이야기 중(기획서 4.1 대화창)과 설정창이 열린 동안에는 시계도 손님도 멈춘다
         ResolveShortages();
         Day.Tick(Time.deltaTime);
     }
@@ -252,15 +265,15 @@ public class DayController : MonoBehaviour
     // 낮에 움직이는 것들은 영업 시간이고 이야기 장면이 아닐 때만 켠다.
     private void ApplyMakingParts()
     {
-        bool making = Day.Phase <= DayPhase.Closing && !story.IsBusy;
+        bool making = Day.Phase <= DayPhase.Closing && !IsPaused;
         foreach (Behaviour part in makingParts)
             part.enabled = making;
     }
 
-    // 이야기가 끝나면, 대화를 끝낸 Enter가 다음 화면까지 넘기지 않게 화면이 바뀐 것으로 친다.
-    private void OnStoryBusyChanged()
+    // 멈춤이 바뀔 때(이야기·설정창). 풀리면 그 Enter가 다음 화면까지 넘기지 않게 화면이 바뀐 것으로 친다.
+    private void OnPauseChanged()
     {
-        if (!story.IsBusy)
+        if (!IsPaused)
             phaseStartedAt = Time.unscaledTime;
         ApplyMakingParts();
     }
@@ -273,7 +286,7 @@ public class DayController : MonoBehaviour
 
     private void OnEnter()
     {
-        if (story.IsBusy || Time.unscaledTime - phaseStartedAt < enterGuardSeconds)
+        if (IsPaused || Time.unscaledTime - phaseStartedAt < enterGuardSeconds)
             return;
 
         switch (Day.Phase)
@@ -299,7 +312,7 @@ public class DayController : MonoBehaviour
 
     private void SkipForTest()
     {
-        if (Debug.isDebugBuild && !story.IsBusy && Day.Phase <= DayPhase.Closing)
+        if (Debug.isDebugBuild && !IsPaused && Day.Phase <= DayPhase.Closing)
             Day.Next();
     }
 
@@ -308,6 +321,7 @@ public class DayController : MonoBehaviour
     private IEnumerator OpenNight()
     {
         yield return new WaitWhile(() => story.IsBusy);   // 밤 시작 장면(모래의 재촉 등)을 먼저 본다
+        SetDayInputs(false);   // 전투 씬의 귀·마우스 입력이 켜지기 전에 끈다
         yield return SceneManager.LoadSceneAsync(rules.nightScene, LoadSceneMode.Additive);
         dayCamera.enabled = false;
 
@@ -325,6 +339,12 @@ public class DayController : MonoBehaviour
         };
     }
 
+    private void SetDayInputs(bool on)
+    {
+        dayListener.enabled = on;
+        dayMouseInput.SetActive(on);
+    }
+
     private IEnumerator CloseNight(BattleOutcome outcome)
     {
         if (outcome == BattleOutcome.Win)
@@ -335,6 +355,7 @@ public class DayController : MonoBehaviour
         DOTween.KillAll();   // 사라질 전투 화면의 연출이 남지 않게 한다
         dayCamera.enabled = true;
         yield return SceneManager.UnloadSceneAsync(rules.nightScene);
+        SetDayInputs(true);   // 전투 씬의 귀·마우스 입력이 사라진 뒤에 켠다
         Day.Next();
     }
 }

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Esc로 여닫는 설정창 (밤전투 9장). 열려 있는 동안 전투가 멈춘다. 멈추는 일은 BattleController가 한다.
+// 조리대 스킨 고르기가 있다 (기획서 4.16, 낮 설정창과 같은 줄).
 // TODO(임시): 회색 임시 UI. 소리·난이도 같은 설정은 나중에 이 창에 넣는다.
 [RequireComponent(typeof(RectTransform))]
 public class BattlePauseWindow : MonoBehaviour
@@ -20,8 +21,9 @@ public class BattlePauseWindow : MonoBehaviour
 
         Text title = TempUi.CreateText(window.transform, "Title", new Vector2(0f, 130f), new Vector2(600f, 70f), 48, TextAnchor.MiddleCenter);
         title.text = "일시정지";
-        TempUi.CreateButton(window.transform, "계속하기 (Esc)", new Vector2(0f, 30f), new Vector2(320f, 70f), 28, controller.TogglePause);
-        retreatButton = TempUi.CreateButton(window.transform, "후퇴", new Vector2(0f, -60f), new Vector2(320f, 70f), 28, controller.Retreat)
+        SkinPicker.Create(window.transform, new Vector2(0f, 40f));
+        TempUi.CreateButton(window.transform, "계속하기 (Esc)", new Vector2(0f, -50f), new Vector2(320f, 70f), 28, controller.TogglePause);
+        retreatButton = TempUi.CreateButton(window.transform, "후퇴", new Vector2(0f, -140f), new Vector2(320f, 70f), 28, controller.Retreat)
             .transform.parent.gameObject;
         window.SetActive(false);
     }

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98940a6fbc553c469760f351b4a80e5, type: 3}
+  m_Name: Skin_Sand
+  m_EditorClassIdentifier: Assembly-CSharp::CounterSkin
+  displayName: "\uBAA8\uB798"
+  counterMaterial: {fileID: 2100000, guid: 5932f41e4c7dca84795742d20cc5b7e0, type: 2}
+  boardMaterial: {fileID: 2100000, guid: 3405e5ca4599e934db34b367de37b11f, type: 2}
+  cellColor: {r: 0.78, g: 0.66, b: 0.45, a: 1}
+  keySounds:
+  - {fileID: 8300000, guid: f6613a5d0edf5eb4b907f722ab0e8838, type: 3}
+  wrongSound: {fileID: 8300000, guid: 65d47bc49aba16a49b159b6125384e3e, type: 3}
+  confirmSound: {fileID: 8300000, guid: 620164f4c6b911546912dac546d4b5e0, type: 3}
+  volume: 0.8
+  pitchJitter: 0.06

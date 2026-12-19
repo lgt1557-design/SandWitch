@@ -23,6 +23,10 @@ public class KeyGridView : MonoBehaviour, IKeyGrid
     [SerializeField] private Color rejectedFlashColor = new Color(0.9f, 0.25f, 0.25f, 1f);
     [SerializeField] private float flashSeconds = 0.15f;
 
+    [Header("소리")]
+    [Tooltip("구역 전용 스킨(손질대: 칼, 포장대: 종이). 있으면 고른 조리대 스킨 대신 이 소리와 위의 칸 색을 쓴다. 비우면 고른 스킨을 따른다 (기획서 4.16)")]
+    [SerializeField] private CounterSkin zoneSkin;
+
     private class Cell
     {
         public Image Background;
@@ -34,12 +38,24 @@ public class KeyGridView : MonoBehaviour, IKeyGrid
 
     private readonly Dictionary<Key, Cell> cells = new Dictionary<Key, Cell>();
     private readonly List<Key> shownKeys = new List<Key>();   // 그리는 칸. 비면 키보드 전체
+    private CounterSkins skins;   // 열린 칸 색과 키 소리 (기획서 4.16). 씬에 없으면 소리 없이 위의 색
 
     private void Awake()
     {
+        skins = CounterSkins.Active;
         if (cells.Count == 0)
             Build();
+        if (skins != null)
+            skins.Changed += RecolorOpenCells;
     }
+
+    private void OnDestroy()
+    {
+        if (skins != null)
+            skins.Changed -= RecolorOpenCells;
+    }
+
+    private Color OpenColor => zoneSkin == null && skins != null && skins.Current != null ? skins.Current.CellColor : openColor;
 
     // 이 칸만 그린다. 위치는 키보드 배치 그대로이고 가운데로 모은다. 비우면 키보드 전체.
     // 손질처럼 일부 칸만 쓰는 화면이 부른다 (기획서 4.5). 칸 목록의 주인은 부르는 쪽이다.
@@ -71,7 +87,7 @@ public class KeyGridView : MonoBehaviour, IKeyGrid
         cell.Open = open;
         cell.LabelText.text = amount.Length > 0 ? $"{label}\n{amount}" : label;
         cell.Background.DOKill();
-        cell.Background.color = open ? openColor : closedColor;
+        cell.Background.color = open ? OpenColor : closedColor;
     }
 
     // 글자만 바꾼다. 반짝임을 끊지 않아서 매 프레임 불러도 된다.
@@ -109,10 +125,30 @@ public class KeyGridView : MonoBehaviour, IKeyGrid
         if (!cells.TryGetValue(key, out Cell cell))
             return;
 
-        Color baseColor = cell.Open ? openColor : closedColor;
+        Color baseColor = cell.Open ? OpenColor : closedColor;
         cell.Background.DOKill();
         cell.Background.color = right ? acceptedFlashColor : rejectedFlashColor;
         cell.Background.DOColor(baseColor, flashSeconds);
+
+        if (cell.Open && skins != null)   // 열리지 않은 칸은 조용하다
+            skins.PlayPress(right, zoneSkin);
+    }
+
+    public void Confirm()
+    {
+        if (skins != null)
+            skins.PlayConfirm(zoneSkin);
+    }
+
+    private void RecolorOpenCells()
+    {
+        foreach (Cell cell in cells.Values)
+        {
+            if (!cell.Open)
+                continue;
+            cell.Background.DOKill();
+            cell.Background.color = OpenColor;
+        }
     }
 
     private void Build()

@@ -10,5 +10,9 @@ public interface IKeyGrid
     void SetCell(Key key, string label, bool open, string amount = "");
 
     // 누른 키의 반응. right: 맞는 키인가. 틀리면(주문에 없거나 더 넣음, 재료 부족, 닫힌 칸) 빨갛게 보인다. 입력을 막지 않는다.
+    // 열린 칸이면 스킨 소리도 낸다(맞으면 키 소리, 틀리면 막히는 소리). 열리지 않은 칸은 조용하다. (기획서 4.16)
     void Flash(Key key, bool right);
+
+    // Enter로 작업이 확정됐을 때의 반응(확정 소리). 덜 됐을 때의 Enter에는 부르지 않는다.
+    void Confirm();
 }

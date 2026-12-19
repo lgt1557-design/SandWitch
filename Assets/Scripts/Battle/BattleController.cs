@@ -182,7 +182,10 @@ public class BattleController : MonoBehaviour
         }
 
         if (Battle.TryExecute())
+        {
             Message = "";
+            grid.Confirm();
+        }
     }
 
     // 체력 칸과 기력 칸은 상태를 보여 주는 UI이기도 하다 (2장).

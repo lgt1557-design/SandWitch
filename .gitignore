@@ -142,3 +142,6 @@ crashlytics-build.properties
 /[Aa]ssets/[Aa]rt.meta
 # Claude Code 개인 설정
 .claude/settings.local.json
+
+# 소리 후보(VARCO 원본·듣기 페이지). 고른 것만 Assets/_Project/Audio에 넣는다
+/Docs/Sound/후보/

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98940a6fbc553c469760f351b4a80e5, type: 3}
+  m_Name: Skin_Zone_Pack
+  m_EditorClassIdentifier: Assembly-CSharp::CounterSkin
+  displayName: "\uD3EC\uC7A5\uB300"
+  counterMaterial: {fileID: 0}
+  cellColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
+  keySounds:
+  - {fileID: 8300000, guid: 25a534eb0a9a0f84a8e933620db5f657, type: 3}
+  wrongSound: {fileID: 8300000, guid: 53e6914e72bdd0f488ec7e8923772640, type: 3}
+  confirmSound: {fileID: 8300000, guid: ac34250e9019651438f7ca263d61a41c, type: 3}
+  volume: 0.8
+  pitchJitter: 0.06
