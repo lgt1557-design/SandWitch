@@ -49,8 +49,24 @@ public class BattleController : MonoBehaviour
         escapeAction.performed += _ => TogglePause();
     }
 
-    private void OnEnable() => escapeAction.Enable();
-    private void OnDisable() => escapeAction.Disable();
+    // 전투 화면이 열려 있나. 낮의 화면(타수 확인용 표시 등)이 밤에 숨을 때 읽는다.
+    public static bool AnyActive => activeCount > 0;
+    private static int activeCount;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetCount() => activeCount = 0;   // 도메인 다시 읽기를 끈 Play에서도 0부터
+
+    private void OnEnable()
+    {
+        activeCount++;
+        escapeAction.Enable();
+    }
+
+    private void OnDisable()
+    {
+        activeCount--;
+        escapeAction.Disable();
+    }
 
     private void Start()
     {
@@ -147,7 +163,7 @@ public class BattleController : MonoBehaviour
 
         grid.Flash(key, result == CommandAddResult.Added);
         if (result == CommandAddResult.NotEnoughStamina)
-            grid.Flash(Key.E, false);   // 기력 칸이 깜빡여 알려 준다 (5.1)
+            grid.Hint(Key.E);   // 기력 칸이 깜빡여 알려 준다 (5.1). 누른 키가 아니라 소리·타수 없음
     }
 
     // 전투가 끝난 화면에 보여 줄 키 안내.

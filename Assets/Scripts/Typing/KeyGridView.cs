@@ -125,13 +125,28 @@ public class KeyGridView : MonoBehaviour, IKeyGrid
         if (!cells.TryGetValue(key, out Cell cell))
             return;
 
-        Color baseColor = cell.Open ? OpenColor : closedColor;
-        cell.Background.DOKill();
-        cell.Background.color = right ? acceptedFlashColor : rejectedFlashColor;
-        cell.Background.DOColor(baseColor, flashSeconds);
-
-        if (cell.Open && skins != null)   // 열리지 않은 칸은 조용하다
+        FlashColor(cell, right ? acceptedFlashColor : rejectedFlashColor);
+        if (!cell.Open)   // 열리지 않은 칸은 조용하고 타수에도 세지 않는다
+            return;
+        if (skins != null)
             skins.PlayPress(right, zoneSkin);
+        if (TypingMeter.Active != null)
+            TypingMeter.Active.Record(right);
+    }
+
+    // 누른 키가 아니라 알림용 빨간 반짝임(예: 기력 부족일 때 기력 칸). 소리도 없고 타수에도 세지 않는다.
+    public void Hint(Key key)
+    {
+        if (cells.TryGetValue(key, out Cell cell))
+            FlashColor(cell, rejectedFlashColor);
+    }
+
+    // 칸을 color로 반짝인 뒤 원래 색(열림/닫힘)으로 돌아간다.
+    private void FlashColor(Cell cell, Color color)
+    {
+        cell.Background.DOKill();
+        cell.Background.color = color;
+        cell.Background.DOColor(cell.Open ? OpenColor : closedColor, flashSeconds);
     }
 
     public void Confirm()

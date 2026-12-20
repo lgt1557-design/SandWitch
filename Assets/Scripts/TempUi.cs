@@ -49,6 +49,17 @@ public static class TempUi
         return text;
     }
 
+    // 설정창의 한 줄: "제목  ◀ 이름 ▶". 이름 글자를 돌려준다. step은 ◀이면 -1, ▶이면 +1로 불린다.
+    public static Text CreateStepperRow(Transform parent, string label, float y, System.Action<int> step)
+    {
+        Text title = CreateText(parent, label, new Vector2(-230f, y), new Vector2(220f, 60f), 28, TextAnchor.MiddleRight);
+        title.text = label;
+        CreateButton(parent, "◀", new Vector2(-60f, y), new Vector2(60f, 60f), 28, () => step(-1));
+        Text name = CreateText(parent, label + " Name", new Vector2(70f, y), new Vector2(180f, 60f), 28, TextAnchor.MiddleCenter);
+        CreateButton(parent, "▶", new Vector2(200f, y), new Vector2(60f, 60f), 28, () => step(1));
+        return name;
+    }
+
     // 누른 버튼이 선택된 채로 남으면 타이핑의 Enter가 그 버튼을 또 누른다. 누른 뒤 선택을 푼다.
     private static void ClearSelection()
     {

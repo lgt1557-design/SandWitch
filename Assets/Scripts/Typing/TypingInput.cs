@@ -13,6 +13,13 @@ public class TypingInput : MonoBehaviour
     public event Action BackspacePressed;
     public event Action EnterPressed;
 
+    // 켜진 TypingInput이 하나라도 있나 = 지금 타이핑 화면에 있나. 측정기(TypingMeter)의 시계가 이때만 흐른다.
+    public static bool AnyEnabled => enabledCount > 0;
+    private static int enabledCount;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetCount() => enabledCount = 0;   // 도메인 다시 읽기를 끈 Play에서도 0부터
+
     private InputAction keyAction;
     private InputAction backspaceAction;
     private InputAction enterAction;
@@ -37,6 +44,7 @@ public class TypingInput : MonoBehaviour
 
     private void OnEnable()
     {
+        enabledCount++;
         keyAction.Enable();
         backspaceAction.Enable();
         enterAction.Enable();
@@ -44,6 +52,7 @@ public class TypingInput : MonoBehaviour
 
     private void OnDisable()
     {
+        enabledCount--;
         keyAction.Disable();
         backspaceAction.Disable();
         enterAction.Disable();

@@ -120,6 +120,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
             Press(slot);
             if (skins != null)
                 skins.PlayPress(right);
+            if (TypingMeter.Active != null)   // 타수·정확도 (기획서 4.16). 닫힌 칸은 세지 않는다
+                TypingMeter.Active.Record(right);
         }
         DOTween.Kill(slot);   // 앞서 틀린 표시가 남아 있으면 멈춘다
         if (right)

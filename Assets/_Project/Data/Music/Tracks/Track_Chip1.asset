@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8813f8a68a17f1847baf3a66e9631652, type: 3}
+  m_Name: Track_Chip1
+  m_EditorClassIdentifier: Assembly-CSharp::MusicTrack
+  displayName: "\uC694\uB9AC 1"
+  bpm: 108.78501
+  beatsPerBar: 4
+  bars: 80
+  variants:
+  - clip: {fileID: 8300000, guid: 816a67bc65d9edd4fa9275728b1c012d, type: 3}
+    tempo: 1
+  - clip: {fileID: 8300000, guid: fa52bb7c26567064caeddc17a86c54a0, type: 3}
+    tempo: 1.1
+  - clip: {fileID: 8300000, guid: 728436eb4e812a8489c76b1d814817a6, type: 3}
+    tempo: 1.2
+  - clip: {fileID: 8300000, guid: 0db091c8480b89c448d1f7ea8e04a4d0, type: 3}
+    tempo: 1.3
+  - clip: {fileID: 8300000, guid: c1aef3b29f089604289cd0e87ffda06a, type: 3}
+    tempo: 1.4
+  stageVariants: 000000000200000004000000

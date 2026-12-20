@@ -607,6 +607,56 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1957147875}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &53869443
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 53869445}
+  - component: {fileID: 53869444}
+  m_Layer: 0
+  m_Name: TypingMusic
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &53869444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 53869443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4ebb8bb90c71b8499d8178dda1f0d59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TypingMusic
+  library: {fileID: 11400000, guid: efdfd6c75780c594586adc701ad744c2, type: 2}
+  rules: {fileID: 11400000, guid: 88ad7a5625bbae249aecd5fafd52d05f, type: 2}
+  volume: 0.5
+  crossfadeSeconds: 0.08
+  fadeSeconds: 1
+  forceStage: -1
+--- !u!4 &53869445
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 53869443}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &54203046
 GameObject:
   m_ObjectHideFlags: 0
@@ -3206,6 +3256,70 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &440263948
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 440263951}
+  - component: {fileID: 440263950}
+  - component: {fileID: 440263949}
+  m_Layer: 0
+  m_Name: TypingMeter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &440263949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 440263948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041cee2010f8bd745b124e2c5cb699c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TypingMeterView
+  show: 1
+  showInBattle: 0
+  fontSize: 22
+  color: {r: 1, g: 1, b: 1, a: 0.8}
+  margin: {x: 16, y: 12}
+--- !u!114 &440263950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 440263948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9ae49556d3fba442ae7516213fb9cb1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TypingMeter
+  windowSeconds: 10
+  minSeconds: 3
+--- !u!4 &440263951
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 440263948}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &456558657
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8410,6 +8524,7 @@ MonoBehaviour:
   - {fileID: 2049669024}
   - {fileID: 2030995936}
   - {fileID: 1957147876}
+  music: {fileID: 53869444}
   dayCamera: {fileID: 123578148}
   dayListener: {fileID: 123578153}
   dayMouseInput: {fileID: 1150133098}
@@ -10754,3 +10869,5 @@ SceneRoots:
   - {fileID: 1819069855}
   - {fileID: 55215340}
   - {fileID: 1844196201}
+  - {fileID: 440263951}
+  - {fileID: 53869445}

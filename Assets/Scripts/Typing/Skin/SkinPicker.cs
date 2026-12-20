@@ -22,11 +22,7 @@ public class SkinPicker : MonoBehaviour
     private void Build()
     {
         skins = CounterSkins.Active;
-        Text title = TempUi.CreateText(transform, "Title", new Vector2(-230f, 0f), new Vector2(220f, 60f), 28, TextAnchor.MiddleRight);
-        title.text = "조리대 스킨";
-        TempUi.CreateButton(transform, "◀", new Vector2(-60f, 0f), new Vector2(60f, 60f), 28, () => Step(-1));
-        nameText = TempUi.CreateText(transform, "Name", new Vector2(70f, 0f), new Vector2(180f, 60f), 28, TextAnchor.MiddleCenter);
-        TempUi.CreateButton(transform, "▶", new Vector2(200f, 0f), new Vector2(60f, 60f), 28, () => Step(1));
+        nameText = TempUi.CreateStepperRow(transform, "조리대 스킨", 0f, Step);
         ShowName();
     }
 

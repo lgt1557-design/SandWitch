@@ -26,6 +26,8 @@ public class DayController : MonoBehaviour
     [SerializeField] private DaySettingsWindow settings;
     [Tooltip("낮에만 움직이는 것들 (매장, 손님, 조리하는 손, 직원, 제조 라인, 제조 화면). 마감 화면과 밤에는 멈춘다")]
     [SerializeField] private Behaviour[] makingParts;
+    [Tooltip("실시간 음악(기획서 4.16). 가게에서 일하는 시간(준비 ~ 마감 주문 처리)에만 틀고, 이야기 장면 중에는 끈다. 비우면 음악 없음")]
+    [SerializeField] private TypingMusic music;
     [SerializeField] private Camera dayCamera;
     [Tooltip("낮의 귀(소리를 듣는 곳). 밤 전투 씬은 자기 귀를 가져오므로 밤에는 끈다. 귀가 둘이면 Unity가 경고한다")]
     [SerializeField] private AudioListener dayListener;
@@ -255,6 +257,7 @@ public class DayController : MonoBehaviour
         bool open = Day.Phase != DayPhase.Prep;
         staff.IsOpen = open;
         shop.IsOpen = open;
+        ApplyMusic();
 
         if (Day.Phase == DayPhase.Order)
             supply.Open();
@@ -276,6 +279,15 @@ public class DayController : MonoBehaviour
         if (!IsPaused)
             phaseStartedAt = Time.unscaledTime;
         ApplyMakingParts();
+        ApplyMusic();
+    }
+
+    // 음악은 영업 시간(준비 ~ 마감 주문 처리)에 튼다. 이야기 장면 중에는 서서히 끈다.
+    // 설정창이 열린 동안에는 계속 튼다(곡을 바꿔 들어 볼 수 있게).
+    private void ApplyMusic()
+    {
+        if (music != null)
+            music.SetPlaying(Day.Phase <= DayPhase.Closing && !story.IsBusy);
     }
 
     private void OnSupplyConfirmed(int cost)

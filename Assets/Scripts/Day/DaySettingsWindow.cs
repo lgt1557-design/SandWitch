@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 낮의 설정창. 매장을 걸어 다닐 때 Esc로 연다(여는 일은 ShopController). 열린 동안 하루가 멈춘다(멈추는 일은 DayController).
-// 지금은 조리대 스킨 고르기만 있다. (기획서 4.16)
+// 조리대 스킨과 음악(장르·곡) 고르기가 있다. (기획서 4.16)
 // TODO(임시): 회색 임시 UI. 밤의 설정창(BattlePauseWindow)과 같은 모양.
 [RequireComponent(typeof(RectTransform))]
 public class DaySettingsWindow : MonoBehaviour
@@ -24,10 +24,11 @@ public class DaySettingsWindow : MonoBehaviour
         shade.raycastTarget = true;
         window = shade.gameObject;
 
-        Text title = TempUi.CreateText(window.transform, "Title", new Vector2(0f, 130f), new Vector2(600f, 70f), 48, TextAnchor.MiddleCenter);
+        Text title = TempUi.CreateText(window.transform, "Title", new Vector2(0f, 200f), new Vector2(600f, 70f), 48, TextAnchor.MiddleCenter);
         title.text = "설정";
-        SkinPicker.Create(window.transform, new Vector2(0f, 30f));
-        TempUi.CreateButton(window.transform, "계속하기 (Esc)", new Vector2(0f, -70f), new Vector2(320f, 70f), 28, Close);
+        SkinPicker.Create(window.transform, new Vector2(0f, 100f));
+        MusicPicker.Create(window.transform, new Vector2(0f, 30f));
+        TempUi.CreateButton(window.transform, "계속하기 (Esc)", new Vector2(0f, -150f), new Vector2(320f, 70f), 28, Close);
         window.SetActive(false);
 
         // 닫는 Esc는 열려 있을 때만 듣는다. 여는 Esc는 매장(ShopController)이 듣는다: 구역 안의 Esc는 구역에서 나오는 키라서.

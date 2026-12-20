@@ -1,0 +1,265 @@
+using System;
+using UnityEngine;
+
+// 실시간 음악 B 방식: 최근 타수(TypingMeter)로 음악 단계를 정하고, 단계가 바뀌면 다음 마디 첫 박에서
+// 같은 곡의 다른 빠르기 파일로 바꿔 튼다. 곡의 같은 자리에서 이어지므로 빨라지기만 한 것처럼 들린다. (기획서 4.16)
+// 지금 고른 장르·곡의 주인이기도 하다. 설정창(MusicPicker)이 바꾸면 서서히 줄였다가 새 곡을 처음부터 튼다. 고른 것은 저장한다.
+// 언제 틀지는 이 음악을 쓰는 쪽이 SetPlaying으로 정한다(낮: DayController가 영업 시간에 켠다).
+// 박자는 오디오 시계(AudioSettings.dspTime)로 맞춘다. 프레임과 상관없이 정확한 때에 바뀐다.
+// 메모리: 곡 파일은 미리 읽지 않게(Preload Audio Data 끔) 가져오고, 지금 곡의 파일만 읽어 둔다.
+[DefaultExecutionOrder(-100)]   // 설정창(MusicPicker)이 Awake에서 찾기 전에 먼저 자리를 잡는다
+public class TypingMusic : MonoBehaviour
+{
+    public static TypingMusic Active { get; private set; }
+
+    private const string SaveGenreKey = "MusicGenre";
+    private const string SaveTrackKey = "MusicTrack";
+
+    [SerializeField] private MusicLibrary library;
+    [SerializeField] private MusicStageRules rules;
+    [SerializeField, Range(0f, 1f)] private float volume = 0.5f;   // TODO(임시)
+    [Tooltip("파일을 바꿀 때 겹쳐 넘기는 시간(초). 짧을수록 딱 끊기고, 길수록 두 빠르기가 섞여 들린다")]
+    [SerializeField, Min(0.01f)] private float crossfadeSeconds = 0.08f;
+    [Tooltip("켜고 끌 때, 곡을 바꿀 때 서서히 작아지고 커지는 시간(초)")]
+    [SerializeField, Min(0.01f)] private float fadeSeconds = 1f;
+
+    [Header("확인용")]
+    [Tooltip("0 이상이면 타수와 상관없이 이 단계로 튼다(0 보통, 1 빠름, 2 최고). -1이면 타수를 따른다")]
+    [SerializeField] private int forceStage = -1;
+
+    private const double ScheduleLead = 0.1;   // 이보다 가까운 마디는 준비가 늦을 수 있어 다음 마디로 넘긴다
+
+    private class Voice
+    {
+        public AudioSource Source;
+        public MusicTrack.Variant Variant;
+        public double StartDsp;   // 이 파일이 울리기 시작하는 오디오 시각
+        public double StartBeat;  // 그 시각의 곡 안 박 위치(0부터)
+    }
+
+    private Voice current;
+    private Voice next;           // 다음 마디에서 넘겨받을 파일. 겹쳐 넘기기가 끝나면 current가 된다
+    private readonly Voice[] voices = new Voice[2];
+    private MusicStageTracker tracker;
+    private bool playing;
+    private bool trackChanging;   // 곡을 바꾸는 중: 다 줄어들면 새 곡을 튼다
+    private float master;         // 켜고 끌 때의 크기(0~1)
+    private MusicTrack loadedTrack;
+
+    public int GenreIndex { get; private set; }
+    public int TrackIndex { get; private set; }
+    public MusicLibrary.Genre Genre => library != null && GenreIndex < library.genres.Count ? library.genres[GenreIndex] : null;
+    public MusicTrack Track => Genre != null && TrackIndex < Genre.tracks.Count ? Genre.tracks[TrackIndex] : null;
+    public int Stage => forceStage >= 0 ? forceStage : tracker.Stage;
+
+    public event Action Changed;
+
+    private void Awake()
+    {
+        if (Active != null && Active != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Active = this;
+
+        tracker = new MusicStageTracker(rules);
+        for (int i = 0; i < voices.Length; i++)
+        {
+            var source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = true;
+            voices[i] = new Voice { Source = source };
+        }
+
+        int genre = PlayerPrefs.GetInt(SaveGenreKey, 0);
+        Select(genre, PlayerPrefs.GetInt(SaveTrackKey, 0));
+    }
+
+    private void OnDestroy()
+    {
+        if (Active == this)
+            Active = null;
+        LoadTrack(null);
+    }
+
+    public void SetPlaying(bool on)
+    {
+        if (on == playing)
+            return;
+        playing = on;
+        if (on && current == null)
+            Begin(true);
+    }
+
+    // 설정창: 다음(+1) / 이전(-1) 장르. 장르를 바꾸면 그 장르의 첫 곡.
+    public void StepGenre(int direction)
+    {
+        int count = library != null ? library.genres.Count : 0;
+        if (count > 0)
+            ChangeTo((GenreIndex + direction + count) % count, 0);
+    }
+
+    // 설정창: 지금 장르 안에서 다음(+1) / 이전(-1) 곡.
+    public void StepTrack(int direction)
+    {
+        int count = Genre != null ? Genre.tracks.Count : 0;
+        if (count > 0)
+            ChangeTo(GenreIndex, (TrackIndex + direction + count) % count);
+    }
+
+    private void ChangeTo(int genre, int track)
+    {
+        Select(genre, track);
+        PlayerPrefs.SetInt(SaveGenreKey, GenreIndex);
+        PlayerPrefs.SetInt(SaveTrackKey, TrackIndex);
+        if (current != null)
+            trackChanging = true;   // 틀고 있으면 서서히 줄인 뒤 새 곡으로(Update). 안 틀면 다음에 틀 때 읽는다(Begin)
+        Changed?.Invoke();
+    }
+
+    private void Select(int genre, int track)
+    {
+        int genres = library != null ? library.genres.Count : 0;
+        GenreIndex = genres > 0 ? Mathf.Clamp(genre, 0, genres - 1) : 0;
+        int tracks = Genre != null ? Genre.tracks.Count : 0;
+        TrackIndex = tracks > 0 ? Mathf.Clamp(track, 0, tracks - 1) : 0;
+    }
+
+    private void Update()
+    {
+        bool audible = playing && !trackChanging;
+        master = Mathf.MoveTowards(master, audible ? 1f : 0f, Time.unscaledDeltaTime / fadeSeconds);
+        if (current == null)
+            return;
+        if (master <= 0f && (trackChanging || !playing))
+        {
+            StopAll();
+            if (trackChanging)
+            {
+                trackChanging = false;
+                if (playing)
+                    Begin(false);   // 단계는 그대로 두고 새 곡을 처음부터
+            }
+            return;
+        }
+
+        // 버티기 시계도 타수 시계처럼 타이핑 화면에 있을 때만 흐른다. 걸어 다니는 동안 멈춘 타수로 단계가 바뀌지 않게.
+        TypingMeter meter = TypingMeter.Active;
+        if (meter != null && TypingInput.AnyEnabled)
+            tracker.Update(meter.KeysPerMinute, Time.unscaledDeltaTime);
+
+        if (next == null && !trackChanging)
+        {
+            MusicTrack.Variant wanted = loadedTrack.ForStage(Stage);
+            if (wanted != null && wanted != current.Variant)
+                ScheduleSwitch(wanted);
+        }
+        ApplyVolumes();
+    }
+
+    // 지금 곡을 처음부터 튼다. resetStage면 보통 단계부터(영업 시작), 아니면 지금 단계 그대로(곡만 바꿀 때).
+    private void Begin(bool resetStage)
+    {
+        if (resetStage)
+            tracker.Reset();
+        LoadTrack(Track);
+        MusicTrack.Variant first = loadedTrack != null ? loadedTrack.ForStage(Stage) : null;
+        if (first == null || first.clip == null)
+            return;
+        current = voices[0];
+        StartVoice(current, first, AudioSettings.dspTime + ScheduleLead, 0);
+    }
+
+    // 지금 곡의 파일만 메모리에 둔다. 다른 곡의 파일은 내린다.
+    private void LoadTrack(MusicTrack track)
+    {
+        if (track == loadedTrack)
+            return;
+        SetLoaded(loadedTrack, false);
+        loadedTrack = track;
+        SetLoaded(loadedTrack, true);
+    }
+
+    // 빠르기별 파일을 모두 읽는다(Play 중에 단계별 파일 번호를 바꿔 들어 볼 수 있게).
+    private static void SetLoaded(MusicTrack track, bool load)
+    {
+        if (track == null)
+            return;
+        foreach (MusicTrack.Variant variant in track.variants)
+        {
+            if (variant.clip == null)
+                continue;
+            if (load)
+                variant.clip.LoadAudioData();
+            else
+                variant.clip.UnloadAudioData();
+        }
+    }
+
+    // 다음 마디 첫 박에 wanted 파일의 같은 자리에서 이어서 튼다.
+    private void ScheduleSwitch(MusicTrack.Variant wanted)
+    {
+        if (wanted.clip == null)
+            return;
+        double now = AudioSettings.dspTime;
+        double secondsPerBeat = loadedTrack.SecondsPerBeat(current.Variant);
+        double beatNow = current.StartBeat + (now - current.StartDsp) / secondsPerBeat;
+        double barBeat = (Math.Floor(beatNow / loadedTrack.beatsPerBar) + 1) * loadedTrack.beatsPerBar;
+        double switchDsp = current.StartDsp + (barBeat - current.StartBeat) * secondsPerBeat;
+        if (switchDsp - now < ScheduleLead)
+        {
+            barBeat += loadedTrack.beatsPerBar;
+            switchDsp += loadedTrack.beatsPerBar * secondsPerBeat;
+        }
+
+        next = current == voices[0] ? voices[1] : voices[0];
+        StartVoice(next, wanted, switchDsp, barBeat);
+        current.Source.SetScheduledEndTime(switchDsp + crossfadeSeconds);
+    }
+
+    private void StartVoice(Voice voice, MusicTrack.Variant variant, double startDsp, double startBeat)
+    {
+        AudioClip clip = variant.clip;
+        double loopBeat = startBeat % loadedTrack.TotalBeats;
+        int sample = (int)(loopBeat * loadedTrack.SecondsPerBeat(variant) * clip.frequency);
+
+        voice.Variant = variant;
+        voice.StartDsp = startDsp;
+        voice.StartBeat = startBeat;
+        voice.Source.Stop();
+        voice.Source.clip = clip;
+        voice.Source.timeSamples = Mathf.Clamp(sample, 0, clip.samples - 1);
+        voice.Source.volume = 0f;
+        voice.Source.PlayScheduled(startDsp);
+    }
+
+    // 겹쳐 넘기는 동안 앞 파일은 작아지고 뒤 파일은 커진다. 끝나면 뒤 파일이 지금 파일이 된다.
+    private void ApplyVolumes()
+    {
+        float level = volume * master;
+        if (next == null)
+        {
+            current.Source.volume = level;
+            return;
+        }
+
+        double t = (AudioSettings.dspTime - next.StartDsp) / crossfadeSeconds;
+        float mix = Mathf.Clamp01((float)t);
+        next.Source.volume = level * mix;
+        current.Source.volume = level * (1f - mix);
+        if (mix >= 1f)
+        {
+            current.Source.Stop();
+            current = next;
+            next = null;
+        }
+    }
+
+    private void StopAll()
+    {
+        foreach (Voice voice in voices)
+            voice.Source.Stop();
+        current = next = null;
+    }
+}

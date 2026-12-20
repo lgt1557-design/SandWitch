@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8813f8a68a17f1847baf3a66e9631652, type: 3}
+  m_Name: Track_Feast2
+  m_EditorClassIdentifier: Assembly-CSharp::MusicTrack
+  displayName: "\uC120\uC220\uC9D1 2"
+  bpm: 107.525
+  beatsPerBar: 4
+  bars: 64
+  variants:
+  - clip: {fileID: 8300000, guid: 06904661a485d914a985ba39f9943985, type: 3}
+    tempo: 1
+  - clip: {fileID: 8300000, guid: 6856d3a6e166672408b0040f02ce7f92, type: 3}
+    tempo: 1.1
+  - clip: {fileID: 8300000, guid: b9bf982fa34d64a4ebd789d952faf5da, type: 3}
+    tempo: 1.2
+  - clip: {fileID: 8300000, guid: 6ac95627613c4b240aa4e68af668d028, type: 3}
+    tempo: 1.3
+  - clip: {fileID: 8300000, guid: d3e10946dad354249b728f58452b78cc, type: 3}
+    tempo: 1.4
+  stageVariants: 000000000200000004000000
