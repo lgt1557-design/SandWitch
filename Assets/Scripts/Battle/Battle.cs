@@ -53,6 +53,7 @@ public class Battle
     public event Action<int> PlayerDamaged;
     public event Action<BattleEnemy, int> EnemyDamaged;
     public event Action<BattleEnemy> EnemyBlocked;
+    public event Action<BattleStep> StepStarted;   // 시간이 걸리는 플레이어 행동(이동·스킬·회복)이 시작될 때. 3D 무대가 동작을 튼다
 
     public Battle(BattleRules rules, IEnumerable<EnemyPlacement> placements)
     {
@@ -150,6 +151,7 @@ public class Battle
             if (stepLeft > 0f)
             {
                 CurrentStep = step;
+                StepStarted?.Invoke(step);
                 return;
             }
             FinishStep(step);   // 가드, 기력 스킬: 실행 시간이 없어 바로 발동
