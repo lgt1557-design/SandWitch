@@ -39,24 +39,26 @@ public class Customer : MonoBehaviour
         label.text = $"#{number}";
     }
 
-    public void WalkTo(Vector3 point)
+    // 점들을 차례로 지나 걷는다. 마지막 점이 도착지다.
+    public void WalkTo(params Vector3[] points)
     {
         path.Clear();
-        path.Enqueue(point);
+        foreach (Vector3 point in points)
+            path.Enqueue(point);
     }
 
-    public void TakeFoodAndLeave(Vector3 pickup, Vector3 door)
+    // way: 음식을 받는 곳, 그다음 나가는 길(마지막이 문)
+    public void TakeFoodAndLeave(params Vector3[] way)
     {
         takesFood = true;
-        WalkTo(pickup);
-        path.Enqueue(door);
+        WalkTo(way);
         leaving = true;
     }
 
-    public void LeaveEmptyHanded(Vector3 door)
+    public void LeaveEmptyHanded(params Vector3[] way)
     {
         label.text = "";
-        WalkTo(door);
+        WalkTo(way);
         leaving = true;
     }
 

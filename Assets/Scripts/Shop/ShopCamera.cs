@@ -20,6 +20,9 @@ public class ShopCamera : MonoBehaviour
     [Tooltip("매장 화면으로 돌아오는 시간")]
     [SerializeField, Min(0f)] private float leaveSeconds = 0.3f;
 
+    [Tooltip("작업 화면에서만 안 그리는 물체. 조리대 뒤 가운데 벽처럼 작업 카메라 바로 앞을 가리는 벽 (구현 중 결정 2026-12-21)")]
+    [SerializeField] private Renderer[] hiddenInZone;
+
     private Quaternion followRotation;
     private Vector3 velocity;
     private bool following = true;
@@ -41,16 +44,25 @@ public class ShopCamera : MonoBehaviour
     public void ShowZone(ShopZone zone)
     {
         following = false;
+        SetHidden(true);
         MoveTo(zone.ViewPoint.position, zone.ViewPoint.rotation, enterSeconds, enterEase);
     }
 
     public void ShowShop()
     {
+        SetHidden(false);
         MoveTo(FollowPosition, followRotation, leaveSeconds, Ease.OutQuad).OnComplete(() =>
         {
             velocity = Vector3.zero;
             following = true;
         });
+    }
+
+    private void SetHidden(bool hidden)
+    {
+        foreach (Renderer target in hiddenInZone)
+            if (target != null)
+                target.enabled = !hidden;
     }
 
     private Tween MoveTo(Vector3 position, Quaternion rotation, float seconds, Ease ease)

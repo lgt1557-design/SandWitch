@@ -9,9 +9,14 @@ public class PlayerMover : MonoBehaviour
     [Tooltip("1초에 가는 거리(m). 임시값")]
     [SerializeField, Min(0f)] private float speed = 9f;
     [SerializeField] private Transform viewCamera;
+    [Tooltip("걷기(Walk)·대기(Idle) 동작을 틀 주인공 모형. 비워 두면 건너뛴다")]
+    [SerializeField] private Animator model;
+    [Tooltip("TODO(임시): 걷는 동작의 빠르기 배율. 걷는 속도(임시 9m/s)가 동작보다 훨씬 빨라 발이 미끄러져 보여서 올려 둠")]
+    [SerializeField, Min(0.1f)] private float walkAnimRate = 2f;
 
     private CharacterController body;
     private InputAction moveAction;
+    private bool walking;
 
     private void Awake()
     {
@@ -25,7 +30,11 @@ public class PlayerMover : MonoBehaviour
     }
 
     private void OnEnable() => moveAction.Enable();
-    private void OnDisable() => moveAction.Disable();
+    private void OnDisable()
+    {
+        moveAction.Disable();
+        SetWalking(false);   // 구역에 들어가 걷기가 꺼지면 선다
+    }
     private void OnDestroy() => moveAction.Dispose();
 
     private void Update() => Move(moveAction.ReadValue<Vector2>());
@@ -36,5 +45,15 @@ public class PlayerMover : MonoBehaviour
         body.SimpleMove(direction * speed);
         if (direction != Vector3.zero)
             transform.forward = direction;
+        SetWalking(direction != Vector3.zero);
+    }
+
+    private void SetWalking(bool on)
+    {
+        if (model == null || on == walking)
+            return;
+        walking = on;
+        model.speed = on ? walkAnimRate : 1f;
+        model.CrossFadeInFixedTime(on ? "Walk" : "Idle", 0.15f);
     }
 }

@@ -27,6 +27,10 @@ public class CustomerFloor : MonoBehaviour
     [SerializeField, Min(0.1f)] private float lineGap = 1.6f;
     [Tooltip("음식을 기다리는 곳. 손님 한도(DayRules)만큼 필요하다. 앞에 있는 곳부터 채운다")]
     [SerializeField] private Transform[] waitSpots;
+    [Tooltip("주문대에서 기다리는 자리로 갈 때 거치는 통로 (탁자를 뚫고 가지 않게). 비워 두면 곧장 간다")]
+    [SerializeField] private Transform toWaitAisle;
+    [Tooltip("나갈 때 거치는 통로. 비워 두면 곧장 문으로 간다")]
+    [SerializeField] private Transform toExitAisle;
 
     private readonly List<Customer> inLine = new List<Customer>();   // 키오스크 차례를 기다리는 손님
     private Customer[] atKiosk;
@@ -72,20 +76,20 @@ public class CustomerFloor : MonoBehaviour
             return;
         }
         atWaitSpot[spot] = customer;
-        customer.WalkTo(waitSpots[spot].position);
+        customer.WalkTo(Via(toWaitAisle, waitSpots[spot].position));
     }
 
     // 팔 수 있는 메뉴가 없어 주문하지 못한 손님을 내보낸다.
-    public void SendAway(Customer customer) => customer.LeaveEmptyHanded(exit.position);
+    public void SendAway(Customer customer) => customer.LeaveEmptyHanded(Via(toWaitAisle, ExitWay()));
 
     // 환불 후 다시 주문해 번호가 바뀌었다. 자리는 그대로다.
     public void ChangeOrder(int oldNumber, int newNumber) => Find(oldNumber)?.SetOrder(newNumber);
 
     // 음식이 나왔다. 먼저 완성된 손님이 먼저 받는다.
-    public void Serve(int orderNumber) => Release(orderNumber)?.TakeFoodAndLeave(pickup.position, exit.position);
+    public void Serve(int orderNumber) => Release(orderNumber)?.TakeFoodAndLeave(Via(pickup, ExitWay()));
 
     // 음식을 받지 못하고 끝난 주문 (환불).
-    public void SendAway(int orderNumber) => Release(orderNumber)?.LeaveEmptyHanded(exit.position);
+    public void SendAway(int orderNumber) => Release(orderNumber)?.LeaveEmptyHanded(ExitWay());
 
     private void Update()
     {
@@ -121,6 +125,19 @@ public class CustomerFloor : MonoBehaviour
         Customer customer = atKiosk[kiosk];
         atKiosk[kiosk] = null;
         Ordering?.Invoke(customer);
+    }
+
+    private Vector3[] ExitWay() => Via(toExitAisle, exit.position);
+
+    // 지점이 있으면 먼저 거쳐 가는 길을 만든다.
+    private static Vector3[] Via(Transform first, params Vector3[] rest)
+    {
+        if (first == null)
+            return rest;
+        var way = new Vector3[rest.Length + 1];
+        way[0] = first.position;
+        rest.CopyTo(way, 1);
+        return way;
     }
 
     private Vector3 LinePoint(int index) => kioskLine.position + kioskLine.right * (lineGap * index);
