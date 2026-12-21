@@ -9,7 +9,7 @@ using UnityEngine;
 // TODO(임시): 회색 임시 UI용 글자(legacy Text 리치 텍스트). 2주차 HTML 시안 후 아이콘으로 바꾼다.
 public static class WorkSheetText
 {
-    public static string Build(WorkOrder order, WorkSession session)
+    public static string Build(WorkOrder order, WorkSession session, bool withFooter = true)
     {
         var sb = new StringBuilder();
         sb.AppendLine($"<b>{order.Title}</b>");
@@ -37,7 +37,7 @@ public static class WorkSheetText
             sb.AppendLine();
         }
 
-        if (!string.IsNullOrEmpty(order.Footer))
+        if (withFooter && !string.IsNullOrEmpty(order.Footer))
             sb.Append(order.Footer);
         return sb.ToString().TrimEnd();
     }

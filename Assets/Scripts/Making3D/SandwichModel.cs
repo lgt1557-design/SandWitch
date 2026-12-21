@@ -22,6 +22,7 @@ public class SandwichModel : MonoBehaviour
         public MeshRenderer Renderer;
         public PieceState State;
         public int Slot;
+        public int Layer = -1;   // 순서가 있는 주문: 쌓인 순서(구역마다 0부터). -1이면 종류마다 정해진 높이
     }
 
     private const float FollowRate = 18f;   // 떠 있는 재료가 새 자리로 따라가는 빠르기 (재료가 늘고 줄 때만 움직인다)
@@ -181,7 +182,12 @@ public class SandwichModel : MonoBehaviour
         foreach (PieceView piece in late)
             piece.Transform.localPosition = FloatPosition(piece, kinds);
 
-        List<PieceView> order = floating.OrderBy(piece => piece.Look.height).ToList();
+        // 순서가 있는 주문(1·2단계)은 누른 순서대로, 아니면 아래 층 재료부터 (기획서 4.2)
+        bool ordered = sandwich != null && sandwich.Order.Shape.InOrder;
+        List<PieceView> order = ordered ? InPressedOrder(floating) : floating.OrderBy(piece => piece.Look.height).ToList();
+        if (ordered)
+            foreach (PieceView piece in order)
+                piece.Layer = pieces.Count(other => other != piece && other.Layer >= 0 && SameZone(other, piece));
         floating.Clear();
         float end = after;
         for (int i = 0; i < order.Count; i++)
@@ -268,8 +274,32 @@ public class SandwichModel : MonoBehaviour
         float x = ((count - 1) * 0.5f - piece.Slot) * spacing;
         float wobble = (piece.Slot % 2 == 0 ? 1f : -1f) * 0.004f;   // 겹친 장이 깜빡이지 않게 살짝 엇갈린다
         float baseHeight = piece.Ingredient.Zone == ZoneType.Meat ? 0f : -look.VegBase;
-        return new Vector3(x, baseHeight + piece.Look.height + Mathf.Abs(wobble) * 0.5f, piece.Look.depth + wobble);
+        float height = piece.Layer >= 0 ? StackStart(piece) + piece.Layer * look.OrderedLayerGap : piece.Look.height;
+        return new Vector3(x, baseHeight + height + Mathf.Abs(wobble) * 0.5f, piece.Look.depth + wobble);
     }
+
+    // 떨어질 재료를 누른 순서대로. 마지막 키와 Enter가 같은 프레임이면 일부가 여기서 늦게 만들어지므로 샌드위치의 기록을 따른다.
+    private List<PieceView> InPressedOrder(List<PieceView> landing)
+    {
+        var left = new List<PieceView>(landing);
+        var result = new List<PieceView>();
+        foreach (IngredientData item in sandwich.Stacked)
+        {
+            int index = left.FindIndex(piece => piece.Ingredient == item);
+            if (index < 0)
+                continue;
+            result.Add(left[index]);
+            left.RemoveAt(index);
+        }
+        result.AddRange(left);
+        return result;
+    }
+
+    private static bool SameZone(PieceView a, PieceView b) => a.Ingredient.Zone == b.Ingredient.Zone;
+
+    // 순서대로 쌓을 때 첫 장의 높이: 그 구역에 놓인 재료 중 가장 낮은 층
+    private float StackStart(PieceView piece) =>
+        pieces.Where(other => SameZone(other, piece)).Min(other => other.Look.height);
 
     // 떠 있는 재료는 종류마다 한 줄씩: 아래 층 재료일수록 낮은 줄. 같은 종류는 같은 줄에 빵 길이를 따라 놓인다.
     private List<IngredientData> FloatKinds() => floating

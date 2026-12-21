@@ -40,7 +40,7 @@ public class MakeJob : StaffJob
         if (station.Current == null)
         {
             // 걸어오는 사이 플레이어가 맡았거나 재료가 떨어졌으면 다른 일을 찾는다.
-            if (!CanStart(station, line) || !station.TryClaim(out _))
+            if (!CanStart(station, line) || !station.TryClaim(Time.time, out _))
                 return true;
             workLeft = rules.MakeSecondsOf(Zone) / member.Data.Speed;
             workTotal = Mathf.Max(0.01f, workLeft);
@@ -55,7 +55,7 @@ public class MakeJob : StaffJob
         if (line.CanSendOn(Zone, station.Current, out _))
         {
             PlaceIngredients(station.Current, station.Zone, member.Data.Accuracy);
-            line.SendOn(Zone, station.Submit(member.Data.DisplayName, out _));
+            line.SendOn(Zone, station.Submit(member.Data.DisplayName, Time.time, out _));
         }
         return true;
     }

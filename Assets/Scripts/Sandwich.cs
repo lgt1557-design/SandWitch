@@ -40,6 +40,8 @@ public class Sandwich
     private readonly List<PlacedIngredient> floating = new List<PlacedIngredient>();
     private readonly Dictionary<IngredientData, int> confirmed = new Dictionary<IngredientData, int>();
     private readonly Dictionary<ZoneType, string> makers = new Dictionary<ZoneType, string>();
+    private readonly HashSet<string> wrongGroups = new HashSet<string>();
+    private readonly List<IngredientData> stacked = new List<IngredientData>();
 
     public SandwichOrder Order { get; private set; }
     public SandwichRecipe Recipe => Order.Recipe;
@@ -48,6 +50,8 @@ public class Sandwich
     public IReadOnlyList<PlacedIngredient> Floating => floating;
     public IReadOnlyDictionary<IngredientData, int> Confirmed => confirmed;
     public IReadOnlyDictionary<ZoneType, string> Makers => makers;   // 구역마다 확정한 사람 (리뷰용, 기획서 4.4)
+    public IReadOnlyCollection<string> WrongGroups => wrongGroups;   // 작업서 판정에서 틀린 묶음(Meat 등). 순서가 틀린 것은 재료 수만으로는 모르므로 판정(SandwichJudge)이 함께 본다
+    public IReadOnlyList<IngredientData> Stacked => stacked;   // 확정된 재료를 누른 순서대로 (순서가 있는 주문은 이 순서로 쌓인다)
     public bool IsBurnt { get; private set; }   // 화덕에서 보존 시간을 넘겼다. 그래도 팔고, 리뷰에서 별이 깎인다 (4.3)
 
     public void MarkBurnt() => IsBurnt = true;
@@ -161,11 +165,13 @@ public class Sandwich
     }
 
     // Enter: 떠 있는 재료를 빵 위에 쌓고, 안 쓴 예약분을 통에 돌려준다. 이후로는 되돌릴 수 없다.
-    public void ConfirmZone(string maker)
+    public void ConfirmZone(string maker, IEnumerable<string> wrongInZone)
     {
         makers[ReservedZone.Type] = maker;
+        wrongGroups.UnionWith(wrongInZone);
         foreach (PlacedIngredient placed in floating)
         {
+            stacked.Add(placed.Ingredient);
             confirmed.TryGetValue(placed.Ingredient, out int count);
             confirmed[placed.Ingredient] = count + 1;
         }
@@ -188,6 +194,9 @@ public class Sandwich
         ReservedZone = null;
     }
 
+    // 주문서에 쓰는 메뉴 이름. 4단계 스페셜은 메뉴 이름 대신 Special (게임데이터 3.5).
+    public string MenuName => Order.Shape.IsSpecial ? "Special" : Recipe.DisplayName;
+
     // 이 구역의 작업서. 주문서에는 그 단계에 필요한 줄만 보인다 (고기 구역: Meat·Cheese).
     public WorkOrder BuildWorkOrder(ZoneType zone)
     {
@@ -196,11 +205,34 @@ public class Sandwich
                                 .Where(category => IngredientData.ZoneOf(category) == zone)
                                 .Select(category => category.ToString());
 
-        var lines = RequiredIn(zone)
-                    .Select(pair => new WorkOrderLine(pair.Key.Category.ToString(), pair.Key,
-                                                      pair.Key.DisplayName, pair.Value));
+        bool ordered = Order.Shape.InOrder && zone != ZoneType.Packaging;   // 포장(사이드)은 단계와 상관없이 순서 자유
+        IEnumerable<WorkOrderLine> lines = ordered
+            ? Runs(Order.Shape.Sequence.Where(item => item.Zone == zone))
+            : RequiredIn(zone).Select(pair => Line(pair.Key, pair.Value));
 
-        return new WorkOrder($"#{Order.Number} {Recipe.DisplayName}", groups, lines,
-                             footer: $"{Order.Price:N0}원");
+        return new WorkOrder($"#{Order.Number} {MenuName}", groups, lines,
+                             footer: $"{Order.Price:N0}원", inOrder: ordered);
+    }
+
+    private static WorkOrderLine Line(IngredientData item, int amount) =>
+        new WorkOrderLine(item.Category.ToString(), item, item.DisplayName, amount);
+
+    // 순서가 있는 주문(1·2단계): 같은 재료가 이어지는 만큼을 한 줄로. 예: 햄 햄 치즈 햄 → 햄×2, 치즈×1, 햄×1
+    private static IEnumerable<WorkOrderLine> Runs(IEnumerable<IngredientData> sequence)
+    {
+        IngredientData current = null;
+        int count = 0;
+        foreach (IngredientData item in sequence)
+        {
+            if (item != current && count > 0)
+            {
+                yield return Line(current, count);
+                count = 0;
+            }
+            current = item;
+            count++;
+        }
+        if (count > 0)
+            yield return Line(current, count);
     }
 }

@@ -31,6 +31,12 @@ public class MakingView : MonoBehaviour
     [SerializeField, Min(0f)] private float verdictFadeSeconds = 0.4f;
     [SerializeField, Min(0)] private int maxNextReceipts = 3;
 
+    [Header("플레이테스트(기획서 3.3)")]
+    [Tooltip("주문서 맨 아래 가격 줄을 보일까")]
+    [SerializeField] private bool showPrice = true;
+    [Tooltip("맡은 주문이 없을 때 영수증 자리에 쓰는 글")]
+    [SerializeField] private string emptyReceiptText = "대기 중인 주문 없음";
+
     private void Start()
     {
         controller.ZoneSubmitted += ShowVerdict;
@@ -49,8 +55,8 @@ public class MakingView : MonoBehaviour
         MakingStation station = controller.CurrentStation;
 
         receiptText.text = station.Session != null
-            ? WorkSheetText.Build(station.Session.Order, station.Session)
-            : "대기 중인 주문 없음";
+            ? WorkSheetText.Build(station.Session.Order, station.Session, showPrice)
+            : emptyReceiptText;
 
         nextReceiptsText.text = BuildNextReceipts(station);
         boardText.text = BuildBoard(station);
@@ -59,8 +65,9 @@ public class MakingView : MonoBehaviour
         lastResultText.text = line.LastResult != null ? line.LastResult.ToString() : "";
     }
 
-    private void ShowVerdict(TypingVerdict verdict)
+    private void ShowVerdict(ZoneWork work)
     {
+        TypingVerdict verdict = work.Verdict;
         verdictText.text = verdict switch
         {
             TypingVerdict.Perfect => "Perfect!",
@@ -90,7 +97,7 @@ public class MakingView : MonoBehaviour
         IEnumerable<Sandwich> next = station.Queue.Items
                                             .Where(s => s.ReservedZone == null)   // 직원이 만드는 것은 내 차례가 아니다
                                             .Take(maxNextReceipts);
-        return string.Join("\n\n", next.Select(s => WorkSheetText.Build(s.BuildWorkOrder(station.Zone.Type), null)));
+        return string.Join("\n\n", next.Select(s => WorkSheetText.Build(s.BuildWorkOrder(station.Zone.Type), null, showPrice)));
     }
 
     private static string BuildBoard(MakingStation station)

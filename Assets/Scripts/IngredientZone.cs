@@ -1,3 +1,4 @@
+using System;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
 
@@ -9,6 +10,7 @@ public class IngredientZone
     public ZoneType Type { get; }
     private readonly Dictionary<Key,IngredientBin> bins = new Dictionary<Key,IngredientBin>();
     public IEnumerable<IngredientBin> Bins => bins.Values;
+    public event Action BinsChanged;   // 칸이 열리거나 닫혔다 (조리대 모형이 통을 다시 찾는다)
 
     public IngredientZone(ZoneType type, IEnumerable<Key> keys)
     {
@@ -61,6 +63,18 @@ public class IngredientZone
         bin.Assign(ingredient);
         failReason = null;
         return true;
+    }
+
+    // 열린 칸을 정확히 이 키들로 맞춘다. 없는 키는 닫고(통을 뺀다), 새 키는 빈 통으로 연다. (플레이테스트 3.3 레벨마다 칸 수가 바뀐다)
+    public void SetKeys(IEnumerable<Key> keys)
+    {
+        var wanted = new HashSet<Key>(keys);
+        foreach (Key key in new List<Key>(bins.Keys))
+            if (!wanted.Contains(key))
+                bins.Remove(key);
+        foreach (Key key in wanted)
+            AddBin(key);
+        BinsChanged?.Invoke();
     }
 
     // 키 확장: 오른쪽으로 칸을 늘릴 때 호출.

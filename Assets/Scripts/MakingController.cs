@@ -20,6 +20,8 @@ public class MakingController : MonoBehaviour
     [SerializeField] private StaffManager staff;
     [Tooltip("TODO(임시): 매장이 없는 MakingTest 씬에서만 켠다. 시작부터 고기 구역에 있고 ← →로 구역을 오간다")]
     [SerializeField] private bool arrowZonesForTest = true;
+    [Tooltip("플레이테스트(기획서 3.3) 순수 타이핑 모드: 고기 구역에서 Enter하면 야채 구역으로, 야채 구역에서 Enter하면 고기 구역으로 바로 넘어간다")]
+    [SerializeField] private bool autoNextZone;
 
     private const string PlayerName = "나";   // 리뷰에 적히는 만든 사람
 
@@ -45,8 +47,8 @@ public class MakingController : MonoBehaviour
     public ComboCounter Combo { get; } = new ComboCounter();
     public string Message { get; private set; } = "";
 
-    // Enter로 구역을 확정했을 때. 화면이 Perfect/Good/Bad를 띄운다.
-    public event Action<TypingVerdict> ZoneSubmitted;
+    // Enter로 구역을 확정했을 때. 화면이 Perfect/Good/Bad를 띄우고, 플레이테스트가 기록한다.
+    public event Action<ZoneWork> ZoneSubmitted;
 
     private void Awake()
     {
@@ -127,7 +129,7 @@ public class MakingController : MonoBehaviour
         MakingStation current = CurrentStation;
         if (current.Current == null)
         {
-            if (current.TryClaim(out string failReason))
+            if (current.TryClaim(Time.time, out string failReason))
             {
                 Message = "";
                 RefreshGrid();
@@ -155,6 +157,7 @@ public class MakingController : MonoBehaviour
         MakingStation station = CurrentStation;
         if (station.Current == null || !station.Zone.TryGetBin(key, out IngredientBin bin))
         {
+            station.RecordMissedKey();
             currentGrid.Flash(key, false);   // 닫힌 칸이거나 맡은 샌드위치가 없음
             return;
         }
@@ -166,10 +169,12 @@ public class MakingController : MonoBehaviour
             Message = "";
             var ingredient = bin.Ingredient;
             station.Session.Add(new WorkEntry(key, ingredient, ingredient.Category.ToString(), ingredient.DisplayName));
-            right = !station.Session.HasExtra(ingredient);
+            right = !station.Session.LastIsWrong;   // 더 넣음·없는 재료·순서 틀림 (주문 1·2단계)
         }
         else
         {
+            if (result == AddResult.EmptyBin)
+                station.RecordMissedKey();
             Message = result switch
             {
                 AddResult.EmptyBin => $"{TypingKeyLayout.Label(key)} 칸에 배치된 재료가 없습니다.",
@@ -210,13 +215,21 @@ public class MakingController : MonoBehaviour
             return;
         }
 
-        Sandwich done = station.Submit(PlayerName, out TypingVerdict verdict);
+        Sandwich done = station.Submit(PlayerName, Time.time, out ZoneWork work);
+        Combo.Record(work.Verdict);
+        ZoneSubmitted?.Invoke(work);   // 완성(SendOn) 전에 알린다. 플레이테스트가 마지막 구역 점수를 먼저 더해야 한다
         line.SendOn(CurrentZone, done);
         currentGrid.Confirm();
-        Combo.Record(verdict);
         Message = "";
         RefreshGrid();
-        ZoneSubmitted?.Invoke(verdict);
+
+        // 완성을 들은 쪽(플레이테스트)이 레벨을 끝내 구역에서 내보냈으면 넘어가지 않는다.
+        if (autoNextZone && IsInZone && (CurrentZone == ZoneType.Meat || CurrentZone == ZoneType.Vegetable))
+        {
+            ZoneType next = CurrentZone == ZoneType.Meat ? ZoneType.Vegetable : ZoneType.Meat;
+            LeaveZone();
+            EnterZone(next);
+        }
     }
 
     private void SwitchZone(ZoneType zone)

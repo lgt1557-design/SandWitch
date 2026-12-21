@@ -15,6 +15,9 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     [Tooltip("글자를 붙일 곳. 제조 화면(MakingScreen) 안이라 구역 밖에서는 함께 숨는다")]
     [SerializeField] private RectTransform labelRoot;
 
+    [Tooltip("재료마다 통 속 모습. 비우면 모형에 붙은 재료(DayTest 배치)를 그대로 쓴다")]
+    [SerializeField] private BinFoodLook foodLook;
+
     [Header("누르는 손맛 (입력을 막지 않는다)")]
     [Tooltip("통이 내려가는 깊이(m)")]
     [SerializeField, Min(0f)] private float pressDepth = 0.035f;
@@ -43,7 +46,9 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         public Vector3 PressedPosition;
         public Renderer[] Wood;         // 통과 뚜껑. 틀린 키일 때 빨갛게 물들고, 스킨 재질을 입는다
         public Material[] WoodOriginal; // 모형의 원래 재질. 스킨에 재질이 없으면 이것으로 돌아간다
+        public GameObject Lid;          // 닫힌 칸을 덮는다. 열린 칸에서는 숨긴다
         public GameObject Food;
+        public MeshFilter FoodMesh;     // foodLook을 쓸 때: 통에 든 재료에 맞춰 모양을 바꾼다
         public RectTransform Label;
         public Text NameText;
         public Text AmountText;
@@ -56,6 +61,7 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     private Renderer body;        // 조리대 몸통. 통·뚜껑과 함께 스킨 재질을 입는다. 두 번째 재질 칸(있으면)은 윗면 도마
     private Material[] bodyOriginal;
     private bool visible;
+    private readonly HashSet<IngredientBin> watched = new HashSet<IngredientBin>();   // 이미 따라가는 통
 
     public ZoneType Zone => zone;
 
@@ -74,11 +80,30 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     private void Start()
     {
         // 재료가 떨어지면 통이 비어 보인다. 직원이 쓰거나 채운 것도 따라간다.
-        foreach (IngredientBin bin in prepTable.GetZone(zone).Bins)
+        // 칸이 열리고 닫히면(플레이테스트 레벨) 통을 다시 찾는다.
+        prepTable.GetZone(zone).BinsChanged += WatchBins;
+        WatchBins();
+    }
+
+    private void WatchBins()
+    {
+        IngredientZone source = prepTable.GetZone(zone);
+        foreach (var pair in slots)
         {
-            IngredientBin source = bin;
-            source.Changed += () => ShowFood(source);
-            ShowFood(source);
+            bool open = source.TryGetBin(pair.Key, out _);
+            if (pair.Value.Lid != null)
+                pair.Value.Lid.SetActive(!open);   // 닫힌 칸만 뚜껑을 덮는다
+            if (pair.Value.Food != null && !open)
+                pair.Value.Food.SetActive(false);  // 닫힌 칸은 비어 보인다
+        }
+        foreach (IngredientBin bin in source.Bins)
+        {
+            if (watched.Add(bin))
+            {
+                IngredientBin watchedBin = bin;
+                watchedBin.Changed += () => ShowFood(watchedBin);
+            }
+            ShowFood(bin);
         }
     }
 
@@ -86,6 +111,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     {
         if (skins != null)
             skins.Changed -= ApplySkin;
+        if (prepTable != null)
+            prepTable.GetZone(zone).BinsChanged -= WatchBins;
         foreach (Slot slot in slots.Values)
         {
             slot.Bin.DOKill();
@@ -188,8 +215,15 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
 
     private void ShowFood(IngredientBin bin)
     {
-        if (slots.TryGetValue(bin.Key, out Slot slot) && slot.Food != null)
-            slot.Food.SetActive(bin.HasIngredient && bin.Remaining > 0);
+        if (!slots.TryGetValue(bin.Key, out Slot slot) || slot.Food == null)
+            return;
+        bool show = bin.HasIngredient && bin.Remaining > 0;
+        if (slot.FoodMesh != null)
+        {
+            slot.FoodMesh.sharedMesh = bin.HasIngredient ? foodLook.Find(bin.Ingredient) : null;
+            show &= slot.FoodMesh.sharedMesh != null;
+        }
+        slot.Food.SetActive(show);
     }
 
     // 카메라가 다가오는 동안에도, 통이 내려가는 동안에도 글자가 통에 붙어 있게 한다.
@@ -225,6 +259,13 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         if (body != null)
             bodyOriginal = body.sharedMaterials;
 
+        // 모형에는 처음 닫힌 24칸에만 뚜껑이 있다. 어느 칸이든 닫힐 수 있게(플레이테스트 레벨),
+        // 뚜껑이 없는 칸에는 다른 칸의 뚜껑을 통에 대한 같은 자리로 복사해 둔다.
+        Transform templateLid = null, templateBin = null;
+        foreach (Key key in TypingKeyLayout.AllKeys)
+            if (parts.TryGetValue($"Lid_{key}", out templateLid) && parts.TryGetValue($"Bin_{key}", out templateBin))
+                break;
+
         foreach (Key key in TypingKeyLayout.AllKeys)
         {
             if (!parts.TryGetValue($"Bin_{key}", out Transform bin))
@@ -236,21 +277,49 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
             var slot = new Slot { Bin = bin, RestPosition = bin.localPosition };
             slot.PressedPosition = slot.RestPosition - bin.parent.InverseTransformVector(bin.up * pressDepth);
             var wood = new List<Renderer> { bin.GetComponent<Renderer>() };
-            if (parts.TryGetValue($"Lid_{key}", out Transform lid))
+            if (!parts.TryGetValue($"Lid_{key}", out Transform lid) && templateLid != null)
+                lid = CopyLid(templateLid, templateBin, bin, key);
+            if (lid != null)
             {
                 lid.SetParent(bin, true);   // 통과 함께 움직이게 한다
                 wood.Add(lid.GetComponent<Renderer>());
+                slot.Lid = lid.gameObject;
             }
             if (parts.TryGetValue($"Food_{key}", out Transform food))
             {
                 food.SetParent(bin, true);
                 slot.Food = food.gameObject;
             }
+            if (foodLook != null)
+                UseFoodLook(slot, bin);
             slot.Wood = wood.ToArray();
             slot.WoodOriginal = System.Array.ConvertAll(slot.Wood, renderer => renderer.sharedMaterial);
             CreateLabel(slot, key);
             slots[key] = slot;
         }
+    }
+
+    // 모형에 붙은 재료 대신, 통에 든 재료에 맞는 모습을 그릴 자리를 만든다. 재료 조각의 원점은 통의 원점이다.
+    private void UseFoodLook(Slot slot, Transform bin)
+    {
+        if (slot.Food != null)
+            Destroy(slot.Food);
+        var go = new GameObject("Food", typeof(MeshFilter), typeof(MeshRenderer));
+        go.transform.SetParent(bin, false);
+        go.GetComponent<MeshRenderer>().sharedMaterial = foodLook.Material;
+        slot.FoodMesh = go.GetComponent<MeshFilter>();
+        slot.Food = go;
+        go.SetActive(false);
+    }
+
+    // 본보기 뚜껑이 제 통에 대해 놓인 자리 그대로 다른 통 위에 놓는다.
+    private static Transform CopyLid(Transform templateLid, Transform templateBin, Transform bin, Key key)
+    {
+        Transform copy = Instantiate(templateLid, templateLid.parent);
+        copy.name = $"Lid_{key}";
+        copy.SetPositionAndRotation(bin.TransformPoint(templateBin.InverseTransformPoint(templateLid.position)),
+                                    bin.rotation * (Quaternion.Inverse(templateBin.rotation) * templateLid.rotation));
+        return copy;
     }
 
     // "Bin_meat_Q" → "Bin_Q"

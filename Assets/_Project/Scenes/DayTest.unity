@@ -9337,6 +9337,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MakingLine
   rules: {fileID: 11400000, guid: a37e15efd89fbad44b28d0dd811965bb, type: 2}
+  skipOven: 0
   testMenu: []
   testSides: {fileID: 11400000, guid: 13941a72d9f5f9345b08be6232edbcb2, type: 2}
   testKeepOrders: 5
@@ -11612,6 +11613,7 @@ MonoBehaviour:
   - {fileID: 230927227}
   staff: {fileID: 1957147876}
   arrowZonesForTest: 0
+  autoNextZone: 0
 --- !u!4 &1913917039
 Transform:
   m_ObjectHideFlags: 0

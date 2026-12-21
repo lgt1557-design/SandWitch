@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0950dadd15cc4c1478827e921e355664, type: 3}
+  m_Name: MeatballSandwich
+  m_EditorClassIdentifier: Assembly-CSharp::SandwichRecipe
+  displayName: MeatballSandwich
+  bread: {fileID: 11400000, guid: fd69b6d24bc9f46419c1fcea347e723f, type: 2}
+  items:
+  - ingredient: {fileID: 11400000, guid: 4299c72bf2521504fb379b44a23777d0, type: 2}
+    amount: 4
+  - ingredient: {fileID: 11400000, guid: 020c9c7f04bf8a848aece1ba7202c1af, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 1199c55148b59dd42bca0c4b9e78032f, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: a4461f113f835a743bbe5aea1c4ab690, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 01b35367deae4c24e980b142ad7da61b, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: ab515d630dca6f24f9f893ae059819b9, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 8a4b0e6757faa744f96d7aa257c3d50f, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: a839daf3d313ef443a98f8285807d726, type: 2}
+    amount: 2
+  price: 10000

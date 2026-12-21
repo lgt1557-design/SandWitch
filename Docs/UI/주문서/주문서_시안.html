@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>주문서 시안 (고기 구역, 플레이테스트)</title>
+<style>
+  @font-face { font-family: Jua; src: url("../../../Assets/_Project/Art/Fonts/Jua-Regular.ttf"); }
+  body { margin: 0; padding: 24px; background: #2a1d14; color: #f3e6cc; font-family: Jua, sans-serif; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .note { color: #cdb894; margin: 0 0 22px; font-size: 16px; line-height: 1.5; }
+  .row { display: flex; flex-direction: column; gap: 30px; }
+  .opt h2 { margin: 0 0 6px; font-size: 22px; }
+  .opt p { margin: 0 0 10px; color: #cdb894; font-size: 15px; }
+  /* 게임 화면 16:9 */
+  .screen { position: relative; width: 960px; height: 540px; background: url("bg_meat.png") center/cover; overflow: hidden; border-radius: 6px; box-shadow: 0 6px 20px #0008; }
+  .hud { position: absolute; left: 14px; top: 10px; font-size: 15px; color: #fff; text-shadow: 1px 1px 2px #000; line-height: 1.35; }
+  .verdict { position: absolute; left: 50%; top: 300px; transform: translateX(-50%); font-size: 30px; color: #ffd84a; text-shadow: 2px 2px 0 #5a3000; }
+  .icon { width: 34px; height: 34px; object-fit: contain; }
+  .icon.todo { filter: grayscale(1) brightness(.75) opacity(.45); }
+  .icon.wrong { border: 2px solid #d62a1a; border-radius: 7px; background: #ffd9d266; }
+  .count { font-size: 15px; color: #6b4a26; }
+
+  /* A: 줄에 집게로 매단 양피지 영수증 */
+  .rope { position: absolute; left: -10px; right: -10px; top: 18px; height: 6px; background: repeating-linear-gradient(60deg, #8a6a3c 0 6px, #6e5029 6px 12px); border-radius: 3px; box-shadow: 0 2px 2px #0006; }
+  .paperA { position: absolute; left: 50%; top: 26px; transform: translateX(-50%) rotate(-1deg); width: 330px; padding: 22px 18px 12px; background: #f4e6c4; color: #3d2814;
+            box-shadow: 0 6px 12px #0007; clip-path: polygon(0 0,100% 0,100% 96%,94% 100%,88% 96%,82% 100%,76% 96%,70% 100%,64% 96%,58% 100%,52% 96%,46% 100%,40% 96%,34% 100%,28% 96%,22% 100%,16% 96%,10% 100%,4% 96%,0 100%); }
+  .clip { position: absolute; left: 50%; top: 8px; width: 16px; height: 34px; background: #a2793f; border-radius: 3px; transform: translateX(-50%); box-shadow: 0 2px 3px #0007; z-index: 2; }
+  .paperA .title { display: flex; justify-content: space-between; font-size: 22px; border-bottom: 2px dashed #b49563; padding-bottom: 4px; margin-bottom: 6px; }
+  .paperA .no { font-size: 15px; color: #8a6a3c; align-self: end; }
+  .paperA .line { display: flex; align-items: center; gap: 6px; min-height: 38px; }
+  .paperA .cat { width: 52px; font-size: 13px; color: #8a6a3c; }
+  .paperA .name { width: 104px; font-size: 16px; }
+  .paperA .done .name { text-decoration: line-through; color: #8a7a5a; }
+
+  /* D: 고른 안 */
+  .paperD { width: 300px; }
+  .paperD .name { width: 92px; font-size: 17px; }
+  .paperD .key { width: 26px; height: 26px; border-radius: 5px; background: #3d2814; color: #f4e6c4; font-size: 16px; display: flex; align-items: center; justify-content: center; margin-right: 4px; }
+  .paperD .cathead { font-size: 12px; color: #8a6a3c; margin-top: 2px; }
+  .paperD .done { opacity: .55; }
+  .paperD .done .name { text-decoration: none; }
+
+  /* B: 아이콘만 있는 띠 (글자 최소) */
+  .paperB { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); padding: 8px 14px 10px; background: #f4e6c4ee; color: #3d2814; border-radius: 10px; border: 3px solid #c8a46a; box-shadow: 0 4px 10px #0006; }
+  .paperB .title { text-align: center; font-size: 20px; margin-bottom: 4px; }
+  .paperB .title small { color: #8a6a3c; font-size: 14px; }
+  .paperB .groups { display: flex; gap: 12px; align-items: stretch; }
+  .paperB .group { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #e9d6ad; border-radius: 8px; padding: 4px 6px; }
+  .paperB .group .lbl { font-size: 12px; color: #8a6a3c; }
+  .paperB .group .icons { display: flex; gap: 2px; }
+  .paperB .icon { width: 40px; height: 40px; }
+  .paperB .sep { width: 2px; background: #c8a46a; }
+
+  /* C: A + 칸 키 힌트 */
+  .paperC { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: 400px; padding: 10px 14px; background: #f4e6c4; color: #3d2814; border-radius: 6px; border-top: 8px solid #b0393b; box-shadow: 0 6px 12px #0007; }
+  .paperC .title { display: flex; justify-content: space-between; font-size: 21px; margin-bottom: 4px; }
+  .paperC .no { font-size: 15px; color: #8a6a3c; }
+  .paperC .line { display: flex; align-items: center; gap: 6px; min-height: 40px; border-top: 1px solid #dcc59a; }
+  .paperC .key { width: 26px; height: 26px; border-radius: 5px; background: #3d2814; color: #f4e6c4; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .paperC .name { width: 100px; font-size: 16px; }
+  .paperC .done { opacity: .55; }
+</style>
+</head>
+<body>
+<h1>주문서 시안 — 고기 구역 (기획서 4.2 주문서·영수증 줄, 플레이테스트 3.3)</h1>
+<p class="note">같은 순간을 세 가지로 그렸어요. 이탈리안 샌드위치: 햄 2장 다 넣음, 페퍼로니 3장 중 1장, 살라미 0장, 아메리칸 0장, 그리고 체다를 잘못 넣음(빨간 테두리).<br>
+흐린 회색 아이콘 = 아직 안 넣음, 원래 색 = 넣음. 고기 구역이라 Meat·Cheese 줄만 보여요. 플레이테스트는 주문이 하나씩이라 다음 주문서는 없어요.</p>
+
+<div class="row">
+
+<div class="opt">
+  <h2>D. 고른 안: C + 줄에 매단 양피지, 개수 글자 없음 (사용자 2026-12-21)</h2>
+  <p>줄마다 "재료 이름 · 키 · 개수만큼 아이콘". 개수는 아이콘 수로 읽는다. Meat·Cheese는 작은 구분 글자로만 남김(기획서 4.2의 종류별 줄).</p>
+  <div class="screen">
+    <div class="hud">Level 2/4 · 9 bins · Stage 0 · Order 2/3<br>Score 340</div>
+    <div class="rope"></div><div class="clip"></div>
+    <div class="paperA paperD">
+      <div class="title"><span>Italian</span><span class="no">#12</span></div>
+      <div class="cathead">Meat</div>
+      <div class="line done"><span class="name">Ham</span><span class="key">Q</span><img class="icon" src="icons/Icon_Ham.png"><img class="icon" src="icons/Icon_Ham.png"></div>
+      <div class="line"><span class="name">Pepperoni</span><span class="key">X</span><img class="icon" src="icons/Icon_Pepperoni.png"><img class="icon todo" src="icons/Icon_Pepperoni.png"><img class="icon todo" src="icons/Icon_Pepperoni.png"></div>
+      <div class="line"><span class="name">Salami</span><span class="key">C</span><img class="icon todo" src="icons/Icon_Salami.png"><img class="icon todo" src="icons/Icon_Salami.png"><img class="icon todo" src="icons/Icon_Salami.png"></div>
+      <div class="cathead">Cheese</div>
+      <div class="line"><span class="name">American</span><span class="key">A</span><img class="icon todo" src="icons/Icon_American.png"><img class="icon todo" src="icons/Icon_American.png"><img class="icon wrong" src="icons/Icon_Cheddar.png"></div>
+    </div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>A. 줄에 매단 양피지 영수증 (기획서 그대로)</h2>
+  <p>장점: 기획서의 "Meat: Ham x 4 ●●●●" 모양과 아트 가이드의 주문서 줄(밧줄·나무 집게)과 그대로 맞음. 단점: 글자가 많아 타이핑 중 눈이 오래 머묾.</p>
+  <div class="screen">
+    <div class="hud">Level 2/4 · 9 bins · Stage 0 · Order 2/3<br>Score 340</div>
+    <div class="rope"></div><div class="clip"></div>
+    <div class="paperA">
+      <div class="title"><span>Italian</span><span class="no">#12</span></div>
+      <div class="line done"><span class="cat">Meat</span><span class="name">Ham x 2</span><img class="icon" src="icons/Icon_Ham.png"><img class="icon" src="icons/Icon_Ham.png"></div>
+      <div class="line"><span class="cat"></span><span class="name">Pepperoni x 3</span><img class="icon" src="icons/Icon_Pepperoni.png"><img class="icon todo" src="icons/Icon_Pepperoni.png"><img class="icon todo" src="icons/Icon_Pepperoni.png"></div>
+      <div class="line"><span class="cat"></span><span class="name">Salami x 3</span><img class="icon todo" src="icons/Icon_Salami.png"><img class="icon todo" src="icons/Icon_Salami.png"><img class="icon todo" src="icons/Icon_Salami.png"></div>
+      <div class="line"><span class="cat">Cheese</span><span class="name">American x 2</span><img class="icon todo" src="icons/Icon_American.png"><img class="icon todo" src="icons/Icon_American.png"><img class="icon wrong" src="icons/Icon_Cheddar.png"></div>
+    </div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>B. 아이콘 띠 (글자 최소)</h2>
+  <p>장점: 한눈에 들어오고 영어를 몰라도 읽힘, 화면을 덜 가림. 단점: 재료 이름을 안 보여 줘서, 모양이 비슷한 재료(햄·로스트비프 등)는 헷갈릴 수 있음.</p>
+  <div class="screen">
+    <div class="hud">Level 2/4 · 9 bins · Stage 0 · Order 2/3<br>Score 340</div>
+    <div class="paperB">
+      <div class="title">Italian <small>#12</small></div>
+      <div class="groups">
+        <div class="group"><span class="lbl">Meat</span><div class="icons">
+          <img class="icon" src="icons/Icon_Ham.png"><img class="icon" src="icons/Icon_Ham.png">
+          <img class="icon" src="icons/Icon_Pepperoni.png"><img class="icon todo" src="icons/Icon_Pepperoni.png"><img class="icon todo" src="icons/Icon_Pepperoni.png">
+          <img class="icon todo" src="icons/Icon_Salami.png"><img class="icon todo" src="icons/Icon_Salami.png"><img class="icon todo" src="icons/Icon_Salami.png"></div></div>
+        <div class="sep"></div>
+        <div class="group"><span class="lbl">Cheese</span><div class="icons">
+          <img class="icon todo" src="icons/Icon_American.png"><img class="icon todo" src="icons/Icon_American.png"><img class="icon wrong" src="icons/Icon_Cheddar.png"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>C. A + 재료 칸의 키 표시 (기획서에 없는 것)</h2>
+  <p>장점: "재료 위치를 익히기 어렵다"는 피드백에 바로 도움. 단점: 키를 보고만 누르게 되어 위치를 외우지 않을 수 있고 난이도가 내려감. 고르면 기획서에 추가하고, 레벨마다 켜고 끌 수 있게 하자고 제안할게요.</p>
+  <div class="screen">
+    <div class="hud">Level 2/4 · 9 bins · Stage 0 · Order 2/3<br>Score 340</div>
+    <div class="paperC">
+      <div class="title"><span>Italian</span><span class="no">#12</span></div>
+      <div class="line done"><span class="key">Q</span><span class="name">Ham x 2</span><img class="icon" src="icons/Icon_Ham.png"><img class="icon" src="icons/Icon_Ham.png"></div>
+      <div class="line"><span class="key">X</span><span class="name">Pepperoni x 3</span><img class="icon" src="icons/Icon_Pepperoni.png"><img class="icon todo" src="icons/Icon_Pepperoni.png"><img class="icon todo" src="icons/Icon_Pepperoni.png"></div>
+      <div class="line"><span class="key">C</span><span class="name">Salami x 3</span><img class="icon todo" src="icons/Icon_Salami.png"><img class="icon todo" src="icons/Icon_Salami.png"><img class="icon todo" src="icons/Icon_Salami.png"></div>
+      <div class="line"><span class="key">A</span><span class="name">American x 2</span><img class="icon todo" src="icons/Icon_American.png"><img class="icon todo" src="icons/Icon_American.png"><img class="icon wrong" src="icons/Icon_Cheddar.png"></div>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

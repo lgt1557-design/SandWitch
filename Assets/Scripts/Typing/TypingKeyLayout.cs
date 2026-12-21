@@ -21,6 +21,27 @@ public static class TypingKeyLayout
         Key.Z, Key.X, Key.C,
     };
 
+    // 칸이 열리는 순서 (기획서 4.3): 처음 9칸 다음, 바로 오른쪽 줄의 맨 윗칸부터 아래로, 그다음 오른쪽 줄. (R → F → V → T → G → B …)
+    // 앞에서부터 count개. 플레이테스트(3.3)는 6칸(QWE / ASD)부터 쓴다.
+    public static List<Key> OpenOrder(int count)
+    {
+        var keys = new List<Key>(StartKeys);
+        for (int column = 3; keys.Count < count; column++)
+        {
+            bool any = false;
+            foreach (Key[] row in Rows)
+            {
+                if (column >= row.Length)
+                    continue;
+                keys.Add(row[column]);
+                any = true;
+            }
+            if (!any)
+                break;
+        }
+        return keys.GetRange(0, System.Math.Min(count, keys.Count));
+    }
+
     public static IEnumerable<Key> AllKeys
     {
         get

@@ -8,6 +8,8 @@ using UnityEngine;
 public class MakingLine : MonoBehaviour
 {
     [SerializeField] private MakingRules rules;
+    [Tooltip("플레이테스트(기획서 3.3) 순수 타이핑 모드: 오븐 없이 고기 구역에서 바로 야채 구역으로 보낸다")]
+    [SerializeField] private bool skipOven;
 
     [Header("TODO(임시): MakingTest 씬의 테스트 주문. 비워 두면 주문은 밖(DayController)에서만 들어온다")]
     [SerializeField] private List<SandwichRecipe> testMenu = new List<SandwichRecipe>();
@@ -64,15 +66,15 @@ public class MakingLine : MonoBehaviour
     }
 
     // 키오스크 주문: 고기 구역 대기열에 새 주문을 넣는다. 꽉 찼으면 false.
-    // soldOutWishes: 손님이 원했지만 품절이라 못 받은 것.
+    // soldOutWishes: 손님이 원했지만 품절이라 못 받은 것. shape: 주문 난이도 단계(없으면 0단계, 레시피대로).
     public bool TryAddOrder(SandwichRecipe recipe, IReadOnlyList<IngredientData> sides, IReadOnlyList<string> soldOutWishes,
-                            out int orderNumber)
+                            out int orderNumber, OrderShape shape = null)
     {
         orderNumber = 0;
         if (MeatQueue.IsFull)
             return false;
         orderNumber = nextOrderNumber++;
-        return MeatQueue.TryEnqueue(new Sandwich(new SandwichOrder(orderNumber, recipe, sides, Time.time, soldOutWishes)));
+        return MeatQueue.TryEnqueue(new Sandwich(new SandwichOrder(orderNumber, recipe, sides, Time.time, soldOutWishes, shape)));
     }
 
     // 아직 아무도 맡지 않은 주문을 줄에서 뺀다 (재료가 떨어져 취소).
@@ -111,7 +113,7 @@ public class MakingLine : MonoBehaviour
     public bool CanSendOn(ZoneType zone, Sandwich sandwich, out string blockedReason)
     {
         blockedReason = null;
-        if (zone == ZoneType.Meat && Oven.IsFull)
+        if (zone == ZoneType.Meat && !skipOven && Oven.IsFull)
         {
             blockedReason = "대기열 포화 상태 (오븐이 꽉 찼어요)";
             return false;
@@ -139,7 +141,10 @@ public class MakingLine : MonoBehaviour
     {
         if (zone == ZoneType.Meat)
         {
-            Oven.TryPut(sandwich);
+            if (skipOven)
+                VegetableQueue.TryEnqueue(sandwich);
+            else
+                Oven.TryPut(sandwich);
             return;
         }
         if (zone == ZoneType.Vegetable && NeedsPackaging(sandwich))

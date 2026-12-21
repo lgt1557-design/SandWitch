@@ -41,6 +41,11 @@ public static class SandwichJudge
                 stars[ToStar(ingredient.Category)] = false;
         }
 
+        // 순서가 틀린 것(주문 1·2단계)은 재료 수만 봐서는 모른다. 구역 작업서 판정에서 틀린 묶음도 별을 잃는다.
+        foreach (string group in sandwich.WrongGroups)
+            if (System.Enum.TryParse(group, out IngredientCategory category))
+                stars[ToStar(category)] = false;
+
         float elapsed = finishTime - sandwich.Order.OrderTime;
         stars[StarCategory.Speed] = elapsed <= rules.SpeedStarSeconds;
 

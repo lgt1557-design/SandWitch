@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>주문서 D — 주문 난이도 단계별 (0~4)</title>
+<style>
+  @font-face { font-family: Jua; src: url("../../../Assets/_Project/Art/Fonts/Jua-Regular.ttf"); }
+  body { margin: 0; padding: 24px; background: #2a1d14; color: #f3e6cc; font-family: Jua, sans-serif; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .note { color: #cdb894; margin: 0 0 22px; font-size: 16px; line-height: 1.5; }
+  .opt { margin-bottom: 30px; }
+  .opt h2 { margin: 0 0 4px; font-size: 22px; }
+  .opt p { margin: 0 0 10px; color: #cdb894; font-size: 15px; line-height: 1.45; }
+  .screen { position: relative; width: 960px; height: 400px; background: url("bg_meat.png") center bottom / cover no-repeat; overflow: hidden; border-radius: 6px; box-shadow: 0 6px 20px #0008; }
+  .hud { position: absolute; left: 14px; top: 10px; font-size: 15px; color: #fff; text-shadow: 1px 1px 2px #000; line-height: 1.35; }
+  .rope { position: absolute; left: -10px; right: -10px; top: 18px; height: 6px; background: repeating-linear-gradient(60deg, #8a6a3c 0 6px, #6e5029 6px 12px); border-radius: 3px; box-shadow: 0 2px 2px #0006; }
+  .clip { position: absolute; left: 50%; top: 8px; width: 16px; height: 34px; background: #a2793f; border-radius: 3px; transform: translateX(-50%); box-shadow: 0 2px 3px #0007; z-index: 2; }
+  .paper { position: absolute; left: 50%; top: 26px; transform: translateX(-50%) rotate(-1deg); padding: 22px 18px 14px; background: #f4e6c4; color: #3d2814; box-shadow: 0 6px 12px #0007;
+           clip-path: polygon(0 0,100% 0,100% 96%,94% 100%,88% 96%,82% 100%,76% 96%,70% 100%,64% 96%,58% 100%,52% 96%,46% 100%,40% 96%,34% 100%,28% 96%,22% 100%,16% 96%,10% 100%,4% 96%,0 100%); }
+  .title { display: flex; justify-content: space-between; align-items: end; gap: 20px; font-size: 22px; border-bottom: 2px dashed #b49563; padding-bottom: 4px; margin-bottom: 6px; }
+  .no { font-size: 15px; color: #8a6a3c; }
+  .cathead { font-size: 12px; color: #8a6a3c; margin-top: 2px; }
+  .line { display: flex; align-items: center; gap: 6px; min-height: 38px; }
+  .name { width: 92px; font-size: 17px; }
+  .key { width: 26px; height: 26px; border-radius: 5px; background: #3d2814; color: #f4e6c4; font-size: 16px; display: flex; align-items: center; justify-content: center; margin-right: 4px; flex: none; }
+  .icon { width: 34px; height: 34px; object-fit: contain; }
+  .icon.todo { filter: grayscale(1) brightness(.75) opacity(.45); }
+  .icon.wrong { border: 2px solid #d62a1a; border-radius: 7px; background: #ffd9d266; }
+  .done { opacity: .5; }
+  /* 1단계: 순서 번호, 지금 줄만 밝게 */
+  .step { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #8a6a3c; color: #8a6a3c; font-size: 13px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .line.now { background: #fff6d8; border-radius: 6px; box-shadow: inset 0 0 0 2px #e2a83a; }
+  .line.now .step { background: #e2a83a; border-color: #e2a83a; color: #fff; }
+  .later .name, .later .key, .later .step, .later .icon.todo { opacity: .4; }
+  /* 2단계: 한 줄 아이콘 띠 */
+  .strip { display: flex; gap: 6px; padding: 4px 0 2px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 3px; border-radius: 6px; }
+  .cell .key { margin: 0; width: 22px; height: 22px; font-size: 14px; }
+  .cell.done { opacity: .45; }
+  .cell.now { background: #fff6d8; box-shadow: inset 0 0 0 2px #e2a83a; }
+  .cell.later .icon { filter: grayscale(1) brightness(.75) opacity(.45); }
+  .cell.later .key { opacity: .5; }
+  .cell.bad { box-shadow: inset 0 0 0 2px #d62a1a; background: #ffd9d266; }
+  /* 3단계: 추가 재료 */
+  .extra { font-size: 12px; color: #fff; background: #3f7a1c; border-radius: 4px; padding: 1px 5px; margin-left: -2px; }
+  .line.plus .name { color: #2f5e12; }
+</style>
+</head>
+<body>
+<h1>주문서 D — 주문 난이도 단계별 (기획서 4.3 · 게임데이터 3.5)</h1>
+<p class="note">모두 고기 구역, 플레이테스트 첫 레벨(6통: 햄 Q · 칠면조 W · 참치 E · 아메리칸 A · 체다 S · 에그마요 D). 야채 구역도 같은 모양이고 줄만 Vegetable·Sauce예요.<br>
+흐린 회색 = 아직 안 넣음, 원래 색 = 넣음, 빨간 테두리 = 틀린 키. 각 화면은 주문을 하던 중간 모습이에요.</p>
+
+<div class="opt">
+  <h2>0단계 · 레시피대로 (순서 자유)</h2>
+  <p>종류별 줄. 어느 줄부터 눌러도 된다. 햄 4장 중 2장, 아메리칸 0장.</p>
+  <div class="screen">
+    <div class="hud">Level 1/4 · 6 bins · Stage 0 · Order 1/3<br>Score 0</div>
+    <div class="rope"></div><div class="clip"></div>
+    <div class="paper">
+      <div class="title"><span>Ham Sandwich</span><span class="no">#1</span></div>
+      <div class="cathead">Meat</div>
+      <div class="line"><span class="name">Ham</span><span class="key">Q</span><img class="icon" src="icons/Icon_Ham.png"><img class="icon" src="icons/Icon_Ham.png"><img class="icon todo" src="icons/Icon_Ham.png"><img class="icon todo" src="icons/Icon_Ham.png"></div>
+      <div class="cathead">Cheese</div>
+      <div class="line"><span class="name">American</span><span class="key">A</span><img class="icon todo" src="icons/Icon_American.png"><img class="icon todo" src="icons/Icon_American.png"></div>
+    </div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>1단계 · 순서가 생김</h2>
+  <p>줄마다 ①②③ 번호. 지금 넣을 줄만 밝게 테두리, 끝난 줄은 흐리게, 아직 차례가 아닌 줄은 더 흐리게. 다른 줄 재료를 먼저 누르면 틀린 키(빨간 테두리)로 그 줄 끝에 붙는다.</p>
+  <div class="screen">
+    <div class="hud">Level 1/4 · 6 bins · Stage 1 · Order 2/3<br>Score 250</div>
+    <div class="rope"></div><div class="clip"></div>
+    <div class="paper">
+      <div class="title"><span>Turkey Sandwich</span><span class="no">#5</span></div>
+      <div class="line done"><span class="step">1</span><span class="name">Turkey</span><span class="key">W</span><img class="icon" src="icons/Icon_Turkey.png"><img class="icon" src="icons/Icon_Turkey.png"><img class="icon" src="icons/Icon_Turkey.png"></div>
+      <div class="line now"><span class="step">2</span><span class="name">Ham</span><span class="key">Q</span><img class="icon" src="icons/Icon_Ham.png"><img class="icon todo" src="icons/Icon_Ham.png"></div>
+      <div class="line later"><span class="step">3</span><span class="name">Cheddar</span><span class="key">S</span><img class="icon todo" src="icons/Icon_Cheddar.png"><img class="icon todo" src="icons/Icon_Cheddar.png"><img class="icon wrong" src="icons/Icon_Cheddar.png"></div>
+    </div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>2단계 · 순서가 뒤섞임</h2>
+  <p>종류별 줄 대신 한 줄로 늘어선 아이콘 띠. 아이콘마다 아래에 키. 다음에 넣을 칸만 밝게 테두리. 이 예시는 5번째 칸에서 Q(햄)를 눌러 틀린 모습(빨간 칸) — Backspace로 지운다.</p>
+  <div class="screen">
+    <div class="hud">Level 1/4 · 6 bins · Stage 2 · Order 1/3<br>Score 610</div>
+    <div class="rope"></div><div class="clip"></div>
+    <div class="paper">
+      <div class="title"><span>Ham Sandwich</span><span class="no">#7</span></div>
+      <div class="strip">
+        <div class="cell done"><img class="icon" src="icons/Icon_Ham.png"><span class="key">Q</span></div>
+        <div class="cell done"><img class="icon" src="icons/Icon_American.png"><span class="key">A</span></div>
+        <div class="cell done"><img class="icon" src="icons/Icon_Ham.png"><span class="key">Q</span></div>
+        <div class="cell done"><img class="icon" src="icons/Icon_Ham.png"><span class="key">Q</span></div>
+        <div class="cell bad"><img class="icon" src="icons/Icon_Ham.png"><span class="key">Q</span></div>
+        <div class="cell now"><img class="icon" src="icons/Icon_American.png"><span class="key">A</span></div>
+        <div class="cell later"><img class="icon" src="icons/Icon_Ham.png"><span class="key">Q</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>3단계 · 종류가 뒤섞임 (레시피에 없는 재료가 더해짐)</h2>
+  <p>0단계처럼 종류별 줄, 순서 자유. 더해진 재료는 초록 "+Extra" 표시와 이름 색으로 구분. 더해지는 재료는 이미 열린 칸에서만 1~2종, 1~3개.</p>
+  <div class="screen">
+    <div class="hud">Level 1/4 · 6 bins · Stage 3 · Order 3/3<br>Score 980</div>
+    <div class="rope"></div><div class="clip"></div>
+    <div class="paper">
+      <div class="title"><span>Ham Sandwich</span><span class="no">#12</span></div>
+      <div class="cathead">Meat</div>
+      <div class="line done"><span class="name">Ham</span><span class="key">Q</span><img class="icon" src="icons/Icon_Ham.png"><img class="icon" src="icons/Icon_Ham.png"><img class="icon" src="icons/Icon_Ham.png"><img class="icon" src="icons/Icon_Ham.png"></div>
+      <div class="line plus"><span class="name">Tuna</span><span class="key">E</span><img class="icon" src="icons/Icon_Tuna.png"><img class="icon todo" src="icons/Icon_Tuna.png"><span class="extra">+Extra</span></div>
+      <div class="cathead">Cheese</div>
+      <div class="line"><span class="name">American</span><span class="key">A</span><img class="icon todo" src="icons/Icon_American.png"><img class="icon todo" src="icons/Icon_American.png"></div>
+      <div class="line plus"><span class="name">Cheddar</span><span class="key">S</span><img class="icon todo" src="icons/Icon_Cheddar.png"><span class="extra">+Extra</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>4단계 · 스페셜 샌드위치</h2>
+  <p>메뉴 이름 대신 "Special". 종류와 개수가 자유(열린 재료 중 2~5종, 키 합 6~12). 줄 모양은 0단계와 같다.</p>
+  <div class="screen">
+    <div class="hud">Level 1/4 · 6 bins · Stage 4 · Order 1/3<br>Score 1320</div>
+    <div class="rope"></div><div class="clip"></div>
+    <div class="paper">
+      <div class="title"><span>&#9733; Special</span><span class="no">#13</span></div>
+      <div class="cathead">Meat</div>
+      <div class="line"><span class="name">Turkey</span><span class="key">W</span><img class="icon" src="icons/Icon_Turkey.png"><img class="icon todo" src="icons/Icon_Turkey.png"><img class="icon todo" src="icons/Icon_Turkey.png"></div>
+      <div class="line"><span class="name">Egg Mayo</span><span class="key">D</span><img class="icon todo" src="icons/Icon_EggMayo.png"></div>
+      <div class="cathead">Cheese</div>
+      <div class="line"><span class="name">Cheddar</span><span class="key">S</span><img class="icon todo" src="icons/Icon_Cheddar.png"><img class="icon todo" src="icons/Icon_Cheddar.png"></div>
+      <div class="line"><span class="name">American</span><span class="key">A</span><img class="icon todo" src="icons/Icon_American.png"></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -43,6 +43,20 @@ public class PrepTable : MonoBehaviour
                 bin.Assign(bin.Ingredient);
     }
 
+    // 플레이테스트(기획서 3.3): 구역의 칸을 재료 수만큼만 열고, 여는 순서(TypingKeyLayout.OpenOrder)대로 재료를 담는다.
+    public void ApplyLayout(ZoneType zoneType, IReadOnlyList<IngredientData> ingredients)
+    {
+        IngredientZone zone = GetZone(zoneType);
+        List<Key> keys = TypingKeyLayout.OpenOrder(ingredients.Count);
+        zone.SetKeys(keys);
+        foreach (IngredientBin bin in zone.Bins)
+            bin.Assign(null);   // 같은 재료를 두 통에 못 넣으므로 먼저 비운다
+
+        for (int i = 0; i < keys.Count; i++)
+            if (!zone.TryAssign(keys[i], ingredients[i], out string failReason))
+                Debug.LogWarning($"[조리대] 배치 실패: {failReason}");
+    }
+
     private void ApplyTestSetup()
     {
         foreach (TestBinSetup setup in testSetup)

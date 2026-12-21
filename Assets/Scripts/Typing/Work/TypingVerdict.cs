@@ -1,9 +1,16 @@
 // Enter 한 번마다 띄우는 즉각 피드백 (기획서 4.2). 낮의 제조·포장·손질이 함께 쓴다. 밤 전투는 쓰지 않는다.
 public enum TypingVerdict
 {
-    Perfect,   // 틀린 것 없이 정확하게 (Backspace 0회, 손질은 틀린 키 0회)
-    Good,      // 틀렸지만 고쳐서 정확하게
-    Bad        // 틀린 채로 확정
+    Perfect,
+    Good,
+    Bad
+}
+
+// 작업마다 판정하는 방법이 다르다. (기획서 4.2)
+public enum VerdictRule
+{
+    Mistakes,    // 포장·손질: 정확 + 실수 0회 = Perfect, 정확 + 실수 있음 = Good, 틀린 채로 = Bad
+    LostGroups   // 제조(고기·야채): 틀린 줄 묶음(= 잃은 별) 0개 Perfect, 1개 Good, 2개 이상 Bad. Backspace는 상관없다 (구현 중 결정 2026-12-21)
 }
 
 public static class TypingVerdictRule
@@ -15,6 +22,14 @@ public static class TypingVerdictRule
             return TypingVerdict.Bad;
         return mistakes == 0 ? TypingVerdict.Perfect : TypingVerdict.Good;
     }
+
+    // lostGroups: 틀린 줄 묶음 수. 제조에서는 그 구역에서 잃은 별 수와 같다.
+    public static TypingVerdict ByLostGroups(int lostGroups) => lostGroups switch
+    {
+        0 => TypingVerdict.Perfect,
+        1 => TypingVerdict.Good,
+        _ => TypingVerdict.Bad
+    };
 }
 
 // 연속 Perfect(콤보)와 Perfect 횟수. 일일 목표(4.15)가 읽는다.

@@ -51,6 +51,9 @@ public class SandwichLook : ScriptableObject
     [Tooltip("떠 있는 재료는 종류마다 한 줄씩 높이가 다르다. 줄 사이 간격(m)")]
     // TODO(임시): 사용자 확인 전
     [SerializeField] private float floatTierGap = 0.035f;
+    [Tooltip("순서가 있는 주문(1·2단계)은 누른 순서대로 쌓인다. 한 장마다 올라가는 높이(m)")]
+    // TODO(임시): 사용자 확인 전
+    [SerializeField] private float orderedLayerGap = 0.004f;
     [SerializeField] private float popSeconds = 0.14f;
     [Tooltip("Enter 때 재료끼리 떨어지는 시간차")]
     [SerializeField] private float dropStagger = 0.05f;
@@ -95,6 +98,7 @@ public class SandwichLook : ScriptableObject
     public float MaxSpan => maxSpan;
     public float FloatHeight => floatHeight;
     public float FloatTierGap => floatTierGap;
+    public float OrderedLayerGap => orderedLayerGap;
     public float PopSeconds => popSeconds;
     public float DropStagger => dropStagger;
     public float DropSeconds => dropSeconds;
