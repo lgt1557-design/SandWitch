@@ -451,6 +451,11 @@ public class SandwichModel : MonoBehaviour
     // 지금 자리(화덕 출구)에서 도마로 날아와, 도마 위에서 90도 돌며 원래 크기로 돌아온다.
     public void Arrive(Transform board)
     {
+        if (!Moving && (transform.position - board.position).sqrMagnitude < 0.0001f)
+        {
+            transform.SetParent(board, true);   // 이미 그 자리에 있다 (겹쳐 둔 도마)
+            return;
+        }
         Moving = true;
         DOTween.Kill(this);
         transform.DOKill();

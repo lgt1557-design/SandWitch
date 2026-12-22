@@ -1994,7 +1994,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: d6b713a7923173247b293f8096271d91, type: 2}
     - target: {fileID: 573965813929020454, guid: 98f9f5259dcbb4042b891a326eddd2da, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -13.7
+      value: -19.9
       objectReference: {fileID: 0}
     - target: {fileID: 573965813929020454, guid: 98f9f5259dcbb4042b891a326eddd2da, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5122,6 +5122,8 @@ MonoBehaviour:
   sendOffset: {x: 0.7, y: 0, z: 0}
   oven: {fileID: 814358060}
   packTarget: {fileID: 1109359827}
+  handOverInPlace: 1
+  handOverSeconds: 0.5
 --- !u!137 &836515671 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 8920319612313519809, guid: f27ddbd7bc98dd24997fc20ad0af6dd0, type: 3}
@@ -6596,7 +6598,7 @@ Transform:
   m_GameObject: {fileID: 1203840219}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -13.7, y: 0, z: -15.009999}
+  m_LocalPosition: {x: -19.9, y: 0, z: -15.009999}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6674,6 +6676,8 @@ MonoBehaviour:
   sendOffset: {x: 0.7, y: 0, z: 0}
   oven: {fileID: 814358060}
   packTarget: {fileID: 1109359827}
+  handOverInPlace: 0
+  handOverSeconds: 0.5
 --- !u!1 &1231815196
 GameObject:
   m_ObjectHideFlags: 0
@@ -6728,6 +6732,8 @@ MonoBehaviour:
   sendOffset: {x: 0.7, y: 0, z: 0}
   oven: {fileID: 814358060}
   packTarget: {fileID: 1109359827}
+  handOverInPlace: 0
+  handOverSeconds: 0.5
 --- !u!1 &1251070733
 GameObject:
   m_ObjectHideFlags: 0
@@ -7563,6 +7569,8 @@ MonoBehaviour:
   sendOffset: {x: 0.7, y: 0, z: 0}
   oven: {fileID: 814358060}
   packTarget: {fileID: 1109359827}
+  handOverInPlace: 0
+  handOverSeconds: 0.5
 --- !u!1 &1458491482
 GameObject:
   m_ObjectHideFlags: 0
@@ -8229,6 +8237,8 @@ MonoBehaviour:
   extraColor: {r: 0.25, g: 0.48, b: 0.11, a: 1}
   stripPerRow: 10
   arrowSize: 22
+  twoColumnsFrom: 4
+  columnGap: 28
   paperWidth: 460
   topMargin: 12
   iconSize: 56
@@ -9571,6 +9581,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1868614931}
   - component: {fileID: 1868614930}
+  - component: {fileID: 1868614932}
   m_Layer: 0
   m_Name: PlaytestRun
   m_TagString: Untagged
@@ -9598,6 +9609,7 @@ MonoBehaviour:
   shopCamera: {fileID: 123578150}
   meatCounter: {fileID: 565113206}
   vegetableCounter: {fileID: 1203840221}
+  counterFlip: {fileID: 1868614932}
   music: {fileID: 53869444}
   startTrack: {fileID: 11400000, guid: 5e2580802418c834c858726213c6abaf, type: 2}
   scenery: {fileID: 919249150}
@@ -9617,6 +9629,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1868614932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868614929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c148abfbb51942f49b0add0c065c01e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CounterFlip
+  counters:
+  - {fileID: 228391249}
+  - {fileID: 230927227}
+  seconds: 0.25
+  ease: 27
 --- !u!1 &1891894409
 GameObject:
   m_ObjectHideFlags: 0
@@ -10045,9 +10074,12 @@ MonoBehaviour:
   statusText: {fileID: 210595860}
   messageText: {fileID: 758873513}
   lastResultText: {fileID: 173217595}
+  marvelousColor: {r: 1, g: 0.55, b: 0.95, a: 1}
   perfectColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  greatColor: {r: 0.45, g: 0.85, b: 1, a: 1}
   goodColor: {r: 0.5, g: 0.9, b: 0.5, a: 1}
   badColor: {r: 0.95, g: 0.35, b: 0.35, a: 1}
+  missColor: {r: 0.65, g: 0.65, b: 0.65, a: 1}
   verdictHoldSeconds: 0.5
   verdictFadeSeconds: 0.4
   maxNextReceipts: 3

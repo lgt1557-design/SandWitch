@@ -18,7 +18,7 @@ public enum PlaytestState
 // 조리대 플레이테스트 한 판의 진행 (기획서 3.3). 순수 타이핑 모드: 주문서가 하나씩 나오고 고기 → 야채만 한다.
 // 칸 수(통 9·12·15·18·21·24·27개)를 고르고, 그 칸 수로 RoundsPerGame번 한다. (구현 중 결정 2026-12-22)
 // 라운드마다 주문 난이도 단계를 규칙표(OrdersByStage)의 개수대로 섞어서 안내 없이 이어서 낸다.
-// 칸 수 고르기 말고는 모두 Enter로 넘긴다. 조리대에서 나갈 수 없다: 매장(ShopController) 없이 작업 화면 카메라만 고기 ↔ 야채를 오간다.
+// 칸 수 고르기 말고는 모두 Enter로 넘긴다. 조리대에서 나갈 수 없다: 매장(ShopController) 없이 작업 화면 카메라가 가만히 있고 통이 뒤집혀 고기 ↔ 야채가 바뀐다.
 // 제조 자체(입력·재고·판정)는 MakingController·MakingLine이 하고, 여기서는 진행·점수·기록만 맡는다.
 public class PlaytestRun : MonoBehaviour
 {
@@ -32,6 +32,8 @@ public class PlaytestRun : MonoBehaviour
     [SerializeField] private ShopCamera shopCamera;
     [SerializeField] private ShopZone meatCounter;
     [SerializeField] private ShopZone vegetableCounter;
+    [Tooltip("같은 자리에 겹친 두 조리대를 통을 뒤집어 바꾼다")]
+    [SerializeField] private CounterFlip counterFlip;
     [Tooltip("실시간 음악. 첫 화면부터 계속 튼다")]
     [SerializeField] private TypingMusic music;
     [Tooltip("켤 때마다 이 곡으로 시작한다. 비우면 마지막에 고른 곡")]
@@ -58,7 +60,7 @@ public class PlaytestRun : MonoBehaviour
     private readonly List<int> roundScores = new List<int>();   // 이번 판에서 끝낸 라운드들의 점수
     private int stateFrame;   // 상태가 바뀐 프레임. 라운드를 끝낸 바로 그 Enter로 다음 화면을 넘기지 않으려고
     private InputAction pauseAction;   // Esc: 게임 중 설정창 열고 닫기
-    private ZoneType? shownZone;   // 카메라가 보고 있는 조리대
+    private ZoneType? shownZone;   // 지금 보이는 조리대
 
     public PlaytestRules Rules => rules;
     public PlaytestState State { get; private set; } = PlaytestState.Thanks;
@@ -131,7 +133,7 @@ public class PlaytestRun : MonoBehaviour
         }
     }
 
-    // 조리하는 손이 고기 ↔ 야채를 넘어가면 카메라도 그 조리대로 간다.
+    // 조리하는 손이 고기 ↔ 야채를 넘어가면 통이 뒤집혀 그 조리대로 바뀐다.
     private void Update()
     {
         if (controller.IsInZone)
@@ -153,12 +155,14 @@ public class PlaytestRun : MonoBehaviour
 
     private void ShowCounter(ZoneType zone)
     {
-        if (shownZone == zone || shopCamera == null)
+        if (shownZone == zone)
             return;
         shownZone = zone;
         ShopZone counter = zone == ZoneType.Vegetable ? vegetableCounter : meatCounter;
-        if (counter != null)
-            shopCamera.ShowZone(counter);
+        if (shopCamera != null && counter != null)
+            shopCamera.ShowZone(counter);   // 두 조리대가 겹쳐 있어 처음 한 번만 움직인다
+        if (counterFlip != null)
+            counterFlip.Show(zone);
     }
 
     // 게임 중 설정창. 시간이 멈춰서 구역 시간(점수)과 타수 시계도 함께 멈춘다. 음악은 고르며 들을 수 있게 계속 나온다.

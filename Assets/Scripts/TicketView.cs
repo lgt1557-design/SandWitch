@@ -38,6 +38,10 @@ public class TicketView : MonoBehaviour
     [SerializeField, Min(1)] private int stripPerRow = 10;
     [Tooltip("1·2단계: 지금 넣을 줄·칸 앞의 ▶ 크기. 2단계는 칸 사이를 이만큼 띄워 ▶ 자리를 둔다")]
     [SerializeField, Min(1f)] private float arrowSize = 22f;
+    [Tooltip("순서 자유 주문서: 재료가 이 종류 수부터 두 단으로 나눈다. 길어지면 샌드위치를 가린다")]
+    [SerializeField, Min(2)] private int twoColumnsFrom = 4;
+    [Tooltip("두 단 사이 간격")]
+    [SerializeField, Min(0f)] private float columnGap = 28f;
     [SerializeField] private float paperWidth = 460f;
     [SerializeField] private float topMargin = 12f;   // 화면 위에서 밧줄까지
     [SerializeField] private float iconSize = 56f;
@@ -104,11 +108,7 @@ public class TicketView : MonoBehaviour
 
         body = (RectTransform)new GameObject("Lines", typeof(RectTransform)).transform;
         body.SetParent(paper, false);
-        var bodyLayout = body.gameObject.AddComponent<VerticalLayoutGroup>();
-        bodyLayout.spacing = 2f;
-        bodyLayout.childControlWidth = true;
-        bodyLayout.childControlHeight = true;
-        bodyLayout.childForceExpandHeight = false;
+        AddLineLayout(body);
 
         Image clip = NewImage("Clip", transform, clipColor);
         var clipRect = (RectTransform)clip.transform;
@@ -172,6 +172,10 @@ public class TicketView : MonoBehaviour
     private void BuildGroups(MakingStation station, WorkSession session, OrderShape shape)
     {
         WorkOrder order = session.Order;
+        int perColumn = order.Lines.Count >= twoColumnsFrom ? (order.Lines.Count + 1) / 2 : order.Lines.Count;
+        Transform columns = perColumn < order.Lines.Count ? NewColumns() : null;
+        Transform column = body;
+        int placed = 0;
         foreach (string group in order.Groups)
         {
             bool first = true;
@@ -180,14 +184,47 @@ public class TicketView : MonoBehaviour
                 WorkOrderLine line = order.Lines[i];
                 if (line.Group != group)
                     continue;
+                if (columns != null && placed % perColumn == 0)
+                {
+                    column = NewColumn(columns);
+                    first = true;   // 오른쪽 단에서 이어지는 종류도 머리글을 다시 쓴다
+                }
+                placed++;
                 if (first)
-                    NewGroupHead(group);
+                    NewGroupHead(column, group);
                 first = false;
                 bool extra = shape != null && line.Item is IngredientData item && shape.IsExtra(item);
-                BuildLine(station, session, i, LineState.Free, 0, extra);
+                BuildLine(column, station, session, i, LineState.Free, 0, extra);
             }
         }
         BuildEmptyOrder(session);
+    }
+
+    // 두 단: 왼쪽 단을 위에서 아래로 읽고 오른쪽 단으로 넘어간다 (구현 중 결정 2026-12-22)
+    private Transform NewColumns()
+    {
+        RectTransform row = NewRow("Columns", body, 0f);
+        var layout = row.GetComponent<HorizontalLayoutGroup>();
+        layout.spacing = columnGap;
+        layout.childAlignment = TextAnchor.UpperLeft;
+        return row;
+    }
+
+    private static Transform NewColumn(Transform parent)
+    {
+        Transform column = new GameObject("Column", typeof(RectTransform)).transform;
+        column.SetParent(parent, false);
+        AddLineLayout(column);
+        return column;
+    }
+
+    private static void AddLineLayout(Component target)
+    {
+        var layout = target.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.spacing = 2f;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandHeight = false;
     }
 
     // 이 구역에 넣을 것이 하나도 없는 주문: 잘못 넣은 것만 빈 줄에 보인다.
@@ -211,7 +248,7 @@ public class TicketView : MonoBehaviour
             if (!done && now < 0)
                 now = i;
             LineState state = done ? LineState.Free : i == now ? LineState.Now : LineState.Later;
-            BuildLine(station, session, i, state, i + 1, false);
+            BuildLine(body, station, session, i, state, i + 1, false);
         }
         BuildEmptyOrder(session);
     }
@@ -287,11 +324,11 @@ public class TicketView : MonoBehaviour
 
     // 한 줄: [▶ 순서 번호] 이름 · [키] · 아이콘 × 필요 개수 [+Extra]
     // 아이콘은 이 줄에서 누른 순서대로: 맞은 것은 원래 색, 틀린 것은 빨간 테두리로 그 사이에. 이어서 아직 넣을 것.
-    private void BuildLine(MakingStation station, WorkSession session, int lineIndex, LineState state, int step, bool extra)
+    private void BuildLine(Transform parent, MakingStation station, WorkSession session, int lineIndex, LineState state, int step, bool extra)
     {
         WorkOrderLine line = session.Order.Lines[lineIndex];
         int filled = session.FilledAt(lineIndex);
-        RectTransform row = NewRow("Line", body, iconSize);
+        RectTransform row = NewRow("Line", parent, iconSize);
         if (state == LineState.Now)
         {
             Image glow = row.gameObject.AddComponent<Image>();
@@ -334,8 +371,8 @@ public class TicketView : MonoBehaviour
         }
     }
 
-    private void NewGroupHead(string group) =>
-        NewText("Group", body, nameSize * 0.6f, softInkColor, TextAlignmentOptions.Left).text = group;
+    private void NewGroupHead(Transform parent, string group) =>
+        NewText("Group", parent, nameSize * 0.6f, softInkColor, TextAlignmentOptions.Left).text = group;
 
     private void NewKeyBadge(Transform parent, Key? key, float alpha, float scale)
     {

@@ -46,6 +46,7 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         public Transform Bin;
         public Vector3 RestPosition;
         public Vector3 PressedPosition;
+        public Quaternion RestRotation;
         public Renderer[] Wood;         // 0번은 통, 1번은 뚜껑(있으면). 틀린 키일 때 빨갛게 물들고, 스킨 재질을 입는다
         public Material[] WoodOriginal; // 모형의 원래 재질. 스킨에 재질이 없으면 이것으로 돌아간다
         public GameObject Lid;          // 닫힌 칸을 덮는다. 열린 칸에서는 숨긴다
@@ -172,6 +173,18 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
             skins.PlayUndo();
     }
 
+    // 조리대 모형을 통째로 보이거나 숨긴다. 같은 자리에 겹친 조리대를 바꿀 때 쓴다 (CounterFlip). 도마는 그대로 둔다.
+    public void SetShown(bool on) => body.transform.parent.gameObject.SetActive(on);
+
+    // 열린 통을 가로축으로 돌린다. 0이 제자리.
+    public void TurnOpenBins(float degrees)
+    {
+        Quaternion turn = Quaternion.AngleAxis(degrees, Vector3.right);
+        foreach (Slot slot in slots.Values)
+            if (slot.Open)
+                slot.Bin.localRotation = turn * slot.RestRotation;
+    }
+
     // 스킨 재질을 몸통·통·뚜껑에 입힌다. 스킨에 재질이 없으면 모형의 원래 재질.
     private void ApplySkin()
     {
@@ -290,7 +303,7 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
                 continue;
             }
 
-            var slot = new Slot { Bin = bin, RestPosition = bin.localPosition };
+            var slot = new Slot { Bin = bin, RestPosition = bin.localPosition, RestRotation = bin.localRotation };
             slot.PressedPosition = slot.RestPosition - bin.parent.InverseTransformVector(bin.up * pressDepth);
             var wood = new List<Renderer> { bin.GetComponent<Renderer>() };
             if (!parts.TryGetValue($"Lid_{key}", out Transform lid) && templateLid != null)

@@ -31,6 +31,10 @@ public class SandwichBoard : MonoBehaviour
     [SerializeField] private OvenSandwichView oven;
     [Tooltip("야채 구역: 다 만든 샌드위치가 날아가는 곳 (포장대)")]
     [SerializeField] private Transform packTarget;
+    [Tooltip("고기 구역: 야채 도마가 같은 자리에 겹쳐 있다. 화덕으로 날리지 않고 그 자리에서 쌓은 채 넘긴다")]
+    [SerializeField] private bool handOverInPlace;
+    [Tooltip("그 자리에서 넘길 때 야채 도마가 받기를 기다리는 시간(초). 지나면 사라진다")]
+    [SerializeField, Min(0f)] private float handOverSeconds = 0.5f;
 
     private Sandwich shown;
     private SandwichModel model;
@@ -101,6 +105,8 @@ public class SandwichBoard : MonoBehaviour
             return;
 
         model = zone == ZoneType.Vegetable ? SandwichModel.For(next) : null;
+        if (model != null && model.Holder is SandwichBoard before && before != this)
+            before.Update();   // 앞 도마가 아직 내려놓지 않았으면 먼저 쌓게 한다 (Update 순서는 정해져 있지 않다)
         if (model == null)
         {
             model = SandwichModel.Create(look, transform, next);
@@ -127,6 +133,13 @@ public class SandwichBoard : MonoBehaviour
         if (!submitted)
         {
             model.Vanish();
+            return;
+        }
+
+        if (handOverInPlace)
+        {
+            model.Land(shown.Confirmed, close: false);
+            model.Release(handOverSeconds);
             return;
         }
 
