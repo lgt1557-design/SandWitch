@@ -38,7 +38,7 @@ for ($i = 0; $i -lt $lines.Count; $i++) {
 }
 
 if ($tool -eq 'Write' -and -not (Test-Path ($path -replace '\.cs$', '.cs.meta'))) {
-    $problems += "새 스크립트: Docs/코드_설명서.md에 이 스크립트 설명을 추가할 것."
+    $problems += "새 스크립트: Docs/스테이지_코드_설명서.md에 이 스크립트 설명을 추가할 것."
 }
 
 if ($problems.Count -eq 0) { exit 0 }
