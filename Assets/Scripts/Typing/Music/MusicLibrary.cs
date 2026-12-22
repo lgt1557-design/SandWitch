@@ -11,6 +11,8 @@ public class MusicLibrary : ScriptableObject
     public class Genre
     {
         public string displayName = "장르";
+        [Tooltip("영어 화면(플레이테스트)에 쓰는 이름")]
+        public string englishName = "";
         public List<MusicTrack> tracks = new List<MusicTrack>();
     }
 

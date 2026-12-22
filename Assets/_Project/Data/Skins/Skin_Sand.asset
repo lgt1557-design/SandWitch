@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Skin_Sand
   m_EditorClassIdentifier: Assembly-CSharp::CounterSkin
   displayName: "\uBAA8\uB798"
+  englishName: Sand
   counterMaterial: {fileID: 2100000, guid: 5932f41e4c7dca84795742d20cc5b7e0, type: 2}
   boardMaterial: {fileID: 2100000, guid: 3405e5ca4599e934db34b367de37b11f, type: 2}
   cellColor: {r: 0.78, g: 0.66, b: 0.45, a: 1}

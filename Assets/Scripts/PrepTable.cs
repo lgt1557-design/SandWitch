@@ -19,6 +19,9 @@ public class PrepTable : MonoBehaviour
     [Header("테스트용 통 배치 (오픈 전 배치 화면이 생기면 삭제)")]
     [SerializeField] private List<TestBinSetup> testSetup = new List<TestBinSetup>();
 
+    [Tooltip("플레이테스트(기획서 3.3): 모든 통의 재료가 줄지 않는다")]
+    [SerializeField] private bool infiniteBins;
+
     private readonly Dictionary<ZoneType, IngredientZone> zones = new Dictionary<ZoneType, IngredientZone>();
 
     // Awake: 씬이 시작될 때 가장 먼저 한 번 실행된다. (다른 스크립트의 Start보다 먼저)
@@ -26,9 +29,9 @@ public class PrepTable : MonoBehaviour
     // 처음 여는 9칸은 타이핑 공통 틀의 배치도(TypingKeyLayout)를 따른다.
     private void Awake()
     {
-        zones[ZoneType.Meat] = new IngredientZone(ZoneType.Meat, TypingKeyLayout.StartKeys);
-        zones[ZoneType.Vegetable] = new IngredientZone(ZoneType.Vegetable, TypingKeyLayout.StartKeys);
-        zones[ZoneType.Packaging] = new IngredientZone(ZoneType.Packaging, TypingKeyLayout.StartKeys);
+        zones[ZoneType.Meat] = new IngredientZone(ZoneType.Meat, TypingKeyLayout.StartKeys, infiniteBins);
+        zones[ZoneType.Vegetable] = new IngredientZone(ZoneType.Vegetable, TypingKeyLayout.StartKeys, infiniteBins);
+        zones[ZoneType.Packaging] = new IngredientZone(ZoneType.Packaging, TypingKeyLayout.StartKeys, infiniteBins);
 
         ApplyTestSetup();
     }

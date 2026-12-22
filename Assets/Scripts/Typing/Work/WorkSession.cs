@@ -31,12 +31,15 @@ public class WorkSession
 
     // 넣은 것마다 맞았나 틀렸나. 넣거나 지울 때만 다시 센다 (화면이 한 프레임에 여러 번 물어서).
     private readonly List<bool> wrong = new List<bool>();
+    private readonly List<int> lineOf = new List<int>();   // 넣은 것마다 작업서의 몇 번째 줄에서 일어났나
+    private readonly List<int> readingOrder = new List<int>();   // 화면에서 읽는 줄 순서
     private int matched;              // 순서대로 하는 작업: 작업서 앞에서부터 맞게 넣은 수
     private int version;
     private int evaluatedVersion = -1;
 
     public WorkOrder Order { get; }
     public IReadOnlyList<WorkEntry> Entries => entries;
+    public int Version => version;   // 넣거나 지울 때마다 오른다. 화면이 다시 그릴지 판단할 때 본다 (지우고 바로 넣으면 개수는 같다)
     public int BackspaceCount => buffer.BackspaceCount;
     public int WrongKeyCount { get; private set; }   // 손질: 막힌 틀린 키
     public int ExtraAddCount { get; private set; }   // 잘못 넣은 횟수(더 넣음, 없는 것, 순서 틀림). Backspace로 지운 것도 센다 (기록용)
@@ -48,6 +51,14 @@ public class WorkSession
         Order = order;
         this.rule = rule;
         buffer = new TypingBuffer(allowBackspace);
+
+        // 순서대로 하는 작업은 줄 순서 그대로, 순서 자유는 묶음(Meat, Cheese …)끼리 모아서 보여 준다.
+        for (int i = 0; order.InOrder && i < order.Lines.Count; i++)
+            readingOrder.Add(i);
+        foreach (string group in order.Groups)
+            for (int i = 0; !order.InOrder && i < order.Lines.Count; i++)
+                if (order.Lines[i].Group == group)
+                    readingOrder.Add(i);
     }
 
     public void Add(WorkEntry entry)
@@ -89,7 +100,12 @@ public class WorkSession
         evaluatedVersion = version;
         wrong.Clear();
         matched = 0;
+        MarkWrong();
+        PlaceOnLines();
+    }
 
+    private void MarkWrong()
+    {
         if (Order.InOrder)
         {
             foreach (WorkEntry entry in entries)
@@ -109,6 +125,50 @@ public class WorkSession
             seen[entry.Item] = ++count;
             wrong.Add(count > Order.RequiredOf(entry.Item));
         }
+    }
+
+    // 넣은 것마다 어느 줄에서 일어났나.
+    //  - 맞은 것: 그 재료의 줄.
+    //  - 틀린 것: 이미 다 채운 재료를 더 넣었으면 그 재료의 줄, 아니면 그때 채우고 있던(다음에 채울) 줄.
+    // 주문서가 틀린 것을 "틀린 그 자리"에 보여 주려고 쓴다. (구현 중 결정 2026-12-22)
+    private void PlaceOnLines()
+    {
+        lineOf.Clear();
+        var filled = new int[Order.Lines.Count];
+        int at = 0;   // readingOrder에서 마지막으로 맞게 넣은 줄의 자리
+        for (int e = 0; e < entries.Count; e++)
+        {
+            int open = readingOrder.FindIndex(i => Order.Lines[i].Item == entries[e].Item && filled[i] < Order.Lines[i].Required);
+            if (!wrong[e] && open >= 0)
+            {
+                at = open;
+                filled[readingOrder[at]]++;
+                lineOf.Add(readingOrder[at]);
+                continue;
+            }
+            int full = open >= 0 ? -1 : readingOrder.FindLastIndex(i => Order.Lines[i].Item == entries[e].Item);
+            int place = full >= 0 ? full : NextOpen(filled, at);
+            lineOf.Add(place < readingOrder.Count ? readingOrder[place] : -1);
+        }
+    }
+
+    // 지금 채우고 있는 줄: from부터 아래로, 없으면 위에서부터 덜 찬 줄. 모두 찼으면 from.
+    private int NextOpen(int[] filled, int from)
+    {
+        for (int step = 0; step < readingOrder.Count; step++)
+        {
+            int place = (from + step) % readingOrder.Count;
+            if (filled[readingOrder[place]] < Order.Lines[readingOrder[place]].Required)
+                return place;
+        }
+        return from;
+    }
+
+    // 넣은 것이 일어난 작업서 줄 번호. 작업서에 줄이 하나도 없으면 -1.
+    public int LineOf(int entryIndex)
+    {
+        Evaluate();
+        return lineOf[entryIndex];
     }
 
     // 작업서를 한 장씩 늘어놓았을 때 index번째. 넘으면 null.

@@ -2,14 +2,15 @@ using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 주문서 (기획서 4.2, 시안 D: Docs/UI/주문서/주문서_시안.html). 밧줄에 나무 집게로 매단 양피지.
 // 줄마다 "재료 이름 · 그 재료의 키 · 개수만큼 아이콘". 넣은 것은 원래 색, 아직은 흐린 회색,
-// 잘못 넣은 것은 빨간 테두리로 그 종류의 마지막 줄 끝에 붙는다. 다 넣은 줄은 흐려진다.
+// 잘못 넣은 것은 빨간 테두리로 틀린 그 자리(그때 채우던 줄의 그 순서)에 끼어든다. 다 넣은 줄도 색을 그대로 둔다.
 // 보여 주기만 한다. 주문·진행은 MakingController(지금 자리)에서, 키는 조리대(PrepTable)에서, 아이콘은 BinFoodLook에서 읽는다.
 // 주문 난이도 단계(기획서 4.3)마다 모양이 다르다 (시안: Docs/UI/주문서/주문서_단계별.html):
-//   0·4단계 종류별 줄 · 1단계 순서 번호와 지금 줄 강조 · 2단계 한 줄 아이콘 띠 · 3단계 더해진 재료에 +Extra. 4단계 제목은 Special.
+//   0·4단계 종류별 줄 · 1단계 순서 번호, 지금 줄에 ▶ · 2단계 한 줄 아이콘 띠, 지금 칸에 ▶ · 3단계 더해진 재료에 +Extra. 4단계 제목은 Special.
 public class TicketView : MonoBehaviour
 {
     [SerializeField] private MakingController controller;
@@ -25,7 +26,6 @@ public class TicketView : MonoBehaviour
     [SerializeField] private Color wrongColor = new Color(0.84f, 0.16f, 0.10f);
     [Tooltip("아직 안 넣은 아이콘: 회색으로 바꾸고 흐리게")]
     [SerializeField] private Color todoTint = new Color(0.55f, 0.55f, 0.55f, 0.45f);
-    [SerializeField, Range(0f, 1f)] private float doneLineAlpha = 0.5f;
     [Header("주문 난이도 단계 (Docs/UI/주문서/주문서_단계별.html)")]
     [Tooltip("1·2단계: 지금 넣을 줄·칸의 바탕과 테두리")]
     [SerializeField] private Color nowColor = new Color(1f, 0.965f, 0.847f);
@@ -36,6 +36,8 @@ public class TicketView : MonoBehaviour
     [SerializeField] private Color extraColor = new Color(0.25f, 0.48f, 0.11f);
     [Tooltip("2단계: 아이콘 띠 한 줄에 놓는 칸 수. 넘으면 다음 줄")]
     [SerializeField, Min(1)] private int stripPerRow = 10;
+    [Tooltip("1·2단계: 지금 넣을 줄·칸 앞의 ▶ 크기. 2단계는 칸 사이를 이만큼 띄워 ▶ 자리를 둔다")]
+    [SerializeField, Min(1f)] private float arrowSize = 22f;
     [SerializeField] private float paperWidth = 460f;
     [SerializeField] private float topMargin = 12f;   // 화면 위에서 밧줄까지
     [SerializeField] private float iconSize = 56f;
@@ -49,8 +51,9 @@ public class TicketView : MonoBehaviour
     private TMP_Text numberText;
     private GameObject rope;
     private Sprite tornSprite;
+    private Sprite arrowSprite;
     private WorkSession shownSession;
-    private int shownEntries = -1;
+    private int shownVersion = -1;
 
     private void Awake()
     {
@@ -62,6 +65,7 @@ public class TicketView : MonoBehaviour
         root.sizeDelta = new Vector2(0f, 0f);
 
         tornSprite = MakeTornPaper();
+        arrowSprite = MakeArrow();
         rope = NewImage("Rope", transform, ropeColor).gameObject;
         var ropeRect = (RectTransform)rope.transform;
         ropeRect.anchorMin = new Vector2(0f, 1f);
@@ -118,11 +122,12 @@ public class TicketView : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (tornSprite != null)
-        {
-            Destroy(tornSprite.texture);
-            Destroy(tornSprite);
-        }
+        foreach (Sprite made in new[] { tornSprite, arrowSprite })
+            if (made != null)
+            {
+                Destroy(made.texture);
+                Destroy(made);
+            }
     }
 
     // 주문이 바뀌거나 키를 누르거나 지웠을 때만 다시 그린다.
@@ -130,18 +135,19 @@ public class TicketView : MonoBehaviour
     {
         MakingStation station = controller.IsInZone ? controller.CurrentStation : null;
         WorkSession session = station?.Session;
-        int entries = session?.Entries.Count ?? -1;
-        if (session == shownSession && entries == shownEntries)
+        int version = session?.Version ?? -1;
+        if (session == shownSession && version == shownVersion)
             return;
         shownSession = session;
-        shownEntries = entries;
+        shownVersion = version;
 
         paper.gameObject.SetActive(session != null);
         if (session != null)
             Rebuild(station, session);
     }
 
-    private enum LineState { Free, Done, Now, Later }
+    // Free: 순서와 상관없거나 이미 넣은 것, Now: 순서대로 할 때 지금 넣을 것(▶), Later: 아직 차례가 아닌 것(흐리게)
+    private enum LineState { Free, Now, Later }
 
     private void Rebuild(MakingStation station, WorkSession session)
     {
@@ -162,74 +168,56 @@ public class TicketView : MonoBehaviour
         LayoutRebuilder.ForceRebuildLayoutImmediate(paper);
     }
 
-    // 0·3·4단계 (순서 자유): 종류별 머리글 아래 줄들. 잘못 넣은 것은 그 종류 마지막 줄 끝에. 3단계에서 더해진 재료는 +Extra.
+    // 0·3·4단계 (순서 자유): 종류별 머리글 아래 줄들. 3단계에서 더해진 재료는 +Extra.
     private void BuildGroups(MakingStation station, WorkSession session, OrderShape shape)
     {
         WorkOrder order = session.Order;
         foreach (string group in order.Groups)
         {
-            RectTransform last = null;
+            bool first = true;
             for (int i = 0; i < order.Lines.Count; i++)
             {
                 WorkOrderLine line = order.Lines[i];
                 if (line.Group != group)
                     continue;
-                if (last == null)
+                if (first)
                     NewGroupHead(group);
+                first = false;
                 bool extra = shape != null && line.Item is IngredientData item && shape.IsExtra(item);
-                last = BuildLine(station, line, session.FilledAt(i), LineState.Free, 0, extra);
+                BuildLine(station, session, i, LineState.Free, 0, extra);
             }
-
-            List<WorkEntry> wrongs = session.ExtrasIn(group);
-            if (wrongs.Count == 0)
-                continue;
-            if (last == null)   // 주문에 없는 종류를 넣었다: 종류 이름만 있는 줄에 붙인다
-            {
-                NewGroupHead(group);
-                last = NewRow("Line", body, iconSize);
-            }
-            foreach (WorkEntry wrong in wrongs)
-                NewIcon(last, wrong.Item as IngredientData, wrong: true);
         }
+        BuildEmptyOrder(session);
     }
 
-    // 1단계 (순서가 생김): 줄마다 순서 번호. 지금 넣을 줄만 밝게, 끝난 줄과 아직 차례가 아닌 줄은 흐리게.
-    // 순서를 틀린 재료는 그 재료의 줄 끝에(없으면 맨 끝 줄에) 빨간 테두리로 붙는다.
+    // 이 구역에 넣을 것이 하나도 없는 주문: 잘못 넣은 것만 빈 줄에 보인다.
+    private void BuildEmptyOrder(WorkSession session)
+    {
+        if (session.Order.Lines.Count > 0)
+            return;
+        RectTransform row = NewRow("Line", body, iconSize);
+        foreach (WorkEntry entry in session.Entries)
+            NewIcon(row, entry.Item as IngredientData, wrong: true);
+    }
+
+    // 1단계 (순서가 생김): 줄마다 순서 번호. 지금 넣을 줄은 ▶와 밝은 바탕, 아직 차례가 아닌 줄은 흐리게.
     private void BuildSteps(MakingStation station, WorkSession session)
     {
         WorkOrder order = session.Order;
-        var rows = new List<RectTransform>();
         int now = -1;
         for (int i = 0; i < order.Lines.Count; i++)
         {
-            int filled = session.FilledAt(i);
-            bool done = filled >= order.Lines[i].Required;
+            bool done = session.FilledAt(i) >= order.Lines[i].Required;
             if (!done && now < 0)
                 now = i;
-            LineState state = done ? LineState.Done : i == now ? LineState.Now : LineState.Later;
-            rows.Add(BuildLine(station, order.Lines[i], filled, state, i + 1, false));
+            LineState state = done ? LineState.Free : i == now ? LineState.Now : LineState.Later;
+            BuildLine(station, session, i, state, i + 1, false);
         }
-        if (rows.Count == 0)
-            rows.Add(NewRow("Line", body, iconSize));
-
-        for (int i = 0; i < session.Entries.Count; i++)
-        {
-            if (!session.IsWrong(i))
-                continue;
-            WorkEntry wrong = session.Entries[i];
-            int at = rows.Count - 1;
-            for (int line = 0; line < order.Lines.Count; line++)
-                if (order.Lines[line].Item == wrong.Item)
-                {
-                    at = line;
-                    break;
-                }
-            NewIcon(rows[at], wrong.Item as IngredientData, wrong: true);
-        }
+        BuildEmptyOrder(session);
     }
 
     // 2단계 (순서가 뒤섞임): 종류별 줄 대신 한 줄로 늘어선 아이콘 띠, 아이콘마다 아래에 키.
-    // 넣은 것을 누른 순서대로(틀린 것은 빨간 칸) 놓고, 이어서 아직 넣을 것을 놓는다. 다음에 넣을 칸만 밝다.
+    // 넣은 것을 누른 순서대로(틀린 것은 빨간 칸) 놓고, 이어서 아직 넣을 것을 놓는다. 다음에 넣을 칸은 ▶와 밝은 바탕.
     private void BuildStrip(MakingStation station, WorkSession session)
     {
         RectTransform row = null;
@@ -237,13 +225,18 @@ public class TicketView : MonoBehaviour
         RectTransform NextRow()
         {
             if (row == null || cells % stripPerRow == 0)
+            {
                 row = NewRow("Strip", body, iconSize * 1.6f);
+                var layout = row.GetComponent<HorizontalLayoutGroup>();
+                layout.spacing = arrowSize;   // 칸 사이가 ▶ 자리. 진행해도 칸이 움직이지 않는다
+                layout.padding.left = Mathf.RoundToInt(arrowSize);
+            }
             cells++;
             return row;
         }
 
         for (int i = 0; i < session.Entries.Count; i++)
-            NewCell(NextRow(), station, session.Entries[i].Item as IngredientData, session.IsWrong(i) ? LineState.Free : LineState.Done, session.IsWrong(i));
+            NewCell(NextRow(), station, session.Entries[i].Item as IngredientData, LineState.Free, session.IsWrong(i));
 
         var sequence = new List<ScriptableObject>();
         foreach (WorkOrderLine line in session.Order.Lines)
@@ -265,14 +258,38 @@ public class TicketView : MonoBehaviour
         layout.childControlWidth = layout.childControlHeight = true;
         layout.childForceExpandWidth = layout.childForceExpandHeight = false;
 
-        float alpha = state == LineState.Done ? doneLineAlpha : 1f;
-        NewIcon((RectTransform)cell.transform, ingredient, wrong: false, todo: state == LineState.Later, alpha: alpha);
-        NewKeyBadge(cell.transform, KeyOf(station, ingredient), state == LineState.Later ? laterAlpha : alpha, 0.6f);
+        NewIcon((RectTransform)cell.transform, ingredient, wrong: false, todo: state == LineState.Later);
+        NewKeyBadge(cell.transform, KeyOf(station, ingredient), state == LineState.Later ? laterAlpha : 1f, 0.6f);
+
+        if (state == LineState.Now)   // 칸 왼쪽 바깥, 칸 사이에 놓는다
+        {
+            Image arrow = NewArrow(cell.transform, true);
+            arrow.GetComponent<LayoutElement>().ignoreLayout = true;
+            RectTransform rect = arrow.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.sizeDelta = new Vector2(arrowSize, arrowSize);
+            rect.anchoredPosition = new Vector2(-2f, 0f);
+        }
     }
 
-    // 한 줄: [순서 번호] 이름 · [키] · 아이콘 × 필요 개수 [+Extra]
-    private RectTransform BuildLine(MakingStation station, WorkOrderLine line, int filled, LineState state, int step, bool extra)
+    // 지금 넣을 것을 가리키는 ▶. 글꼴에 없는 글자라 그림으로 그린다. 안 보일 때도 자리는 차지해 줄이 맞는다.
+    private Image NewArrow(Transform parent, bool visible)
     {
+        Image arrow = NewImage("Arrow", parent, visible ? inkColor : Color.clear);
+        arrow.sprite = arrowSprite;
+        arrow.preserveAspect = true;
+        var element = arrow.gameObject.AddComponent<LayoutElement>();
+        element.preferredWidth = element.preferredHeight = arrowSize;
+        return arrow;
+    }
+
+    // 한 줄: [▶ 순서 번호] 이름 · [키] · 아이콘 × 필요 개수 [+Extra]
+    // 아이콘은 이 줄에서 누른 순서대로: 맞은 것은 원래 색, 틀린 것은 빨간 테두리로 그 사이에. 이어서 아직 넣을 것.
+    private void BuildLine(MakingStation station, WorkSession session, int lineIndex, LineState state, int step, bool extra)
+    {
+        WorkOrderLine line = session.Order.Lines[lineIndex];
+        int filled = session.FilledAt(lineIndex);
         RectTransform row = NewRow("Line", body, iconSize);
         if (state == LineState.Now)
         {
@@ -281,11 +298,11 @@ public class TicketView : MonoBehaviour
             glow.raycastTarget = false;
             AddOutline(glow, nowEdgeColor);
         }
-        bool done = filled >= line.Required;
-        float alpha = state == LineState.Later ? laterAlpha : done ? doneLineAlpha : 1f;
+        float alpha = state == LineState.Later ? laterAlpha : 1f;
 
         if (step > 0)
         {
+            NewArrow(row, state == LineState.Now);
             TMP_Text number = NewText("Step", row, nameSize * 0.75f, WithAlpha(state == LineState.Now ? nowEdgeColor : softInkColor, alpha), TextAlignmentOptions.Center);
             number.text = step.ToString();
             number.GetComponent<LayoutElement>().preferredWidth = iconSize * 0.5f;
@@ -298,8 +315,11 @@ public class TicketView : MonoBehaviour
         var ingredient = line.Item as IngredientData;
         NewKeyBadge(row, KeyOf(station, ingredient), alpha, 0.75f);
 
-        for (int i = 0; i < line.Required; i++)
-            NewIcon(row, ingredient, wrong: false, todo: i >= filled, alpha: done ? alpha : 1f);
+        for (int i = 0; i < session.Entries.Count; i++)
+            if (session.LineOf(i) == lineIndex)
+                NewIcon(row, session.Entries[i].Item as IngredientData, wrong: session.IsWrong(i));
+        for (int i = filled; i < line.Required; i++)
+            NewIcon(row, ingredient, wrong: false, todo: true);
 
         if (extra)
         {
@@ -311,24 +331,32 @@ public class TicketView : MonoBehaviour
             label.text = "+Extra";
             Stretch((RectTransform)label.transform);
         }
-        return row;
     }
 
     private void NewGroupHead(string group) =>
         NewText("Group", body, nameSize * 0.6f, softInkColor, TextAlignmentOptions.Left).text = group;
 
-    private void NewKeyBadge(Transform parent, string key, float alpha, float scale)
+    private void NewKeyBadge(Transform parent, Key? key, float alpha, float scale)
     {
+        float labelScale = key.HasValue ? TypingKeyLayout.LabelScale(key.Value) : 1f;
         Image badge = NewImage("Key", parent, WithAlpha(inkColor, alpha));
         var badgeLayout = badge.gameObject.AddComponent<LayoutElement>();
         badgeLayout.preferredWidth = badgeLayout.preferredHeight = iconSize * scale;
-        TMP_Text keyText = NewText("Label", badge.transform, nameSize * scale * 1.1f, paperColor, TextAlignmentOptions.Center);
-        keyText.text = key;
+        TMP_Text keyText = NewText("Label", badge.transform, nameSize * scale * 1.1f * labelScale, paperColor, TextAlignmentOptions.Center);
+        keyText.text = key.HasValue ? TypingKeyLayout.Label(key.Value) : "?";
         Stretch((RectTransform)keyText.transform);
+        if (labelScale > 1f)
+        {
+            // 기호는 글자 모양 자체를 칸 가운데에 맞춘다. , . 는 조금 아래, ' 는 조금 위에 두어 서로 헷갈리지 않게 한다.
+            keyText.fontStyle = FontStyles.Bold;
+            keyText.alignment = TextAlignmentOptions.MidlineGeoAligned;
+            float shift = key == Key.Quote ? 0.15f : TypingKeyLayout.IsLowMark(key.Value) ? -0.15f : 0f;
+            ((RectTransform)keyText.transform).anchoredPosition = new Vector2(0f, iconSize * scale * shift);
+        }
     }
 
-    private static string KeyOf(MakingStation station, IngredientData ingredient) =>
-        ingredient != null && station.Zone.TryGetBinOf(ingredient, out IngredientBin bin) ? TypingKeyLayout.Label(bin.Key) : "?";
+    private static Key? KeyOf(MakingStation station, IngredientData ingredient) =>
+        ingredient != null && station.Zone.TryGetBinOf(ingredient, out IngredientBin bin) ? bin.Key : (Key?)null;
 
     private static void AddOutline(Graphic graphic, Color color)
     {
@@ -337,7 +365,7 @@ public class TicketView : MonoBehaviour
         outline.effectDistance = new Vector2(2f, -2f);
     }
 
-    private void NewIcon(RectTransform row, IngredientData ingredient, bool wrong, bool todo = false, float alpha = 1f)
+    private void NewIcon(RectTransform row, IngredientData ingredient, bool wrong, bool todo = false)
     {
         Image frame = NewImage("Icon", row, wrong ? WithAlpha(wrongColor, 0.25f) : Color.clear);
         var element = frame.gameObject.AddComponent<LayoutElement>();
@@ -345,11 +373,12 @@ public class TicketView : MonoBehaviour
         if (wrong)
             AddOutline(frame, wrongColor);
 
-        Image icon = NewImage("Picture", frame.transform, todo ? todoTint : WithAlpha(Color.white, alpha));
-        icon.sprite = ingredient != null && look != null ? look.IconOf(ingredient) : null;
+        BinFoodLook.Entry food = ingredient != null && look != null ? look.Find(ingredient) : null;
+        Image icon = NewImage("Picture", frame.transform, todo ? todoTint : food != null ? food.tint : Color.white);
+        icon.sprite = food?.icon;
         icon.preserveAspect = true;
         if (icon.sprite == null)
-            icon.color = todo ? todoTint : WithAlpha(softInkColor, alpha);   // 아이콘이 없는 재료는 색 네모
+            icon.color = todo ? todoTint : softInkColor;   // 아이콘이 없는 재료는 색 네모
         Stretch((RectTransform)icon.transform);
     }
 
@@ -415,6 +444,24 @@ public class TicketView : MonoBehaviour
             sb.Append(name[i]);
         }
         return sb.ToString();
+    }
+
+    // 오른쪽을 가리키는 흰 세모. 색은 Image가 입힌다.
+    private static Sprite MakeArrow()
+    {
+        const int size = 64;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                // 세로 가운데에서 멀수록 짧다. 가장자리 한 점은 부드럽게.
+                float tip = (size - 2) * (1f - Mathf.Abs(y + 0.5f - size / 2f) / (size / 2f));
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * Mathf.Clamp01(tip - x)));
+            }
+        tex.SetPixels32(pixels);
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
     }
 
     // 아래 끝이 톱니처럼 찢긴 흰 종이. 색은 Image가 입힌다. 위·양옆은 9칸 나누기로 늘어난다.

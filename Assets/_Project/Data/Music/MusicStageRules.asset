@@ -15,6 +15,10 @@ MonoBehaviour:
   thresholds:
   - 120
   - 200
+  tempos:
+  - 1
+  - 1.2
+  - 1.4
   upHoldSeconds: 4
   downMargin: 20
   downHoldSeconds: 6

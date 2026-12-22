@@ -1,4 +1,4 @@
-// 최근 타수를 보고 지금 음악 단계를 정한다. 일반 C# 클래스(게임 중에 바뀌는 값). (기획서 4.16)
+// 최근 실력 값(타수, 플레이테스트는 초당 점수)을 보고 지금 단계를 정한다. 일반 C# 클래스(게임 중에 바뀌는 값). (기획서 4.16)
 // 한 번에 한 단계씩만 움직이고, 멈칫할 때마다 출렁이지 않게 올라갈 때와 내려갈 때 버티는 시간을 따로 둔다.
 public class MusicStageTracker
 {
@@ -6,7 +6,7 @@ public class MusicStageTracker
     private float upTime;
     private float downTime;
 
-    // 0 = 보통, 1 = 빠름, 2 = 최고
+    // 0 = 보통. 기준(thresholds)을 하나 넘을 때마다 1씩 오른다
     public int Stage { get; private set; }
 
     public MusicStageTracker(MusicStageRules rules)
@@ -14,12 +14,12 @@ public class MusicStageTracker
         this.rules = rules;
     }
 
-    public void Update(float keysPerMinute, float deltaTime)
+    public void Update(float value, float deltaTime)
     {
-        bool canGoUp = Stage < rules.thresholds.Length && keysPerMinute >= rules.thresholds[Stage];
+        bool canGoUp = Stage < rules.thresholds.Length && value >= rules.thresholds[Stage];
         upTime = canGoUp ? upTime + deltaTime : 0f;
 
-        bool canGoDown = Stage > 0 && keysPerMinute < rules.thresholds[Stage - 1] - rules.downMargin;
+        bool canGoDown = Stage > 0 && value < rules.thresholds[Stage - 1] - rules.downMargin;
         downTime = canGoDown ? downTime + deltaTime : 0f;
 
         if (canGoUp && upTime >= rules.upHoldSeconds)

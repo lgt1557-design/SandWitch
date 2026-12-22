@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e3ecbc8aadc323438abb20eef6731fc, type: 3}
+  m_Name: Scenery_Ocean
+  m_EditorClassIdentifier: Assembly-CSharp::SkinScenery
+  stages:
+  - picture: {fileID: 0}
+    strength: 0
+  - picture: {fileID: 2800000, guid: 1258d6a0ce1db094aae7dcacc7c030a9, type: 3}
+    strength: 0.3
+  - picture: {fileID: 2800000, guid: 1258d6a0ce1db094aae7dcacc7c030a9, type: 3}
+    strength: 0.55
+  - picture: {fileID: 2800000, guid: b884c4b692e7af5489e1569a892e3124, type: 3}
+    strength: 0.85
+  - picture: {fileID: 2800000, guid: b884c4b692e7af5489e1569a892e3124, type: 3}
+    strength: 1
+  previewShare: 0.5
+  loopSound: {fileID: 8300000, guid: 864cd82efb33362408e0ecca0e06a7e8, type: 3}
+  loopVolume: 0.8
+  callSounds:
+  - {fileID: 8300000, guid: e989565fad4754b42b3ee748913ba7f6, type: 3}
+  - {fileID: 8300000, guid: 6bb4c327218e6794c853fb706b4e1784, type: 3}
+  - {fileID: 8300000, guid: 69046465241feee4aa18538d664939ca, type: 3}
+  - {fileID: 8300000, guid: b89cd7899638b9544bf1b6066b93fb72, type: 3}
+  callVolume: 0.5
+  callsFromStage: 2
+  callEvery: {x: 9, y: 18}

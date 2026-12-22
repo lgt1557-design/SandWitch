@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Skin_Wood
   m_EditorClassIdentifier: Assembly-CSharp::CounterSkin
   displayName: "\uB098\uBB34"
+  englishName: Wood
   counterMaterial: {fileID: 0}
+  boardMaterial: {fileID: 0}
   cellColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
   keySounds:
   - {fileID: 8300000, guid: 8cd85d4b53fc6734d8bb299fdda70f64, type: 3}

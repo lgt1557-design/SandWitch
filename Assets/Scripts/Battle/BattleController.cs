@@ -175,7 +175,10 @@ public class BattleController : MonoBehaviour
     private void OnBackspace()
     {
         if (Battle.Command.RemoveLast())
+        {
             Message = "";
+            grid.Undo();
+        }
     }
 
     private void OnEnter()

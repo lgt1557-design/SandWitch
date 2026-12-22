@@ -4,11 +4,11 @@ using System.Globalization;
 // 3단계(기록 전송)에서 이 줄을 그대로 구글 시트로 보낸다.
 public class PlaytestRecord
 {
-    public int Level { get; }        // 1부터
+    public int Round { get; }        // 이 판의 몇 번째 라운드인가 (1부터)
     public int BinCount { get; }
-    public int Attempt { get; }      // 이 레벨의 몇 번째 도전인가 (1부터)
+    public int Attempt { get; }      // 이 칸 수로 몇 번째 판인가 (1부터)
     public int Stage { get; }        // 주문 난이도 단계 0~4
-    public int OrderInStage { get; } // 1부터
+    public int OrderInRound { get; } // 이 라운드의 몇 번째 주문인가 (1부터)
     public ZoneType Zone { get; }
     public string Recipe { get; }
     public int RequiredKeys { get; }
@@ -21,15 +21,17 @@ public class PlaytestRecord
     public float KeysPerMinute { get; }   // 확정 순간의 최근 타수. 측정기가 없으면 -1
     public float Accuracy { get; }        // 0~1. 측정기가 없으면 -1
     public int Score { get; }
+    public float Pace { get; }            // 확정 순간의 최근 초당 점수
+    public int PaceStage { get; }         // 그때의 음악·풍경 단계
 
-    public PlaytestRecord(int level, int binCount, int attempt, int stage, int orderInStage,
-                          ZoneWork work, float keysPerMinute, float accuracy, int score)
+    public PlaytestRecord(int round, int binCount, int attempt, int stage, int orderInRound,
+                          ZoneWork work, float keysPerMinute, float accuracy, int score, float pace, int paceStage)
     {
-        Level = level;
+        Round = round;
         BinCount = binCount;
         Attempt = attempt;
         Stage = stage;
-        OrderInStage = orderInStage;
+        OrderInRound = orderInRound;
         Zone = work.Zone;
         Recipe = work.Sandwich.Recipe.DisplayName;
         RequiredKeys = work.RequiredKeys;
@@ -42,14 +44,17 @@ public class PlaytestRecord
         KeysPerMinute = keysPerMinute;
         Accuracy = accuracy;
         Score = score;
+        Pace = pace;
+        PaceStage = paceStage;
     }
 
     public const string CsvHeader =
-        "level,bins,attempt,stage,order,zone,recipe,required,pressed,wrong,backspace,lostStars,verdict,seconds,kpm,accuracy,score";
+        "round,bins,attempt,stage,order,zone,recipe,required,pressed,wrong,backspace,lostStars,verdict,seconds,kpm,accuracy,score,pace,paceStage";
 
     public string ToCsv() => string.Join(",",
-        Level, BinCount, Attempt, Stage, OrderInStage, Zone, Recipe, RequiredKeys, PressedKeys, WrongKeys, Backspaces,
+        Round, BinCount, Attempt, Stage, OrderInRound, Zone, Recipe, RequiredKeys, PressedKeys, WrongKeys, Backspaces,
         LostStars, Verdict, Seconds.ToString("F2", CultureInfo.InvariantCulture),
         KeysPerMinute.ToString("F0", CultureInfo.InvariantCulture),
-        Accuracy.ToString("F2", CultureInfo.InvariantCulture), Score);
+        Accuracy.ToString("F2", CultureInfo.InvariantCulture), Score,
+        Pace.ToString("F1", CultureInfo.InvariantCulture), PaceStage);
 }

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MusicLibrary
   genres:
   - displayName: "\uC911\uC138 \uBBFC\uC18D"
+    englishName: Medieval Folk
     tracks:
     - {fileID: 11400000, guid: afcbebfc2d3d0c04baa1d66fc2430900, type: 2}
     - {fileID: 11400000, guid: 00cc1dc1f0c0f9e4281ad7d68daefa9d, type: 2}
@@ -22,18 +23,22 @@ MonoBehaviour:
     - {fileID: 11400000, guid: e1b5292b7e80f1943b980ab89fe95398, type: 2}
     - {fileID: 11400000, guid: 89c201d80e89204449c08dbeec462296, type: 2}
   - displayName: "\uC0AC\uB9C9"
+    englishName: Desert
     tracks:
     - {fileID: 11400000, guid: 021ae55f4bfe87a4c83f5ab53b400454, type: 2}
     - {fileID: 11400000, guid: b195238b66f8a4e409274fe17aec77ed, type: 2}
   - displayName: "\uB9C8\uBC95 \uB3D9\uD654"
+    englishName: Fairy Tale
     tracks:
     - {fileID: 11400000, guid: 56087c90878349944a43b44874d7a958, type: 2}
     - {fileID: 11400000, guid: b59223abca38bff45a904e148e38899d, type: 2}
   - displayName: "\uBCF4\uC0AC\uB178\uBC14"
+    englishName: Bossa Nova
     tracks:
     - {fileID: 11400000, guid: 5e2580802418c834c858726213c6abaf, type: 2}
     - {fileID: 11400000, guid: 53150135ccfedf242bb62f48f091a900, type: 2}
   - displayName: "\uCE69\uD2A0"
+    englishName: Chiptune
     tracks:
     - {fileID: 11400000, guid: 40e9dcbfac85ca649911f83f583366d1, type: 2}
     - {fileID: 11400000, guid: bcdf08519908953478b31068c9b75107, type: 2}

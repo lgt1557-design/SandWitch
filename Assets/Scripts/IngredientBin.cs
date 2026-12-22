@@ -21,14 +21,18 @@ public class IngredientBin
     public event Action Changed;
 
 
+    // 무한 통 (플레이테스트 3.3): 꺼내도 줄지 않고 늘 가득하다.
+    public bool IsInfinite { get; }
+
     public bool HasIngredient => Ingredient != null;
-    public bool Has(int amount) => HasIngredient && Remaining >= amount;
+    public bool Has(int amount) => HasIngredient && (IsInfinite || Remaining >= amount);
     // 보충 기준(10장 미만, 기획서 4.3)은 MakingRules 데이터에서 받는다.
     public bool CanRestock(int threshold) => HasIngredient && Remaining < threshold;
 
-    public IngredientBin(Key key)
+    public IngredientBin(Key key, bool isInfinite = false)
     {
         Key = key;
+        IsInfinite = isInfinite;
     }
 
     public void Assign(IngredientData ingredient)
@@ -42,13 +46,14 @@ public class IngredientBin
         if(amount <= 0 || !Has(amount))
             return false;
 
-        Remaining -= amount;
+        if (!IsInfinite)
+            Remaining -= amount;
         return true;
     }
 
     public void Return(int amount)
     {
-        if(amount >0)
+        if(amount >0 && !IsInfinite)
             Remaining+= amount; 
     }
 

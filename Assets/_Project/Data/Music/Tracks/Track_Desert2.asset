@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Track_Desert2
   m_EditorClassIdentifier: Assembly-CSharp::MusicTrack
   displayName: "\uBC14\uC790\uB974 2"
+  englishName: Bazaar 2
   bpm: 108.345
   beatsPerBar: 4
   bars: 96
@@ -27,4 +28,3 @@ MonoBehaviour:
     tempo: 1.3
   - clip: {fileID: 8300000, guid: 450630163231ca14c8424f71b8979ec5, type: 3}
     tempo: 1.4
-  stageVariants: 000000000200000004000000

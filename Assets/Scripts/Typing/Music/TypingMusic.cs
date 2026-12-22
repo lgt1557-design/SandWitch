@@ -24,7 +24,7 @@ public class TypingMusic : MonoBehaviour
     [SerializeField, Min(0.01f)] private float fadeSeconds = 1f;
 
     [Header("확인용")]
-    [Tooltip("0 이상이면 타수와 상관없이 이 단계로 튼다(0 보통, 1 빠름, 2 최고). -1이면 타수를 따른다")]
+    [Tooltip("0 이상이면 타수와 상관없이 이 단계로 튼다(0 보통, 1부터 빨라짐). -1이면 타수를 따른다")]
     [SerializeField] private int forceStage = -1;
 
     private const double ScheduleLead = 0.1;   // 이보다 가까운 마디는 준비가 늦을 수 있어 다음 마디로 넘긴다
@@ -41,6 +41,7 @@ public class TypingMusic : MonoBehaviour
     private Voice next;           // 다음 마디에서 넘겨받을 파일. 겹쳐 넘기기가 끝나면 current가 된다
     private readonly Voice[] voices = new Voice[2];
     private MusicStageTracker tracker;
+    private int? followedStage;   // 밖에서 정해 주는 단계(FollowStage). 없으면 타수로 스스로 정한다
     private bool playing;
     private bool trackChanging;   // 곡을 바꾸는 중: 다 줄어들면 새 곡을 튼다
     private float master;         // 켜고 끌 때의 크기(0~1)
@@ -50,7 +51,7 @@ public class TypingMusic : MonoBehaviour
     public int TrackIndex { get; private set; }
     public MusicLibrary.Genre Genre => library != null && GenreIndex < library.genres.Count ? library.genres[GenreIndex] : null;
     public MusicTrack Track => Genre != null && TrackIndex < Genre.tracks.Count ? Genre.tracks[TrackIndex] : null;
-    public int Stage => forceStage >= 0 ? forceStage : tracker.Stage;
+    public int Stage => forceStage >= 0 ? forceStage : followedStage ?? tracker.Stage;
 
     public event Action Changed;
 
@@ -83,6 +84,9 @@ public class TypingMusic : MonoBehaviour
         LoadTrack(null);
     }
 
+    // 단계를 타수로 정하지 않고 밖에서 정한 것을 따른다 (플레이테스트: 초당 점수. 스킨 풍경과 같이 넘어가게).
+    public void FollowStage(int stage) => followedStage = stage;
+
     public void SetPlaying(bool on)
     {
         if (on == playing)
@@ -90,6 +94,18 @@ public class TypingMusic : MonoBehaviour
         playing = on;
         if (on && current == null)
             Begin(true);
+    }
+
+    // 이 곡으로 바꾼다. 저장하지 않는다: 화면이 정한 시작 곡이지 플레이어가 고른 것이 아니다. 목록에 없으면 그대로 둔다.
+    public void StartWith(MusicTrack track)
+    {
+        int genre = library != null ? library.genres.FindIndex(g => g.tracks.Contains(track)) : -1;
+        if (genre < 0)
+            return;
+        Select(genre, library.genres[genre].tracks.IndexOf(track));
+        if (current != null)
+            trackChanging = true;
+        Changed?.Invoke();
     }
 
     // 설정창: 다음(+1) / 이전(-1) 장르. 장르를 바꾸면 그 장르의 첫 곡.
@@ -146,12 +162,12 @@ public class TypingMusic : MonoBehaviour
 
         // 버티기 시계도 타수 시계처럼 타이핑 화면에 있을 때만 흐른다. 걸어 다니는 동안 멈춘 타수로 단계가 바뀌지 않게.
         TypingMeter meter = TypingMeter.Active;
-        if (meter != null && TypingInput.AnyEnabled)
+        if (followedStage == null && meter != null && meter.IsMeasuring)
             tracker.Update(meter.KeysPerMinute, Time.unscaledDeltaTime);
 
         if (next == null && !trackChanging)
         {
-            MusicTrack.Variant wanted = loadedTrack.ForStage(Stage);
+            MusicTrack.Variant wanted = loadedTrack.ForTempo(rules.TempoOf(Stage));
             if (wanted != null && wanted != current.Variant)
                 ScheduleSwitch(wanted);
         }
@@ -164,7 +180,7 @@ public class TypingMusic : MonoBehaviour
         if (resetStage)
             tracker.Reset();
         LoadTrack(Track);
-        MusicTrack.Variant first = loadedTrack != null ? loadedTrack.ForStage(Stage) : null;
+        MusicTrack.Variant first = loadedTrack != null ? loadedTrack.ForTempo(rules.TempoOf(Stage)) : null;
         if (first == null || first.clip == null)
             return;
         current = voices[0];
@@ -181,7 +197,7 @@ public class TypingMusic : MonoBehaviour
         SetLoaded(loadedTrack, true);
     }
 
-    // 빠르기별 파일을 모두 읽는다(Play 중에 단계별 파일 번호를 바꿔 들어 볼 수 있게).
+    // 빠르기별 파일을 모두 읽는다(단계가 바뀔 때 바로 넘어갈 수 있게).
     private static void SetLoaded(MusicTrack track, bool load)
     {
         if (track == null)

@@ -155,6 +155,12 @@ public class KeyGridView : MonoBehaviour, IKeyGrid
             skins.PlayConfirm(zoneSkin);
     }
 
+    public void Undo()
+    {
+        if (skins != null)
+            skins.PlayUndo(zoneSkin);
+    }
+
     private void RecolorOpenCells()
     {
         foreach (Cell cell in cells.Values)

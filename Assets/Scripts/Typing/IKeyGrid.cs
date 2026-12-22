@@ -15,4 +15,7 @@ public interface IKeyGrid
 
     // Enter로 작업이 확정됐을 때의 반응(확정 소리). 덜 됐을 때의 Enter에는 부르지 않는다.
     void Confirm();
+
+    // Backspace로 하나 지웠을 때의 반응(지우는 소리). 지울 것이 없으면 부르지 않는다.
+    void Undo();
 }

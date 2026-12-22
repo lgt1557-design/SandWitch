@@ -35,6 +35,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     [Tooltip("통 하나의 폭(m). 글자 크기를 화면에 보이는 통의 크기에 맞춘다")]
     [SerializeField, Min(0.01f)] private float binWidth = 0.21f;
     [SerializeField] private Color labelColor = Color.white;
+    [Tooltip("통 위의 키 글자 크기. 기호 키는 TypingKeyLayout.LabelScale만큼 더 크게 쓴다")]
+    [SerializeField, Min(1)] private int keySize = 30;
 
     private const float LabelSize = 120f;   // 글자를 배치하는 기준 크기. 화면의 통 크기에 맞춰 통째로 늘이고 줄인다
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -44,10 +46,11 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         public Transform Bin;
         public Vector3 RestPosition;
         public Vector3 PressedPosition;
-        public Renderer[] Wood;         // 통과 뚜껑. 틀린 키일 때 빨갛게 물들고, 스킨 재질을 입는다
+        public Renderer[] Wood;         // 0번은 통, 1번은 뚜껑(있으면). 틀린 키일 때 빨갛게 물들고, 스킨 재질을 입는다
         public Material[] WoodOriginal; // 모형의 원래 재질. 스킨에 재질이 없으면 이것으로 돌아간다
         public GameObject Lid;          // 닫힌 칸을 덮는다. 열린 칸에서는 숨긴다
         public GameObject Food;
+        public Renderer FoodRenderer;
         public MeshFilter FoodMesh;     // foodLook을 쓸 때: 통에 든 재료에 맞춰 모양을 바꾼다
         public RectTransform Label;
         public Text NameText;
@@ -163,6 +166,12 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
             skins.PlayConfirm();
     }
 
+    public void Undo()
+    {
+        if (skins != null)
+            skins.PlayUndo();
+    }
+
     // 스킨 재질을 몸통·통·뚜껑에 입힌다. 스킨에 재질이 없으면 모형의 원래 재질.
     private void ApplySkin()
     {
@@ -171,7 +180,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
             body.sharedMaterials = skinMaterial != null ? SkinnedBody(skins.Current) : bodyOriginal;
         foreach (Slot slot in slots.Values)
             for (int i = 0; i < slot.Wood.Length; i++)
-                slot.Wood[i].sharedMaterial = skinMaterial != null ? skinMaterial : slot.WoodOriginal[i];
+                slot.Wood[i].sharedMaterial = skinMaterial == null ? slot.WoodOriginal[i]
+                    : i == 0 ? skins.Current.BinMaterial : skinMaterial;
     }
 
     // 몸통 재질 칸: 0번은 조리대, 1번은 도마 (도마를 따로 나눈 몸통 모형만 칸이 2개다)
@@ -220,8 +230,14 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         bool show = bin.HasIngredient && bin.Remaining > 0;
         if (slot.FoodMesh != null)
         {
-            slot.FoodMesh.sharedMesh = bin.HasIngredient ? foodLook.Find(bin.Ingredient) : null;
+            BinFoodLook.Entry look = bin.HasIngredient ? foodLook.Find(bin.Ingredient) : null;
+            slot.FoodMesh.sharedMesh = look?.mesh;
             show &= slot.FoodMesh.sharedMesh != null;
+            if (show)
+            {
+                tintBlock.SetColor(BaseColorId, look.tint);
+                slot.FoodRenderer.SetPropertyBlock(tintBlock);
+            }
         }
         slot.Food.SetActive(show);
     }
@@ -306,7 +322,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
             Destroy(slot.Food);
         var go = new GameObject("Food", typeof(MeshFilter), typeof(MeshRenderer));
         go.transform.SetParent(bin, false);
-        go.GetComponent<MeshRenderer>().sharedMaterial = foodLook.Material;
+        slot.FoodRenderer = go.GetComponent<MeshRenderer>();
+        slot.FoodRenderer.sharedMaterial = foodLook.Material;
         slot.FoodMesh = go.GetComponent<MeshFilter>();
         slot.Food = go;
         go.SetActive(false);
@@ -336,7 +353,12 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         slot.Label = (RectTransform)go.transform;
         slot.Label.SetParent(labelRoot, false);
         slot.Label.sizeDelta = new Vector2(LabelSize, LabelSize);
-        CreateText("KeyText", 30, TextAnchor.UpperLeft).text = TypingKeyLayout.Label(key);
+        float labelScale = TypingKeyLayout.LabelScale(key);
+        Text keyText = CreateText("KeyText", Mathf.RoundToInt(keySize * labelScale), TextAnchor.UpperLeft);
+        keyText.text = TypingKeyLayout.Label(key);
+        keyText.alignByGeometry = labelScale > 1f;   // 기호도 통 왼쪽 위 모서리에 붙게
+        if (TypingKeyLayout.IsLowMark(key))
+            ((RectTransform)keyText.transform).anchoredPosition += Vector2.down * (keySize * 0.45f);
         slot.NameText = CreateText("NameText", 19, TextAnchor.LowerCenter);
         slot.AmountText = CreateText("AmountText", 24, TextAnchor.UpperRight);
         go.SetActive(false);

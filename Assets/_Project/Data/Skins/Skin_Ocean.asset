@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98940a6fbc553c469760f351b4a80e5, type: 3}
+  m_Name: Skin_Ocean
+  m_EditorClassIdentifier: Assembly-CSharp::CounterSkin
+  displayName: "\uBC14\uB2E4"
+  englishName: Ocean
+  counterMaterial: {fileID: 2100000, guid: 2219aed5e97a7c94f80aa95af908a30d, type: 2}
+  boardMaterial: {fileID: 2100000, guid: 4dccbd85ded3f9a42ae7bd3b232adb36, type: 2}
+  binMaterial: {fileID: 2100000, guid: 52c6bea22c4b4a14687294c49a9bf0a1, type: 2}
+  cellColor: {r: 0.45, g: 0.68, b: 0.75, a: 1}
+  scenery: {fileID: 11400000, guid: c076313905246234c8d5056db7156c3e, type: 2}
+  keySounds:
+  - {fileID: 8300000, guid: 0706eb000c34a784c8318565202a4691, type: 3}
+  - {fileID: 8300000, guid: 27f5d471ed4ed0e45a7eea72e141bbf7, type: 3}
+  wrongSound: {fileID: 8300000, guid: 056f6a1df268114479cf413fc167de11, type: 3}
+  confirmSound: {fileID: 8300000, guid: 41799c434cd96744ea06ec1dc8dba02c, type: 3}
+  undoSound: {fileID: 8300000, guid: 5c5f3cd792090ee4faff32e6c0db8cc9, type: 3}
+  volume: 0.8
+  pitchJitter: 0.06

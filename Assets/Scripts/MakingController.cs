@@ -125,25 +125,30 @@ public class MakingController : MonoBehaviour
         if (!IsInZone)
             return;
 
-        // 자리가 비어 있으면 대기열 맨 앞 샌드위치를 맡는다.
-        MakingStation current = CurrentStation;
-        if (current.Current == null)
-        {
-            if (current.TryClaim(Time.time, out string failReason))
-            {
-                Message = "";
-                RefreshGrid();
-            }
-            else if (failReason != null)
-            {
-                Message = current.Queue.FirstUnclaimed().MissingIn(current.Zone).Any(IsBeingFetched)
-                    ? "재료를 가져오는 중입니다."
-                    : $"{failReason}  ({(arrowZonesForTest ? "F5: 통 채우기" : "백업 냉장고에서 R로 통을 가져오세요")})";
-            }
-        }
+        ClaimNext();
 
         if (gridIsOld)
             RefreshGrid();
+    }
+
+    // 자리가 비어 있으면 대기열 맨 앞 샌드위치를 맡는다.
+    private void ClaimNext()
+    {
+        MakingStation current = CurrentStation;
+        if (current.Current != null)
+            return;
+
+        if (current.TryClaim(Time.time, out string failReason))
+        {
+            Message = "";
+            RefreshGrid();
+        }
+        else if (failReason != null)
+        {
+            Message = current.Queue.FirstUnclaimed().MissingIn(current.Zone).Any(IsBeingFetched)
+                ? "재료를 가져오는 중입니다."
+                : $"{failReason}  ({(arrowZonesForTest ? "F5: 통 채우기" : "백업 냉장고에서 R로 통을 가져오세요")})";
+        }
     }
 
     // ---------- 입력 ----------
@@ -199,6 +204,7 @@ public class MakingController : MonoBehaviour
         if (station.Session.RemoveLast())
         {
             station.Current.Undo();
+            currentGrid.Undo();
             RefreshGrid();
         }
     }
@@ -229,6 +235,7 @@ public class MakingController : MonoBehaviour
             ZoneType next = CurrentZone == ZoneType.Meat ? ZoneType.Vegetable : ZoneType.Meat;
             LeaveZone();
             EnterZone(next);
+            ClaimNext();   // 다음 Update를 기다리면, 같은 프레임에 Enter 바로 뒤에 친 재료 키가 사라진다
         }
     }
 
@@ -297,7 +304,7 @@ public class MakingController : MonoBehaviour
         foreach (Key key in TypingKeyLayout.AllKeys)
         {
             if (zone.TryGetBin(key, out IngredientBin bin) && bin.HasIngredient)
-                currentGrid.SetCell(key, bin.Ingredient.DisplayName, true, bin.Remaining.ToString());
+                currentGrid.SetCell(key, bin.Ingredient.DisplayName, true, bin.IsInfinite ? "" : bin.Remaining.ToString());
             else
                 currentGrid.SetCell(key, "", zone.TryGetBin(key, out _));
         }

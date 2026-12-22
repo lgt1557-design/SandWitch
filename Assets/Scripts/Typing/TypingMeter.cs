@@ -34,6 +34,11 @@ public class TypingMeter : MonoBehaviour
     // 최근 시간 창 안에 누른 키 수. 0이면 아직 잴 것이 없다.
     public int RecentPresses => presses.Count;
 
+    // 타이핑 입력은 켜져 있지만 재면 안 되는 화면(플레이테스트의 결과·고르기 화면)에서 쓰는 쪽이 켠다.
+    public bool Paused { get; set; }
+    // 지금 시계가 흐르나. 음악 단계도 이때만 따진다.
+    public bool IsMeasuring => !Paused && TypingInput.AnyEnabled;
+
     private void Awake()
     {
         if (Active != null && Active != this)
@@ -52,10 +57,20 @@ public class TypingMeter : MonoBehaviour
 
     private void Update()
     {
-        if (!TypingInput.AnyEnabled)
+        if (!IsMeasuring)
             return;
         clock += Time.deltaTime;
         Recalculate();
+    }
+
+    // 처음부터 다시 잰다 (플레이테스트의 새 라운드).
+    public void Clear()
+    {
+        presses.Clear();
+        rightCount = 0;
+        firstPressTime = -1f;
+        KeysPerMinute = 0f;
+        Accuracy = 1f;
     }
 
     // 열린 칸을 눌렀다. right: 맞는 키인가.

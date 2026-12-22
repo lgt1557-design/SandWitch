@@ -7,16 +7,18 @@ using UnityEngine.InputSystem;
 public enum PlaytestState
 {
     Thanks,        // 감사 인사만 뜬 화면
-    Intro,         // 게임 소개와 조작법
-    Notice,        // 레벨·단계를 시작하기 전 안내 (새로 열린 칸, 그 단계에서 바뀌는 것)
+    Intro,         // 조작법 한 문장과 그림
+    Settings,      // 음악·조리대 스킨 고르기
+    ChooseBins,    // 칸 수 고르기. 고르면 바로 시작
     Playing,
-    LevelResult,   // 레벨이 끝남. Enter로 다음 레벨(통과) 또는 다시 도전(실패)
-    Finished       // 마지막 레벨까지 통과. Enter로 처음부터
+    RoundResult,   // 라운드가 끝남. Enter로 다음 라운드
+    Finished       // 마지막 라운드까지 끝남. Enter로 칸 수 고르기
 }
 
 // 조리대 플레이테스트 한 판의 진행 (기획서 3.3). 순수 타이핑 모드: 주문서가 하나씩 나오고 고기 → 야채만 한다.
-// 레벨(통 6·9·12·15개)마다 주문 난이도 0~LastStage단계를 차례로, 단계마다 주문 OrdersPerStage개.
-// 화면은 모두 Enter로 넘긴다. 조리대에서 나갈 수 없다: 매장(ShopController) 없이 작업 화면 카메라만 고기 ↔ 야채를 오간다.
+// 칸 수(통 9·15·21·27·33개)를 고르고, 그 칸 수로 RoundsPerGame번 한다. (구현 중 결정 2026-12-22)
+// 라운드마다 주문 난이도 0~4단계를 OrdersPerStage개씩 섞어서 안내 없이 이어서 낸다.
+// 칸 수 고르기 말고는 모두 Enter로 넘긴다. 조리대에서 나갈 수 없다: 매장(ShopController) 없이 작업 화면 카메라만 고기 ↔ 야채를 오간다.
 // 제조 자체(입력·재고·판정)는 MakingController·MakingLine이 하고, 여기서는 진행·점수·기록만 맡는다.
 public class PlaytestRun : MonoBehaviour
 {
@@ -30,46 +32,42 @@ public class PlaytestRun : MonoBehaviour
     [SerializeField] private ShopCamera shopCamera;
     [SerializeField] private ShopZone meatCounter;
     [SerializeField] private ShopZone vegetableCounter;
-    [Tooltip("실시간 음악. 첫 레벨부터 계속 튼다")]
+    [Tooltip("실시간 음악. 첫 화면부터 계속 튼다")]
     [SerializeField] private TypingMusic music;
+    [Tooltip("켤 때마다 이 곡으로 시작한다. 비우면 마지막에 고른 곡")]
+    [SerializeField] private MusicTrack startTrack;
 
+    [Tooltip("잘 칠수록 스킨의 풍경으로 바뀌는 뒷배경")]
+    [SerializeField] private SkinSceneryView scenery;
+    [Tooltip("확인용: 0 이상이면 점수와 상관없이 이 단계. -1이면 초당 점수를 따른다")]
+    [SerializeField] private int forcePaceStage = -1;
+
+    private ScorePace pace;   // 최근 초당 점수와 단계. 음악과 풍경이 같이 따른다
     private readonly List<PlaytestRecord> records = new List<PlaytestRecord>();
+    private readonly List<int> stageOrder = new List<int>();   // 이 라운드 주문들의 난이도 단계 (섞은 순서)
+    // 칸 수(rules.Levels의 번호)마다: 몇 판째인가, 3라운드 합계의 최고점
     private readonly Dictionary<int, int> attempts = new Dictionary<int, int>();
-    private readonly Dictionary<int, int> bestScores = new Dictionary<int, int>();
-    private int stateFrame;   // 상태가 바뀐 프레임. 레벨을 끝낸 바로 그 Enter로 다음 화면을 넘기지 않으려고
+    private readonly Dictionary<int, int> bestTotals = new Dictionary<int, int>();
+    private readonly List<int> roundScores = new List<int>();   // 이번 판에서 끝낸 라운드들의 점수
+    private int stateFrame;   // 상태가 바뀐 프레임. 라운드를 끝낸 바로 그 Enter로 다음 화면을 넘기지 않으려고
+    private InputAction pauseAction;   // Esc: 게임 중 설정창 열고 닫기
     private ZoneType? shownZone;   // 카메라가 보고 있는 조리대
 
     public PlaytestRules Rules => rules;
     public PlaytestState State { get; private set; } = PlaytestState.Thanks;
-    public int LevelIndex { get; private set; }   // 0부터
+    public bool IsPaused { get; private set; }    // 게임 중 설정창이 떠 있다. 시간과 타이핑이 멈춘다
+    public int LevelIndex { get; private set; }   // 고른 칸 수 (rules.Levels의 번호)
+    public int RoundIndex { get; private set; }   // 0부터
     public PlaytestLevel Level => rules.Levels[LevelIndex];
-    public int Stage { get; private set; }
-    public int OrderInStage { get; private set; }   // 0부터
-    public int LevelScore { get; private set; }
+    public int Stage => stageOrder[OrderInRound];
+    public int OrderInRound { get; private set; }   // 0부터
+    public int RoundScore { get; private set; }
     public int LastZoneScore { get; private set; }
-    public bool LastLevelPassed { get; private set; }
-    public bool NoticeIsLevelStart { get; private set; }   // 안내가 레벨 시작인가(새 칸을 보여 준다), 단계만 바뀌었나
+    public IReadOnlyList<int> RoundScores => roundScores;
+    public int TotalScore => roundScores.Sum();
     public IReadOnlyList<PlaytestRecord> Records => records;
     public int AttemptOf(int levelIndex) => attempts.TryGetValue(levelIndex, out int n) ? n : 0;
-    public int BestScoreOf(int levelIndex) => bestScores.TryGetValue(levelIndex, out int s) ? s : 0;
-    public bool IsLastLevel => LevelIndex >= rules.Levels.Count - 1;
-
-    // 이 레벨에서 새로 열린 칸과 그 재료. 첫 레벨은 열린 칸 전부.
-    public IReadOnlyList<Key> NewKeys
-    {
-        get
-        {
-            int before = LevelIndex > 0 ? rules.Levels[LevelIndex - 1].BinCount : 0;
-            return TypingKeyLayout.OpenOrder(Level.BinCount).Skip(before).ToList();
-        }
-    }
-    public IEnumerable<IngredientData> NewIngredients(ZoneType zone)
-    {
-        IReadOnlyList<IngredientData> bins = zone == ZoneType.Meat ? Level.MeatBins : Level.VegetableBins;
-        int before = LevelIndex == 0 ? 0
-            : (zone == ZoneType.Meat ? rules.Levels[LevelIndex - 1].MeatBins : rules.Levels[LevelIndex - 1].VegetableBins).Count;
-        return bins.Skip(before);
-    }
+    public int BestTotalOf(int levelIndex) => bestTotals.TryGetValue(levelIndex, out int s) ? s : 0;
 
     public event Action Changed;   // 화면이 다시 그린다
 
@@ -80,15 +78,34 @@ public class PlaytestRun : MonoBehaviour
         typingInput.EnterPressed += OnEnter;
         typingInput.enabled = true;   // 매장이 없으므로 처음부터 켠다. 화면이 떠 있는 동안 재료 키는 조리하는 손이 무시한다
 
-        // 시작하자마자 조리대 작업 화면 (구현 중 결정 2026-12-21). 첫 레벨 통을 미리 놓아 둔다.
+        // 시작하자마자 조리대 작업 화면 (구현 중 결정 2026-12-21). 첫 번째 칸 수의 통을 미리 놓아 둔다.
         prepTable.ApplyLayout(ZoneType.Meat, rules.Levels[0].MeatBins);
         prepTable.ApplyLayout(ZoneType.Vegetable, rules.Levels[0].VegetableBins);
         ShowCounter(ZoneType.Meat);
+        if (music != null)
+        {
+            if (startTrack != null)
+                music.StartWith(startTrack);
+            music.SetPlaying(true);
+        }
         SetState(PlaytestState.Thanks);
     }
 
+    private void Awake()
+    {
+        pace = new ScorePace(rules.PaceStages, rules.PaceWindowSeconds, rules.PaceMinSeconds);
+        pauseAction = new InputAction("PlaytestPause", InputActionType.Button, "<Keyboard>/escape");
+        pauseAction.performed += _ => SetPaused(!IsPaused);
+    }
+
+    private void OnEnable() => pauseAction.Enable();
+    private void OnDisable() => pauseAction.Disable();
+
     private void OnDestroy()
     {
+        pauseAction.Dispose();
+        if (IsPaused)
+            Time.timeScale = 1f;
         if (controller != null)
             controller.ZoneSubmitted -= OnZoneSubmitted;
         if (line != null)
@@ -102,6 +119,19 @@ public class PlaytestRun : MonoBehaviour
     {
         if (controller.IsInZone)
             ShowCounter(controller.CurrentZone);
+        if (State == PlaytestState.Playing)
+            pace.Tick(Time.deltaTime);   // 설정창이 떠 있으면 시간이 멈춰 있다
+        ShowPace();
+    }
+
+    private void ShowPace()
+    {
+        bool forced = forcePaceStage >= 0;
+        int stage = forced ? forcePaceStage : pace.Stage;
+        if (music != null)
+            music.FollowStage(stage);
+        if (scenery != null)
+            scenery.Show(stage, forced ? 0f : pace.Progress);
     }
 
     private void ShowCounter(ZoneType zone)
@@ -114,6 +144,63 @@ public class PlaytestRun : MonoBehaviour
             shopCamera.ShowZone(counter);
     }
 
+    // 게임 중 설정창. 시간이 멈춰서 구역 시간(점수)과 타수 시계도 함께 멈춘다. 음악은 고르며 들을 수 있게 계속 나온다.
+    public void SetPaused(bool on)
+    {
+        if (on == IsPaused || (on && State != PlaytestState.Playing))
+            return;
+        IsPaused = on;
+        Time.timeScale = on ? 0f : 1f;
+        typingInput.enabled = !on;
+        Changed?.Invoke();
+    }
+
+    // 하던 판을 그만두고 칸 수부터 다시 고른다. (구현 중 결정 2026-12-22)
+    public void Retry()
+    {
+        if (State != PlaytestState.Playing)
+            return;
+        SetPaused(false);
+        ClearCounter(LevelIndex);
+        SetState(PlaytestState.ChooseBins);
+    }
+
+    // 게임 끄기. 웹(itch.io)에서는 스스로 창을 닫을 수 없어서 첫 화면으로 간다.
+    public void Quit()
+    {
+        SetPaused(false);
+        if (Application.platform == RuntimePlatform.WebGLPlayer)
+        {
+            ReturnToFirstScreen();
+            return;
+        }
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    private void ReturnToFirstScreen()
+    {
+        ClearCounter(0);
+        SetState(PlaytestState.Thanks);
+    }
+
+    // 칸 수를 고르면 그 칸 수로 첫 라운드를 바로 시작한다.
+    public void ChooseBins(int levelIndex)
+    {
+        if (State != PlaytestState.ChooseBins)
+            return;
+        LevelIndex = levelIndex;
+        attempts[levelIndex] = AttemptOf(levelIndex) + 1;
+        roundScores.Clear();
+        StartRound(0);
+    }
+
+    // 다음 화면으로. Enter나 화면의 버튼(설정창 Start)이 부른다.
+    public void Continue() => OnEnter();
+
     private void OnEnter()
     {
         if (Time.frameCount == stateFrame)
@@ -125,54 +212,58 @@ public class PlaytestRun : MonoBehaviour
                 SetState(PlaytestState.Intro);
                 break;
             case PlaytestState.Intro:
-                StartLevel(0);
+                SetState(PlaytestState.Settings);
                 break;
-            case PlaytestState.Notice:
-                BeginStage();
-                break;
-            case PlaytestState.LevelResult:
-                StartLevel(LastLevelPassed ? LevelIndex + 1 : LevelIndex);
-                break;
+            case PlaytestState.Settings:
             case PlaytestState.Finished:
-                StartLevel(0);
+                SetState(PlaytestState.ChooseBins);
+                break;
+            case PlaytestState.RoundResult:
+                StartRound(RoundIndex + 1);
                 break;
         }
     }
 
-    // 레벨을 준비하고 안내를 띄운다. 주문은 Enter로 안내를 닫을 때 나온다.
-    private void StartLevel(int index)
+    // 라운드를 준비하고 바로 첫 주문을 낸다.
+    private void StartRound(int index)
     {
-        LevelIndex = index;
-        attempts[index] = AttemptOf(index) + 1;
-
-        // 만들던 것을 통에 돌려준 뒤 줄을 비우고, 이 레벨의 통을 놓는다.
-        controller.StartNewDay();
-        line.StartNewDay();
-        prepTable.ApplyLayout(ZoneType.Meat, Level.MeatBins);
-        prepTable.ApplyLayout(ZoneType.Vegetable, Level.VegetableBins);
-
-        Stage = 0;
-        OrderInStage = 0;
-        LevelScore = 0;
+        RoundIndex = index;
+        ClearCounter(LevelIndex);
+        ShuffleStages();
+        OrderInRound = 0;
+        RoundScore = 0;
         LastZoneScore = 0;
-        if (music != null)
-            music.SetPlaying(true);
-        ShowCounter(ZoneType.Meat);
-        NoticeIsLevelStart = true;
-        SetState(PlaytestState.Notice);
-    }
-
-    private void BeginStage()
-    {
+        pace.StartRound();
+        if (TypingMeter.Active != null)
+            TypingMeter.Active.Clear();   // 앞 라운드의 타수가 섞이지 않게
         SetState(PlaytestState.Playing);
         controller.EnterZone(ZoneType.Meat);
         AddOrder();
     }
 
-    // 통은 주문마다 가득 채운다. 플레이테스트에는 재고가 없다.
+    // 만들던 것을 통에 돌려준 뒤 줄을 비우고, 이 칸 수의 통을 놓고 고기 조리대를 본다.
+    private void ClearCounter(int index)
+    {
+        LevelIndex = index;
+        controller.LeaveZone();   // 하는 중에 다시 시작할 수도 있다(Retry)
+        controller.StartNewDay();
+        line.StartNewDay();
+        prepTable.ApplyLayout(ZoneType.Meat, Level.MeatBins);
+        prepTable.ApplyLayout(ZoneType.Vegetable, Level.VegetableBins);
+        ShowCounter(ZoneType.Meat);
+    }
+
+    // 0~4단계를 OrdersPerStage개씩 넣고 무작위로 섞는다.
+    private void ShuffleStages()
+    {
+        stageOrder.Clear();
+        stageOrder.AddRange(Enumerable.Range(0, rules.OrdersPerRound)
+                                      .Select(i => i / rules.OrdersPerStage)
+                                      .OrderBy(_ => UnityEngine.Random.value));
+    }
+
     private void AddOrder()
     {
-        prepTable.RefillAllForTest();
         // 주문 난이도 단계(기획서 4.3)는 고기·야채 구역 모두에 같이 적용한다 (구현 중 결정 2026-12-21).
         SandwichRecipe recipe = Level.Menu[UnityEngine.Random.Range(0, Level.Menu.Count)];
         OrderShape shape = OrderShape.Make(Stage, recipe, OpenIngredients, rules.StageNumbers);
@@ -189,12 +280,13 @@ public class PlaytestRun : MonoBehaviour
             return;
 
         LastZoneScore = rules.ScoreOf(work);
-        LevelScore += LastZoneScore;
+        RoundScore += LastZoneScore;
+        pace.Add(LastZoneScore);
 
         TypingMeter meter = TypingMeter.Active;
-        var record = new PlaytestRecord(LevelIndex + 1, Level.BinCount, AttemptOf(LevelIndex), Stage, OrderInStage + 1, work,
+        var record = new PlaytestRecord(RoundIndex + 1, Level.BinCount, AttemptOf(LevelIndex), Stage, OrderInRound + 1, work,
                                         meter != null ? meter.KeysPerMinute : -1f, meter != null ? meter.Accuracy : -1f,
-                                        LastZoneScore);
+                                        LastZoneScore, pace.Average, pace.Stage);
         records.Add(record);
         Debug.Log($"[플레이테스트] {record.ToCsv()}");
         Changed?.Invoke();
@@ -206,42 +298,38 @@ public class PlaytestRun : MonoBehaviour
         if (State != PlaytestState.Playing)
             return;
 
-        OrderInStage++;
-        if (OrderInStage < rules.OrdersPerStage)
+        if (OrderInRound + 1 >= rules.OrdersPerRound)
         {
-            AddOrder();
+            EndRound();
             return;
         }
-
-        OrderInStage = 0;
-        Stage++;
-        if (Stage > rules.LastStage)
-        {
-            EndLevel();
-            return;
-        }
-
-        // 다음 단계 안내. 안내를 읽는 동안은 조리대에서 손을 뗀다(시간이 점수에 안 들어가게).
-        controller.LeaveZone();
-        NoticeIsLevelStart = false;
-        SetState(PlaytestState.Notice);
+        OrderInRound++;
+        AddOrder();
     }
 
-    private void EndLevel()
+    private void EndRound()
     {
         controller.LeaveZone();
-        LastLevelPassed = LevelScore >= Level.PassScore;
-        if (LevelScore > BestScoreOf(LevelIndex))
-            bestScores[LevelIndex] = LevelScore;
+        roundScores.Add(RoundScore);
+        Debug.Log($"[플레이테스트] {Level.DisplayName} 라운드 {RoundIndex + 1}/{rules.RoundsPerGame} 끝: {RoundScore}점");
 
-        Debug.Log($"[플레이테스트] 레벨 {LevelIndex + 1} ({Level.DisplayName}) 끝: {LevelScore}점 / 통과 {Level.PassScore}점 → {(LastLevelPassed ? "통과" : "실패")}");
-        SetState(LastLevelPassed && IsLastLevel ? PlaytestState.Finished : PlaytestState.LevelResult);
+        if (RoundIndex + 1 < rules.RoundsPerGame)
+        {
+            SetState(PlaytestState.RoundResult);
+            return;
+        }
+        bestTotals[LevelIndex] = Mathf.Max(BestTotalOf(LevelIndex), TotalScore);
+        SetState(PlaytestState.Finished);
     }
 
     private void SetState(PlaytestState state)
     {
         State = state;
         stateFrame = Time.frameCount;
+        if (state == PlaytestState.ChooseBins || state == PlaytestState.Thanks)
+            pace.Reset();   // 새 판은 평소 가게와 보통 빠르기부터
+        if (TypingMeter.Active != null)
+            TypingMeter.Active.Paused = state != PlaytestState.Playing;   // 화면을 읽는 동안은 타수를 재지 않는다
         Changed?.Invoke();
     }
 }

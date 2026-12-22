@@ -10,13 +10,15 @@ public class IngredientZone
     public ZoneType Type { get; }
     private readonly Dictionary<Key,IngredientBin> bins = new Dictionary<Key,IngredientBin>();
     public IEnumerable<IngredientBin> Bins => bins.Values;
+    private readonly bool infiniteBins;   // 이 구역의 통은 모두 무한인가 (플레이테스트 3.3)
     public event Action BinsChanged;   // 칸이 열리거나 닫혔다 (조리대 모형이 통을 다시 찾는다)
 
-    public IngredientZone(ZoneType type, IEnumerable<Key> keys)
+    public IngredientZone(ZoneType type, IEnumerable<Key> keys, bool infiniteBins = false)
     {
         Type = type;
+        this.infiniteBins = infiniteBins;
         foreach(Key key in keys)
-            bins[key] = new IngredientBin(key);
+            AddBin(key);
     }
 
     public bool TryGetBin(Key key, out IngredientBin bin) => bins.TryGetValue(key, out bin);
@@ -81,6 +83,6 @@ public class IngredientZone
     public void AddBin(Key key)
     {
         if (!bins.ContainsKey(key))
-            bins[key] = new IngredientBin(key);
+            bins[key] = new IngredientBin(key, infiniteBins);
     }
 }

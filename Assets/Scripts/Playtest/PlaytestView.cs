@@ -1,11 +1,10 @@
-using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
 // 플레이테스트 화면 (기획서 3.3). 글자는 모두 영어(itch.io).
-//  - 플레이 중: 위 왼쪽에 레벨·단계·점수
-//  - 그 밖(감사·소개·안내·결과): 가운데 양피지 판만. 제조 화면 UI는 숨긴다
+//  - 플레이 중: 위 왼쪽에 라운드·주문·점수, 위 오른쪽에 설정 버튼. 설정창이 뜨면 주문서도 숨긴다(멈춰 놓고 미리 읽지 못하게)
+//  - 그 밖(감사·조작법·설정·칸 수 고르기·결과): 가운데 양피지 판만. 제조 화면 UI는 숨긴다
 // 보여 주기만 한다. 정보는 PlaytestRun에서 읽는다.
 // TODO(임시): HTML 시안 없이 만든 임시 판 (구현 중 결정 2026-12-21).
 [RequireComponent(typeof(RectTransform))]
@@ -15,16 +14,28 @@ public class PlaytestView : MonoBehaviour
     [Tooltip("판이 떠 있는 동안 숨길 화면 (제조 화면 UI 묶음)")]
     [SerializeField] private GameObject[] hideOutsidePlay = new GameObject[0];
     [SerializeField] private Font font;
+    [Tooltip("조작법 그림의 재료 아이콘")]
+    [SerializeField] private BinFoodLook look;
 
     [Header("모양 (임시)")]
     [SerializeField] private Color panelColor = new Color(0.93f, 0.86f, 0.7f, 0.97f);
     [SerializeField] private Color panelTextColor = new Color(0.25f, 0.16f, 0.08f);
+    [SerializeField] private Color hintColor = new Color(0.48f, 0.35f, 0.16f);
     [SerializeField] private Color hudColor = Color.white;
-    [SerializeField] private Vector2 panelSize = new Vector2(900f, 620f);
+    [Tooltip("판의 안쪽 여백. 판 크기는 내용에 맞춰 저절로 정해진다")]
+    [SerializeField] private Vector2Int panelPadding = new Vector2Int(56, 40);
+    [SerializeField, Min(1)] private int panelTextSize = 46;
+    [SerializeField] private Vector2 binButtonSize = new Vector2(170f, 130f);
+    [SerializeField, Min(1)] private int binButtonTextSize = 64;
 
     private Text hudText;
     private Image panel;
+    private GameObject binChoice;   // 칸 수 버튼들
     private Text panelText;
+    private PlaytestHowTo howTo;
+    private PlaytestSettings settings;
+    private Button settingsButton;   // 플레이 중 위 오른쪽
+    private Text hintText;   // "Press Enter to ..."
 
     private void Awake()
     {
@@ -42,17 +53,63 @@ public class PlaytestView : MonoBehaviour
         var shadow = hudText.gameObject.AddComponent<Shadow>();
         shadow.effectDistance = new Vector2(2f, -2f);
 
-        panel = TempUi.CreateImage(transform, "PlaytestPanel", Vector2.zero, panelSize, panelColor);
-        panelText = TempUi.CreateText(panel.transform, "Text", Vector2.zero, panelSize - new Vector2(80f, 60f), 30, TextAnchor.MiddleCenter);
-        panelText.color = panelTextColor;
-        panelText.supportRichText = true;
-        panelText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        settingsButton = PlaytestSettings.CreateButton(transform, "Settings (Esc)", new Vector2(-150f, -52f), new Vector2(252f, 60f),
+                                                       PlaytestSettings.ButtonColor, font, 30, () => run.SetPaused(true));
+        var buttonRect = (RectTransform)settingsButton.transform;
+        buttonRect.anchorMin = buttonRect.anchorMax = Vector2.one;
+
+        BuildPanel();
 
         if (font != null)
-        {
             hudText.font = font;
-            panelText.font = font;
+    }
+
+    // 위에서부터 글 · 조작법 그림 · 설정 · Enter 안내. 화면마다 필요한 것만 켜고, 판은 켠 것에 맞춰 커지고 작아진다.
+    private void BuildPanel()
+    {
+        panel = TempUi.CreateImage(transform, "PlaytestPanel", Vector2.zero, Vector2.zero, panelColor);
+        var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(panelPadding.x, panelPadding.x, panelPadding.y, panelPadding.y);
+        layout.spacing = 34f;
+        layout.childAlignment = TextAnchor.MiddleCenter;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+        var fit = panel.gameObject.AddComponent<ContentSizeFitter>();
+        fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        panelText = NewPanelText("Text", panelTextColor);
+        howTo = PlaytestHowTo.Create(panel.transform, font, panelTextColor, look, run.Rules.Levels[0].MeatBins);
+        settings = PlaytestSettings.Create(panel.transform, font, 42, panelTextColor, run);
+        BuildBinChoice();
+        hintText = NewPanelText("Hint", hintColor);
+    }
+
+    // 고를 수 있는 칸 수만큼 버튼을 한 줄로. 누르면 바로 시작한다.
+    private void BuildBinChoice()
+    {
+        binChoice = new GameObject("BinChoice", typeof(RectTransform));
+        binChoice.transform.SetParent(panel.transform, false);
+        var row = binChoice.AddComponent<HorizontalLayoutGroup>();
+        row.spacing = 28f;
+        row.childControlWidth = row.childControlHeight = false;
+        row.childForceExpandWidth = row.childForceExpandHeight = false;
+        for (int i = 0; i < run.Rules.Levels.Count; i++)
+        {
+            int index = i;
+            PlaytestSettings.CreateButton(binChoice.transform, run.Rules.Levels[i].BinCount.ToString(), Vector2.zero, binButtonSize,
+                                          PlaytestSettings.ButtonColor, font, binButtonTextSize, () => run.ChooseBins(index));
         }
+    }
+
+    private Text NewPanelText(string textName, Color color)
+    {
+        Text text = TempUi.CreateText(panel.transform, textName, Vector2.zero, Vector2.zero, panelTextSize, TextAnchor.MiddleCenter);
+        text.color = color;
+        text.supportRichText = true;
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        if (font != null)
+            text.font = font;
+        return text;
     }
 
     private void Start()
@@ -69,86 +126,60 @@ public class PlaytestView : MonoBehaviour
 
     private void Refresh()
     {
-        bool playing = run.State == PlaytestState.Playing;
+        bool playing = run.State == PlaytestState.Playing && !run.IsPaused;
         foreach (GameObject screen in hideOutsidePlay)
             if (screen != null)
                 screen.SetActive(playing);
 
+        settingsButton.gameObject.SetActive(playing);
         hudText.text = playing ? BuildHud() : "";
         panel.gameObject.SetActive(!playing);
         panelText.text = run.State switch
         {
-            PlaytestState.Thanks => run.Rules.ThanksText + Continue("start"),
-            PlaytestState.Intro => run.Rules.IntroText + Continue("begin"),
-            PlaytestState.Notice => BuildNotice(),
-            PlaytestState.LevelResult => BuildResult(),
+            PlaytestState.Thanks => run.Rules.ThanksText,
+            PlaytestState.Intro => run.Rules.IntroText,
+            PlaytestState.Settings or PlaytestState.Playing => "<b>Settings</b>",
+            PlaytestState.ChooseBins => $"<b>How many bins?</b>\n{run.Rules.RoundsPerGame} rounds with the bins you pick",
+            PlaytestState.RoundResult => BuildResult(),
             PlaytestState.Finished => BuildFinished(),
             _ => ""
         };
-    }
+        howTo.gameObject.SetActive(run.State == PlaytestState.Intro);
+        settings.gameObject.SetActive(run.State == PlaytestState.Settings || run.IsPaused);
+        settings.ShowButtons(inGame: run.IsPaused);
+        binChoice.SetActive(run.State == PlaytestState.ChooseBins);
 
-    private static string Continue(string what) => $"\n\n<color=#7a5a2a>Press <b>Enter</b> to {what}</color>";
+        string next = run.State switch
+        {
+            PlaytestState.Thanks or PlaytestState.Intro => "continue",
+            PlaytestState.RoundResult => "go to the next round",
+            PlaytestState.Finished => "play again",
+            _ => ""   // 설정과 칸 수는 버튼으로 (시작 전에는 Enter도 된다)
+        };
+        hintText.text = $"Press <b>Enter</b> to {next}";
+        hintText.gameObject.SetActive(next != "");
+    }
 
     private string BuildHud()
     {
-        PlaytestLevel level = run.Level;
         var sb = new StringBuilder();
-        sb.AppendLine($"Level {run.LevelIndex + 1}/{run.Rules.Levels.Count}  ·  {level.BinCount} bins  ·  Stage {run.Stage}  ·  Order {run.OrderInStage + 1}/{run.Rules.OrdersPerStage}");
-        sb.Append($"Score {run.LevelScore}");
-        if (level.PassScore > 0)
-            sb.Append($" / {level.PassScore}");
+        sb.AppendLine($"Round {run.RoundIndex + 1}/{run.Rules.RoundsPerGame}  ·  {run.Level.BinCount} bins  ·  Order {run.OrderInRound + 1}/{run.Rules.OrdersPerRound}");
+        sb.Append($"Score {run.RoundScore}");
         if (run.LastZoneScore > 0)
             sb.Append($"   +{run.LastZoneScore}");
         return sb.ToString();
     }
 
-    // 레벨 시작: 새로 열린 칸과 재료 + 그 단계의 규칙. 단계만 바뀔 때: 그 단계의 규칙.
-    private string BuildNotice()
-    {
-        PlaytestLevel level = run.Level;
-        var sb = new StringBuilder();
-        if (run.NoticeIsLevelStart)
-        {
-            sb.AppendLine($"<b>Level {run.LevelIndex + 1}  ·  {level.BinCount} bins</b>");
-            if (run.AttemptOf(run.LevelIndex) > 1)
-                sb.AppendLine($"Try {run.AttemptOf(run.LevelIndex)}");
-            sb.AppendLine();
-            string keys = string.Join(" ", run.NewKeys.Select(TypingKeyLayout.Label));
-            sb.AppendLine(run.LevelIndex == 0 ? $"Your keys: <b>{keys}</b>" : $"New keys: <b>{keys}</b>");
-            sb.AppendLine($"Meat counter: {Names(ZoneType.Meat)}");
-            sb.AppendLine($"Vegetable counter: {Names(ZoneType.Vegetable)}");
-            if (level.PassScore > 0)
-                sb.AppendLine($"\nTarget score: <b>{level.PassScore}</b>");
-            sb.AppendLine();
-        }
-        sb.Append(run.Rules.StageNote(run.Stage));
-        sb.Append(Continue("start"));
-        return sb.ToString();
-    }
-
-    private string Names(ZoneType zone) => string.Join(", ", run.NewIngredients(zone).Select(i => i.DisplayName));
-
-    private string BuildResult()
-    {
-        PlaytestLevel level = run.Level;
-        string verdict = run.LastLevelPassed ? "<color=#3f7a1c>Level clear!</color>" : "<color=#a02a1a>Not quite</color>";
-        string target = level.PassScore > 0 ? $"  (target {level.PassScore})" : "";
-        string next = run.LastLevelPassed ? "go to the next level" : "try again";
-        return $"<b>Level {run.LevelIndex + 1}</b>  {verdict}\n\nScore <b>{run.LevelScore}</b>{target}\nBest {run.BestScoreOf(run.LevelIndex)}  ·  Try {run.AttemptOf(run.LevelIndex)}" + Continue(next);
-    }
+    private string BuildResult() =>
+        $"<b>Round {run.RoundIndex + 1}/{run.Rules.RoundsPerGame}</b>  <color=#3f7a1c>Clear!</color>\n\nScore <b>{run.RoundScore}</b>";
 
     private string BuildFinished()
     {
-        var sb = new StringBuilder("<b>All levels clear!</b>\n\n");
-        int total = 0;
-        for (int i = 0; i < run.Rules.Levels.Count; i++)
-        {
-            int best = run.BestScoreOf(i);
-            total += best;
-            sb.AppendLine($"Level {i + 1} ({run.Rules.Levels[i].BinCount} bins): {best}");
-        }
-        sb.Append($"\nTotal <b>{total}</b>\n\n{run.Rules.ThanksText}");
-        sb.Append(Continue("play again"));
+        var sb = new StringBuilder($"<b>{run.Level.BinCount} bins: all rounds clear!</b>\n\n");
+        for (int i = 0; i < run.RoundScores.Count; i++)
+            sb.AppendLine($"Round {i + 1}: {run.RoundScores[i]}");
+        sb.AppendLine($"\nTotal <b>{run.TotalScore}</b>  ·  Best {run.BestTotalOf(run.LevelIndex)}");
+        sb.Append($"\n{run.Rules.ThanksText}");
         return sb.ToString();
     }
 }

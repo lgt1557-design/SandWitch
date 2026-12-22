@@ -91,6 +91,8 @@ public class CounterSkins : MonoBehaviour
 
     public void PlayConfirm(CounterSkin skin = null) => Play(s => s.ConfirmSound, skin);
 
+    public void PlayUndo(CounterSkin skin = null) => Play(s => s.UndoSound, skin);
+
     private CounterSkin Pick(CounterSkin skin) => skin != null ? skin : Current;
 
     private void Play(Func<CounterSkin, AudioClip> sound, CounterSkin skin)

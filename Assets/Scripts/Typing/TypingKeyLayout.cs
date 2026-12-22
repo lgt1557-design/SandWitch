@@ -65,6 +65,17 @@ public static class TypingKeyLayout
         _ => key.ToString(),
     };
 
+    // 기호 키는 글자보다 작아 보여서 화면에서 이만큼 크게 쓴다. 글자 키는 1.
+    public static float LabelScale(Key key) => key switch
+    {
+        Key.Comma or Key.Period or Key.Quote => 2.6f,
+        Key.Semicolon or Key.Slash or Key.LeftBracket or Key.RightBracket => 1.6f,
+        _ => 1f,
+    };
+
+    // 글자 줄 아래쪽에 찍히는 기호( , . )인가. 크게 쓰면 위쪽 기호( ' )와 헷갈리므로 화면에서 아래로 내려 쓴다.
+    public static bool IsLowMark(Key key) => key is Key.Comma or Key.Period;
+
     // Input System 바인딩 경로. 예: Key.LeftBracket → "<Keyboard>/leftBracket"
     public static string BindingPath(Key key)
     {

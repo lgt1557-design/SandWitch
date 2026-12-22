@@ -980,6 +980,7 @@ MonoBehaviour:
   skins:
   - {fileID: 11400000, guid: 22c4ff200e384b04d8b0e7dbef9b3d8b, type: 2}
   - {fileID: 11400000, guid: 72ed18860db2ce942aa87e21ebef240d, type: 2}
+  - {fileID: 11400000, guid: 8bf68ccde3952d24ca327ee15b3a5908, type: 2}
   voices: 4
 --- !u!4 &949982539
 Transform:
