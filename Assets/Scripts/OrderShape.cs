@@ -56,7 +56,9 @@ public class OrderShape
         new OrderShape(0, recipe.BuildRequiredAmounts(), new HashSet<IngredientData>(), null);
 
     // 단계에 맞는 주문을 만든다. openIn: 구역마다 지금 열린 칸의 재료 (3·4단계는 이 안에서만 고른다).
-    public static OrderShape Make(int stage, SandwichRecipe recipe, Func<ZoneType, IEnumerable<IngredientData>> openIn, OrderStageNumbers numbers)
+    // plan이 있으면 섞는 순서·더할 재료·스페셜의 재료를 키 연습 계획이 고르고, 없으면 완전 무작위.
+    public static OrderShape Make(int stage, SandwichRecipe recipe, Func<ZoneType, IEnumerable<IngredientData>> openIn, OrderStageNumbers numbers,
+                                  KeyPlan plan = null)
     {
         Dictionary<IngredientData, int> amounts = recipe.BuildRequiredAmounts();
         var extras = new HashSet<IngredientData>();
@@ -68,13 +70,13 @@ public class OrderShape
                 sequence = MakingZones.SelectMany(zone => Grouped(amounts, zone)).ToList();
                 break;
             case 2:
-                sequence = MakingZones.SelectMany(zone => Shuffled(amounts, zone)).ToList();
+                sequence = MakingZones.SelectMany(zone => plan != null ? plan.Mix(Grouped(amounts, zone)) : Shuffled(amounts, zone)).ToList();
                 break;
             case 3:
                 foreach (ZoneType zone in MakingZones)
                 {
                     List<IngredientData> candidates = openIn(zone).Where(item => !amounts.ContainsKey(item)).ToList();
-                    foreach (IngredientData item in Pick(candidates, RandomIn(numbers.ExtraKinds)))
+                    foreach (IngredientData item in PickKinds(candidates, RandomIn(numbers.ExtraKinds), plan))
                     {
                         amounts[item] = RandomIn(numbers.ExtraAmount);
                         extras.Add(item);
@@ -84,9 +86,10 @@ public class OrderShape
             case SpecialStage:
                 amounts = new Dictionary<IngredientData, int>();
                 foreach (ZoneType zone in MakingZones)
-                    AddSpecial(amounts, openIn(zone).ToList(), numbers);
+                    AddSpecial(amounts, openIn(zone).ToList(), numbers, plan);
                 break;
         }
+        plan?.Count(amounts);
         return new OrderShape(Mathf.Clamp(stage, 0, SpecialStage), amounts, extras, sequence);
     }
 
@@ -109,20 +112,26 @@ public class OrderShape
     }
 
     // 4단계: 열린 재료에서 종류를 고르고, 키 수 합을 종류마다 나눈다(한 종류 최소 1개).
-    private static void AddSpecial(Dictionary<IngredientData, int> amounts, List<IngredientData> open, OrderStageNumbers numbers)
+    private static void AddSpecial(Dictionary<IngredientData, int> amounts, List<IngredientData> open, OrderStageNumbers numbers, KeyPlan plan)
     {
-        List<IngredientData> kinds = Pick(open, RandomIn(numbers.SpecialKinds)).ToList();
+        List<IngredientData> kinds = PickKinds(open, RandomIn(numbers.SpecialKinds), plan);
         if (kinds.Count == 0)
             return;
         int keys = Mathf.Max(kinds.Count, RandomIn(numbers.SpecialKeys));
+        if (plan != null)
+        {
+            foreach (KeyValuePair<IngredientData, int> pair in plan.SplitAmounts(kinds, keys))
+                amounts[pair.Key] = pair.Value;
+            return;
+        }
         foreach (IngredientData kind in kinds)
             amounts[kind] = 1;
         for (int left = keys - kinds.Count; left > 0; left--)
             amounts[kinds[Random.Range(0, kinds.Count)]]++;
     }
 
-    private static IEnumerable<IngredientData> Pick(List<IngredientData> from, int count) =>
-        from.OrderBy(_ => Random.value).Take(Mathf.Clamp(count, 0, from.Count));
+    private static List<IngredientData> PickKinds(List<IngredientData> from, int count, KeyPlan plan) =>
+        plan != null ? plan.PickKinds(from, count) : from.OrderBy(_ => Random.value).Take(count).ToList();
 
     private static int RandomIn(Vector2Int range) => Random.Range(range.x, Mathf.Max(range.x, range.y) + 1);
 }

@@ -139,7 +139,7 @@ public class PlaytestView : MonoBehaviour
             PlaytestState.Thanks => run.Rules.ThanksText,
             PlaytestState.Intro => run.Rules.IntroText,
             PlaytestState.Settings or PlaytestState.Playing => "<b>Settings</b>",
-            PlaytestState.ChooseBins => $"<b>How many bins?</b>\n{run.Rules.RoundsPerGame} rounds with the bins you pick",
+            PlaytestState.ChooseBins => $"<b>How many bins?</b>\n{GameLength()} with the bins you pick",
             PlaytestState.RoundResult => BuildResult(),
             PlaytestState.Finished => BuildFinished(),
             _ => ""
@@ -163,22 +163,26 @@ public class PlaytestView : MonoBehaviour
     private string BuildHud()
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"Round {run.RoundIndex + 1}/{run.Rules.RoundsPerGame}  ·  {run.Level.BinCount} bins  ·  Order {run.OrderInRound + 1}/{run.Rules.OrdersPerRound}");
+        string round = OneRound ? "" : $"Round {run.RoundIndex + 1}/{run.Rules.RoundsPerGame}  ·  ";
+        sb.AppendLine($"{round}{run.Level.BinCount} bins  ·  Order {run.OrderInRound + 1}/{run.Rules.OrdersPerRound}");
         sb.Append($"Score {run.RoundScore}");
         if (run.LastZoneScore > 0)
             sb.Append($"   +{run.LastZoneScore}");
         return sb.ToString();
     }
 
+    private bool OneRound => run.Rules.RoundsPerGame == 1;
+    private string GameLength() => OneRound ? $"{run.Rules.OrdersPerRound} orders" : $"{run.Rules.RoundsPerGame} rounds";
+
     private string BuildResult() =>
         $"<b>Round {run.RoundIndex + 1}/{run.Rules.RoundsPerGame}</b>  <color=#3f7a1c>Clear!</color>\n\nScore <b>{run.RoundScore}</b>";
 
     private string BuildFinished()
     {
-        var sb = new StringBuilder($"<b>{run.Level.BinCount} bins: all rounds clear!</b>\n\n");
-        for (int i = 0; i < run.RoundScores.Count; i++)
+        var sb = new StringBuilder($"<b>{run.Level.BinCount} bins: clear!</b>\n\n");
+        for (int i = 0; i < run.RoundScores.Count && !OneRound; i++)
             sb.AppendLine($"Round {i + 1}: {run.RoundScores[i]}");
-        sb.AppendLine($"\nTotal <b>{run.TotalScore}</b>  ·  Best {run.BestTotalOf(run.LevelIndex)}");
+        sb.AppendLine($"{(OneRound ? "Score" : "\nTotal")} <b>{run.TotalScore}</b>  ·  Best {run.BestTotalOf(run.LevelIndex)}");
         sb.Append($"\n{run.Rules.ThanksText}");
         return sb.ToString();
     }

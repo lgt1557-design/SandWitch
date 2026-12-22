@@ -17,16 +17,19 @@ public class MakingView : MonoBehaviour
     [SerializeField] private Text receiptText;        // 지금 만드는 영수증 (가운데, 강조)
     [SerializeField] private Text nextReceiptsText;   // 다음 영수증들 (오른쪽)
     [SerializeField] private Text boardText;          // 도마 위 샌드위치
-    [SerializeField] private Text verdictText;        // Perfect / Good / Bad (샌드위치 바로 위, 구현 중 결정 2026-12-14)
+    [SerializeField] private Text verdictText;        // 등급: Miss ~ Marvelous (샌드위치 바로 위, 구현 중 결정 2026-12-14)
     [SerializeField] private Text comboText;
     [SerializeField] private Text statusText;         // 구역, 대기열, 오븐
     [SerializeField] private Text messageText;
     [SerializeField] private Text lastResultText;
 
     [Header("판정 연출 (입력을 막지 않는다)")]
+    [SerializeField] private Color marvelousColor = new Color(1f, 0.55f, 0.95f);   // TODO(임시)
     [SerializeField] private Color perfectColor = new Color(1f, 0.85f, 0.2f);
+    [SerializeField] private Color greatColor = new Color(0.45f, 0.85f, 1f);        // TODO(임시)
     [SerializeField] private Color goodColor = new Color(0.5f, 0.9f, 0.5f);
     [SerializeField] private Color badColor = new Color(0.95f, 0.35f, 0.35f);
+    [SerializeField] private Color missColor = new Color(0.65f, 0.65f, 0.65f);      // TODO(임시)
     [SerializeField, Min(0f)] private float verdictHoldSeconds = 0.5f;
     [SerializeField, Min(0f)] private float verdictFadeSeconds = 0.4f;
     [SerializeField, Min(0)] private int maxNextReceipts = 3;
@@ -62,24 +65,23 @@ public class MakingView : MonoBehaviour
         boardText.text = BuildBoard(station);
         statusText.text = BuildStatus();
         messageText.text = controller.Message;
+        if (controller.Combo.Combo == 0)
+            comboText.text = "";   // 새 판을 시작하면 앞 판의 콤보 글자를 바로 지운다
         lastResultText.text = line.LastResult != null ? line.LastResult.ToString() : "";
     }
 
     private void ShowVerdict(ZoneWork work)
     {
-        TypingVerdict verdict = work.Verdict;
-        verdictText.text = verdict switch
+        (string text, Color color) = controller.LastGrade switch
         {
-            TypingVerdict.Perfect => "Perfect!",
-            TypingVerdict.Good => "Good",
-            _ => "Bad"
+            TypingGrade.Marvelous => ("Marvelous!!", marvelousColor),
+            TypingGrade.Perfect => ("Perfect!", perfectColor),
+            TypingGrade.Great => ("Great!", greatColor),
+            TypingGrade.Good => ("Good", goodColor),
+            TypingGrade.Bad => ("Bad", badColor),
+            _ => ("Miss", missColor)
         };
-        Color color = verdict switch
-        {
-            TypingVerdict.Perfect => perfectColor,
-            TypingVerdict.Good => goodColor,
-            _ => badColor
-        };
+        verdictText.text = text;
 
         verdictText.DOKill();
         verdictText.transform.DOKill();
@@ -146,7 +148,7 @@ public class MakingView : MonoBehaviour
             }
         }
 
-        sb.Append($"Perfect {controller.Combo.PerfectCount} | 최고 콤보 {controller.Combo.BestCombo} | 탄 빵 {line.BurnedCount}");
+        sb.Append($"Great {controller.Combo.GreatCount} | 최고 콤보 {controller.Combo.BestCombo} | 탄 빵 {line.BurnedCount}");
         return sb.ToString();
     }
 }

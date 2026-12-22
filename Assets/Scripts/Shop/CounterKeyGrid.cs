@@ -357,8 +357,6 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         Text keyText = CreateText("KeyText", Mathf.RoundToInt(keySize * labelScale), TextAnchor.UpperLeft);
         keyText.text = TypingKeyLayout.Label(key);
         keyText.alignByGeometry = labelScale > 1f;   // 기호도 통 왼쪽 위 모서리에 붙게
-        if (TypingKeyLayout.IsLowMark(key))
-            ((RectTransform)keyText.transform).anchoredPosition += Vector2.down * (keySize * 0.45f);
         slot.NameText = CreateText("NameText", 19, TextAnchor.LowerCenter);
         slot.AmountText = CreateText("AmountText", 24, TextAnchor.UpperRight);
         go.SetActive(false);

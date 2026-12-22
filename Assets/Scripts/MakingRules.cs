@@ -46,6 +46,12 @@ public class MakingRules : ScriptableObject
         new TipTier { fasterRatio = 0.25f, percent = 10 },
     };
 
+    [Header("즉각 피드백 (기획서 4.2)")]
+    [Tooltip("Great를 이만큼 이어 가면 Perfect")]
+    [SerializeField, Min(1)] private int perfectStreak = 5;
+    [Tooltip("Great를 이만큼 이어 가면 Marvelous")]
+    [SerializeField, Min(1)] private int marvelousStreak = 10;
+
     [Header("재고")]
     [Tooltip("통에 이만큼 미만 남았을 때만 새 통을 합칠 수 있다")]
     [SerializeField, Min(0)] private int restockThreshold = 10;
@@ -61,6 +67,8 @@ public class MakingRules : ScriptableObject
     public int RefundMaxAccuracyStars => refundMaxAccuracyStars;
     public int SoldOutStarPenalty => soldOutStarPenalty;
     public int BurntStarPenalty => burntStarPenalty;
+    public int PerfectStreak => perfectStreak;
+    public int MarvelousStreak => marvelousStreak;
     public int RestockThreshold => restockThreshold;
 
     // 걸린 시간에 맞는 팁 비율(%). 해당 없으면 0.

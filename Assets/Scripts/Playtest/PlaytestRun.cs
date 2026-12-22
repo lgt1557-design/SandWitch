@@ -16,8 +16,8 @@ public enum PlaytestState
 }
 
 // 조리대 플레이테스트 한 판의 진행 (기획서 3.3). 순수 타이핑 모드: 주문서가 하나씩 나오고 고기 → 야채만 한다.
-// 칸 수(통 9·15·21·27·33개)를 고르고, 그 칸 수로 RoundsPerGame번 한다. (구현 중 결정 2026-12-22)
-// 라운드마다 주문 난이도 0~4단계를 OrdersPerStage개씩 섞어서 안내 없이 이어서 낸다.
+// 칸 수(통 9·12·15·18·21·24·27개)를 고르고, 그 칸 수로 RoundsPerGame번 한다. (구현 중 결정 2026-12-22)
+// 라운드마다 주문 난이도 단계를 규칙표(OrdersByStage)의 개수대로 섞어서 안내 없이 이어서 낸다.
 // 칸 수 고르기 말고는 모두 Enter로 넘긴다. 조리대에서 나갈 수 없다: 매장(ShopController) 없이 작업 화면 카메라만 고기 ↔ 야채를 오간다.
 // 제조 자체(입력·재고·판정)는 MakingController·MakingLine이 하고, 여기서는 진행·점수·기록만 맡는다.
 public class PlaytestRun : MonoBehaviour
@@ -43,6 +43,13 @@ public class PlaytestRun : MonoBehaviour
     [SerializeField] private int forcePaceStage = -1;
 
     private ScorePace pace;   // 최근 초당 점수와 단계. 음악과 풍경이 같이 따른다
+    private KeyPlan keyPlan;  // 이 칸 수의 키 연습 계획. 규칙을 끄면 null (완전 무작위)
+    private readonly Dictionary<int, KeyPlan> keyPlans = new Dictionary<int, KeyPlan>();   // 칸 수마다. 다시 해도 이어서 센다
+    private readonly Dictionary<IngredientData, Key> keyOf = new Dictionary<IngredientData, Key>();   // 이 칸 수에서 재료마다의 키
+    private readonly HashSet<Key> newKeys = new HashSet<Key>();   // 이번에 새로 열린 칸의 키
+    private readonly PlaytestKeyLog keyLog = new PlaytestKeyLog();
+    private PlaytestFile zoneFile;
+    private PlaytestFile keyFile;
     private readonly List<PlaytestRecord> records = new List<PlaytestRecord>();
     private readonly List<int> stageOrder = new List<int>();   // 이 라운드 주문들의 난이도 단계 (섞은 순서)
     // 칸 수(rules.Levels의 번호)마다: 몇 판째인가, 3라운드 합계의 최고점
@@ -73,6 +80,10 @@ public class PlaytestRun : MonoBehaviour
 
     private void Start()
     {
+        zoneFile = new PlaytestFile("zones", PlaytestRecord.CsvHeader);
+        keyFile = new PlaytestFile("keys", PlaytestKeyLog.CsvHeader);
+        controller.KeyJudged += OnKeyJudged;
+        typingInput.BackspacePressed += OnBackspace;
         controller.ZoneSubmitted += OnZoneSubmitted;
         line.SandwichCompleted += OnSandwichCompleted;
         typingInput.EnterPressed += OnEnter;
@@ -107,11 +118,17 @@ public class PlaytestRun : MonoBehaviour
         if (IsPaused)
             Time.timeScale = 1f;
         if (controller != null)
+        {
+            controller.KeyJudged -= OnKeyJudged;
             controller.ZoneSubmitted -= OnZoneSubmitted;
+        }
         if (line != null)
             line.SandwichCompleted -= OnSandwichCompleted;
         if (typingInput != null)
+        {
+            typingInput.BackspacePressed -= OnBackspace;
             typingInput.EnterPressed -= OnEnter;
+        }
     }
 
     // 조리하는 손이 고기 ↔ 야채를 넘어가면 카메라도 그 조리대로 간다.
@@ -195,7 +212,26 @@ public class PlaytestRun : MonoBehaviour
         LevelIndex = levelIndex;
         attempts[levelIndex] = AttemptOf(levelIndex) + 1;
         roundScores.Clear();
+        PlanKeys();
         StartRound(0);
+    }
+
+    // 고른 칸 수의 키 연습 계획. 한 판이 짧아서, 같은 칸 수를 다시 하면 앞 판에서 덜 나온 키부터 이어서 낸다.
+    private void PlanKeys()
+    {
+        keyOf.Clear();
+        newKeys.Clear();
+        List<Key> open = TypingKeyLayout.OpenOrder(Level.BinCount);
+        foreach (IReadOnlyList<IngredientData> bins in new[] { Level.MeatBins, Level.VegetableBins })
+            for (int i = 0; i < bins.Count; i++)
+                keyOf[bins[i]] = open[i];
+        foreach (IngredientData item in Level.NewItems)
+            newKeys.Add(keyOf[item]);
+        keyPlan = null;
+        if (!rules.KeyPlan.On || keyPlans.TryGetValue(LevelIndex, out keyPlan))
+            return;
+        keyPlan = new KeyPlan(rules.KeyPlan, new Dictionary<IngredientData, Key>(keyOf), Level.NewItems);
+        keyPlans[LevelIndex] = keyPlan;
     }
 
     // 다음 화면으로. Enter나 화면의 버튼(설정창 Start)이 부른다.
@@ -253,20 +289,24 @@ public class PlaytestRun : MonoBehaviour
         ShowCounter(ZoneType.Meat);
     }
 
-    // 0~4단계를 OrdersPerStage개씩 넣고 무작위로 섞는다.
+    // 단계마다 정해진 개수를 넣고 무작위로 섞는다. 처음 WarmupOrders개는 0단계로 손을 푼다.
     private void ShuffleStages()
     {
         stageOrder.Clear();
-        stageOrder.AddRange(Enumerable.Range(0, rules.OrdersPerRound)
-                                      .Select(i => i / rules.OrdersPerStage)
-                                      .OrderBy(_ => UnityEngine.Random.value));
+        // 0단계가 맨 앞이므로, 섞기 전에 앞에서 떼어 낸 만큼이 몸풀기 주문이다.
+        List<int> stages = rules.OrdersByStage.SelectMany((count, stage) => Enumerable.Repeat(stage, count)).ToList();
+        int warmup = Mathf.Min(rules.WarmupOrders, rules.OrdersByStage[0]);
+        stageOrder.AddRange(stages.Take(warmup));
+        stageOrder.AddRange(stages.Skip(warmup).OrderBy(_ => UnityEngine.Random.value));
     }
 
     private void AddOrder()
     {
         // 주문 난이도 단계(기획서 4.3)는 고기·야채 구역 모두에 같이 적용한다 (구현 중 결정 2026-12-21).
-        SandwichRecipe recipe = Level.Menu[UnityEngine.Random.Range(0, Level.Menu.Count)];
-        OrderShape shape = OrderShape.Make(Stage, recipe, OpenIngredients, rules.StageNumbers);
+        SandwichRecipe recipe = keyPlan != null ? keyPlan.PickRecipe(Level.Menu)
+                                                : Level.Menu[UnityEngine.Random.Range(0, Level.Menu.Count)];
+        OrderShape shape = OrderShape.Make(Stage, recipe, OpenIngredients, rules.StageNumbers, keyPlan);
+        keyLog.StartZone(Time.time);
         line.TryAddOrder(recipe, Array.Empty<IngredientData>(), null, out _, shape);
         Changed?.Invoke();
     }
@@ -274,21 +314,45 @@ public class PlaytestRun : MonoBehaviour
     private IEnumerable<IngredientData> OpenIngredients(ZoneType zone) =>
         zone == ZoneType.Meat ? Level.MeatBins : Level.VegetableBins;
 
+    private void OnKeyJudged(Key key, bool right)
+    {
+        if (State != PlaytestState.Playing)
+            return;
+        string expected = "";
+        WorkSession session = controller.CurrentStation.Session;
+        if (!right && session != null && session.Order.InOrder
+            && session.ExpectedNext() is IngredientData item && keyOf.TryGetValue(item, out Key wanted))
+            expected = wanted.ToString();
+        string context = string.Join(",", RoundIndex + 1, Level.BinCount, AttemptOf(LevelIndex), keyPlan != null ? 1 : 0,
+                                     Stage, OrderInRound + 1, controller.CurrentZone);
+        keyLog.AddKey(context, key, newKeys.Contains(key), right, expected, Time.time);
+    }
+
+    private void OnBackspace()
+    {
+        if (State == PlaytestState.Playing)
+            keyLog.AddBackspace(Time.time);
+    }
+
     private void OnZoneSubmitted(ZoneWork work)
     {
         if (State != PlaytestState.Playing)
             return;
 
-        LastZoneScore = rules.ScoreOf(work);
+        LastZoneScore = rules.ScoreOf(work, controller.LastGrade);
         RoundScore += LastZoneScore;
         pace.Add(LastZoneScore);
 
         TypingMeter meter = TypingMeter.Active;
-        var record = new PlaytestRecord(RoundIndex + 1, Level.BinCount, AttemptOf(LevelIndex), Stage, OrderInRound + 1, work,
+        var record = new PlaytestRecord(RoundIndex + 1, Level.BinCount, AttemptOf(LevelIndex), keyPlan != null, Stage, OrderInRound + 1,
+                                        work, controller.LastGrade, controller.Combo.Combo,
                                         meter != null ? meter.KeysPerMinute : -1f, meter != null ? meter.Accuracy : -1f,
                                         LastZoneScore, pace.Average, pace.Stage);
         records.Add(record);
         Debug.Log($"[플레이테스트] {record.ToCsv()}");
+        zoneFile.Append(new[] { record.ToCsv() });
+        keyFile.Append(keyLog.TakeLines());
+        keyLog.StartZone(Time.time);
         Changed?.Invoke();
     }
 

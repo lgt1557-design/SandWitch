@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 조작법 그림 (기획서 3.3): 왼쪽 작은 주문서, 오른쪽 키보드 키. 되풀이되는 애니메이션으로 보여 준다.
-//   주문서의 재료 키를 차례로 누르면 그 줄의 아이콘에 색이 들어오고, 마지막에 Enter를 누르면 Perfect!
+//   주문서의 재료 키를 차례로 누르면 그 줄의 아이콘에 색이 들어오고, 마지막에 Enter를 누르면 Great!
 // 보여 주기만 한다. 실제 입력과 상관없다. PlaytestView가 만들고, 조작법 화면일 때만 켠다.
 // TODO(임시): 임시 그림 (구현 중 결정 2026-12-22)
 public class PlaytestHowTo : MonoBehaviour
@@ -22,7 +22,7 @@ public class PlaytestHowTo : MonoBehaviour
     private static readonly Color KeyColor = new Color(0.98f, 0.95f, 0.88f);
     private static readonly Color PressedColor = new Color(1f, 0.78f, 0.25f);
     private static readonly Color TodoTint = new Color(0.55f, 0.55f, 0.55f, 0.4f);   // 주문서(TicketView)의 아직 안 넣은 아이콘과 같은 느낌
-    private static readonly Color PerfectColor = new Color(0.25f, 0.48f, 0.11f);
+    private static readonly Color GreatColor = new Color(0.25f, 0.48f, 0.11f);
 
     private class Row
     {
@@ -35,7 +35,7 @@ public class PlaytestHowTo : MonoBehaviour
     private Font font;
     private Color inkColor;
     private Image enterTop;
-    private Text perfectText;
+    private Text greatText;
     private Sequence motion;
 
     // ingredients: 첫 라운드 통에 놓인 순서 그대로 (앞에서부터 Q, W, E ...). 통이 없는 조작법 화면에서도 진짜 키와 맞게 한다.
@@ -87,8 +87,8 @@ public class PlaytestHowTo : MonoBehaviour
         }
         float enterX = width / 2f - EnterWidth / 2f;
         enterTop = NewKey("Enter", enterX, EnterWidth, 50);
-        perfectText = NewText("Perfect", new Vector2((width - keysWidth) / 2f, height / 2f - 36f), 400f, 56, PerfectColor);
-        perfectText.text = "<b>Perfect!</b>";
+        greatText = NewText("Great", new Vector2((width - keysWidth) / 2f, height / 2f - 36f), 400f, 56, GreatColor);
+        greatText.text = "<b>Great!</b>";
 
         BuildMotion();
     }
@@ -124,8 +124,8 @@ public class PlaytestHowTo : MonoBehaviour
             motion.AppendInterval(0.35f);
         }
         motion.AppendInterval(0.15f);
-        Press(enterTop, () => perfectText.gameObject.SetActive(true));
-        motion.Append(perfectText.transform.DOPunchScale(Vector3.one * 0.25f, 0.35f, 4)).AppendInterval(1.1f);
+        Press(enterTop, () => greatText.gameObject.SetActive(true));
+        motion.Append(greatText.transform.DOPunchScale(Vector3.one * 0.25f, 0.35f, 4)).AppendInterval(1.1f);
     }
 
     // 키 하나: 내려가며 노랗게 → 닿는 순간 결과 → 올라오며 원래 색.
@@ -143,7 +143,7 @@ public class PlaytestHowTo : MonoBehaviour
     {
         foreach (Row row in rows)
             row.Icon.color = TodoTint;
-        perfectText.gameObject.SetActive(false);
+        greatText.gameObject.SetActive(false);
     }
 
     private void OnEnable() => motion?.Restart();

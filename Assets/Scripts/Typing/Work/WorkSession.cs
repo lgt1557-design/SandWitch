@@ -21,7 +21,7 @@ public readonly struct WorkEntry
 
 // 작업서 하나를 진행하는 중. 타이핑 공통 틀 2층. (기획서 4.2, 4.8)
 // 1층의 TypingBuffer(누른 키, Backspace 횟수) 위에 "무엇을 넣었나"를 얹어
-// 진행 표시(●○), 잘못 넣은 것(빨강), 완성도, Enter 때의 Perfect/Good/Bad를 계산한다.
+// 진행 표시(●○), 잘못 넣은 것(빨강), 완성도, Enter 때의 판정(TypingVerdict)을 계산한다.
 // 재고(통)는 모른다. 재료를 실제로 꺼내고 돌려주는 일은 쓰는 쪽(제조라면 Sandwich)이 한다.
 public class WorkSession
 {
@@ -41,7 +41,7 @@ public class WorkSession
     public IReadOnlyList<WorkEntry> Entries => entries;
     public int Version => version;   // 넣거나 지울 때마다 오른다. 화면이 다시 그릴지 판단할 때 본다 (지우고 바로 넣으면 개수는 같다)
     public int BackspaceCount => buffer.BackspaceCount;
-    public int WrongKeyCount { get; private set; }   // 손질: 막힌 틀린 키
+    public int WrongKeyCount { get; private set; }   // 들어가지 않은 틀린 키 (손질: 막힌 키, 제조: 닫힌·빈 칸)
     public int ExtraAddCount { get; private set; }   // 잘못 넣은 횟수(더 넣음, 없는 것, 순서 틀림). Backspace로 지운 것도 센다 (기록용)
     public TypingVerdict? Verdict { get; private set; }   // Enter 전에는 null
     public bool IsSubmitted => Verdict.HasValue;
@@ -82,7 +82,7 @@ public class WorkSession
         return true;
     }
 
-    // 손질처럼 틀린 키가 들어가지 않는 작업에서, 틀린 키를 눌렀다고 기록만 한다.
+    // 틀린 키가 들어가지 않았을 때(손질, 닫힌·빈 칸), 눌렀다고 기록만 한다.
     public void RecordWrongKey()
     {
         if (!IsSubmitted)
@@ -305,7 +305,7 @@ public class WorkSession
     {
         if (!IsSubmitted)
             Verdict = rule == VerdictRule.LostGroups
-                ? TypingVerdictRule.ByLostGroups(WrongGroupCount)
+                ? TypingVerdictRule.ByLostGroups(WrongGroupCount, BackspaceCount + WrongKeyCount)
                 : TypingVerdictRule.Judge(IsExact, BackspaceCount + WrongKeyCount);
         return Verdict.Value;
     }

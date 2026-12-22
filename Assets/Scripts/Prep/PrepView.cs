@@ -164,7 +164,7 @@ public class PrepView : MonoBehaviour
 
     private void ShowVerdict(TypingVerdict verdict)
     {
-        bool perfect = verdict == TypingVerdict.Perfect;   // 틀린 키가 들어가지 않으므로 Bad는 없다
+        bool perfect = verdict == TypingVerdict.Great;   // 틀린 키가 들어가지 않으므로 Bad는 없다
         verdictText.DOKill();
         verdictText.transform.DOKill();
         verdictText.text = perfect ? "Perfect!" : "Good";

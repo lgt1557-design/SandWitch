@@ -45,10 +45,14 @@ public class MakingController : MonoBehaviour
         return stations[zone];
     }
     public ComboCounter Combo { get; } = new ComboCounter();
+    public TypingGrade LastGrade { get; private set; }   // 마지막으로 확정한 구역의 등급 (연속 Great까지 반영)
     public string Message { get; private set; } = "";
 
-    // Enter로 구역을 확정했을 때. 화면이 Perfect/Good/Bad를 띄우고, 플레이테스트가 기록한다.
+    // Enter로 구역을 확정했을 때. 화면이 등급을 띄우고, 플레이테스트가 기록한다.
     public event Action<ZoneWork> ZoneSubmitted;
+
+    // 구역에서 재료 키를 눌렀을 때 (키, 맞았나). 플레이테스트가 키별로 기록한다.
+    public event Action<Key, bool> KeyJudged;
 
     private void Awake()
     {
@@ -164,6 +168,7 @@ public class MakingController : MonoBehaviour
         {
             station.RecordMissedKey();
             currentGrid.Flash(key, false);   // 닫힌 칸이거나 맡은 샌드위치가 없음
+            KeyJudged?.Invoke(key, false);
             return;
         }
 
@@ -190,6 +195,7 @@ public class MakingController : MonoBehaviour
 
         RefreshGrid();
         currentGrid.Flash(key, right);
+        KeyJudged?.Invoke(key, right);
     }
 
     private bool IsBeingFetched(IngredientData ingredient) => staff != null && staff.IsFetching(ingredient);
@@ -223,6 +229,7 @@ public class MakingController : MonoBehaviour
 
         Sandwich done = station.Submit(PlayerName, Time.time, out ZoneWork work);
         Combo.Record(work.Verdict);
+        LastGrade = TypingVerdictRule.GradeOf(work.Verdict, Combo.Combo, line.Rules.PerfectStreak, line.Rules.MarvelousStreak);
         ZoneSubmitted?.Invoke(work);   // 완성(SendOn) 전에 알린다. 플레이테스트가 마지막 구역 점수를 먼저 더해야 한다
         line.SendOn(CurrentZone, done);
         currentGrid.Confirm();

@@ -14,14 +14,14 @@ public readonly struct ZoneWork
     public int LostGroups { get; }     // 그 구역에서 잃은 별 수
     public float Seconds { get; }      // 맡은 때부터 확정까지
 
-    public ZoneWork(ZoneType zone, Sandwich sandwich, WorkSession session, int missedKeys, float seconds)
+    public ZoneWork(ZoneType zone, Sandwich sandwich, WorkSession session, float seconds)
     {
         Zone = zone;
         Sandwich = sandwich;
-        Verdict = session.Verdict ?? TypingVerdict.Bad;
+        Verdict = session.Verdict ?? TypingVerdict.Miss;
         RequiredKeys = session.Order.TotalRequired;
         PressedKeys = session.Entries.Count;
-        WrongKeys = session.ExtraAddCount + missedKeys;
+        WrongKeys = session.ExtraAddCount + session.WrongKeyCount;
         Backspaces = session.BackspaceCount;
         LostGroups = session.WrongGroupCount;
         Seconds = seconds;
@@ -36,7 +36,6 @@ public class MakingStation
     public WorkSession Session { get; private set; }
     public float? LeftAt { get; private set; }   // 자리를 떠난 시각. 자리에 있으면 null
     public float ClaimedAt { get; private set; }   // 지금 샌드위치를 맡은 시각
-    public int MissedKeys { get; private set; }    // 지금 샌드위치를 만드는 동안 닫힌·빈 칸을 누른 횟수 (기록용)
 
     public MakingStation(IngredientZone zone, SandwichQueue queue)
     {
@@ -59,11 +58,10 @@ public class MakingStation
             return false;
 
         Current = next;
-        // 제조(고기·야채)는 잃은 별 수로, 포장은 예전처럼 실수 횟수로 판정한다 (기획서 4.2, 구현 중 결정 2026-12-21)
+        // 제조(고기·야채)는 잃은 별 수와 실수로, 포장은 예전처럼 실수 횟수로 판정한다 (기획서 4.2, 구현 중 결정 2026-12-22)
         VerdictRule rule = Zone.Type == ZoneType.Packaging ? VerdictRule.Mistakes : VerdictRule.LostGroups;
         Session = new WorkSession(next.BuildWorkOrder(Zone.Type), rule: rule);
         ClaimedAt = now;
-        MissedKeys = 0;
         return true;
     }
 
@@ -71,7 +69,7 @@ public class MakingStation
     public Sandwich Submit(string maker, float now, out ZoneWork work)
     {
         Session.Submit();
-        work = new ZoneWork(Zone.Type, Current, Session, MissedKeys, now - ClaimedAt);
+        work = new ZoneWork(Zone.Type, Current, Session, now - ClaimedAt);
         Sandwich done = Current;
         done.ConfirmZone(maker, Session.WrongGroups);
         Queue.Remove(done);
@@ -96,11 +94,8 @@ public class MakingStation
         LeftAt = now;
     }
 
-    public void RecordMissedKey()
-    {
-        if (Current != null)
-            MissedKeys++;
-    }
+    // 닫힌 칸이나 빈 칸을 눌렀다.
+    public void RecordMissedKey() => Session?.RecordWrongKey();
 
     public void Return() => LeftAt = null;
 

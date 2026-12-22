@@ -259,7 +259,8 @@ public class TicketView : MonoBehaviour
         layout.childForceExpandWidth = layout.childForceExpandHeight = false;
 
         NewIcon((RectTransform)cell.transform, ingredient, wrong: false, todo: state == LineState.Later);
-        NewKeyBadge(cell.transform, KeyOf(station, ingredient), state == LineState.Later ? laterAlpha : 1f, 0.6f);
+        // 틀린 칸에는 키를 안 쓴다. 눌러야 할 키로 착각하기 때문이다 (구현 중 결정 2026-12-22). 자리는 비워 둬서 줄이 흔들리지 않는다.
+        NewKeyBadge(cell.transform, KeyOf(station, ingredient), wrong ? 0f : state == LineState.Later ? laterAlpha : 1f, 0.6f);
 
         if (state == LineState.Now)   // 칸 왼쪽 바깥, 칸 사이에 놓는다
         {
@@ -343,14 +344,14 @@ public class TicketView : MonoBehaviour
         var badgeLayout = badge.gameObject.AddComponent<LayoutElement>();
         badgeLayout.preferredWidth = badgeLayout.preferredHeight = iconSize * scale;
         TMP_Text keyText = NewText("Label", badge.transform, nameSize * scale * 1.1f * labelScale, paperColor, TextAlignmentOptions.Center);
-        keyText.text = key.HasValue ? TypingKeyLayout.Label(key.Value) : "?";
+        keyText.text = alpha <= 0f ? "" : key.HasValue ? TypingKeyLayout.Label(key.Value) : "?";
         Stretch((RectTransform)keyText.transform);
         if (labelScale > 1f)
         {
-            // 기호는 글자 모양 자체를 칸 가운데에 맞춘다. , . 는 조금 아래, ' 는 조금 위에 두어 서로 헷갈리지 않게 한다.
+            // 기호는 글자 모양 자체를 칸 가운데에 맞춘다. ' 는 조금 위에 둔다.
             keyText.fontStyle = FontStyles.Bold;
             keyText.alignment = TextAlignmentOptions.MidlineGeoAligned;
-            float shift = key == Key.Quote ? 0.15f : TypingKeyLayout.IsLowMark(key.Value) ? -0.15f : 0f;
+            float shift = key == Key.Quote ? 0.15f : 0f;
             ((RectTransform)keyText.transform).anchoredPosition = new Vector2(0f, iconSize * scale * shift);
         }
     }

@@ -7,6 +7,7 @@ public class PlaytestRecord
     public int Round { get; }        // 이 판의 몇 번째 라운드인가 (1부터)
     public int BinCount { get; }
     public int Attempt { get; }      // 이 칸 수로 몇 번째 판인가 (1부터)
+    public bool Practice { get; }    // 키 연습 규칙(KeyPlan)을 켰나
     public int Stage { get; }        // 주문 난이도 단계 0~4
     public int OrderInRound { get; } // 이 라운드의 몇 번째 주문인가 (1부터)
     public ZoneType Zone { get; }
@@ -17,6 +18,8 @@ public class PlaytestRecord
     public int Backspaces { get; }
     public int LostStars { get; }
     public TypingVerdict Verdict { get; }
+    public TypingGrade Grade { get; }     // 화면에 뜬 등급 (연속 Great 반영)
+    public int Streak { get; }            // 이번까지 이어진 Great 수
     public float Seconds { get; }
     public float KeysPerMinute { get; }   // 확정 순간의 최근 타수. 측정기가 없으면 -1
     public float Accuracy { get; }        // 0~1. 측정기가 없으면 -1
@@ -24,12 +27,13 @@ public class PlaytestRecord
     public float Pace { get; }            // 확정 순간의 최근 초당 점수
     public int PaceStage { get; }         // 그때의 음악·풍경 단계
 
-    public PlaytestRecord(int round, int binCount, int attempt, int stage, int orderInRound,
-                          ZoneWork work, float keysPerMinute, float accuracy, int score, float pace, int paceStage)
+    public PlaytestRecord(int round, int binCount, int attempt, bool practice, int stage, int orderInRound,
+                          ZoneWork work, TypingGrade grade, int streak, float keysPerMinute, float accuracy, int score, float pace, int paceStage)
     {
         Round = round;
         BinCount = binCount;
         Attempt = attempt;
+        Practice = practice;
         Stage = stage;
         OrderInRound = orderInRound;
         Zone = work.Zone;
@@ -40,6 +44,8 @@ public class PlaytestRecord
         Backspaces = work.Backspaces;
         LostStars = work.LostGroups;
         Verdict = work.Verdict;
+        Grade = grade;
+        Streak = streak;
         Seconds = work.Seconds;
         KeysPerMinute = keysPerMinute;
         Accuracy = accuracy;
@@ -49,12 +55,12 @@ public class PlaytestRecord
     }
 
     public const string CsvHeader =
-        "round,bins,attempt,stage,order,zone,recipe,required,pressed,wrong,backspace,lostStars,verdict,seconds,kpm,accuracy,score,pace,paceStage";
+        "round,bins,attempt,practice,stage,order,zone,recipe,required,pressed,wrong,backspace,lostStars,verdict,seconds,kpm,accuracy,score,pace,paceStage,grade,streak";
 
     public string ToCsv() => string.Join(",",
-        Round, BinCount, Attempt, Stage, OrderInRound, Zone, Recipe, RequiredKeys, PressedKeys, WrongKeys, Backspaces,
+        Round, BinCount, Attempt, Practice ? 1 : 0, Stage, OrderInRound, Zone, Recipe, RequiredKeys, PressedKeys, WrongKeys, Backspaces,
         LostStars, Verdict, Seconds.ToString("F2", CultureInfo.InvariantCulture),
         KeysPerMinute.ToString("F0", CultureInfo.InvariantCulture),
         Accuracy.ToString("F2", CultureInfo.InvariantCulture), Score,
-        Pace.ToString("F1", CultureInfo.InvariantCulture), PaceStage);
+        Pace.ToString("F1", CultureInfo.InvariantCulture), PaceStage, Grade, Streak);
 }

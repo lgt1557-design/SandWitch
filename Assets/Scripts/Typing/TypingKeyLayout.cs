@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 타이핑 키 격자의 고정 배치 (기획서 4.3 구역과 키, 밤전투 2장).
@@ -59,8 +60,8 @@ public static class TypingKeyLayout
         Key.RightBracket => "]",
         Key.Semicolon => ";",
         Key.Quote => "'",
-        Key.Comma => ",",
-        Key.Period => ".",
+        Key.Comma => "<",    // , 와 . 는 작아서 구분하기 힘들다. 같은 키의 윗글자로 쓴다 (구현 중 결정 2026-12-22)
+        Key.Period => ">",
         Key.Slash => "/",
         _ => key.ToString(),
     };
@@ -68,13 +69,25 @@ public static class TypingKeyLayout
     // 기호 키는 글자보다 작아 보여서 화면에서 이만큼 크게 쓴다. 글자 키는 1.
     public static float LabelScale(Key key) => key switch
     {
-        Key.Comma or Key.Period or Key.Quote => 2.6f,
+        Key.Comma or Key.Period => 1.4f,
+        Key.Quote => 2.6f,
         Key.Semicolon or Key.Slash or Key.LeftBracket or Key.RightBracket => 1.6f,
         _ => 1f,
     };
 
-    // 글자 줄 아래쪽에 찍히는 기호( , . )인가. 크게 쓰면 위쪽 기호( ' )와 헷갈리므로 화면에서 아래로 내려 쓴다.
-    public static bool IsLowMark(Key key) => key is Key.Comma or Key.Period;
+    // 키의 자리. 키 한 칸 = 1. 아랫줄로 갈수록 조금씩 오른쪽으로 밀린 실제 키보드 모양. 키 사이 거리를 잴 때 쓴다.
+    public static Vector2 Position(Key key)
+    {
+        for (int row = 0; row < Rows.Length; row++)
+        {
+            int column = System.Array.IndexOf(Rows[row], key);
+            if (column >= 0)
+                return new Vector2(column + RowShift[row], row);
+        }
+        return Vector2.zero;
+    }
+
+    private static readonly float[] RowShift = { 0f, 0.25f, 0.75f };
 
     // Input System 바인딩 경로. 예: Key.LeftBracket → "<Keyboard>/leftBracket"
     public static string BindingPath(Key key)
