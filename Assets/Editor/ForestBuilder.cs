@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -35,6 +36,11 @@ public static class ForestBuilder
     [MenuItem("Sandwich/숲 짓기")]
     public static void Build()
     {
+        if (EditorApplication.isPlaying)
+        {
+            Debug.LogWarning("[숲] Play를 끈 뒤 실행하세요. Play 중에 지은 숲은 사라집니다.");
+            return;
+        }
         random = new System.Random(7);
         parts = AssetDatabase.LoadAllAssetsAtPath(Folder + "Env_Forest.fbx").OfType<Mesh>().ToDictionary(m => m.name);
         GameObject old = GameObject.Find(RootName);
@@ -53,6 +59,7 @@ public static class ForestBuilder
         }
         Edge();
         Pond();
+        EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
         Debug.Log($"숲: 조각 {root.childCount}개, 삼각형 {root.GetComponentsInChildren<MeshFilter>().Sum(f => f.sharedMesh.triangles.Length / 3)}개");
     }
 
