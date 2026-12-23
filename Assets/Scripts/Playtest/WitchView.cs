@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // 화면 왼쪽의 마녀와 만족 게이지, 남은 시간 (스테이지 기획서 3장, 시안 B). 보여 주기만 하고 입력을 막지 않는다.
 // 정보는 PlaytestRun(마녀의 배부름, 마지막 샌드위치 점수)에서 읽는다. 글자는 영어(itch.io).
-// TODO(임시): 얼굴은 임시 그림 세 장. 규칙이 재미있는지 확인한 뒤에 제대로 만든다.
+// 마녀 모델이 있으면 모델의 얼굴 그림을 바꿔 끼우고, 없으면 임시 그림 세 장을 쓴다.
 [RequireComponent(typeof(RectTransform))]
 public class WitchView : MonoBehaviour
 {
@@ -21,6 +21,14 @@ public class WitchView : MonoBehaviour
     [Tooltip("게이지가 이만큼 차면 만족한 얼굴 (0~1)")]
     [SerializeField, Range(0f, 1f)] private float happyFrom = 0.75f;     // TODO(임시)
 
+    [Header("마녀 모델 (조리대 건너편에 앉은 할머니)")]
+    [SerializeField] private Renderer model;
+    [Tooltip("모델에서 얼굴 재질이 있는 칸")]
+    [SerializeField, Min(0)] private int faceSlot = 1;
+    [SerializeField] private Texture2D hungryTexture;
+    [SerializeField] private Texture2D normalTexture;
+    [SerializeField] private Texture2D happyTexture;
+
     [Header("모양 (임시)")]
     [SerializeField] private Color hungryColor = new Color(0.85f, 0.28f, 0.23f);
     [SerializeField] private Color normalColor = new Color(0.91f, 0.66f, 0.23f);
@@ -34,7 +42,14 @@ public class WitchView : MonoBehaviour
 
     private const float FrameWidth = 5f;
 
+    private static readonly int FaceId = Shader.PropertyToID("_BaseMap");
+
     private Image face;
+    private Transform body;        // 먹을 때 움직이는 것: 모델, 없으면 임시 얼굴
+    private Vector3 bodyScale;
+    private Quaternion bodyRotation;
+    private MaterialPropertyBlock faceBlock;
+    private Texture2D shownTexture;
     private Image frame;
     private Image fill;
     private Text timeText;
@@ -50,6 +65,11 @@ public class WitchView : MonoBehaviour
     {
         face = TempUi.CreateImage(transform, "Face", new Vector2(0f, 210f), faceSize, Color.white);
         face.preserveAspect = true;
+        face.enabled = model == null;
+        body = model != null ? model.GetComponentInParent<Animator>().transform : face.transform;
+        bodyScale = body.localScale;
+        bodyRotation = body.localRotation;
+        faceBlock = new MaterialPropertyBlock();
 
         frame = TempUi.CreateImage(transform, "Gauge", Vector2.zero, gaugeSize + Vector2.one * FrameWidth * 2f, frameColor);
         TempUi.CreateImage(frame.transform, "Empty", Vector2.zero, gaugeSize, emptyColor);
@@ -80,7 +100,7 @@ public class WitchView : MonoBehaviour
     {
         gainText.DOKill();
         gainText.rectTransform.DOKill();
-        face.transform.DOKill();
+        body.DOKill();
         frame.DOKill();
     }
 
@@ -123,10 +143,28 @@ public class WitchView : MonoBehaviour
         shownPoisoned = poisoned;
         fill.color = hungry ? hungryColor : happy ? happyColor : normalColor;
         face.sprite = hungry || poisoned ? hungryFace : happy ? happyFace : normalFace;
+        if (model != null)
+            ShowModelFace(hungry || poisoned ? hungryTexture : happy ? happyTexture : normalTexture);
 
         int seconds = Mathf.CeilToInt(witch.TimeLeft);
         timeText.text = witch.Endless ? "" : $"{seconds / 60}:{seconds % 60:00}";
         timeText.color = seconds <= hurrySeconds ? hungryColor : Color.white;
+    }
+
+    private void ShowModelFace(Texture2D texture)
+    {
+        if (texture == shownTexture)
+            return;
+        shownTexture = texture;
+        faceBlock.SetTexture(FaceId, texture);
+        model.SetPropertyBlock(faceBlock, faceSlot);
+    }
+
+    private void ResetBody()
+    {
+        body.DOKill();
+        body.localScale = bodyScale;
+        body.localRotation = bodyRotation;
     }
 
     // 하나 먹었다: 얼굴이 톡 움직이고, 얻은 점수와 별이 게이지 아래에 뜬다. 토끼 샌드위치는 점수가 없다.
@@ -139,18 +177,16 @@ public class WitchView : MonoBehaviour
             ShowGain($"+{run.LastScore}  {new string('★', stars)}{new string('☆', PlaytestRules.MaxStars - stars)}",
                  stars == PlaytestRules.MaxStars ? Color.white : stars > 1 ? normalColor : hungryColor, 1f);
 
-        face.transform.DOKill();
-        face.transform.localScale = Vector3.one;
-        face.transform.DOPunchScale(new Vector3(0.08f, -0.08f, 0f), 0.35f, 4);
+        ResetBody();
+        body.DOPunchScale(Vector3.Scale(bodyScale, new Vector3(0.08f, -0.08f, 0f)), 0.35f, 4);
     }
 
     // 못 먹을 것을 먹었다: 샌드위치가 날아올 때쯤 얼굴을 부르르 떤다.
     private void Spit()
     {
         ShowGain("Yuck!", hungryColor, 2.5f);
-        face.transform.DOKill();
-        face.transform.localScale = Vector3.one;
-        face.transform.DOShakeRotation(1.5f, new Vector3(0f, 0f, 14f), 14).SetDelay(0.5f);
+        ResetBody();
+        body.DOShakeRotation(1.5f, new Vector3(0f, 0f, 14f), 14).SetDelay(0.5f);
     }
 
     // Backspace 벌칙: 깎인 점수가 뜨고 게이지 테두리가 잠깐 빨개진다.
