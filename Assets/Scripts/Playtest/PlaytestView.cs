@@ -190,8 +190,8 @@ public class PlaytestView : MonoBehaviour
     private string BuildHud()
     {
         var sb = new StringBuilder();
-        string round = OneRound ? "" : $"Round {run.RoundIndex + 1}/{run.Rules.Rounds.Count}  ·  ";
-        sb.AppendLine($"{round}{run.Level.BinCount} bins  ·  Order {Mathf.Max(1, run.OrderNumber)}  ·  Try {run.Attempt}");
+        if (!OneRound)
+            sb.AppendLine($"Round {run.RoundIndex + 1}/{run.Rules.Rounds.Count}");   // 칸 수와 도전 횟수는 결과 화면에 나온다
         sb.Append($"Score {run.RoundScore}");
         return sb.ToString();
     }

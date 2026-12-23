@@ -32,6 +32,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     [SerializeField, Min(0.01f)] private float wrongSeconds = 0.15f;
 
     [Header("글자")]
+    [Tooltip("키 글자와 재료 이름의 글꼴. 비우면 기본 글꼴")]
+    [SerializeField] private Font font;
     [Tooltip("통 하나의 폭(m). 글자 크기를 화면에 보이는 통의 크기에 맞춘다")]
     [SerializeField, Min(0.01f)] private float binWidth = 0.21f;
     [SerializeField] private Color labelColor = Color.white;
@@ -377,7 +379,10 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         Text CreateText(string textName, int size, TextAnchor anchor)
         {
             Text text = TempUi.CreateText(slot.Label, textName, Vector2.zero, new Vector2(LabelSize - 8f, LabelSize - 4f), size, anchor);
-            text.fontStyle = FontStyle.Bold;
+            if (font != null)
+                text.font = font;
+            else
+                text.fontStyle = FontStyle.Bold;   // 따로 고른 글꼴(주아)은 원래 굵어서 더 굵게 하면 뭉친다
             text.color = labelColor;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             var outline = text.gameObject.AddComponent<Outline>();
