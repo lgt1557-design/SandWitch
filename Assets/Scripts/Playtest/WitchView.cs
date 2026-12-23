@@ -3,7 +3,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 화면 왼쪽의 마녀와 만족 게이지, 남은 시간 (스테이지 기획서 3장, 시안 B). 보여 주기만 하고 입력을 막지 않는다.
+// 화면 왼쪽의 마녀와, 마녀 바로 옆의 만족 게이지·남은 시간·얻은 점수 (스테이지 기획서 3장, 6장). 보여 주기만 하고 입력을 막지 않는다.
 // 정보는 PlaytestRun(마녀의 배부름, 마지막 샌드위치 점수)에서 읽는다. 글자는 영어(itch.io).
 // 마녀 모델이 있으면 모델의 얼굴 그림을 바꿔 끼우고, 없으면 임시 그림 세 장을 쓴다.
 [RequireComponent(typeof(RectTransform))]
@@ -33,10 +33,16 @@ public class WitchView : MonoBehaviour
     [SerializeField] private Color hungryColor = new Color(0.85f, 0.28f, 0.23f);
     [SerializeField] private Color normalColor = new Color(0.91f, 0.66f, 0.23f);
     [SerializeField] private Color happyColor = new Color(0.35f, 0.7f, 0.41f);
+    [Tooltip("4라운드: 자는 동안의 게이지와 글자")]
+    [SerializeField] private Color sleepColor = new Color(0.66f, 0.6f, 0.95f);
     [SerializeField] private Color frameColor = new Color(0.95f, 0.89f, 0.76f);
     [SerializeField] private Color emptyColor = new Color(0.17f, 0.13f, 0.09f);
     [SerializeField] private Vector2 faceSize = new Vector2(320f, 380f);
-    [SerializeField] private Vector2 gaugeSize = new Vector2(360f, 34f);
+    [Tooltip("세로 게이지: 아래에서 위로 찬다")]
+    [SerializeField] private Vector2 gaugeSize = new Vector2(34f, 250f);
+    [Tooltip("남은 시간과 얻은 점수의 자리 (게이지 가운데가 0)")]
+    [SerializeField] private Vector2 timePosition = new Vector2(0f, -156f);
+    [SerializeField] private Vector2 gainPosition = new Vector2(0f, 158f);
     [Tooltip("남은 시간이 이보다 적으면 빨갛게 (초)")]
     [SerializeField, Min(0f)] private float hurrySeconds = 15f;          // TODO(임시)
 
@@ -59,7 +65,7 @@ public class WitchView : MonoBehaviour
     private int shownSandwiches;
     private int shownPenalties;
     private float shownFullness;
-    private bool shownPoisoned;
+    private bool shownAsleep;
 
     private void Awake()
     {
@@ -73,14 +79,14 @@ public class WitchView : MonoBehaviour
 
         frame = TempUi.CreateImage(transform, "Gauge", Vector2.zero, gaugeSize + Vector2.one * FrameWidth * 2f, frameColor);
         TempUi.CreateImage(frame.transform, "Empty", Vector2.zero, gaugeSize, emptyColor);
-        fill = TempUi.CreateImage(frame.transform, "Fill", new Vector2(-gaugeSize.x / 2f, 0f), gaugeSize, normalColor);
-        fill.rectTransform.pivot = new Vector2(0f, 0.5f);
+        fill = TempUi.CreateImage(frame.transform, "Fill", new Vector2(0f, -gaugeSize.y / 2f), gaugeSize, normalColor);
+        fill.rectTransform.pivot = new Vector2(0.5f, 0f);
         // 소화가 빨라지는 자리
         foreach (float step in run.Rules.Witch.DigestSteps)
-            TempUi.CreateImage(frame.transform, "Step", new Vector2((step - 0.5f) * gaugeSize.x, 0f), new Vector2(3f, gaugeSize.y), frameColor);
+            TempUi.CreateImage(frame.transform, "Step", new Vector2(0f, (step - 0.5f) * gaugeSize.y), new Vector2(gaugeSize.x, 3f), frameColor);
 
-        timeText = NewText("Time", new Vector2(-110f, -48f), 44);
-        gainHome = new Vector2(100f, -48f);   // 남은 시간 옆. 게이지 위쪽은 긴 주문서와 판정 글자가 가린다
+        timeText = NewText("Time", timePosition, 44);
+        gainHome = gainPosition;
         gainText = NewText("Gain", gainHome, 36);
         gainText.color = Color.clear;
     }
@@ -119,12 +125,12 @@ public class WitchView : MonoBehaviour
             shownFullness = witch.Fullness;
             gainText.DOKill();
             gainText.color = Color.clear;
+            shownAsleep = false;
         }
-        bool feast = run.Race != null && run.Race.Phase == RacePhase.Feast;   // 4라운드의 끝: 차오르는 것이 보이게 천천히
         if (run.SandwichesFed > shownSandwiches)
         {
             shownSandwiches = run.SandwichesFed;
-            Eat(feast);
+            ShowScore();
         }
         if (run.BackspacePenalties > shownPenalties)
         {
@@ -132,22 +138,29 @@ public class WitchView : MonoBehaviour
             ShowPenalty();
         }
 
-        shownFullness = feast ? Mathf.MoveTowards(shownFullness, witch.Fullness, Time.deltaTime / 1.5f)
-                              : Mathf.Lerp(shownFullness, witch.Fullness, 1f - Mathf.Exp(-12f * Time.deltaTime));
-        fill.rectTransform.sizeDelta = new Vector2(gaugeSize.x * shownFullness, gaugeSize.y);
+        if (shownAsleep && !witch.Asleep)
+            ShowGain("Hungry again!", hungryColor, 1.5f);
+        shownAsleep = witch.Asleep;
+
+        shownFullness = Mathf.Lerp(shownFullness, witch.Fullness, 1f - Mathf.Exp(-12f * Time.deltaTime));
+        fill.rectTransform.sizeDelta = new Vector2(gaugeSize.x, gaugeSize.y * shownFullness);
         bool hungry = witch.Fullness < hungryBelow;
         bool happy = witch.Fullness >= happyFrom;
-        bool poisoned = run.Race != null && run.Race.Phase == RacePhase.Poisoned;   // 4라운드: 도끼 가루를 먹었다
-        if (poisoned && !shownPoisoned)
-            Spit();
-        shownPoisoned = poisoned;
-        fill.color = hungry ? hungryColor : happy ? happyColor : normalColor;
-        face.sprite = hungry || poisoned ? hungryFace : happy ? happyFace : normalFace;
+        happy |= witch.Asleep;   // TODO(임시): 자는 얼굴 그림이 없어 만족한 얼굴로 대신한다
+        fill.color = witch.Asleep ? sleepColor : hungry ? hungryColor : happy ? happyColor : normalColor;
+        face.sprite = hungry ? hungryFace : happy ? happyFace : normalFace;
         if (model != null)
-            ShowModelFace(hungry || poisoned ? hungryTexture : happy ? happyTexture : normalTexture);
+            ShowModelFace(hungry ? hungryTexture : happy ? happyTexture : normalTexture);
 
+        if (witch.Endless)
+        {
+            // 4라운드: 남은 시간 대신, 얼마나 더 자는지나 지금 듣는 약초
+            timeText.text = witch.Asleep ? $"Zzz {Mathf.CeilToInt(witch.SleepLeft)}" : witch.Effect == Herb.None ? "" : witch.Effect.ToString();
+            timeText.color = witch.Asleep || witch.Effect == Herb.Sleepy ? sleepColor : hungryColor;
+            return;
+        }
         int seconds = Mathf.CeilToInt(witch.TimeLeft);
-        timeText.text = witch.Endless ? "" : $"{seconds / 60}:{seconds % 60:00}";
+        timeText.text = $"{seconds / 60}:{seconds % 60:00}";
         timeText.color = seconds <= hurrySeconds ? hungryColor : Color.white;
     }
 
@@ -167,26 +180,22 @@ public class WitchView : MonoBehaviour
         body.localRotation = bodyRotation;
     }
 
-    // 하나 먹었다: 얼굴이 톡 움직이고, 얻은 점수와 별이 게이지 아래에 뜬다. 토끼 샌드위치는 점수가 없다.
-    private void Eat(bool feast)
+    // 샌드위치가 마녀에게 닿았다 (TurtleRaceView가 알려 준다). 먹으면 몸이 톡 움직이고, 별이 0개라 안 먹으면 몸을 젓는다.
+    public void Bite(bool eats)
     {
-        int stars = run.LastStars;
-        if (feast)
-            ShowGain("Delicious!", happyColor, 2.5f);
-        else
-            ShowGain($"+{run.LastScore}  {new string('★', stars)}{new string('☆', PlaytestRules.MaxStars - stars)}",
-                 stars == PlaytestRules.MaxStars ? Color.white : stars > 1 ? normalColor : hungryColor, 1f);
-
         ResetBody();
-        body.DOPunchScale(Vector3.Scale(bodyScale, new Vector3(0.08f, -0.08f, 0f)), 0.35f, 4);
+        if (eats)
+            body.DOPunchScale(Vector3.Scale(bodyScale, new Vector3(0.08f, -0.08f, 0f)), 0.35f, 4);
+        else
+            body.DOPunchRotation(new Vector3(0f, 0f, 8f), 0.5f, 6);
     }
 
-    // 못 먹을 것을 먹었다: 샌드위치가 날아올 때쯤 얼굴을 부르르 떤다.
-    private void Spit()
+    // 샌드위치를 완성했다: 얻은 점수와 별이 바로 뜬다.
+    private void ShowScore()
     {
-        ShowGain("Yuck!", hungryColor, 2.5f);
-        ResetBody();
-        body.DOShakeRotation(1.5f, new Vector3(0f, 0f, 14f), 14).SetDelay(0.5f);
+        int stars = run.LastStars;
+        ShowGain($"+{run.LastScore}  {new string('★', stars)}{new string('☆', PlaytestRules.MaxStars - stars)}",
+                 stars == PlaytestRules.MaxStars ? Color.white : stars > 1 ? normalColor : hungryColor, 1f);
     }
 
     // Backspace 벌칙: 깎인 점수가 뜨고 게이지 테두리가 잠깐 빨개진다.

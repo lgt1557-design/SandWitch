@@ -8,8 +8,7 @@ public enum FeedResult
     Full,      // 가득 찼다: 이김
     Starved,   // 0이 됐다: 짐
     TimeUp,    // 시간 안에 못 채웠다: 짐
-    HareWon,   // 4라운드: 토끼가 경주를 이겼다: 짐
-    Dust       // 4라운드: 산신령의 도끼를 받아 마녀가 쇳가루를 먹었다: 짐
+    HareWon    // 4라운드: 토끼가 경주를 이겼다: 짐
 }
 
 // 마녀 먹이기 1라운드의 수치. 게임 중에 안 바뀐다. 규칙표(PlaytestRules)에 둔다. (스테이지 기획서 3장)
@@ -27,6 +26,15 @@ public class WitchHungerNumbers
     [Tooltip("단계마다의 소화력(초당 점수). 칸 수마다의 배수(PlaytestLevel)를 곱한다")]
     [SerializeField] private float[] digestPerSecond = { 16f, 22f, 27f };   // TODO(임시): 개발자가 2번, 처음 하는 사람이 3번쯤에 깨도록 계산한 값
 
+    [Header("4라운드: 배부르면 잔다")]
+    [Tooltip("배부른 마녀가 자는 시간(초). 자고 나면 시작할 때의 게이지가 된다")]
+    [SerializeField, Min(0.1f)] private float sleepSeconds = 40f;   // TODO(임시)
+    [Tooltip("약초를 먹고 다음 샌드위치를 먹을 때까지의 소화력 배수")]
+    [SerializeField, Min(0f)] private float sleepyDigest = 0.3f;    // TODO(임시)
+    [SerializeField, Min(0f)] private float zippyDigest = 1.5f;     // TODO(임시)
+
+    public float SleepSeconds => sleepSeconds;
+    public float DigestOf(Herb herb) => herb == Herb.Sleepy ? sleepyDigest : herb == Herb.Zippy ? zippyDigest : 1f;
     public float FullPoints => fullPoints;
     public float StartFullness => startFullness;
     public float TimeLimit => timeLimit;
@@ -52,7 +60,10 @@ public class WitchHunger
     private readonly float digestRate;   // 칸 수마다의 소화력 배수
     private float points;
 
-    public bool Endless { get; }   // 4라운드: 가득 채우기와 제한 시간이 없다. 0이 되지 않게 버티기만 한다
+    public bool Endless { get; }   // 4라운드: 가득 차도 끝나지 않고 잠든다. 제한 시간이 없다
+    public float SleepLeft { get; private set; }   // 깰 때까지 남은 시간(초)
+    public bool Asleep => SleepLeft > 0f;
+    public Herb Effect { get; private set; }       // 마지막으로 먹은 약초. 다음 샌드위치를 먹을 때까지 간다
 
     public float Fullness => Mathf.Clamp01(points / numbers.FullPoints);
     public float Elapsed { get; private set; }
@@ -72,40 +83,50 @@ public class WitchHunger
     {
         if (Result != FeedResult.None)
             return;
-        points -= numbers.DigestAt(Fullness) * digestRate * deltaTime;
         Elapsed += deltaTime;
+        if (Asleep)
+        {
+            // 자는 동안 게이지가 시작할 때의 양까지 천천히 내려간다. 얼마나 더 자는지가 보인다
+            SleepLeft = Mathf.Max(0f, SleepLeft - deltaTime);
+            points = numbers.FullPoints * Mathf.Lerp(numbers.StartFullness, 1f, SleepLeft / numbers.SleepSeconds);
+            return;
+        }
+        points -= numbers.DigestAt(Fullness) * numbers.DigestOf(Effect) * digestRate * deltaTime;
         if (points <= 0f)
             Result = FeedResult.Starved;
         else if (!Endless && TimeLeft <= 0f)
             Result = FeedResult.TimeUp;
     }
 
-    // 벌칙: 게이지가 바로 깎인다 (2라운드부터의 Backspace).
+    // 벌칙: 게이지가 바로 깎인다 (2라운드부터의 Backspace). 자는 동안에는 안 깎인다.
     public void Lose(int amount)
     {
-        if (Result != FeedResult.None)
+        if (Result != FeedResult.None || Asleep)
             return;
         points -= amount;
         if (points <= 0f)
             Result = FeedResult.Starved;
     }
 
-    public void Feed(int score)
+    public void Feed(int score, Herb herb = Herb.None)
     {
-        if (Result != FeedResult.None)
+        if (Result != FeedResult.None || Asleep)
             return;
         points += score;
+        Effect = score > 0 ? herb : Herb.None;   // 빈 샌드위치에 약초만 넣어 먹이지 못하게
         if (points < numbers.FullPoints)
             return;
         points = numbers.FullPoints;
         if (!Endless)
+        {
             Result = FeedResult.Full;
+            return;
+        }
+        SleepLeft = numbers.SleepSeconds;
+        Effect = Herb.None;
     }
 
-    // 게이지를 가득 채운다. 끝내지는 않는다 (4라운드: 토끼 샌드위치)
-    public void FillUp() => points = numbers.FullPoints;
-
-    // 게이지가 아닌 이유로 끝난다 (4라운드: 토끼 샌드위치나 쇳가루를 먹었거나 토끼가 이겼다).
+    // 게이지가 아닌 이유로 끝난다 (4라운드: 경주가 끝났다).
     public void End(FeedResult result)
     {
         if (Result == FeedResult.None)

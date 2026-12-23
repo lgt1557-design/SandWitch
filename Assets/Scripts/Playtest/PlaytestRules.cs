@@ -72,7 +72,7 @@ public class PlaytestRules : ScriptableObject
         new PlaytestRound(0, 0.8f, false, ""),
         new PlaytestRound(20, 0.95f, false, "Careful! Backspace makes her hungrier."),   // TODO(임시): 틀린 채로 둘 때의 손해(보통 45점쯤)보다 작게
         new PlaytestRound(20, 0.85f, true, "Bugs on the ticket! Press [ to shoo them away."),
-        new PlaytestRound(20, 1f, false, "The Hare and the Turtle! Press ] to choose who eats next.", race: true)
+        new PlaytestRound(20, 1f, false, "The Hare and the Turtle! Add herbs: [ Sleepy or ] Zippy.", race: true)
     };
     [Tooltip("주문 난이도 0·1·2·3·4단계를 몇 개씩 섞어서 한 묶음으로 내는가. 다 내면 다시 섞어서 이어 낸다")]
     [SerializeField] private int[] ordersByStage = { 2, 0, 3, 1, 4 };   // TODO(임시): 기록이 쌓이면 다시 정한다

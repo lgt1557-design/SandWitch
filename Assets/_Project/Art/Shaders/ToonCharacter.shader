@@ -13,6 +13,7 @@ Shader "Sandwich/Toon Character"
         _OutlineColor("외곽선 색", Color) = (0.10, 0.09, 0.16, 1)
         _OutlineWidth("외곽선 굵기 (1080p 픽셀)", Range(0, 8)) = 2
         _CutHeight("이 높이 아래는 안 그림 (월드 y)", Float) = -1000
+        _BackColor("뒤집힌 면 색 (알파 0이면 텍스처 그대로)", Color) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -33,6 +34,7 @@ Shader "Sandwich/Toon Character"
             half4 _OutlineColor;
             float _OutlineWidth;
             float _CutHeight;
+            half4 _BackColor;
         CBUFFER_END
         struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
         struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float2 uv : TEXCOORD1; float height : TEXCOORD2; };
@@ -51,16 +53,18 @@ Shader "Sandwich/Toon Character"
         Pass
         {
             Name "Toon"
+            Cull Off   // 앉으면서 치마가 접혀 뒤집힌 면도 같은 색으로 메운다
             Tags { "LightMode" = "UniversalForward" }
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            half4 Frag(Varyings i) : SV_Target
+            half4 Frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
                 clip(i.height - _CutHeight);
-                half ndl = dot(normalize(i.normalWS), GetMainLight().direction);
+                half ndl = dot(normalize(i.normalWS) * (front ? 1 : -1), GetMainLight().direction);
                 half lit = smoothstep(_ShadeEdge - _ShadeSoft, _ShadeEdge + _ShadeSoft, ndl);
                 half3 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
+                if (!front) color = lerp(color, _BackColor.rgb, _BackColor.a);
                 return half4(color * lerp(_ShadeColor.rgb, 1, lit), 1);
             }
             ENDHLSL
@@ -71,6 +75,7 @@ Shader "Sandwich/Toon Character"
             Name "Outline"
             Tags { "LightMode" = "SRPDefaultUnlit" }
             Cull Front
+            Offset 4, 200   // 접힌 치마 사이로 외곽선이 얼룩처럼 비치지 않게 뒤로 민다
             HLSLPROGRAM
             #pragma vertex OutlineVert
             #pragma fragment OutlineFrag

@@ -42,9 +42,6 @@ public class OrderShape
     public bool IsExtra(IngredientData item) => extras.Contains(item);
     public IReadOnlyList<IngredientData> Sequence => sequence;             // 1·2단계: 넣는 순서(두 구역 모두). 순서 자유면 null
     public bool InOrder => sequence != null;
-    public IReadOnlyList<IngredientData> Gifts { get; private set; } = Array.Empty<IngredientData>();   // 통이 없어도 저절로 채워지는 재료(4라운드의 토끼, 도끼 가루)
-    public bool IsGift(IngredientData item) => Gifts.Contains(item);
-    public string Title { get; private set; }          // 메뉴 이름 대신 쓸 제목. 없으면 null
 
     private OrderShape(int stage, Dictionary<IngredientData, int> amounts, HashSet<IngredientData> extras, List<IngredientData> sequence)
     {
@@ -57,17 +54,6 @@ public class OrderShape
     // 0단계: 레시피 그대로.
     public static OrderShape Recipe(SandwichRecipe recipe) =>
         new OrderShape(0, recipe.BuildRequiredAmounts(), new HashSet<IngredientData>(), null);
-
-    // 저절로 채워지는 재료(종류마다 amount개)가 들어간 주문. 나머지는 레시피대로, 순서 자유. replaceMeat면 레시피의 고기를 뺀다.
-    // allGifts면 나머지 재료도 모두 저절로 채워진다.
-    public static OrderShape WithGifts(SandwichRecipe recipe, IReadOnlyList<IngredientData> gifts, int amount, string title, bool replaceMeat, bool allGifts = false)
-    {
-        Dictionary<IngredientData, int> amounts = gifts.ToDictionary(gift => gift, _ => amount);
-        foreach (KeyValuePair<IngredientData, int> pair in recipe.BuildRequiredAmounts())
-            if (!replaceMeat || pair.Key.Category != IngredientCategory.Meat)
-                amounts[pair.Key] = pair.Value;
-        return new OrderShape(0, amounts, new HashSet<IngredientData>(), null) { Gifts = allGifts ? amounts.Keys.ToList() : gifts, Title = title };
-    }
 
     // 단계에 맞는 주문을 만든다. openIn: 구역마다 지금 열린 칸의 재료 (3·4단계는 이 안에서만 고른다).
     // plan이 있으면 섞는 순서·더할 재료·스페셜의 재료를 키 연습 계획이 고르고, 없으면 완전 무작위.

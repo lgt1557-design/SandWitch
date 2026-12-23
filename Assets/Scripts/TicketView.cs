@@ -44,6 +44,8 @@ public class TicketView : MonoBehaviour
     [SerializeField, Min(0f)] private float columnGap = 28f;
     [SerializeField] private float paperWidth = 460f;
     [SerializeField] private float topMargin = 12f;   // 화면 위에서 밧줄까지
+    [Tooltip("종이의 가로 자리 (화면 가운데가 0). 조리대 가운데에 맞춘다")]
+    [SerializeField] private float centerX;
     [SerializeField] private float iconSize = 56f;
     [SerializeField] private float nameWidth = 150f;
     [SerializeField] private float titleSize = 38f;
@@ -100,7 +102,7 @@ public class TicketView : MonoBehaviour
         paper = (RectTransform)paperImage.transform;
         paper.anchorMin = paper.anchorMax = new Vector2(0.5f, 1f);
         paper.pivot = new Vector2(0.5f, 1f);
-        paper.anchoredPosition = new Vector2(0f, -topMargin - 4f);
+        paper.anchoredPosition = new Vector2(centerX, -topMargin - 4f);
         paper.localRotation = Quaternion.Euler(0f, 0f, 1f);
         var layout = paper.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(20, 20, 26, 26);
@@ -131,7 +133,7 @@ public class TicketView : MonoBehaviour
         clipRect.anchorMin = clipRect.anchorMax = new Vector2(0.5f, 1f);
         clipRect.pivot = new Vector2(0.5f, 1f);
         clipRect.sizeDelta = new Vector2(18f, 40f);
-        clipRect.anchoredPosition = new Vector2(0f, -topMargin + 10f);
+        clipRect.anchoredPosition = new Vector2(centerX, -topMargin + 10f);
 
         paper.gameObject.SetActive(false);
     }
@@ -374,8 +376,7 @@ public class TicketView : MonoBehaviour
         name.GetComponent<LayoutElement>().preferredWidth = nameWidth;
 
         var ingredient = line.Item as IngredientData;
-        bool gift = ingredient != null && station.Current != null && station.Current.Order.Shape.IsGift(ingredient);   // 저절로 채워진 재료: 누를 키가 없다
-        AddSpot(keySpots, lineIndex, NewKeyBadge(row, KeyOf(station, ingredient), gift ? 0f : alpha, 0.75f));
+        AddSpot(keySpots, lineIndex, NewKeyBadge(row, KeyOf(station, ingredient), alpha, 0.75f));
         AddSpot(countSpots, lineIndex, NewCountSpot(row, step > 0));
 
         for (int i = 0; i < session.Entries.Count; i++)

@@ -427,7 +427,7 @@ public class SandwichModel : MonoBehaviour
 
     // Enter 뒤: 빵과 재료가 slide만큼 옆으로 비키고 → 잠깐 멈췄다가 → 쌓이고(close면 덮이고) → 90도 돌며 작아지고 → target으로 날아간다.
     // 다 날아간 뒤 vanishAtEnd이거나 아무도 맡지 않았으면 사라진다.
-    public void Send(Vector3 slide, IReadOnlyDictionary<IngredientData, int> confirmed, bool close, Vector3 target, bool vanishAtEnd)
+    public void Send(Vector3 slide, IReadOnlyDictionary<IngredientData, int> confirmed, bool close, Vector3 target, bool vanishAtEnd, System.Action delivered = null)
     {
         Moving = true;
         transform.DOKill();
@@ -443,6 +443,7 @@ public class SandwichModel : MonoBehaviour
         go.OnComplete(() =>
         {
             Moving = false;
+            delivered?.Invoke();
             if (vanishAtEnd || Holder == null)
                 Vanish();
         });

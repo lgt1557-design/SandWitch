@@ -36,8 +36,9 @@ public class SandwichBoard : MonoBehaviour
     [Tooltip("그 자리에서 넘길 때 야채 도마가 받기를 기다리는 시간(초). 지나면 사라진다")]
     [SerializeField, Min(0f)] private float handOverSeconds = 0.5f;
 
-    // 플레이어 도마: 켜면 다 만든 샌드위치가 반대쪽으로 날아간다 (4라운드: 마녀는 왼쪽, 경주는 오른쪽)
-    public bool SendOtherWay { get; set; }
+    // 플레이어 도마: 다음에 보낼 샌드위치 하나에만 쓰고 비운다.
+    public Vector3? SendTo { get; set; }        // packTarget 대신 날아갈 곳 (4라운드: 경주하는 동물)
+    public System.Action Delivered { get; set; }   // 다 날아갔을 때 부른다
 
     private Sandwich shown;
     private SandwichModel model;
@@ -152,14 +153,12 @@ public class SandwichBoard : MonoBehaviour
         if (model.Holder == (Object)this)
             model.Holder = null;   // 고기 구역: 화덕이 받아 간다 (화덕이 이번 프레임에 먼저 받았으면 그대로 둔다)
         Vector3 slide = transform.TransformVector(sendOffset);
-        if (SendOtherWay)
-        {
-            Vector3 mirrored = 2f * transform.position - target;
-            target = new Vector3(mirrored.x, target.y, mirrored.z);
-            slide = new Vector3(-slide.x, slide.y, -slide.z);
-        }
+        target = SendTo ?? target;
+        System.Action delivered = Delivered;
+        SendTo = null;
+        Delivered = null;
         model.Send(player ? slide : Vector3.zero,
                    player ? shown.Confirmed : staffAmounts,
-                   close: !meat, target, vanishAtEnd: !meat);
+                   close: !meat, target, vanishAtEnd: !meat, delivered);
     }
 }

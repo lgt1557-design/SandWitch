@@ -25,14 +25,6 @@ public readonly struct PlacedIngredient
         Ingredient = bin.Ingredient;
         FromReservation = fromReservation;
     }
-
-    // 통에서 꺼내지 않고 저절로 채워진 재료. Bin은 null
-    public PlacedIngredient(IngredientData gift)
-    {
-        Bin = null;
-        Ingredient = gift;
-        FromReservation = false;
-    }
 }
 
 // 제조 라인을 따라 흘러가는 샌드위치 한 개. 일반 C# 클래스.
@@ -90,8 +82,6 @@ public class Sandwich
         needs = new Dictionary<IngredientBin, int>();
         foreach (KeyValuePair<IngredientData, int> pair in RequiredIn(zone.Type))
         {
-            if (Order.Shape.IsGift(pair.Key))
-                continue;   // 통이 없다. PlaceGifts가 채운다
             if (!zone.TryGetBinOf(pair.Key, out IngredientBin bin))
             {
                 failReason = $"{pair.Key.DisplayName} 통이 조리대에 없습니다.";
@@ -124,18 +114,6 @@ public class Sandwich
 
         ReservedZone = zone;
         return true;
-    }
-
-    // 맡은 구역에 저절로 채워지는 재료를 놓고, 놓은 것을 하나씩 돌려준다.
-    public List<IngredientData> PlaceGifts()
-    {
-        var placed = new List<IngredientData>();
-        foreach (IngredientData gift in Order.Shape.Gifts)
-            if (ReservedZone != null && gift.Zone == ReservedZone.Type)
-                placed.AddRange(Enumerable.Repeat(gift, Order.AmountOf(gift)));
-        foreach (IngredientData gift in placed)
-            floating.Add(new PlacedIngredient(gift));
-        return placed;
     }
 
     // 재료 키 한 번 = 한 장. 예약분이 있으면 예약분에서, 없으면 통에서 직접 꺼낸다.
@@ -181,7 +159,7 @@ public class Sandwich
 
         if (last.FromReservation)
             reservedLeft[last.Bin] += 1;
-        else if (last.Bin != null)
+        else
             last.Bin.Return(1);
         return true;
     }
@@ -217,7 +195,7 @@ public class Sandwich
     }
 
     // 주문서에 쓰는 메뉴 이름. 4단계 스페셜은 메뉴 이름 대신 Special (게임데이터 3.5).
-    public string MenuName => Order.Shape.Title != null ? Order.Shape.Title : Order.Shape.IsSpecial ? "Special" : Recipe.DisplayName;
+    public string MenuName => Order.Shape.IsSpecial ? "Special" : Recipe.DisplayName;
 
     // 이 구역의 작업서. 주문서에는 그 단계에 필요한 줄만 보인다 (고기 구역: Meat·Cheese).
     public WorkOrder BuildWorkOrder(ZoneType zone)

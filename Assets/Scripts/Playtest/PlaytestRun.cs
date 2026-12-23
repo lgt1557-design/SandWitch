@@ -69,8 +69,9 @@ public class PlaytestRun : MonoBehaviour
     private int sandwichKeys;        // 그 샌드위치에 맞게 넣은 키 수 (두 조리대의 합)
     private InputAction pauseAction;   // Esc: 게임 중 설정창 열고 닫기
     private ZoneType? shownZone;   // 지금 보이는 조리대
-    private RacePhase racePhase;   // 마지막으로 조리대를 맞춘 이야기의 차례
-    private bool startedAfterRace;   // 이 판은 경주를 건너뛰고 시작했다
+    private RacePhase racePhase;   // 마지막으로 조리대를 맞춘 경주의 차례
+    private readonly int[] roundHerbs = new int[3];   // 기록용: 마녀가 먹은 약초의 수 (Herb의 순서)
+    private int roundNaps;                            // 기록용: 마녀가 잠든 횟수
 
     public PlaytestRules Rules => rules;
     public PlaytestState State { get; private set; } = PlaytestState.Thanks;
@@ -80,7 +81,7 @@ public class PlaytestRun : MonoBehaviour
     public PlaytestLevel Level => rules.Levels[LevelIndex];
     private int Stage => stageOrder[stageIndex];     // 다음에 낼 보통 주문의 난이도 단계
     private int stageIndex;                          // stageOrder의 몇 번째인가
-    public int OrderNumber { get; private set; }     // 이 라운드에서 낸 주문 수 = 지금 주문의 번호 (1부터). 토끼·가루 샌드위치도 센다
+    public int OrderNumber { get; private set; }     // 이 라운드에서 낸 주문 수 = 지금 주문의 번호 (1부터)
     public int RoundScore { get; private set; }
     public WitchHunger Witch { get; private set; }   // 지금 라운드의 마녀. 시작 전에는 null
     public int SandwichesFed { get; private set; }   // 이 라운드에서 먹인 샌드위치 수
@@ -90,13 +91,12 @@ public class PlaytestRun : MonoBehaviour
     public int LastStars { get; private set; }
     public bool Cleared => Witch != null && Witch.Result == FeedResult.Full;
     public int BackspacePenalties { get; private set; }   // 이 라운드에서 Backspace 벌칙을 받은 횟수
-    public const Key SendKey = Key.RightBracket;     // 4라운드: 다음 샌드위치를 마녀에게 줄지 경주에 줄지 바꾼다
+    public const Key SleepyKey = Key.LeftBracket;    // 4라운드: 진정제
+    public const Key ZippyKey = Key.RightBracket;    // 4라운드: 각성제
     public TurtleRace Race { get; private set; }     // 토끼와 거북이. 경주가 없는 라운드면 null
-    public bool RaceWon { get; private set; }        // 경주를 이겼다. 그 뒤에 지면 경주는 다시 하지 않는다 (구현 중 결정 2026-12-23)
-    public const Key ThrowKey = Key.Slash;           // 도끼를 연못에 던진다
-    public const Key TakeKey = Key.Semicolon;        // 산신령의 도끼를 받는다
-    public const Key RefuseKey = Key.Quote;          // 거절한다
-    public bool ToRace { get; private set; }         // 다음 샌드위치가 경주로 간다. 다시 누를 때까지 유지된다
+    public Herb Herb { get; private set; }           // 만드는 샌드위치에 넣은 약초. 구역이 바뀌어도 남고, 완성하면 비워진다
+    public bool LastToRace { get; private set; }     // 마지막 샌드위치를 경주하는 동물이 먹었다
+    public int Served { get; private set; }          // 이 라운드에서 완성한 샌드위치 수 (누가 먹었든)
     public TicketBug Bug { get; private set; }   // 지금 조리대의 주문서에 붙은 벌레. 벌레가 없는 라운드면 null
     public PlaytestRound Round => rules.Rounds[RoundIndex];
     public PlaytestRound NextRound => RoundIndex + 1 < rules.Rounds.Count ? rules.Rounds[RoundIndex + 1] : null;
@@ -110,8 +110,8 @@ public class PlaytestRun : MonoBehaviour
     {
         zoneFile = new PlaytestFile("zones", PlaytestRecord.CsvHeader);
         keyFile = new PlaytestFile("keys", PlaytestKeyLog.CsvHeader);
-        roundFile = new PlaytestFile("rounds", "round,bins,attempt,result,seconds,fullness,sandwiches,score,keysPerSecond,keys,wrong,backspace,lostStars,digest,penalty,bugs,chased,toTurtle,toHare,afterRace,took");
-        controller.ClaimKey = key => ChaseBug(key) || PlayStory(key);
+        roundFile = new PlaytestFile("rounds", "round,bins,attempt,result,seconds,fullness,sandwiches,score,keysPerSecond,keys,wrong,backspace,lostStars,digest,penalty,bugs,chased,toTurtle,toHare,naps,plain,sleepy,zippy");
+        controller.ClaimKey = key => ChaseBug(key) || PickHerb(key);
         controller.KeyJudged += OnKeyJudged;
         controller.IngredientUndone += OnIngredientUndone;
         typingInput.BackspacePressed += OnBackspace;
@@ -264,7 +264,6 @@ public class PlaytestRun : MonoBehaviour
         if (State != PlaytestState.ChooseRound)
             return;
         PlanKeys();
-        RaceWon = false;
         StartRound(roundIndex);
     }
 
@@ -341,16 +340,18 @@ public class PlaytestRun : MonoBehaviour
         AddStages(rules.WarmupOrders);
         stageIndex = OrderNumber = 0;
         RoundScore = 0;
-        SandwichesFed = LastScore = LastStars = BackspacePenalties = 0;
+        SandwichesFed = Served = LastScore = LastStars = BackspacePenalties = 0;
         attempts[(LevelIndex, RoundIndex)] = Attempt + 1;
         roundKeys = 0;
         roundSeconds = 0f;
         roundPressed = roundWrong = roundBackspaces = roundLostStars = roundBugs = roundChased = 0;
         Bug = null;
-        startedAfterRace = Round.Race && RaceWon;
-        Race = Round.Race ? new TurtleRace(rules.Race, RaceWon) : null;
-        racePhase = Race != null ? Race.Phase : RacePhase.Entrance;
-        ToRace = false;
+        Race = Round.Race ? new TurtleRace(rules.Race) : null;
+        racePhase = RacePhase.Entrance;
+        Herb = Herb.None;
+        LastToRace = false;
+        Array.Clear(roundHerbs, 0, roundHerbs.Length);
+        roundNaps = 0;
         Witch = new WitchHunger(rules.Witch, DigestRate, endless: Round.Race);
         pace.StartRound();
         if (TypingMeter.Active != null)
@@ -369,104 +370,69 @@ public class PlaytestRun : MonoBehaviour
 
     private bool InScene => Race != null && Race.InScene;   // 장면에서는 주문과 소화가 멈춘다
 
-    // 이야기를 흘리고, 차례가 바뀌면 조리대를 열거나 닫는다.
+    // 경주를 흘리고, 차례가 바뀌면 조리대를 열거나 닫는다.
     private void FollowRace()
     {
         Race.Tick(Time.deltaTime);
         if (Race.Phase == racePhase)
-        {
-            if (racePhase == RacePhase.LastSandwich && controller.CurrentZone == ZoneType.Meat && Race.PhaseSeconds >= rules.Race.RabbitSeconds / 2f)
-                controller.SubmitUnjudged();   // 고기 조리대가 끝나고 야채 조리대로 넘어간다
             return;
-        }
         racePhase = Race.Phase;
         PauseMeter();
         switch (racePhase)
         {
             case RacePhase.Running:
-            case RacePhase.Axe:
                 controller.EnterZone(ZoneType.Meat);
                 AddOrder();
                 break;
             case RacePhase.HareWon:
             case RacePhase.TurtleWon:
-                RaceWon = racePhase == RacePhase.TurtleWon;
-                ToRace = false;
                 ClearCounter(LevelIndex);   // 만들던 주문은 치운다
                 break;
-            case RacePhase.Revenge:
-                ClearCounter(LevelIndex);
-                break;
-            case RacePhase.Dust:
-                ClearCounter(LevelIndex);
-                controller.EnterZone(ZoneType.Meat);
-                AddDustOrder(Race.Taken.Value);
-                break;
-            case RacePhase.Feast:
-                if (controller.CurrentZone == ZoneType.Meat)
-                    controller.SubmitUnjudged();   // 화면이 끊겨 절반을 건너뛰었을 때
-                controller.SubmitUnjudged();       // 완성되면 마녀가 먹는다 (OnSandwichCompleted)
-                controller.LeaveZone();
-                break;
-            case RacePhase.Poisoned:
-                controller.LeaveZone();   // 날아가는 샌드위치는 그대로 둔다
-                break;
-            case RacePhase.LastSandwich:
-                controller.HandsOff = true;   // 다음 ClearCounter까지
-                controller.EnterZone(ZoneType.Meat);
-                AddRabbitOrder();
-                break;
             case RacePhase.Won:
-                Witch.End(FeedResult.Full);
-                EndRound();
-                break;
             case RacePhase.Lost:
-                Witch.End(Race.Taken != null ? FeedResult.Dust : FeedResult.HareWon);
+                Witch.End(racePhase == RacePhase.Won ? FeedResult.Full : FeedResult.HareWon);
                 EndRound();
                 break;
         }
     }
 
-    // 토끼 샌드위치는 재료가 모두 저절로 채워진다. 플레이어는 보기만 한다. (구현 중 결정 2026-12-23)
-    private void AddRabbitOrder() =>
-        AddGiftOrder(new[] { rules.Race.Rabbit }, rules.Race.RabbitAmount, rules.Race.RabbitTitle, replaceMeat: true, allGifts: true);
-
-    // 산신령의 도끼가 가루가 되어 샌드위치에 들어왔다. 이것을 마녀가 먹으면 진다.
-    private void AddDustOrder(AxeOffer taken)
+    // 4라운드의 약초 키. 만드는 동안 언제든 넣고 바꾸고, 같은 키를 다시 누르면 뺀다. 이 라운드에서는 언제 눌러도 틀린 키로 치지 않는다.
+    private bool PickHerb(Key key)
     {
-        string title = taken switch { AxeOffer.Gold => "Golden Sandwich", AxeOffer.Silver => "Silver Sandwich", _ => "Metal Sandwich" };
-        AddGiftOrder(rules.Race.DustsOf(taken), rules.Race.DustAmount, title, replaceMeat: false, allGifts: false);
-    }
-
-    private void AddGiftOrder(IReadOnlyList<IngredientData> gifts, int amount, string title, bool replaceMeat, bool allGifts)
-    {
-        SandwichRecipe picked = Level.Menu[UnityEngine.Random.Range(0, Level.Menu.Count)];
-        keyLog.StartZone(Time.time);
-        OrderNumber++;
-        line.TryAddOrder(picked, Array.Empty<IngredientData>(), null, out _, OrderShape.WithGifts(picked, gifts, amount, title, replaceMeat, allGifts));
-        Changed?.Invoke();
-    }
-
-    // 4라운드의 이야기 키. 경주 중 ] 는 다음 샌드위치가 갈 곳을 바꾸고, 그 뒤에는 / 로 도끼를 던지고 ; 와 ' 로 대답한다.
-    // 이 라운드에서는 언제 눌러도 틀린 키로 치지 않는다.
-    private bool PlayStory(Key key)
-    {
-        if (Race == null || (key != SendKey && key != ThrowKey && key != TakeKey && key != RefuseKey))
+        if (Race == null || (key != SleepyKey && key != ZippyKey))
             return false;
-        if (key == SendKey)
-            ToRace ^= Race.Phase == RacePhase.Running;
-        else if (key == ThrowKey)
-            Race.ThrowAxe();
-        else
-            Race.Answer(take: key == TakeKey);
+        if (Race.Phase == RacePhase.Running)
+        {
+            Herb picked = key == SleepyKey ? Herb.Sleepy : Herb.Zippy;
+            Herb = Herb == picked ? Herb.None : picked;
+        }
         return true;
+    }
+
+    // 마녀가 자면 앞선 동물이, 깨어 있으면 마녀가 먹는다. 약초는 샌드위치마다 새로 고른다.
+    private void Serve()
+    {
+        Served++;
+        LastToRace = Witch.Asleep;
+        Herb herb = Herb;
+        Herb = Herb.None;
+        if (LastToRace)
+        {
+            Race.Feed(LastScore, herb);
+            return;
+        }
+        SandwichesFed++;
+        if (Race != null)
+            roundHerbs[(int)herb]++;
+        Witch.Feed(LastScore, herb);
+        if (Witch.Asleep)
+            roundNaps++;
     }
 
     // 만들던 것을 통에 돌려준 뒤 줄을 비우고, 이 칸 수의 통을 놓고 고기 조리대를 본다.
     private void ClearCounter(int index)
     {
         LevelIndex = index;
-        controller.HandsOff = false;
         controller.LeaveZone();   // 하는 중에 다시 시작할 수도 있다(Retry)
         controller.StartNewDay();
         line.StartNewDay();
@@ -529,7 +495,7 @@ public class PlaytestRun : MonoBehaviour
         if (State != PlaytestState.Playing)
             return;
         roundBackspaces++;
-        if (Round.BackspacePenalty == 0)
+        if (Round.BackspacePenalty == 0 || Witch.Asleep)
             return;
         BackspacePenalties++;
         Witch.Lose(Round.BackspacePenalty);
@@ -570,28 +536,10 @@ public class PlaytestRun : MonoBehaviour
         if (State != PlaytestState.Playing)
             return;
 
-        if (Race != null && Race.Phase == RacePhase.Feast)
-        {
-            // 저절로 만든 토끼 샌드위치: 점수 없이 게이지가 가득 찬다. 차오르는 장면이 끝나면 클리어
-            SandwichesFed++;
-            Witch.FillUp();
-            return;
-        }
         LastStars = rules.StarsOf(lastSandwich);
         LastScore = rules.ScoreOf(lastSandwich, sandwichKeys);
         RoundScore += LastScore;
-        if (Race != null && racePhase == RacePhase.Dust)
-        {
-            Race.EatDust();   // 잘 만들었든 못 만들었든 마녀가 먹는다
-            return;
-        }
-        if (ToRace)
-            Race.Feed(LastScore);
-        else
-        {
-            SandwichesFed++;
-            Witch.Feed(LastScore);
-        }
+        Serve();
         if (Witch.Result != FeedResult.None)
         {
             EndRound();
@@ -650,7 +598,7 @@ public class PlaytestRun : MonoBehaviour
                                  F(roundSeconds > 0f ? roundKeys / roundSeconds : 0f, "F2"),
                                  roundPressed, roundWrong, roundBackspaces, roundLostStars, digest, Round.BackspacePenalty, roundBugs, roundChased,
                                  Race != null ? Race.Turtle.Eaten : 0, Race != null ? Race.Hare.Eaten : 0,
-                                 startedAfterRace ? 1 : 0, Race?.Taken?.ToString() ?? "");
+                                 roundNaps, string.Join(",", roundHerbs));
         roundFile.Append(new[] { row });
         Debug.Log($"[플레이테스트] 라운드 끝: {row}");
     }
@@ -669,7 +617,7 @@ public class PlaytestRun : MonoBehaviour
         controller.LeaveZone();
         RecordRound(Witch.Result.ToString());
 
-        if (Cleared && !startedAfterRace)   // 경주를 건너뛴 판은 짧아서 견주지 않는다
+        if (Cleared)
             bestTimes[(LevelIndex, RoundIndex)] = Mathf.Min(BestTime, Witch.Elapsed);
         SetState(Cleared && NextRound != null ? PlaytestState.RoundResult : PlaytestState.Finished);
     }
@@ -681,7 +629,7 @@ public class PlaytestRun : MonoBehaviour
         {
             Bug = null;
             Race = null;
-            ToRace = false;
+            Herb = Herb.None;
         }
         stateFrame = Time.frameCount;
         stateTime = Time.time;

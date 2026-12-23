@@ -41,7 +41,7 @@ public class PlaytestRecord
         Stage = stage;
         OrderInRound = orderInRound;
         Zone = work.Zone;
-        Recipe = work.Sandwich.Order.Shape.Title ?? work.Sandwich.Recipe.DisplayName;   // 4라운드의 토끼·가루 샌드위치는 제목으로 남겨 보통 주문과 섞이지 않게
+        Recipe = work.Sandwich.Recipe.DisplayName;
         RequiredKeys = work.RequiredKeys;
         PressedKeys = work.PressedKeys;
         WrongKeys = work.WrongKeys;

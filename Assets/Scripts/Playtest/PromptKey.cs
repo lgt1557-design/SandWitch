@@ -29,7 +29,7 @@ public class PromptKeyStyle
     public float PopSeconds => popSeconds;
 }
 
-// 꾹꾹 눌리는 노란 키 버튼. 재료가 아닌 키(벌레 내쫓기, 샌드위치 보내기 …)를 누르라고 알린다.
+// 꾹꾹 눌리는 노란 키 버튼. 재료가 아닌 키(벌레 내쫓기 …)를 누르라고 알린다.
 // 재료 키(갈색)와 헷갈리지 않게 색이 다르다. (구현 중 결정 2026-12-23) 보여 주기만 하고, 언제 어디에 뜰지는 쓰는 화면이 정한다.
 public class PromptKey : MonoBehaviour
 {
@@ -50,12 +50,6 @@ public class PromptKey : MonoBehaviour
         label.color = style.TextColor;
         label.fontStyle = FontStyle.Bold;
         label.text = TypingKeyLayout.Label(key);
-        if (key == Key.Quote)
-        {
-            // 글자가 작고 위로 치우쳐 있어 안 보인다
-            label.fontSize = Mathf.RoundToInt(style.Size * 1.3f);
-            label.rectTransform.anchoredPosition = new Vector2(0f, style.Size * -0.32f);
-        }
         prompt.gameObject.SetActive(false);
         return prompt;
     }

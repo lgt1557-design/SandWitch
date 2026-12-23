@@ -29,7 +29,7 @@ MonoBehaviour:
     bugs: 1
     race: 0
   - backspacePenalty: 20
-    notice: The Hare and the Turtle! Press ] to choose who eats next.
+    notice: 'The Hare and the Turtle! Add herbs: [ Sleepy or ] Zippy.'
     digestRate: 1
     bugs: 0
     race: 1
@@ -435,32 +435,16 @@ MonoBehaviour:
     lateAfter: 0.3
   race:
     laps: 3
-    hareSpeed: 0.077
-    turtleSpeed: 0.0125
-    hareAwakeSeconds: 9
-    hareSleepSeconds: 12
-    warnSeconds: 2
-    turtleBoost: 0.24
-    hareBoost: 0.12
+    hareSpeed: 0.014
+    turtleSpeed: 0.0115
+    sleepSeconds: 10
+    boostLaps: 0.15
     boostSpeed: 0.1
+    warnSeconds: 2
     entranceSeconds: 8
     endSeconds: 4
     skipAfterSeconds: 1
     closeSeconds: 0.5
-    beatingSeconds: 4
-    revengeSeconds: 7
-    poisonedSeconds: 3
-    riseSeconds: 1.6
-    nextQuestionSeconds: 0.6
-    dusts:
-    - {fileID: 11400000, guid: ac575a3ba17561c44a78950ecb04aa40, type: 2}
-    - {fileID: 11400000, guid: 98e2feb8acb168b4f9560b960d6aa494, type: 2}
-    - {fileID: 11400000, guid: 4c4d446ebb4d21948a5c30497719ffae, type: 2}
-    dustAmount: 2
-    rabbit: {fileID: 11400000, guid: 6e9e39df90878e944bba04d96d716e66, type: 2}
-    rabbitAmount: 3
-    rabbitTitle: Rabbit Sandwich
-    rabbitSeconds: 2
   witch:
     fullPoints: 1500
     startFullness: 0.5
@@ -472,6 +456,9 @@ MonoBehaviour:
     - 16
     - 22
     - 27
+    sleepSeconds: 40
+    sleepyDigest: 0.3
+    zippyDigest: 1.5
   resultHoldSeconds: 1
   pointsPerKey: 10
   difficultyRates:

@@ -20,9 +20,9 @@ public readonly struct ZoneWork
         Zone = zone;
         Sandwich = sandwich;
         Verdict = session.Verdict ?? TypingVerdict.Miss;
-        RequiredKeys = session.Order.TotalRequired - session.GiftCount;
-        RightKeys = session.FilledCount - session.GiftCount;
-        PressedKeys = session.Entries.Count - session.GiftCount;
+        RequiredKeys = session.Order.TotalRequired;
+        RightKeys = session.FilledCount;
+        PressedKeys = session.Entries.Count;
         WrongKeys = session.ExtraAddCount + session.WrongKeyCount;
         Backspaces = session.BackspaceCount;
         LostGroups = session.WrongGroupCount;
@@ -63,8 +63,6 @@ public class MakingStation
         // 제조(고기·야채)는 잃은 별 수와 실수로, 포장은 예전처럼 실수 횟수로 판정한다 (기획서 4.2, 구현 중 결정 2026-12-22)
         VerdictRule rule = Zone.Type == ZoneType.Packaging ? VerdictRule.Mistakes : VerdictRule.LostGroups;
         Session = new WorkSession(next.BuildWorkOrder(Zone.Type), rule: rule);
-        foreach (IngredientData gift in next.PlaceGifts())
-            Session.AddGift(gift, gift.Category.ToString(), gift.DisplayName);
         ClaimedAt = now;
         return true;
     }
@@ -88,7 +86,7 @@ public class MakingStation
         if (Current == null)
             return;
 
-        if (Session.Entries.Count == Session.GiftCount)
+        if (Session.Entries.Count == 0)
         {
             Current.CancelZone();
             Clear();

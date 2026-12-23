@@ -203,8 +203,7 @@ public class PlaytestView : MonoBehaviour
     {
         string title = run.Witch.Result switch
         {
-            FeedResult.Full when run.Round.Race => "<color=#3f7a1c>What a sandwich! Forest clear!</color>",
-            FeedResult.Dust => "<color=#b03a2e>Yuck! She ate metal dust!</color>",
+            FeedResult.Full when run.Round.Race => "<color=#3f7a1c>The turtle wins! Forest clear!</color>",
             FeedResult.HareWon => "<color=#b03a2e>The hare won the race...</color>",
             FeedResult.Full => "<color=#3f7a1c>She is full! Clear!</color>",
             FeedResult.Starved => "<color=#b03a2e>She is starving...</color>",
@@ -223,12 +222,8 @@ public class PlaytestView : MonoBehaviour
             return sb.ToString();
         }
         PlaytestRound next = run.Cleared ? run.NextRound : run.Round;
-        // 경주를 이긴 뒤에 졌으면 경주 안내 대신, 왜 졌고 어디부터 하는지
-        string notice = !run.Cleared && run.RaceWon
-            ? (run.Witch.Result == FeedResult.Dust ? "That was not your axe. Honest cooks say no!\n" : "") + "The race is won. Start again from the axe."
-            : next.Notice;
-        if (notice != "")
-            sb.Append($"\n<color=#b03a2e><b>{notice}</b></color>");
+        if (next.Notice != "")
+            sb.Append($"\n<color=#b03a2e><b>{next.Notice}</b></color>");
         return sb.ToString();
     }
 }
