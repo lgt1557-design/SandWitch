@@ -32,6 +32,15 @@ public class MakingView : MonoBehaviour
     [SerializeField] private Color missColor = new Color(0.65f, 0.65f, 0.65f);      // TODO(임시)
     [SerializeField, Min(0f)] private float verdictHoldSeconds = 0.5f;
     [SerializeField, Min(0f)] private float verdictFadeSeconds = 0.4f;
+    [Tooltip("보통 판정 글자와 콤보 숫자가 톡 튀는 크기")]
+    [SerializeField, Min(0f)] private float popScale = 0.3f;
+    [Tooltip("Perfect·Marvelous가 뜰 때 순간적으로 커지는 배수. 곧 제 크기로 돌아온다")]
+    [SerializeField, Min(1f)] private float perfectScale = 1.6f;     // TODO(임시)
+    [SerializeField, Min(1f)] private float marvelousScale = 2f;     // TODO(임시)
+    [SerializeField, Min(0.01f)] private float growSeconds = 0.08f;    // TODO(임시)
+    [SerializeField, Min(0.01f)] private float shrinkSeconds = 0.25f;  // TODO(임시)
+    [Tooltip("Perfect·Marvelous 때 퍼지는 반짝임. 비우면 없음")]
+    [SerializeField] private VerdictBurst burst;
     [SerializeField, Min(0)] private int maxNextReceipts = 3;
 
     [Header("플레이테스트(기획서 3.3)")]
@@ -84,14 +93,39 @@ public class MakingView : MonoBehaviour
         verdictText.text = text;
 
         verdictText.DOKill();
-        verdictText.transform.DOKill();
         verdictText.color = color;
-        verdictText.transform.localScale = Vector3.one;
-        verdictText.transform.DOPunchScale(Vector3.one * 0.3f, 0.2f);
+        if (controller.LastGrade >= TypingGrade.Perfect)
+        {
+            float scale = controller.LastGrade == TypingGrade.Marvelous ? marvelousScale : perfectScale;
+            GrowAndReturn(verdictText.transform, scale);
+            if (burst != null)
+                burst.Play(color, scale / perfectScale);
+        }
+        else
+        {
+            Pop(verdictText.transform);
+        }
         verdictText.DOFade(0f, verdictFadeSeconds).SetDelay(verdictHoldSeconds);
 
         int combo = controller.Combo.Combo;
         comboText.text = combo >= 2 ? $"{combo} Combo" : "";
+        Pop(comboText.transform);
+    }
+
+    private void Pop(Transform target)
+    {
+        target.DOKill();
+        target.localScale = Vector3.one;
+        target.DOPunchScale(Vector3.one * popScale, 0.2f);
+    }
+
+    private void GrowAndReturn(Transform target, float scale)
+    {
+        target.DOKill();
+        target.localScale = Vector3.one;
+        DOTween.Sequence().SetTarget(target)
+            .Append(target.DOScale(scale, growSeconds).SetEase(Ease.OutQuad))
+            .Append(target.DOScale(1f, shrinkSeconds).SetEase(Ease.InOutQuad));
     }
 
     private string BuildNextReceipts(MakingStation station)

@@ -48,9 +48,9 @@ public class MakingRules : ScriptableObject
 
     [Header("즉각 피드백 (기획서 4.2)")]
     [Tooltip("Great를 이만큼 이어 가면 Perfect")]
-    [SerializeField, Min(1)] private int perfectStreak = 5;
+    [SerializeField, Min(1)] private int perfectStreak = 10;
     [Tooltip("Great를 이만큼 이어 가면 Marvelous")]
-    [SerializeField, Min(1)] private int marvelousStreak = 10;
+    [SerializeField, Min(1)] private int marvelousStreak = 20;
 
     [Header("재고")]
     [Tooltip("통에 이만큼 미만 남았을 때만 새 통을 합칠 수 있다")]

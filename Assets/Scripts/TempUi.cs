@@ -6,6 +6,27 @@ using UnityEngine.UI;
 // TODO(임시): 회색 임시 UI를 코드로 그리는 도구. 실제 UI를 만들면 지운다.
 public static class TempUi
 {
+    private static Sprite circle;
+
+    // 흰 동그라미. 색과 크기는 Image가 정한다. 처음 쓸 때 한 번만 그린다.
+    public static Sprite Circle
+    {
+        get
+        {
+            if (circle != null)
+                return circle;
+            const int size = 128;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(63f - Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), Vector2.one * size / 2f)));
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return circle = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        }
+    }
+
     public static Image CreateImage(Transform parent, string name, Vector2 position, Vector2 size, Color color)
     {
         var go = new GameObject(name, typeof(RectTransform), typeof(Image));

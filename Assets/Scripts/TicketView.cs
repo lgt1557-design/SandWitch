@@ -58,6 +58,22 @@ public class TicketView : MonoBehaviour
     private Sprite arrowSprite;
     private WorkSession shownSession;
     private int shownVersion = -1;
+    // 줄마다 키와 개수(그림들)가 있는 자리. 다시 그릴 때마다 새로 적는다.
+    private readonly Dictionary<int, List<RectTransform>> keySpots = new Dictionary<int, List<RectTransform>>();
+    private readonly Dictionary<int, List<RectTransform>> countSpots = new Dictionary<int, List<RectTransform>>();
+
+    public RectTransform Paper => paper;
+
+    // 주문서의 한 줄에서 키(또는 개수)가 보이는 자리들. 그 위를 가리는 쪽(벌레)이 읽는다. 없으면 빈 목록.
+    public IReadOnlyList<RectTransform> SpotsOf(int line, bool count) =>
+        (count ? countSpots : keySpots).TryGetValue(line, out List<RectTransform> spots) ? spots : (IReadOnlyList<RectTransform>)System.Array.Empty<RectTransform>();
+
+    private static void AddSpot(Dictionary<int, List<RectTransform>> spots, int line, RectTransform spot)
+    {
+        if (!spots.TryGetValue(line, out List<RectTransform> list))
+            spots[line] = list = new List<RectTransform>();
+        list.Add(spot);
+    }
 
     private void Awake()
     {
@@ -153,6 +169,8 @@ public class TicketView : MonoBehaviour
     {
         for (int i = body.childCount - 1; i >= 0; i--)
             Destroy(body.GetChild(i).gameObject);
+        keySpots.Clear();
+        countSpots.Clear();
 
         Sandwich sandwich = station.Current;
         OrderShape shape = sandwich?.Order.Shape;
@@ -275,15 +293,19 @@ public class TicketView : MonoBehaviour
         for (int i = 0; i < session.Entries.Count; i++)
             NewCell(NextRow(), station, session.Entries[i].Item as IngredientData, LineState.Free, session.IsWrong(i));
 
-        var sequence = new List<ScriptableObject>();
-        foreach (WorkOrderLine line in session.Order.Lines)
-            for (int n = 0; n < line.Required; n++)
-                sequence.Add(line.Item);
+        var sequence = new List<int>();   // 칸마다 몇 번째 줄의 재료인가
+        for (int i = 0; i < session.Order.Lines.Count; i++)
+            for (int n = 0; n < session.Order.Lines[i].Required; n++)
+                sequence.Add(i);
         for (int i = session.MatchedCount; i < sequence.Count; i++)
-            NewCell(NextRow(), station, sequence[i] as IngredientData, i == session.MatchedCount ? LineState.Now : LineState.Later, false);
+        {
+            var item = session.Order.Lines[sequence[i]].Item as IngredientData;
+            AddSpot(keySpots, sequence[i], NewCell(NextRow(), station, item, i == session.MatchedCount ? LineState.Now : LineState.Later, false));
+        }
     }
 
-    private void NewCell(RectTransform row, MakingStation station, IngredientData ingredient, LineState state, bool wrong)
+    // 칸의 키 자리를 돌려준다.
+    private RectTransform NewCell(RectTransform row, MakingStation station, IngredientData ingredient, LineState state, bool wrong)
     {
         Image cell = NewImage("Cell", row, wrong ? WithAlpha(wrongColor, 0.25f) : state == LineState.Now ? nowColor : Color.clear);
         if (wrong || state == LineState.Now)
@@ -297,7 +319,7 @@ public class TicketView : MonoBehaviour
 
         NewIcon((RectTransform)cell.transform, ingredient, wrong: false, todo: state == LineState.Later);
         // 틀린 칸에는 키를 안 쓴다. 눌러야 할 키로 착각하기 때문이다 (구현 중 결정 2026-12-22). 자리는 비워 둬서 줄이 흔들리지 않는다.
-        NewKeyBadge(cell.transform, KeyOf(station, ingredient), wrong ? 0f : state == LineState.Later ? laterAlpha : 1f, 0.6f);
+        RectTransform badge = NewKeyBadge(cell.transform, KeyOf(station, ingredient), wrong ? 0f : state == LineState.Later ? laterAlpha : 1f, 0.6f);
 
         if (state == LineState.Now)   // 칸 왼쪽 바깥, 칸 사이에 놓는다
         {
@@ -309,6 +331,7 @@ public class TicketView : MonoBehaviour
             rect.sizeDelta = new Vector2(arrowSize, arrowSize);
             rect.anchoredPosition = new Vector2(-2f, 0f);
         }
+        return badge;
     }
 
     // 지금 넣을 것을 가리키는 ▶. 글꼴에 없는 글자라 그림으로 그린다. 안 보일 때도 자리는 차지해 줄이 맞는다.
@@ -351,7 +374,9 @@ public class TicketView : MonoBehaviour
         name.GetComponent<LayoutElement>().preferredWidth = nameWidth;
 
         var ingredient = line.Item as IngredientData;
-        NewKeyBadge(row, KeyOf(station, ingredient), alpha, 0.75f);
+        bool gift = ingredient != null && station.Current != null && station.Current.Order.Shape.IsGift(ingredient);   // 저절로 채워진 재료: 누를 키가 없다
+        AddSpot(keySpots, lineIndex, NewKeyBadge(row, KeyOf(station, ingredient), gift ? 0f : alpha, 0.75f));
+        AddSpot(countSpots, lineIndex, NewCountSpot(row, step > 0));
 
         for (int i = 0; i < session.Entries.Count; i++)
             if (session.LineOf(i) == lineIndex)
@@ -371,10 +396,25 @@ public class TicketView : MonoBehaviour
         }
     }
 
+    // 개수 그림들이 놓이는 자리: 키 다음부터 줄 끝까지. 배치에는 끼지 않는다. 줄 끝까지라서 길이로 개수를 알 수 없다.
+    private RectTransform NewCountSpot(RectTransform row, bool hasStep)
+    {
+        var spot = (RectTransform)new GameObject("CountSpot", typeof(RectTransform)).transform;
+        spot.SetParent(row, false);
+        spot.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        float gap = row.GetComponent<HorizontalLayoutGroup>().spacing;
+        float left = nameWidth + iconSize * 0.75f + gap * 2f;
+        if (hasStep)
+            left += arrowSize + iconSize * 0.5f + gap * 2f;
+        Stretch(spot);
+        spot.offsetMin = new Vector2(left, 0f);
+        return spot;
+    }
+
     private void NewGroupHead(Transform parent, string group) =>
         NewText("Group", parent, nameSize * 0.6f, softInkColor, TextAlignmentOptions.Left).text = group;
 
-    private void NewKeyBadge(Transform parent, Key? key, float alpha, float scale)
+    private RectTransform NewKeyBadge(Transform parent, Key? key, float alpha, float scale)
     {
         float labelScale = key.HasValue ? TypingKeyLayout.LabelScale(key.Value) : 1f;
         Image badge = NewImage("Key", parent, WithAlpha(inkColor, alpha));
@@ -391,6 +431,7 @@ public class TicketView : MonoBehaviour
             float shift = key == Key.Quote ? 0.15f : 0f;
             ((RectTransform)keyText.transform).anchoredPosition = new Vector2(0f, iconSize * scale * shift);
         }
+        return (RectTransform)badge.transform;
     }
 
     private static Key? KeyOf(MakingStation station, IngredientData ingredient) =>

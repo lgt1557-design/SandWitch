@@ -43,6 +43,7 @@ public class WorkSession
     public int BackspaceCount => buffer.BackspaceCount;
     public int WrongKeyCount { get; private set; }   // 들어가지 않은 틀린 키 (손질: 막힌 키, 제조: 닫힌·빈 칸)
     public int ExtraAddCount { get; private set; }   // 잘못 넣은 횟수(더 넣음, 없는 것, 순서 틀림). Backspace로 지운 것도 센다 (기록용)
+    public int GiftCount { get; private set; }       // 저절로 채워진 수
     public TypingVerdict? Verdict { get; private set; }   // Enter 전에는 null
     public bool IsSubmitted => Verdict.HasValue;
 
@@ -70,6 +71,15 @@ public class WorkSession
         version++;
         if (LastIsWrong)
             ExtraAddCount++;
+    }
+
+    // 치지 않았는데 저절로 채워진 것. 누른 키가 아니라서 Backspace로 지워지지 않고 타수에도 안 들어간다.
+    // 다른 것을 넣기 전에 불러야 한다: 지울 때는 맨 뒤부터 지운다.
+    public void AddGift(ScriptableObject item, string group, string label)
+    {
+        entries.Add(new WorkEntry(Key.None, item, group, label));
+        GiftCount++;
+        version++;
     }
 
     // Backspace. 지울 것이 없거나 Backspace를 안 쓰는 작업이면 false.
@@ -279,14 +289,24 @@ public class WorkSession
         }
     }
 
-    // 완성도 0~1: 채운 개수에서 잘못 넣은 개수를 빼고 필요 개수로 나눈다.
-    public float Completion
+    // 맞게 넣은 개수. 넘친 것·틀린 것은 세지 않는다.
+    public int FilledCount
     {
         get
         {
             int filled = 0;
             for (int i = 0; i < Order.Lines.Count; i++)
                 filled += FilledAt(i);
+            return filled;
+        }
+    }
+
+    // 완성도 0~1: 채운 개수에서 잘못 넣은 개수를 빼고 필요 개수로 나눈다.
+    public float Completion
+    {
+        get
+        {
+            int filled = FilledCount;
 
             Evaluate();
             int wrongCount = 0;

@@ -13,10 +13,13 @@ public class PlaytestLevel
     [SerializeField] private List<IngredientData> vegetableBins = new List<IngredientData>();
     [Tooltip("통 목록의 뒤에서부터 이만큼이 이번에 새로 열린 칸. 연습하도록 더 자주 나온다. 튜토리얼(9칸)은 0")]
     [SerializeField, Min(0)] private int newBins = 3;
+    [Tooltip("마녀 소화력의 배수. 칸이 많을수록 치는 속도가 느려지므로 낮춘다")]
+    [SerializeField, Min(0.01f)] private float digestRate = 1f;   // TODO(임시): 12칸을 1로 두고, 기록의 키당 시간 비율로 정한 값
     [Tooltip("이 칸 수에서 나오는 메뉴. 열린 통의 재료로만 만든다")]
     [SerializeField] private List<SandwichRecipe> menu = new List<SandwichRecipe>();
 
     public string DisplayName => displayName;
+    public float DigestRate => digestRate;
     public IReadOnlyList<IngredientData> MeatBins => meatBins;
     public IReadOnlyList<IngredientData> VegetableBins => vegetableBins;
     public IReadOnlyList<SandwichRecipe> Menu => menu;
@@ -25,14 +28,53 @@ public class PlaytestLevel
     public int BinCount => Mathf.Max(meatBins.Count, vegetableBins.Count);
 }
 
+// 라운드 하나의 규칙. 목표(마녀의 게이지 채우기)는 모든 라운드가 같고, 라운드마다 더해지는 어려움만 다르다. (스테이지 기획서 3장)
+[Serializable]
+public class PlaytestRound
+{
+    [Tooltip("Backspace로 재료 하나를 지울 때마다 마녀의 게이지에서 깎는 점수. 0이면 벌칙 없음")]
+    [SerializeField, Min(0)] private int backspacePenalty;
+    [Tooltip("이 라운드를 시작하기 전에 보여 주는 한 줄 (영어). 비우면 없음")]
+    [SerializeField] private string notice = "";
+
+    [Tooltip("마녀 소화력의 배수. 어려움이 더해질수록 치는 속도가 느려지므로 낮춘다 (점점 배가 찬다)")]
+    [SerializeField, Min(0.01f)] private float digestRate = 1f;
+    [Tooltip("벌레가 나와 주문서를 가리는가")]
+    [SerializeField] private bool bugs;
+    [Tooltip("토끼와 거북이 경주를 하는가. 켜면 게이지 100%와 제한 시간 대신 토끼 샌드위치를 먹어야 깬다")]
+    [SerializeField] private bool race;
+
+    public int BackspacePenalty => backspacePenalty;
+    public string Notice => notice;
+    public float DigestRate => digestRate;
+    public bool Bugs => bugs;
+    public bool Race => race;
+
+    public PlaytestRound(int backspacePenalty, float digestRate, bool bugs, string notice, bool race = false)
+    {
+        this.backspacePenalty = backspacePenalty;
+        this.digestRate = digestRate;
+        this.bugs = bugs;
+        this.race = race;
+        this.notice = notice;
+    }
+}
+
 // 조리대 플레이테스트 빌드의 규칙표 (기획서 3.3). 게임 중에 안 바뀐다. 수치는 모두 임시이고 Inspector에서 바꾼다.
 [CreateAssetMenu(fileName = "PlaytestRules", menuName = "Sandwich/Playtest Rules")]
 public class PlaytestRules : ScriptableObject
 {
     [Header("진행")]
-    [Tooltip("고른 칸 수로 몇 라운드를 하는가")]
-    [SerializeField, Min(1)] private int roundsPerGame = 1;
-    [Tooltip("라운드마다 주문 난이도 0·1·2·3·4단계를 몇 개씩 내는가. 합이 라운드의 주문 수")]
+    [Tooltip("고른 칸 수로 하는 라운드들. 개수가 곧 라운드 수")]
+    [SerializeField] private List<PlaytestRound> rounds = new List<PlaytestRound>
+    {
+        // TODO(임시): 소화력 배수. 1라운드는 처음 하는 라운드라 쉽게(2026-12-23 플레이 테스트), 2라운드는 개발자 기록(1라운드보다 6% 느림)으로, 3라운드는 어림으로 정했다
+        new PlaytestRound(0, 0.8f, false, ""),
+        new PlaytestRound(20, 0.95f, false, "Careful! Backspace makes her hungrier."),   // TODO(임시): 틀린 채로 둘 때의 손해(보통 45점쯤)보다 작게
+        new PlaytestRound(20, 0.85f, true, "Bugs on the ticket! Press [ to shoo them away."),
+        new PlaytestRound(20, 1f, false, "The Hare and the Turtle! Press ] to choose who eats next.", race: true)
+    };
+    [Tooltip("주문 난이도 0·1·2·3·4단계를 몇 개씩 섞어서 한 묶음으로 내는가. 다 내면 다시 섞어서 이어 낸다")]
     [SerializeField] private int[] ordersByStage = { 2, 0, 3, 1, 4 };   // TODO(임시): 기록이 쌓이면 다시 정한다
     [Tooltip("라운드의 처음 이만큼은 0단계(기본 주문)로 손을 푼다. 나머지는 섞는다")]
     [SerializeField, Min(0)] private int warmupOrders = 2;
@@ -43,19 +85,21 @@ public class PlaytestRules : ScriptableObject
     [Tooltip("고를 수 있는 칸 수들. 칸 수 고르기 화면에 이 순서로 나온다")]
     [SerializeField] private List<PlaytestLevel> levels = new List<PlaytestLevel>();
 
-    [Header("점수 (구역 확정마다): 키 수 × 키 점수 × 판정 배수 × 속도 배수")]
+    [Header("3라운드: 주문서를 가리는 벌레")]
+    [SerializeField] private TicketBugNumbers bug = new TicketBugNumbers();
+
+    [Header("4라운드: 토끼와 거북이")]
+    [SerializeField] private TurtleRaceNumbers race = new TurtleRaceNumbers();
+
+    [Header("마녀 먹이기 (모든 라운드)")]
+    [SerializeField] private WitchHungerNumbers witch = new WitchHungerNumbers();
+    [Tooltip("라운드가 끝난 뒤 이만큼은 Enter를 받지 않는다(초). 치던 Enter가 결과 화면을 넘기지 않게")]
+    [SerializeField, Min(0f)] private float resultHoldSeconds = 1f;   // TODO(임시)
+
+    [Header("샌드위치 점수: 맞게 넣은 키 수 × 키 점수 × 난이도 배수 × 별(4개 중 남은 것)")]
     [SerializeField, Min(0)] private int pointsPerKey = 10;
-    // TODO(임시): 등급이 늘기 전과 점수가 같게 둔 값. 연속 보너스와 Backspace 감점은 아직 없다
-    [SerializeField, Min(0f)] private float marvelousRate = 1f;
-    [SerializeField, Min(0f)] private float perfectRate = 1f;
-    [SerializeField, Min(0f)] private float greatRate = 1f;
-    [SerializeField, Min(0f)] private float goodRate = 1f;
-    [SerializeField, Min(0f)] private float badRate = 0.5f;
-    [SerializeField, Min(0f)] private float missRate = 0.2f;
-    [Tooltip("TODO(임시): 키 1개당 기준 시간(초). 기준 시간 ÷ 걸린 시간 = 속도 배수")]
-    [SerializeField, Min(0.01f)] private float secondsPerKey = 0.6f;
-    [SerializeField, Min(0f)] private float minSpeedRate = 0.5f;
-    [SerializeField, Min(0f)] private float maxSpeedRate = 2f;
+    [Tooltip("주문 난이도 0·1·2·3·4단계마다의 배수. 플레이 기록에서 키 하나에 걸린 시간의 비율")]
+    [SerializeField] private float[] difficultyRates = { 1f, 1f, 1.4f, 1.1f, 1f };   // TODO(임시): 1단계는 기록이 없다
 
     [Header("초당 점수: 음악 빠르기와 스킨 풍경의 단계를 정한다")]
     [Tooltip("단계 기준(점/초)과 단계마다의 음악 빠르기")]
@@ -74,10 +118,13 @@ public class PlaytestRules : ScriptableObject
     public string ThanksText => thanksText;
     public string IntroText => introText;
 
-    public int RoundsPerGame => roundsPerGame;
+    public IReadOnlyList<PlaytestRound> Rounds => rounds;
     public IReadOnlyList<int> OrdersByStage => ordersByStage;
     public int WarmupOrders => warmupOrders;
-    public int OrdersPerRound => ordersByStage.Sum();
+    public WitchHungerNumbers Witch => witch;
+    public TicketBugNumbers Bug => bug;
+    public TurtleRaceNumbers Race => race;
+    public float ResultHoldSeconds => resultHoldSeconds;
     public OrderStageNumbers StageNumbers => stageNumbers;
     public KeyPlanNumbers KeyPlan => keyPlan;
     public IReadOnlyList<PlaytestLevel> Levels => levels;
@@ -86,23 +133,25 @@ public class PlaytestRules : ScriptableObject
     public float PaceWindowSeconds => paceWindowSeconds;
     public float PaceMinSeconds => paceMinSeconds;
 
-    public float SpeedRateOf(ZoneWork work)
+    public const int MaxStars = 4;              // 고기·치즈·야채·소스
+    private const int StarsPerZone = 2;         // 조리대 하나에 두 종류
+
+    // 다 만든 샌드위치의 별. 한 종류 틀릴 때마다 하나씩 잃는다.
+    // 주문에 있는 종류를 모두 틀렸으면 0: 빈 채로 Enter만 눌러도, 주문에 없는 종류의 별로 점수를 얻는 것을 막는다.
+    public int StarsOf(Sandwich sandwich)
     {
-        float standard = Mathf.Max(1, work.RequiredKeys) * secondsPerKey;
-        return Mathf.Clamp(standard / Mathf.Max(0.01f, work.Seconds), minSpeedRate, maxSpeedRate);
+        bool anyRight = sandwich.Order.Shape.Amounts.Keys.Any(item => !sandwich.WrongGroups.Contains(item.Category.ToString()));
+        return anyRight ? Mathf.Max(0, MaxStars - sandwich.WrongGroups.Count) : 0;
     }
 
-    public int ScoreOf(ZoneWork work, TypingGrade grade)
-    {
-        float gradeRate = grade switch
-        {
-            TypingGrade.Marvelous => marvelousRate,
-            TypingGrade.Perfect => perfectRate,
-            TypingGrade.Great => greatRate,
-            TypingGrade.Good => goodRate,
-            TypingGrade.Bad => badRate,
-            _ => missRate
-        };
-        return Mathf.RoundToInt(work.RequiredKeys * pointsPerKey * gradeRate * SpeedRateOf(work));
-    }
+    // rightKeys: 두 조리대에서 맞게 넣은 키 수. 주문의 키 수로 세면 조리대 하나를 비우고 Enter만 눌러도 점수를 절반이나 받는다. (구현 중 결정 2026-12-23)
+    public int ScoreOf(Sandwich sandwich, int rightKeys) =>
+        Points(rightKeys, sandwich, (float)StarsOf(sandwich) / MaxStars);
+
+    // 조리대 하나를 확정할 때의 몫. 음악·풍경의 단계(ScorePace)와 기록에만 쓴다: 샌드위치마다 재면 띄엄띄엄 출렁이므로.
+    public int ZonePointsOf(ZoneWork work) =>
+        Points(work.RightKeys, work.Sandwich, 1f - (float)work.LostGroups / StarsPerZone);
+
+    private int Points(int keys, Sandwich sandwich, float rate) =>
+        Mathf.RoundToInt(keys * pointsPerKey * difficultyRates[sandwich.Order.Shape.Stage] * rate);
 }

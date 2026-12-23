@@ -54,6 +54,15 @@ public class MakingController : MonoBehaviour
     // 구역에서 재료 키를 눌렀을 때 (키, 맞았나). 플레이테스트가 키별로 기록한다.
     public event Action<Key, bool> KeyJudged;
 
+    // 재료가 아닌 키(벌레 내쫓기 등)를 먼저 볼 사람. 참을 돌려주면 그 키는 재료로 치지 않고, 틀린 키로도 세지 않는다.
+    public Func<Key, bool> ClaimKey { get; set; }
+
+    // 켜 두면 재료 키, Backspace, Enter를 받지 않는다 (저절로 만들어지는 동안).
+    public bool HandsOff { get; set; }
+
+    // Backspace로 재료 하나를 실제로 지웠다. 지울 것이 없으면 알리지 않는다.
+    public event Action IngredientUndone;
+
     private void Awake()
     {
         zoneLeftAction = new InputAction("ZoneLeft", InputActionType.Button, "<Keyboard>/leftArrow");
@@ -160,7 +169,7 @@ public class MakingController : MonoBehaviour
     // 손질대와 같은 입력(TypingInput)을 쓰므로, 제조 구역에 있을 때만 받는다.
     private void OnKey(Key key)
     {
-        if (!IsInZone)
+        if (HandsOff || !IsInZone || (ClaimKey != null && ClaimKey(key)))
             return;
 
         MakingStation station = CurrentStation;
@@ -203,7 +212,7 @@ public class MakingController : MonoBehaviour
     private void OnBackspace()
     {
         MakingStation station = CurrentStation;
-        if (!IsInZone || station.Current == null)
+        if (HandsOff || !IsInZone || station.Current == null)
             return;
 
         // 1층 입력 칸(WorkSession 안의 TypingBuffer)과 재고(Sandwich)를 같이 되돌린다.
@@ -212,10 +221,20 @@ public class MakingController : MonoBehaviour
             station.Current.Undo();
             currentGrid.Undo();
             RefreshGrid();
+            IngredientUndone?.Invoke();
         }
     }
 
     private void OnEnter()
+    {
+        if (!HandsOff)
+            Submit(judged: true);
+    }
+
+    // 플레이어 대신 확정한다. 판정도 콤보도 기록도 없다 (4라운드: 저절로 만들어지는 토끼 샌드위치).
+    public void SubmitUnjudged() => Submit(judged: false);
+
+    private void Submit(bool judged)
     {
         MakingStation station = CurrentStation;
         if (!IsInZone || station.Current == null)
@@ -228,9 +247,12 @@ public class MakingController : MonoBehaviour
         }
 
         Sandwich done = station.Submit(PlayerName, Time.time, out ZoneWork work);
-        Combo.Record(work.Verdict);
-        LastGrade = TypingVerdictRule.GradeOf(work.Verdict, Combo.Combo, line.Rules.PerfectStreak, line.Rules.MarvelousStreak);
-        ZoneSubmitted?.Invoke(work);   // 완성(SendOn) 전에 알린다. 플레이테스트가 마지막 구역 점수를 먼저 더해야 한다
+        if (judged)
+        {
+            Combo.Record(work.Verdict);
+            LastGrade = TypingVerdictRule.GradeOf(work.Verdict, Combo.Combo, line.Rules.PerfectStreak, line.Rules.MarvelousStreak);
+            ZoneSubmitted?.Invoke(work);   // 완성(SendOn) 전에 알린다. 플레이테스트가 마지막 구역 점수를 먼저 더해야 한다
+        }
         line.SendOn(CurrentZone, done);
         currentGrid.Confirm();
         Message = "";

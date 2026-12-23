@@ -36,6 +36,9 @@ public class SandwichBoard : MonoBehaviour
     [Tooltip("그 자리에서 넘길 때 야채 도마가 받기를 기다리는 시간(초). 지나면 사라진다")]
     [SerializeField, Min(0f)] private float handOverSeconds = 0.5f;
 
+    // 플레이어 도마: 켜면 다 만든 샌드위치가 반대쪽으로 날아간다 (4라운드: 마녀는 왼쪽, 경주는 오른쪽)
+    public bool SendOtherWay { get; set; }
+
     private Sandwich shown;
     private SandwichModel model;
     private readonly List<IngredientData> staffPieces = new List<IngredientData>();   // 기본 레시피의 이 구역 재료, 쌓는 순서
@@ -148,7 +151,14 @@ public class SandwichBoard : MonoBehaviour
         Vector3 target = meat ? oven.EntryPosition : packTarget.position;
         if (model.Holder == (Object)this)
             model.Holder = null;   // 고기 구역: 화덕이 받아 간다 (화덕이 이번 프레임에 먼저 받았으면 그대로 둔다)
-        model.Send(player ? transform.TransformVector(sendOffset) : Vector3.zero,
+        Vector3 slide = transform.TransformVector(sendOffset);
+        if (SendOtherWay)
+        {
+            Vector3 mirrored = 2f * transform.position - target;
+            target = new Vector3(mirrored.x, target.y, mirrored.z);
+            slide = new Vector3(-slide.x, slide.y, -slide.z);
+        }
+        model.Send(player ? slide : Vector3.zero,
                    player ? shown.Confirmed : staffAmounts,
                    close: !meat, target, vanishAtEnd: !meat);
     }

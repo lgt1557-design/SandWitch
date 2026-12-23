@@ -20,3 +20,9 @@
 - 하루를 멈추는 이유(이야기, 설정창)를 한곳에서 관리하기. 세 번째 이유가 생기면 (DayController)
 - 낮·밤에 하나만 있어야 하는 것(소리 듣는 곳, 마우스 입력, 스킨)을 늘 떠 있는 공용 씬으로 옮기기 (CounterSkins, DayController.SetDayInputs)
 - 모형의 어느 부분에 어떤 재질(조리대·도마)을 입힐지 표시하는 부품. 스킨 대상이 늘면 (CounterKeyGrid의 "Body"·재질 칸 1번 약속)
+
+숲 4라운드까지의 리뷰에서 나중으로 미룬 것 (2026-12-23)
+- 장면 길이를 Inspector에서 0으로 두면 4라운드가 멈춘다 (TurtleRace)
+- 공모전 뒤: 밤 전투에서 자리를 옮기는 중에 맞으면 자리에서 벗어나 선다 (BattleStage)
+- PlaytestRun이 약 700줄이라 4라운드 이야기 진행을 따로 떼기
+- 임시 그림(동그라미·묶음)을 만드는 코드가 겹친다 (TempUi, TicketBugView, TurtleRaceView, AxeStoryProps)

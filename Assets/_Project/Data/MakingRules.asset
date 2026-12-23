@@ -22,9 +22,12 @@ MonoBehaviour:
   speedStarSeconds: 60
   refundMaxAccuracyStars: 2
   soldOutStarPenalty: 1
+  burntStarPenalty: 3
   tipTiers:
   - fasterRatio: 0.5
     percent: 20
   - fasterRatio: 0.25
     percent: 10
+  perfectStreak: 10
+  marvelousStreak: 20
   restockThreshold: 10
