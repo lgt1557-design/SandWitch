@@ -1,0 +1,97 @@
+// 3D 숲의 배치를 단순한 모양으로 잡아 본 코드 (2026-12-24). Play 중에 Unity MCP RunCommand로 돌린다. 게임에는 들어가지 않는다.
+using UnityEngine;
+using UnityEditor;
+using System.Linq;
+using System.Collections.Generic;
+internal class Block
+{
+    Transform root; Shader toon; UnityEngine.Mesh lump, disc, cyl; System.Random rnd = new System.Random(7); Dictionary<string, Material> mats = new Dictionary<string, Material>();
+    float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+    // s: 화면 오른쪽(m), d: 카메라 앞(m)
+    Vector3 P(float s, float d, float y) => new Vector3(-19.9f - s, y, -12.75f - d);
+    Material M(string hex, float outline = 1.2f, float edge = .45f)
+    {
+        if (mats.TryGetValue(hex + outline, out var m)) return m; ColorUtility.TryParseHtmlString(hex, out var c);
+        m = new Material(toon); m.SetColor("_BaseColor", c); m.SetColor("_ShadeColor", new Color(.55f, .68f, .72f)); m.SetFloat("_ShadeEdge", edge); m.SetFloat("_ShadeSoft", .08f); m.SetFloat("_OutlineWidth", outline); m.SetColor("_OutlineColor", new Color(.06f, .13f, .1f)); mats[hex + outline] = m; return m;
+    }
+    void Put(UnityEngine.Mesh mesh, Material m, Vector3 p, Vector3 size, Vector3 rot, bool shadow = true)
+    {
+        var g = new GameObject("b"); g.transform.SetParent(root, false); g.transform.position = p; g.transform.localScale = size; g.transform.eulerAngles = rot;
+        g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
+    UnityEngine.Mesh Prim(PrimitiveType t) { var g = GameObject.CreatePrimitive(t); var m = g.GetComponent<MeshFilter>().sharedMesh; Object.Destroy(g); return m; }
+    UnityEngine.Mesh Lump()
+    {
+        var m = Object.Instantiate(Prim(PrimitiveType.Sphere)); var v = m.vertices;
+        for (int i = 0; i < v.Length; i++) { var n = v[i].normalized; float k = Mathf.Sin(n.x * 7 + 1) * Mathf.Sin(n.y * 8) * Mathf.Sin(n.z * 7 + 2); v[i] = n * (.5f + .1f * k + .04f * Mathf.Sin(n.x * 15) * Mathf.Sin(n.z * 15 + n.y * 9)); }
+        m.vertices = v; m.RecalculateNormals(); return m;
+    }
+    UnityEngine.Mesh Disc(int n)
+    {
+        var v = new Vector3[n + 1]; var t = new int[n * 3]; for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2 / n; v[i + 1] = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); t[i * 3] = 0; t[i * 3 + 1] = (i + 1) % n + 1; t[i * 3 + 2] = i + 1; }
+        var m = new UnityEngine.Mesh { vertices = v, triangles = t }; m.RecalculateNormals(); m.RecalculateBounds(); return m;
+    }
+    void Tree(float s, float d, float girth, string bark, string leaf, string leaf2, int leaves)
+    {
+        float lean = R(-5, 5); Put(cyl, M(bark), P(s, d, 2f), new Vector3(girth, 2.2f, girth), new Vector3(R(-3, 3), R(0, 360), lean));
+        for (int i = 0; i < 4; i++) { float a = R(0, 6.28f); Put(lump, M(bark), P(s + Mathf.Cos(a) * girth * .5f, d + Mathf.Sin(a) * girth * .5f, .05f), new Vector3(girth * .7f, girth * .7f, girth * .7f), Vector3.zero); }
+        for (int i = 0; i < leaves; i++) { float r = R(.8f, 1.5f); Put(lump, M(i % 3 == 0 ? leaf2 : leaf), P(s + R(-1.1f, 1.1f), d + R(-.5f, .5f), R(2.15f, 3.1f)), new Vector3(r, r * .7f, r), new Vector3(0, R(0, 360), 0)); }
+    }
+    void Bush(float s, float d, float r, string c) => Put(lump, M(c), P(s, d, r * .22f), new Vector3(r, r * .8f, r), new Vector3(0, R(0, 360), 0));
+    public void Build()
+    {
+        foreach (var o in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name == "Forest_Block").ToArray()) Object.Destroy(o.gameObject);
+        root = new GameObject("Forest_Block").transform; toon = Shader.Find("Sandwich/Toon Prop"); lump = Lump(); disc = Disc(48); cyl = Prim(PrimitiveType.Cylinder);
+        foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (r.name == "BaseScenery") r.enabled = false;
+        Camera.main.backgroundColor = new Color(.05f, .16f, .15f);
+        // 땅: 숲 바닥, 빈터 흙, 연못
+        Put(disc, M("#3F6B34", 0, .2f), P(0, 14, -.02f), new Vector3(26, 1, 26), Vector3.zero, false);
+        Put(disc, M("#D9B271", 0, .2f), P(.2f, 8.4f, 0f), new Vector3(6.2f, 1, 3.6f), Vector3.zero, false);
+        Put(disc, M("#8C8468", 0, .2f), P(0, 9.29f, .012f), new Vector3(2.1f, 1, 1.36f), Vector3.zero, false);
+        Put(disc, M("#2FA3A0", 0, .2f), P(0, 9.29f, .024f), new Vector3(1.98f, 1, 1.26f), Vector3.zero, false);
+        for (int i = 0; i < 34; i++) { float a = i * Mathf.PI * 2 / 34 + R(-.05f, .05f), k = R(.1f, .2f); Put(lump, M("#B9B29C"), P(Mathf.Cos(a) * 2.05f, 9.29f + Mathf.Sin(a) * 1.32f, .02f), new Vector3(k * 1.3f, k * .8f, k), new Vector3(0, R(0, 360), 0)); }
+        // 뒤로 갈수록 어둡고 푸르게
+        string[] bark = { "#8A6A48", "#5E5440", "#3C4A40", "#27403C", "#1B3533" }, leaf = { "#5E9B3A", "#3F7A38", "#2C5F3C", "#1F4B3C", "#173D38" }, leaf2 = { "#8FBF4A", "#5C9540", "#3A7342", "#285843", "#1C463E" };
+        float[] depth = { 12.4f, 14.2f, 16.2f, 18.6f, 21.5f }; float[] gap = { 1.75f, 1.35f, 1.2f, 1.15f, 1.1f };
+        for (int row = 0; row < 5; row++)
+        {
+            float half = depth[row] * .6f + 1.5f;
+            for (float s = -half; s <= half; s += gap[row] * R(.75f, 1.25f))
+            {
+                float d = depth[row] + R(-.4f, .4f) - (row == 0 ? Mathf.Pow(Mathf.Abs(s) / 7f, 2) * 2.2f : 0);
+                Tree(s, d, R(.3f, .55f) * (row == 0 ? 1.15f : 1f), bark[row], leaf[row], leaf2[row], row < 2 ? 5 : 4);
+            }
+            for (float s = -half; s <= half; s += R(.35f, .6f))
+            {
+                float d = depth[row] - .55f + R(-.3f, .3f) - (row == 0 ? Mathf.Pow(Mathf.Abs(s) / 7f, 2) * 2.4f : 0);
+                Bush(s, d, R(.45f, .95f), rnd.NextDouble() < .4 ? leaf2[row] : leaf[row]);
+            }
+        }
+        // 양옆 가까운 큰 나무와 덤불
+        foreach (var t in new[] { new Vector3(4.6f, 9.6f, .75f), new Vector3(5.6f, 8.2f, .8f), new Vector3(-4.7f, 9.8f, .7f), new Vector3(-5.6f, 8.3f, .8f) }) { Tree(t.x, t.y, t.z, bark[0], leaf[0], leaf2[0], 6); for (int i = 0; i < 4; i++) Bush(t.x + R(-.9f, .9f), t.y + R(-.6f, .5f), R(.4f, .8f), i % 2 == 0 ? leaf[0] : leaf2[0]); }
+        for (int i = 0; i < 7; i++) Put(lump, M("#A9A58F"), P(R(2.6f, 4.6f) * (i % 2 == 0 ? 1 : -1), R(10.3f, 11f), .05f), new Vector3(R(.25f, .5f), R(.2f, .3f), R(.25f, .4f)), new Vector3(0, R(0, 360), 0));
+    }
+}
+internal class BlockShot
+{
+    string Dir = "C:/Users/user/AppData/Local/Temp/claude/s/042759089537/scratchpad/"; PlaytestRun run; float t0, next; int phase; bool ready;
+    public void Start() { run = Object.FindFirstObjectByType<PlaytestRun>(); t0 = Time.realtimeSinceStartup; System.IO.File.WriteAllText(Dir + "bk.txt", "start "); EditorApplication.update += Tick; }
+    void End(string s) { System.IO.File.AppendAllText(Dir + "bk.txt", " END " + s); EditorApplication.update -= Tick; }
+    void Tick()
+    {
+        if (!EditorApplication.isPlaying || run == null) { EditorApplication.update -= Tick; return; }
+        if (Time.realtimeSinceStartup - t0 > 40) { End("timeout " + run.State); return; }
+        if (run.State == PlaytestState.ChooseBins) { run.ChooseBins(6); return; }
+        if (run.State == PlaytestState.ChooseRound) { run.ChooseRound(phase == 0 ? 0 : 3); next = Time.time + 1.5f; ready = false; return; }
+        if (run.State != PlaytestState.Playing) { run.Continue(); return; }
+        if (phase == 1 && run.Race.InScene) { if (run.Race.PhaseSeconds > .5f) run.Race.SkipScene(); next = Time.time + 9f; return; }
+        if (Time.time < next) return;
+        if (!ready) { ScreenCapture.CaptureScreenshot(Dir + (phase == 0 ? "b1.png" : "b4.png")); ready = true; next = Time.time + .6f; return; }
+        if (phase == 0) { phase = 1; run.Retry(); return; }
+        End("ok fps " + (1f / Time.smoothDeltaTime).ToString("0"));
+    }
+}
+internal class CommandScript : IRunCommand
+{
+    public void Execute(ExecutionResult result) { if (!EditorApplication.isPlaying) { result.LogError("not playing"); return; } new Block().Build(); new BlockShot().Start(); result.Log("built " + GameObject.Find("Forest_Block").transform.childCount); }
+}
