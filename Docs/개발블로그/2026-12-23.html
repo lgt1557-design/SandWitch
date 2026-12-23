@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>네이버 블로그 복사용</title>
+<style>
+body{margin:0;background:#f3f3f3;font-family:"Malgun Gothic",sans-serif}
+.bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ccc;padding:12px;text-align:center}
+.bar button{font-size:16px;padding:10px 18px;margin:0 4px;cursor:pointer}
+.paper{background:#fff;max-width:760px;margin:20px auto;padding:32px;line-height:1.8;color:#222}
+</style></head><body>
+<div class="bar"><button onclick="copy('title',this)">1. 제목 복사</button><button onclick="copy('body',this)">2. 본문 복사</button></div>
+<div class="paper"><div id="title" style="font-size:28px">[SandWitch 개발일지] 배고픈 마녀 할머니와 토끼와 거북이 (2026-12-23)</div></div>
+<div class="paper"><div id="body">
+<p style="margin:0"><span style="font-size:16px;">SandWitch는 키보드로 재료를 쳐서 샌드위치를 만드는 타이핑 게임이다. AI(Claude Code)와 함께 혼자 만들고 있고, 1월 11일 공모전에 낼 예정이다. 오늘은 첫 스테이지 '숲'의 1~4라운드를 임시 그림으로 처음부터 끝까지 이었고, 게임의 얼굴이 될 마녀의 모습도 정했다.</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:24px;"><b>오늘 한 작업</b></span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>새 목표, 마녀 먹이기</b>: 샌드위치를 먹이면 만족 게이지가 오르고, 마녀가 소화하면서 계속 내려간다. 120초 안에 가득 채우면 승리. 마녀의 소화력과 내 타이핑 속도의 대결이다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>2라운드</b>: Backspace로 지울 때마다 게이지가 조금 깎인다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>3라운드</b>: 벌레가 주문서를 가린다. <b>[</b> 키로 내쫓는다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>4라운드</b>: 토끼와 거북이가 연못을 돌며 경주한다. 토끼가 자는 동안 거북이에게 샌드위치를 줘서 이기게 해야 한다. 경주 뒤에는 산신령의 금도끼 은도끼 이야기로 이어진다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>손맛</b>: 10번 연속 잘하면 Perfect, 20번이면 Marvelous 글자가 커지며 반짝이고, 마녀 할머니가 목소리로 외친다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>플레이 기록</b>: 초당 타수, Backspace 횟수, 승패가 라운드마다 저장된다. 나중에 플레이어 속도에 맞춰 난이도를 자동으로 조절하는 데 쓸 생각이다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>마녀 디자인 확정</b>: 검은 단발에 남색 모자와 원피스. 3D로 만들기 시작했다.</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:24px;"><b>문제와 해결</b></span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:19px;"><b>1. 첫 라운드인데 만든 나도 못 깼다</b></span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>문제</b>: 1라운드에서 120초를 다 쓰고 게이지 92%에서 졌다. 낮에는 네 판을 모두 이겼던 라운드다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>원인</b>: 기록을 보니 이긴 판은 1초에 33~36점, 진 판은 약 30점을 벌었다. 조금 느렸을 뿐인데, 게이지가 75%를 넘으면 마녀가 1초에 27점씩 소화해서 거의 제자리걸음이었다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>해결</b>: 1라운드의 소화력을 20% 낮췄다. 감으로 정하지 않고, 진 판의 기록에 소화력만 바꿔 넣어 다시 계산해 보고 골랐다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>결과</b>: 바꾼 뒤 다시 해 보니 57초에 이겼다. 비슷한 속도(1초에 약 33점)로 80초가 걸렸던 낮보다 23초 빨라졌다. 나에게 너무 쉬워졌는지, 처음 하는 사람에게 맞는지는 더 해 봐야 안다.</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:19px;"><b>2. 재료를 빼먹어도 점수가 거의 그대로였다</b></span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>문제</b>: 샌드위치의 절반(야채 조리대)을 통째로 비우고 내도 80점을 받을 수 있었다. 제대로 만드는 것보다 대충 빨리 내는 쪽이 유리할 수 있었다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>원인</b>: 점수를 '실제로 맞게 넣은 재료'가 아니라 '주문서에 적힌 재료 수'로 계산하고 있었다. 저장하기 전에 AI에게 코드 검토를 시켜서 찾았다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>해결</b>: 맞게 넣은 재료만 점수로 세도록 바꿨다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>결과</b>: 자동 플레이로 확인하니 같은 샌드위치가 80점에서 10점이 됐다. 다 맞게 만든 샌드위치는 점수를 그대로 받는다.</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:19px;"><b>3. 벌레를 쫓는 키가 눈에 안 띄었다</b></span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>문제</b>: 3라운드를 해 보니 <b>[</b> 키로 벌레를 쫓으라는 표시가 잘 안 보였다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>원인</b>: 주문서 옆의 작은 갈색 칸이었는데, 재료 키와 색이 같아서 묻혔다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>해결</b>: 꾹꾹 눌리는 큰 노란 버튼으로 바꿨다. 4라운드의 도끼 던지기에도 같은 버튼을 썼다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>결과</b>: 특별한 키는 노란 버튼이라는 규칙이 생겼다. 벌레를 더 잘 쫓게 됐는지는 아직 기록으로 비교해 보지 않았다.</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:19px;"><b>4. 마녀를 아무리 다시 뽑아도 원하는 느낌이 아니었다</b></span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>문제</b>: AI로 마녀 그림을 여러 장 뽑았는데 내가 원하는 느낌이 나오지 않았다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>원인</b>: 새 그림을 뽑을 때마다 예전에 정한 '아늑한 카툰' 기준 그림이 참고로 붙고 있었다. 옷과 머리만 바뀌고 그림체는 계속 같았다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>해결</b>: 예전 기준을 모두 빼고, 마녀만이 아니라 게임 화면 전체를 서로 다른 그림체 6가지로 뽑아 비교했다.</span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>결과</b>: 애니메이션 느낌의 그림체를 골랐다. 그 뒤로도 마녀 후보를 수십 장 더 뽑은 끝에, 한국 웹툰 느낌의 검은 단발 마녀로 정했다.</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:24px;"><b>오늘의 프롬프트 돌아보기</b></span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:19px;"><b>좋았던 점</b></span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;color:#777777;">“4라운드 해봤어. 기록 보고 난이도 맞춰줘. 적당한 것 같아 경주자체는 긴박감이 있었는데 배고픔 계수쪽은 쉬웠어.”</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;">• 좋았던 부분과 아쉬운 부분을 나눠 말했다. 덕분에 경주는 그대로 두고 배고픔 숫자 하나만 고쳐서 한 번에 끝났다.</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;color:#777777;">“4라운드 알려줄게. … 동화에 나오는 토끼와 거북이 이야기야. … 기획한 내용 검토해줘”</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;">• 이야기, 이기고 지는 조건, 쓸 키까지 한 번에 적고, 만들라고 하기 전에 <b>검토</b>를 부탁했다. 저작권이 걱정되는 부분과 지금 규칙과 부딪히는 부분을 만들기 전에 찾았다.</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;color:#777777;">“너의 작업 효율성을 따진다면 뭐가 제일 좋을 것 같아?”</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;">• 예쁜 것만이 아니라 만드는 비용도 물었다. 할머니를 조리대 뒤에 앉혀 상반신만 만들기, 동작은 4개만 만들기 같은 일 줄이는 방법이 나왔고, 모두 쓰기로 했다.</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:19px;"><b>아쉬웠던 점</b></span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;color:#777777;">“마녀는 사실 어린 마녀인데 어린것을 숨길려고 노인인척 하고있고 …”</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;">• '노인인 척'이 분장인지 변신인지, '어린'이 몇 살인지 적지 않았다. 가면과 가발을 쓴 너무 어린 마녀가 나왔고, 설정을 다시 설명한 뒤 12장을 새로 뽑았다.</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;color:#777777;">“다 좋은데 주문이 미리 만들어져있다보니 토끼 샌드위치를 먹고난 후에도 남은 주문을 모두 해야 끝나.”</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;">• 본 것이 아니라 <b>내가 짐작한 원인</b>을 사실처럼 말했다. 기록을 보니 남은 주문은 없었고 내 착각이었다. 다만 이 말 덕분에 끝나는 장면이 없어 헷갈린다는 것을 알게 됐고, 게이지가 가득 차는 장면이 생겼다.</span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:19px;"><b>이렇게 바꾸면 더 좋다</b></span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>그림을 부탁할 때는 나이, 방법, 빼야 할 것까지 적기</b></span></p>
+<p style="margin:0"><span style="font-size:16px;">&nbsp;&nbsp;&nbsp;&nbsp;- 원래: 어린 마녀인데 노인인 척하고 있어. 컨셉 이미지 뽑아줘</span></p>
+<p style="margin:0"><span style="font-size:16px;">&nbsp;&nbsp;&nbsp;&nbsp;- 고친 것: <b>스무 살 초반의 어른 마녀야. 마법으로 진짜 할머니로 변신해 있어(가면이나 가발은 아님). 예전 아트 가이드는 참고하지 말고, 할머니 모습과 본모습을 나란히 4가지 뽑아줘</b></span></p>
+<p style="margin:0"><span style="font-size:16px;">• <b>버그를 말할 때는 짐작보다 본 것을 순서대로 적기</b></span></p>
+<p style="margin:0"><span style="font-size:16px;">&nbsp;&nbsp;&nbsp;&nbsp;- 원래: 주문이 미리 만들어져 있다 보니 남은 주문을 모두 해야 끝나</span></p>
+<p style="margin:0"><span style="font-size:16px;">&nbsp;&nbsp;&nbsp;&nbsp;- 고친 것: <b>토끼 샌드위치를 낸 다음에도 야채 주문이 나왔고, 그걸 끝내야 클리어가 떴어. 마지막 판 기록을 보고 왜 그런지 먼저 알려줘</b></span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:24px;"><b>내일 할 일</b></span></p>
+<p style="margin:0"><br></p>
+<p style="margin:0"><span style="font-size:16px;">• 1라운드가 너무 쉬워지지 않았는지, 2라운드로 넘어갈 때 갑자기 어렵지 않은지 해 보기</span></p>
+<p style="margin:0"><span style="font-size:16px;">• 마녀 할머니 3D 모델 이어서 만들기</span></p>
+<p style="margin:0"><span style="font-size:16px;">• 게임을 처음 해 보는 사람에게 맡겨 난이도 맞추기</span></p>
+</div></div>
+<script>
+function copy(id, button) {
+  const range = document.createRange(), picked = getSelection(), label = button.textContent;
+  range.selectNodeContents(document.getElementById(id));
+  picked.removeAllRanges(); picked.addRange(range);
+  button.textContent = document.execCommand('copy') ? '복사했어요. Ctrl+V로 붙여넣으세요' : '안 됐어요. Ctrl+C를 눌러 주세요';
+  setTimeout(() => button.textContent = label, 2500);
+}
+</script></body></html>
