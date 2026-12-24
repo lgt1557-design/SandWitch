@@ -12,6 +12,7 @@ Shader "Sandwich/Toon Water"
         _FoamColor("흰 선", Color) = (0.90, 1, 0.96, 1)
         _InkColor("검은 선", Color) = (0.05, 0.16, 0.18, 1)
         _Speed("움직이는 빠르기", Range(0, 3)) = 1
+        _Ripple("물결 선의 굵기와 개수", Range(0, 2)) = 1.5
     }
 
     SubShader
@@ -29,6 +30,7 @@ Shader "Sandwich/Toon Water"
             half4 _FoamColor;
             half4 _InkColor;
             float _Speed;
+            float _Ripple;
         CBUFFER_END
         ENDHLSL
 
@@ -64,7 +66,7 @@ Shader "Sandwich/Toon Water"
                 float life = sin(time * 0.9 + pick * 40) * 0.5 + 0.5;
                 f.y += (Hash(id + seed + 7) - 0.5) * 0.5 + 0.06 * sin(f.x * 9 + pick * 6);
                 float across = f.x / (0.42 * life * (0.5 + 0.5 * pick) + 1e-3);
-                return step(0.45, pick) * step(abs(across), 1) * Edge(0.11 * life * (1 - across * across) - abs(f.y));
+                return step(1 - 0.55 * _Ripple, pick) * step(abs(across), 1) * Edge(0.11 * _Ripple * life * (1 - across * across) - abs(f.y));
             }
 
             half4 Frag(Varyings i) : SV_Target

@@ -32,6 +32,7 @@ Material:
     - _Gloss: 0
     - _GlossSize: 0.06
     - _OutlineWidth: 0
+    - _Ripple: 1.5
     - _ShadeEdge: 0.2
     - _ShadeSoft: 0.08
     - _ShadowStrength: 0.8

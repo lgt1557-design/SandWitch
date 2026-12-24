@@ -75,7 +75,7 @@ Shader "Sandwich/Toon Character"
             Name "Outline"
             Tags { "LightMode" = "SRPDefaultUnlit" }
             Cull Front
-            Offset 4, 200   // 접힌 치마 사이로 외곽선이 얼룩처럼 비치지 않게 뒤로 민다
+            Offset 1, 0   // 접힌 치마 사이로 외곽선이 얼룩처럼 비치지 않게 뒤로 민다. 더 밀면 팔과 몸통 사이의 선이 사라진다
             HLSLPROGRAM
             #pragma vertex OutlineVert
             #pragma fragment OutlineFrag

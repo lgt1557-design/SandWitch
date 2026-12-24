@@ -13,20 +13,22 @@ public static class ForestBuilder
 {
     private const string Folder = "Assets/_Project/Art/Env/Forest/";
     private const string RootName = "Forest";
+    private const string AirName = "ForestAir";   // 햇살과 떠다니는 잎
+    private static readonly Vector2 Sun = new Vector2(6f, 16f);   // 빛줄기가 퍼져 나오는 곳 (화면 오른쪽으로 s, 높이)
     private static readonly Vector3 Eye = new Vector3(-19.9f, 0f, -12.75f);   // 게임 카메라가 선 자리 (바닥)
     private static readonly Vector2 PondCenter = new Vector2(0f, 9.29f);      // 4라운드에 도는 자리(TurtleRaceView)와 맞춘 것
     private static readonly Vector2 PondRadius = new Vector2(1.98f, 1.26f);
     private const float PondRough = 0.03f;    // 연못 가장자리의 울퉁불퉁함
     private const float WaterDrop = 0.13f;    // 물이 땅보다 낮은 정도 (m)
 
-    // 줄마다: 카메라에서의 거리, 나무 간격, 색(원래 색에 곱한다)
+    // 줄마다: 카메라에서의 거리, 나무 간격, 색(원래 색에 곱한다). 둘째 줄부터 어둡게 해서 첫 줄 사이로 드는 빛기둥이 또렷하다 (사용자, 2026-12-24)
     private static readonly (float depth, float gap, Color leaf, Color bark)[] Rows =
     {
-        (12.4f, 1.75f, Color.white, Color.white),
-        (14.2f, 1.35f, new Color(0.67f, 0.79f, 0.97f), new Color(0.68f, 0.79f, 0.89f)),
-        (16.2f, 1.2f, new Color(0.47f, 0.61f, 1f), new Color(0.43f, 0.7f, 0.89f)),
-        (18.6f, 1.15f, new Color(0.33f, 0.48f, 1f), new Color(0.28f, 0.6f, 0.83f)),
-        (21.5f, 1.1f, new Color(0.24f, 0.39f, 0.95f), new Color(0.2f, 0.5f, 0.71f)),
+        (12.4f, 1.75f, Color.white, new Color(0.6f, 0.6f, 0.6f)),
+        (14.2f, 1.35f, new Color(0.23f, 0.28f, 0.34f), new Color(0.24f, 0.28f, 0.31f)),
+        (16.2f, 1.2f, new Color(0.16f, 0.21f, 0.35f), new Color(0.15f, 0.24f, 0.31f)),
+        (18.6f, 1.15f, new Color(0.12f, 0.17f, 0.35f), new Color(0.10f, 0.21f, 0.29f)),
+        (21.5f, 1.1f, new Color(0.08f, 0.14f, 0.33f), new Color(0.07f, 0.17f, 0.25f)),
     };
 
     private static System.Random random;
@@ -183,6 +185,158 @@ public static class ForestBuilder
         }
     }
 
+    // ---------- 햇살과 떠다니는 잎 ----------
+
+    // 숲과 따로 묶는다. 숲을 다시 지어도 Inspector에서 맞춘 빛과 잎의 값이 남는다. 이 메뉴를 다시 누르면 처음 값으로 돌아간다.
+    [MenuItem("Sandwich/숲 햇살과 잎 짓기")]
+    public static void BuildAir()
+    {
+        if (EditorApplication.isPlaying)
+        {
+            Debug.LogWarning("[숲] Play를 끈 뒤 실행하세요. Play 중에 지은 햇살과 잎은 사라집니다.");
+            return;
+        }
+        GameObject old = GameObject.Find(AirName);
+        if (old != null)
+            Object.DestroyImmediate(old);
+        Transform air = new GameObject(AirName).transform;
+
+        // 빛줄기 (사용자, 2026-12-24): 몇 개만. 한 해에서 부챗살처럼 퍼져 줄기마다 기운 각도가 다르고, 폭과 길이도 다르다.
+        // 자리는 줄기의 아래 끝이다 (화면 오른쪽으로 s, 앞으로 d). 가운데 위는 주문서가 덮는다.
+        // 게임 화면에서 줄기끼리 겹치지 않게 놓았다. 앞뒤 거리가 달라도 화면에서는 겹칠 수 있으니, 옮기면 화면으로 확인한다.
+        // 나무 사이: 앞줄 나무 뒤에 세우고 아래 끝은 덤불 뒤에 묻는다.
+        Material far = Beam("Sunbeam", 0.2f, 0.1f, 0.4f, 0f);
+        foreach (var (s, d, width, length) in new[] { (-4.7f, 13.2f, 0.6f, 4.6f), (3.75f, 13.1f, 1.1f, 4.8f) })
+            Sunbeam(air, far, At(s, d, -0.4f), s, width, length);
+        // 흙과 연못: 바닥이 밝아서 더 진하게, 끝까지 내려와 둥글게 닿는다. 가운데가 연못이다.
+        Material near = Beam("SunbeamGround", 0.34f, 0.17f, 0.06f, 0.05f);
+        foreach (var (s, d, width, length) in new[] { (-2.25f, 9f, 0.8f, 4.4f), (0.45f, 8.25f, 0.95f, 4.2f), (3.45f, 8.7f, 0.55f, 4.2f) })
+            Sunbeam(air, near, At(s, d, 0f), s, width, length);
+        FallingLeaves(air);
+        EditorSceneManager.MarkSceneDirty(air.gameObject.scene);
+    }
+
+    private static void Sunbeam(Transform air, Material material, Vector3 foot, float s, float width, float length)
+    {
+        GameObject piece = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        Object.DestroyImmediate(piece.GetComponent<Collider>());
+        piece.name = "Sunbeam";
+        piece.transform.SetParent(air, false);
+        Quaternion turn = Quaternion.Euler(0f, 0f, Mathf.Atan2(Sun.x - s, Sun.y) * Mathf.Rad2Deg);
+        piece.transform.SetPositionAndRotation(foot + turn * Vector3.up * (length / 2f), turn);
+        piece.transform.localScale = new Vector3(width, length, 1f);
+        var drawn = piece.GetComponent<MeshRenderer>();
+        drawn.sharedMaterial = material;
+        drawn.shadowCastingMode = ShadowCastingMode.Off;
+        drawn.receiveShadows = false;
+    }
+
+    // 드문드문 천천히 떨어지는 잎 (사용자, 2026-12-24). 수와 빠르기는 임시: Inspector의 Particle System에서 바꾼다.
+    private static void FallingLeaves(Transform air)
+    {
+        var leaves = new GameObject("FallingLeaves").AddComponent<ParticleSystem>();
+        leaves.transform.SetParent(air, false);
+        leaves.transform.position = At(0f, 9f, 3.4f);
+
+        ParticleSystem.MainModule main = leaves.main;
+        main.prewarm = true;   // 시작하자마자 이미 떨어지고 있게
+        main.duration = 10f;
+        main.startLifetime = 9f;
+        main.startSpeed = 0f;
+        main.startSize = new ParticleSystem.MinMaxCurve(0.13f, 0.2f);   // TODO(임시)
+        main.startRotation3D = true;
+        main.startRotationX = main.startRotationY = main.startRotationZ = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 30;
+
+        ParticleSystem.EmissionModule emission = leaves.emission;
+        emission.rateOverTime = 1.8f;   // TODO(임시): 화면에 7장쯤 보인다
+
+        ParticleSystem.ShapeModule shape = leaves.shape;
+        shape.shapeType = ParticleSystemShapeType.Box;
+        shape.scale = new Vector3(9f, 0.3f, 4f);
+
+        ParticleSystem.VelocityOverLifetimeModule fall = leaves.velocityOverLifetime;
+        fall.enabled = true;
+        fall.space = ParticleSystemSimulationSpace.World;
+        fall.x = new ParticleSystem.MinMaxCurve(0.02f, 0.12f);
+        fall.y = new ParticleSystem.MinMaxCurve(-0.38f, -0.28f);   // TODO(임시)
+        fall.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+
+        ParticleSystem.NoiseModule sway = leaves.noise;   // 좌우로 흔들림
+        sway.enabled = true;
+        sway.separateAxes = true;
+        sway.strengthX = 0.35f;
+        sway.strengthY = 0.08f;
+        sway.strengthZ = 0.1f;
+        sway.frequency = 0.35f;
+
+        ParticleSystem.RotationOverLifetimeModule spin = leaves.rotationOverLifetime;
+        spin.enabled = true;
+        spin.separateAxes = true;
+        spin.x = spin.y = spin.z = new ParticleSystem.MinMaxCurve(-0.9f, 0.9f);
+
+        ParticleSystem.SizeOverLifetimeModule size = leaves.sizeOverLifetime;   // 나타나고 사라질 때 툭 끊기지 않게
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+            new Keyframe(0f, 0f), new Keyframe(0.06f, 1f), new Keyframe(0.93f, 1f), new Keyframe(1f, 0f)));
+
+        var drawn = leaves.GetComponent<ParticleSystemRenderer>();
+        drawn.renderMode = ParticleSystemRenderMode.Mesh;
+        drawn.alignment = ParticleSystemRenderSpace.World;
+        drawn.mesh = LeafMesh();
+        drawn.sharedMaterial = Mat("LeafFalling", null, new Color(0.62f, 0.80f, 0.27f), 1f);
+        drawn.enableGPUInstancing = false;   // Toon Prop은 파티클 인스턴싱을 모른다
+        drawn.shadowCastingMode = ShadowCastingMode.Off;
+        drawn.receiveShadows = false;
+    }
+
+    // 처음 만들 때만 값을 넣는다. 그 뒤에는 Inspector에서 바꾼 값이 남는다.
+    private static Material Beam(string name, float inner, float outer, float fade, float round)
+    {
+        string path = $"{Folder}Materials/M_Forest_{name}.mat";
+        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material != null)
+            return material;
+        material = new Material(Shader.Find("Sandwich/Toon Sunbeam"));
+        material.SetFloat("_Inner", inner);
+        material.SetFloat("_Outer", outer);
+        material.SetFloat("_Fade", fade);
+        material.SetFloat("_Round", round);
+        AssetDatabase.CreateAsset(material, path);
+        return material;
+    }
+
+    // 길이 1m짜리 잎. 가운데 잎맥에서 접혀 양쪽의 명암이 다르다. 앞뒤가 다 보이게 얇은 두 겹이다.
+    private static Mesh LeafMesh()
+    {
+        const string path = Folder + "Mesh_FallingLeaf.asset";
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (mesh != null)
+            return mesh;
+
+        var half = new[] { new Vector2(0f, -0.5f), new Vector2(0.17f, -0.3f), new Vector2(0.25f, -0.05f), new Vector2(0.18f, 0.22f), new Vector2(0f, 0.5f) };
+        var points = new List<Vector3>();
+        var normals = new List<Vector3>();
+        var triangles = new List<int>();
+        foreach (float up in new[] { 1f, -1f })
+            foreach (float side in new[] { 1f, -1f })
+            {
+                int first = points.Count;
+                foreach (Vector2 p in half)
+                {
+                    points.Add(new Vector3(p.x * side, p.x * 0.45f + up * 0.012f, p.y));
+                    // 바깥으로 조금 기울인 법선: 외곽선이 잎 둘레로 밀려난다
+                    normals.Add((new Vector3(-0.41f * side, 0.91f, 0f) * up + new Vector3(p.x * side, 0f, p.y)).normalized);
+                }
+                for (int i = 1; i < half.Length - 1; i++)
+                    triangles.AddRange(up * side > 0f ? new[] { first, first + i + 1, first + i } : new[] { first, first + i, first + i + 1 });
+            }
+        mesh = new Mesh { name = "FallingLeaf", vertices = points.ToArray(), normals = normals.ToArray(), uv = new Vector2[points.Count], triangles = triangles.ToArray() };
+        AssetDatabase.CreateAsset(mesh, path);
+        return mesh;
+    }
+
     // ---------- 도구 ----------
 
     private static float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
@@ -234,10 +388,13 @@ public static class ForestBuilder
         if (texture != null)
             material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Folder}T_Forest_{texture}.png"));
         material.SetColor("_BaseColor", tint);
-        material.SetColor("_ShadeColor", new Color(0.55f, 0.68f, 0.72f));
-        material.SetFloat("_ShadeEdge", texture == null || texture == "Dirt" ? 0.2f : 0.45f);
+        bool ground = texture == null || texture == "Dirt";
+        // 나무·잎·돌은 햇빛을 환하고 넓게 받는다. 땅은 그대로 둔다 (사용자, 2026-12-24)
+        material.SetColor("_LitColor", ground ? new Color(1.2f, 1.15f, 1.08f) : new Color(1.4f, 1.28f, 1.1f));
+        material.SetColor("_ShadeColor", ground ? new Color(0.55f, 0.68f, 0.72f) : new Color(0.62f, 0.62f, 0.66f));
+        material.SetFloat("_ShadeEdge", ground ? 0.2f : 0.15f);
         material.SetFloat("_ShadeSoft", 0.04f);
-        material.SetFloat("_ShadowStrength", texture == null || texture == "Dirt" ? 0f : 0.8f);   // 땅에는 그림자를 드리우지 않는다 (사용자, 2026-12-24)
+        material.SetFloat("_ShadowStrength", ground ? 0f : 0.8f);   // 땅에는 그림자를 드리우지 않는다 (사용자, 2026-12-24)
         material.SetFloat("_OutlineWidth", outline);
         // 잎은 진초록, 나무와 돌은 껍질의 펜 선과 같은 검정
         material.SetColor("_OutlineColor", name.StartsWith("Leaf") ? new Color(0.09f, 0.24f, 0.12f) : new Color(0.11f, 0.075f, 0.055f));
