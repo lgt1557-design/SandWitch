@@ -50,6 +50,16 @@ public class WitchView : MonoBehaviour
 
     private static readonly int FaceId = Shader.PropertyToID("_BaseMap");
 
+    // 1라운드 앞의 게이지 안내: 샌드위치를 먹으면 오르고 그사이 내려가는 모습을 6초마다 되풀이한다 (시안 1-A)
+    private static readonly (float time, float fullness)[] Lesson =
+    {
+        (0f, 0.5f), (0.72f, 0.45f), (0.9f, 0.58f), (1.8f, 0.52f), (1.98f, 0.66f), (2.82f, 0.6f), (3f, 0.76f),
+        (3.84f, 0.69f), (4.02f, 0.87f), (4.68f, 0.8f), (4.92f, 1f), (6f, 1f)
+    };
+
+    public RectTransform Gauge => frame.rectTransform;        // 안내 화면이 이 자리를 가리킨다
+    public RectTransform TimeLabel => timeText.rectTransform;
+
     private Image face;
     private Transform body;        // 먹을 때 움직이는 것: 모델, 없으면 임시 얼굴
     private Vector3 bodyScale;
@@ -66,6 +76,16 @@ public class WitchView : MonoBehaviour
     private int shownPenalties;
     private float shownFullness;
     private bool shownAsleep;
+
+    private static float LessonFullness()
+    {
+        float now = Mathf.Repeat(Time.time, Lesson[^1].time);
+        int next = 1;
+        while (Lesson[next].time < now)
+            next++;
+        (float time, float fullness) from = Lesson[next - 1], to = Lesson[next];
+        return Mathf.Lerp(from.fullness, to.fullness, Mathf.InverseLerp(from.time, to.time, now));
+    }
 
     private void Awake()
     {
@@ -89,6 +109,20 @@ public class WitchView : MonoBehaviour
         gainHome = gainPosition;
         gainText = NewText("Gain", gainHome, 36);
         gainText.color = Color.clear;
+
+        // 라운드가 끝나면 이 화면은 꺼져서 Update가 돌지 않는다. 3D 마녀는 이 화면 밖에 있어 알림을 받아 켜고 끈다.
+        run.Changed += ShowWitch;
+        ShowWitch();
+    }
+
+    // 1라운드에서 처음 만난다: 그 전(첫 화면, 튜토리얼)에는 마녀도 게이지도 없다.
+    private void ShowWitch()
+    {
+        bool here = run.Witch != null;
+        face.gameObject.SetActive(here);
+        body.gameObject.SetActive(here);
+        frame.gameObject.SetActive(here);
+        timeText.gameObject.SetActive(here);
     }
 
     private Text NewText(string textName, Vector2 position, int size)
@@ -104,6 +138,7 @@ public class WitchView : MonoBehaviour
 
     private void OnDestroy()
     {
+        run.Changed -= ShowWitch;
         gainText.DOKill();
         gainText.rectTransform.DOKill();
         body.DOKill();
@@ -142,10 +177,12 @@ public class WitchView : MonoBehaviour
             ShowGain("Hungry again!", hungryColor, 1.5f);
         shownAsleep = witch.Asleep;
 
-        shownFullness = Mathf.Lerp(shownFullness, witch.Fullness, 1f - Mathf.Exp(-12f * Time.deltaTime));
+        bool lesson = run.Guide == PlaytestGuide.Gauge;
+        float fullness = lesson ? LessonFullness() : witch.Fullness;
+        shownFullness = Mathf.Lerp(shownFullness, fullness, 1f - Mathf.Exp(-12f * Time.deltaTime));
         fill.rectTransform.sizeDelta = new Vector2(gaugeSize.x, gaugeSize.y * shownFullness);
-        bool hungry = witch.Fullness < hungryBelow;
-        bool happy = witch.Fullness >= happyFrom;
+        bool hungry = fullness < hungryBelow;
+        bool happy = fullness >= happyFrom;
         happy |= witch.Asleep;   // TODO(임시): 자는 얼굴 그림이 없어 만족한 얼굴로 대신한다
         fill.color = witch.Asleep ? sleepColor : hungry ? hungryColor : happy ? happyColor : normalColor;
         face.sprite = hungry ? hungryFace : happy ? happyFace : normalFace;

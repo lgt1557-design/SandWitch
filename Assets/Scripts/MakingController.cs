@@ -57,6 +57,9 @@ public class MakingController : MonoBehaviour
     // 재료가 아닌 키(벌레 내쫓기 등)를 먼저 볼 사람. 참을 돌려주면 그 키는 재료로 치지 않고, 틀린 키로도 세지 않는다.
     public Func<Key, bool> ClaimKey { get; set; }
 
+    // 손을 뗀다: 주문서와 조리대는 그대로 보이고, 키·Backspace·Enter만 받지 않는다. 플레이테스트의 안내가 떠 있는 동안 쓴다.
+    public bool HandsOff { get; set; }
+
     // Backspace로 재료 하나를 실제로 지웠다. 지울 것이 없으면 알리지 않는다.
     public event Action IngredientUndone;
 
@@ -166,7 +169,7 @@ public class MakingController : MonoBehaviour
     // 손질대와 같은 입력(TypingInput)을 쓰므로, 제조 구역에 있을 때만 받는다.
     private void OnKey(Key key)
     {
-        if (!IsInZone || (ClaimKey != null && ClaimKey(key)))
+        if (!IsInZone || HandsOff || (ClaimKey != null && ClaimKey(key)))
             return;
 
         MakingStation station = CurrentStation;
@@ -209,7 +212,7 @@ public class MakingController : MonoBehaviour
     private void OnBackspace()
     {
         MakingStation station = CurrentStation;
-        if (!IsInZone || station.Current == null)
+        if (!IsInZone || HandsOff || station.Current == null)
             return;
 
         // 1층 입력 칸(WorkSession 안의 TypingBuffer)과 재고(Sandwich)를 같이 되돌린다.
@@ -225,7 +228,7 @@ public class MakingController : MonoBehaviour
     private void OnEnter()
     {
         MakingStation station = CurrentStation;
-        if (!IsInZone || station.Current == null)
+        if (!IsInZone || HandsOff || station.Current == null)
             return;
 
         if (!line.CanSendOn(CurrentZone, station.Current, out string blockedReason))

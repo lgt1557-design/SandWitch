@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 // 플레이테스트 화면 (기획서 3.3). 글자는 모두 영어(itch.io).
 //  - 플레이 중: 위 왼쪽에 라운드·주문·점수, 위 오른쪽에 설정 버튼. 설정창이 뜨면 주문서도 숨긴다(멈춰 놓고 미리 읽지 못하게)
-//  - 그 밖(감사·조작법·설정·칸 수와 라운드 고르기·결과): 가운데 양피지 판만. 제조 화면 UI는 숨긴다
+//  - 그 밖(감사·설정·결과, 확인용 칸 수와 라운드 고르기): 가운데 양피지 판만. 제조 화면 UI는 숨긴다
 // 보여 주기만 한다. 정보는 PlaytestRun에서 읽는다.
 // TODO(임시): HTML 시안 없이 만든 임시 판 (구현 중 결정 2026-12-21).
 [RequireComponent(typeof(RectTransform))]
@@ -14,8 +14,6 @@ public class PlaytestView : MonoBehaviour
     [Tooltip("판이 떠 있는 동안 숨길 화면 (제조 화면 UI 묶음)")]
     [SerializeField] private GameObject[] hideOutsidePlay = new GameObject[0];
     [SerializeField] private Font font;
-    [Tooltip("조작법 그림의 재료 아이콘")]
-    [SerializeField] private BinFoodLook look;
 
     [Header("모양 (임시)")]
     [SerializeField] private Color panelColor = new Color(0.93f, 0.86f, 0.7f, 0.97f);
@@ -33,7 +31,6 @@ public class PlaytestView : MonoBehaviour
     private GameObject binChoice;     // 칸 수 버튼들
     private GameObject roundChoice;   // 라운드 버튼들과 Back
     private Text panelText;
-    private PlaytestHowTo howTo;
     private PlaytestSettings settings;
     private Button settingsButton;   // 플레이 중 위 오른쪽
     public RectTransform SettingsButton => (RectTransform)settingsButton.transform;   // 약초 쪽지가 이 자리를 피한다
@@ -66,7 +63,7 @@ public class PlaytestView : MonoBehaviour
             hudText.font = font;
     }
 
-    // 위에서부터 글 · 조작법 그림 · 설정 · Enter 안내. 화면마다 필요한 것만 켜고, 판은 켠 것에 맞춰 커지고 작아진다.
+    // 위에서부터 글 · 설정 · Enter 안내. 화면마다 필요한 것만 켜고, 판은 켠 것에 맞춰 커지고 작아진다.
     private void BuildPanel()
     {
         panel = TempUi.CreateImage(transform, "PlaytestPanel", Vector2.zero, Vector2.zero, panelColor);
@@ -80,7 +77,6 @@ public class PlaytestView : MonoBehaviour
         fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         panelText = NewPanelText("Text", panelTextColor);
-        howTo = PlaytestHowTo.Create(panel.transform, font, panelTextColor, look, run.Rules.Levels[0].MeatBins);
         settings = PlaytestSettings.Create(panel.transform, font, 42, panelTextColor, run);
         BuildChoices();
         hintText = NewPanelText("Hint", hintColor);
@@ -164,14 +160,12 @@ public class PlaytestView : MonoBehaviour
         panelText.text = run.State switch
         {
             PlaytestState.Thanks => run.Rules.ThanksText,
-            PlaytestState.Intro => run.Rules.IntroText,
             PlaytestState.Settings or PlaytestState.Playing => "<b>Settings</b>",
             PlaytestState.ChooseBins => $"<b>How many bins?</b>\nFeed the witch until she is full!",
             PlaytestState.ChooseRound => BuildRoundChoice(),
             PlaytestState.RoundResult or PlaytestState.Finished => BuildResult(),
             _ => ""
         };
-        howTo.gameObject.SetActive(run.State == PlaytestState.Intro);
         settings.gameObject.SetActive(run.State == PlaytestState.Settings || run.IsPaused);
         settings.ShowButtons(inGame: run.IsPaused);
         binChoice.SetActive(run.State == PlaytestState.ChooseBins);
@@ -179,8 +173,8 @@ public class PlaytestView : MonoBehaviour
 
         string next = run.State switch
         {
-            PlaytestState.Thanks or PlaytestState.Intro => "continue",
-            PlaytestState.RoundResult => "go to the next round",
+            PlaytestState.Thanks => "continue",
+            PlaytestState.RoundResult => run.InTutorial ? "meet the witch" : "go to the next round",
             PlaytestState.Finished => run.Cleared ? "play again" : "try again",
             _ => ""   // 설정과 칸 수는 버튼으로 (시작 전에는 Enter도 된다)
         };
@@ -190,6 +184,8 @@ public class PlaytestView : MonoBehaviour
 
     private string BuildHud()
     {
+        if (run.InTutorial)
+            return $"Tutorial\nSandwich {run.OrderNumber}/{run.Rules.TutorialStages.Count}";
         var sb = new StringBuilder();
         if (!OneRound)
             sb.AppendLine($"Round {run.RoundIndex + 1}/{run.Rules.Rounds.Count}");   // 칸 수와 도전 횟수는 결과 화면에 나온다
@@ -202,6 +198,8 @@ public class PlaytestView : MonoBehaviour
     // 라운드 하나의 결과와, 이어서 할 라운드의 안내 한 줄.
     private string BuildResult()
     {
+        if (run.InTutorial)
+            return $"<b><color=#3f7a1c>Great! You can make sandwiches!</color></b>\n\nSpeed <b>{run.SecondsPerKey:F2}s</b> per key\n\nSomeone is <b>very hungry</b> in the forest...";
         string title = run.Witch.Result switch
         {
             FeedResult.Full when run.Round.Race => "<color=#3f7a1c>The turtle wins! Forest clear!</color>",

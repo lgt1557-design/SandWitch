@@ -64,6 +64,14 @@ public class PlaytestRound
 [CreateAssetMenu(fileName = "PlaytestRules", menuName = "Sandwich/Playtest Rules")]
 public class PlaytestRules : ScriptableObject
 {
+    [Header("이어지는 진행: 튜토리얼 → 스테이지")]
+    [Tooltip("튜토리얼의 칸 수 (아래 Levels의 번호)")]
+    [SerializeField, Min(0)] private int tutorialLevel = 0;
+    [Tooltip("튜토리얼의 주문 난이도 단계를 나오는 순서대로. 개수가 곧 주문 수이고, 다 만들면 스테이지로 간다. 0 기본 · 2 섞인 순서 · 3 추가 재료")]
+    [SerializeField] private int[] tutorialStages = { 0, 0, 0, 0, 0, 3, 3, 2, 2, 2 };
+    [Tooltip("1스테이지(숲)의 칸 수 (아래 Levels의 번호)")]
+    [SerializeField, Min(0)] private int stageLevel = 1;
+
     [Header("진행")]
     [Tooltip("고른 칸 수로 하는 라운드들. 개수가 곧 라운드 수")]
     [SerializeField] private List<PlaytestRound> rounds = new List<PlaytestRound>
@@ -112,12 +120,12 @@ public class PlaytestRules : ScriptableObject
     [Header("안내 글 (영어, itch.io)")]
     [SerializeField, TextArea(3, 8)] private string thanksText =
         "<b>Thank you for playtesting!</b>\n\nYour play helps us design the levels of SandWitch.";
-    [SerializeField, TextArea(2, 6)] private string introText =
-        "Read the ticket, press the matching ingredients,\nand confirm with <b>Enter</b>!";
 
     public string ThanksText => thanksText;
-    public string IntroText => introText;
 
+    public int TutorialLevel => tutorialLevel;
+    public IReadOnlyList<int> TutorialStages => tutorialStages;
+    public int StageLevel => stageLevel;
     public IReadOnlyList<PlaytestRound> Rounds => rounds;
     public IReadOnlyList<int> OrdersByStage => ordersByStage;
     public int WarmupOrders => warmupOrders;

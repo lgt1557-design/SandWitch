@@ -126,13 +126,21 @@ public class TurtleRaceView : MonoBehaviour
         snore.playOnAwake = false;
         snore.loop = true;
         snore.clip = snoreClip = MakeSnore();
-        ShowRace(false);
+        HideAll();
     }
 
     private void Start()
     {
         run.Changed += AimBoard;
         run.Changed += HideRunners;
+    }
+
+    // 마녀가 없는 때(첫 화면, 튜토리얼)에는 동물도 없다.
+    private void HideAll()
+    {
+        hare.Reset(shown: false);
+        turtle.Reset(shown: false);
+        ShowRace(false);
     }
 
     // 라운드가 끝나거나 그만두면 이 화면은 꺼져서 Update가 돌지 않는다. 3D 동물은 이 화면 밖에 있어 여기서 따로 끈다.
@@ -168,6 +176,8 @@ public class TurtleRaceView : MonoBehaviour
         served = run.Served;
         if (served == 0)
             return;   // 새 라운드
+        if (run.Witch == null)
+            return;   // 튜토리얼: 먹을 이가 없어 도마가 정한 곳으로 날아간다
         if (run.LastToRace)
         {
             board.SendTo = BesideBoard(Camera.main.WorldToScreenPoint((run.Race.Leader == run.Race.Hare ? hareRunner : turtleRunner).WordPosition));
@@ -243,7 +253,12 @@ public class TurtleRaceView : MonoBehaviour
     private void Update()
     {
         if (run.Witch == null)
+        {
+            if (shownWitch != null)
+                HideAll();
+            shownWitch = null;
             return;
+        }
         TurtleRace race = run.Race;
         if (run.Witch != shownWitch)
         {

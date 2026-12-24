@@ -15655,6 +15655,7 @@ RectTransform:
   - {fileID: 1676403116}
   - {fileID: 598471580}
   - {fileID: 2041185464}
+  - {fileID: 565359960}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -29603,6 +29604,76 @@ MonoBehaviour:
   displayName: "\uACE0\uAE30 \uAD6C\uC5ED"
   radius: 2
   viewPoint: {fileID: 755634857}
+--- !u!1 &565359959
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 565359960}
+  - component: {fileID: 565359961}
+  m_Layer: 0
+  m_Name: PlaytestGuide
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &565359960
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 565359959}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &565359961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 565359959}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c679acf67d3e6346ad0d23d1ee662a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlaytestGuideView
+  run: {fileID: 1868614930}
+  controller: {fileID: 1913917038}
+  ticket: {fileID: 1536196257}
+  counter: {fileID: 228391249}
+  witch: {fileID: 186416679}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  shadeColor: {r: 0.063, g: 0.039, b: 0.016, a: 0.9}
+  titleColor: {r: 1, g: 0.878, b: 0.541, a: 1}
+  textColor: {r: 1, g: 1, b: 1, a: 1}
+  detailColor: {r: 0.945, g: 0.894, b: 0.784, a: 1}
+  keyColor: {r: 0.957, g: 0.902, b: 0.769, a: 1}
+  keyEdgeColor: {r: 0.725, g: 0.612, b: 0.404, a: 1}
+  keyInkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
+  holePadding: 16
+  holeRadius: 26
+  witchArea:
+    serializedVersion: 2
+    x: -954
+    y: -178
+    width: 500
+    height: 626
+  fadeSeconds: 0.15
 --- !u!1 &566717054
 GameObject:
   m_ObjectHideFlags: 0
@@ -86778,6 +86849,7 @@ MonoBehaviour:
   startTrack: {fileID: 11400000, guid: 5e2580802418c834c858726213c6abaf, type: 2}
   scenery: {fileID: 919249150}
   forcePaceStage: -1
+  chooseFreely: 0
 --- !u!4 &1868614931
 Transform:
   m_ObjectHideFlags: 0
@@ -94982,7 +95054,6 @@ MonoBehaviour:
   - {fileID: 598471579}
   - {fileID: 1676403115}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
-  look: {fileID: 11400000, guid: 60a1ae8062a425c4d871bc89ba3eab2c, type: 2}
   panelColor: {r: 0.93, g: 0.86, b: 0.7, a: 0.97}
   panelTextColor: {r: 0.25, g: 0.16, b: 0.08, a: 1}
   hintColor: {r: 0.48, g: 0.35, b: 0.16, a: 1}

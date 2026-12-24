@@ -8,19 +8,35 @@ using UnityEngine.InputSystem;
 public enum PlaytestState
 {
     Thanks,        // 감사 인사만 뜬 화면
-    Intro,         // 조작법 한 문장과 그림
     Settings,      // 음악·조리대 스킨 고르기
-    ChooseBins,    // 칸 수 고르기
-    ChooseRound,   // 라운드 고르기. 고르면 바로 시작
+    ChooseBins,    // 확인용(chooseFreely): 칸 수 고르기
+    ChooseRound,   // 확인용: 라운드 고르기. 고르면 바로 시작
     Playing,
-    RoundResult,   // 라운드가 끝남. Enter로 다음 라운드
-    Finished       // 마지막 라운드까지 깼거나 졌다. 깼으면 Enter로 칸 수 고르기, 졌으면 그 라운드를 다시
+    RoundResult,   // 튜토리얼이나 라운드가 끝남. Enter로 다음 라운드
+    Finished       // 마지막 라운드까지 깼거나 졌다. 깼으면 Enter로 첫 화면, 졌으면 그 라운드를 다시
+}
+
+// 지금 알려 줄 것. 보여 주는 일은 PlaytestGuideView가 한다. (시안 1-A)
+public enum PlaytestGuide
+{
+    None,
+    // 처음 나올 때 한 번: 시계와 손을 멈추고, Enter를 누르면 이어서 한다
+    Basics,    // 첫 주문: 주문서와 통 읽는 법
+    Steps,     // 난이도 1단계 주문서 (번호 순서)
+    Mixed,     // 2단계 (섞인 순서)
+    Extra,     // 3단계 (추가 재료)
+    Special,   // 4단계 (메뉴에 없는 샌드위치)
+    Gauge,     // 1라운드 시작 전: 마녀의 게이지
+    // 튜토리얼에서 그 키를 누를 때가 됐을 때: 멈추지 않고, 누르면 사라진다
+    Finish,    // 첫 주문의 조리대를 다 채웠다: Enter
+    Fix        // 처음 틀렸다: Backspace
 }
 
 // 조리대 플레이테스트 한 판의 진행 (기획서 3.3). 순수 타이핑 모드: 주문서가 하나씩 나오고 고기 → 야채만 한다.
-// 칸 수(통 9·12·15·18·21·24·27개)를 고르고, 그 칸 수로 규칙표의 라운드(Rounds)를 고른 것부터 차례로 한다. 지면 그 라운드부터 다시 한다.
+// 튜토리얼(9칸, 마녀 없이 주문만 정해진 수) → 1스테이지(12칸)의 라운드(규칙표의 Rounds)를 차례로 한다. 지면 그 라운드부터 다시 한다. (2026-12-24)
+// 어디까지 왔는지 저장해서, 껐다 켜면 그 라운드부터 이어 한다. 에디터에서 Choose Freely를 켜면 전처럼 칸 수와 라운드를 고른다.
 // 주문은 규칙표(OrdersByStage)의 개수대로 난이도를 섞어서 끝없이 낸다. 샌드위치를 먹여 마녀의 게이지(WitchHunger)를 가득 채우면 라운드를 깬다. (2026-12-23)
-// 칸 수와 라운드 고르기 말고는 모두 Enter로 넘긴다. 조리대에서 나갈 수 없다: 매장(ShopController) 없이 작업 화면 카메라가 가만히 있고 통이 뒤집혀 고기 ↔ 야채가 바뀐다.
+// 설정과 고르기 말고는 모두 Enter로 넘긴다. 조리대에서 나갈 수 없다: 매장(ShopController) 없이 작업 화면 카메라가 가만히 있고 통이 뒤집혀 고기 ↔ 야채가 바뀐다.
 // 제조 자체(입력·재고·판정)는 MakingController·MakingLine이 하고, 여기서는 진행·점수·기록만 맡는다.
 public class PlaytestRun : MonoBehaviour
 {
@@ -45,6 +61,10 @@ public class PlaytestRun : MonoBehaviour
     [SerializeField] private SkinSceneryView scenery;
     [Tooltip("확인용: 0 이상이면 점수와 상관없이 이 단계. -1이면 초당 점수를 따른다")]
     [SerializeField] private int forcePaceStage = -1;
+    [Tooltip("확인용: 칸 수와 라운드를 골라서 한다. 에디터에서만 듣고, 빌드는 언제나 튜토리얼부터 이어진다")]
+    [SerializeField] private bool chooseFreely;
+
+    private const string ProgressKey = "PlaytestProgress";   // 이어 할 라운드 번호 (1부터). 없으면 튜토리얼부터
 
     private ScorePace pace;   // 최근 초당 점수와 단계. 음악과 풍경이 같이 따른다
     private KeyPlan keyPlan;  // 이 칸 수의 키 연습 계획. 규칙을 끄면 null (완전 무작위)
@@ -57,7 +77,7 @@ public class PlaytestRun : MonoBehaviour
     private readonly List<PlaytestRecord> records = new List<PlaytestRecord>();
     private PlaytestFile roundFile;
     private readonly List<int> stageOrder = new List<int>();   // 이 라운드 주문들의 난이도 단계 (섞은 순서). 다 내면 뒤에 더 붙인다
-    // (칸 수의 번호, 라운드)마다: 몇 판째인가, 가장 빨리 깬 시간(초)
+    // (칸 수의 번호, 라운드 번호)마다: 몇 판째인가, 가장 빨리 깬 시간(초)
     private readonly Dictionary<(int level, int round), int> attempts = new Dictionary<(int level, int round), int>();
     private readonly Dictionary<(int level, int round), float> bestTimes = new Dictionary<(int level, int round), float>();
     private int stateFrame;   // 상태가 바뀐 프레임. 라운드를 끝낸 바로 그 Enter로 다음 화면을 넘기지 않으려고
@@ -65,6 +85,11 @@ public class PlaytestRun : MonoBehaviour
     private float roundSeconds;
     private int roundPressed, roundWrong, roundBackspaces, roundLostStars, roundBugs, roundChased;   // 기록용. 확정하지 않은 조리대의 키도 센다 (별은 확정한 것만)
     private float stateTime;
+    private readonly Queue<PlaytestGuide> lessons = new Queue<PlaytestGuide>();         // 지금 보여 주는 안내와 그다음 안내들. 비었으면 게임이 흐른다
+    private readonly HashSet<PlaytestGuide> learned = new HashSet<PlaytestGuide>();   // 이미 본 안내. 다시 해도 또 나오지 않는다
+    private float lessonTime;      // 지금 안내가 뜬 시각
+    private bool lessonRead;       // Enter를 눌렀다. 같은 Enter가 조리하는 손에도 가므로 다음 Update에서 이어 한다
+    private float tutorialSeconds;   // 튜토리얼을 시작하고 지난 시간. 라운드의 시간은 마녀가 잰다
     private Sandwich lastSandwich;   // 마지막으로 확정한 조리대의 샌드위치. 완성되면 이것으로 점수를 낸다
     private int sandwichKeys;        // 그 샌드위치에 맞게 넣은 키 수 (두 조리대의 합)
     private InputAction pauseAction;   // Esc: 게임 중 설정창 열고 닫기
@@ -78,18 +103,23 @@ public class PlaytestRun : MonoBehaviour
     public bool IsPaused { get; private set; }    // 게임 중 설정창이 떠 있다. 시간과 타이핑이 멈춘다
     public int LevelIndex { get; private set; }   // 고른 칸 수 (rules.Levels의 번호)
     public int RoundIndex { get; private set; }   // 0부터
+    public bool InTutorial { get; private set; }  // 만드는 법만 익힌다: 마녀·시간 제한·벌칙이 없다 (RoundIndex는 0)
+    public int RoundNumber => InTutorial ? 0 : RoundIndex + 1;   // 기록에 쓰는 번호. 튜토리얼은 0
+    public bool FreeChoice => Application.isEditor && chooseFreely;
+    public int SavedRound => FreeChoice ? 0 : Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey, 0), 0, rules.Rounds.Count);   // 이어 할 라운드 번호. 0이면 튜토리얼부터
     public PlaytestLevel Level => rules.Levels[LevelIndex];
     private int Stage => stageOrder[stageIndex];     // 다음에 낼 보통 주문의 난이도 단계
     private int stageIndex;                          // stageOrder의 몇 번째인가
     public int OrderNumber { get; private set; }     // 이 라운드에서 낸 주문 수 = 지금 주문의 번호 (1부터)
     public int RoundScore { get; private set; }
-    public WitchHunger Witch { get; private set; }   // 지금 라운드의 마녀. 시작 전에는 null
+    public WitchHunger Witch { get; private set; }   // 지금 라운드의 마녀. 시작 전과 튜토리얼에서는 null
     public int SandwichesFed { get; private set; }   // 이 라운드에서 먹인 샌드위치 수
     // 이 라운드에서 키 하나에 걸린 평균 시간(초). 맞게 넣은 키만 세므로 틀리면 느려진다. 확정한 조리대만 센다. 난이도(소화력)를 맞추는 기준. 아직 없으면 0
     public float SecondsPerKey => roundKeys > 0 ? roundSeconds / roundKeys : 0f;
     public int LastScore { get; private set; }       // 마지막 샌드위치의 점수와 별
     public int LastStars { get; private set; }
-    public bool Cleared => Witch != null && Witch.Result == FeedResult.Full;
+    public bool Cleared => InTutorial ? Served >= rules.TutorialStages.Count : Witch != null && Witch.Result == FeedResult.Full;
+    private float Elapsed => InTutorial ? tutorialSeconds : Witch.Elapsed;
     public int BackspacePenalties { get; private set; }   // 이 라운드에서 Backspace 벌칙을 받은 횟수
     public const Key SleepyKey = Key.LeftBracket;    // 4라운드: 진정제
     public const Key ZippyKey = Key.RightBracket;    // 4라운드: 각성제
@@ -99,10 +129,14 @@ public class PlaytestRun : MonoBehaviour
     public int Served { get; private set; }          // 이 라운드에서 완성한 샌드위치 수 (누가 먹었든)
     public TicketBug Bug { get; private set; }   // 지금 조리대의 주문서에 붙은 벌레. 벌레가 없는 라운드면 null
     public PlaytestRound Round => rules.Rounds[RoundIndex];
-    public PlaytestRound NextRound => RoundIndex + 1 < rules.Rounds.Count ? rules.Rounds[RoundIndex + 1] : null;
+    public PlaytestRound NextRound => InTutorial ? rules.Rounds[0] : RoundIndex + 1 < rules.Rounds.Count ? rules.Rounds[RoundIndex + 1] : null;
     public IReadOnlyList<PlaytestRecord> Records => records;
-    public int Attempt => attempts.TryGetValue((LevelIndex, RoundIndex), out int n) ? n : 0;   // 지금 칸 수의 지금 라운드에 몇 번째 도전인가
-    public float BestTime => bestTimes.TryGetValue((LevelIndex, RoundIndex), out float s) ? s : float.MaxValue;   // 아직 못 깼으면 MaxValue
+    public int Attempt => attempts.TryGetValue((LevelIndex, RoundNumber), out int n) ? n : 0;   // 지금 칸 수의 지금 라운드에 몇 번째 도전인가
+    public float BestTime => bestTimes.TryGetValue((LevelIndex, RoundNumber), out float s) ? s : float.MaxValue;   // 아직 못 깼으면 MaxValue
+
+    // 지금 화면에 띄울 안내
+    public PlaytestGuide Guide =>
+        State != PlaytestState.Playing || IsPaused ? PlaytestGuide.None : lessons.Count > 0 ? lessons.Peek() : InTutorial ? KeyHint() : PlaytestGuide.None;
 
     public event Action Changed;   // 화면이 다시 그린다
 
@@ -169,15 +203,20 @@ public class PlaytestRun : MonoBehaviour
     {
         if (controller.IsInZone)
             ShowCounter(controller.CurrentZone);
+        if (lessonRead)
+            FinishLesson();
         if (State == PlaytestState.Playing && Race != null)
             FollowRace();
-        if (State == PlaytestState.Playing && !InScene)
+        if (State == PlaytestState.Playing && !InScene && lessons.Count == 0)
         {
             pace.Tick(Time.deltaTime);   // 설정창이 떠 있으면 시간이 멈춰 있다
-            Witch.Tick(Time.deltaTime);
+            if (InTutorial)
+                tutorialSeconds += Time.deltaTime;
+            else
+                Witch.Tick(Time.deltaTime);
             UpdateBug();
         }
-        if (State == PlaytestState.Playing && Witch.Result != FeedResult.None)
+        if (State == PlaytestState.Playing && Witch != null && Witch.Result != FeedResult.None)
             EndRound();
         ShowPace();
     }
@@ -215,15 +254,21 @@ public class PlaytestRun : MonoBehaviour
         Changed?.Invoke();
     }
 
-    // 하던 판을 그만두고 칸 수부터 다시 고른다. (구현 중 결정 2026-12-22)
+    // 하던 판을 그만두고 그 라운드(튜토리얼이면 튜토리얼)를 처음부터 다시 한다. 골라서 하는 중이면 칸 수부터 다시 고른다.
     public void Retry()
     {
         if (State != PlaytestState.Playing)
             return;
         SetPaused(false);
         RecordQuit();
-        ClearCounter(LevelIndex);
-        SetState(PlaytestState.ChooseBins);
+        if (FreeChoice)
+        {
+            ClearCounter(LevelIndex);
+            SetState(PlaytestState.ChooseBins);
+            return;
+        }
+        pace.Reset();
+        StartRound(RoundIndex, InTutorial);
     }
 
     // 게임 끄기. 웹(itch.io)에서는 스스로 창을 닫을 수 없어서 첫 화면으로 간다.
@@ -246,7 +291,48 @@ public class PlaytestRun : MonoBehaviour
     private void ReturnToFirstScreen()
     {
         ClearCounter(0);
+        InTutorial = false;
+        Witch = null;
         SetState(PlaytestState.Thanks);
+    }
+
+    // 설정 화면의 Start: 하던 곳이 있으면 그 라운드부터, 없으면 튜토리얼부터.
+    private void StartGame()
+    {
+        if (FreeChoice)
+            SetState(PlaytestState.ChooseBins);
+        else if (SavedRound > 0)
+        {
+            // 이어 하는 사람은 앞에서 본 안내를 건너뛴다. 스페셜과 게이지는 1라운드에서 처음 나온다.
+            learned.UnionWith((PlaytestGuide[])Enum.GetValues(typeof(PlaytestGuide)));
+            if (SavedRound == 1)
+                learned.ExceptWith(new[] { PlaytestGuide.Special, PlaytestGuide.Gauge });
+            StartStage(SavedRound - 1);
+        }
+        else
+            StartTutorial();
+    }
+
+    // 설정 화면의 New Game: 다른 사람이 이어서 하거나 처음부터 하고 싶을 때.
+    public void NewGame()
+    {
+        if (State == PlaytestState.Settings && !FreeChoice)
+            StartTutorial();
+    }
+
+    private void StartTutorial()
+    {
+        learned.Clear();
+        LevelIndex = rules.TutorialLevel;
+        PlanKeys();
+        StartRound(0, tutorial: true);
+    }
+
+    private void StartStage(int roundIndex)
+    {
+        LevelIndex = rules.StageLevel;
+        PlanKeys();
+        StartRound(roundIndex);
     }
 
     // 칸 수를 고르면 라운드를 고르러 간다.
@@ -302,20 +388,23 @@ public class PlaytestRun : MonoBehaviour
         switch (State)
         {
             case PlaytestState.Thanks:
-                SetState(PlaytestState.Intro);
-                break;
-            case PlaytestState.Intro:
                 SetState(PlaytestState.Settings);
                 break;
             case PlaytestState.Settings:
-                SetState(PlaytestState.ChooseBins);
+                StartGame();
+                break;
+            case PlaytestState.Playing when lessons.Count > 0:
+                // 앞 주문을 끝낸 Enter나 치던 손으로 안내를 못 보고 넘어가지 않게 잠깐 기다린다
+                lessonRead = !IsPaused && Time.time - lessonTime >= rules.ResultHoldSeconds;
                 break;
             case PlaytestState.Playing when InScene && !IsPaused:
                 Race.SkipScene();   // 다음 Update가 이어서 한다
                 break;
             case PlaytestState.Finished when ResultShown:
-                if (Cleared)
+                if (Cleared && FreeChoice)
                     SetState(PlaytestState.ChooseBins);
+                else if (Cleared)
+                    ReturnToFirstScreen();
                 else
                 {
                     pace.Reset();
@@ -323,7 +412,10 @@ public class PlaytestRun : MonoBehaviour
                 }
                 break;
             case PlaytestState.RoundResult when ResultShown:
-                StartRound(RoundIndex + 1);
+                if (InTutorial)
+                    StartStage(0);
+                else
+                    StartRound(RoundIndex + 1);
                 break;
         }
     }
@@ -332,27 +424,32 @@ public class PlaytestRun : MonoBehaviour
     private bool ResultShown => Time.time - stateTime >= rules.ResultHoldSeconds;
 
     // 라운드를 준비하고 바로 첫 주문을 낸다.
-    private void StartRound(int index)
+    private void StartRound(int index, bool tutorial = false)
     {
         RoundIndex = index;
+        InTutorial = tutorial;
+        SaveProgress(RoundNumber);
         ClearCounter(LevelIndex);
         stageOrder.Clear();
-        AddStages(rules.WarmupOrders);
+        if (tutorial)
+            stageOrder.AddRange(rules.TutorialStages);
+        else
+            AddStages(rules.WarmupOrders);
         stageIndex = OrderNumber = 0;
         RoundScore = 0;
         SandwichesFed = Served = LastScore = LastStars = BackspacePenalties = 0;
-        attempts[(LevelIndex, RoundIndex)] = Attempt + 1;
+        attempts[(LevelIndex, RoundNumber)] = Attempt + 1;
         roundKeys = 0;
-        roundSeconds = 0f;
+        roundSeconds = tutorialSeconds = 0f;
         roundPressed = roundWrong = roundBackspaces = roundLostStars = roundBugs = roundChased = 0;
         Bug = null;
-        Race = Round.Race ? new TurtleRace(rules.Race) : null;
+        Race = !tutorial && Round.Race ? new TurtleRace(rules.Race) : null;
         racePhase = RacePhase.Entrance;
         Herb = Herb.None;
         LastToRace = false;
         Array.Clear(roundHerbs, 0, roundHerbs.Length);
         roundNaps = 0;
-        Witch = new WitchHunger(rules.Witch, DigestRate, endless: Round.Race);
+        Witch = tutorial ? null : new WitchHunger(rules.Witch, DigestRate, endless: Round.Race);
         pace.StartRound();
         if (TypingMeter.Active != null)
             TypingMeter.Active.Clear();   // 앞 라운드의 타수가 섞이지 않게
@@ -363,7 +460,80 @@ public class PlaytestRun : MonoBehaviour
             controller.LeaveZone();   // 장면이 끝나면 다시 들어온다. 한 번 들어갔다 나와야 처음에 떠 있는 회색 키 격자가 꺼진다
             return;
         }
-        AddOrder();
+        if (RoundNumber == 1)
+            Teach(PlaytestGuide.Gauge);
+        if (lessons.Count == 0)
+            AddOrder();   // 게이지 안내가 있으면 첫 주문은 안내가 끝난 뒤에 나온다
+    }
+
+    // ---------- 안내 ----------
+
+    // 처음 보는 것이면 게임을 멈추고 알려 준다. 라운드를 골라서 하는 확인용에서는 띄우지 않는다.
+    private void Teach(PlaytestGuide lesson)
+    {
+        if (FreeChoice || learned.Contains(lesson))
+            return;
+        lessons.Enqueue(lesson);
+        lessonTime = Time.time;
+        controller.HandsOff = true;
+        PauseMeter();
+    }
+
+    private void FinishLesson()
+    {
+        lessonRead = false;
+        if (lessons.Count == 0)
+            return;
+        learned.Add(lessons.Dequeue());
+        lessonTime = Time.time;
+        if (lessons.Count > 0)
+            return;
+        // 안내는 주문을 시작할 때만 뜬다. 읽은 시간이 기록과 빠르기에 섞이지 않게 여기서부터 잰다.
+        controller.HandsOff = false;
+        controller.CurrentStation.RestartClock(Time.time);
+        keyLog.StartZone(Time.time);
+        PauseMeter();
+        if (OrderNumber == 0)
+            AddOrder();
+    }
+
+    private void ClearLessons()
+    {
+        lessons.Clear();
+        lessonRead = false;
+        controller.HandsOff = false;
+    }
+
+    private static PlaytestGuide LessonOf(int stage) => stage switch
+    {
+        1 => PlaytestGuide.Steps,
+        2 => PlaytestGuide.Mixed,
+        3 => PlaytestGuide.Extra,
+        OrderShape.SpecialStage => PlaytestGuide.Special,
+        _ => PlaytestGuide.Basics
+    };
+
+    // 튜토리얼: Enter와 Backspace는 눌러야 하는 바로 그때 알려 준다.
+    private PlaytestGuide KeyHint()
+    {
+        WorkSession session = controller.IsInZone ? controller.CurrentStation.Session : null;
+        if (session == null)
+            return PlaytestGuide.None;
+        if (OrderNumber == 1 && session.IsExact)
+            return PlaytestGuide.Finish;
+        return roundBackspaces == 0 && session.LastIsWrong ? PlaytestGuide.Fix : PlaytestGuide.None;
+    }
+
+    // 여기부터 이어 할 수 있게 적어 둔다. 0이면 지운다 (튜토리얼부터).
+    private void SaveProgress(int roundNumber)
+    {
+        if (FreeChoice)
+            return;
+        if (roundNumber > 0)
+            PlayerPrefs.SetInt(ProgressKey, roundNumber);
+        else
+            PlayerPrefs.DeleteKey(ProgressKey);
+        PlayerPrefs.Save();
     }
 
     // ---------- 4라운드: 토끼와 거북이 ----------
@@ -413,6 +583,8 @@ public class PlaytestRun : MonoBehaviour
     private void Serve()
     {
         Served++;
+        if (InTutorial)
+            return;   // 먹을 이가 없다. 만들기만 한다
         LastToRace = Witch.Asleep;
         if (LastToRace)
         {
@@ -431,6 +603,7 @@ public class PlaytestRun : MonoBehaviour
     private void ClearCounter(int index)
     {
         LevelIndex = index;
+        ClearLessons();
         controller.LeaveZone();   // 하는 중에 다시 시작할 수도 있다(Retry)
         controller.StartNewDay();
         line.StartNewDay();
@@ -458,6 +631,7 @@ public class PlaytestRun : MonoBehaviour
         keyLog.StartZone(Time.time);
         OrderNumber++;
         line.TryAddOrder(recipe, Array.Empty<IngredientData>(), null, out _, shape);
+        Teach(LessonOf(shape.Stage));
         Changed?.Invoke();
     }
 
@@ -476,7 +650,7 @@ public class PlaytestRun : MonoBehaviour
         if (!right && session != null && session.Order.InOrder
             && session.ExpectedNext() is IngredientData item && keyOf.TryGetValue(item, out Key wanted))
             expected = wanted.ToString();
-        string context = string.Join(",", RoundIndex + 1, Level.BinCount, Attempt, keyPlan != null ? 1 : 0,
+        string context = string.Join(",", RoundNumber, Level.BinCount, Attempt, keyPlan != null ? 1 : 0,
                                      controller.CurrentStation.Current?.Order.Shape.Stage ?? Stage, OrderNumber, controller.CurrentZone);
         keyLog.AddKey(context, key, newKeys.Contains(key), right, expected, Time.time);
     }
@@ -493,7 +667,7 @@ public class PlaytestRun : MonoBehaviour
         if (State != PlaytestState.Playing)
             return;
         roundBackspaces++;
-        if (Round.BackspacePenalty == 0 || Witch.Asleep)
+        if (InTutorial || Round.BackspacePenalty == 0 || Witch.Asleep)
             return;
         BackspacePenalties++;
         Witch.Lose(Round.BackspacePenalty);
@@ -515,10 +689,10 @@ public class PlaytestRun : MonoBehaviour
         pace.Add(points);
 
         TypingMeter meter = TypingMeter.Active;
-        var record = new PlaytestRecord(RoundIndex + 1, Level.BinCount, Attempt, keyPlan != null, work.Sandwich.Order.Shape.Stage, OrderNumber,
+        var record = new PlaytestRecord(RoundNumber, Level.BinCount, Attempt, keyPlan != null, work.Sandwich.Order.Shape.Stage, OrderNumber,
                                         work, controller.LastGrade, controller.Combo.Combo,
                                         meter != null ? meter.KeysPerMinute : -1f, meter != null ? meter.Accuracy : -1f,
-                                        points, pace.Average, pace.Stage, Witch.Fullness,
+                                        points, pace.Average, pace.Stage, Witch != null ? Witch.Fullness : 0f,
                                         Bug == null ? BugCase.None : Bug.Case, Bug != null && Bug.Chased);
         records.Add(record);
         Debug.Log($"[플레이테스트] {record.ToCsv()}");
@@ -538,7 +712,7 @@ public class PlaytestRun : MonoBehaviour
         LastScore = rules.ScoreOf(lastSandwich, sandwichKeys);
         RoundScore += LastScore;
         Serve();
-        if (Witch.Result != FeedResult.None)
+        if (InTutorial ? Cleared : Witch.Result != FeedResult.None)
         {
             EndRound();
             return;
@@ -554,7 +728,7 @@ public class PlaytestRun : MonoBehaviour
     // 조리대를 새로 맡을 때마다 벌레를 새로 뽑는다.
     private void UpdateBug()
     {
-        WorkSession session = Round.Bugs && controller.IsInZone ? controller.CurrentStation.Session : null;
+        WorkSession session = !InTutorial && Round.Bugs && controller.IsInZone ? controller.CurrentStation.Session : null;
         if (session == null)
         {
             Bug = null;
@@ -590,11 +764,11 @@ public class PlaytestRun : MonoBehaviour
     private void RecordRound(string result)
     {
         static string F(float value, string format) => value.ToString(format, CultureInfo.InvariantCulture);
-        string digest = string.Join("/", rules.Witch.DigestPerSecond.Select(d => F(d * DigestRate, "F1")));
-        string row = string.Join(",", RoundIndex + 1, Level.BinCount, Attempt, result,
-                                 F(Witch.Elapsed, "F1"), F(Witch.Fullness, "F2"), SandwichesFed, RoundScore,
+        string digest = string.Join("/", rules.Witch.DigestPerSecond.Select(d => F(InTutorial ? 0f : d * DigestRate, "F1")));
+        string row = string.Join(",", RoundNumber, Level.BinCount, Attempt, result,
+                                 F(Elapsed, "F1"), F(InTutorial ? 0f : Witch.Fullness, "F2"), InTutorial ? Served : SandwichesFed, RoundScore,
                                  F(roundSeconds > 0f ? roundKeys / roundSeconds : 0f, "F2"),
-                                 roundPressed, roundWrong, roundBackspaces, roundLostStars, digest, Round.BackspacePenalty, roundBugs, roundChased,
+                                 roundPressed, roundWrong, roundBackspaces, roundLostStars, digest, InTutorial ? 0 : Round.BackspacePenalty, roundBugs, roundChased,
                                  Race != null ? Race.Turtle.Eaten : 0, Race != null ? Race.Hare.Eaten : 0,
                                  roundNaps, string.Join(",", roundHerbs));
         roundFile.Append(new[] { row });
@@ -613,10 +787,14 @@ public class PlaytestRun : MonoBehaviour
     private void EndRound()
     {
         controller.LeaveZone();
-        RecordRound(Witch.Result.ToString());
+        RecordRound(InTutorial ? "Done" : Witch.Result.ToString());
 
         if (Cleared)
-            bestTimes[(LevelIndex, RoundIndex)] = Mathf.Min(BestTime, Witch.Elapsed);
+        {
+            bestTimes[(LevelIndex, RoundNumber)] = Mathf.Min(BestTime, Elapsed);
+            // 결과 화면에서 꺼도 깬 라운드를 다시 하지 않게. 다 깼으면 처음부터
+            SaveProgress(NextRound != null ? RoundNumber + 1 : 0);
+        }
         SetState(Cleared && NextRound != null ? PlaytestState.RoundResult : PlaytestState.Finished);
     }
 
@@ -637,10 +815,10 @@ public class PlaytestRun : MonoBehaviour
         Changed?.Invoke();
     }
 
-    // 화면을 읽거나 장면을 보는 동안은 타수를 재지 않는다.
+    // 화면이나 안내를 읽거나 장면을 보는 동안은 타수를 재지 않는다.
     private void PauseMeter()
     {
         if (TypingMeter.Active != null)
-            TypingMeter.Active.Paused = State != PlaytestState.Playing || InScene;
+            TypingMeter.Active.Paused = State != PlaytestState.Playing || InScene || lessons.Count > 0;
     }
 }

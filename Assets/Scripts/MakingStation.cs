@@ -96,6 +96,9 @@ public class MakingStation
         LeftAt = now;
     }
 
+    // 지금부터 만들기 시작한 것으로 친다 (안내를 읽은 시간을 빼려고).
+    public void RestartClock(float now) => ClaimedAt = now;
+
     // 닫힌 칸이나 빈 칸을 눌렀다.
     public void RecordMissedKey() => Session?.RecordWrongKey();
 

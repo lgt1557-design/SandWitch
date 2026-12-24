@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // 플레이테스트 설정창의 내용 (기획서 3.3). 마우스로 고른다:
 //   Music    < Bossa Nova >   < Cafe 1 >
 //   Counter  < Sand >
-//                [Start]                     (시작 전)
+//        [Start]  또는  [Continue]  [New Game]   (시작 전. 하던 곳이 있으면 둘)
 //      [Resume]  [Retry]  [Quit]            (게임 중, Esc)
 // 고르기만 한다. 고른 값의 주인은 TypingMusic(음악)과 CounterSkins(스킨)이고 저장도 거기서 한다.
 // PlaytestView가 만들고, 설정 화면이나 게임 중 설정창일 때만 켠다.
@@ -31,7 +31,10 @@ public class PlaytestSettings : MonoBehaviour
     private Text genreText;
     private Text trackText;
     private Text skinText;
-    private GameObject beforeButtons;   // 시작 전: Start
+    private PlaytestRun run;
+    private GameObject beforeButtons;   // 시작 전: Start, 하던 곳이 있으면 Continue와 New Game
+    private Button startButton;
+    private Button newGameButton;
     private GameObject inGameButtons;   // 게임 중: Resume, Retry, Quit
     private TypingMusic music;
     private CounterSkins skins;
@@ -48,7 +51,8 @@ public class PlaytestSettings : MonoBehaviour
         settings.font = font;
         settings.fontSize = fontSize;
         settings.textColor = textColor;
-        settings.Build(run);
+        settings.run = run;
+        settings.Build();
         return settings;
     }
 
@@ -56,9 +60,13 @@ public class PlaytestSettings : MonoBehaviour
     {
         beforeButtons.SetActive(!inGame);
         inGameButtons.SetActive(inGame);
+        bool saved = run.SavedRound > 0;
+        startButton.GetComponentInChildren<Text>().text = saved ? "Continue" : "Start";
+        ((RectTransform)startButton.transform).anchoredPosition = saved ? new Vector2(-170f, 0f) : Vector2.zero;
+        newGameButton.gameObject.SetActive(saved);
     }
 
-    private void Build(PlaytestRun run)
+    private void Build()
     {
         music = TypingMusic.Active;
         skins = CounterSkins.Active;
@@ -77,7 +85,8 @@ public class PlaytestSettings : MonoBehaviour
 
         var big = new Vector2(300f, 92f);
         beforeButtons = ButtonRow("BeforeButtons");
-        CreateButton(beforeButtons.transform, "Start", Vector2.zero, big, StartColor, font, fontSize, run.Continue);
+        startButton = CreateButton(beforeButtons.transform, "Start", Vector2.zero, big, StartColor, font, fontSize, run.Continue);
+        newGameButton = CreateButton(beforeButtons.transform, "New Game", new Vector2(170f, 0f), big, ButtonColor, font, fontSize, run.NewGame);
         inGameButtons = ButtonRow("InGameButtons");
         CreateButton(inGameButtons.transform, "Resume", new Vector2(-340f, 0f), big, StartColor, font, fontSize, () => run.SetPaused(false));
         CreateButton(inGameButtons.transform, "Retry", Vector2.zero, big, ButtonColor, font, fontSize, run.Retry);

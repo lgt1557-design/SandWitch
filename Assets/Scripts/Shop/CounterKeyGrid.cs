@@ -178,6 +178,26 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     // 조리대 모형을 통째로 보이거나 숨긴다. 같은 자리에 겹친 조리대를 바꿀 때 쓴다 (CounterFlip). 도마는 그대로 둔다.
     public void SetShown(bool on) => body.transform.parent.gameObject.SetActive(on);
 
+    // 열린 통들이 화면에서 차지하는 네모 (픽셀). 안내 화면이 비출 자리를 물어본다.
+    public Rect OpenBinsOnScreen()
+    {
+        Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
+        foreach (Slot slot in slots.Values)
+        {
+            if (!slot.Open)
+                continue;
+            Bounds bounds = slot.Wood[0].bounds;
+            for (int i = 0; i < 8; i++)
+            {
+                var side = new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1);
+                Vector2 point = viewCamera.WorldToScreenPoint(bounds.center + Vector3.Scale(bounds.extents, side));
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
+        }
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+
     // 열린 통을 가로축으로 돌린다. 0이 제자리.
     public void TurnOpenBins(float degrees)
     {
