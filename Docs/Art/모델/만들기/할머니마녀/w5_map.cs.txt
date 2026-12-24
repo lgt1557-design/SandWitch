@@ -1,0 +1,105 @@
+// 게임 카메라에서 본 마녀와 질감 칸의 대응표를 뽑는다 (scr.raw, uv.raw, uvf.raw). Unity MCP의 RunCommand로 차례로 실행. 씬은 바꾸지 않는다.
+// 앉은 자세나 카메라 자리가 바뀌면 다시 뽑는다. 저장 폴더(dir)는 쓰는 곳에 맞춘다.
+
+using UnityEngine;
+using UnityEditor;
+using UnityEngine.Rendering;
+using System.IO;
+using System.Linq;
+internal class CommandScript : IRunCommand
+{
+    const string Src = @"Shader ""Hidden/WitchMap"" { SubShader { Cull Off ZTest LEqual ZWrite On
+CGINCLUDE
+#include ""UnityCG.cginc""
+float4x4 _M; float4x4 _VP; float4x4 _GVP; float3 _Eye; float _Slot;
+struct A { float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; };
+struct V { float4 cs:SV_POSITION; float4 clip:TEXCOORD0; float2 uv:TEXCOORD1; float3 n:TEXCOORD2; float3 w:TEXCOORD3; };
+V base(A v){ V o; float4 w=mul(_M,float4(v.p.xyz,1)); o.w=w.xyz; o.clip=mul(_VP,w); o.uv=v.uv; o.n=normalize(mul((float3x3)_M,v.n)); o.cs=0; return o; }
+ENDCG
+Pass { CGPROGRAM
+#pragma vertex vert
+#pragma fragment frag
+V vert(A v){ V o=base(v); o.cs=mul(_GVP,float4(o.w,1)); return o; }
+float4 frag(V i):SV_Target { return float4(i.uv,_Slot,i.clip.w); }
+ENDCG }
+Pass { ZTest Always CGPROGRAM
+#pragma vertex vert
+#pragma fragment frag
+V vert(A v){ V o=base(v); o.cs=float4(v.uv.x*2-1,1-v.uv.y*2,0.5,1); return o; }
+float4 frag(V i):SV_Target { return float4(i.clip.xy/i.clip.w*0.5+0.5, i.clip.w, dot(normalize(i.n),normalize(_Eye-i.w))); }
+ENDCG }
+} }";
+    public void Execute(ExecutionResult result)
+    {
+        string dir = "C:/Users/503-18/AppData/Local/Temp/claude/s/808387512650/scratchpad/";
+        var cam = Camera.main;
+        var run = Object.FindFirstObjectByType<PlaytestRun>(FindObjectsInactive.Include);
+        var view = ((ShopZone)new SerializedObject(run).FindProperty("meatCounter").objectReferenceValue).ViewPoint;
+        var skin = Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).First(r => r.name == "Char_Granny");
+        var mesh = new UnityEngine.Mesh(); skin.BakeMesh(mesh, true);
+        var shader = ShaderUtil.CreateShaderAsset(Src, true);
+        foreach (var m in ShaderUtil.GetShaderMessages(shader)) result.Log(m.message);
+        var mat = new Material(shader);
+        // 화면의 마녀 부분만 크게: 가로 0~0.215, 세로 0.42~0.91
+        float x0 = 0f, x1 = 0.215f, y0 = 0.42f, y1 = 0.91f;
+        var crop = Matrix4x4.identity;
+        crop.m00 = 1 / (x1 - x0); crop.m03 = -(x0 + x1 - 1) / (x1 - x0); crop.m11 = 1 / (y1 - y0); crop.m13 = -(y0 + y1 - 1) / (y1 - y0);
+        var P = crop * Matrix4x4.Perspective(cam.fieldOfView, 16f / 9f, cam.nearClipPlane, cam.farClipPlane);
+        var V = Matrix4x4.Scale(new Vector3(1, 1, -1)) * Matrix4x4.TRS(view.position, view.rotation, Vector3.one).inverse;
+        mat.SetMatrix("_M", skin.transform.localToWorldMatrix); mat.SetMatrix("_VP", P * V); mat.SetMatrix("_GVP", GL.GetGPUProjectionMatrix(P, true) * V); mat.SetVector("_Eye", view.position);
+        System.Action<int, int, int, string> dump = (w, h, pass, file) =>
+        {
+            var rt = new RenderTexture(w, h, 32, RenderTextureFormat.ARGBFloat); rt.Create();
+            var cb = new CommandBuffer(); cb.SetRenderTarget(rt); cb.ClearRenderTarget(true, true, new Color(-1, -1, -1, -1));
+            for (int s = 0; s < mesh.subMeshCount; s++) { if (pass == 1 && s > 0) break; var block = new MaterialPropertyBlock(); block.SetFloat("_Slot", s); cb.DrawMesh(mesh, Matrix4x4.identity, mat, s, pass, block); }
+            Graphics.ExecuteCommandBuffer(cb); RenderTexture.active = rt;
+            var t = new Texture2D(w, h, TextureFormat.RGBAFloat, false, true); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(false);
+            File.WriteAllBytes(dir + file, t.GetRawTextureData()); RenderTexture.active = null;
+            Object.DestroyImmediate(t); rt.Release(); Object.DestroyImmediate(rt); cb.Release();
+        };
+        dump(2064, 2645, 0, "scr.raw"); dump(4096, 4096, 1, "uv.raw");
+        Object.DestroyImmediate(mat); Object.DestroyImmediate(shader); Object.DestroyImmediate(mesh);
+        result.Log("ok sub " + skin.sharedMesh.subMeshCount + " dirty " + UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty);
+    }
+}
+
+// ---- 다음 명령 ----
+
+using UnityEngine;
+using UnityEditor;
+using UnityEngine.Rendering;
+using System.IO;
+using System.Linq;
+internal class CommandScript : IRunCommand
+{
+    const string Src = @"Shader ""Hidden/WitchMapF"" { SubShader { Cull Off ZTest Always ZWrite Off Pass { CGPROGRAM
+#pragma vertex vert
+#pragma fragment frag
+#include ""UnityCG.cginc""
+float4x4 _M; float4x4 _VP; float3 _Eye;
+struct A { float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; };
+struct V { float4 cs:SV_POSITION; float4 clip:TEXCOORD0; float3 n:TEXCOORD2; float3 w:TEXCOORD3; };
+V vert(A v){ V o; float4 w=mul(_M,float4(v.p.xyz,1)); o.w=w.xyz; o.clip=mul(_VP,w); o.n=normalize(mul((float3x3)_M,v.n)); o.cs=float4(v.uv.x*2-1,1-v.uv.y*2,0.5,1); return o; }
+float4 frag(V i):SV_Target { return float4(i.clip.xy/i.clip.w*0.5+0.5, i.clip.w, dot(normalize(i.n),normalize(_Eye-i.w))); }
+ENDCG } } }";
+    public void Execute(ExecutionResult result)
+    {
+        string dir = "C:/Users/503-18/AppData/Local/Temp/claude/s/808387512650/scratchpad/";
+        var cam = Camera.main; var run = Object.FindFirstObjectByType<PlaytestRun>(FindObjectsInactive.Include);
+        var view = ((ShopZone)new SerializedObject(run).FindProperty("meatCounter").objectReferenceValue).ViewPoint;
+        var skin = Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).First(r => r.name == "Char_Granny");
+        var mesh = new UnityEngine.Mesh(); skin.BakeMesh(mesh, true);
+        var shader = ShaderUtil.CreateShaderAsset(Src, true); var mat = new Material(shader);
+        float x0 = 0f, x1 = 0.215f, y0 = 0.42f, y1 = 0.91f; var crop = Matrix4x4.identity;
+        crop.m00 = 1 / (x1 - x0); crop.m03 = -(x0 + x1 - 1) / (x1 - x0); crop.m11 = 1 / (y1 - y0); crop.m13 = -(y0 + y1 - 1) / (y1 - y0);
+        var P = crop * Matrix4x4.Perspective(cam.fieldOfView, 16f / 9f, cam.nearClipPlane, cam.farClipPlane);
+        var V = Matrix4x4.Scale(new Vector3(1, 1, -1)) * Matrix4x4.TRS(view.position, view.rotation, Vector3.one).inverse;
+        mat.SetMatrix("_M", skin.transform.localToWorldMatrix); mat.SetMatrix("_VP", P * V); mat.SetVector("_Eye", view.position);
+        var rt = new RenderTexture(2048, 2048, 0, RenderTextureFormat.ARGBFloat); rt.Create();
+        var cb = new CommandBuffer(); cb.SetRenderTarget(rt); cb.ClearRenderTarget(true, true, new Color(-1, -1, -1, -1)); cb.DrawMesh(mesh, Matrix4x4.identity, mat, 1, 0); Graphics.ExecuteCommandBuffer(cb);
+        RenderTexture.active = rt; var t = new Texture2D(2048, 2048, TextureFormat.RGBAFloat, false, true); t.ReadPixels(new Rect(0, 0, 2048, 2048), 0, 0); t.Apply(false);
+        File.WriteAllBytes(dir + "uvf.raw", t.GetRawTextureData()); RenderTexture.active = null;
+        Object.DestroyImmediate(t); Object.DestroyImmediate(rt); cb.Release(); Object.DestroyImmediate(mat); Object.DestroyImmediate(shader); Object.DestroyImmediate(mesh);
+        result.Log("ok");
+    }
+}
