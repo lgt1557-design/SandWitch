@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 3D 샌드위치의 모양 데이터 (게임 중에 안 변함). 모형은 Docs/Art/모델/만들기/sandwich_low.py가 만든다.
+// 3D 샌드위치의 모양 데이터 (게임 중에 안 변함). 모형은 Docs/Art/모델/만들기/basicfoods_export.py가 만든다 (Food_Basic.fbx).
 // 자리 값(높이·깊이)은 모형과 같은 값이라 모형을 다시 만들지 않으면 건드리지 않는다.
 // 시간 값은 플레이 테스트로 바꾼다.
 [CreateAssetMenu(menuName = "Making/Sandwich Look")]
@@ -12,8 +12,10 @@ public class SandwichLook : ScriptableObject
     public class Piece
     {
         public IngredientData ingredient;
-        [Tooltip("한 장의 모형")]
+        [Tooltip("키 한 번에 올라가는 한 몫의 모형. 빵의 앞뒤를 채운다")]
         public Mesh mesh;
+        [Tooltip("비우면 공용 재질. 조각이 아주 작은 재료는 외곽선이 가는 재질을 쓴다")]
+        public Material material;
         [Tooltip("TODO(임시): 모형이 없는 재료는 비슷한 모형에 색만 입힌다")]
         public Color tint = Color.white;
         [Tooltip("빵 자른 면에서 이 재료 층까지의 높이(m)")]
@@ -26,11 +28,17 @@ public class SandwichLook : ScriptableObject
         [Min(0.5f)] public float meltSpread = 1f;
     }
 
+    [Serializable]
+    public class BreadShape
+    {
+        public BreadData bread;
+        public Mesh bottom;
+        public Mesh top;
+    }
+
     [Header("모형")]
-    [SerializeField] private Mesh breadBottom;
-    [SerializeField] private Mesh breadTop;
-    [Tooltip("두 빵을 잇는 껍질. 접히는 모양이 blend shape로 들어 있다")]
-    [SerializeField] private Mesh hinge;
+    [Tooltip("빵 종류마다의 모형. 목록에 없는 빵은 첫 번째 모형을 쓴다")]
+    [SerializeField] private List<BreadShape> breads = new List<BreadShape>();
     [SerializeField] private Material rawMaterial;
     [SerializeField] private Material toastedMaterial;
     [Tooltip("굽는 중: 굽기 전 위에 구운 그림을 점점 진하게 겹친다 (투명)")]
@@ -39,9 +47,14 @@ public class SandwichLook : ScriptableObject
 
     [Header("빵 모양 (모형과 같은 값)")]
     [SerializeField] private float halfWidth = 0.09f;
-    [SerializeField] private float openHeight = 0.08f;
-    [SerializeField] private float closedHeight = 0.101f;
+    [Tooltip("두 빵이 맞닿는 모서리의 높이: 펼쳤을 때 / 덮었을 때")]
+    [SerializeField] private float openHeight = 0.054f;
+    [SerializeField] private float closedHeight = 0.136f;
+    [Tooltip("펼쳤을 때 위 빵이 앞을 보게 기운 각도")]
+    [SerializeField] private float openAngle = 17f;
     [SerializeField] private float closedAngle = 173f;
+    [Tooltip("두 빵이 겹치는 폭. 잇는 띠 없이 바로 맞닿는다 (2026-12-24)")]
+    [SerializeField] private float joinOverlap = 0.006f;
     [SerializeField] private float vegBase = 0.054f;
     [SerializeField] private float maxSpan = 0.44f;
 
@@ -84,16 +97,15 @@ public class SandwichLook : ScriptableObject
     [Tooltip("다 탄 색")]
     [SerializeField] private Color burntColor = new Color(0.3f, 0.2f, 0.15f);
 
-    public Mesh BreadBottom => breadBottom;
-    public Mesh BreadTop => breadTop;
-    public Mesh Hinge => hinge;
     public Material RawMaterial => rawMaterial;
     public Material ToastedMaterial => toastedMaterial;
     public Material ToastFadeMaterial => toastFadeMaterial;
     public float HalfWidth => halfWidth;
     public float OpenHeight => openHeight;
     public float ClosedHeight => closedHeight;
+    public float OpenAngle => openAngle;
     public float ClosedAngle => closedAngle;
+    public float JoinOverlap => joinOverlap;
     public float VegBase => vegBase;
     public float MaxSpan => maxSpan;
     public float FloatHeight => floatHeight;
@@ -112,6 +124,8 @@ public class SandwichLook : ScriptableObject
     public float TravelScale => travelScale;
     public Color ToastTint => toastTint;
     public Color BurntColor => burntColor;
+
+    public BreadShape ShapeOf(BreadData bread) => breads.Find(shape => shape.bread == bread) ?? breads[0];
 
     public Piece Find(IngredientData ingredient) => pieces.Find(piece => piece.ingredient == ingredient);
 

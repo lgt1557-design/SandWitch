@@ -36,7 +36,6 @@ public class SandwichModel : MonoBehaviour
     private Transform vegRoot;
     private Transform topPivot;
     private Transform topHalf;
-    private SkinnedMeshRenderer hinge;
     private readonly List<Renderer> bread = new List<Renderer>();
     private readonly List<PieceView> pieces = new List<PieceView>();
     private readonly List<PieceView> floating = new List<PieceView>();   // 넣은 순서
@@ -71,16 +70,8 @@ public class SandwichModel : MonoBehaviour
         meatTop = look.TopOf(ZoneType.Meat);
         vegTop = look.TopOf(ZoneType.Vegetable);
         block = new MaterialPropertyBlock();
-        bread.Add(AddMesh("BreadBottom", look.BreadBottom, transform, Vector3.zero));
-
-        var hingeObject = new GameObject("Hinge");
-        hingeObject.transform.SetParent(transform, false);
-        hinge = hingeObject.AddComponent<SkinnedMeshRenderer>();
-        hinge.sharedMesh = look.Hinge;
-        hinge.sharedMaterial = look.RawMaterial;
-        hinge.updateWhenOffscreen = true;
-        hinge.shadowCastingMode = ShadowCastingMode.Off;
-        bread.Add(hinge);
+        SandwichLook.BreadShape shape = look.ShapeOf(sandwich.Bread);
+        bread.Add(AddMesh("BreadBottom", shape.bottom, transform, new Vector3(0f, look.VegBase, 0f)));
 
         vegRoot = new GameObject("Vegetables").transform;
         vegRoot.SetParent(transform, false);
@@ -92,7 +83,7 @@ public class SandwichModel : MonoBehaviour
         topHalf = new GameObject("TopHalf").transform;
         topHalf.SetParent(topPivot, false);
         topHalf.localPosition = new Vector3(0f, 0f, -look.HalfWidth);
-        bread.Add(AddMesh("BreadTop", look.BreadTop, topHalf, Vector3.zero));
+        bread.Add(AddMesh("BreadTop", shape.top, topHalf, Vector3.zero));
         SetFold(0f);
         SetToast(0f, 0f);
     }
@@ -334,32 +325,27 @@ public class SandwichModel : MonoBehaviour
 
     private void Close(float delay)
     {
-        float angle = 0f;
+        float amount = 0f;
         Sequence fold = DOTween.Sequence().SetTarget(this).SetDelay(delay);
         // 천천히 들려서 빠르게 덮이고, 닿는 순간 살짝 더 눌렸다가 되돌아온다
-        fold.Append(DOTween.To(() => angle, a => { angle = a; SetFold(a / look.ClosedAngle); }, look.ClosedAngle + 4f, look.FoldSeconds).SetEase(Ease.InQuad));
-        fold.Append(DOTween.To(() => angle, a => { angle = a; SetFold(a / look.ClosedAngle); }, look.ClosedAngle, look.SettleSeconds).SetEase(Ease.OutElastic, 1.2f, 0.35f));
+        fold.Append(DOTween.To(() => amount, a => { amount = a; SetFold(a); }, 1f + 4f / look.ClosedAngle, look.FoldSeconds).SetEase(Ease.InQuad));
+        fold.Append(DOTween.To(() => amount, a => { amount = a; SetFold(a); }, 1f, look.SettleSeconds).SetEase(Ease.OutElastic, 1.2f, 0.35f));
 
         // 야채가 눌렸다가 되올라와 조금 눌린 채로 멈춘다 (모형의 덮는 동작과 같은 값)
         float f = look.SettleSeconds;
         Sequence press = DOTween.Sequence().SetTarget(this).SetDelay(delay + look.FoldSeconds);
-        press.Append(vegRoot.DOScale(new Vector3(1f, 0.32f, 1.2f), f * 0.2f));
-        press.Append(vegRoot.DOScale(new Vector3(1f, 0.80f, 0.98f), f * 0.3f));
-        press.Append(vegRoot.DOScale(new Vector3(1f, 0.54f, 1.08f), f * 0.3f));
-        press.Append(vegRoot.DOScale(new Vector3(1f, 0.61f, 1.05f), f * 0.2f));
+        press.Append(vegRoot.DOScale(new Vector3(1f, 0.40f, 1.15f), f * 0.2f));
+        press.Append(vegRoot.DOScale(new Vector3(1f, 0.88f, 0.98f), f * 0.3f));
+        press.Append(vegRoot.DOScale(new Vector3(1f, 0.66f, 1.05f), f * 0.3f));
+        press.Append(vegRoot.DOScale(new Vector3(1f, 0.72f, 1.02f), f * 0.2f));
     }
 
-    // 0 = 펼침, 1 = 덮임. 위 빵이 뒤쪽 모서리를 축으로 돌고, 이음 껍질은 모양 키 사이를 섞는다.
+    // 0 = 펼침, 1 = 덮임. 위 빵이 뒤쪽 모서리를 축으로 돈다. 두 빵을 잇는 띠는 없고 모서리끼리 조금 겹친다.
     private void SetFold(float amount)
     {
         float clamped = Mathf.Clamp01(amount);
-        topPivot.localPosition = new Vector3(0f, Mathf.Lerp(look.OpenHeight, look.ClosedHeight, clamped), -look.HalfWidth);
-        topPivot.localRotation = Quaternion.Euler(amount * look.ClosedAngle, 0f, 0f);
-
-        int shapes = hinge.sharedMesh.blendShapeCount;
-        float step = clamped * shapes;
-        for (int k = 0; k < shapes; k++)
-            hinge.SetBlendShapeWeight(k, Mathf.Clamp01(1f - Mathf.Abs(step - (k + 1))) * 100f);
+        topPivot.localPosition = new Vector3(0f, Mathf.Lerp(look.OpenHeight, look.ClosedHeight, clamped), look.JoinOverlap - look.HalfWidth);
+        topPivot.localRotation = Quaternion.Euler(Mathf.LerpUnclamped(look.OpenAngle, look.ClosedAngle, amount), 0f, 0f);
     }
 
     // ---------- 굽기 ----------
@@ -374,7 +360,7 @@ public class SandwichModel : MonoBehaviour
         toast = amount;
         burn = burnt;
         foreach (Renderer part in bread)
-            ApplyToast(part, Color.white);
+            ApplyToast(part, look.RawMaterial, Color.white);
         foreach (PieceView piece in pieces)
             ApplyLook(piece);
     }
@@ -384,31 +370,33 @@ public class SandwichModel : MonoBehaviour
         bool cooks = piece.Ingredient.Zone == ZoneType.Meat;
         if (cooks)
         {
-            ApplyToast(piece.Renderer, piece.Look.tint);
+            ApplyToast(piece.Renderer, RawOf(piece), piece.Look.tint);
             float spread = Mathf.Lerp(1f, piece.Look.meltSpread, Mathf.Max(toast, 0f));
             if (piece.State == PieceState.Landed)
                 piece.Transform.localScale = new Vector3(spread, 1f, spread);
         }
         else
         {
-            piece.Renderer.sharedMaterial = look.RawMaterial;
+            piece.Renderer.sharedMaterial = RawOf(piece);
             block.Clear();
             block.SetColor(BaseColorId, piece.Look.tint);
             piece.Renderer.SetPropertyBlock(block);
         }
     }
 
+    private Material RawOf(PieceView piece) => piece.Look.material != null ? piece.Look.material : look.RawMaterial;
+
     // 굽는 중에는 굽기 전 그림 위에 구운 그림을 점점 진하게 겹친다 (재질 두 개, 같은 모양을 두 번 그림).
-    private void ApplyToast(Renderer part, Color tint)
+    private void ApplyToast(Renderer part, Material raw, Color tint)
     {
         Color toasted = tint * look.ToastTint;
         Color burnt = Color.Lerp(toasted, toasted * look.BurntColor, burn);
         if (toast <= 0f)
-            part.sharedMaterials = new[] { look.RawMaterial };
+            part.sharedMaterials = new[] { raw };
         else if (toast >= 1f)
             part.sharedMaterials = new[] { look.ToastedMaterial };
         else
-            part.sharedMaterials = new[] { look.RawMaterial, look.ToastFadeMaterial };
+            part.sharedMaterials = new[] { raw, look.ToastFadeMaterial };
 
         block.Clear();
         block.SetColor(BaseColorId, toast >= 1f ? burnt : tint);

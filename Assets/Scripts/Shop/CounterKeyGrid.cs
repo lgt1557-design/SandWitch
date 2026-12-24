@@ -250,6 +250,7 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
             show &= slot.FoodMesh.sharedMesh != null;
             if (show)
             {
+                slot.FoodRenderer.sharedMaterial = foodLook.MaterialOf(look);
                 tintBlock.SetColor(BaseColorId, look.tint);
                 slot.FoodRenderer.SetPropertyBlock(tintBlock);
             }

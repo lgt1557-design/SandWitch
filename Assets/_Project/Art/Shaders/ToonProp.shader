@@ -8,6 +8,7 @@ Shader "Sandwich/Toon Prop"
         [MainColor] _BaseColor("색 (곱하기, 틀린 키의 빨강도 여기로 들어온다)", Color) = (1, 1, 1, 1)
         [HDR] _LitColor("밝은 면의 빛", Color) = (1.2, 1.15, 1.08, 1)
         _ShadeColor("그늘 색 (곱하기)", Color) = (0.72, 0.60, 0.66, 1)
+        _ShadeOffset("그늘 색을 읽을 그림 자리 (가로로 옮김. 0이면 밝은 색과 같은 자리)", Range(0, 1)) = 0
         _ShadeEdge("그늘이 시작되는 자리", Range(-1, 1)) = 0.7
         _ShadeSoft("경계의 부드러움", Range(0.001, 1)) = 0.06
         _ShadowStrength("드리운 그림자의 세기", Range(0, 1)) = 0.8
@@ -31,6 +32,7 @@ Shader "Sandwich/Toon Prop"
             half4 _BaseColor;
             half4 _LitColor;
             half4 _ShadeColor;
+            float _ShadeOffset;
             half _ShadeEdge;
             half _ShadeSoft;
             half _ShadowStrength;
@@ -73,8 +75,9 @@ Shader "Sandwich/Toon Prop"
                 #endif
                 half lit = smoothstep(_ShadeEdge - _ShadeSoft, _ShadeEdge + _ShadeSoft, dot(n, light.direction));
                 lit *= lerp(1, light.shadowAttenuation, _ShadowStrength);
-                half3 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
-                color *= lerp(_ShadeColor.rgb, _LitColor.rgb, lit);
+                half3 bright = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _LitColor.rgb;
+                half3 shade = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv + float2(_ShadeOffset, 0)).rgb * _ShadeColor.rgb;
+                half3 color = lerp(shade, bright, lit) * _BaseColor.rgb;
                 half shine = dot(n, SafeNormalize(light.direction + GetWorldSpaceNormalizeViewDir(i.positionWS)));
                 color += smoothstep(1 - _GlossSize, 1 - _GlossSize * 0.5, shine) * _Gloss * lit;
                 return half4(color, 1);

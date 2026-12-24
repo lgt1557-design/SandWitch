@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0950dadd15cc4c1478827e921e355664, type: 3}
+  m_Name: TurkeySandwich
+  m_EditorClassIdentifier: Assembly-CSharp::SandwichRecipe
+  displayName: TurkeySandwich
+  bread: {fileID: 11400000, guid: ea22f04f81e9c924691c412f1161c7d6, type: 2}
+  items:
+  - ingredient: {fileID: 11400000, guid: 7153230b4af16e249a36a35f55c8f171, type: 2}
+    amount: 4
+  - ingredient: {fileID: 11400000, guid: 27794849a2503374d969e8bbd6e4d3e5, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 1199c55148b59dd42bca0c4b9e78032f, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: a4461f113f835a743bbe5aea1c4ab690, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 01b35367deae4c24e980b142ad7da61b, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 78f4d7dbab1e4ee4894bdc196db148d6, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: fff1a8b03101696459cbc5f70d001e83, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 0a0fe30597acef6469629afc85459b90, type: 2}
+    amount: 1
+  price: 8500

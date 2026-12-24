@@ -373,6 +373,9 @@ public class TicketView : MonoBehaviour
 
         TMP_Text name = NewText("Name", row, nameSize, WithAlpha(extra ? extraColor : inkColor, alpha), TextAlignmentOptions.Left);
         name.text = line.Label;
+        name.enableAutoSizing = true;   // 긴 이름(HoneyMustard)은 키에 가리지 않게 글자를 조금 줄인다
+        name.fontSizeMin = nameSize * 0.6f;
+        name.fontSizeMax = nameSize;
         name.GetComponent<LayoutElement>().preferredWidth = nameWidth;
 
         var ingredient = line.Item as IngredientData;
