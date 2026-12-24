@@ -48,6 +48,15 @@ public class ShopCamera : MonoBehaviour
         MoveTo(zone.ViewPoint.position, zone.ViewPoint.rotation, enterSeconds, enterEase);
     }
 
+    // 다가가지 않고 바로 그 구역 앞에 선다. 플레이테스트는 매장을 걷지 않으므로 처음부터 여기서 시작한다.
+    public void StandAt(ShopZone zone)
+    {
+        following = false;
+        SetHidden(true);
+        transform.DOKill();
+        transform.SetPositionAndRotation(zone.ViewPoint.position, zone.ViewPoint.rotation);
+    }
+
     public void ShowShop()
     {
         SetHidden(false);

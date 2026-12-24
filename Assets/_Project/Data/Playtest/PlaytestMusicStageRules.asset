@@ -20,9 +20,9 @@ MonoBehaviour:
   tempos:
   - 1
   - 1.1
+  - 1.1
   - 1.2
-  - 1.3
-  - 1.4
+  - 1.2
   upHoldSeconds: 0
   downMargin: 3
   downHoldSeconds: 6

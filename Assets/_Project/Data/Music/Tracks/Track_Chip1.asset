@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MusicTrack
   displayName: "\uC694\uB9AC 1"
   englishName: Cooking 1
-  bpm: 108.78501
+  bpm: 108.87712
   beatsPerBar: 4
-  bars: 80
+  bars: 71
   variants:
   - clip: {fileID: 8300000, guid: 816a67bc65d9edd4fa9275728b1c012d, type: 3}
     tempo: 1

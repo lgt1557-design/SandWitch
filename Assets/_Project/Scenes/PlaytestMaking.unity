@@ -1939,7 +1939,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4ebb8bb90c71b8499d8178dda1f0d59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TypingMusic
-  library: {fileID: 11400000, guid: efdfd6c75780c594586adc701ad744c2, type: 2}
+  library: {fileID: 11400000, guid: 479fac92c63537640ab2012c78bd0892, type: 2}
   rules: {fileID: 11400000, guid: 4f797e14c2355fb41bfd62034627eb0b, type: 2}
   volume: 0.5
   crossfadeSeconds: 0.08
@@ -72035,6 +72035,7 @@ MonoBehaviour:
   nowColor: {r: 1, g: 0.965, b: 0.847, a: 1}
   nowEdgeColor: {r: 0.886, g: 0.659, b: 0.227, a: 1}
   laterAlpha: 0.4
+  unlitKeyAlpha: 0.12
   extraColor: {r: 0.25, g: 0.48, b: 0.11, a: 1}
   stripPerRow: 10
   arrowSize: 22

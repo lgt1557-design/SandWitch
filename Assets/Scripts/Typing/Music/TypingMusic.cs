@@ -51,6 +51,7 @@ public class TypingMusic : MonoBehaviour
     public int TrackIndex { get; private set; }
     public MusicLibrary.Genre Genre => library != null && GenreIndex < library.genres.Count ? library.genres[GenreIndex] : null;
     public MusicTrack Track => Genre != null && TrackIndex < Genre.tracks.Count ? Genre.tracks[TrackIndex] : null;
+    public bool HasOtherTracks => Genre != null && Genre.tracks.Count > 1;   // 지금 장르에 고를 다른 곡이 있나
     public int Stage => forceStage >= 0 ? forceStage : followedStage ?? tracker.Stage;
 
     public event Action Changed;
@@ -116,12 +117,13 @@ public class TypingMusic : MonoBehaviour
             ChangeTo((GenreIndex + direction + count) % count, 0);
     }
 
-    // 설정창: 지금 장르 안에서 다음(+1) / 이전(-1) 곡.
+    // 설정창: 지금 장르 안에서 다음(+1) / 이전(-1) 곡. 곡이 하나뿐이면 듣던 곡을 처음부터 다시 틀지 않게 그대로 둔다.
     public void StepTrack(int direction)
     {
-        int count = Genre != null ? Genre.tracks.Count : 0;
-        if (count > 0)
-            ChangeTo(GenreIndex, (TrackIndex + direction + count) % count);
+        if (!HasOtherTracks)
+            return;
+        int count = Genre.tracks.Count;
+        ChangeTo(GenreIndex, (TrackIndex + direction + count) % count);
     }
 
     private void ChangeTo(int genre, int track)

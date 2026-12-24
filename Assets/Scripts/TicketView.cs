@@ -32,6 +32,8 @@ public class TicketView : MonoBehaviour
     [SerializeField] private Color nowEdgeColor = new Color(0.886f, 0.659f, 0.227f);
     [Tooltip("1·2단계: 아직 차례가 아닌 줄·칸의 흐림")]
     [SerializeField, Range(0f, 1f)] private float laterAlpha = 0.4f;
+    [Tooltip("1·2단계: 차례가 아닌 키의 바탕. 지금 칠 키만 진하게 켜진다")]
+    [SerializeField, Range(0f, 1f)] private float unlitKeyAlpha = 0.12f;
     [Tooltip("3단계: 레시피에 더해진 재료의 이름과 +Extra 색")]
     [SerializeField] private Color extraColor = new Color(0.25f, 0.48f, 0.11f);
     [Tooltip("2단계: 아이콘 띠 한 줄에 놓는 칸 수. 넘으면 다음 줄")]
@@ -319,7 +321,7 @@ public class TicketView : MonoBehaviour
 
         NewIcon((RectTransform)cell.transform, ingredient, wrong: false, todo: state == LineState.Later);
         // 틀린 칸에는 키를 안 쓴다. 눌러야 할 키로 착각하기 때문이다 (구현 중 결정 2026-12-22). 자리는 비워 둬서 줄이 흔들리지 않는다.
-        RectTransform badge = NewKeyBadge(cell.transform, KeyOf(station, ingredient), wrong ? 0f : state == LineState.Later ? laterAlpha : 1f, 0.6f);
+        RectTransform badge = NewKeyBadge(cell.transform, KeyOf(station, ingredient), 0.6f, lit: state == LineState.Now, hidden: wrong);
 
         if (state == LineState.Now)   // 칸 왼쪽 바깥, 칸 사이에 놓는다
         {
@@ -377,7 +379,7 @@ public class TicketView : MonoBehaviour
         name.GetComponent<LayoutElement>().preferredWidth = nameWidth;
 
         var ingredient = line.Item as IngredientData;
-        AddSpot(keySpots, lineIndex, NewKeyBadge(row, KeyOf(station, ingredient), alpha, 0.75f));
+        AddSpot(keySpots, lineIndex, NewKeyBadge(row, KeyOf(station, ingredient), 0.75f, lit: step == 0 || state == LineState.Now));
         AddSpot(countSpots, lineIndex, NewCountSpot(row, step > 0));
 
         for (int i = 0; i < session.Entries.Count; i++)
@@ -417,15 +419,16 @@ public class TicketView : MonoBehaviour
     private void NewGroupHead(Transform parent, string group) =>
         NewText("Group", parent, nameSize * 0.6f, softInkColor, TextAlignmentOptions.Left).text = group;
 
-    private RectTransform NewKeyBadge(Transform parent, Key? key, float alpha, float scale)
+    // lit: 지금 쳐도 되는 키(진한 바탕). 순서가 있는 주문서에서 지났거나 아직인 키는 꺼진다. hidden: 자리만 차지한다.
+    private RectTransform NewKeyBadge(Transform parent, Key? key, float scale, bool lit, bool hidden = false)
     {
         float labelScale = key.HasValue ? TypingKeyLayout.LabelScale(key.Value) : 1f;
-        Image badge = NewImage("Key", parent, WithAlpha(inkColor, alpha));
+        Image badge = NewImage("Key", parent, WithAlpha(inkColor, hidden ? 0f : lit ? 1f : unlitKeyAlpha));
         UiArt.Slice(badge, art.Key);
         var badgeLayout = badge.gameObject.AddComponent<LayoutElement>();
         badgeLayout.preferredWidth = badgeLayout.preferredHeight = iconSize * scale;
-        TMP_Text keyText = NewText("Label", badge.transform, nameSize * scale * 1.1f * labelScale, paperColor, TextAlignmentOptions.Center);
-        keyText.text = alpha <= 0f ? "" : key.HasValue ? TypingKeyLayout.Label(key.Value) : "?";
+        TMP_Text keyText = NewText("Label", badge.transform, nameSize * scale * 1.1f * labelScale, lit ? paperColor : softInkColor, TextAlignmentOptions.Center);
+        keyText.text = hidden ? "" : key.HasValue ? TypingKeyLayout.Label(key.Value) : "?";
         Stretch((RectTransform)keyText.transform);
         if (labelScale > 1f)
         {

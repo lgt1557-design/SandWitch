@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -30,6 +31,7 @@ public class PlaytestSettings : MonoBehaviour
     private Color textColor;
     private Text genreText;
     private Text trackText;
+    private readonly List<GameObject> trackArrows = new List<GameObject>();   // 고를 다른 곡이 있을 때만 보인다
     private Text skinText;
     private PlaytestRun run;
     private UiArt art;
@@ -81,7 +83,7 @@ public class PlaytestSettings : MonoBehaviour
 
         Label("Music", left, musicY);
         genreText = Stepper(first, musicY, direction => { if (music != null) music.StepGenre(direction); });
-        trackText = Stepper(second, musicY, direction => { if (music != null) music.StepTrack(direction); });
+        trackText = Stepper(second, musicY, direction => { if (music != null) music.StepTrack(direction); }, trackArrows);
         Label("Counter", left, skinY);
         skinText = Stepper(first, skinY, StepSkin);
 
@@ -121,6 +123,8 @@ public class PlaytestSettings : MonoBehaviour
     {
         genreText.text = NameOr(music != null && music.Genre != null ? music.Genre.englishName : null);
         trackText.text = NameOr(music != null && music.Track != null ? music.Track.englishName : null);
+        foreach (GameObject arrow in trackArrows)
+            arrow.SetActive(music != null && music.HasOtherTracks);
         skinText.text = NameOr(skins != null && skins.Current != null ? skins.Current.EnglishName : null);
     }
 
@@ -129,13 +133,14 @@ public class PlaytestSettings : MonoBehaviour
     private void Label(string label, float left, float y) =>
         CreateText(label, new Vector2(left + LabelWidth / 2f, y), LabelWidth, TextAnchor.MiddleLeft).text = $"<b>{label}</b>";
 
-    // "< 이름 >". 이름 글자를 돌려준다.
-    private Text Stepper(float left, float y, Action<int> step)
+    // "< 이름 >". 이름 글자를 돌려준다. arrows를 넘기면 만든 화살표 둘을 담아 준다.
+    private Text Stepper(float left, float y, Action<int> step, List<GameObject> arrows = null)
     {
         var arrow = new Vector2(ArrowSize, ArrowSize);
-        CreateButton(transform, "<", new Vector2(left + ArrowSize / 2f, y), arrow, ButtonColor, art.Button, font, fontSize, () => step(-1));
+        Button previous = CreateButton(transform, "<", new Vector2(left + ArrowSize / 2f, y), arrow, ButtonColor, art.Button, font, fontSize, () => step(-1));
         Text name = CreateText("Name", new Vector2(left + ArrowSize + NameWidth / 2f, y), NameWidth, TextAnchor.MiddleCenter);
-        CreateButton(transform, ">", new Vector2(left + ArrowSize * 1.5f + NameWidth, y), arrow, ButtonColor, art.Button, font, fontSize, () => step(1));
+        Button next = CreateButton(transform, ">", new Vector2(left + ArrowSize * 1.5f + NameWidth, y), arrow, ButtonColor, art.Button, font, fontSize, () => step(1));
+        arrows?.AddRange(new[] { previous.gameObject, next.gameObject });
         return name;
     }
 
@@ -173,6 +178,7 @@ public class PlaytestSettings : MonoBehaviour
             text.font = font;
 
         var button = text.GetComponentInParent<Button>();
+        button.gameObject.AddComponent<HoverSound>();
         button.image.color = color;
         UiArt.Slice(button.image, shape);
         ColorBlock colors = button.colors;   // 마우스를 올리면 밝게, 누르면 어둡게

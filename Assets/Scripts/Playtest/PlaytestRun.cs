@@ -245,7 +245,7 @@ public class PlaytestRun : MonoBehaviour
         shownZone = zone;
         ShopZone counter = zone == ZoneType.Vegetable ? vegetableCounter : meatCounter;
         if (shopCamera != null && counter != null)
-            shopCamera.ShowZone(counter);   // 두 조리대가 겹쳐 있어 처음 한 번만 움직인다
+            shopCamera.StandAt(counter);   // 두 조리대가 겹쳐 있어 카메라는 늘 같은 자리다
         if (counterFlip != null)
             counterFlip.Show(zone);
     }
@@ -453,7 +453,7 @@ public class PlaytestRun : MonoBehaviour
         Bug = null;
         Race = !tutorial && Round.Race ? new TurtleRace(rules.Race) : null;
         racePhase = RacePhase.Entrance;
-        Herb = Herb.None;
+        Herb = Race != null ? Herb.Sleepy : Herb.None;   // 마녀부터 재워야 하므로 켜 둔 채로 시작한다
         LastToRace = false;
         Array.Clear(roundHerbs, 0, roundHerbs.Length);
         roundNaps = 0;

@@ -16,11 +16,11 @@ public enum FeedResult
 public class WitchHungerNumbers
 {
     [Tooltip("게이지를 0에서 100%까지 채우는 데 드는 점수")]
-    [SerializeField, Min(1f)] private float fullPoints = 1500f;            // TODO(임시)
+    [SerializeField, Min(1f)] private float fullPoints = 1125f;            // TODO(임시)
     [Tooltip("시작할 때의 게이지 (0~1)")]
     [SerializeField, Range(0f, 1f)] private float startFullness = 0.5f;
     [Tooltip("제한 시간(초)")]
-    [SerializeField, Min(1f)] private float timeLimit = 120f;
+    [SerializeField, Min(1f)] private float timeLimit = 90f;
     [Tooltip("소화력이 바뀌는 게이지 (0~1): 이만큼 차면 한 단계 세진다")]
     [SerializeField] private float[] digestSteps = { 0.5f, 0.75f };
     [Tooltip("단계마다의 소화력(초당 점수). 칸 수마다의 배수(PlaytestLevel)를 곱한다")]
@@ -28,7 +28,7 @@ public class WitchHungerNumbers
 
     [Header("4라운드: 배부르면 잔다")]
     [Tooltip("배부른 마녀가 자는 시간(초). 자고 나면 시작할 때의 게이지가 된다")]
-    [SerializeField, Min(0.1f)] private float sleepSeconds = 40f;   // TODO(임시)
+    [SerializeField, Min(0.1f)] private float sleepSeconds = 30f;   // TODO(임시)
     [Tooltip("약초를 먹고 다음 샌드위치를 먹을 때까지의 소화력 배수")]
     [SerializeField, Min(0f)] private float sleepyDigest = 0.3f;    // TODO(임시)
     [SerializeField, Min(0f)] private float zippyDigest = 1.5f;     // TODO(임시)

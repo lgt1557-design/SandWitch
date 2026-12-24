@@ -21,13 +21,13 @@ public enum Herb
 }
 
 // 경주의 수치. 게임 중에 안 바뀐다. 규칙표(PlaytestRules)에 둔다.
-// 지금 값의 뜻: 아무도 안 먹으면 토끼가 3분 34초쯤에 이긴다. 초당 24점인 사람이 약초를 늘 맞게 고르면 3분쯤에 거북이가 이긴다.
+// 지금 값의 뜻: 아무도 안 먹으면 토끼가 3분 7초쯤에 이긴다. 초당 24점인 사람이 약초를 늘 맞게 고르면 2분 50초쯤에 거북이가 이긴다.
 [Serializable]
 public class TurtleRaceNumbers
 {
     [SerializeField, Min(1)] private int laps = 7;
     [Tooltip("1초에 도는 바퀴 수")]
-    [SerializeField, Min(0f)] private float hareSpeed = 0.0327f;      // TODO(임시)
+    [SerializeField, Min(0f)] private float hareSpeed = 0.0375f;      // TODO(임시)
     [SerializeField, Min(0f)] private float turtleSpeed = 0.0268f;    // TODO(임시)
     [Tooltip("진정제: 샌드위치 100점마다 자는 시간(초)")]
     [SerializeField, Min(0f)] private float sleepSeconds = 10f;       // TODO(임시)

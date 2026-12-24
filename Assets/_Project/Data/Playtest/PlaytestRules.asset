@@ -431,7 +431,7 @@ MonoBehaviour:
     lateAfter: 0.3
   race:
     laps: 7
-    hareSpeed: 0.0327
+    hareSpeed: 0.0375
     turtleSpeed: 0.0268
     sleepSeconds: 10
     boostLaps: 0.35
@@ -442,9 +442,9 @@ MonoBehaviour:
     skipAfterSeconds: 1
     closeSeconds: 0.5
   witch:
-    fullPoints: 1500
+    fullPoints: 1125
     startFullness: 0.5
-    timeLimit: 120
+    timeLimit: 90
     digestSteps:
     - 0.5
     - 0.75
@@ -452,7 +452,7 @@ MonoBehaviour:
     - 16
     - 22
     - 27
-    sleepSeconds: 40
+    sleepSeconds: 30
     sleepyDigest: 0.3
     zippyDigest: 1.5
   resultHoldSeconds: 1

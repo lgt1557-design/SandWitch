@@ -309,7 +309,7 @@ public class PlaytestGuideView : MonoBehaviour
         holes.Add(PondArea());
         float left = card.xMin - 700f;
         SetTitle("Add a herb!", new Vector2(left, card.yMax - 70f), new Vector2(0f, 0.5f));
-        SetNote(NextNote(), "Press its key to turn it on", "Press it again to turn it off", new Vector2(left, card.yMax - 185f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
+        SetNote(NextNote(), "Its key turns it on and off", "You start with Sleepy on", new Vector2(left, card.yMax - 185f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
         PointAtHerb(Herb.Sleepy, card, "Animals fall asleep", "The witch digests slower");
         PointAtHerb(Herb.Zippy, card, "Animals wake up and dash", "The witch digests faster");
         ShowKey("Enter", "to start", BottomRowY);
