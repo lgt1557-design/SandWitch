@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 주문서 오른쪽의 약초 쪽지 (4라운드). 지금 넣은 약초와 다음에 먹을 이를 보여 준다. 조리대가 바뀌어도 그대로 있다.
+// 주문서 바로 오른쪽에 나란히 걸린 약초 쪽지 (4라운드). 켜 둔 약초와 지금 완성하면 먹을 이(Witch, Hare, Turtle)를 보여 준다. 조리대가 바뀌어도 그대로 있다.
 // 경주 화면(TurtleRaceView)이 만들고 매 프레임 Show를 부른다. 보여 주기만 한다. 글자는 영어(itch.io).
-// 누가 앞서는지는 적지 않는다: 플레이어가 경주장을 보고 약초를 고르는 것이 이 라운드의 놀이다. (구현 중 결정 2026-12-23)
+// 어느 약초가 맞는지는 적지 않는다: 그것을 고르는 것이 이 라운드의 놀이다.
 // TODO(임시): HTML 시안 없이 만든 모양.
 public class HerbCard
 {
@@ -12,6 +12,7 @@ public class HerbCard
     private static readonly Color Faded = new Color(0.86f, 0.79f, 0.65f);
     private static readonly Color SleepyColor = new Color(0.45f, 0.4f, 0.82f);
     private static readonly Color ZippyColor = new Color(0.93f, 0.43f, 0.13f);
+    private static readonly Color ClipColor = new Color(0.64f, 0.47f, 0.25f);   // 주문서(TicketView)의 집게와 같은 색
     private static readonly Vector2 Size = new Vector2(196f, 236f);
     private const float PopSeconds = 0.2f;
 
@@ -27,13 +28,21 @@ public class HerbCard
     }
 
     private readonly GameObject card;
+    private readonly RectTransform rect;
+    private readonly GameObject clip;
+    private readonly Vector3[] corners = new Vector3[4];
+    private int placedOrder = -1;
+    private float left;
     private readonly Text eater;
     private readonly Row[] rows;
 
-    public HerbCard(Transform parent, Vector2 position, Font font)
+    public HerbCard(Transform parent, Font font)
     {
-        Image paper = TempUi.CreateImage(parent, "HerbCard", position, Size, Paper);
+        Image paper = TempUi.CreateImage(parent, "HerbCard", Vector2.zero, Size, Paper);
         card = paper.gameObject;
+        rect = paper.rectTransform;
+        rect.pivot = new Vector2(0f, 1f);
+        clip = TempUi.CreateImage(rect, "Clip", new Vector2(0f, Size.y / 2f + 6f), new Vector2(18f, 40f), ClipColor).gameObject;
         eater = NewText(paper.transform, new Vector2(0f, 82f), 28, font);
         rows = new[]
         {
@@ -43,12 +52,58 @@ public class HerbCard
         Hide();
     }
 
-    public void Hide() => card.SetActive(false);
+    public void Hide()
+    {
+        card.SetActive(false);
+        placedOrder = -1;   // 다시 시작하면 주문 번호가 1로 돌아간다. 지난 판의 자리를 이어받지 않게
+    }
 
-    public void Show(Herb picked, bool witchAsleep)
+    // 주문서 오른쪽 끝에 붙인다. 주문서는 주문마다, 조리대마다 폭이 다르다.
+    // 한 주문 안에서는 가장 넓었던 자리에 머문다: 타이핑하는 동안 쪽지가 왔다 갔다 하지 않게.
+    // 주문서가 넓어 설정 버튼(button)에 닿으면 버튼 아래로, 화면 끝에 닿으면 주문서 아래로 내린다.
+    public void PlaceBeside(RectTransform ticket, RectTransform button, int order, float gap)
+    {
+        if (!card.activeSelf || !ticket.gameObject.activeInHierarchy)
+            return;
+        Rect paper = InParent(ticket);
+        Rect setting = InParent(button);
+        float beside = paper.xMax + gap;
+        left = order == placedOrder ? Mathf.Max(left, beside) : beside;
+        placedOrder = order;
+
+        float x = left;
+        float y = paper.yMax;
+        bool onRope = x + Size.x + gap <= setting.xMin;
+        if (!onRope)
+            y = setting.yMin - gap;
+        float edge = ((RectTransform)rect.parent).rect.xMax - gap;
+        if (x + Size.x > edge)
+        {
+            x = edge - Size.x;
+            y = Mathf.Min(y, paper.yMin - gap);
+        }
+        clip.SetActive(onRope);   // 밧줄에서 내려오면 집게는 없다
+        rect.localPosition = new Vector3(x, y, 0f);
+    }
+
+    // 살짝 기운 종이도 다 들어가는 네모 (쪽지의 부모 기준)
+    private Rect InParent(RectTransform target)
+    {
+        target.GetWorldCorners(corners);
+        Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
+        foreach (Vector3 corner in corners)
+        {
+            Vector2 point = rect.parent.InverseTransformPoint(corner);
+            min = Vector2.Min(min, point);
+            max = Vector2.Max(max, point);
+        }
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+
+    public void Show(Herb picked, string eaterName)
     {
         card.SetActive(true);
-        eater.text = witchAsleep ? "Feed: <b>Leader</b>" : "Feed: <b>Witch</b>";
+        eater.text = $"Feed: <b>{eaterName}</b>";
         foreach (Row row in rows)
         {
             bool on = row.Herb == picked;

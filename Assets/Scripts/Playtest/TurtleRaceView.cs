@@ -18,6 +18,10 @@ public class TurtleRaceView : MonoBehaviour
     [Tooltip("완성한 샌드위치가 날아가는 도마 (야채 조리대)")]
     [SerializeField] private SandwichBoard board;
     [SerializeField] private WitchView witch;
+    [Tooltip("약초 쪽지가 오른쪽에 붙는 주문서")]
+    [SerializeField] private TicketView ticket;
+    [Tooltip("약초 쪽지가 피할 설정 버튼이 있는 화면")]
+    [SerializeField] private PlaytestView hud;
 
     [Header("조리대 위, 마녀 앞 (화면 가운데가 0)")]
     [SerializeField] private Vector2 hareHome = new Vector2(-640f, -168f);
@@ -37,8 +41,8 @@ public class TurtleRaceView : MonoBehaviour
     [SerializeField] private Vector2 laneOffset = new Vector2(22f, 9f);
     [Tooltip("먼 쪽(위)과 가까운 쪽(아래)에서의 동물 크기")]
     [SerializeField] private Vector2 trackScale = new Vector2(0.75f, 1.05f);
-    [Tooltip("약초 쪽지: 두 줄로 넓어진 주문서보다 오른쪽")]
-    [SerializeField] private Vector2 herbPosition = new Vector2(675f, 318f);
+    [Tooltip("주문서와 약초 쪽지 사이")]
+    [SerializeField, Min(0f)] private float herbGap = 16f;
     [SerializeField, Range(0f, 1f)] private float sceneDim = 0.6f;
     [Tooltip("입장: 마녀 앞에서 출발선까지 뛰어가는 시간(초)")]
     [SerializeField, Min(0.01f)] private float walkInSeconds = 2.5f;
@@ -102,7 +106,7 @@ public class TurtleRaceView : MonoBehaviour
 
         tosses = NewGroup("Tosses");
         caption = NewText("Caption", transform, new Vector2(0f, -350f), 44);
-        herbs = new HerbCard(transform, herbPosition, font);
+        herbs = new HerbCard(transform, font);
 
         snore = GetComponent<AudioSource>();
         snore.playOnAwake = false;
@@ -112,6 +116,12 @@ public class TurtleRaceView : MonoBehaviour
     }
 
     private void Start() => run.Changed += AimBoard;
+
+    // 주문서가 그 프레임의 배치를 마친 뒤에 자리를 읽는다 (TicketBugView와 같다)
+    private void OnEnable() => Canvas.willRenderCanvases += PlaceHerbs;
+    private void OnDisable() => Canvas.willRenderCanvases -= PlaceHerbs;
+
+    private void PlaceHerbs() => herbs.PlaceBeside(ticket.Paper, hud.SettingsButton, run.OrderNumber, herbGap);
 
     private void OnDestroy()
     {
@@ -241,7 +251,7 @@ public class TurtleRaceView : MonoBehaviour
         lapText.gameObject.SetActive(running);
         caption.text = race.Spotlit ? CaptionOf(race) : "";
         if (running)
-            herbs.Show(run.Herb, run.Witch.Asleep);
+            herbs.Show(run.Herb, !run.Witch.Asleep ? "Witch" : race.Leader == race.Hare ? "Hare" : "Turtle");
         else
             herbs.Hide();
     }

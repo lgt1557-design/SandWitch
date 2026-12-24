@@ -94,7 +94,7 @@ public class PlaytestRun : MonoBehaviour
     public const Key SleepyKey = Key.LeftBracket;    // 4라운드: 진정제
     public const Key ZippyKey = Key.RightBracket;    // 4라운드: 각성제
     public TurtleRace Race { get; private set; }     // 토끼와 거북이. 경주가 없는 라운드면 null
-    public Herb Herb { get; private set; }           // 만드는 샌드위치에 넣은 약초. 구역이 바뀌어도 남고, 완성하면 비워진다
+    public Herb Herb { get; private set; }           // 켜 둔 약초. 끄거나 바꿀 때까지 만드는 샌드위치마다 계속 들어간다
     public bool LastToRace { get; private set; }     // 마지막 샌드위치를 경주하는 동물이 먹었다
     public int Served { get; private set; }          // 이 라운드에서 완성한 샌드위치 수 (누가 먹었든)
     public TicketBug Bug { get; private set; }   // 지금 조리대의 주문서에 붙은 벌레. 벌레가 없는 라운드면 null
@@ -396,7 +396,7 @@ public class PlaytestRun : MonoBehaviour
         }
     }
 
-    // 4라운드의 약초 키. 만드는 동안 언제든 넣고 바꾸고, 같은 키를 다시 누르면 뺀다. 이 라운드에서는 언제 눌러도 틀린 키로 치지 않는다.
+    // 4라운드의 약초 키. 한 번 누르면 켜져서 샌드위치마다 계속 들어간다. 언제든 바꾸고, 같은 키를 다시 누르면 끈다. 이 라운드에서는 언제 눌러도 틀린 키로 치지 않는다.
     private bool PickHerb(Key key)
     {
         if (Race == null || (key != SleepyKey && key != ZippyKey))
@@ -409,22 +409,20 @@ public class PlaytestRun : MonoBehaviour
         return true;
     }
 
-    // 마녀가 자면 앞선 동물이, 깨어 있으면 마녀가 먹는다. 약초는 샌드위치마다 새로 고른다.
+    // 마녀가 자면 앞선 동물이, 깨어 있으면 마녀가 먹는다. 약초는 켜 둔 채로 남는다. (사용자, 2026-12-24)
     private void Serve()
     {
         Served++;
         LastToRace = Witch.Asleep;
-        Herb herb = Herb;
-        Herb = Herb.None;
         if (LastToRace)
         {
-            Race.Feed(LastScore, herb);
+            Race.Feed(LastScore, Herb);
             return;
         }
         SandwichesFed++;
         if (Race != null)
-            roundHerbs[(int)herb]++;
-        Witch.Feed(LastScore, herb);
+            roundHerbs[(int)Herb]++;
+        Witch.Feed(LastScore, Herb);
         if (Witch.Asleep)
             roundNaps++;
     }

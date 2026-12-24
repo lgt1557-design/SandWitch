@@ -36,6 +36,7 @@ public class PlaytestView : MonoBehaviour
     private PlaytestHowTo howTo;
     private PlaytestSettings settings;
     private Button settingsButton;   // 플레이 중 위 오른쪽
+    public RectTransform SettingsButton => (RectTransform)settingsButton.transform;   // 약초 쪽지가 이 자리를 피한다
     private Text hintText;   // "Press Enter to ..."
 
     private void Awake()
