@@ -20,8 +20,7 @@ public class TurtleRaceView : MonoBehaviour
     [SerializeField] private WitchView witch;
     [Tooltip("약초 쪽지가 오른쪽에 붙는 주문서")]
     [SerializeField] private TicketView ticket;
-    [Tooltip("약초 쪽지가 피할 설정 버튼이 있는 화면")]
-    [SerializeField] private PlaytestView hud;
+    [SerializeField] private UiArt art;
 
     [Header("조리대 위, 마녀 앞 (화면 가운데가 0)")]
     [SerializeField] private Vector2 hareHome = new Vector2(-640f, -168f);
@@ -132,7 +131,7 @@ public class TurtleRaceView : MonoBehaviour
 
         tosses = NewGroup("Tosses");
         caption = NewText("Caption", transform, new Vector2(0f, -350f), 44);
-        herbs = new HerbCard(transform, font);
+        herbs = new HerbCard(transform, font, art);
 
         snore = GetComponent<AudioSource>();
         snore.playOnAwake = false;
@@ -166,7 +165,7 @@ public class TurtleRaceView : MonoBehaviour
     private void OnEnable() => Canvas.willRenderCanvases += PlaceHerbs;
     private void OnDisable() => Canvas.willRenderCanvases -= PlaceHerbs;
 
-    private void PlaceHerbs() => herbs.PlaceBeside(ticket.Paper, hud.SettingsButton, run.OrderNumber, herbGap);
+    private void PlaceHerbs() => herbs.PlaceBeside(ticket.Paper, run.OrderNumber, herbGap);
 
     private void OnDestroy()
     {

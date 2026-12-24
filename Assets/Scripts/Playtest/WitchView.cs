@@ -3,7 +3,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 화면 왼쪽의 마녀와, 마녀 바로 옆의 만족 게이지·남은 시간·얻은 점수 (스테이지 기획서 3장, 6장). 보여 주기만 하고 입력을 막지 않는다.
+// 화면 왼쪽의 마녀와, 마녀 바로 옆의 만족 게이지(물약병)·남은 시간·얻은 점수 (스테이지 기획서 3장, 6장). 보여 주기만 하고 입력을 막지 않는다.
 // 정보는 PlaytestRun(마녀의 배부름, 마지막 샌드위치 점수)에서 읽는다. 글자는 영어(itch.io).
 // 마녀 모델이 있으면 모델의 얼굴 그림을 바꿔 끼우고, 없으면 임시 그림 세 장을 쓴다.
 [RequireComponent(typeof(RectTransform))]
@@ -11,6 +11,7 @@ public class WitchView : MonoBehaviour
 {
     [SerializeField] private PlaytestRun run;
     [SerializeField] private Font font;
+    [SerializeField] private UiArt art;
 
     [Header("얼굴 (임시 그림)")]
     [SerializeField] private Sprite hungryFace;
@@ -29,24 +30,40 @@ public class WitchView : MonoBehaviour
     [SerializeField] private Texture2D normalTexture;
     [SerializeField] private Texture2D happyTexture;
 
-    [Header("모양 (임시)")]
+    [Header("모양 (시안 C: Docs/UI/UI통일_게이지_시안.html)")]
     [SerializeField] private Color hungryColor = new Color(0.85f, 0.28f, 0.23f);
     [SerializeField] private Color normalColor = new Color(0.91f, 0.66f, 0.23f);
     [SerializeField] private Color happyColor = new Color(0.35f, 0.7f, 0.41f);
     [Tooltip("4라운드: 자는 동안의 게이지와 글자")]
     [SerializeField] private Color sleepColor = new Color(0.66f, 0.6f, 0.95f);
-    [SerializeField] private Color frameColor = new Color(0.95f, 0.89f, 0.76f);
-    [SerializeField] private Color emptyColor = new Color(0.17f, 0.13f, 0.09f);
+    [Tooltip("쪽지의 글자와 병의 눈금")]
+    [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
+    [SerializeField] private Color markColor = new Color(1f, 0.95f, 0.82f);
+    [Tooltip("소화 속도 화살표: 보통, 가장 빠를 때")]
+    [SerializeField] private Color slowColor = new Color(1f, 0.88f, 0.54f);
+    [SerializeField] private Color fastColor = new Color(1f, 0.54f, 0.29f);
+    [Tooltip("종이 쪽지 위의 Zzz와 Sleepy")]
+    [SerializeField] private Color sleepTextColor = new Color(0.35f, 0.3f, 0.69f);
     [SerializeField] private Vector2 faceSize = new Vector2(320f, 380f);
-    [Tooltip("세로 게이지: 아래에서 위로 찬다")]
-    [SerializeField] private Vector2 gaugeSize = new Vector2(34f, 250f);
-    [Tooltip("남은 시간과 얻은 점수의 자리 (게이지 가운데가 0)")]
-    [SerializeField] private Vector2 timePosition = new Vector2(0f, -156f);
-    [SerializeField] private Vector2 gainPosition = new Vector2(0f, 158f);
+    [Tooltip("남은 시간 쪽지와 얻은 점수의 자리 (병의 가운데가 0)")]
+    [SerializeField] private Vector2 timePosition = new Vector2(0f, -166f);
+    [SerializeField] private Vector2 gainPosition = new Vector2(0f, 212f);
     [Tooltip("남은 시간이 이보다 적으면 빨갛게 (초)")]
     [SerializeField, Min(0f)] private float hurrySeconds = 15f;          // TODO(임시)
 
-    private const float FrameWidth = 5f;
+    // 병 그림(UI_Bottle*) 안의 자리. 그림을 다시 뽑으면 같이 맞춘다
+    private static readonly Vector2 BottleSize = new Vector2(100f, 340f);
+    private const float BottleCenterY = 25f;     // 그림 한가운데의 높이
+    private const float LiquidBottom = -124f;    // 게이지 0%의 높이
+    private const float LiquidHeight = 226f;     // 0%에서 100%까지
+    private const float LiquidWidth = 70f;
+    private const float SideX = 54f;             // 병 오른쪽의 얼굴과 화살표
+    private const float SideWidth = 38f;
+    private const float WaveLength = 60f;
+    private const float WaveHeight = 16f;
+    private const int MaxChevrons = 3;
+    private const float FlashSeconds = 0.4f;
+    private const int TimeTextSize = 36;
 
     private static readonly int FaceId = Shader.PropertyToID("_BaseMap");
 
@@ -72,8 +89,8 @@ public class WitchView : MonoBehaviour
     private const float PenaltyDrop = 0.1f;
 
     public float LessonPressTime { get; private set; } = float.MinValue;   // Backspace 안내에서 마지막으로 누른 시각. 안내 화면의 키가 같이 눌린다
-    public RectTransform Gauge => frame.rectTransform;        // 안내 화면이 이 자리를 가리킨다
-    public RectTransform TimeLabel => timeText.rectTransform;
+    public RectTransform Gauge => frame;        // 안내 화면이 이 자리를 가리킨다
+    public RectTransform TimeLabel => timeTag.rectTransform;
 
     private Image face;
     private Transform body;        // 먹을 때 움직이는 것: 모델, 없으면 임시 얼굴
@@ -81,7 +98,14 @@ public class WitchView : MonoBehaviour
     private Quaternion bodyRotation;
     private MaterialPropertyBlock faceBlock;
     private Texture2D shownTexture;
-    private Image frame;
+    private RectTransform frame;    // 안내 화면이 가리키는 자리
+    private RectTransform bottle;   // 병 그림들. 벌칙을 받으면 흔들린다
+    private Image wave;
+    private Image foam;
+    private readonly Image[] bubbles = new Image[4];
+    private readonly Image[] chevrons = new Image[MaxChevrons];
+    private Image timeTag;
+    private float flash;   // 벌칙을 받은 직후 1에서 0으로
     private Image fill;
     private Text timeText;
     private Text gainText;
@@ -130,15 +154,13 @@ public class WitchView : MonoBehaviour
         faceBlock = new MaterialPropertyBlock();
         napLesson = NapLessonFrom(run.Rules.Witch.StartFullness);
 
-        frame = TempUi.CreateImage(transform, "Gauge", Vector2.zero, gaugeSize + Vector2.one * FrameWidth * 2f, frameColor);
-        TempUi.CreateImage(frame.transform, "Empty", Vector2.zero, gaugeSize, emptyColor);
-        fill = TempUi.CreateImage(frame.transform, "Fill", new Vector2(0f, -gaugeSize.y / 2f), gaugeSize, normalColor);
-        fill.rectTransform.pivot = new Vector2(0.5f, 0f);
-        // 소화가 빨라지는 자리
-        foreach (float step in run.Rules.Witch.DigestSteps)
-            TempUi.CreateImage(frame.transform, "Step", new Vector2(0f, (step - 0.5f) * gaugeSize.y), new Vector2(gaugeSize.x, 3f), frameColor);
-
-        timeText = NewText("Time", timePosition, 44);
+        BuildGauge();
+        timeTag = UiArt.NewPicture(transform, "TimeTag", timePosition, new Vector2(132f, 66f), art.Tag);
+        timeTag.type = Image.Type.Sliced;
+        timeTag.gameObject.SetActive(false);
+        timeText = TempUi.CreateText(timeTag.transform, "Time", new Vector2(-3f, 4f), timeTag.rectTransform.sizeDelta, TimeTextSize, TextAnchor.MiddleCenter);
+        if (font != null)
+            timeText.font = font;
         gainHome = gainPosition;
         gainText = NewText("Gain", gainHome, 36);
         gainText.color = Color.clear;
@@ -148,6 +170,97 @@ public class WitchView : MonoBehaviour
         ShowWitch();
     }
 
+    // 물약병: 뒤 유리 → 병 모양으로 잘린 물약(물결, 거품, 그늘) → 눈금 → 앞 유리. 오른쪽에 두 얼굴과 소화 속도 화살표
+    private void BuildGauge()
+    {
+        // 안내 화면이 가리키는 자리: 아래 끝이 0%, 위 끝이 100%, 오른쪽 끝은 얼굴까지
+        float left = -LiquidWidth / 2f, right = SideX + SideWidth / 2f;
+        var center = new Vector2((left + right) / 2f, LiquidBottom + LiquidHeight / 2f);
+        frame = NewGroup(transform, "Gauge", center, new Vector2(right - left, LiquidHeight));
+        bottle = NewGroup(frame, "Bottle", -center, Vector2.zero);
+
+        var middle = new Vector2(0f, BottleCenterY);
+        UiArt.NewPicture(bottle, "Back", middle, BottleSize, art.BottleBack);
+        Image mask = UiArt.NewPicture(bottle, "Inside", middle, BottleSize, art.BottleMask);
+        mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+        fill = TempUi.CreateImage(mask.transform, "Fill", new Vector2(0f, LiquidBottom - BottleCenterY), new Vector2(LiquidWidth, 0f), normalColor);
+        fill.rectTransform.pivot = new Vector2(0.5f, 0f);
+        wave = NewWave("Wave", art.Wave);
+        Image shade = TempUi.CreateImage(fill.transform, "Shade", new Vector2(-4f, 0f), new Vector2(18f, 0f), new Color(0f, 0f, 0f, 0.2f));
+        shade.rectTransform.anchorMin = new Vector2(1f, 0f);
+        shade.rectTransform.anchorMax = Vector2.one;
+        shade.rectTransform.pivot = new Vector2(1f, 0.5f);
+        for (int i = 0; i < bubbles.Length; i++)
+        {
+            bubbles[i] = TempUi.CreateImage(fill.transform, "Bubble", Vector2.zero, Vector2.one * (6f + i % 3 * 3f), new Color(1f, 1f, 1f, 0.45f));
+            bubbles[i].sprite = TempUi.Circle;
+            bubbles[i].rectTransform.anchorMin = bubbles[i].rectTransform.anchorMax = new Vector2(0.5f, 0f);
+        }
+        foam = NewWave("Foam", art.WaveFoam);
+        foam.color = new Color(1f, 1f, 1f, 0.75f);
+
+        // 소화가 빨라지는 자리의 눈금
+        foreach (float step in run.Rules.Witch.DigestSteps)
+        {
+            float y = LiquidBottom + LiquidHeight * step;
+            TempUi.CreateImage(bottle, "Step", new Vector2(24f, y), new Vector2(20f, 6f), inkColor);
+            TempUi.CreateImage(bottle, "Step", new Vector2(24f, y), new Vector2(16f, 2.5f), markColor);
+        }
+        UiArt.NewPicture(bottle, "Front", middle, BottleSize, art.BottleFront);
+        UiArt.NewPicture(bottle, "Full", new Vector2(SideX, LiquidBottom + LiquidHeight), Vector2.one * SideWidth, art.FaceHappy);
+        UiArt.NewPicture(bottle, "Hungry", new Vector2(SideX, LiquidBottom + 12f), Vector2.one * SideWidth, art.FaceHungry);
+        for (int i = 0; i < chevrons.Length; i++)
+            chevrons[i] = UiArt.NewPicture(bottle, "Digest", new Vector2(SideX, 0f), new Vector2(32f, 24f), art.Chevron);
+    }
+
+    // 물약 윗면의 물결. 좌우로 흘러도 비지 않게 한 물결만큼 넓다
+    private Image NewWave(string waveName, Sprite sprite)
+    {
+        Image image = UiArt.NewPicture(fill.transform, waveName, Vector2.zero, new Vector2(WaveLength * 4f, WaveHeight), sprite);
+        image.type = Image.Type.Tiled;
+        image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+        image.rectTransform.pivot = new Vector2(0.5f, 0f);
+        return image;
+    }
+
+    private static RectTransform NewGroup(Transform parent, string groupName, Vector2 position, Vector2 size)
+    {
+        var group = (RectTransform)new GameObject(groupName, typeof(RectTransform)).transform;
+        group.SetParent(parent, false);
+        group.anchoredPosition = position;
+        group.sizeDelta = size;
+        return group;
+    }
+
+    // 물약의 높이와 색, 물결. 화살표는 지금 얼마나 빨리 소화하는지(1~3개, 약초도 친다)이고 그만큼 빨리 흔들린다.
+    private void DrawGauge(float fullness, Color color, bool asleep, Herb effect)
+    {
+        flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime / FlashSeconds);
+        color = Color.Lerp(color, hungryColor, flash);
+        float height = Mathf.Max(0f, LiquidHeight * fullness - WaveHeight / 2f);
+        fill.rectTransform.sizeDelta = new Vector2(LiquidWidth, height);
+        fill.color = wave.color = color;
+        float drift = Mathf.Repeat(Time.time * 22f, WaveLength);
+        wave.rectTransform.anchoredPosition = foam.rectTransform.anchoredPosition = new Vector2(drift, 0f);
+
+        WitchHungerNumbers numbers = run.Rules.Witch;
+        int speed = asleep || effect == Herb.Sleepy ? 1 : numbers.StepOf(fullness) + (effect == Herb.Zippy ? 2 : 1);
+        speed = Mathf.Min(speed, MaxChevrons);
+        for (int i = 0; i < bubbles.Length; i++)
+        {
+            float rise = Mathf.Repeat(Time.time * (0.12f + 0.08f * speed) + i * 0.37f, 1f);
+            bubbles[i].rectTransform.anchoredPosition = new Vector2(-16f + i * 11f, rise * height);
+            bubbles[i].enabled = height > 30f;
+        }
+        float bob = Mathf.Repeat(Time.time * (0.5f + 0.5f * speed), 1f) * 6f;
+        for (int i = 0; i < chevrons.Length; i++)
+        {
+            chevrons[i].enabled = i < speed;
+            chevrons[i].color = speed == MaxChevrons ? fastColor : slowColor;
+            chevrons[i].rectTransform.anchoredPosition = new Vector2(SideX, 24f - i * 15f - bob);
+        }
+    }
+
     // 1라운드에서 처음 만난다: 그 전(첫 화면, 튜토리얼)에는 마녀도 게이지도 없다.
     private void ShowWitch()
     {
@@ -155,7 +268,8 @@ public class WitchView : MonoBehaviour
         face.gameObject.SetActive(here);
         body.gameObject.SetActive(here);
         frame.gameObject.SetActive(here);
-        timeText.gameObject.SetActive(here);
+        if (!here)
+            timeTag.gameObject.SetActive(false);   // 켜는 것은 Update: 쓸 글이 있을 때만
     }
 
     private Text NewText(string textName, Vector2 position, int size)
@@ -164,7 +278,7 @@ public class WitchView : MonoBehaviour
         if (font != null)
             text.font = font;
         var outline = text.gameObject.AddComponent<Outline>();
-        outline.effectColor = emptyColor;
+        outline.effectColor = inkColor;
         outline.effectDistance = new Vector2(2f, -2f);
         return text;
     }
@@ -175,7 +289,7 @@ public class WitchView : MonoBehaviour
         gainText.DOKill();
         gainText.rectTransform.DOKill();
         body.DOKill();
-        frame.DOKill();
+        bottle.DOKill();
     }
 
     private void Update()
@@ -225,11 +339,10 @@ public class WitchView : MonoBehaviour
         }
         bool asleep = sleepLeft > 0f;
         shownFullness = Mathf.Lerp(shownFullness, fullness, 1f - Mathf.Exp(-12f * Time.deltaTime));
-        fill.rectTransform.sizeDelta = new Vector2(gaugeSize.x, gaugeSize.y * shownFullness);
         bool hungry = fullness < hungryBelow;
         bool happy = fullness >= happyFrom;
         happy |= asleep;   // TODO(임시): 자는 얼굴 그림이 없어 만족한 얼굴로 대신한다
-        fill.color = asleep ? sleepColor : hungry ? hungryColor : happy ? happyColor : normalColor;
+        DrawGauge(shownFullness, asleep ? sleepColor : hungry ? hungryColor : happy ? happyColor : normalColor, asleep, witch.Effect);
         face.sprite = hungry ? hungryFace : happy ? happyFace : normalFace;
         if (model != null)
             ShowModelFace(hungry ? hungryTexture : happy ? happyTexture : normalTexture);
@@ -238,12 +351,16 @@ public class WitchView : MonoBehaviour
         {
             // 4라운드: 남은 시간 대신, 얼마나 더 자는지나 지금 듣는 약초
             timeText.text = asleep ? $"Zzz {Mathf.CeilToInt(sleepLeft)}" : witch.Effect == Herb.None ? "" : witch.Effect.ToString();
-            timeText.color = asleep || witch.Effect == Herb.Sleepy ? sleepColor : hungryColor;
+            timeText.color = asleep || witch.Effect == Herb.Sleepy ? sleepTextColor : hungryColor;
+            timeText.fontSize = TimeTextSize - 6;
+            timeTag.gameObject.SetActive(timeText.text != "");
             return;
         }
         int seconds = Mathf.CeilToInt(witch.TimeLeft);
         timeText.text = $"{seconds / 60}:{seconds % 60:00}";
-        timeText.color = seconds <= hurrySeconds ? hungryColor : Color.white;
+        timeText.color = seconds <= hurrySeconds ? hungryColor : inkColor;
+        timeText.fontSize = TimeTextSize;
+        timeTag.gameObject.SetActive(true);
     }
 
     private void ShowModelFace(Texture2D texture)
@@ -280,13 +397,14 @@ public class WitchView : MonoBehaviour
                  stars == PlaytestRules.MaxStars ? Color.white : stars > 1 ? normalColor : hungryColor, 1f);
     }
 
-    // Backspace 벌칙: 깎인 점수가 뜨고 게이지 테두리가 잠깐 빨개진다.
+    // Backspace 벌칙: 깎인 점수가 뜨고, 병이 흔들리며 물약이 잠깐 빨개진다.
     private void ShowPenalty()
     {
         ShowGain($"-{run.Round.BackspacePenalty}", hungryColor, 0.4f);
-        frame.DOKill();
-        frame.color = hungryColor;
-        frame.DOColor(frameColor, 0.4f);
+        flash = 1f;
+        bottle.DOKill();
+        bottle.localRotation = Quaternion.identity;
+        bottle.DOPunchRotation(new Vector3(0f, 0f, 6f), FlashSeconds, 8);
     }
 
     private void ShowGain(string text, Color color, float holdSeconds)

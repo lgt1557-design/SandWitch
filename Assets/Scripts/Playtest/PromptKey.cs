@@ -7,6 +7,8 @@ using UnityEngine.UI;
 [Serializable]
 public class PromptKeyStyle
 {
+    [Tooltip("키의 모양. 비우면 네모")]
+    [SerializeField] private Sprite shape;
     [SerializeField] private Color color = new Color(1f, 0.8f, 0.16f);
     [SerializeField] private Color sideColor = new Color(0.72f, 0.45f, 0.05f);
     [SerializeField] private Color textColor = new Color(0.24f, 0.157f, 0.078f);
@@ -19,6 +21,7 @@ public class PromptKeyStyle
     [SerializeField, Min(1f)] private float pop = 1.5f;
     [SerializeField, Min(0.01f)] private float popSeconds = 0.25f;
 
+    public Sprite Shape => shape;
     public Color Color => color;
     public Color SideColor => sideColor;
     public Color TextColor => textColor;
@@ -44,6 +47,11 @@ public class PromptKey : MonoBehaviour
         prompt.style = style;
         prompt.fade = prompt.gameObject.AddComponent<CanvasGroup>();
         prompt.top = TempUi.CreateImage(prompt.transform, "Top", Vector2.zero, size, style.Color).rectTransform;
+        if (style.Shape != null)
+        {
+            UiArt.Slice(prompt.GetComponent<Image>(), style.Shape);
+            UiArt.Slice(prompt.top.GetComponent<Image>(), style.Shape);
+        }
         Text label = TempUi.CreateText(prompt.top, "Label", Vector2.zero, size, Mathf.RoundToInt(style.Size * 0.68f), TextAnchor.MiddleCenter);
         if (font != null)
             label.font = font;

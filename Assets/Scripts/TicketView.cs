@@ -16,13 +16,13 @@ public class TicketView : MonoBehaviour
     [SerializeField] private MakingController controller;
     [SerializeField] private BinFoodLook look;
     [SerializeField] private TMP_FontAsset font;
+    [SerializeField] private UiArt art;
 
     [Header("모양 (시안 D)")]
+    [Tooltip("키와 +Extra의 글자색. 종이 자체는 그림(UiArt)이다")]
     [SerializeField] private Color paperColor = new Color(0.957f, 0.902f, 0.769f);
     [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color softInkColor = new Color(0.54f, 0.416f, 0.235f);
-    [SerializeField] private Color ropeColor = new Color(0.50f, 0.37f, 0.20f);
-    [SerializeField] private Color clipColor = new Color(0.64f, 0.47f, 0.25f);
     [SerializeField] private Color wrongColor = new Color(0.84f, 0.16f, 0.10f);
     [Tooltip("아직 안 넣은 아이콘: 회색으로 바꾸고 흐리게")]
     [SerializeField] private Color todoTint = new Color(0.55f, 0.55f, 0.55f, 0.45f);
@@ -56,7 +56,6 @@ public class TicketView : MonoBehaviour
     private TMP_Text titleText;
     private TMP_Text numberText;
     private GameObject rope;
-    private Sprite tornSprite;
     private Sprite arrowSprite;
     private WorkSession shownSession;
     private int shownVersion = -1;
@@ -86,26 +85,27 @@ public class TicketView : MonoBehaviour
         root.anchoredPosition = Vector2.zero;
         root.sizeDelta = new Vector2(0f, 0f);
 
-        tornSprite = MakeTornPaper();
         arrowSprite = MakeArrow();
-        rope = NewImage("Rope", transform, ropeColor).gameObject;
+        Image ropeImage = NewImage("Rope", transform, Color.white);
+        ropeImage.sprite = art.Rope;
+        ropeImage.type = Image.Type.Tiled;
+        rope = ropeImage.gameObject;
         var ropeRect = (RectTransform)rope.transform;
         ropeRect.anchorMin = new Vector2(0f, 1f);
         ropeRect.anchorMax = new Vector2(1f, 1f);
         ropeRect.pivot = new Vector2(0.5f, 0.5f);
-        ropeRect.sizeDelta = new Vector2(0f, 7f);
+        ropeRect.sizeDelta = new Vector2(0f, 16f);
         ropeRect.anchoredPosition = new Vector2(0f, -topMargin);
 
-        Image paperImage = NewImage("Paper", transform, paperColor);
-        paperImage.sprite = tornSprite;
-        paperImage.type = Image.Type.Sliced;
+        Image paperImage = NewImage("Paper", transform, Color.white);
+        UiArt.Slice(paperImage, art.TornPaper);
         paper = (RectTransform)paperImage.transform;
         paper.anchorMin = paper.anchorMax = new Vector2(0.5f, 1f);
         paper.pivot = new Vector2(0.5f, 1f);
         paper.anchoredPosition = new Vector2(centerX, -topMargin - 4f);
         paper.localRotation = Quaternion.Euler(0f, 0f, 1f);
         var layout = paper.gameObject.AddComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(20, 20, 26, 26);
+        layout.padding = new RectOffset(24, 30, 32, 38)   /* 오른쪽과 아래에는 그림의 그늘이 있다 */;
         layout.spacing = 4f;
         layout.childControlWidth = true;
         layout.childControlHeight = true;
@@ -121,18 +121,18 @@ public class TicketView : MonoBehaviour
         titleText = NewText("Name", title, titleSize, inkColor, TextAlignmentOptions.Left);
         titleText.GetComponent<LayoutElement>().flexibleWidth = 1f;
         numberText = NewText("Number", title, nameSize * 0.8f, softInkColor, TextAlignmentOptions.BottomRight);
-        Image rule = NewImage("Rule", paper, softInkColor);
-        rule.gameObject.AddComponent<LayoutElement>().preferredHeight = 2f;
+        Image rule = NewImage("Rule", paper, inkColor);
+        rule.sprite = art.Rule;
+        rule.gameObject.AddComponent<LayoutElement>().preferredHeight = 6f;
 
         body = (RectTransform)new GameObject("Lines", typeof(RectTransform)).transform;
         body.SetParent(paper, false);
         AddLineLayout(body);
 
-        Image clip = NewImage("Clip", transform, clipColor);
+        Image clip = art.NewClip(transform, Vector2.zero);
         var clipRect = (RectTransform)clip.transform;
         clipRect.anchorMin = clipRect.anchorMax = new Vector2(0.5f, 1f);
         clipRect.pivot = new Vector2(0.5f, 1f);
-        clipRect.sizeDelta = new Vector2(18f, 40f);
         clipRect.anchoredPosition = new Vector2(centerX, -topMargin + 10f);
 
         paper.gameObject.SetActive(false);
@@ -140,12 +140,10 @@ public class TicketView : MonoBehaviour
 
     private void OnDestroy()
     {
-        foreach (Sprite made in new[] { tornSprite, arrowSprite })
-            if (made != null)
-            {
-                Destroy(made.texture);
-                Destroy(made);
-            }
+        if (arrowSprite == null)
+            return;
+        Destroy(arrowSprite.texture);
+        Destroy(arrowSprite);
     }
 
     // 주문이 바뀌거나 키를 누르거나 지웠을 때만 다시 그린다.
@@ -391,6 +389,7 @@ public class TicketView : MonoBehaviour
         if (extra)
         {
             Image tag = NewImage("Extra", row, extraColor);
+            UiArt.Slice(tag, art.Key);
             var tagLayout = tag.gameObject.AddComponent<LayoutElement>();
             tagLayout.preferredWidth = iconSize * 1.2f;
             tagLayout.preferredHeight = iconSize * 0.5f;
@@ -422,6 +421,7 @@ public class TicketView : MonoBehaviour
     {
         float labelScale = key.HasValue ? TypingKeyLayout.LabelScale(key.Value) : 1f;
         Image badge = NewImage("Key", parent, WithAlpha(inkColor, alpha));
+        UiArt.Slice(badge, art.Key);
         var badgeLayout = badge.gameObject.AddComponent<LayoutElement>();
         badgeLayout.preferredWidth = badgeLayout.preferredHeight = iconSize * scale;
         TMP_Text keyText = NewText("Label", badge.transform, nameSize * scale * 1.1f * labelScale, paperColor, TextAlignmentOptions.Center);
@@ -545,23 +545,5 @@ public class TicketView : MonoBehaviour
         tex.SetPixels32(pixels);
         tex.Apply();
         return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
-    }
-
-    // 아래 끝이 톱니처럼 찢긴 흰 종이. 색은 Image가 입힌다. 위·양옆은 9칸 나누기로 늘어난다.
-    private static Sprite MakeTornPaper()
-    {
-        // 종이 그림 크기와 톱니 모양 (고정값: 모양만 정하고 크기는 Image가 늘린다)
-        const int w = 64, h = 64, tooth = 8, depth = 6;
-        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-        var pixels = new Color32[w * h];
-        for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-            {
-                int edge = Mathf.Abs((x % tooth) - tooth / 2) * depth * 2 / tooth;   // 0..depth 톱니
-                pixels[y * w + x] = y >= edge ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
-            }
-        tex.SetPixels32(pixels);
-        tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(0, depth + 2, 0, 0));
     }
 }

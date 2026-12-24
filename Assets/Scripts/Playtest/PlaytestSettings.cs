@@ -20,9 +20,9 @@ public class PlaytestSettings : MonoBehaviour
     private const float Gap = 36f;
 
     private static readonly Vector2 Size = new Vector2(LabelWidth + (ArrowSize * 2f + NameWidth) * 2f + Gap, 330f);
-    public static readonly Color ButtonColor = new Color(0.45f, 0.29f, 0.14f);
-    private static readonly Color StartColor = new Color(0.25f, 0.48f, 0.11f);
-    private static readonly Color QuitColor = new Color(0.6f, 0.2f, 0.12f);
+    public static readonly Color ButtonColor = new Color(0.52f, 0.33f, 0.17f);
+    private static readonly Color StartColor = new Color(0.36f, 0.65f, 0.21f);
+    private static readonly Color QuitColor = new Color(0.8f, 0.29f, 0.2f);
     private static readonly Color ButtonTextColor = new Color(0.98f, 0.93f, 0.8f);
 
     private Font font;
@@ -32,6 +32,7 @@ public class PlaytestSettings : MonoBehaviour
     private Text trackText;
     private Text skinText;
     private PlaytestRun run;
+    private UiArt art;
     private GameObject beforeButtons;   // 시작 전: Start, 하던 곳이 있으면 Continue와 New Game
     private Button startButton;
     private Button newGameButton;
@@ -39,7 +40,7 @@ public class PlaytestSettings : MonoBehaviour
     private TypingMusic music;
     private CounterSkins skins;
 
-    public static PlaytestSettings Create(Transform parent, Font font, int fontSize, Color textColor, PlaytestRun run)
+    public static PlaytestSettings Create(Transform parent, Font font, int fontSize, Color textColor, PlaytestRun run, UiArt art)
     {
         var go = new GameObject("PlaytestSettings", typeof(RectTransform), typeof(LayoutElement));
         go.transform.SetParent(parent, false);
@@ -52,6 +53,7 @@ public class PlaytestSettings : MonoBehaviour
         settings.fontSize = fontSize;
         settings.textColor = textColor;
         settings.run = run;
+        settings.art = art;
         settings.Build();
         return settings;
     }
@@ -85,12 +87,12 @@ public class PlaytestSettings : MonoBehaviour
 
         var big = new Vector2(300f, 92f);
         beforeButtons = ButtonRow("BeforeButtons");
-        startButton = CreateButton(beforeButtons.transform, "Start", Vector2.zero, big, StartColor, font, fontSize, run.Continue);
-        newGameButton = CreateButton(beforeButtons.transform, "New Game", new Vector2(170f, 0f), big, ButtonColor, font, fontSize, run.NewGame);
+        startButton = CreateButton(beforeButtons.transform, "Start", Vector2.zero, big, StartColor, art.Button, font, fontSize, run.Continue);
+        newGameButton = CreateButton(beforeButtons.transform, "New Game", new Vector2(170f, 0f), big, ButtonColor, art.Button, font, fontSize, run.NewGame);
         inGameButtons = ButtonRow("InGameButtons");
-        CreateButton(inGameButtons.transform, "Resume", new Vector2(-340f, 0f), big, StartColor, font, fontSize, () => run.SetPaused(false));
-        CreateButton(inGameButtons.transform, "Retry", Vector2.zero, big, ButtonColor, font, fontSize, run.Retry);
-        CreateButton(inGameButtons.transform, "Quit", new Vector2(340f, 0f), big, QuitColor, font, fontSize, run.Quit);
+        CreateButton(inGameButtons.transform, "Resume", new Vector2(-340f, 0f), big, StartColor, art.Button, font, fontSize, () => run.SetPaused(false));
+        CreateButton(inGameButtons.transform, "Retry", Vector2.zero, big, ButtonColor, art.Button, font, fontSize, run.Retry);
+        CreateButton(inGameButtons.transform, "Quit", new Vector2(340f, 0f), big, QuitColor, art.Button, font, fontSize, run.Quit);
 
         if (music != null)
             music.Changed += ShowNames;
@@ -131,9 +133,9 @@ public class PlaytestSettings : MonoBehaviour
     private Text Stepper(float left, float y, Action<int> step)
     {
         var arrow = new Vector2(ArrowSize, ArrowSize);
-        CreateButton(transform, "<", new Vector2(left + ArrowSize / 2f, y), arrow, ButtonColor, font, fontSize, () => step(-1));
+        CreateButton(transform, "<", new Vector2(left + ArrowSize / 2f, y), arrow, ButtonColor, art.Button, font, fontSize, () => step(-1));
         Text name = CreateText("Name", new Vector2(left + ArrowSize + NameWidth / 2f, y), NameWidth, TextAnchor.MiddleCenter);
-        CreateButton(transform, ">", new Vector2(left + ArrowSize * 1.5f + NameWidth, y), arrow, ButtonColor, font, fontSize, () => step(1));
+        CreateButton(transform, ">", new Vector2(left + ArrowSize * 1.5f + NameWidth, y), arrow, ButtonColor, art.Button, font, fontSize, () => step(1));
         return name;
     }
 
@@ -155,7 +157,7 @@ public class PlaytestSettings : MonoBehaviour
     }
 
     // 플레이테스트 화면의 버튼 모양. 게임 중 화면의 설정 버튼(PlaytestView)도 같은 것을 쓴다.
-    public static Button CreateButton(Transform parent, string label, Vector2 position, Vector2 size, Color color, Font font, int fontSize, Action click)
+    public static Button CreateButton(Transform parent, string label, Vector2 position, Vector2 size, Color color, Sprite shape, Font font, int fontSize, Action click)
     {
         Text text = TempUi.CreateButton(parent, label, position, size, fontSize, () =>
         {
@@ -166,11 +168,13 @@ public class PlaytestSettings : MonoBehaviour
         });
         text.color = ButtonTextColor;
         text.fontStyle = FontStyle.Bold;
+        text.rectTransform.anchoredPosition += new Vector2(-2f, 4f);   // 그림의 오른쪽과 아래는 그늘이다
         if (font != null)
             text.font = font;
 
         var button = text.GetComponentInParent<Button>();
         button.image.color = color;
+        UiArt.Slice(button.image, shape);
         ColorBlock colors = button.colors;   // 마우스를 올리면 밝게, 누르면 어둡게
         colors.normalColor = new Color(0.85f, 0.85f, 0.85f);
         colors.selectedColor = colors.normalColor;

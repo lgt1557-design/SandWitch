@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012250f1ffccf4443a15e9dc910a7ee7, type: 3}
+  m_Name: UiArt
+  m_EditorClassIdentifier: Assembly-CSharp::UiArt
+  tornPaper: {fileID: 21300000, guid: 22d0ab4658573b14dbdd5fd6ea6b25d4, type: 3}
+  widePaper: {fileID: 21300000, guid: db7ab18690fc6f64092ca1639aa7840c, type: 3}
+  tag: {fileID: 21300000, guid: b3577be3c596ae54aae0f46576482662, type: 3}
+  clip: {fileID: 21300000, guid: b4295b79d61af2a49963a86b3d352cd4, type: 3}
+  rope: {fileID: 21300000, guid: 36b68570754ce1843841f62c9786b8c8, type: 3}
+  rule: {fileID: 21300000, guid: b3e9a4112883af84c92997931ed17199, type: 3}
+  button: {fileID: 21300000, guid: 92b47d3936e9f7544a9922f452b9cc0f, type: 3}
+  key: {fileID: 21300000, guid: 05ed8255afc0ffc4b853b228a8ce74d6, type: 3}
+  gear: {fileID: 21300000, guid: 06dc57516ee5fe842b7c73f0b2b15d68, type: 3}
+  bottleBack: {fileID: 21300000, guid: 74fe9d20bce3d7545bd6e0fac4dcf08d, type: 3}
+  bottleMask: {fileID: 21300000, guid: c72588bd4b29633448a560a02991e834, type: 3}
+  bottleFront: {fileID: 21300000, guid: 4ea3cffc2a9770c40813931020524358, type: 3}
+  wave: {fileID: 21300000, guid: 858ace82cb581984fa2dbe0100320745, type: 3}
+  waveFoam: {fileID: 21300000, guid: 3e8da436ef3ee934580d88958f3d9b2a, type: 3}
+  faceHappy: {fileID: 21300000, guid: 10f2eaf5829aac244b7473a5efdb0835, type: 3}
+  faceHungry: {fileID: 21300000, guid: 559d032b7b4b74f49846bd9875706a4e, type: 3}
+  chevron: {fileID: 21300000, guid: 140ccf69ac0bdd64688983dc8400b77d, type: 3}

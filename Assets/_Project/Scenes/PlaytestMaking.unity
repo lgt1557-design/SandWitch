@@ -11639,6 +11639,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WitchView
   run: {fileID: 1868614930}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   hungryFace: {fileID: 21300000, guid: a231abfa818b39a4497b179e38039e08, type: 3}
   normalFace: {fileID: 21300000, guid: dcd26edf073330541b1d3aef19f673fd, type: 3}
   happyFace: {fileID: 21300000, guid: 6f9059d1165c71e49b5dc8c8381adf2c, type: 3}
@@ -11653,12 +11654,14 @@ MonoBehaviour:
   normalColor: {r: 0.91, g: 0.66, b: 0.23, a: 1}
   happyColor: {r: 0.35, g: 0.7, b: 0.41, a: 1}
   sleepColor: {r: 0.66, g: 0.6, b: 0.95, a: 1}
-  frameColor: {r: 0.95, g: 0.89, b: 0.76, a: 1}
-  emptyColor: {r: 0.17, g: 0.13, b: 0.09, a: 1}
+  inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
+  markColor: {r: 1, g: 0.95, b: 0.82, a: 1}
+  slowColor: {r: 1, g: 0.88, b: 0.54, a: 1}
+  fastColor: {r: 1, g: 0.54, b: 0.29, a: 1}
+  sleepTextColor: {r: 0.35, g: 0.3, b: 0.69, a: 1}
   faceSize: {x: 320, y: 380}
-  gaugeSize: {x: 34, y: 250}
-  timePosition: {x: 0, y: -156}
-  gainPosition: {x: 0, y: 158}
+  timePosition: {x: 0, y: -166}
+  gainPosition: {x: 0, y: 212}
   hurrySeconds: 15
 --- !u!1 &186449190
 GameObject:
@@ -29660,12 +29663,12 @@ MonoBehaviour:
   bugs: {fileID: 1676403117}
   race: {fileID: 598471581}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   shadeColor: {r: 0.063, g: 0.039, b: 0.016, a: 0.9}
   titleColor: {r: 1, g: 0.878, b: 0.541, a: 1}
   textColor: {r: 1, g: 1, b: 1, a: 1}
   detailColor: {r: 0.945, g: 0.894, b: 0.784, a: 1}
   keyColor: {r: 0.957, g: 0.902, b: 0.769, a: 1}
-  keyEdgeColor: {r: 0.725, g: 0.612, b: 0.404, a: 1}
   keyInkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
   holePadding: 16
   holeRadius: 26
@@ -29673,7 +29676,7 @@ MonoBehaviour:
     serializedVersion: 2
     x: -954
     y: -178
-    width: 500
+    width: 534
     height: 626
   pondSize: {x: 860, y: 320}
   fadeSeconds: 0.15
@@ -30991,7 +30994,7 @@ MonoBehaviour:
   board: {fileID: 1441586494}
   witch: {fileID: 186416679}
   ticket: {fileID: 1536196257}
-  hud: {fileID: 2041185465}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   hareHome: {x: -640, y: -168}
   turtleHome: {x: -815, y: -168}
   homeScale: 1.35
@@ -72023,11 +72026,10 @@ MonoBehaviour:
   controller: {fileID: 1913917038}
   look: {fileID: 11400000, guid: 60a1ae8062a425c4d871bc89ba3eab2c, type: 2}
   font: {fileID: 11400000, guid: ad905fcaf086d7f48b19e051e6954b89, type: 2}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   paperColor: {r: 0.957, g: 0.902, b: 0.769, a: 1}
   inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
   softInkColor: {r: 0.54, g: 0.416, b: 0.235, a: 1}
-  ropeColor: {r: 0.5, g: 0.37, b: 0.2, a: 1}
-  clipColor: {r: 0.64, g: 0.47, b: 0.25, a: 1}
   wrongColor: {r: 0.84, g: 0.16, b: 0.1, a: 1}
   todoTint: {r: 0.55, g: 0.55, b: 0.55, a: 0.45}
   nowColor: {r: 1, g: 0.965, b: 0.847, a: 1}
@@ -78583,6 +78585,7 @@ MonoBehaviour:
   moveDistance: 220
   wiggle: 2
   key:
+    shape: {fileID: 21300000, guid: 05ed8255afc0ffc4b853b228a8ce74d6, type: 3}
     color: {r: 1, g: 0.8, b: 0.16, a: 1}
     sideColor: {r: 0.72, g: 0.45, b: 0.05, a: 1}
     textColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
@@ -95057,10 +95060,10 @@ MonoBehaviour:
   - {fileID: 598471579}
   - {fileID: 1676403115}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
-  panelColor: {r: 0.93, g: 0.86, b: 0.7, a: 0.97}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
+  dimColor: {r: 0.1, g: 0.06, b: 0.04, a: 0.35}
   panelTextColor: {r: 0.25, g: 0.16, b: 0.08, a: 1}
   hintColor: {r: 0.48, g: 0.35, b: 0.16, a: 1}
-  hudColor: {r: 1, g: 1, b: 1, a: 1}
   panelPadding: {x: 56, y: 40}
   panelTextSize: 46
   binButtonSize: {x: 170, y: 130}

@@ -16,6 +16,7 @@ public class PlaytestGuideView : MonoBehaviour
     [SerializeField] private TicketBugView bugs;
     [SerializeField] private TurtleRaceView race;
     [SerializeField] private Font font;
+    [SerializeField] private UiArt art;
 
     [Header("모양 (시안 1-A)")]
     [SerializeField] private Color shadeColor = new Color(0.063f, 0.039f, 0.016f, 0.9f);
@@ -23,12 +24,11 @@ public class PlaytestGuideView : MonoBehaviour
     [SerializeField] private Color textColor = Color.white;
     [SerializeField] private Color detailColor = new Color(0.945f, 0.894f, 0.784f);
     [SerializeField] private Color keyColor = new Color(0.957f, 0.902f, 0.769f);
-    [SerializeField] private Color keyEdgeColor = new Color(0.725f, 0.612f, 0.404f);
     [SerializeField] private Color keyInkColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField, Min(0f)] private float holePadding = 16f;
     [SerializeField, Min(0f)] private float holeRadius = 26f;
     [Tooltip("게이지 안내에서 비출 자리: 마녀와 게이지 (화면 가운데가 0)")]
-    [SerializeField] private Rect witchArea = new Rect(-954f, -178f, 500f, 626f);
+    [SerializeField] private Rect witchArea = new Rect(-954f, -178f, 534f, 626f);
     [Tooltip("경주 안내에서 비출 자리의 크기: 연못과 두 동물")]
     [SerializeField] private Vector2 pondSize = new Vector2(860f, 320f);
     [SerializeField, Min(0.01f)] private float fadeSeconds = 0.15f;
@@ -99,12 +99,11 @@ public class PlaytestGuideView : MonoBehaviour
 
     private RectTransform BuildKey(Transform parent, int size, out Text label)
     {
-        Image edge = TempUi.CreateImage(parent, "Key", Vector2.zero, Vector2.zero, keyEdgeColor);
-        AddRow(edge.gameObject, 0f).padding = new RectOffset(0, 0, 0, 7);
-        Image top = TempUi.CreateImage(edge.transform, "KeyTop", Vector2.zero, Vector2.zero, keyColor);
-        AddRow(top.gameObject, 0f).padding = new RectOffset(24, 24, 4, 4);
-        label = NewText(top.transform, "KeyName", size, keyInkColor);
-        return edge.rectTransform;
+        Image shape = TempUi.CreateImage(parent, "Key", Vector2.zero, Vector2.zero, keyColor);
+        UiArt.Slice(shape, art.Button);
+        AddRow(shape.gameObject, 0f).padding = new RectOffset(28, 34, 10, 20);   // 오른쪽과 아래에는 그림의 그늘이 있다
+        label = NewText(shape.transform, "KeyName", size, keyInkColor);
+        return shape.rectTransform;
     }
 
     // 안의 것 크기에 맞춰 커지는 가로 줄
@@ -234,10 +233,10 @@ public class PlaytestGuideView : MonoBehaviour
         float left = gauge.xMax + 8f;
         float reach = witchArea.xMax + 40f - left;
         PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.08f), reach, "Fill it to the top to win", "Every sandwich you make fills it up");
-        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.6f), reach, "It drops while she digests", "If it runs empty, you lose");
+        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.63f), reach, "It drops while she digests", "If it runs empty, you lose");
         Rect time = ToLocal(witch.TimeLabel);
         int seconds = Mathf.RoundToInt(run.Rules.Witch.TimeLimit);
-        PointRight(new Vector2(gauge.center.x + 62f, time.center.y), witchArea.xMax + 40f - gauge.center.x - 62f,
+        PointRight(new Vector2(time.xMax + 6f, time.center.y), witchArea.xMax + 34f - time.xMax,
                    seconds % 60 == 0 ? $"You have {seconds / 60} minutes" : $"You have {seconds} seconds", "");
         ShowKey("Enter", "to start", BottomRowY);
     }
@@ -252,9 +251,9 @@ public class PlaytestGuideView : MonoBehaviour
         ShowTitleKey("Backspace", Time.time - witch.LessonPressTime < KeyPressSeconds);
         float left = gauge.xMax + 8f;
         float reach = witchArea.xMax + 40f - left;
-        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.3f), reach, "It makes her hungrier", $"You lose {run.Round.BackspacePenalty} points every time you press it");
+        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.22f), reach, "It makes her hungrier", $"You lose {run.Round.BackspacePenalty} points every time you press it");
         SetNote(NextNote(), "But a wrong sandwich costs more", "Fixing one or two mistakes is still worth it",
-                new Vector2(left + reach + 16f, gauge.yMax - gauge.height * 0.95f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
+                new Vector2(left + reach + 16f, gauge.yMax - gauge.height), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
         ShowKey("Enter", "to start", BottomRowY);
     }
 
@@ -298,7 +297,7 @@ public class PlaytestGuideView : MonoBehaviour
         float reach = witchArea.xMax + 40f - left;
         PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.08f), reach, "Fill it to the top and she naps", $"She wakes up when it drops to {wakesAt}");
         SetNote(NextNote(), "While she naps, the leader eats", "Your sandwich goes to whoever is ahead in the race",
-                new Vector2(left + reach + 16f, gauge.yMax - gauge.height * 0.75f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
+                new Vector2(left + reach + 16f, gauge.yMax - gauge.height * 0.87f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
         ShowKey("Enter", "to go on", BottomRowY);
     }
 
