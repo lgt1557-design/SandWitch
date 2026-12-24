@@ -434,12 +434,12 @@ MonoBehaviour:
     caseWeights: 02000000010000000100000001000000
     lateAfter: 0.3
   race:
-    laps: 3
-    hareSpeed: 0.014
-    turtleSpeed: 0.0115
+    laps: 7
+    hareSpeed: 0.0327
+    turtleSpeed: 0.0268
     sleepSeconds: 10
-    boostLaps: 0.15
-    boostSpeed: 0.1
+    boostLaps: 0.35
+    boostSpeed: 0.233
     warnSeconds: 2
     entranceSeconds: 8
     endSeconds: 4

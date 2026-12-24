@@ -25,16 +25,16 @@ public enum Herb
 [Serializable]
 public class TurtleRaceNumbers
 {
-    [SerializeField, Min(1)] private int laps = 3;
+    [SerializeField, Min(1)] private int laps = 7;
     [Tooltip("1초에 도는 바퀴 수")]
-    [SerializeField, Min(0f)] private float hareSpeed = 0.014f;       // TODO(임시)
-    [SerializeField, Min(0f)] private float turtleSpeed = 0.0115f;    // TODO(임시)
+    [SerializeField, Min(0f)] private float hareSpeed = 0.0327f;      // TODO(임시)
+    [SerializeField, Min(0f)] private float turtleSpeed = 0.0268f;    // TODO(임시)
     [Tooltip("진정제: 샌드위치 100점마다 자는 시간(초)")]
     [SerializeField, Min(0f)] private float sleepSeconds = 10f;       // TODO(임시)
     [Tooltip("각성제: 샌드위치 100점마다 더 가는 거리(바퀴)")]
-    [SerializeField, Min(0f)] private float boostLaps = 0.15f;        // TODO(임시)
+    [SerializeField, Min(0f)] private float boostLaps = 0.35f;        // TODO(임시)
     [Tooltip("각성제를 먹고 달리는 동안 빨라지는 만큼 (바퀴/초)")]
-    [SerializeField, Min(0.01f)] private float boostSpeed = 0.1f;     // TODO(임시)
+    [SerializeField, Min(0.01f)] private float boostSpeed = 0.233f;   // TODO(임시)
     [Tooltip("깨기 전에 뒤척이는 시간(초)")]
     [SerializeField, Min(0f)] private float warnSeconds = 2f;         // TODO(임시)
 
