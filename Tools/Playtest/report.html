@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>플레이테스트 보고서</title>
+<style>
+  body { font: 16px/1.6 "Malgun Gothic", sans-serif; color: #33261a; background: #f7f1e3; max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 26px; margin: 0 0 12px; } h2 { font-size: 20px; margin: 32px 0 8px; }
+  #drop { border: 2px dashed #a98b5d; border-radius: 8px; padding: 20px; background: #fffaf0; }
+  #drop.over { background: #f0e2c0; }
+  [hidden] { display: none !important; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 14px 0; }
+  .options input[type=number] { width: 58px; } input, select { font: inherit; }
+  .scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; background: #fffaf0; }
+  th, td { border: 1px solid #dcc9a3; padding: 6px 10px; text-align: left; vertical-align: top; } th { background: #ecdcb8; } th, td:first-child { white-space: nowrap; }
+  .note { color: #6d5941; font-size: 14px; } :focus-visible { outline: 3px solid #2d6a4f; }
+</style></head><body>
+<h1>플레이테스트 보고서</h1>
+<div id="drop"><label>시트에서 내려받은 <b>json</b>이나 게임의 <b>csv</b> 파일들을 끌어다 놓거나 고르세요.<br><input id="files" type="file" multiple accept=".json,.csv"></label>
+<div class="note">파일은 이 컴퓨터 안에서만 읽습니다.</div></div>
+<div class="options" id="options" hidden>
+  <label>빌드 / 수치 <select id="group"></select></label>
+  <label>뺄 개발자 번호 <input id="developers" placeholder="쉼표로 구분"></label>
+  <span>첫 도전 목표(%) <span id="targets"></span></span>
+</div>
+<div id="report" aria-live="polite"></div>
+<script src="analyze.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const text = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pct = v => v === null || v === undefined ? '-' : Math.round(v * 100) + '%';
+const fix = (v, n = 1) => v === null || v === undefined ? '-' : v.toFixed(n);
+const table = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${text(h)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${text(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const roundName = r => r === 0 ? '튜토리얼' : `${r}라운드`;
+const RESULTS = { TimeUp: '시간 초과', Starved: '굶음', HareWon: '토끼가 이김', Quit: '그만둠' };
+let data = Playtest.empty();
+
+for (const r of [1, 2, 3, 4])
+  $('targets').insertAdjacentHTML('beforeend', `<label>${r}R <input type="number" min="0" max="100" data-round="${r}" value="${Math.round(Playtest.DEFAULTS.targets[r] * 100)}"></label> `);
+
+async function readFiles(files) {
+  data = Playtest.empty();   // 고를 때마다 새로 읽는다. 두 번 더해지지 않게
+  for (const f of files) Playtest.addFile(data, f.name, await f.text());
+  const groups = Playtest.groups(data).filter(g => !g.startsWith('editor'));
+  $('group').innerHTML = groups.map((g, i) => `<option${i === groups.length - 1 ? ' selected' : ''}>${text(g)}</option>`).join('');
+  $('options').hidden = false;
+  show();
+}
+
+function show() {
+  const targets = {};
+  document.querySelectorAll('[data-round]').forEach(i => targets[i.dataset.round] = i.value / 100);
+  const a = Playtest.analyze(data, { group: $('group').value || null, targets, developers: $('developers').value.split(',').map(s => s.trim()).filter(Boolean) });
+  const played = a.stats.filter(s => s.n);
+  const numbers = a.stats.filter(s => s.suggest && s.n);
+  const dropped = Object.entries(a.dropped).filter(([, n]) => n).map(([why, n]) => `${why} ${n}줄`).concat(a.unknown.map(n => `못 읽은 파일 ${n}`));
+  $('report').innerHTML = `<p><b>${a.players}명</b>의 기록. ${dropped.length ? '뺀 것: ' + text(dropped.join(', ')) : '뺀 것 없음'}</p>` + (!played.length ? '<p>분석할 라운드 기록이 없습니다.</p>' : `
+    <h2>무엇부터 고칠까</h2>${a.findings.length ? table(['순서', '어디', '보이는 것', '할 일'], a.findings.map((f, i) => [i + 1, roundName(f.round), f.what, f.todo])) : '<p>목표에서 크게 벗어난 것이 없습니다.</p>'}
+    <h2>라운드마다</h2>${table(['', '온 사람', '첫 승률 (95% 범위)', '느린 쪽 절반', '깬 사람', '깰 때까지', '진 이유 (판)', '초당 타수 느림·가운데·빠름', '쉬움 / 어려움', '재미'],
+      played.map(s => [roundName(s.round), s.n, `${pct(s.firstWin)} (${pct(s.firstRange[0])}~${pct(s.firstRange[1])})`, pct(s.slowWin), s.cleared, s.tries === null ? '-' : fix(s.tries) + '번',
+        Object.entries(s.failed).map(([k, n]) => `${RESULTS[k] || k} ${n}`).join(', ') || '-', s.speed.map(v => fix(v)).join(' · '), s.answers ? `${pct(s.easy)} / ${pct(s.hard)}` : '-', s.fun ?? '-']))}
+    <p class="note">뒤 라운드에는 앞을 깬 사람만 옵니다. 그래서 3·4라운드의 승률은 실제보다 높게 나옵니다. "느린 쪽 절반"은 튜토리얼의 속도로 나눕니다.</p>
+    <h2>소화력 추천</h2>${table(['', '지금 배수', '추천 배수', '예상 첫 승률', '못 왔지만 넣은 사람', '어림한 판', '참고'], numbers.map(s => [roundName(s.round), fix(s.rate, 2), fix(s.suggest.rate, 2), pct(s.suggest.win), s.absent, pct(s.suggest.guessed), s.suggest.why || '']))}
+    <p class="note">배수는 PlaytestRules의 라운드 소화력 × 칸 수 소화력(12칸은 1)입니다. "어림한 판"은 기록이 먼저 끝나 그 사람의 샌드위치를 이어 붙인 판이고, 많을수록 덜 믿을 만합니다. "못 왔지만 넣은 사람"은 앞 라운드를 못 깬 사람입니다. 앞을 쉽게 바꾸면 이 사람들도 오므로, 1라운드 기록을 느려지는 만큼 늘려 어림해 넣습니다. 규칙을 모르는 문제가 위에 있으면 그것부터 고치고 다시 재세요.</p>
+    <h2>소화력을 바꾸면 첫 승률</h2>${numbers.length ? table(['배수', ...numbers.map(s => roundName(s.round))], numbers[0].sweep.filter((_, i) => i % 2 === 0).map(p => [fix(p.rate, 1), ...numbers.map(s => { const q = s.sweep.find(x => x.rate === p.rate); return q.n ? pct(q.win) : '-'; })])) : ''}
+    ${a.herb.n ? `<h2>4라운드 약초</h2><p>동물이 먹은 샌드위치 ${a.herb.n}개 중 맞는 약초 ${pct(a.herb.right)}</p>` : ''}
+    <h2>마지막으로 본 화면</h2>${table(['화면', '사람'], Object.entries(a.lastScreens).sort((x, y) => y[1] - x[1]))}`);
+}
+$('files').onchange = e => readFiles([...e.target.files]);
+$('options').onchange = show;
+$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
+$('drop').ondragleave = () => $('drop').classList.remove('over');
+$('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); readFiles([...e.dataTransfer.files]); };
+</script></body></html>
