@@ -27,6 +27,11 @@ public enum PlaytestGuide
     Extra,     // 3단계 (추가 재료)
     Special,   // 4단계 (메뉴에 없는 샌드위치)
     Gauge,     // 1라운드 시작 전: 마녀의 게이지
+    Penalty,   // 2라운드 시작 전: Backspace를 누르면 게이지가 깎인다
+    Bugs,      // 3라운드 첫 주문: 주문서를 가리는 벌레를 내쫓는 키
+    Race,      // 4라운드 경주 시작 전, 세 장: 거북이를 이기게 한다
+    Nap,       //   마녀를 재우면 앞선 동물이 먹는다
+    Herbs,     //   약초 두 가지
     // 튜토리얼에서 그 키를 누를 때가 됐을 때: 멈추지 않고, 누르면 사라진다
     Finish,    // 첫 주문의 조리대를 다 채웠다: Enter
     Fix        // 처음 틀렸다: Backspace
@@ -138,6 +143,8 @@ public class PlaytestRun : MonoBehaviour
     public PlaytestGuide Guide =>
         State != PlaytestState.Playing || IsPaused ? PlaytestGuide.None : lessons.Count > 0 ? lessons.Peek() : InTutorial ? KeyHint() : PlaytestGuide.None;
 
+    public float LessonSeconds => Time.time - lessonTime;   // 지금 안내가 뜬 뒤 지난 시간. 화면마다의 시범이 처음부터 시작하게
+
     public event Action Changed;   // 화면이 다시 그린다
 
     private void Start()
@@ -205,7 +212,7 @@ public class PlaytestRun : MonoBehaviour
             ShowCounter(controller.CurrentZone);
         if (lessonRead)
             FinishLesson();
-        if (State == PlaytestState.Playing && Race != null)
+        if (State == PlaytestState.Playing && Race != null && lessons.Count == 0)
             FollowRace();
         if (State == PlaytestState.Playing && !InScene && lessons.Count == 0)
         {
@@ -303,10 +310,11 @@ public class PlaytestRun : MonoBehaviour
             SetState(PlaytestState.ChooseBins);
         else if (SavedRound > 0)
         {
-            // 이어 하는 사람은 앞에서 본 안내를 건너뛴다. 스페셜과 게이지는 1라운드에서 처음 나온다.
+            // 이어 하는 사람은 앞에서 본 안내를 건너뛴다. 이어 할 라운드에서 처음 나오는 것만 남긴다.
             learned.UnionWith((PlaytestGuide[])Enum.GetValues(typeof(PlaytestGuide)));
             if (SavedRound == 1)
-                learned.ExceptWith(new[] { PlaytestGuide.Special, PlaytestGuide.Gauge });
+                learned.Remove(PlaytestGuide.Special);
+            learned.ExceptWith(RoundLessons(SavedRound));
             StartStage(SavedRound - 1);
         }
         else
@@ -395,7 +403,7 @@ public class PlaytestRun : MonoBehaviour
                 break;
             case PlaytestState.Playing when lessons.Count > 0:
                 // 앞 주문을 끝낸 Enter나 치던 손으로 안내를 못 보고 넘어가지 않게 잠깐 기다린다
-                lessonRead = !IsPaused && Time.time - lessonTime >= rules.ResultHoldSeconds;
+                lessonRead = !IsPaused && LessonSeconds >= rules.ResultHoldSeconds;
                 break;
             case PlaytestState.Playing when InScene && !IsPaused:
                 Race.SkipScene();   // 다음 Update가 이어서 한다
@@ -460,18 +468,49 @@ public class PlaytestRun : MonoBehaviour
             controller.LeaveZone();   // 장면이 끝나면 다시 들어온다. 한 번 들어갔다 나와야 처음에 떠 있는 회색 키 격자가 꺼진다
             return;
         }
-        if (RoundNumber == 1)
-            Teach(PlaytestGuide.Gauge);
+        BeginOrders();
+    }
+
+    // 라운드 안내가 있으면 첫 주문은 안내가 끝난 뒤에 나온다. 벌레는 주문서가 있어야 보여 줄 수 있어 첫 주문 뒤에 알려 준다.
+    private void BeginOrders()
+    {
+        foreach (PlaytestGuide lesson in RoundLessons(RoundNumber))
+            if (lesson != PlaytestGuide.Bugs)
+                Teach(lesson);
         if (lessons.Count == 0)
-            AddOrder();   // 게이지 안내가 있으면 첫 주문은 안내가 끝난 뒤에 나온다
+            AddOrder();
     }
 
     // ---------- 안내 ----------
 
-    // 처음 보는 것이면 게임을 멈추고 알려 준다. 라운드를 골라서 하는 확인용에서는 띄우지 않는다.
+    // 라운드를 시작할 때 차례로 알려 줄 것: 앞 라운드들에는 없다가 이 라운드에서 처음 더해지는 규칙. 번호가 아니라 규칙표를 보므로 라운드를 빼거나 순서를 바꿔도 맞는다.
+    private IEnumerable<PlaytestGuide> RoundLessons(int roundNumber)
+    {
+        if (roundNumber == 0)
+            yield break;   // 튜토리얼
+        PlaytestRound round = rules.Rounds[roundNumber - 1];
+        bool isNew(Func<PlaytestRound, bool> has) => has(round) && !rules.Rounds.Take(roundNumber - 1).Any(has);
+        if (roundNumber == 1)
+            yield return PlaytestGuide.Gauge;
+        if (isNew(r => r.BackspacePenalty > 0))
+            yield return PlaytestGuide.Penalty;
+        if (isNew(r => r.Race))
+        {
+            yield return PlaytestGuide.Race;
+            yield return PlaytestGuide.Nap;
+            yield return PlaytestGuide.Herbs;
+        }
+        if (isNew(r => r.Bugs))
+            yield return PlaytestGuide.Bugs;
+    }
+
+    // 이 라운드에서 아직 안 본 이 안내가 나올 것인가
+    public bool WillTeach(PlaytestGuide lesson) => !learned.Contains(lesson) && RoundLessons(RoundNumber).Contains(lesson);
+
+    // 처음 보는 것이면 게임을 멈추고 알려 준다. 라운드를 골라서 하는 확인용에서는 라운드 안내만 띄운다.
     private void Teach(PlaytestGuide lesson)
     {
-        if (FreeChoice || learned.Contains(lesson))
+        if (learned.Contains(lesson) || (FreeChoice && !RoundLessons(RoundNumber).Contains(lesson)))
             return;
         lessons.Enqueue(lesson);
         lessonTime = Time.time;
@@ -552,7 +591,7 @@ public class PlaytestRun : MonoBehaviour
         {
             case RacePhase.Running:
                 controller.EnterZone(ZoneType.Meat);
-                AddOrder();
+                BeginOrders();
                 break;
             case RacePhase.HareWon:
             case RacePhase.TurtleWon:
@@ -632,6 +671,8 @@ public class PlaytestRun : MonoBehaviour
         OrderNumber++;
         line.TryAddOrder(recipe, Array.Empty<IngredientData>(), null, out _, shape);
         Teach(LessonOf(shape.Stage));
+        if (WillTeach(PlaytestGuide.Bugs))
+            Teach(PlaytestGuide.Bugs);
         Changed?.Invoke();
     }
 

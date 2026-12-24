@@ -114,16 +114,6 @@ public class PlaytestView : MonoBehaviour
         return choice;
     }
 
-    // 앞 라운드를 건너뛰면 결과 화면의 안내를 못 보므로, 고르는 화면에 라운드마다의 안내를 모아 보여 준다.
-    private string BuildRoundChoice()
-    {
-        var sb = new StringBuilder($"<b>Which round?</b>\n{run.Level.BinCount} bins");
-        for (int i = 0; i < run.Rules.Rounds.Count; i++)
-            if (run.Rules.Rounds[i].Notice != "")
-                sb.Append($"\n<size={panelTextSize * 3 / 4}>Round {i + 1}  {run.Rules.Rounds[i].Notice}</size>");
-        return sb.ToString();
-    }
-
     private Text NewPanelText(string textName, Color color)
     {
         Text text = TempUi.CreateText(panel.transform, textName, Vector2.zero, Vector2.zero, panelTextSize, TextAnchor.MiddleCenter);
@@ -162,7 +152,7 @@ public class PlaytestView : MonoBehaviour
             PlaytestState.Thanks => run.Rules.ThanksText,
             PlaytestState.Settings or PlaytestState.Playing => "<b>Settings</b>",
             PlaytestState.ChooseBins => $"<b>How many bins?</b>\nFeed the witch until she is full!",
-            PlaytestState.ChooseRound => BuildRoundChoice(),
+            PlaytestState.ChooseRound => $"<b>Which round?</b>\n{run.Level.BinCount} bins",
             PlaytestState.RoundResult or PlaytestState.Finished => BuildResult(),
             _ => ""
         };
@@ -195,7 +185,7 @@ public class PlaytestView : MonoBehaviour
 
     private bool OneRound => run.Rules.Rounds.Count == 1;
 
-    // 라운드 하나의 결과와, 이어서 할 라운드의 안내 한 줄.
+    // 라운드 하나의 결과
     private string BuildResult()
     {
         if (run.InTutorial)
@@ -216,13 +206,7 @@ public class PlaytestView : MonoBehaviour
         sb.AppendLine($"Score <b>{run.RoundScore}</b>");
 
         if (run.State == PlaytestState.Finished && run.Cleared)
-        {
             sb.Append($"\n{run.Rules.ThanksText}");
-            return sb.ToString();
-        }
-        PlaytestRound next = run.Cleared ? run.NextRound : run.Round;
-        if (next.Notice != "")
-            sb.Append($"\n<color=#b03a2e><b>{next.Notice}</b></color>");
         return sb.ToString();
     }
 }

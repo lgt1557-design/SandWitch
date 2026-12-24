@@ -66,6 +66,9 @@ public class TurtleRaceView : MonoBehaviour
     [SerializeField] private Color fillingColor = new Color(0.5f, 0.75f, 0.3f);
     [SerializeField, Range(0f, 1f)] private float snoreVolume = 0.35f;   // TODO(임시)
 
+    private const float LessonSpread = 0.06f;       // 안내가 나올 라운드: 출발선에 겹치지 않게 거북이가 이만큼 뒤에 선다 (바퀴)
+    private const float CatchUpSeconds = 2.5f;      // 경주가 시작되면 이 동안 제자리를 따라잡는다. 아무도 뒤로 미끄러지지 않게
+    private const float LessonHerbSeconds = 2.5f;   // 약초 안내: 진정제와 각성제의 시범을 이만큼씩 번갈아
     private const float LitShare = 0.25f;   // 어둠 그림의 너비에서 밝은 자리가 차지하는 비율
 
     private Image dim;
@@ -82,9 +85,18 @@ public class TurtleRaceView : MonoBehaviour
     private AudioClip snoreClip;
     private WitchHunger shownWitch;   // 라운드마다 새로 생긴다: 바뀌면 새 라운드
     private float dimmed;
+    private float behind;   // 거북이를 지금 얼마나 뒤에 그리나 (바퀴)
     private int served;
     private int hareEaten;
     private int turtleEaten;
+
+    public RectTransform HerbPaper => herbs.CardRect;   // 안내 화면이 이 자리를 비추고 가리킨다
+    public RectTransform HerbRow(Herb herb) => herbs.RowOf(herb);
+    public Vector2 PondOnScreen => pondOnScreen;
+
+    // 약초 안내에서 지금 시범을 보이는 약초: 진정제에는 토끼가 자고, 각성제에는 거북이가 달린다
+    private Herb LessonHerb => run.Guide != PlaytestGuide.Herbs ? Herb.None
+                             : Mathf.Repeat(run.LessonSeconds, LessonHerbSeconds * 2f) < LessonHerbSeconds ? Herb.Sleepy : Herb.Zippy;
 
     private void Awake()
     {
@@ -263,6 +275,7 @@ public class TurtleRaceView : MonoBehaviour
         if (run.Witch != shownWitch)
         {
             shownWitch = run.Witch;
+            behind = run.WillTeach(PlaytestGuide.Race) ? LessonSpread : 0f;
             dimmed = race != null ? 1f : 0f;   // 4라운드는 어두운 입장 장면부터
             hareEaten = turtleEaten = 0;
             hare.Reset(shown: race == null);
@@ -286,14 +299,19 @@ public class TurtleRaceView : MonoBehaviour
         dimmed = Mathf.MoveTowards(dimmed, race.Spotlit ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, race.CloseSeconds));
         dim.color = new Color(0f, 0f, 0f, sceneDim * Mathf.SmoothStep(0f, 1f, dimmed));
 
-        Run(hareRunner, hareWord, race, race.Hare, ref hareEaten, lane: -laneOffset, won: race.Phase == RacePhase.HareWon);
-        Run(turtleRunner, turtleWord, race, race.Turtle, ref turtleEaten, lane: laneOffset, won: race.Phase == RacePhase.TurtleWon);
+        bool lesson = run.Guide != PlaytestGuide.None;
+        if (race.Phase != RacePhase.Entrance && !lesson)
+            behind = Mathf.MoveTowards(behind, 0f, Time.deltaTime * LessonSpread / CatchUpSeconds);
+        Run(hareRunner, hareWord, race, race.Hare, ref hareEaten, lane: -laneOffset, behind: 0f, won: race.Phase == RacePhase.HareWon);
+        Run(turtleRunner, turtleWord, race, race.Turtle, ref turtleEaten, lane: laneOffset, behind, won: race.Phase == RacePhase.TurtleWon);
 
         bool running = race.Phase == RacePhase.Running;
         lapText.text = $"Hare {Lap(race.Hare, race)}/{race.Laps}     Turtle {Lap(race.Turtle, race)}/{race.Laps}";
-        lapText.gameObject.SetActive(running);
+        lapText.gameObject.SetActive(running && !lesson);
         caption.text = race.Spotlit ? CaptionOf(race) : "";
-        if (running)
+        if (LessonHerb != Herb.None)
+            herbs.Show(LessonHerb, LessonHerb == Herb.Sleepy ? "Hare" : "Turtle");
+        else if (running && !lesson)
             herbs.Show(run.Herb, !run.Witch.Asleep ? "Witch" : race.Leader == race.Hare ? "Hare" : "Turtle");
         else
             herbs.Hide();
@@ -316,15 +334,16 @@ public class TurtleRaceView : MonoBehaviour
         animal.Draw(home, homeScale, height: 1f + Mathf.Sin(Time.time * breath) * 0.025f);
 
     // 4라운드: 연못 둘레의 자리. 화면 앞쪽 가운데가 출발선이고, 앞쪽을 오른쪽으로 달려 한 바퀴를 돈다.
-    private void Run(RaceRunner runner, Text word, TurtleRace race, Racer racer, ref int shownEaten, float lane, bool won)
+    private void Run(RaceRunner runner, Text word, TurtleRace race, Racer racer, ref int shownEaten, float lane, float behind, bool won)
     {
-        Vector3 at = OnTrack(racer.Progress, lane);
-        Vector3 forward = OnTrack(racer.Progress + 0.005f, lane) - at;
+        float shownAt = racer.Progress - behind;
+        Vector3 at = OnTrack(shownAt, lane);
+        Vector3 forward = OnTrack(shownAt + 0.005f, lane) - at;
         bool running = race.Phase == RacePhase.Running;
-        bool asleep = racer.Asleep && running;
+        bool asleep = (racer.Asleep || LessonHerb == Herb.Sleepy && racer == race.Hare) && running;
         bool stirring = asleep && racer.AboutToWake;
         bool lost = race.Phase is RacePhase.HareWon or RacePhase.TurtleWon && !won;
-        bool dashing = running && racer.Boosting;
+        bool dashing = running && (racer.Boosting || LessonHerb == Herb.Zippy && racer == race.Turtle);
         if (race.Phase == RacePhase.Entrance && race.PhaseSeconds < walkInSeconds)
             (at, forward) = Entrance(at, race.PhaseSeconds / walkInSeconds, Mathf.Sign(lane));
         else if (won)
@@ -365,7 +384,7 @@ public class TurtleRaceView : MonoBehaviour
 
     private static string CaptionOf(TurtleRace race) => (race.Phase switch
     {
-        RacePhase.Entrance => "<b>The Hare and the Turtle</b>\nFill up the witch with <b>Sleepy [</b> herb, and she naps.\nThen whoever is <b>in the lead</b> eats: <b>Sleepy [</b> naps, <b>Zippy ]</b> runs fast.\nHelp the turtle win!",
+        RacePhase.Entrance => "<b>The Hare and the Turtle</b>",
         RacePhase.TurtleWon => "<b>The turtle wins!</b>",
         RacePhase.HareWon => "<b>The hare wins...</b>",
         _ => ""

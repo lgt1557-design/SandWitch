@@ -36,6 +36,14 @@ public class TicketBugView : MonoBehaviour
     private int used;
     private float keyY;    // 내쫓는 키 버튼의 높이: 벌레가 있는 줄
 
+    // 안내: 벌레가 와서 첫 재료의 키를, 다음에는 개수를 가리고, [ 에 달아나는 시범을 되풀이한다 (초)
+    private const float LessonSeconds = 3.2f;
+    private const float LessonChaseAt = 2.3f;
+
+    public bool LessonChasing { get; private set; }   // 시범에서 [ 가 눌린 순간. 안내 화면 제목의 키가 같이 눌린다
+    // 주문서 오른쪽에 뜨는 내쫓는 키가 차지하는 너비
+    public float KeyRoom => key.Size * 1.5f;
+
     private void Awake()
     {
         bodySprite = MakeCircle(false);
@@ -58,21 +66,45 @@ public class TicketBugView : MonoBehaviour
 
     private void Draw()
     {
+        if (run.Guide == PlaytestGuide.Bugs)
+        {
+            DrawLesson();
+            return;
+        }
+        LessonChasing = false;
         TicketBug bug = run.Bug;
         if (bug != shown)
         {
             shown = bug;
             sinceShown = sinceChased = 0f;
         }
-        used = 0;
-        if (bug != null && bug.Appeared && sinceChased < moveSeconds)
+        bool here = bug != null && bug.Appeared && sinceChased < moveSeconds;
+        if (here)
         {
             sinceShown += Time.deltaTime;
             if (bug.Chased)
                 sinceChased += Time.deltaTime;
+        }
+        DrawOn(here, here ? bug.Line : 0, here && bug.HidesCount, here && bug.Chased);
+    }
+
+    private void DrawLesson()
+    {
+        float passed = run.LessonSeconds;
+        sinceShown = Mathf.Repeat(passed, LessonSeconds);
+        LessonChasing = sinceShown >= LessonChaseAt;
+        sinceChased = Mathf.Max(0f, sinceShown - LessonChaseAt);
+        DrawOn(sinceChased < moveSeconds, 0, Mathf.FloorToInt(passed / LessonSeconds) % 2 == 1, LessonChasing);
+    }
+
+    private void DrawOn(bool here, int line, bool hidesCount, bool chased)
+    {
+        used = 0;
+        if (here)
+        {
             float away = Mathf.Max(1f - sinceShown / moveSeconds, sinceChased / moveSeconds);   // 1이면 멀리, 0이면 제자리
             Vector2 offset = new Vector2(moveDistance, 0f) * (Mathf.Clamp01(away) * Mathf.Clamp01(away));
-            foreach (RectTransform spot in ticket.SpotsOf(bug.Line, bug.HidesCount))
+            foreach (RectTransform spot in ticket.SpotsOf(line, hidesCount))
                 if (spot != null)
                 {
                     Rect rect = LocalRect(spot);
@@ -84,7 +116,7 @@ public class TicketBugView : MonoBehaviour
             parts[i].gameObject.SetActive(false);
 
         if (used > 0)
-            promptKey.Show(new Vector2(LocalRect(ticket.Paper).xMax + key.Size * 0.75f, keyY), sinceShown, held: bug.Chased, alpha: 1f - Mathf.Clamp01(sinceChased / moveSeconds));
+            promptKey.Show(new Vector2(LocalRect(ticket.Paper).xMax + key.Size * 0.75f, keyY), sinceShown, held: chased, alpha: 1f - Mathf.Clamp01(sinceChased / moveSeconds));
         else
             promptKey.Hide();
     }

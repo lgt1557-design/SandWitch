@@ -14,6 +14,8 @@ public class HerbCard
     private static readonly Color ZippyColor = new Color(0.93f, 0.43f, 0.13f);
     private static readonly Color ClipColor = new Color(0.64f, 0.47f, 0.25f);   // 주문서(TicketView)의 집게와 같은 색
     private static readonly Vector2 Size = new Vector2(196f, 236f);
+    private const float GuideLeft = 250f;   // 첫 주문 전의 안내에서 걸리는 자리: 가장 좁은 주문서의 오른쪽, 화면 위 끝에서 GuideDrop 아래
+    private const float GuideDrop = 16f;
     private const float PopSeconds = 0.2f;
 
     // 약초 하나: 키와 이름이 적힌 띠. 고르면 색이 차고 커진다.
@@ -52,6 +54,9 @@ public class HerbCard
         Hide();
     }
 
+    public RectTransform CardRect => rect;
+    public RectTransform RowOf(Herb herb) => (RectTransform)rows[herb == Herb.Sleepy ? 0 : 1].Back.transform;
+
     public void Hide()
     {
         card.SetActive(false);
@@ -63,8 +68,14 @@ public class HerbCard
     // 주문서가 넓어 설정 버튼(button)에 닿으면 버튼 아래로, 화면 끝에 닿으면 주문서 아래로 내린다.
     public void PlaceBeside(RectTransform ticket, RectTransform button, int order, float gap)
     {
-        if (!card.activeSelf || !ticket.gameObject.activeInHierarchy)
+        if (!card.activeSelf)
             return;
+        if (!ticket.gameObject.activeInHierarchy)
+        {
+            rect.localPosition = new Vector2(GuideLeft, ((RectTransform)rect.parent).rect.yMax - GuideDrop);   // 첫 주문 전의 약초 안내
+            clip.SetActive(true);
+            return;
+        }
         Rect paper = InParent(ticket);
         Rect setting = InParent(button);
         float beside = paper.xMax + gap;

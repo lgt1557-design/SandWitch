@@ -13,6 +13,8 @@ public class PlaytestGuideView : MonoBehaviour
     [Tooltip("첫 안내에서 비출 조리대 (고기)")]
     [SerializeField] private CounterKeyGrid counter;
     [SerializeField] private WitchView witch;
+    [SerializeField] private TicketBugView bugs;
+    [SerializeField] private TurtleRaceView race;
     [SerializeField] private Font font;
 
     [Header("모양 (시안 1-A)")]
@@ -27,9 +29,15 @@ public class PlaytestGuideView : MonoBehaviour
     [SerializeField, Min(0f)] private float holeRadius = 26f;
     [Tooltip("게이지 안내에서 비출 자리: 마녀와 게이지 (화면 가운데가 0)")]
     [SerializeField] private Rect witchArea = new Rect(-954f, -178f, 500f, 626f);
+    [Tooltip("경주 안내에서 비출 자리의 크기: 연못과 두 동물")]
+    [SerializeField] private Vector2 pondSize = new Vector2(860f, 320f);
     [SerializeField, Min(0.01f)] private float fadeSeconds = 0.15f;
 
     private const float LineWidth = 4f;
+    private const float KeyPressSeconds = 0.2f;
+    private const float TitleKeyGap = 30f;
+    private const int NoteSize = 46;
+    private const int HerbNoteSize = 29;
     private const float BottomRowY = -470f;
 
     // 가리키는 줄 하나와 그 옆의 글
@@ -46,6 +54,8 @@ public class PlaytestGuideView : MonoBehaviour
     private GuideShade shade;
     private Text title;
     private RectTransform enterRow;   // "Press [Enter] to ..."
+    private RectTransform titleKey;   // 제목 끝에 붙는 키. Backspace 안내에서 게이지가 깎일 때 같이 눌린다
+    private Text titleKeyText;
     private Text keyText;
     private Text afterKey;
     private PlaytestGuide shown;
@@ -72,6 +82,8 @@ public class PlaytestGuideView : MonoBehaviour
 
         title = NewText(transform, "Title", 80, titleColor);
         BuildEnterRow();
+        titleKey = BuildKey(transform, 58, out titleKeyText);
+        titleKey.pivot = new Vector2(0f, 0.5f);
     }
 
     private void BuildEnterRow()
@@ -81,12 +93,18 @@ public class PlaytestGuideView : MonoBehaviour
         AddRow(enterRow.gameObject, 18f);
 
         NewText(enterRow, "Press", 42, textColor).text = "Press";
-        Image edge = TempUi.CreateImage(enterRow, "Key", Vector2.zero, Vector2.zero, keyEdgeColor);
+        BuildKey(enterRow, 42, out keyText);
+        afterKey = NewText(enterRow, "After", 42, textColor);
+    }
+
+    private RectTransform BuildKey(Transform parent, int size, out Text label)
+    {
+        Image edge = TempUi.CreateImage(parent, "Key", Vector2.zero, Vector2.zero, keyEdgeColor);
         AddRow(edge.gameObject, 0f).padding = new RectOffset(0, 0, 0, 7);
         Image top = TempUi.CreateImage(edge.transform, "KeyTop", Vector2.zero, Vector2.zero, keyColor);
         AddRow(top.gameObject, 0f).padding = new RectOffset(24, 24, 4, 4);
-        keyText = NewText(top.transform, "KeyName", 42, keyInkColor);
-        afterKey = NewText(enterRow, "After", 42, textColor);
+        label = NewText(top.transform, "KeyName", size, keyInkColor);
+        return edge.rectTransform;
     }
 
     // 안의 것 크기에 맞춰 커지는 가로 줄
@@ -127,10 +145,11 @@ public class PlaytestGuideView : MonoBehaviour
         group.alpha = Mathf.MoveTowards(group.alpha, 1f, Time.unscaledDeltaTime / fadeSeconds);
         holes.Clear();
         usedNotes = 0;
+        titleKey.gameObject.SetActive(guide is PlaytestGuide.Penalty or PlaytestGuide.Bugs);
         Draw(guide);
         for (int i = 0; i < notes.Count; i++)
         {
-            notes[i].Line.gameObject.SetActive(i < usedNotes);
+            notes[i].Line.gameObject.SetActive(i < usedNotes && notes[i].Line.rectTransform.sizeDelta != Vector2.zero);
             notes[i].Text.gameObject.SetActive(i < usedNotes);
         }
         shade.SetHoles(holes, holeRadius);
@@ -170,6 +189,21 @@ public class PlaytestGuideView : MonoBehaviour
             case PlaytestGuide.Gauge:
                 ShowGauge();
                 break;
+            case PlaytestGuide.Penalty:
+                ShowPenalty();
+                break;
+            case PlaytestGuide.Bugs:
+                ShowBugs();
+                break;
+            case PlaytestGuide.Race:
+                ShowRace();
+                break;
+            case PlaytestGuide.Nap:
+                ShowNap();
+                break;
+            case PlaytestGuide.Herbs:
+                ShowHerbs();
+                break;
         }
     }
 
@@ -208,7 +242,98 @@ public class PlaytestGuideView : MonoBehaviour
         ShowKey("Enter", "to start", BottomRowY);
     }
 
+    // 게이지 안내와 같은 자리를 비춘다. 제목의 키가 눌릴 때마다 게이지가 깎이는 모습은 WitchView가 보여 준다.
+    private void ShowPenalty()
+    {
+        holes.Add(witchArea);
+        Rect gauge = ToLocal(witch.Gauge);
+        var titleAt = new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f);
+        SetTitle("Careful with", titleAt, new Vector2(0f, 0.5f));
+        ShowTitleKey("Backspace", Time.time - witch.LessonPressTime < KeyPressSeconds);
+        float left = gauge.xMax + 8f;
+        float reach = witchArea.xMax + 40f - left;
+        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.3f), reach, "It makes her hungrier", $"You lose {run.Round.BackspacePenalty} points every time you press it");
+        SetNote(NextNote(), "But a wrong sandwich costs more", "Fixing one or two mistakes is still worth it",
+                new Vector2(left + reach + 16f, gauge.yMax - gauge.height * 0.95f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
+        ShowKey("Enter", "to start", BottomRowY);
+    }
+
+    // 진짜 주문서에 벌레가 와서 재료의 키나 개수를 가린다. 제목의 키가 눌리면 달아나는 모습은 TicketBugView가 보여 준다.
+    private void ShowBugs()
+    {
+        Rect paper = Padded(ToLocal(ticket.Paper));
+        holes.Add(Rect.MinMaxRect(paper.xMin, paper.yMin, paper.xMax + bugs.KeyRoom, paper.yMax));
+        const float gap = 46f;
+        const string head = "Shoo the bug with";
+        SetTitle(head, Vector2.zero, new Vector2(0f, 0.5f));
+        titleKeyText.text = TypingKeyLayout.Label(TicketBug.ChaseKey);
+        float width = title.preferredWidth + TitleKeyGap + titleKey.rect.width;
+        SetTitle(head, new Vector2(paper.center.x - width / 2f, paper.yMin - gap - 56f), new Vector2(0f, 0.5f));
+        ShowTitleKey(titleKeyText.text, bugs.LessonChasing);
+        Note note = NextNote();
+        SetLine(note, new Vector2(paper.center.x, paper.yMin - gap / 2f), new Vector2(LineWidth, gap));
+        SetNote(note, "It hides a key or how many you need", "One press and it runs away", new Vector2(paper.center.x, paper.yMin - gap - 170f), new Vector2(0.5f, 0.5f), TextAnchor.MiddleCenter);
+        ShowKey("Enter", "to start", BottomRowY);
+    }
+
+    // 4라운드 첫 장: 출발선의 토끼와 거북이를 비춘다.
+    private void ShowRace()
+    {
+        Rect pond = PondArea();
+        holes.Add(pond);
+        SetTitle("Help the turtle win!", new Vector2(pond.center.x, pond.yMax + 220f), new Vector2(0.5f, 0.5f));
+        SetNote(NextNote(), $"The first to run {run.Race.Laps} laps wins", "The hare is a little faster", new Vector2(pond.center.x, pond.yMax + 100f), new Vector2(0.5f, 0.5f), TextAnchor.MiddleCenter);
+        ShowKey("Enter", "to go on", BottomRowY);
+    }
+
+    // 둘째 장: 게이지가 가득 차면 마녀가 잠드는 모습을 WitchView가 보여 준다.
+    private void ShowNap()
+    {
+        float start = run.Rules.Witch.StartFullness;
+        string wakesAt = Mathf.Approximately(start, 0.5f) ? "half" : $"{start * 100f:F0}%";
+        holes.Add(witchArea);
+        Rect gauge = ToLocal(witch.Gauge);
+        SetTitle("Put the witch to sleep!", new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f), new Vector2(0f, 0.5f));
+        float left = gauge.xMax + 8f;
+        float reach = witchArea.xMax + 40f - left;
+        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.08f), reach, "Fill it to the top and she naps", $"She wakes up when it drops to {wakesAt}");
+        SetNote(NextNote(), "While she naps, the leader eats", "Your sandwich goes to whoever is ahead in the race",
+                new Vector2(left + reach + 16f, gauge.yMax - gauge.height * 0.75f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
+        ShowKey("Enter", "to go on", BottomRowY);
+    }
+
+    // 셋째 장: 약초 쪽지와 연못을 함께 비춘다. 약초를 번갈아 켜고 동물이 자거나 달리는 모습은 TurtleRaceView가 보여 준다.
+    private void ShowHerbs()
+    {
+        Rect card = Padded(ToLocal(race.HerbPaper));
+        holes.Add(card);
+        holes.Add(PondArea());
+        float left = card.xMin - 700f;
+        SetTitle("Add a herb!", new Vector2(left, card.yMax - 70f), new Vector2(0f, 0.5f));
+        SetNote(NextNote(), "Press its key to turn it on", "Press it again to turn it off", new Vector2(left, card.yMax - 185f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
+        PointAtHerb(Herb.Sleepy, card, "Animals fall asleep", "The witch digests slower");
+        PointAtHerb(Herb.Zippy, card, "Animals wake up and dash", "The witch digests faster");
+        ShowKey("Enter", "to start", BottomRowY);
+    }
+
+    // 두 줄이 약초 띠 하나의 높이 안에 들어가게 작게 쓴다
+    private void PointAtHerb(Herb herb, Rect card, string text, string detail)
+    {
+        PointRight(new Vector2(card.xMax + 8f, ToLocal(race.HerbRow(herb)).center.y), 40f, $"{text}\n<color=#{ColorUtility.ToHtmlStringRGB(titleColor)}>{detail}</color>", "");
+        notes[usedNotes - 1].Text.fontSize = HerbNoteSize;
+    }
+
+    private Rect PondArea() => new Rect(race.PondOnScreen - pondSize / 2f, pondSize);
+
     // ---------- 자리 잡기 ----------
+
+    // 제목 바로 뒤에 붙는 키. 시범에서 누르는 순간 작아진다.
+    private void ShowTitleKey(string key, bool pressed)
+    {
+        titleKeyText.text = key;
+        titleKey.anchoredPosition = title.rectTransform.anchoredPosition + Vector2.right * (title.preferredWidth + TitleKeyGap);
+        titleKey.localScale = Vector3.one * (pressed ? 0.9f : 1f);
+    }
 
     private void PointRight(Vector2 from, float length, string text, string detail)
     {
@@ -224,8 +349,10 @@ public class PlaytestGuideView : MonoBehaviour
             notes.Add(new Note
             {
                 Line = TempUi.CreateImage(transform, "Line", Vector2.zero, Vector2.zero, titleColor),
-                Text = NewText(transform, "Note", 46, textColor)
+                Text = NewText(transform, "Note", NoteSize, textColor)
             });
+        notes[usedNotes].Text.fontSize = NoteSize;
+        SetLine(notes[usedNotes], Vector2.zero, Vector2.zero);   // 가리킬 것이 없는 글은 줄이 없다
         return notes[usedNotes++];
     }
 

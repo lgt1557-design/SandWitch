@@ -29657,6 +29657,8 @@ MonoBehaviour:
   ticket: {fileID: 1536196257}
   counter: {fileID: 228391249}
   witch: {fileID: 186416679}
+  bugs: {fileID: 1676403117}
+  race: {fileID: 598471581}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   shadeColor: {r: 0.063, g: 0.039, b: 0.016, a: 0.9}
   titleColor: {r: 1, g: 0.878, b: 0.541, a: 1}
@@ -29673,6 +29675,7 @@ MonoBehaviour:
     y: -178
     width: 500
     height: 626
+  pondSize: {x: 860, y: 320}
   fadeSeconds: 0.15
 --- !u!1 &566717054
 GameObject:

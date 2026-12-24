@@ -34,8 +34,6 @@ public class PlaytestRound
 {
     [Tooltip("Backspace로 재료 하나를 지울 때마다 마녀의 게이지에서 깎는 점수. 0이면 벌칙 없음")]
     [SerializeField, Min(0)] private int backspacePenalty;
-    [Tooltip("이 라운드를 시작하기 전에 보여 주는 한 줄 (영어). 비우면 없음")]
-    [SerializeField] private string notice = "";
 
     [Tooltip("마녀 소화력의 배수. 어려움이 더해질수록 치는 속도가 느려지므로 낮춘다 (점점 배가 찬다)")]
     [SerializeField, Min(0.01f)] private float digestRate = 1f;
@@ -45,18 +43,16 @@ public class PlaytestRound
     [SerializeField] private bool race;
 
     public int BackspacePenalty => backspacePenalty;
-    public string Notice => notice;
     public float DigestRate => digestRate;
     public bool Bugs => bugs;
     public bool Race => race;
 
-    public PlaytestRound(int backspacePenalty, float digestRate, bool bugs, string notice, bool race = false)
+    public PlaytestRound(int backspacePenalty, float digestRate, bool bugs, bool race = false)
     {
         this.backspacePenalty = backspacePenalty;
         this.digestRate = digestRate;
         this.bugs = bugs;
         this.race = race;
-        this.notice = notice;
     }
 }
 
@@ -77,10 +73,10 @@ public class PlaytestRules : ScriptableObject
     [SerializeField] private List<PlaytestRound> rounds = new List<PlaytestRound>
     {
         // TODO(임시): 소화력 배수. 1라운드는 처음 하는 라운드라 쉽게(2026-12-23 플레이 테스트), 2라운드는 개발자 기록(1라운드보다 6% 느림)으로, 3라운드는 어림으로 정했다
-        new PlaytestRound(0, 0.8f, false, ""),
-        new PlaytestRound(20, 0.95f, false, "Careful! Backspace makes her hungrier."),   // TODO(임시): 틀린 채로 둘 때의 손해(보통 45점쯤)보다 작게
-        new PlaytestRound(20, 0.85f, true, "Bugs on the ticket! Press [ to shoo them away."),
-        new PlaytestRound(20, 1f, false, "The Hare and the Turtle! Add herbs: [ Sleepy or ] Zippy.", race: true)
+        new PlaytestRound(0, 0.8f, false),
+        new PlaytestRound(20, 0.95f, false),   // TODO(임시): 틀린 채로 둘 때의 손해(보통 45점쯤)보다 작게
+        new PlaytestRound(20, 0.85f, true),
+        new PlaytestRound(20, 1f, false, race: true)
     };
     [Tooltip("주문 난이도 0·1·2·3·4단계를 몇 개씩 섞어서 한 묶음으로 내는가. 다 내면 다시 섞어서 이어 낸다")]
     [SerializeField] private int[] ordersByStage = { 2, 0, 3, 1, 4 };   // TODO(임시): 기록이 쌓이면 다시 정한다

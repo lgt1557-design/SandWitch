@@ -57,6 +57,21 @@ public class WitchView : MonoBehaviour
         (3.84f, 0.69f), (4.02f, 0.87f), (4.68f, 0.8f), (4.92f, 1f), (6f, 1f)
     };
 
+    // 4라운드 앞의 재우기 안내: 세 번 먹여 가득 채우면 잠들고, 자는 동안 시작할 때의 양(start)까지 내려가는 모습을 되풀이한다
+    private static (float time, float fullness)[] NapLessonFrom(float start) => new[]
+    {
+        (0f, start), (0.6f, start - 0.03f), (0.7f, 0.65f), (1.3f, 0.61f), (1.4f, 0.8f), (2f, 0.76f), (2.1f, 1f), (3f, 1f), (6.5f, start), (7f, start)
+    };
+    private const float NapStarts = 2.3f;
+    private const float NapEnds = 6.5f;
+
+    // 2라운드 앞의 Backspace 안내: 세 번 지우는 모습을 4초마다 되풀이한다. 실제 벌칙(약 1.3%)은 너무 작아 안 보이므로 크게 보여 준다
+    private static readonly float[] PenaltyPresses = { 0.8f, 1.5f, 2.2f };
+    private const float PenaltySeconds = 4f;
+    private const float PenaltyStart = 0.7f;
+    private const float PenaltyDrop = 0.1f;
+
+    public float LessonPressTime { get; private set; } = float.MinValue;   // Backspace 안내에서 마지막으로 누른 시각. 안내 화면의 키가 같이 눌린다
     public RectTransform Gauge => frame.rectTransform;        // 안내 화면이 이 자리를 가리킨다
     public RectTransform TimeLabel => timeText.rectTransform;
 
@@ -76,15 +91,32 @@ public class WitchView : MonoBehaviour
     private int shownPenalties;
     private float shownFullness;
     private bool shownAsleep;
+    private (float time, float fullness)[] napLesson;
+    private int lessonPresses;
 
-    private static float LessonFullness()
+    private float LessonFullness((float time, float fullness)[] lesson)
     {
-        float now = Mathf.Repeat(Time.time, Lesson[^1].time);
+        float now = Mathf.Repeat(run.LessonSeconds, lesson[^1].time);
         int next = 1;
-        while (Lesson[next].time < now)
+        while (lesson[next].time < now)
             next++;
-        (float time, float fullness) from = Lesson[next - 1], to = Lesson[next];
+        (float time, float fullness) from = lesson[next - 1], to = lesson[next];
         return Mathf.Lerp(from.fullness, to.fullness, Mathf.InverseLerp(from.time, to.time, now));
+    }
+
+    private float PenaltyLessonFullness()
+    {
+        float now = Mathf.Repeat(run.LessonSeconds, PenaltySeconds);
+        int presses = 0;
+        while (presses < PenaltyPresses.Length && PenaltyPresses[presses] <= now)
+            presses++;
+        if (presses > lessonPresses)
+        {
+            LessonPressTime = Time.time;
+            ShowPenalty();
+        }
+        lessonPresses = presses;
+        return PenaltyStart - presses * PenaltyDrop;
     }
 
     private void Awake()
@@ -96,6 +128,7 @@ public class WitchView : MonoBehaviour
         bodyScale = body.localScale;
         bodyRotation = body.localRotation;
         faceBlock = new MaterialPropertyBlock();
+        napLesson = NapLessonFrom(run.Rules.Witch.StartFullness);
 
         frame = TempUi.CreateImage(transform, "Gauge", Vector2.zero, gaugeSize + Vector2.one * FrameWidth * 2f, frameColor);
         TempUi.CreateImage(frame.transform, "Empty", Vector2.zero, gaugeSize, emptyColor);
@@ -177,14 +210,26 @@ public class WitchView : MonoBehaviour
             ShowGain("Hungry again!", hungryColor, 1.5f);
         shownAsleep = witch.Asleep;
 
-        bool lesson = run.Guide == PlaytestGuide.Gauge;
-        float fullness = lesson ? LessonFullness() : witch.Fullness;
+        float fullness = run.Guide switch
+        {
+            PlaytestGuide.Gauge => LessonFullness(Lesson),
+            PlaytestGuide.Nap => LessonFullness(napLesson),
+            PlaytestGuide.Penalty => PenaltyLessonFullness(),
+            _ => witch.Fullness
+        };
+        float sleepLeft = witch.SleepLeft;
+        if (run.Guide == PlaytestGuide.Nap)
+        {
+            float now = Mathf.Repeat(run.LessonSeconds, napLesson[^1].time);
+            sleepLeft = now < NapStarts ? 0f : Mathf.InverseLerp(NapEnds, NapStarts, now) * run.Rules.Witch.SleepSeconds;
+        }
+        bool asleep = sleepLeft > 0f;
         shownFullness = Mathf.Lerp(shownFullness, fullness, 1f - Mathf.Exp(-12f * Time.deltaTime));
         fill.rectTransform.sizeDelta = new Vector2(gaugeSize.x, gaugeSize.y * shownFullness);
         bool hungry = fullness < hungryBelow;
         bool happy = fullness >= happyFrom;
-        happy |= witch.Asleep;   // TODO(임시): 자는 얼굴 그림이 없어 만족한 얼굴로 대신한다
-        fill.color = witch.Asleep ? sleepColor : hungry ? hungryColor : happy ? happyColor : normalColor;
+        happy |= asleep;   // TODO(임시): 자는 얼굴 그림이 없어 만족한 얼굴로 대신한다
+        fill.color = asleep ? sleepColor : hungry ? hungryColor : happy ? happyColor : normalColor;
         face.sprite = hungry ? hungryFace : happy ? happyFace : normalFace;
         if (model != null)
             ShowModelFace(hungry ? hungryTexture : happy ? happyTexture : normalTexture);
@@ -192,8 +237,8 @@ public class WitchView : MonoBehaviour
         if (witch.Endless)
         {
             // 4라운드: 남은 시간 대신, 얼마나 더 자는지나 지금 듣는 약초
-            timeText.text = witch.Asleep ? $"Zzz {Mathf.CeilToInt(witch.SleepLeft)}" : witch.Effect == Herb.None ? "" : witch.Effect.ToString();
-            timeText.color = witch.Asleep || witch.Effect == Herb.Sleepy ? sleepColor : hungryColor;
+            timeText.text = asleep ? $"Zzz {Mathf.CeilToInt(sleepLeft)}" : witch.Effect == Herb.None ? "" : witch.Effect.ToString();
+            timeText.color = asleep || witch.Effect == Herb.Sleepy ? sleepColor : hungryColor;
             return;
         }
         int seconds = Mathf.CeilToInt(witch.TimeLeft);

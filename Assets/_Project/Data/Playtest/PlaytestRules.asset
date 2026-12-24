@@ -14,22 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlaytestRules
   rounds:
   - backspacePenalty: 0
-    notice: 
     digestRate: 0.8
     bugs: 0
     race: 0
   - backspacePenalty: 20
-    notice: Careful! Backspace makes her hungrier.
     digestRate: 0.95
     bugs: 0
     race: 0
   - backspacePenalty: 20
-    notice: Bugs on the ticket! Press [ to shoo them away.
     digestRate: 0.85
     bugs: 1
     race: 0
   - backspacePenalty: 20
-    notice: 'The Hare and the Turtle! Add herbs: [ Sleepy or ] Zippy.'
     digestRate: 1
     bugs: 0
     race: 1
