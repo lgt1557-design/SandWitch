@@ -75,6 +75,7 @@ public class TurtleRaceView : MonoBehaviour
     private const float CatchUpSeconds = 2.5f;      // 경주가 시작되면 이 동안 제자리를 따라잡는다. 아무도 뒤로 미끄러지지 않게
     private const float LessonHerbSeconds = 2.5f;   // 약초 안내: 진정제와 각성제의 시범을 이만큼씩 번갈아
     private const float LitShare = 0.25f;   // 어둠 그림의 너비에서 밝은 자리가 차지하는 비율
+    private const float SlideOutMargin = 0.12f;     // 튜토리얼: 샌드위치가 화면 왼쪽 끝에서 이만큼 더 나가야 다 가려진다 (화면 너비의 비율)
 
     private Image dim;
     private Sprite spotlight;
@@ -190,7 +191,14 @@ public class TurtleRaceView : MonoBehaviour
         if (served == 0)
             return;   // 새 라운드
         if (run.Witch == null)
-            return;   // 튜토리얼: 먹을 이가 없어 도마가 정한 곳으로 날아간다
+        {
+            // 튜토리얼: 먹을 이가 없다. 조리대 위를 미끄러져 화면 왼쪽 밖으로 나간다
+            Vector3 edge = Camera.main.WorldToScreenPoint(board.transform.position);
+            edge.x = -Screen.width * SlideOutMargin;
+            board.SendTo = BesideBoard(edge);
+            board.SlideOut = true;
+            return;
+        }
         if (run.LastToRace)
         {
             board.SendTo = BesideBoard(Camera.main.WorldToScreenPoint((run.Race.Leader == run.Race.Hare ? hareRunner : turtleRunner).WordPosition));

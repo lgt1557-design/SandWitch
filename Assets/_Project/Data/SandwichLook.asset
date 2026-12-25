@@ -567,6 +567,7 @@ MonoBehaviour:
   joinOverlap: 0.006
   vegBase: 0.054
   maxSpan: 0.44
+  dripTop: 0.066
   floatHeight: 0.06
   floatTierGap: 0.035
   orderedLayerGap: 0.006
@@ -579,6 +580,9 @@ MonoBehaviour:
   slidePauseSeconds: 0.15
   turnSeconds: 0.3
   flySeconds: 0.6
+  slideOutSeconds: 0.4
+  slideOutPullBack: 0.06
+  slideOutPullSeconds: 0.14
   flyHeight: 0.4
   travelScale: 0.85
   toastTint: {r: 1, g: 1, b: 1, a: 1}

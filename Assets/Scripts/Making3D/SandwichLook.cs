@@ -86,6 +86,12 @@ public class SandwichLook : ScriptableObject
     [SerializeField] private float turnSeconds = 0.3f;
     [Tooltip("다음 곳까지 날아가는 시간")]
     [SerializeField] private float flySeconds = 0.6f;
+    [Tooltip("날지 않고 조리대 위를 미끄러져 나갈 때 걸리는 시간(초). 튜토리얼")]
+    [SerializeField, Min(0.01f)] private float slideOutSeconds = 0.4f;   // TODO(임시)
+    [Tooltip("미끄러져 나가기 전에 반대쪽으로 움츠리는 거리(m)")]
+    [SerializeField, Min(0f)] private float slideOutPullBack = 0.06f;   // TODO(임시)
+    [Tooltip("미끄러져 나가기 전에 움츠리는 시간(초)")]
+    [SerializeField, Min(0.01f)] private float slideOutPullSeconds = 0.14f;   // TODO(임시)
     [Tooltip("날아갈 때 그리는 포물선 높이(m)")]
     [SerializeField] private float flyHeight = 0.4f;
     [Tooltip("옮길 때와 화덕 안에서의 크기 (도마 위 = 1)")]
@@ -123,6 +129,9 @@ public class SandwichLook : ScriptableObject
     public float SlidePauseSeconds => slidePauseSeconds;
     public float TurnSeconds => turnSeconds;
     public float FlySeconds => flySeconds;
+    public float SlideOutSeconds => slideOutSeconds;
+    public float SlideOutPullBack => slideOutPullBack;
+    public float SlideOutPullSeconds => slideOutPullSeconds;
     public float FlyHeight => flyHeight;
     public float TravelScale => travelScale;
     public Color ToastTint => toastTint;
