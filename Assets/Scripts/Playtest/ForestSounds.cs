@@ -7,6 +7,7 @@ using UnityEngine;
 //  - 새로 열린 칸의 뚜껑이 덜컹거릴 때, 튀어 오를 때 (CounterLidOpener가 알려 준다)
 //  - 마녀가 잘못 만든 샌드위치에 질색할 때 (WitchView가 알려 준다)
 //  - 벌레를 내쫓으면 "후", 이어서 그 벌레가 날아가는 소리. 무시해서 저절로 날아갈 때는 날아가는 소리만
+//  - 먹히는 장면: 토끼의 놀람, 빵이 닫힐 때, 소스를 뿌릴 때, 꿀꺽 (EatenScene이 알려 준다)
 //  - 4라운드: 돌진을 시작할 때, 바퀴 수가 오를 때, 마녀가 깨며 콧물 방울이 터질 때
 public class ForestSounds : MonoBehaviour
 {
@@ -17,6 +18,7 @@ public class ForestSounds : MonoBehaviour
     [SerializeField] private StagePlace place;
     [SerializeField] private RoomBoards room;
     [SerializeField] private CounterLidOpener lids;
+    [SerializeField] private EatenScene eaten;
 
     [Header("조리대")]
     [SerializeField] private CounterSkin forestSkin;
@@ -63,6 +65,14 @@ public class ForestSounds : MonoBehaviour
     [Tooltip("마녀가 깨며 콧물 방울이 터질 때")]
     [SerializeField] private AudioClip bubblePop;
 
+    [Header("먹히는 장면")]
+    [SerializeField] private AudioClip hareGasp;
+    [SerializeField] private AudioClip breadClose;
+    [Tooltip("마요에 한 번, 칠리에 조금 높게 한 번")]
+    [SerializeField] private AudioClip sauceSquirt;
+    [SerializeField, Range(1f, 1.5f)] private float chiliPitch = 1.12f;
+    [SerializeField] private AudioClip gulp;
+
     [Header("크기")]
     [SerializeField, Range(0f, 1f)] private float volume = 0.8f;              // TODO(임시): 조리대 소리와 같게
     [Tooltip("동시에 낼 수 있는 소리 수")]
@@ -108,6 +118,7 @@ public class ForestSounds : MonoBehaviour
         room.Collapsed += HearCollapse;
         lids.Rattled += HearLidRattle;
         lids.Popped += HearLidPop;
+        eaten.Sounded += HearEaten;
     }
 
     private void OnDisable()
@@ -119,6 +130,7 @@ public class ForestSounds : MonoBehaviour
         room.Collapsed -= HearCollapse;
         lids.Rattled -= HearLidRattle;
         lids.Popped -= HearLidPop;
+        eaten.Sounded -= HearEaten;
         if (CounterSkins.Active != null)
             CounterSkins.Active.Place = null;
     }
@@ -188,6 +200,14 @@ public class ForestSounds : MonoBehaviour
 
     private void HearYuck() => Play(yuck);
     private void HearCollapse() => Play(roomCollapse);
+
+    private void HearEaten(EatenSound sound) => Play(sound switch
+    {
+        EatenSound.HareGasp => hareGasp,
+        EatenSound.Bread => breadClose,
+        EatenSound.Gulp => gulp,
+        _ => sauceSquirt
+    }, 0f, volume, sound == EatenSound.Chili ? chiliPitch : 1f);
 
     private void HearLidRattle() => PlayLid(lidRattle);
     private void HearLidPop() => PlayLid(lidPop);

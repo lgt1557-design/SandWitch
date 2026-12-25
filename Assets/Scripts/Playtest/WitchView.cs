@@ -426,6 +426,20 @@ public class WitchView : MonoBehaviour
         animator.Play(SitId, 0, 0f);
     }
 
+    // 먹히는 장면(EatenScene): 깨어 앉은 모습으로 멈추고, 얼굴은 장면이 정한다. 끝나면 보통 얼굴로 돌아가 다시 움직인다.
+    public void HoldStill(bool still)
+    {
+        if (still)
+        {
+            ResetBody();
+            SitUp();
+        }
+        ShowModelFace(normalTexture);
+        animator.speed = still ? 0f : 1f;
+    }
+
+    public void ShowFace(Texture2D texture) => ShowModelFace(texture);
+
     private void ShowModelFace(Texture2D texture)
     {
         if (texture == shownTexture)

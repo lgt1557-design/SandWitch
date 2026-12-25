@@ -39,6 +39,14 @@ public enum PlaytestGuide
     Fix        // 처음 틀렸다: Backspace
 }
 
+// 라운드가 끝나고 결과 판이 뜨기 전에 마녀에게 먹히는 장면의 주인공. 보여 주는 일은 EatenScene이 한다
+public enum EatenVictim
+{
+    None,
+    Player,   // 졌다
+    Hare      // 4라운드에서 거북이가 이겼다
+}
+
 // 조리대 플레이테스트 한 판의 진행 (기획서 3.3). 순수 타이핑 모드: 주문서가 하나씩 나오고 고기 → 야채만 한다.
 // 튜토리얼(9칸, 마녀 없이 주문만 정해진 수) → 1스테이지(12칸)의 라운드(규칙표의 Rounds)를 차례로 한다. 지면 그 라운드부터 다시 한다. (2026-12-24)
 // 어디까지 왔는지 저장해서, 껐다 켜면 그 라운드부터 이어 한다. 에디터에서 Choose Freely를 켜면 전처럼 칸 수와 라운드를 고른다.
@@ -446,11 +454,15 @@ public class PlaytestRun : MonoBehaviour
     }
 
     // 시간이 다 됐을 때 치고 있던 Enter로 결과를 못 보고 넘어가지 않게 잠깐 기다린다.
-    private bool ResultShown => Time.time - stateTime >= ResultDelay + rules.ResultHoldSeconds;
+    private bool ResultShown => StateSeconds >= ResultDelay + rules.ResultHoldSeconds;
 
-    // 1라운드를 깬 순간에만 방이 숲으로 걷히는 모습을 먼저 보여 준다.
-    private float ResultDelay => !InTutorial && RoundIndex == 0 && Cleared ? rules.PlaceTurnSeconds : 0f;
-    public bool ResultReady => Time.time - stateTime >= ResultDelay;   // 결과 판을 띄울 때가 됐다
+    // 결과 판보다 먼저 보여 줄 것: 졌거나 토끼를 이겼으면 먹히는 장면, 1라운드를 깼으면 방이 숲으로 걷히는 모습
+    private float ResultDelay => Eaten != EatenVictim.None ? EatenTimeline.SecondsOf(hareFirst: Eaten == EatenVictim.Hare)
+                               : !InTutorial && RoundIndex == 0 && Cleared ? rules.PlaceTurnSeconds : 0f;
+    public EatenVictim Eaten => InTutorial || State is not (PlaytestState.RoundResult or PlaytestState.Finished) ? EatenVictim.None
+                              : !Cleared ? EatenVictim.Player : Round.Race ? EatenVictim.Hare : EatenVictim.None;
+    public float StateSeconds => Time.time - stateTime;
+    public bool ResultReady => StateSeconds >= ResultDelay;   // 결과 판을 띄울 때가 됐다
 
     // 라운드를 준비하고 바로 첫 주문을 낸다.
     private void StartRound(int index, bool tutorial = false)
