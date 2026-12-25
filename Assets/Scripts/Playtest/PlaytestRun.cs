@@ -98,6 +98,7 @@ public class PlaytestRun : MonoBehaviour
     private Sandwich lastSandwich;   // 마지막으로 확정한 조리대의 샌드위치. 완성되면 이것으로 점수를 낸다
     private int sandwichKeys;        // 그 샌드위치에 맞게 넣은 키 수 (두 조리대의 합)
     private InputAction pauseAction;   // Esc: 게임 중 설정창 열고 닫기
+    private InputAction chaseAction;   // Space: 벌레 내쫓기. 재료 키판에 없는 키라 따로 받는다
     private ZoneType? shownZone;   // 지금 보이는 조리대
     private RacePhase racePhase;   // 마지막으로 조리대를 맞춘 경주의 차례
     private readonly int[] roundHerbs = new int[3];   // 기록용: 마녀가 먹은 약초의 수 (Herb의 순서)
@@ -152,7 +153,7 @@ public class PlaytestRun : MonoBehaviour
         zoneFile = new PlaytestFile("zones", PlaytestRecord.CsvHeader);
         keyFile = new PlaytestFile("keys", PlaytestKeyLog.CsvHeader);
         roundFile = new PlaytestFile("rounds", "round,bins,attempt,result,seconds,fullness,sandwiches,score,keysPerSecond,keys,wrong,backspace,lostStars,digest,penalty,bugs,chased,toTurtle,toHare,naps,plain,sleepy,zippy");
-        controller.ClaimKey = key => ChaseBug(key) || PickHerb(key);
+        controller.ClaimKey = PickHerb;
         controller.KeyJudged += OnKeyJudged;
         controller.IngredientUndone += OnIngredientUndone;
         typingInput.BackspacePressed += OnBackspace;
@@ -179,14 +180,26 @@ public class PlaytestRun : MonoBehaviour
         pace = new ScorePace(rules.PaceStages, rules.PaceWindowSeconds, rules.PaceMinSeconds);
         pauseAction = new InputAction("PlaytestPause", InputActionType.Button, "<Keyboard>/escape");
         pauseAction.performed += _ => SetPaused(!IsPaused);
+        chaseAction = new InputAction("PlaytestChaseBug", InputActionType.Button, TypingKeyLayout.BindingPath(TicketBug.ChaseKey));
+        chaseAction.performed += _ => ChaseBug();
     }
 
-    private void OnEnable() => pauseAction.Enable();
-    private void OnDisable() => pauseAction.Disable();
+    private void OnEnable()
+    {
+        pauseAction.Enable();
+        chaseAction.Enable();
+    }
+
+    private void OnDisable()
+    {
+        pauseAction.Disable();
+        chaseAction.Disable();
+    }
 
     private void OnDestroy()
     {
         pauseAction.Dispose();
+        chaseAction.Dispose();
         if (IsPaused)
             Time.timeScale = 1f;
         if (controller != null)
@@ -777,7 +790,7 @@ public class PlaytestRun : MonoBehaviour
         }
         if (Bug == null || Bug.Session != session)
         {
-            Bug = new TicketBug(rules.Bug, session, keyOnly: session.Order.InOrder && Stage == 2);
+            Bug = new TicketBug(rules.Bug, session, Round.BugChance, keyOnly: session.Order.InOrder && Stage == 2);
             if (Bug.Appeared)
                 roundBugs++;
             return;
@@ -788,17 +801,13 @@ public class PlaytestRun : MonoBehaviour
             roundBugs++;
     }
 
-    // 벌레가 나오는 라운드에서 [ 는 내쫓는 키다. 벌레가 없을 때 눌러도 틀린 키로 치지 않는다.
-    private bool ChaseBug(Key key)
+    // 벌레가 없을 때 눌러도 아무 일도 없다. 설정창이나 안내가 떠 있는 동안에는 받지 않는다.
+    private void ChaseBug()
     {
-        if (key != TicketBug.ChaseKey || State != PlaytestState.Playing || !Round.Bugs)
-            return false;
-        if (Bug != null && Bug.Visible)
-        {
-            Bug.Chase();
-            roundChased++;
-        }
-        return true;
+        if (State != PlaytestState.Playing || IsPaused || lessons.Count > 0 || Bug == null || !Bug.Visible)
+            return;
+        Bug.Chase();
+        roundChased++;
     }
 
     // 라운드 기록 한 줄: 어느 칸 수·라운드에서, 얼마나 빠른 사람이, 어떤 난이도 수치로, 이겼나 졌나. 승률과 밸런스를 계산하는 원본이다.

@@ -78578,23 +78578,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TicketBugView
   run: {fileID: 1868614930}
   ticket: {fileID: 1536196257}
-  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
-  bodyColor: {r: 0.45, g: 0.68, b: 0.22, a: 1}
-  otherBodyColor: {r: 0.36, g: 0.57, b: 0.18, a: 1}
-  cover: 1.35
-  moveSeconds: 0.25
-  moveDistance: 220
-  wiggle: 2
-  key:
-    shape: {fileID: 21300000, guid: 05ed8255afc0ffc4b853b228a8ce74d6, type: 3}
-    color: {r: 1, g: 0.8, b: 0.16, a: 1}
-    sideColor: {r: 0.72, g: 0.45, b: 0.05, a: 1}
-    textColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
-    size: 88
-    depth: 14
-    pressSeconds: 0.6
-    pop: 1.5
-    popSeconds: 0.25
+  looks:
+  - sheet: {fileID: 2800000, guid: b002fd8cca8fe9149af8845a3b79fb80, type: 3}
+    span: 2.9
+    middle: -0.1
+    keySize: 62
+    tailSize: 66
+    tailAngles:
+    - 7
+    - -9
+  - sheet: {fileID: 2800000, guid: 3588b714692b794449f8fbad474be9d7, type: 3}
+    span: 2
+    middle: 0
+    keySize: 52
+    tailSize: 60
+    tailAngles:
+    - 7
+    - -9
+  - sheet: {fileID: 2800000, guid: 251c8b105552b4d449692e8689b51488, type: 3}
+    span: 3
+    middle: 0.04
+    keySize: 62
+    tailSize: 84
+    tailAngles:
+    - -86
+  comeSeconds: 0.4
+  goSeconds: 0.4
+  secondDelay: 0.06
 --- !u!1 &1677739039
 GameObject:
   m_ObjectHideFlags: 0

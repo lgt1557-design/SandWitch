@@ -261,7 +261,7 @@ public class PlaytestGuideView : MonoBehaviour
     private void ShowBugs()
     {
         Rect paper = Padded(ToLocal(ticket.Paper));
-        holes.Add(Rect.MinMaxRect(paper.xMin, paper.yMin, paper.xMax + bugs.KeyRoom, paper.yMax));
+        holes.Add(paper);
         const float gap = 46f;
         const string head = "Shoo the bug with";
         SetTitle(head, Vector2.zero, new Vector2(0f, 0.5f));

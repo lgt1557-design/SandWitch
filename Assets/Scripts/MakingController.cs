@@ -54,7 +54,7 @@ public class MakingController : MonoBehaviour
     // 구역에서 재료 키를 눌렀을 때 (키, 맞았나). 플레이테스트가 키별로 기록한다.
     public event Action<Key, bool> KeyJudged;
 
-    // 재료가 아닌 키(벌레 내쫓기 등)를 먼저 볼 사람. 참을 돌려주면 그 키는 재료로 치지 않고, 틀린 키로도 세지 않는다.
+    // 재료가 아닌 키(약초 등)를 먼저 볼 사람. 참을 돌려주면 그 키는 재료로 치지 않고, 틀린 키로도 세지 않는다.
     public Func<Key, bool> ClaimKey { get; set; }
 
     // 손을 뗀다: 주문서와 조리대는 그대로 보이고, 키·Backspace·Enter만 받지 않는다. 플레이테스트의 안내가 떠 있는 동안 쓴다.

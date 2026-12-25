@@ -15,19 +15,19 @@ MonoBehaviour:
   rounds:
   - backspacePenalty: 0
     digestRate: 0.8
-    bugs: 0
+    bugChance: 0
     race: 0
   - backspacePenalty: 20
     digestRate: 0.95
-    bugs: 0
+    bugChance: 0
     race: 0
   - backspacePenalty: 20
     digestRate: 0.85
-    bugs: 1
+    bugChance: 0.6
     race: 0
   - backspacePenalty: 20
     digestRate: 1
-    bugs: 0
+    bugChance: 0.3
     race: 1
   ordersByStage: 0200000000000000030000000100000004000000
   warmupOrders: 2
@@ -427,7 +427,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 95467f997b8c3ab4883cd43da58a6f64, type: 2}
     - {fileID: 11400000, guid: 89368f0545d6baf489c78bc8109aa72a, type: 2}
   bug:
-    caseWeights: 02000000010000000100000001000000
+    caseWeights: 010000000100000001000000
     lateAfter: 0.3
   race:
     laps: 7

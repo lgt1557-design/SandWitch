@@ -61,13 +61,33 @@ public class TicketView : MonoBehaviour
     private Sprite arrowSprite;
     private WorkSession shownSession;
     private int shownVersion = -1;
-    // 줄마다 키와 개수(그림들)가 있는 자리. 다시 그릴 때마다 새로 적는다.
+    // 줄마다 키가 있는 자리와, 가려질 끝의 두 자리. 다시 그릴 때마다 새로 적는다.
     private readonly Dictionary<int, List<RectTransform>> keySpots = new Dictionary<int, List<RectTransform>>();
     private readonly Dictionary<int, List<RectTransform>> countSpots = new Dictionary<int, List<RectTransform>>();
 
+    // 끝의 재료를 가리는 쪽(벌레)이 덮는 자리 수. 그 밑의 진짜 재료는 하나이거나 둘이다.
+    public const int TailSlots = 2;
+    private int tailLine = -1;
+    private int tailUnder;
+    private bool tailChanged;
+
     public RectTransform Paper => paper;
 
-    // 주문서의 한 줄에서 키(또는 개수)가 보이는 자리들. 그 위를 가리는 쪽(벌레)이 읽는다. 없으면 빈 목록.
+    // 지금 이 작업의 주문서를 보여 주고 있나
+    public bool Shows(WorkSession session) => session != null && session == shownSession;
+
+    // 이 줄의 끝 두 자리가 가려진다. 밑에 진짜 재료가 under개이고 모자라는 자리는 빈칸으로 비워 둔다.
+    // 그래야 종이 너비나 맨 뒤의 +Extra 자리로 개수를 알 수 없다. 가리는 줄이 없으면 -1.
+    public void HideTail(int line, int under)
+    {
+        if (line == tailLine && under == tailUnder)
+            return;
+        tailLine = line;
+        tailUnder = under;
+        tailChanged = true;
+    }
+
+    // 주문서의 한 줄에서 키(또는 HideTail로 정한 끝의 두 자리)가 보이는 자리들. 그 위를 가리는 쪽(벌레)이 읽는다. 없으면 빈 목록.
     public IReadOnlyList<RectTransform> SpotsOf(int line, bool count) =>
         (count ? countSpots : keySpots).TryGetValue(line, out List<RectTransform> spots) ? spots : (IReadOnlyList<RectTransform>)System.Array.Empty<RectTransform>();
 
@@ -154,8 +174,9 @@ public class TicketView : MonoBehaviour
         MakingStation station = controller.IsInZone ? controller.CurrentStation : null;
         WorkSession session = station?.Session;
         int version = session?.Version ?? -1;
-        if (session == shownSession && version == shownVersion)
+        if (session == shownSession && version == shownVersion && !tailChanged)
             return;
+        tailChanged = false;
         shownSession = session;
         shownVersion = version;
 
@@ -380,13 +401,23 @@ public class TicketView : MonoBehaviour
 
         var ingredient = line.Item as IngredientData;
         AddSpot(keySpots, lineIndex, NewKeyBadge(row, KeyOf(station, ingredient), 0.75f, lit: step == 0 || state == LineState.Now));
-        AddSpot(countSpots, lineIndex, NewCountSpot(row, step > 0));
 
+        int icons = 0;
         for (int i = 0; i < session.Entries.Count; i++)
             if (session.LineOf(i) == lineIndex)
+            {
                 NewIcon(row, session.Entries[i].Item as IngredientData, wrong: session.IsWrong(i));
-        for (int i = filled; i < line.Required; i++)
+                icons++;
+            }
+        for (int i = filled; i < line.Required; i++, icons++)
             NewIcon(row, ingredient, wrong: false, todo: true);
+
+        if (lineIndex == tailLine)
+        {
+            AddSpot(countSpots, lineIndex, NewTailSpot(row, step > 0, Mathf.Max(0, icons - tailUnder)));
+            for (int i = tailUnder; i < TailSlots; i++)
+                NewBlank(row);
+        }
 
         if (extra)
         {
@@ -401,18 +432,29 @@ public class TicketView : MonoBehaviour
         }
     }
 
-    // 개수 그림들이 놓이는 자리: 키 다음부터 줄 끝까지. 배치에는 끼지 않는다. 줄 끝까지라서 길이로 개수를 알 수 없다.
-    private RectTransform NewCountSpot(RectTransform row, bool hasStep)
+    // 재료 하나만큼의 빈칸
+    private void NewBlank(Transform row)
     {
-        var spot = (RectTransform)new GameObject("CountSpot", typeof(RectTransform)).transform;
+        var element = new GameObject("Blank", typeof(RectTransform)).AddComponent<LayoutElement>();
+        element.transform.SetParent(row, false);
+        element.preferredWidth = element.preferredHeight = iconSize;
+    }
+
+    // 가려질 끝의 두 자리: first번째 그림부터. 배치에는 끼지 않는다.
+    private RectTransform NewTailSpot(RectTransform row, bool hasStep, int first)
+    {
+        var spot = (RectTransform)new GameObject("TailSpot", typeof(RectTransform)).transform;
         spot.SetParent(row, false);
         spot.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
         float gap = row.GetComponent<HorizontalLayoutGroup>().spacing;
         float left = nameWidth + iconSize * 0.75f + gap * 2f;
         if (hasStep)
             left += arrowSize + iconSize * 0.5f + gap * 2f;
-        Stretch(spot);
+        left += first * (iconSize + gap);
+        spot.anchorMin = Vector2.zero;
+        spot.anchorMax = new Vector2(0f, 1f);
         spot.offsetMin = new Vector2(left, 0f);
+        spot.offsetMax = new Vector2(left + TailSlots * iconSize + (TailSlots - 1) * gap, 0f);
         return spot;
     }
 
