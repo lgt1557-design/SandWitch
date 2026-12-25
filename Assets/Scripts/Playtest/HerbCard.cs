@@ -1,5 +1,35 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
+
+// 샌드위치를 지금 완성하면 먹을 이
+public enum HerbEater { Witch, Hare, Turtle }
+
+// 쪽지에 넣는 그림. Docs/UI/만들기/herb_faces.js가 만든다.
+[Serializable]
+public class HerbCardArt
+{
+    [Serializable]
+    private class Face
+    {
+        public HerbEater eater;
+        public Sprite asleep;
+        public Sprite awake;
+    }
+
+    [SerializeField] private Sprite sleepySauce;
+    [SerializeField] private Sprite zippySauce;
+    [SerializeField] private Face[] faces = new Face[0];
+
+    public Sprite Sauce(Herb herb) => herb == Herb.Sleepy ? sleepySauce : zippySauce;
+
+    // 이 약초를 먹으면 될 얼굴: 진정제는 자는 얼굴, 각성제는 잠깬 얼굴
+    public Sprite FaceOf(HerbEater eater, Herb herb)
+    {
+        Face face = Array.Find(faces, one => one.eater == eater);
+        return herb == Herb.Sleepy ? face.asleep : face.awake;
+    }
+}
 
 // 주문서 바로 오른쪽에 나란히 걸린 약초 쪽지 (4라운드). 켜 둔 약초와 지금 완성하면 먹을 이(Witch, Hare, Turtle)를 보여 준다. 조리대가 바뀌어도 그대로 있다.
 // 경주 화면(TurtleRaceView)이 만들고 매 프레임 Show를 부른다. 보여 주기만 한다. 글자는 영어(itch.io).
@@ -16,13 +46,14 @@ public class HerbCard
     private const float GuideDrop = 16f;
     private const float PopSeconds = 0.2f;
 
-    // 약초 하나: 키와 이름이 적힌 띠. 고르면 색이 차고 커진다.
+    // 약초 하나: 키, 소스, 그것을 먹으면 될 얼굴이 놓인 띠. 고르면 색이 차고 커진다.
     private class Row
     {
         public Herb Herb;
         public Color Color;
         public Image Back;
-        public Text Text;
+        public Text Key;
+        public Image Face;
         public float Since = 99f;   // 고르거나 뺀 뒤 지난 시간(초)
         public bool Picked;
     }
@@ -35,9 +66,11 @@ public class HerbCard
     private float left;
     private readonly Text eater;
     private readonly Row[] rows;
+    private readonly HerbCardArt pictures;
 
-    public HerbCard(Transform parent, Font font, UiArt art)
+    public HerbCard(Transform parent, Font font, UiArt art, HerbCardArt pictures)
     {
+        this.pictures = pictures;
         Image paper = UiArt.NewPicture(parent, "HerbCard", Vector2.zero, Size, art.TornPaper);
         paper.type = Image.Type.Sliced;
         card = paper.gameObject;
@@ -47,8 +80,8 @@ public class HerbCard
         eater = NewText(paper.transform, new Vector2(-2f, 74f), 28, font);
         rows = new[]
         {
-            NewRow(paper.transform, Herb.Sleepy, SleepyColor, TypingKeyLayout.Label(PlaytestRun.SleepyKey), 12f, font, art),
-            NewRow(paper.transform, Herb.Zippy, ZippyColor, TypingKeyLayout.Label(PlaytestRun.ZippyKey), -66f, font, art)
+            NewRow(paper.transform, Herb.Sleepy, SleepyColor, TypingKeyLayout.Label(PlaytestRun.SleepyKey), 12f, font, art, pictures),
+            NewRow(paper.transform, Herb.Zippy, ZippyColor, TypingKeyLayout.Label(PlaytestRun.ZippyKey), -66f, font, art, pictures)
         };
         Hide();
     }
@@ -107,29 +140,32 @@ public class HerbCard
         return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
 
-    public void Show(Herb picked, string eaterName)
+    public void Show(Herb picked, HerbEater feeding)
     {
         card.SetActive(true);
-        eater.text = $"Feed: <b>{eaterName}</b>";
+        eater.text = $"Feed: <b>{feeding}</b>";
         foreach (Row row in rows)
         {
             bool on = row.Herb == picked;
             row.Since = on == row.Picked ? row.Since + Time.deltaTime : 0f;
             row.Picked = on;
             row.Back.color = on ? row.Color : Faded;
-            row.Text.color = on ? Color.white : Ink;
+            row.Key.color = on ? Color.white : Ink;
+            row.Face.sprite = pictures.FaceOf(feeding, row.Herb);
             float pop = on ? Mathf.Lerp(1.25f, 1.06f, row.Since / PopSeconds) : 1f;
             row.Back.transform.localScale = Vector3.one * pop;
         }
     }
 
-    private static Row NewRow(Transform parent, Herb herb, Color color, string key, float y, Font font, UiArt art)
+    private static Row NewRow(Transform parent, Herb herb, Color color, string key, float y, Font font, UiArt art, HerbCardArt pictures)
     {
         Image back = TempUi.CreateImage(parent, herb.ToString(), new Vector2(-1f, y), new Vector2(Size.x - 26f, 80f), Faded);
         UiArt.Slice(back, art.Button);
-        Text text = NewText(back.transform, new Vector2(-2f, 4f), 32, font);
-        text.text = $"<size=44>{key}</size>  {herb}";
-        return new Row { Herb = herb, Color = color, Back = back, Text = text };
+        Text text = NewText(back.transform, new Vector2(-68f, 4f), 44, font);
+        text.text = key;
+        UiArt.NewPicture(back.transform, "Sauce", new Vector2(-22f, 3f), new Vector2(54f, 54f), pictures.Sauce(herb));
+        Image face = UiArt.NewPicture(back.transform, "Face", new Vector2(44f, 5f), new Vector2(76f, 76f), null);
+        return new Row { Herb = herb, Color = color, Back = back, Key = text, Face = face };
     }
 
     private static Text NewText(Transform parent, Vector2 position, int size, Font font)

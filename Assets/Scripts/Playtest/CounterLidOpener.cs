@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 // 새로 열린 칸의 뚜껑을 연다: 덜컹거리다가 톡 튀어 올라 돌면서 화면 아래로 떨어진다. (사용자, 2026-12-25)
 // 보여 주기만 한다. 뚜껑이 움직이는 동안에도 그 칸의 키는 바로 들어간다.
-// 안내와 장면이 끝나고 첫 주문이 나올 때까지 뚜껑을 덮어 두었다가 연다. 안 보이는 조리대의 뚜껑은 조용히 치운다.
+// 통이 늘었다는 안내가 뜨면 그때 연다. 안내를 이미 봤으면 첫 주문이 나올 때까지 덮어 두었다가 연다. 안 보이는 조리대의 뚜껑은 조용히 치운다.
 public class CounterLidOpener : MonoBehaviour
 {
     [SerializeField] private PlaytestRun run;
@@ -20,6 +20,9 @@ public class CounterLidOpener : MonoBehaviour
     [SerializeField, Min(0.01f)] private float flySeconds = 0.8f;       // TODO(임시)
     [Tooltip("여러 칸이 열릴 때 뚜껑 사이의 간격")]
     [SerializeField, Min(0f)] private float stagger = 0.12f;            // TODO(임시)
+
+    [Tooltip("통이 늘었다는 안내가 뜬 뒤 뚜껑이 덜컹거리기 시작할 때까지")]
+    [SerializeField, Min(0f)] private float lessonDelay = 0.5f;         // TODO(임시)
 
     [Header("덜컹거림")]
     [SerializeField, Min(1)] private int rattles = 3;
@@ -44,8 +47,9 @@ public class CounterLidOpener : MonoBehaviour
     private readonly HashSet<(CounterKeyGrid, Key)> opening = new HashSet<(CounterKeyGrid, Key)>();
     private bool holding;
 
-    // 첫 주문이 나와 칠 수 있게 된 때
-    private bool Ready => run.State == PlaytestState.Playing && !run.IsPaused && run.Guide == PlaytestGuide.None
+    // 통이 늘었다고 알려 주는 때이거나, 첫 주문이 나와 칠 수 있게 된 때
+    private bool Ready => run.Guide is PlaytestGuide.NewBins or PlaytestGuide.HerbBins ? run.LessonSeconds >= lessonDelay
+                          : run.State == PlaytestState.Playing && !run.IsPaused && run.Guide == PlaytestGuide.None
                           && run.OrderNumber > 0 && (run.Race == null || run.Race.Phase == RacePhase.Running);
 
     private void Update()
@@ -57,6 +61,7 @@ public class CounterLidOpener : MonoBehaviour
             foreach (CounterKeyGrid counter in counters)
                 counter.HoldLids = true;
         }
+        ReleaseOldLids();
         if (!Ready)
             return;
 
@@ -72,6 +77,17 @@ public class CounterLidOpener : MonoBehaviour
                 else
                     counter.ReleaseLid(key);
             }
+    }
+
+    // 재료 칸이 새로 열리는 것은 1라운드뿐이다. 게임을 켜고 뒤 라운드부터 시작하면(이어 하기, 라운드 고르기) 이미 열려 있던 것처럼 바로 치운다.
+    private void ReleaseOldLids()
+    {
+        if (run.State != PlaytestState.Playing || run.RoundNumber == 1)
+            return;
+        foreach (CounterKeyGrid counter in counters)
+            foreach (Key key in TypingKeyLayout.AllKeys)
+                if (run.Race == null || (key != PlaytestRun.SleepyKey && key != PlaytestRun.ZippyKey))
+                    counter.ReleaseLid(key);
     }
 
     private void OnDestroy() => DOTween.Kill(this);

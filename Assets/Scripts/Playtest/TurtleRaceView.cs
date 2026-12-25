@@ -58,6 +58,8 @@ public class TurtleRaceView : MonoBehaviour
     [SerializeField] private Vector2 litRadius = new Vector2(600f, 270f);
     [Tooltip("주문서와 약초 쪽지 사이")]
     [SerializeField, Min(0f)] private float herbGap = 16f;
+    [Tooltip("약초 쪽지의 소스와 얼굴 그림")]
+    [SerializeField] private HerbCardArt herbPictures;
     [SerializeField, Range(0f, 1f)] private float sceneDim = 0.6f;
     [Tooltip("입장: 마녀 앞에서 출발선까지 뛰어가는 시간(초)")]
     [SerializeField, Min(0.01f)] private float walkInSeconds = 2.5f;
@@ -123,7 +125,7 @@ public class TurtleRaceView : MonoBehaviour
         drops.anchoredPosition = new Vector2(0f, counterEdgeY);
         drops.gameObject.AddComponent<RectMask2D>();
         caption = NewText("Caption", transform, new Vector2(0f, -350f), 44);
-        herbs = new HerbCard(transform, font, art);
+        herbs = new HerbCard(transform, font, art, herbPictures);
 
         snore = GetComponent<AudioSource>();
         snore.playOnAwake = false;
@@ -344,9 +346,9 @@ public class TurtleRaceView : MonoBehaviour
         turtleSign.Show(Lap(race.Turtle, race), race.Laps);
         caption.text = race.Spotlit ? CaptionOf(race) : "";
         if (LessonHerb != Herb.None)
-            herbs.Show(LessonHerb, LessonHerb == Herb.Sleepy ? "Hare" : "Turtle");
+            herbs.Show(LessonHerb, LessonHerb == Herb.Sleepy ? HerbEater.Hare : HerbEater.Turtle);
         else if (running && !lesson)
-            herbs.Show(run.Herb, !run.Witch.Asleep ? "Witch" : race.Leader == race.Hare ? "Hare" : "Turtle");
+            herbs.Show(run.Herb, !run.Witch.Asleep ? HerbEater.Witch : race.Leader == race.Hare ? HerbEater.Hare : HerbEater.Turtle);
         else
             herbs.Hide();
     }

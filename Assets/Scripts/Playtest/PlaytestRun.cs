@@ -26,10 +26,12 @@ public enum PlaytestGuide
     Mixed,     // 2단계 (섞인 순서)
     Extra,     // 3단계 (추가 재료)
     Special,   // 4단계 (메뉴에 없는 샌드위치)
-    Gauge,     // 1라운드 시작 전: 마녀의 게이지
+    NewBins,   // 1라운드 시작 전: 통이 늘었다
+    Gauge,     //   마녀의 게이지
     Penalty,   // 2라운드 시작 전: Backspace를 누르면 게이지가 깎인다
     Bugs,      // 3라운드 첫 주문: 주문서를 가리는 벌레를 내쫓는 키
-    Race,      // 4라운드 경주 시작 전, 세 장: 거북이를 이기게 한다
+    HerbBins,  // 4라운드 경주 시작 전, 네 장: 약초 소스가 든 통이 늘었다
+    Race,      //   거북이를 이기게 한다
     Nap,       //   마녀를 재우면 앞선 동물이 먹는다
     Herbs,     //   약초 두 가지
     // 튜토리얼에서 그 키를 누를 때가 됐을 때: 멈추지 않고, 누르면 사라진다
@@ -144,6 +146,7 @@ public class PlaytestRun : MonoBehaviour
     public PlaytestGuide Guide =>
         State != PlaytestState.Playing || IsPaused ? PlaytestGuide.None : lessons.Count > 0 ? lessons.Peek() : InTutorial ? KeyHint() : PlaytestGuide.None;
 
+    public IReadOnlyCollection<Key> NewKeys => newKeys;
     public float LessonSeconds => Time.time - lessonTime;   // 지금 안내가 뜬 뒤 지난 시간. 화면마다의 시범이 처음부터 시작하게
 
     public event Action Changed;   // 화면이 다시 그린다
@@ -493,7 +496,7 @@ public class PlaytestRun : MonoBehaviour
     private void BeginOrders()
     {
         foreach (PlaytestGuide lesson in RoundLessons(RoundNumber))
-            if (lesson != PlaytestGuide.Bugs)
+            if (lesson != PlaytestGuide.Bugs && (lesson != PlaytestGuide.NewBins || newKeys.Count > 0))
                 Teach(lesson);
         if (lessons.Count == 0)
             AddOrder();
@@ -509,11 +512,15 @@ public class PlaytestRun : MonoBehaviour
         PlaytestRound round = rules.Rounds[roundNumber - 1];
         bool isNew(Func<PlaytestRound, bool> has) => has(round) && !rules.Rounds.Take(roundNumber - 1).Any(has);
         if (roundNumber == 1)
+        {
+            yield return PlaytestGuide.NewBins;
             yield return PlaytestGuide.Gauge;
+        }
         if (isNew(r => r.BackspacePenalty > 0))
             yield return PlaytestGuide.Penalty;
         if (isNew(r => r.Race))
         {
+            yield return PlaytestGuide.HerbBins;
             yield return PlaytestGuide.Race;
             yield return PlaytestGuide.Nap;
             yield return PlaytestGuide.Herbs;

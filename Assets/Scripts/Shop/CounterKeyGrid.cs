@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -236,13 +237,16 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     public void SetShown(bool on) => body.transform.parent.gameObject.SetActive(on);
 
     // 열린 통들이 화면에서 차지하는 네모 (픽셀). 안내 화면이 비출 자리를 물어본다.
-    public Rect OpenBinsOnScreen()
+    public Rect OpenBinsOnScreen() => OnScreen(slots.Values.Where(slot => slot.Open));
+
+    // 이 키의 통들만
+    public Rect BinsOnScreen(IEnumerable<Key> keys) => OnScreen(keys.Where(slots.ContainsKey).Select(key => slots[key]));
+
+    private Rect OnScreen(IEnumerable<Slot> bins)
     {
         Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
-        foreach (Slot slot in slots.Values)
+        foreach (Slot slot in bins)
         {
-            if (!slot.Open)
-                continue;
             Bounds bounds = slot.Wood[0].bounds;
             for (int i = 0; i < 8; i++)
             {

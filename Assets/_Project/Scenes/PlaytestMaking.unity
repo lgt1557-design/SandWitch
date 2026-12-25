@@ -26474,6 +26474,7 @@ MonoBehaviour:
   rattleSeconds: 0.45
   flySeconds: 0.8
   stagger: 0.12
+  lessonDelay: 0.5
   rattles: 3
   rattleDegrees: 8
   rattleHeight: 0.02
@@ -31921,6 +31922,19 @@ MonoBehaviour:
   pondOnScreen: {x: 0, y: 52}
   litRadius: {x: 600, y: 270}
   herbGap: 16
+  herbPictures:
+    sleepySauce: {fileID: 21300000, guid: d3d318a81be05d849bc1660e894d70ea, type: 3}
+    zippySauce: {fileID: 21300000, guid: 5313675ff0a6c3d4ca3323f757cee45c, type: 3}
+    faces:
+    - eater: 0
+      asleep: {fileID: 21300000, guid: f67c558d5588f724dadc3b88533ac854, type: 3}
+      awake: {fileID: 21300000, guid: 0c5f71eb8a3d6674aa68f04c838a7ad0, type: 3}
+    - eater: 1
+      asleep: {fileID: 21300000, guid: 1f7ec82c0d0f21945b0e108174dd128e, type: 3}
+      awake: {fileID: 21300000, guid: 6d0bbec44feac064fb366d3ad8313bf5, type: 3}
+    - eater: 2
+      asleep: {fileID: 21300000, guid: 8528888d95aad5641a31a864a74b26ca, type: 3}
+      awake: {fileID: 21300000, guid: 550aad0d45b21574b9cd24867b5c45fd, type: 3}
   sceneDim: 0.6
   walkInSeconds: 2.5
   droolColor: {r: 0.62, g: 0.86, b: 1, a: 1}

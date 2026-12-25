@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 안내 화면 (시안 1-A: Docs/UI/게이지안내_라운드질문_시안.html): 화면을 어둡게 하고, 알려 줄 진짜 화면만 비추며 옆에 짧은 글을 단다.
@@ -39,6 +41,7 @@ public class PlaytestGuideView : MonoBehaviour
     private const int NoteSize = 46;
     private const int HerbNoteSize = 29;
     private const float BottomRowY = -470f;
+    private static readonly Key[] HerbKeys = { PlaytestRun.SleepyKey, PlaytestRun.ZippyKey };
 
     // 가리키는 줄 하나와 그 옆의 글
     private class Note
@@ -185,6 +188,12 @@ public class PlaytestGuideView : MonoBehaviour
             case PlaytestGuide.Special:
                 ShowNewTicket("Special!", "A surprise sandwich that is not on the menu", "Read it well. Every one is different");
                 break;
+            case PlaytestGuide.NewBins:
+                ShowNewBins(run.NewKeys, "New bins!", $"{string.Join(", ", run.NewKeys.Select(TypingKeyLayout.Label))} are open now", "New ingredients, new keys to press");
+                break;
+            case PlaytestGuide.HerbBins:
+                ShowNewBins(HerbKeys, "New bins!", $"<b>{TypingKeyLayout.Label(PlaytestRun.SleepyKey)}</b>  Sleepy sauce     <b>{TypingKeyLayout.Label(PlaytestRun.ZippyKey)}</b>  Zippy sauce", "You will need them in this round");
+                break;
             case PlaytestGuide.Gauge:
                 ShowGauge();
                 break;
@@ -222,6 +231,46 @@ public class PlaytestGuideView : MonoBehaviour
         Note note = NextNote();
         SetLine(note, new Vector2(paper.center.x, paper.yMin - gap / 2f), new Vector2(LineWidth, gap));
         SetNote(note, text, detail, new Vector2(paper.center.x, paper.yMin - gap - 160f), new Vector2(0.5f, 0.5f), TextAnchor.MiddleCenter);
+    }
+
+    // 새로 열린 통만 비추고 바로 위에 제목과 글을 쓴다. 뚜껑이 열리는 모습은 CounterLidOpener가 보여 준다.
+    private void ShowNewBins(IEnumerable<Key> keys, string head, string text, string detail)
+    {
+        Rect bins = ToLocal(counter.BinsOnScreen(keys));
+        LightBins(keys);
+        const float gap = 46f;
+        Note note = NextNote();
+        SetLine(note, new Vector2(bins.center.x, bins.yMax + gap / 2f), new Vector2(LineWidth, gap));
+        SetNote(note, text, detail, new Vector2(bins.center.x, bins.yMax + gap + 50f), new Vector2(0.5f, 0.5f), TextAnchor.MiddleCenter);
+        SetTitle(head, new Vector2(bins.center.x, bins.yMax + gap + 170f), new Vector2(0.5f, 0.5f));
+        ShowKey("Enter", "to go on", BottomRowY, x: 160f);   // 비춘 통과 겹치지 않게
+    }
+
+    // 줄마다 옆으로 밀려 있어서, 옆 칸이 함께 밝아지지 않게 줄마다 구멍을 따로 뚫는다. 구멍끼리는 겹치면 안 된다 (GuideShade).
+    private void LightBins(IEnumerable<Key> keys)
+    {
+        int first = holes.Count;
+        foreach (Rect bin in keys.Select(key => ToLocal(counter.BinsOnScreen(new[] { key }))).OrderBy(rect => rect.center.y).ThenBy(rect => rect.xMin))
+        {
+            Rect hole = bin;
+            if (holes.Count > first)
+            {
+                Rect last = holes[holes.Count - 1];
+                if (Mathf.Abs(bin.center.y - last.center.y) < bin.height / 2f)   // 같은 줄이면 하나로 잇는다
+                {
+                    holes[holes.Count - 1] = Rect.MinMaxRect(Mathf.Min(last.xMin, bin.xMin), Mathf.Min(last.yMin, bin.yMin), Mathf.Max(last.xMax, bin.xMax), Mathf.Max(last.yMax, bin.yMax));
+                    continue;
+                }
+                if (hole.yMin < last.yMax)
+                {
+                    float middle = (hole.yMin + last.yMax) / 2f;
+                    last.yMax = middle;
+                    holes[holes.Count - 1] = last;
+                    hole.yMin = middle;
+                }
+            }
+            holes.Add(hole);
+        }
     }
 
     // 마녀와 진짜 게이지를 비춘다. 게이지가 차고 내려가는 모습은 WitchView가 보여 준다.
