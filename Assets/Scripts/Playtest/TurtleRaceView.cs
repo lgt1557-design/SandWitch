@@ -9,7 +9,7 @@ using UnityEngine.UI;
 //  - 4라운드: 3D 토끼와 거북이(RaceRunner)가 배경의 연못 둘레로 뛰어가 경주한다. 주문서 오른쪽에 약초 쪽지(HerbCard)를 띄운다
 //  - 장면(입장, 경주가 끝난 뒤)에서는 경주장 말고는 어두워진다
 //  - 동물이 자는 동안 코 고는 소리가 나서, 주문서를 보면서도 알 수 있다
-// 샌드위치가 어디로 날아갈지와, 닿은 뒤에 누가 얼마나 먹는지도 여기서 이어 준다(도마 → 마녀 → 동물). 글자는 영어(itch.io).
+// 샌드위치가 어디로 날아갈지와, 닿은 뒤에 누가 얼마나 먹는지도 여기서 이어 준다(도마 → 마녀 → 동물). 글은 번역표(GameText)에서 읽는다.
 // TODO(임시): 날아가는 샌드위치는 동그라미를 겹친 그림, 코 고는 소리는 코드로 만든 것. 재미를 확인한 뒤에 제대로 만든다.
 [RequireComponent(typeof(RectTransform), typeof(AudioSource))]
 public class TurtleRaceView : MonoBehaviour
@@ -414,7 +414,8 @@ public class TurtleRaceView : MonoBehaviour
             runner.Eat();
         }
         runner.Draw(at, forward, dash: dashing, down: asleep || lost, stirring, cheering: won);
-        word.text = won ? "Yay!" : stirring ? "Hm?" : asleep ? "Zzz" : !running ? "" : dashing ? "Zoom!" : runner.Chewing ? "Yum!" : "";
+        string say = won ? "word.cheer" : stirring ? "word.stir" : asleep ? "word.sleep" : !running ? "" : dashing ? "word.dash" : runner.Chewing ? "word.eat" : "";
+        word.text = say != "" ? GameText.Get(say) : "";
         word.rectTransform.position = Camera.main.WorldToScreenPoint(runner.WordPosition);   // 덮어 그리는 캔버스라 화면 픽셀과 같다
     }
 
@@ -443,11 +444,11 @@ public class TurtleRaceView : MonoBehaviour
 
     private static string CaptionOf(TurtleRace race) => (race.Phase switch
     {
-        RacePhase.Entrance => "<b>The Hare and the Turtle</b>",
-        RacePhase.TurtleWon => "<b>The turtle wins!</b>",
-        RacePhase.HareWon => "<b>The hare wins...</b>",
+        RacePhase.Entrance => GameText.Get("race.title"),
+        RacePhase.TurtleWon => GameText.Get("race.turtle"),
+        RacePhase.HareWon => GameText.Get("race.hare"),
         _ => ""
-    }) + (race.CanSkip ? "\n<size=30>Press Enter</size>" : "");
+    }) + (race.CanSkip ? $"\n<size=30>{GameText.Get("race.skip")}</size>" : "");
 
     private void ShowRace(bool on)
     {

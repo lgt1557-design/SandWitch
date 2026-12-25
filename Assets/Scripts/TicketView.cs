@@ -158,10 +158,14 @@ public class TicketView : MonoBehaviour
         clipRect.anchoredPosition = new Vector2(centerX, -topMargin + 10f);
 
         paper.gameObject.SetActive(false);
+        GameText.Changed += RedrawTicket;
     }
+
+    private void RedrawTicket() => tailChanged = true;
 
     private void OnDestroy()
     {
+        GameText.Changed -= RedrawTicket;
         if (arrowSprite == null)
             return;
         Destroy(arrowSprite.texture);
@@ -197,7 +201,7 @@ public class TicketView : MonoBehaviour
 
         Sandwich sandwich = station.Current;
         OrderShape shape = sandwich?.Order.Shape;
-        titleText.text = sandwich != null ? Spaced(sandwich.MenuName) : session.Order.Title;
+        titleText.text = sandwich != null ? Spaced(GameText.Name(sandwich.MenuName)) : session.Order.Title;
         numberText.text = sandwich != null ? $"#{sandwich.Order.Number}" : "";
 
         if (session.Order.InOrder && shape != null && shape.Stage == 2)
@@ -393,7 +397,7 @@ public class TicketView : MonoBehaviour
         }
 
         TMP_Text name = NewText("Name", row, nameSize, WithAlpha(extra ? extraColor : inkColor, alpha), TextAlignmentOptions.Left);
-        name.text = line.Label;
+        name.text = GameText.Name(line.Label);
         name.enableAutoSizing = true;   // 긴 이름(HoneyMustard)은 키에 가리지 않게 글자를 조금 줄인다
         name.fontSizeMin = nameSize * 0.6f;
         name.fontSizeMax = nameSize;
@@ -427,7 +431,7 @@ public class TicketView : MonoBehaviour
             tagLayout.preferredWidth = iconSize * 1.2f;
             tagLayout.preferredHeight = iconSize * 0.5f;
             TMP_Text label = NewText("Label", tag.transform, nameSize * 0.55f, paperColor, TextAlignmentOptions.Center);
-            label.text = "+Extra";
+            label.text = GameText.Get("ticket.extra");
             Stretch((RectTransform)label.transform);
         }
     }
@@ -459,7 +463,7 @@ public class TicketView : MonoBehaviour
     }
 
     private void NewGroupHead(Transform parent, string group) =>
-        NewText("Group", parent, nameSize * 0.6f, softInkColor, TextAlignmentOptions.Left).text = group;
+        NewText("Group", parent, nameSize * 0.6f, softInkColor, TextAlignmentOptions.Left).text = GameText.Name(group);
 
     // lit: 지금 쳐도 되는 키(진한 바탕). 순서가 있는 주문서에서 지났거나 아직인 키는 꺼진다. hidden: 자리만 차지한다.
     private RectTransform NewKeyBadge(Transform parent, Key? key, float scale, bool lit, bool hidden = false)

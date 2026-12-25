@@ -32,7 +32,7 @@ public class HerbCardArt
 }
 
 // 주문서 바로 오른쪽에 나란히 걸린 약초 쪽지 (4라운드). 켜 둔 약초와 지금 완성하면 먹을 이(Witch, Hare, Turtle)를 보여 준다. 조리대가 바뀌어도 그대로 있다.
-// 경주 화면(TurtleRaceView)이 만들고 매 프레임 Show를 부른다. 보여 주기만 한다. 글자는 영어(itch.io).
+// 경주 화면(TurtleRaceView)이 만들고 매 프레임 Show를 부른다. 보여 주기만 한다. 글은 번역표(GameText)에서 읽는다.
 // 어느 약초가 맞는지는 적지 않는다: 그것을 고르는 것이 이 라운드의 놀이다.
 // 모양은 시안 C (Docs/UI/UI통일_게이지_시안.html).
 public class HerbCard
@@ -143,7 +143,7 @@ public class HerbCard
     public void Show(Herb picked, HerbEater feeding)
     {
         card.SetActive(true);
-        eater.text = $"Feed: <b>{feeding}</b>";
+        eater.text = GameText.Get("herb.feed", GameText.Name(feeding.ToString()));
         foreach (Row row in rows)
         {
             bool on = row.Herb == picked;

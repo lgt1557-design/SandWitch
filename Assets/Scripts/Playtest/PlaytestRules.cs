@@ -120,12 +120,6 @@ public class PlaytestRules : ScriptableObject
     [Tooltip("라운드를 시작하고 이만큼은 단계를 안 바꾼다(초)")]
     [SerializeField, Min(1f)] private float paceMinSeconds = 10f;      // TODO(임시)
 
-    [Header("안내 글 (영어, itch.io)")]
-    [SerializeField, TextArea(3, 8)] private string thanksText =
-        "<b>Thank you for playtesting!</b>\n\nYour play helps us design the levels of SandWitch.";
-
-    public string ThanksText => thanksText;
-
     public int TutorialLevel => tutorialLevel;
     public IReadOnlyList<int> TutorialStages => tutorialStages;
     public int StageLevel => stageLevel;

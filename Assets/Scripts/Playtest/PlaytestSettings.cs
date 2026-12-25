@@ -7,9 +7,10 @@ using UnityEngine.UI;
 // 플레이테스트 설정창의 내용 (기획서 3.3). 마우스로 고른다:
 //   Music    < Bossa Nova >   < Cafe 1 >
 //   Counter  < Sand >
+//   Language < 한국어 >
 //        [Start]  또는  [Continue]  [New Game]   (시작 전. 하던 곳이 있으면 둘)
 //      [Resume]  [Retry]  [Quit]            (게임 중, Esc)
-// 고르기만 한다. 고른 값의 주인은 TypingMusic(음악)과 CounterSkins(스킨)이고 저장도 거기서 한다.
+// 고르기만 한다. 고른 값의 주인은 TypingMusic(음악), CounterSkins(스킨), GameText(언어)이고 저장도 거기서 한다.
 // PlaytestView가 만들고, 설정 화면이나 게임 중 설정창일 때만 켠다.
 // TODO(임시): 임시 판 (구현 중 결정 2026-12-22)
 public class PlaytestSettings : MonoBehaviour
@@ -17,10 +18,10 @@ public class PlaytestSettings : MonoBehaviour
     private const float RowHeight = 80f;
     private const float ArrowSize = 64f;
     private const float NameWidth = 290f;
-    private const float LabelWidth = 190f;
+    private const float LabelWidth = 215f;
     private const float Gap = 36f;
 
-    private static readonly Vector2 Size = new Vector2(LabelWidth + (ArrowSize * 2f + NameWidth) * 2f + Gap, 330f);
+    private static readonly Vector2 Size = new Vector2(LabelWidth + (ArrowSize * 2f + NameWidth) * 2f + Gap, 426f);
     public static readonly Color ButtonColor = new Color(0.52f, 0.33f, 0.17f);
     private static readonly Color StartColor = new Color(0.36f, 0.65f, 0.21f);
     private static readonly Color QuitColor = new Color(0.8f, 0.29f, 0.2f);
@@ -33,6 +34,8 @@ public class PlaytestSettings : MonoBehaviour
     private Text trackText;
     private readonly List<GameObject> trackArrows = new List<GameObject>();   // 고를 다른 곡이 있을 때만 보인다
     private Text skinText;
+    private Text languageText;
+    private readonly List<(Text text, string key)> words = new List<(Text, string)>();   // 언어가 바뀌면 다시 쓸 글
     private PlaytestRun run;
     private UiArt art;
     private GameObject beforeButtons;   // 시작 전: Start, 하던 곳이 있으면 Continue와 New Game
@@ -65,7 +68,7 @@ public class PlaytestSettings : MonoBehaviour
         beforeButtons.SetActive(!inGame);
         inGameButtons.SetActive(inGame);
         bool saved = run.SavedRound > 0;
-        startButton.GetComponentInChildren<Text>().text = saved ? "Continue" : "Start";
+        startButton.GetComponentInChildren<Text>().text = GameText.Get(saved ? "button.continue" : "button.start");
         ((RectTransform)startButton.transform).anchoredPosition = saved ? new Vector2(-170f, 0f) : Vector2.zero;
         newGameButton.gameObject.SetActive(saved);
     }
@@ -81,30 +84,43 @@ public class PlaytestSettings : MonoBehaviour
         float musicY = Size.y / 2f - RowHeight / 2f;
         float skinY = musicY - RowHeight - 16f;
 
-        Label("Music", left, musicY);
+        float languageY = skinY - RowHeight - 16f;
+
+        Label("settings.music", left, musicY);
         genreText = Stepper(first, musicY, direction => { if (music != null) music.StepGenre(direction); });
         trackText = Stepper(second, musicY, direction => { if (music != null) music.StepTrack(direction); }, trackArrows);
-        Label("Counter", left, skinY);
+        Label("settings.counter", left, skinY);
         skinText = Stepper(first, skinY, StepSkin);
+        Label("settings.language", left, languageY);
+        languageText = Stepper(first, languageY, GameText.Step);
 
         var big = new Vector2(300f, 92f);
         beforeButtons = ButtonRow("BeforeButtons");
         startButton = CreateButton(beforeButtons.transform, "Start", Vector2.zero, big, StartColor, art.Button, font, fontSize, run.Continue);
-        newGameButton = CreateButton(beforeButtons.transform, "New Game", new Vector2(170f, 0f), big, ButtonColor, art.Button, font, fontSize, run.NewGame);
+        newGameButton = Button(beforeButtons, "button.new", new Vector2(170f, 0f), ButtonColor, run.NewGame);
         inGameButtons = ButtonRow("InGameButtons");
-        CreateButton(inGameButtons.transform, "Resume", new Vector2(-340f, 0f), big, StartColor, art.Button, font, fontSize, () => run.SetPaused(false));
-        CreateButton(inGameButtons.transform, "Retry", Vector2.zero, big, ButtonColor, art.Button, font, fontSize, run.Retry);
-        CreateButton(inGameButtons.transform, "Quit", new Vector2(340f, 0f), big, QuitColor, art.Button, font, fontSize, run.Quit);
+        Button(inGameButtons, "button.resume", new Vector2(-340f, 0f), StartColor, () => run.SetPaused(false));
+        Button(inGameButtons, "button.retry", Vector2.zero, ButtonColor, run.Retry);
+        Button(inGameButtons, "button.quit", new Vector2(340f, 0f), QuitColor, run.Quit);
 
         if (music != null)
             music.Changed += ShowNames;
         if (skins != null)
             skins.Changed += ShowNames;
+        GameText.Changed += ShowNames;
         ShowNames();
+
+        Button Button(GameObject row, string key, Vector2 position, Color color, Action click)
+        {
+            Button button = CreateButton(row.transform, key, position, big, color, art.Button, font, fontSize, click);
+            words.Add((button.GetComponentInChildren<Text>(), key));
+            return button;
+        }
     }
 
     private void OnDestroy()
     {
+        GameText.Changed -= ShowNames;
         if (music != null)
             music.Changed -= ShowNames;
         if (skins != null)
@@ -121,6 +137,9 @@ public class PlaytestSettings : MonoBehaviour
 
     private void ShowNames()
     {
+        foreach ((Text text, string key) in words)
+            text.text = GameText.Get(key);
+        languageText.text = GameText.Get("language.name");
         genreText.text = NameOr(music != null && music.Genre != null ? music.Genre.englishName : null);
         trackText.text = NameOr(music != null && music.Track != null ? music.Track.englishName : null);
         foreach (GameObject arrow in trackArrows)
@@ -128,10 +147,14 @@ public class PlaytestSettings : MonoBehaviour
         skinText.text = NameOr(skins != null && skins.Current != null ? skins.Current.EnglishName : null);
     }
 
-    private static string NameOr(string value) => string.IsNullOrEmpty(value) ? "-" : value;
+    private static string NameOr(string value) => string.IsNullOrEmpty(value) ? "-" : GameText.Name(value);
 
-    private void Label(string label, float left, float y) =>
-        CreateText(label, new Vector2(left + LabelWidth / 2f, y), LabelWidth, TextAnchor.MiddleLeft).text = $"<b>{label}</b>";
+    private void Label(string key, float left, float y)
+    {
+        Text text = CreateText(key, new Vector2(left + LabelWidth / 2f, y), LabelWidth, TextAnchor.MiddleLeft);
+        text.fontStyle = FontStyle.Bold;
+        words.Add((text, key));
+    }
 
     // "< 이름 >". 이름 글자를 돌려준다. arrows를 넘기면 만든 화살표 둘을 담아 준다.
     private Text Stepper(float left, float y, Action<int> step, List<GameObject> arrows = null)

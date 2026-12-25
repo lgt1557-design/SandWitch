@@ -89,6 +89,7 @@ public class MakingController : MonoBehaviour
 
     private void Start()
     {
+        GameText.Changed += RedrawGrid;
         BuildStations();
         currentGrid = grid;   // 하루 동안 구역에 한 번도 안 들어가도 다음 날을 시작할 수 있게 한다
         typingInput.KeyPressed += OnKey;
@@ -112,8 +113,11 @@ public class MakingController : MonoBehaviour
         refillAction.Disable();
     }
 
+    private void RedrawGrid() => gridIsOld = true;   // 언어가 바뀌면 통의 재료 이름을 다시 쓴다
+
     private void OnDestroy()
     {
+        GameText.Changed -= RedrawGrid;
         zoneLeftAction.Dispose();
         zoneRightAction.Dispose();
         refillAction.Dispose();
@@ -321,7 +325,7 @@ public class MakingController : MonoBehaviour
         foreach (Key key in TypingKeyLayout.AllKeys)
         {
             if (zone.TryGetBin(key, out IngredientBin bin) && bin.HasIngredient)
-                currentGrid.SetCell(key, bin.Ingredient.DisplayName, true, bin.IsInfinite ? "" : bin.Remaining.ToString());
+                currentGrid.SetCell(key, GameText.Name(bin.Ingredient.DisplayName), true, bin.IsInfinite ? "" : bin.Remaining.ToString());
             else
                 currentGrid.SetCell(key, "", zone.TryGetBin(key, out _));
         }

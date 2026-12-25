@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 화면 왼쪽의 마녀와, 마녀 바로 옆의 만족 게이지(물약병)·남은 시간·얻은 점수 (스테이지 기획서 3장, 6장). 보여 주기만 하고 입력을 막지 않는다.
-// 정보는 PlaytestRun(마녀의 배부름, 마지막 샌드위치 점수)에서 읽는다. 글자는 영어(itch.io).
+// 정보는 PlaytestRun(마녀의 배부름, 마지막 샌드위치 점수)에서 읽는다. 글은 번역표(GameText)에서 읽는다.
 // 마녀 모델이 있으면 모델의 얼굴 그림을 바꿔 끼우고, 없으면 임시 그림 세 장을 쓴다.
 [RequireComponent(typeof(RectTransform))]
 public class WitchView : MonoBehaviour
@@ -349,7 +349,7 @@ public class WitchView : MonoBehaviour
         }
 
         if (shownAsleep && !witch.Asleep)
-            ShowGain("Hungry again!", hungryColor, 1.5f);
+            ShowGain(GameText.Get("witch.woke"), hungryColor, 1.5f);
         shownAsleep = witch.Asleep;
 
         float fullness = run.Guide switch

@@ -2,7 +2,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 플레이테스트 화면 (기획서 3.3). 글자는 모두 영어(itch.io).
+// 플레이테스트 화면 (기획서 3.3). 글은 번역표(GameText)에서 읽는다.
 //  - 플레이 중: 위 왼쪽에 Esc 쪽지(설정). 튜토리얼에서만 그 아래에 몇 번째 샌드위치인지. 라운드와 점수는 결과 화면에만 나온다. 설정창이 뜨면 주문서도 숨긴다(멈춰 놓고 미리 읽지 못하게)
 //  - 그 밖(감사·설정·결과, 확인용 칸 수와 라운드 고르기): 가운데 양피지 판만. 제조 화면 UI는 숨긴다
 // 보여 주기만 한다. 정보는 PlaytestRun에서 읽는다.
@@ -42,6 +42,7 @@ public class PlaytestView : MonoBehaviour
     private bool waitingResult;   // 라운드는 끝났지만 결과 판을 아직 띄우지 않는다
     private PlaytestSettings settings;
     private Button settingsButton;   // 플레이 중 위 왼쪽
+    private Text backText;
     private Text hintText;   // "Press Enter to ..."
 
     private void Awake()
@@ -137,11 +138,11 @@ public class PlaytestView : MonoBehaviour
             int index = i;
             NewChoice(roundChoice, (i + 1).ToString(), binButtonTextSize, () => run.ChooseRound(index));
         }
-        NewChoice(roundChoice, "Back", binButtonTextSize * 2 / 3, run.BackToBins);
+        backText = NewChoice(roundChoice, "Back", binButtonTextSize * 2 / 3, run.BackToBins);
     }
 
-    private void NewChoice(GameObject parent, string label, int textSize, System.Action onClick) =>
-        PlaytestSettings.CreateButton(parent.transform, label, Vector2.zero, binButtonSize, PlaytestSettings.ButtonColor, art.Button, font, textSize, onClick);
+    private Text NewChoice(GameObject parent, string label, int textSize, System.Action onClick) =>
+        PlaytestSettings.CreateButton(parent.transform, label, Vector2.zero, binButtonSize, PlaytestSettings.ButtonColor, art.Button, font, textSize, onClick).GetComponentInChildren<Text>();
 
     private GameObject NewChoiceRow(string rowName)
     {
@@ -168,11 +169,13 @@ public class PlaytestView : MonoBehaviour
     private void Start()
     {
         run.Changed += Refresh;
+        GameText.Changed += Refresh;
         Refresh();
     }
 
     private void OnDestroy()
     {
+        GameText.Changed -= Refresh;
         if (run != null)
             run.Changed -= Refresh;
     }
@@ -193,31 +196,32 @@ public class PlaytestView : MonoBehaviour
 
         settingsButton.gameObject.SetActive(playing);
         progressTag.gameObject.SetActive(playing && run.InTutorial);
-        progressText.text = $"Sandwich {run.OrderNumber}/{run.Rules.TutorialStages.Count}";
+        progressText.text = GameText.Get("progress", run.OrderNumber, run.Rules.TutorialStages.Count);
         dim.gameObject.SetActive(!playing && !waitingResult);
         panel.gameObject.SetActive(!playing && !waitingResult);
         panelText.text = run.State switch
         {
-            PlaytestState.Thanks => run.Rules.ThanksText,
-            PlaytestState.Settings or PlaytestState.Playing => "<b>Settings</b>",
-            PlaytestState.ChooseBins => $"<b>How many bins?</b>\nFeed the witch until she is full!",
-            PlaytestState.ChooseRound => $"<b>Which round?</b>\n{run.Level.BinCount} bins",
+            PlaytestState.Thanks => GameText.Get("thanks"),
+            PlaytestState.Settings or PlaytestState.Playing => $"<b>{GameText.Get("settings.title")}</b>",
+            PlaytestState.ChooseBins => GameText.Get("choose.bins"),
+            PlaytestState.ChooseRound => GameText.Get("choose.round", run.Level.BinCount),
             PlaytestState.RoundResult or PlaytestState.Finished => BuildResult(),
             _ => ""
         };
         settings.gameObject.SetActive(run.State == PlaytestState.Settings || run.IsPaused);
         settings.ShowButtons(inGame: run.IsPaused);
         binChoice.SetActive(run.State == PlaytestState.ChooseBins);
+        backText.text = GameText.Get("button.back");
         roundChoice.SetActive(run.State == PlaytestState.ChooseRound);
 
         string next = run.State switch
         {
-            PlaytestState.Thanks => "continue",
-            PlaytestState.RoundResult => run.InTutorial ? "meet the witch" : "go to the next round",
-            PlaytestState.Finished => run.Cleared ? "play again" : "try again",
+            PlaytestState.Thanks => "hint.continue",
+            PlaytestState.RoundResult => run.InTutorial ? "hint.meet" : "hint.next",
+            PlaytestState.Finished => run.Cleared ? "hint.again" : "hint.retry",
             _ => ""   // 설정과 칸 수는 버튼으로 (시작 전에는 Enter도 된다)
         };
-        hintText.text = $"Press <b>Enter</b> to {next}";
+        hintText.text = next != "" ? GameText.Get(next) : "";
         hintText.gameObject.SetActive(next != "");
     }
 
@@ -227,24 +231,25 @@ public class PlaytestView : MonoBehaviour
     private string BuildResult()
     {
         if (run.InTutorial)
-            return $"<b><color=#3f7a1c>Great! You can make sandwiches!</color></b>\n\nSpeed <b>{run.SecondsPerKey:F2}s</b> per key\n\nSomeone is <b>very hungry</b> in the forest...";
+            return GameText.Get("result.tutorial", run.SecondsPerKey);
         string title = run.Witch.Result switch
         {
-            FeedResult.Full when run.Round.Race => "<color=#3f7a1c>The turtle wins! Forest clear!</color>",
-            FeedResult.HareWon => "<color=#b03a2e>The hare won the race...</color>",
-            FeedResult.Full => "<color=#3f7a1c>She is full! Clear!</color>",
-            FeedResult.Starved => "<color=#b03a2e>She is starving...</color>",
-            _ => "<color=#b03a2e>Time's up! She is still hungry...</color>"
+            FeedResult.Full when run.Round.Race => "result.turtle",
+            FeedResult.HareWon => "result.hare",
+            FeedResult.Full => "result.full",
+            FeedResult.Starved => "result.starved",
+            _ => "result.time"
         };
-        var sb = new StringBuilder($"<b>{title}</b>\n{(OneRound ? "" : $"Round {run.RoundIndex + 1}/{run.Rules.Rounds.Count}  ·  ")}{run.Level.BinCount} bins  ·  Try {run.Attempt}\n\n");
-        sb.AppendLine(run.Cleared ? $"Time <b>{run.Witch.Elapsed:F0}s</b>{(run.BestTime < float.MaxValue ? $"  ·  Best {run.BestTime:F0}s" : "")}" : $"Gauge <b>{run.Witch.Fullness * 100f:F0}%</b>");
-        sb.AppendLine($"Sandwiches <b>{run.SandwichesFed}</b>");
+        var sb = new StringBuilder($"<b>{GameText.Get(title)}</b>\n{(OneRound ? "" : GameText.Get("result.round", run.RoundIndex + 1, run.Rules.Rounds.Count) + "  ·  ")}{GameText.Get("result.bins", run.Level.BinCount)}  ·  {GameText.Get("result.try", run.Attempt)}\n\n");
+        sb.AppendLine(run.Cleared ? GameText.Get("result.seconds", run.Witch.Elapsed) + (run.BestTime < float.MaxValue ? "  ·  " + GameText.Get("result.best", run.BestTime) : "")
+                                  : GameText.Get("result.gauge", run.Witch.Fullness * 100f));
+        sb.AppendLine(GameText.Get("result.sandwiches", run.SandwichesFed));
         if (run.SecondsPerKey > 0f)
-            sb.AppendLine($"Speed <b>{run.SecondsPerKey:F2}s</b> per key");
-        sb.AppendLine($"Score <b>{run.RoundScore}</b>");
+            sb.AppendLine(GameText.Get("result.speed", run.SecondsPerKey));
+        sb.AppendLine(GameText.Get("result.score", run.RoundScore));
 
         if (run.State == PlaytestState.Finished && run.Cleared)
-            sb.Append($"\n{run.Rules.ThanksText}");
+            sb.Append($"\n{GameText.Get("thanks")}");
         return sb.ToString();
     }
 }

@@ -475,9 +475,3 @@ MonoBehaviour:
   paceStages: {fileID: 11400000, guid: 4f797e14c2355fb41bfd62034627eb0b, type: 2}
   paceWindowSeconds: 25
   paceMinSeconds: 10
-  thanksText: '<size=68><b>Thank you for playtesting!</b></size>
-
-    Your play helps
-    us design
-
-    the levels of SandWitch.'

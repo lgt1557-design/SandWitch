@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 안내 화면 (시안 1-A: Docs/UI/게이지안내_라운드질문_시안.html): 화면을 어둡게 하고, 알려 줄 진짜 화면만 비추며 옆에 짧은 글을 단다.
-// 무엇을 언제 알려 줄지는 PlaytestRun의 Guide가 정하고, 여기서는 보여 주기만 한다. 글자는 영어(itch.io).
+// 무엇을 언제 알려 줄지는 PlaytestRun의 Guide가 정하고, 여기서는 보여 주기만 한다. 글은 번역표(GameText)에서 읽는다.
 [RequireComponent(typeof(RectTransform))]
 public class PlaytestGuideView : MonoBehaviour
 {
@@ -60,6 +60,7 @@ public class PlaytestGuideView : MonoBehaviour
     private RectTransform titleKey;   // 제목 끝에 붙는 키. Backspace 안내에서 게이지가 깎일 때 같이 눌린다
     private Text titleKeyText;
     private Text keyText;
+    private Text beforeKey;
     private Text afterKey;
     private PlaytestGuide shown;
     private int usedNotes;
@@ -95,7 +96,7 @@ public class PlaytestGuideView : MonoBehaviour
         enterRow.SetParent(transform, false);
         AddRow(enterRow.gameObject, 18f);
 
-        NewText(enterRow, "Press", 42, textColor).text = "Press";
+        beforeKey = NewText(enterRow, "Before", 42, textColor);
         BuildKey(enterRow, 42, out keyText);
         afterKey = NewText(enterRow, "After", 42, textColor);
     }
@@ -162,37 +163,37 @@ public class PlaytestGuideView : MonoBehaviour
         switch (guide)
         {
             case PlaytestGuide.Basics:
-                ShowTicket("Make this sandwich!", "Press the key once for each picture", "Any order is fine");
+                ShowTicket(GameText.Get("guide.basics.title"), GameText.Get("guide.basics.text"), GameText.Get("guide.basics.detail"));
                 Rect bins = Padded(ToLocal(counter.OpenBinsOnScreen()));
                 holes.Add(bins);
-                PointRight(new Vector2(bins.xMax, bins.center.y + 70f), 76f, "These are your bins", "Every bin has its own key");
-                ShowKey("Enter", "to start", BottomRowY, x: 160f);   // 비춘 통과 겹치지 않게
+                PointRight(new Vector2(bins.xMax, bins.center.y + 70f), 76f, GameText.Get("guide.basics.bins"), GameText.Get("guide.basics.bins_detail"));
+                ShowKey("Enter", "key.start", BottomRowY, x: 160f);   // 비춘 통과 겹치지 않게
                 break;
             case PlaytestGuide.Finish:
-                ShowTicket("All done!");
-                ShowKey("Enter", controller.CurrentZone == ZoneType.Meat ? "to go to the vegetables" : "to finish the sandwich", title.rectTransform.anchoredPosition.y - 100f);
+                ShowTicket(GameText.Get("guide.finish.title"));
+                ShowKey("Enter", controller.CurrentZone == ZoneType.Meat ? "key.vegetables" : "key.finish", title.rectTransform.anchoredPosition.y - 100f);
                 break;
             case PlaytestGuide.Fix:
-                ShowTicket("Oops, wrong one!");
-                ShowKey("Backspace", "to take it back", title.rectTransform.anchoredPosition.y - 100f);
+                ShowTicket(GameText.Get("guide.fix.title"));
+                ShowKey("Backspace", "key.undo", title.rectTransform.anchoredPosition.y - 100f);
                 break;
             case PlaytestGuide.Extra:
-                ShowNewTicket("Extra ingredients!", "<color=#9fd86b>+Extra</color> is added to the usual recipe", "Check every line before you press Enter");
+                ShowNewTicket("guide.extra", "guide.extra.detail");
                 break;
             case PlaytestGuide.Mixed:
-                ShowNewTicket("Mixed order!", "Go from left to right, one by one", "The arrow shows what comes next");
+                ShowNewTicket("guide.mixed", "guide.arrow");
                 break;
             case PlaytestGuide.Steps:
-                ShowNewTicket("Step by step!", "Go from top to bottom, in order", "The arrow shows what comes next");
+                ShowNewTicket("guide.steps", "guide.arrow");
                 break;
             case PlaytestGuide.Special:
-                ShowNewTicket("Special!", "A surprise sandwich that is not on the menu", "Read it well. Every one is different");
+                ShowNewTicket("guide.special", "guide.special.detail");
                 break;
             case PlaytestGuide.NewBins:
-                ShowNewBins(run.NewKeys, "New bins!", $"{string.Join(", ", run.NewKeys.Select(TypingKeyLayout.Label))} are open now", "New ingredients, new keys to press");
+                ShowNewBins(run.NewKeys, GameText.Get("guide.bins.text", string.Join(", ", run.NewKeys.Select(TypingKeyLayout.Label))), GameText.Get("guide.bins.detail"));
                 break;
             case PlaytestGuide.HerbBins:
-                ShowNewBins(HerbKeys, "New bins!", $"<b>{TypingKeyLayout.Label(PlaytestRun.SleepyKey)}</b>  Sleepy sauce     <b>{TypingKeyLayout.Label(PlaytestRun.ZippyKey)}</b>  Zippy sauce", "You will need them in this round");
+                ShowNewBins(HerbKeys, GameText.Get("guide.herb_bins.text", TypingKeyLayout.Label(PlaytestRun.SleepyKey), TypingKeyLayout.Label(PlaytestRun.ZippyKey)), GameText.Get("guide.herb_bins.detail"));
                 break;
             case PlaytestGuide.Gauge:
                 ShowGauge();
@@ -215,10 +216,10 @@ public class PlaytestGuideView : MonoBehaviour
         }
     }
 
-    private void ShowNewTicket(string head, string text, string detail)
+    private void ShowNewTicket(string guide, string detail)
     {
-        ShowTicket(head, text, detail);
-        ShowKey("Enter", "to try it", BottomRowY);
+        ShowTicket(GameText.Get(guide + ".title"), GameText.Get(guide + ".text"), GameText.Get(detail));
+        ShowKey("Enter", "key.try", BottomRowY);
     }
 
     // 주문서를 비추고 바로 아래에 제목과 글을 쓴다.
@@ -234,7 +235,7 @@ public class PlaytestGuideView : MonoBehaviour
     }
 
     // 새로 열린 통만 비추고 바로 위에 제목과 글을 쓴다. 뚜껑이 열리는 모습은 CounterLidOpener가 보여 준다.
-    private void ShowNewBins(IEnumerable<Key> keys, string head, string text, string detail)
+    private void ShowNewBins(IEnumerable<Key> keys, string text, string detail)
     {
         Rect bins = ToLocal(counter.BinsOnScreen(keys));
         LightBins(keys);
@@ -242,8 +243,8 @@ public class PlaytestGuideView : MonoBehaviour
         Note note = NextNote();
         SetLine(note, new Vector2(bins.center.x, bins.yMax + gap / 2f), new Vector2(LineWidth, gap));
         SetNote(note, text, detail, new Vector2(bins.center.x, bins.yMax + gap + 50f), new Vector2(0.5f, 0.5f), TextAnchor.MiddleCenter);
-        SetTitle(head, new Vector2(bins.center.x, bins.yMax + gap + 170f), new Vector2(0.5f, 0.5f));
-        ShowKey("Enter", "to go on", BottomRowY, x: 160f);   // 비춘 통과 겹치지 않게
+        SetTitle(GameText.Get("guide.bins.title"), new Vector2(bins.center.x, bins.yMax + gap + 170f), new Vector2(0.5f, 0.5f));
+        ShowKey("Enter", "key.go", BottomRowY, x: 160f);   // 비춘 통과 겹치지 않게
     }
 
     // 줄마다 옆으로 밀려 있어서, 옆 칸이 함께 밝아지지 않게 줄마다 구멍을 따로 뚫는다. 구멍끼리는 겹치면 안 된다 (GuideShade).
@@ -278,16 +279,16 @@ public class PlaytestGuideView : MonoBehaviour
     {
         holes.Add(witchArea);
         Rect gauge = ToLocal(witch.Gauge);
-        SetTitle("Feed the witch!", new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f), new Vector2(0f, 0.5f));
+        SetTitle(GameText.Get("guide.gauge.title"), new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f), new Vector2(0f, 0.5f));
         float left = gauge.xMax + 8f;
         float reach = witchArea.xMax + 40f - left;
-        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.08f), reach, "Fill it to the top to win", "Every sandwich you make fills it up");
-        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.63f), reach, "It drops while she digests", "If it runs empty, you lose");
+        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.08f), reach, GameText.Get("guide.gauge.fill"), GameText.Get("guide.gauge.fill_detail"));
+        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.63f), reach, GameText.Get("guide.gauge.drop"), GameText.Get("guide.gauge.drop_detail"));
         Rect time = ToLocal(witch.TimeLabel);
         int seconds = Mathf.RoundToInt(run.Rules.Witch.TimeLimit);
         PointRight(new Vector2(time.xMax + 6f, time.center.y), witchArea.xMax + 34f - time.xMax,
-                   seconds % 60 == 0 ? $"You have {seconds / 60} minutes" : $"You have {seconds} seconds", "");
-        ShowKey("Enter", "to start", BottomRowY);
+                   seconds % 60 == 0 ? GameText.Get("guide.gauge.minutes", seconds / 60) : GameText.Get("guide.gauge.seconds", seconds), "");
+        ShowKey("Enter", "key.start", BottomRowY);
     }
 
     // 게이지 안내와 같은 자리를 비춘다. 제목의 키가 눌릴 때마다 게이지가 깎이는 모습은 WitchView가 보여 준다.
@@ -296,14 +297,14 @@ public class PlaytestGuideView : MonoBehaviour
         holes.Add(witchArea);
         Rect gauge = ToLocal(witch.Gauge);
         var titleAt = new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f);
-        SetTitle("Careful with", titleAt, new Vector2(0f, 0.5f));
+        SetTitle(GameText.Get("guide.penalty.title"), titleAt, new Vector2(0f, 0.5f));
         ShowTitleKey("Backspace", Time.time - witch.LessonPressTime < KeyPressSeconds);
         float left = gauge.xMax + 8f;
         float reach = witchArea.xMax + 40f - left;
-        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.22f), reach, "It makes her hungrier", $"You lose {run.Round.BackspacePenalty} points every time you press it");
-        SetNote(NextNote(), "But a wrong sandwich costs more", "Fixing one or two mistakes is still worth it",
+        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.22f), reach, GameText.Get("guide.penalty.text"), GameText.Get("guide.penalty.detail", run.Round.BackspacePenalty));
+        SetNote(NextNote(), GameText.Get("guide.penalty.wrong"), GameText.Get("guide.penalty.wrong_detail"),
                 new Vector2(left + reach + 16f, gauge.yMax - gauge.height), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
-        ShowKey("Enter", "to start", BottomRowY);
+        ShowKey("Enter", "key.start", BottomRowY);
     }
 
     // 진짜 주문서에 벌레가 와서 재료의 키나 개수를 가린다. 제목의 키가 눌리면 달아나는 모습은 TicketBugView가 보여 준다.
@@ -312,7 +313,7 @@ public class PlaytestGuideView : MonoBehaviour
         Rect paper = Padded(ToLocal(ticket.Paper));
         holes.Add(paper);
         const float gap = 46f;
-        const string head = "Shoo the bug with";
+        string head = GameText.Get("guide.bugs.title");
         SetTitle(head, Vector2.zero, new Vector2(0f, 0.5f));
         titleKeyText.text = TypingKeyLayout.Label(TicketBug.ChaseKey);
         float width = title.preferredWidth + TitleKeyGap + titleKey.rect.width;
@@ -320,8 +321,8 @@ public class PlaytestGuideView : MonoBehaviour
         ShowTitleKey(titleKeyText.text, bugs.LessonChasing);
         Note note = NextNote();
         SetLine(note, new Vector2(paper.center.x, paper.yMin - gap / 2f), new Vector2(LineWidth, gap));
-        SetNote(note, "It hides a key or how many you need", "One press and it runs away", new Vector2(paper.center.x, paper.yMin - gap - 170f), new Vector2(0.5f, 0.5f), TextAnchor.MiddleCenter);
-        ShowKey("Enter", "to start", BottomRowY);
+        SetNote(note, GameText.Get("guide.bugs.text"), GameText.Get("guide.bugs.detail"), new Vector2(paper.center.x, paper.yMin - gap - 170f), new Vector2(0.5f, 0.5f), TextAnchor.MiddleCenter);
+        ShowKey("Enter", "key.start", BottomRowY);
     }
 
     // 4라운드 첫 장: 출발선의 토끼와 거북이를 비춘다.
@@ -329,25 +330,25 @@ public class PlaytestGuideView : MonoBehaviour
     {
         Rect pond = PondArea();
         holes.Add(pond);
-        SetTitle("Help the turtle win!", new Vector2(pond.center.x, pond.yMax + 220f), new Vector2(0.5f, 0.5f));
-        SetNote(NextNote(), $"The first to run {run.Race.Laps} laps wins", "The hare is a little faster", new Vector2(pond.center.x, pond.yMax + 100f), new Vector2(0.5f, 0.5f), TextAnchor.MiddleCenter);
-        ShowKey("Enter", "to go on", BottomRowY);
+        SetTitle(GameText.Get("guide.race.title"), new Vector2(pond.center.x, pond.yMax + 220f), new Vector2(0.5f, 0.5f));
+        SetNote(NextNote(), GameText.Get("guide.race.text", run.Race.Laps), GameText.Get("guide.race.detail"), new Vector2(pond.center.x, pond.yMax + 100f), new Vector2(0.5f, 0.5f), TextAnchor.MiddleCenter);
+        ShowKey("Enter", "key.go", BottomRowY);
     }
 
     // 둘째 장: 게이지가 가득 차면 마녀가 잠드는 모습을 WitchView가 보여 준다.
     private void ShowNap()
     {
         float start = run.Rules.Witch.StartFullness;
-        string wakesAt = Mathf.Approximately(start, 0.5f) ? "half" : $"{start * 100f:F0}%";
+        string wakes = Mathf.Approximately(start, 0.5f) ? GameText.Get("guide.nap.half") : GameText.Get("guide.nap.percent", start * 100f);
         holes.Add(witchArea);
         Rect gauge = ToLocal(witch.Gauge);
-        SetTitle("Put the witch to sleep!", new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f), new Vector2(0f, 0.5f));
+        SetTitle(GameText.Get("guide.nap.title"), new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f), new Vector2(0f, 0.5f));
         float left = gauge.xMax + 8f;
         float reach = witchArea.xMax + 40f - left;
-        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.08f), reach, "Fill it to the top and she naps", $"She wakes up when it drops to {wakesAt}");
-        SetNote(NextNote(), "While she naps, the leader eats", "Your sandwich goes to whoever is ahead in the race",
+        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.08f), reach, GameText.Get("guide.nap.text"), wakes);
+        SetNote(NextNote(), GameText.Get("guide.nap.leader"), GameText.Get("guide.nap.leader_detail"),
                 new Vector2(left + reach + 16f, gauge.yMax - gauge.height * 0.87f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
-        ShowKey("Enter", "to go on", BottomRowY);
+        ShowKey("Enter", "key.go", BottomRowY);
     }
 
     // 셋째 장: 약초 쪽지와 연못을 함께 비춘다. 약초를 번갈아 켜고 동물이 자거나 달리는 모습은 TurtleRaceView가 보여 준다.
@@ -357,11 +358,11 @@ public class PlaytestGuideView : MonoBehaviour
         holes.Add(card);
         holes.Add(PondArea());
         float left = card.xMin - 700f;
-        SetTitle("Add a herb!", new Vector2(left, card.yMax - 70f), new Vector2(0f, 0.5f));
-        SetNote(NextNote(), "Press its key to switch", "You start with Sleepy on", new Vector2(left, card.yMax - 185f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
-        PointAtHerb(Herb.Sleepy, card, "Animals fall asleep", "The witch digests slower");
-        PointAtHerb(Herb.Zippy, card, "Animals wake up and dash", "The witch digests faster");
-        ShowKey("Enter", "to start", BottomRowY);
+        SetTitle(GameText.Get("guide.herbs.title"), new Vector2(left, card.yMax - 70f), new Vector2(0f, 0.5f));
+        SetNote(NextNote(), GameText.Get("guide.herbs.text"), GameText.Get("guide.herbs.detail"), new Vector2(left, card.yMax - 185f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
+        PointAtHerb(Herb.Sleepy, card, GameText.Get("guide.herbs.sleepy"), GameText.Get("guide.herbs.sleepy_witch"));
+        PointAtHerb(Herb.Zippy, card, GameText.Get("guide.herbs.zippy"), GameText.Get("guide.herbs.zippy_witch"));
+        ShowKey("Enter", "key.start", BottomRowY);
     }
 
     // 두 줄이 약초 띠 하나의 높이 안에 들어가게 작게 쓴다
@@ -426,10 +427,14 @@ public class PlaytestGuideView : MonoBehaviour
         title.rectTransform.anchoredPosition = at;
     }
 
-    private void ShowKey(string key, string after, float y, float x = 0f)
+    // 언어마다 키가 놓이는 자리가 다르다. 번역표의 {key} 앞뒤를 나누어 쓴다: "Press [Enter] to start", "[Enter]를 눌러 시작"
+    private void ShowKey(string key, string textKey, float y, float x = 0f)
     {
+        string[] parts = GameText.Get(textKey).Split(new[] { "{key}" }, System.StringSplitOptions.None);
+        beforeKey.text = parts[0].Trim();
+        beforeKey.gameObject.SetActive(beforeKey.text != "");
         keyText.text = key;
-        afterKey.text = after;
+        afterKey.text = parts[1].Trim();
         enterRow.anchoredPosition = new Vector2(x, y);
     }
 

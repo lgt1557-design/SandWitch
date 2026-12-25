@@ -1,0 +1,228 @@
+﻿key,ko,en
+language.name,한국어,English
+thanks,<size=68><b>플레이해 주셔서 감사합니다!</b></size>\n남겨 주신 플레이는\nSandWitch의 레벨을 만드는 데 쓰여요.,<size=68><b>Thank you for playtesting!</b></size>\nYour play helps us design\nthe levels of SandWitch.
+settings.title,설정,Settings
+settings.music,음악,Music
+settings.counter,조리대,Counter
+settings.language,언어,Language
+button.start,시작,Start
+button.continue,이어 하기,Continue
+button.new,처음부터,New Game
+button.resume,계속하기,Resume
+button.retry,다시 하기,Retry
+button.quit,그만하기,Quit
+button.back,뒤로,Back
+choose.bins,<b>통을 몇 개로 할까요?</b>\n마녀가 배부를 때까지 먹여 주세요!,<b>How many bins?</b>\nFeed the witch until she is full!
+choose.round,<b>몇 라운드를 할까요?</b>\n통 {0}개,<b>Which round?</b>\n{0} bins
+hint.continue,<b>Enter</b>를 눌러 계속,Press <b>Enter</b> to continue
+hint.meet,<b>Enter</b>를 눌러 마녀 만나기,Press <b>Enter</b> to meet the witch
+hint.next,<b>Enter</b>를 눌러 다음 라운드로,Press <b>Enter</b> to go to the next round
+hint.again,<b>Enter</b>를 눌러 한 번 더,Press <b>Enter</b> to play again
+hint.retry,<b>Enter</b>를 눌러 다시 도전,Press <b>Enter</b> to try again
+progress,샌드위치 {0}/{1},Sandwich {0}/{1}
+result.tutorial,<b><color=#3f7a1c>잘했어요! 이제 샌드위치를 만들 수 있어요!</color></b>\n\n키 하나에 <b>{0:F2}초</b>\n\n숲속에 <b>몹시 배고픈</b> 누군가가 있어요...,<b><color=#3f7a1c>Great! You can make sandwiches!</color></b>\n\nSpeed <b>{0:F2}s</b> per key\n\nSomeone is <b>very hungry</b> in the forest...
+result.turtle,<color=#3f7a1c>거북이가 이겼어요! 숲 클리어!</color>,<color=#3f7a1c>The turtle wins! Forest clear!</color>
+result.hare,<color=#b03a2e>토끼가 경주에서 이겼어요...</color>,<color=#b03a2e>The hare won the race...</color>
+result.full,<color=#3f7a1c>마녀가 배불러요! 클리어!</color>,<color=#3f7a1c>She is full! Clear!</color>
+result.starved,<color=#b03a2e>마녀가 너무 배고파요...</color>,<color=#b03a2e>She is starving...</color>
+result.time,<color=#b03a2e>시간 끝! 마녀가 아직 배고파요...</color>,<color=#b03a2e>Time's up! She is still hungry...</color>
+result.round,라운드 {0}/{1},Round {0}/{1}
+result.bins,통 {0}개,{0} bins
+result.try,{0}번째 도전,Try {0}
+result.seconds,시간 <b>{0:F0}초</b>,Time <b>{0:F0}s</b>
+result.best,최고 {0:F0}초,Best {0:F0}s
+result.gauge,게이지 <b>{0:F0}%</b>,Gauge <b>{0:F0}%</b>
+result.sandwiches,샌드위치 <b>{0}</b>개,Sandwiches <b>{0}</b>
+result.speed,키 하나에 <b>{0:F2}초</b>,Speed <b>{0:F2}s</b> per key
+result.score,점수 <b>{0}</b>,Score <b>{0}</b>
+key.start,{key} 키를 눌러 시작,Press {key} to start
+key.go,{key} 키를 눌러 계속,Press {key} to go on
+key.try,{key} 키를 눌러 해 보기,Press {key} to try it
+key.vegetables,{key} 키를 눌러 야채로 넘어가기,Press {key} to go to the vegetables
+key.finish,{key} 키를 눌러 샌드위치 완성하기,Press {key} to finish the sandwich
+key.undo,{key} 키를 눌러 되돌리기,Press {key} to take it back
+guide.basics.title,이 샌드위치를 만들어 주세요!,Make this sandwich!
+guide.basics.text,그림 하나에 키를 한 번씩 누르세요,Press the key once for each picture
+guide.basics.detail,순서는 상관없어요,Any order is fine
+guide.basics.bins,여기가 재료 통이에요,These are your bins
+guide.basics.bins_detail,통마다 누르는 키가 달라요,Every bin has its own key
+guide.finish.title,다 넣었어요!,All done!
+guide.fix.title,"앗, 잘못 넣었어요!","Oops, wrong one!"
+guide.extra.title,추가 재료!,Extra ingredients!
+guide.extra.text,<color=#9fd86b>+추가</color>는 원래 메뉴에 더 넣는 재료예요,<color=#9fd86b>+Extra</color> is added to the usual recipe
+guide.extra.detail,Enter를 누르기 전에 한 줄씩 확인하세요,Check every line before you press Enter
+guide.mixed.title,뒤섞인 순서!,Mixed order!
+guide.mixed.text,왼쪽에서 오른쪽으로 하나씩 넣으세요,"Go from left to right, one by one"
+guide.steps.title,차례대로!,Step by step!
+guide.steps.text,위에서 아래로 순서대로 넣으세요,"Go from top to bottom, in order"
+guide.arrow,화살표가 다음에 넣을 재료를 알려 줘요,The arrow shows what comes next
+guide.special.title,스페셜!,Special!
+guide.special.text,메뉴에 없는 깜짝 샌드위치예요,A surprise sandwich that is not on the menu
+guide.special.detail,매번 다르니 잘 읽어 보세요,Read it well. Every one is different
+guide.bins.title,통이 늘었어요!,New bins!
+guide.bins.text,이제 {0}도 쓸 수 있어요,{0} are open now
+guide.bins.detail,새 재료와 새 키가 생겼어요,"New ingredients, new keys to press"
+guide.herb_bins.text,<b>{0}</b>  Sleepy 소스     <b>{1}</b>  Zippy 소스,<b>{0}</b>  Sleepy sauce     <b>{1}</b>  Zippy sauce
+guide.herb_bins.detail,이번 라운드에 꼭 필요해요,You will need them in this round
+guide.gauge.title,마녀를 먹여 주세요!,Feed the witch!
+guide.gauge.fill,끝까지 채우면 이겨요,Fill it to the top to win
+guide.gauge.fill_detail,샌드위치를 만들 때마다 차올라요,Every sandwich you make fills it up
+guide.gauge.drop,소화하면서 점점 내려가요,It drops while she digests
+guide.gauge.drop_detail,텅 비면 져요,"If it runs empty, you lose"
+guide.gauge.minutes,제한 시간은 {0}분이에요,You have {0} minutes
+guide.gauge.seconds,제한 시간은 {0}초예요,You have {0} seconds
+guide.penalty.title,조심할 키는,Careful with
+guide.penalty.text,마녀가 더 배고파져요,It makes her hungrier
+guide.penalty.detail,누를 때마다 {0}점이 깎여요,You lose {0} points every time you press it
+guide.penalty.wrong,그래도 잘못 만든 샌드위치가 더 손해예요,But a wrong sandwich costs more
+guide.penalty.wrong_detail,한두 개 틀렸으면 고치는 편이 나아요,Fixing one or two mistakes is still worth it
+guide.bugs.title,벌레를 내쫓는 키는,Shoo the bug with
+guide.bugs.text,벌레가 키나 개수를 가려요,It hides a key or how many you need
+guide.bugs.detail,한 번만 누르면 달아나요,One press and it runs away
+guide.race.title,거북이를 이기게 해 주세요!,Help the turtle win!
+guide.race.text,먼저 {0}바퀴를 돌면 이겨요,The first to run {0} laps wins
+guide.race.detail,토끼가 조금 더 빨라요,The hare is a little faster
+guide.nap.title,마녀를 재우세요!,Put the witch to sleep!
+guide.nap.text,끝까지 채우면 낮잠을 자요,Fill it to the top and she naps
+guide.nap.half,절반까지 내려가면 깨어나요,She wakes up when it drops to half
+guide.nap.percent,{0:F0}%까지 내려가면 깨어나요,She wakes up when it drops to {0:F0}%
+guide.nap.leader,마녀가 자면 앞선 동물이 먹어요,"While she naps, the leader eats"
+guide.nap.leader_detail,경주에서 앞서가는 쪽이 샌드위치를 받아요,Your sandwich goes to whoever is ahead in the race
+guide.herbs.title,약초를 넣으세요!,Add a herb!
+guide.herbs.text,키를 누르면 약초가 바뀌어요,Press its key to switch
+guide.herbs.detail,처음에는 Sleepy가 켜져 있어요,You start with Sleepy on
+guide.herbs.sleepy,동물은 잠들어요,Animals fall asleep
+guide.herbs.sleepy_witch,마녀는 천천히 소화해요,The witch digests slower
+guide.herbs.zippy,동물은 깨어나 질주해요,Animals wake up and dash
+guide.herbs.zippy_witch,마녀는 빨리 소화해요,The witch digests faster
+ticket.extra,+추가,+Extra
+herb.feed,먹는 이: <b>{0}</b>,Feed: <b>{0}</b>
+witch.woke,다시 배고파요!,Hungry again!
+race.title,<b>토끼와 거북이</b>,<b>The Hare and the Turtle</b>
+race.turtle,<b>거북이가 이겼어요!</b>,<b>The turtle wins!</b>
+race.hare,<b>토끼가 이겼어요...</b>,<b>The hare wins...</b>
+race.skip,Enter를 누르세요,Press Enter
+word.cheer,야호!,Yay!
+word.stir,음?,Hm?
+word.sleep,Zzz,Zzz
+word.dash,쌩!,Zoom!
+word.eat,냠!,Yum!
+name.Witch,마녀,Witch
+name.Hare,토끼,Hare
+name.Turtle,거북이,Turtle
+name.Meat,고기,Meat
+name.Cheese,치즈,Cheese
+name.Vegetable,야채,Vegetable
+name.Sauce,소스,Sauce
+name.Special,스페셜,Special
+name.Ham,햄,Ham
+name.Turkey,터키,Turkey
+name.Tuna,참치,Tuna
+name.Chicken,치킨,Chicken
+name.Bacon,베이컨,Bacon
+name.Pepperoni,페퍼로니,Pepperoni
+name.Salami,살라미,Salami
+name.RoastBeef,로스트비프,RoastBeef
+name.American,아메리칸,American
+name.Cheddar,체다,Cheddar
+name.EggMayo,에그마요,EggMayo
+name.Mozzarella,모차렐라,Mozzarella
+name.Brie,브리,Brie
+name.Swiss,스위스,Swiss
+name.Provolone,프로볼로네,Provolone
+name.Meatball,미트볼,Meatball
+name.PulledPork,풀드포크,PulledPork
+name.Sausage,소시지,Sausage
+name.Shrimp,새우,Shrimp
+name.Trout,송어,Trout
+name.Venison,사슴고기,Venison
+name.Steak,스테이크,Steak
+name.Pastrami,파스트라미,Pastrami
+name.Prosciutto,프로슈토,Prosciutto
+name.Mortadella,모르타델라,Mortadella
+name.Chorizo,초리소,Chorizo
+name.Lamb,양고기,Lamb
+name.Duck,오리고기,Duck
+name.Crab,게살,Crab
+name.BlueCheese,블루치즈,BlueCheese
+name.Feta,페타,Feta
+name.Gouda,고다,Gouda
+name.Havarti,하바티,Havarti
+name.Lettuce,양상추,Lettuce
+name.Tomato,토마토,Tomato
+name.Onion,양파,Onion
+name.RedOnion,적양파,RedOnion
+name.Pickle,피클,Pickle
+name.Cucumber,오이,Cucumber
+name.Olive,올리브,Olive
+name.Jalapeno,할라피뇨,Jalapeno
+name.GreenPepper,피망,GreenPepper
+name.Spinach,시금치,Spinach
+name.Avocado,아보카도,Avocado
+name.Mushroom,버섯,Mushroom
+name.Cabbage,양배추,Cabbage
+name.Arugula,루콜라,Arugula
+name.Carrot,당근,Carrot
+name.Corn,옥수수,Corn
+name.Beet,비트,Beet
+name.Radish,무,Radish
+name.Basil,바질,Basil
+name.Mayo,마요네즈,Mayo
+name.Mustard,머스터드,Mustard
+name.HoneyMustard,허니머스터드,HoneyMustard
+name.BBQ,바비큐,BBQ
+name.Ranch,랜치,Ranch
+name.Chipotle,치폴레,Chipotle
+name.HotChilli,핫칠리,HotChilli
+name.SweetChilli,스위트칠리,SweetChilli
+name.Garlic,갈릭,Garlic
+name.Marinara,마리나라,Marinara
+name.OliveOil,올리브유,OliveOil
+name.Pepper,후추,Pepper
+name.Salt,소금,Salt
+name.Honey,꿀,Honey
+name.Pesto,페스토,Pesto
+name.BaconSandwich,베이컨 샌드위치,BaconSandwich
+name.ChickenSandwich,치킨 샌드위치,ChickenSandwich
+name.TurkeySandwich,터키 샌드위치,TurkeySandwich
+name.VeggieSandwich,야채 샌드위치,VeggieSandwich
+name.HamSandwich,햄 샌드위치,HamSandwich
+name.EggSandwich,에그 샌드위치,EggSandwich
+name.TunaSandwich,참치 샌드위치,TunaSandwich
+name.ItalianSandwich,이탈리안 샌드위치,ItalianSandwich
+name.SpicyItalian,스파이시 이탈리안,SpicyItalian
+name.CrabSandwich,게살 샌드위치,CrabSandwich
+name.DuckSandwich,오리 샌드위치,DuckSandwich
+name.LambSandwich,양고기 샌드위치,LambSandwich
+name.MeatballSandwich,미트볼 샌드위치,MeatballSandwich
+name.MortadellaSandwich,모르타델라 샌드위치,MortadellaSandwich
+name.PastramiSandwich,파스트라미 샌드위치,PastramiSandwich
+name.ProsciuttoSandwich,프로슈토 샌드위치,ProsciuttoSandwich
+name.PulledPorkSandwich,풀드포크 샌드위치,PulledPorkSandwich
+name.RoastBeefSandwich,로스트비프 샌드위치,RoastBeefSandwich
+name.SausageSandwich,소시지 샌드위치,SausageSandwich
+name.ShrimpSandwich,새우 샌드위치,ShrimpSandwich
+name.SteakSandwich,스테이크 샌드위치,SteakSandwich
+name.Forest,숲,Forest
+name.Ocean,바다,Ocean
+name.Sand,모래,Sand
+name.Wood,나무,Wood
+name.Bossa Nova,보사노바,Bossa Nova
+name.Chiptune,칩튠,Chiptune
+name.Medieval Folk,중세 민속,Medieval Folk
+name.Desert,사막,Desert
+name.Fairy Tale,마법 동화,Fairy Tale
+name.Cafe 1,카페 1,Cafe 1
+name.Cafe 2,카페 2,Cafe 2
+name.Cooking 1,요리 1,Cooking 1
+name.Cooking 2,요리 2,Cooking 2
+name.Bazaar 1,바자르 1,Bazaar 1
+name.Bazaar 2,바자르 2,Bazaar 2
+name.Magic Shop 1,마법 상점 1,Magic Shop 1
+name.Magic Shop 2,마법 상점 2,Magic Shop 2
+name.Tavern 1,선술집 1,Tavern 1
+name.Tavern 2,선술집 2,Tavern 2
+name.Jig 1,지그 1,Jig 1
+name.Jig 2,지그 2,Jig 2
+name.Market 1,시장 1,Market 1
+name.Market 2,시장 2,Market 2
