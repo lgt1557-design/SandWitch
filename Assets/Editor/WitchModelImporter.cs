@@ -18,7 +18,10 @@ public class WitchModelImporter : AssetPostprocessor
         importer.materialImportMode = ModelImporterMaterialImportMode.None;
     }
 
-    // 자는 동작(Sleep)만 되풀이한다
+    static readonly HashSet<string> Loops = new() { "Sit", "Sleep", "Idle", "Urge", "Content", "Clear" };
+
+    // 앉아 있는 동안 이어지는 동작은 되풀이한다. 먹는 동작(MouthOpen, Chew)은 하던 동작 위에 고개만 더해지게,
+    // 가만히 앉은 모습에서 얼마나 움직였는지로 읽는다: MouthOpen은 첫 장면, Chew는 마지막 장면이 가만히 앉은 모습이다.
     void OnPreprocessAnimation()
     {
         if (!IsWitch) return;
@@ -27,7 +30,9 @@ public class WitchModelImporter : AssetPostprocessor
         foreach (var clip in clips)
         {
             clip.name = clip.name.Substring(clip.name.LastIndexOf('|') + 1);
-            clip.loopTime = clip.name == "Sleep";
+            clip.loopTime = Loops.Contains(clip.name);
+            clip.hasAdditiveReferencePose = clip.name is "MouthOpen" or "Chew";
+            clip.additiveReferencePoseFrame = clip.name == "Chew" ? clip.lastFrame : clip.firstFrame;
         }
         importer.clipAnimations = clips;
     }

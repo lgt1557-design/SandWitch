@@ -206,6 +206,11 @@ public class TurtleRaceView : MonoBehaviour
         }
         WitchHunger eater = run.Witch;
         int stars = run.LastStars;
+        board.TookOff = () =>
+        {
+            if (run.Witch == eater && isActiveAndEnabled && stars > 0)
+                witch.OpenWide();
+        };
         board.Delivered = () =>
         {
             if (run.Witch == eater && isActiveAndEnabled)   // 날아오는 동안 라운드가 끝나지 않았으면

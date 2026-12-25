@@ -451,7 +451,7 @@ public class SandwichModel : MonoBehaviour
     // Enter 뒤: 빵과 재료가 slide만큼 옆으로 비키고 → 잠깐 멈췄다가 → 쌓이고(close면 덮이고) → 90도 돌며 작아지고 → target으로 날아간다.
     // slideOut이면 돌거나 날지 않고, 살짝 움츠렸다가 target까지 바닥을 미끄러진다.
     // 다 날아간 뒤 vanishAtEnd이거나 아무도 맡지 않았으면 사라진다.
-    public void Send(Vector3 slide, IReadOnlyDictionary<IngredientData, int> confirmed, bool close, Vector3 target, bool vanishAtEnd, System.Action delivered = null, bool slideOut = false)
+    public void Send(Vector3 slide, IReadOnlyDictionary<IngredientData, int> confirmed, bool close, Vector3 target, bool vanishAtEnd, System.Action delivered = null, bool slideOut = false, System.Action tookOff = null)
     {
         Moving = true;
         transform.DOKill();
@@ -471,6 +471,7 @@ public class SandwichModel : MonoBehaviour
         {
             go.Append(transform.DORotateQuaternion(transform.rotation * Quaternion.Euler(0f, 90f, 0f), look.TurnSeconds).SetEase(Ease.InOutQuad));
             go.Join(transform.DOScale(look.TravelScale, look.TurnSeconds));
+            go.AppendCallback(() => tookOff?.Invoke());
             go.Append(transform.DOJump(target, look.FlyHeight, 1, look.FlySeconds));
         }
         go.OnComplete(() =>

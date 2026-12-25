@@ -11740,7 +11740,14 @@ MonoBehaviour:
   sleepTexture: {fileID: 2800000, guid: 5517cfe797214abdbf1ca88eb01fa6c0, type: 3}
   wakeTexture: {fileID: 2800000, guid: 6552ef8e00644dde89fd4a192b8c1c4a, type: 3}
   yuckTexture: {fileID: 2800000, guid: 78754538cad7efc93aba127d75d11af7, type: 3}
-  yuckSeconds: 1.4
+  yuckSeconds: 1.6
+  blinkTexture: {fileID: 2800000, guid: 36b0bfd42ffc52e48b552f67a15a0c65, type: 3}
+  biteTexture: {fileID: 2800000, guid: adf8ed05e62673d42ada00bf192f771d, type: 3}
+  chewTexture: {fileID: 2800000, guid: 342e71f30847c9944b97083fd78cd90d, type: 3}
+  chewOtherTexture: {fileID: 2800000, guid: 7d2f2dce4eb8cc9458d5719de9cd8e3c, type: 3}
+  joyTexture: {fileID: 2800000, guid: 22b33065c7ddc784299e676aa3a105f3, type: 3}
+  blinkEvery: {x: 2.5, y: 5}
+  moodMargin: 0.05
   popSeconds: 0.12
   surprisedSeconds: 0.8
   hungryColor: {r: 0.85, g: 0.28, b: 0.23, a: 1}

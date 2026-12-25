@@ -35,7 +35,21 @@ public class WitchView : MonoBehaviour
     [SerializeField] private Texture2D wakeTexture;
     [Tooltip("받아먹을 동물이 없는 라운드: 잘못 만든 샌드위치를 먹고 질색하는, 그늘진 얼굴")]
     [SerializeField] private Texture2D yuckTexture;
-    [SerializeField, Min(0f)] private float yuckSeconds = 1.4f;          // TODO(임시)
+    [Tooltip("질색하는 얼굴이 풀리기까지(초). 모델의 질색하는 동작(Yuck)에서 손을 내리는 때와 맞춘다")]
+    [SerializeField, Min(0f)] private float yuckSeconds = 1.6f;          // TODO(임시)
+    [Tooltip("눈을 깜빡이는 얼굴. 삼킬 때도 쓴다")]
+    [SerializeField] private Texture2D blinkTexture;
+    [Tooltip("샌드위치를 받아먹으려고 입을 벌린 얼굴")]
+    [SerializeField] private Texture2D biteTexture;
+    [Tooltip("오물오물 씹는 두 얼굴. 번갈아 보인다")]
+    [SerializeField] private Texture2D chewTexture;
+    [SerializeField] private Texture2D chewOtherTexture;
+    [Tooltip("라운드를 깼을 때의 신난 얼굴")]
+    [SerializeField] private Texture2D joyTexture;
+    [Tooltip("눈을 깜빡이는 사이(초): 가장 짧을 때, 가장 길 때")]
+    [SerializeField] private Vector2 blinkEvery = new Vector2(2.5f, 5f); // TODO(임시)
+    [Tooltip("재촉하거나 만족하는 모습은 게이지가 경계를 이만큼 더 넘어와야 풀린다. 경계에서 팔이 오르락내리락하지 않게 (0~1)")]
+    [SerializeField, Range(0f, 0.2f)] private float moodMargin = 0.05f;  // TODO(임시)
     [Tooltip("깨기 시작하고 콧물 방울이 터지기까지(초). 모델의 깨는 동작(Wake)과 맞춘다")]
     [SerializeField, Min(0f)] private float popSeconds = 0.12f;
     [Tooltip("깨기 시작하고 놀란 얼굴이 풀리기까지(초)")]
@@ -79,6 +93,20 @@ public class WitchView : MonoBehaviour
     private static readonly int FaceId = Shader.PropertyToID("_BaseMap");
     private static readonly int AsleepId = Animator.StringToHash("Asleep");
     private static readonly int SitId = Animator.StringToHash("Sit");
+    private static readonly int MoodId = Animator.StringToHash("Mood");
+    private static readonly int CheeringId = Animator.StringToHash("Cheering");
+    private static readonly int YuckId = Animator.StringToHash("Yuck");
+    private static readonly int MouthOpenId = Animator.StringToHash("MouthOpen");
+    private static readonly int ChewId = Animator.StringToHash("Chew");
+    private static readonly int NotEatingId = Animator.StringToHash("NotEating");
+
+    // 먹는 동작은 하던 동작 위에 고개만 얹는다 (AC_Witch의 둘째 층). 시간은 모델의 동작(Docs/Art/모델/만들기/마녀3/acts.py)과 맞춘 값
+    private const int EatLayer = 1;
+    private const float ChewSeconds = 1.04f;      // 입에 닿고 꿀꺽 삼키기까지
+    private const float SwallowSeconds = 1.4f;    // 삼키고 눈을 뜨기까지
+    private const float ChewsPerSecond = 3f;
+    private const float MouthOpenLimit = 1.5f;    // 샌드위치가 안 오면 입을 다문다
+    private const float BlinkSeconds = 0.12f;
 
     // 1라운드 앞의 게이지 안내: 샌드위치를 먹으면 오르고 그사이 내려가는 모습을 6초마다 되풀이한다 (시안 1-A)
     private static readonly (float time, float fullness)[] Lesson =
@@ -116,6 +144,10 @@ public class WitchView : MonoBehaviour
     private bool popped = true;
     private float wokeAt = float.MinValue;
     private float dislikedAt = float.MinValue;
+    private float openedAt = float.MinValue;   // 받아먹으려고 입을 벌린 때
+    private float bitAt = float.MinValue;      // 샌드위치가 입에 닿은 때
+    private float blinkAt;
+    private int mood;                          // -1 배고파 재촉한다, 0 보통, 1 만족한다
     private PlaytestGuide shownGuide;
     private MaterialPropertyBlock faceBlock;
     private Texture2D shownTexture;
@@ -289,6 +321,8 @@ public class WitchView : MonoBehaviour
         bool here = run.Witch != null;
         face.gameObject.SetActive(here);
         body.gameObject.SetActive(here);
+        if (here && run.Cleared && run.State != PlaytestState.Playing && run.Eaten == EatenVictim.None)
+            Cheer();
         frame.gameObject.SetActive(here);
         if (!here)
             timeTag.gameObject.SetActive(false);   // 켜는 것은 Update: 쓸 글이 있을 때만
@@ -376,9 +410,10 @@ public class WitchView : MonoBehaviour
         {
             ShowSleep(asleep);
             float awake = Time.time - wokeAt;
+            ShowMood(fullness);
             ShowModelFace(asleep || awake < popSeconds ? sleepTexture : awake < surprisedSeconds ? wakeTexture
                           : Time.time - dislikedAt < yuckSeconds ? yuckTexture
-                          : hungry ? hungryTexture : happy ? happyTexture : normalTexture);
+                          : EatingFace() ?? (mood < 0 ? hungryTexture : mood > 0 ? happyTexture : Blinks() ? blinkTexture : normalTexture));
         }
 
         if (witch.Endless)
@@ -400,6 +435,8 @@ public class WitchView : MonoBehaviour
     // 잠들면 꾸벅 졸다 자고, 깨면 콧물 방울이 터지며 놀란다. 동작의 이음은 AC_Witch가 맡는다.
     private void ShowSleep(bool asleep)
     {
+        if (asleep && !napping)
+            StopEating();
         if (napping && !asleep)
         {
             wokeAt = Time.time;
@@ -414,19 +451,74 @@ public class WitchView : MonoBehaviour
         }
     }
 
+    // 배고프면 조리대를 톡톡 두드리며 재촉하고, 많이 찼으면 볼을 감싸고 살랑거린다.
+    private void ShowMood(float fullness)
+    {
+        if (fullness < hungryBelow + (mood < 0 ? moodMargin : 0f))
+            mood = -1;
+        else if (fullness >= happyFrom - (mood > 0 ? moodMargin : 0f))
+            mood = 1;
+        else
+            mood = 0;
+        animator.SetInteger(MoodId, mood);
+    }
+
+    // 앙 → 오물오물 → 꿀꺽. 먹는 중이 아니면 null
+    private Texture2D EatingFace()
+    {
+        if (openedAt > bitAt)
+        {
+            if (Time.time - openedAt < MouthOpenLimit)
+                return biteTexture;
+            StopEating();
+        }
+        float chewed = Time.time - bitAt;
+        if (chewed < ChewSeconds)
+            return Mathf.Repeat(chewed * ChewsPerSecond, 1f) < 0.5f ? chewTexture : chewOtherTexture;
+        return chewed < SwallowSeconds ? blinkTexture : null;
+    }
+
+    private void StopEating()
+    {
+        openedAt = bitAt = float.MinValue;
+        animator.CrossFadeInFixedTime(NotEatingId, 0.1f, EatLayer);
+    }
+
+    private bool Blinks()
+    {
+        if (Time.time >= blinkAt + BlinkSeconds)
+            blinkAt = Time.time + Random.Range(blinkEvery.x, blinkEvery.y);
+        return Time.time >= blinkAt;
+    }
+
+    // 라운드를 깼다: 다음 라운드가 시작할 때까지 두 주먹을 쥐고 들썩인다. 이때 이 화면은 꺼져 있어 Update가 돌지 않는다.
+    private void Cheer()
+    {
+        if (animator == null || animator.GetBool(CheeringId))
+            return;
+        ResetBody();
+        SitUp();
+        animator.SetBool(CheeringId, true);
+        ShowModelFace(joyTexture);
+    }
+
     // 동작 없이 바로 깨어 앉은 모습으로
     private void SitUp()
     {
         napping = false;
         popped = true;
-        wokeAt = dislikedAt = float.MinValue;
+        wokeAt = dislikedAt = openedAt = bitAt = float.MinValue;
+        mood = 0;
         if (animator == null)
             return;
         animator.SetBool(AsleepId, false);
+        animator.SetBool(CheeringId, false);
+        animator.SetInteger(MoodId, 0);
         animator.Play(SitId, 0, 0f);
+        animator.Play(NotEatingId, EatLayer, 0f);
     }
 
-    // 먹히는 장면(EatenScene): 깨어 앉은 모습으로 멈추고, 얼굴은 장면이 정한다. 끝나면 보통 얼굴로 돌아가 다시 움직인다.
+    // 먹히는 장면(EatenScene): 깨어 앉은 모습으로 멈추고, 얼굴은 장면이 정한다. 끝나면 다시 움직인다: 이겼으면(토끼가 먹혔으면) 신나 하고, 졌으면 보통 얼굴이다.
     public void HoldStill(bool still)
     {
         if (still)
@@ -436,6 +528,8 @@ public class WitchView : MonoBehaviour
         }
         ShowModelFace(normalTexture);
         animator.speed = still ? 0f : 1f;
+        if (!still && run.Cleared && run.State != PlaytestState.Playing)
+            Cheer();
     }
 
     public void ShowFace(Texture2D texture) => ShowModelFace(texture);
@@ -456,22 +550,41 @@ public class WitchView : MonoBehaviour
         body.localRotation = bodyRotation;
     }
 
-    // 샌드위치가 마녀에게 닿았다 (TurtleRaceView가 알려 준다). 먹으면 몸이 톡 움직이고, 별이 0개라 안 먹으면 몸을 젓는다.
+    // 샌드위치가 날아오기 시작했다 (TurtleRaceView가 알려 준다). 입을 벌려 받을 준비를 한다. 씹는 중이면 멈추고 바로 다시 벌린다.
+    public void OpenWide()
+    {
+        if (animator == null || napping)
+            return;
+        openedAt = Time.time;
+        animator.CrossFadeInFixedTime(MouthOpenId, 0.08f, EatLayer, 0f);
+    }
+
+    // 샌드위치가 마녀에게 닿았다 (TurtleRaceView가 알려 준다). 먹으면 오물오물 씹고, 별이 0개라 안 먹으면 몸을 젓는다.
     public void Bite(bool eats)
     {
         ResetBody();
+        if (eats && animator != null && !napping)
+        {
+            bitAt = Time.time;
+            animator.CrossFadeInFixedTime(ChewId, 0.05f, EatLayer, 0f);
+        }
         if (eats)
             body.DOPunchScale(Vector3.Scale(bodyScale, new Vector3(0.08f, -0.08f, 0f)), 0.35f, 4);
         else
             body.DOPunchRotation(new Vector3(0f, 0f, 8f), 0.5f, 6);
     }
 
-    // 잘못 만든 샌드위치였다: 잠깐 그늘진 얼굴로 질색한다. 먹고 잠들었으면 자는 얼굴이 먼저다.
+    // 잘못 만든 샌드위치였다: 그늘진 얼굴로 고개를 돌리며 남은 것을 손으로 밀어낸다. 먹고 잠들었으면 자는 얼굴이 먼저다.
     public void Dislike()
     {
         if (napping)
             return;
         dislikedAt = Time.time;
+        if (animator != null)
+        {
+            StopEating();
+            animator.CrossFadeInFixedTime(YuckId, 0.08f, 0, 0f);
+        }
         Disliked?.Invoke();
     }
 
