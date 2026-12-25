@@ -18,6 +18,20 @@ public class WitchModelImporter : AssetPostprocessor
         importer.materialImportMode = ModelImporterMaterialImportMode.None;
     }
 
+    // 자는 동작(Sleep)만 되풀이한다
+    void OnPreprocessAnimation()
+    {
+        if (!IsWitch) return;
+        var importer = (ModelImporter)assetImporter;
+        var clips = importer.defaultClipAnimations;
+        foreach (var clip in clips)
+        {
+            clip.name = clip.name.Substring(clip.name.LastIndexOf('|') + 1);
+            clip.loopTime = clip.name == "Sleep";
+        }
+        importer.clipAnimations = clips;
+    }
+
     void OnPostprocessModel(GameObject root)
     {
         if (!IsWitch) return;

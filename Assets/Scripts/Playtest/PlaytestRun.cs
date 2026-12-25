@@ -130,7 +130,7 @@ public class PlaytestRun : MonoBehaviour
     public const Key SleepyKey = Key.LeftBracket;    // 4라운드: 진정제
     public const Key ZippyKey = Key.RightBracket;    // 4라운드: 각성제
     public TurtleRace Race { get; private set; }     // 토끼와 거북이. 경주가 없는 라운드면 null
-    public Herb Herb { get; private set; }           // 켜 둔 약초. 끄거나 바꿀 때까지 만드는 샌드위치마다 계속 들어간다
+    public Herb Herb { get; private set; }           // 켜 둔 약초. 바꿀 때까지 만드는 샌드위치마다 계속 들어간다. 경주가 없는 라운드면 None
     public bool LastToRace { get; private set; }     // 마지막 샌드위치를 경주하는 동물이 먹었다
     public int Served { get; private set; }          // 이 라운드에서 완성한 샌드위치 수 (누가 먹었든)
     public TicketBug Bug { get; private set; }   // 지금 조리대의 주문서에 붙은 벌레. 벌레가 없는 라운드면 null
@@ -609,6 +609,7 @@ public class PlaytestRun : MonoBehaviour
             case RacePhase.HareWon:
             case RacePhase.TurtleWon:
                 ClearCounter(LevelIndex);   // 만들던 주문은 치운다
+                Bug = null;   // 장면에서는 벌레를 새로 살피지 않는다. 여기서 치우지 않으면 주문서 없이 떠 있다
                 break;
             case RacePhase.Won:
             case RacePhase.Lost:
@@ -618,16 +619,13 @@ public class PlaytestRun : MonoBehaviour
         }
     }
 
-    // 4라운드의 약초 키. 한 번 누르면 켜져서 샌드위치마다 계속 들어간다. 언제든 바꾸고, 같은 키를 다시 누르면 끈다. 이 라운드에서는 언제 눌러도 틀린 키로 치지 않는다.
+    // 4라운드의 약초 키. 경주하는 동안 둘 중 하나는 늘 켜져 있어 샌드위치마다 들어간다. 키를 누르면 그 약초로 바뀌고, 켜 둔 것을 다시 눌러도 그대로다. 이 라운드에서는 언제 눌러도 틀린 키로 치지 않는다.
     private bool PickHerb(Key key)
     {
         if (Race == null || (key != SleepyKey && key != ZippyKey))
             return false;
         if (Race.Phase == RacePhase.Running)
-        {
-            Herb picked = key == SleepyKey ? Herb.Sleepy : Herb.Zippy;
-            Herb = Herb == picked ? Herb.None : picked;
-        }
+            Herb = key == SleepyKey ? Herb.Sleepy : Herb.Zippy;
         return true;
     }
 

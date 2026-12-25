@@ -28,6 +28,7 @@ happy=face(eye0.replace(brow,up).replace(iris,si),openm,gl2)
 shut=f'<path d="M1190,640 C1290,764 1530,776 1672,640 L1742,632 L1700,684 L1752,704 L1674,722 L1684,770 L1618,752 C1480,836 1270,806 1190,640Z" fill="{INK}" stroke="{INK}" stroke-width="8" stroke-linejoin="round"/><path d="M1240,540 C1330,590 1460,596 1550,556 C1460,578 1330,572 1240,540Z" fill="#DB8C66"/>'
 o='<ellipse cx="945" cy="1300" rx="82" ry="98" fill="#7E2A2A"/><clipPath id="o"><ellipse cx="945" cy="1300" rx="82" ry="98"/></clipPath><ellipse clip-path="url(#o)" cx="945" cy="1372" rx="84" ry="80" fill="#F08674"/>'+f'<ellipse cx="945" cy="1300" rx="82" ry="98" fill="none" stroke="{INK}" stroke-width="18"/>'
 sleep=face(shut+f'<g transform="translate(0,30)">{brow}</g>',o)
-for n,s in dict(hungry=hungry,hungry2=hungry2,happy=happy,sleep=sleep,normal=B.replace('BG\n','')).items():
+wake=face(eye0.replace(brow,f'<g transform="translate(0,-60)">{brow}</g>').replace(iris,rings.replace('r="176"','r="150"').replace('r="164"','r="139"').replace('r="120"','r="102"').replace('r="80"','r="68"').replace('r="34"','r="29"')).replace(lid,''),f'<g transform="translate(0,-10)">{o}</g>')   # 깨는 순간: 놀란 눈
+for n,s in dict(wake=wake,hungry=hungry,hungry2=hungry2,happy=happy,sleep=sleep,normal=B.replace('BG\n','')).items():
     open(f'q/fx/{n}.svg','w',encoding='utf8').write(s)
     open(f'q/fx/{n}.html','w',encoding='utf8').write('<body style="margin:0;background:#FDE0CF">'+s)

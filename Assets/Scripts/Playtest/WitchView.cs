@@ -31,6 +31,12 @@ public class WitchView : MonoBehaviour
     [SerializeField] private Texture2D happyTexture;
     [Tooltip("4라운드: 자는 동안")]
     [SerializeField] private Texture2D sleepTexture;
+    [Tooltip("4라운드: 잠에서 깨는 순간의 놀란 얼굴")]
+    [SerializeField] private Texture2D wakeTexture;
+    [Tooltip("깨기 시작하고 콧물 방울이 터지기까지(초). 모델의 깨는 동작(Wake)과 맞춘다")]
+    [SerializeField, Min(0f)] private float popSeconds = 0.12f;
+    [Tooltip("깨기 시작하고 놀란 얼굴이 풀리기까지(초)")]
+    [SerializeField, Min(0f)] private float surprisedSeconds = 0.8f;     // TODO(임시)
 
     [Header("모양 (시안 C: Docs/UI/UI통일_게이지_시안.html)")]
     [SerializeField] private Color hungryColor = new Color(0.85f, 0.28f, 0.23f);
@@ -68,6 +74,8 @@ public class WitchView : MonoBehaviour
     private const int TimeTextSize = 36;
 
     private static readonly int FaceId = Shader.PropertyToID("_BaseMap");
+    private static readonly int AsleepId = Animator.StringToHash("Asleep");
+    private static readonly int SitId = Animator.StringToHash("Sit");
 
     // 1라운드 앞의 게이지 안내: 샌드위치를 먹으면 오르고 그사이 내려가는 모습을 6초마다 되풀이한다 (시안 1-A)
     private static readonly (float time, float fullness)[] Lesson =
@@ -91,6 +99,7 @@ public class WitchView : MonoBehaviour
     private const float PenaltyDrop = 0.1f;
 
     public float LessonPressTime { get; private set; } = float.MinValue;   // Backspace 안내에서 마지막으로 누른 시각. 안내 화면의 키가 같이 눌린다
+    public event System.Action BubblePopped;     // 잠에서 깨며 콧물 방울이 터졌다. 소리는 ForestSounds가 낸다
     public RectTransform Gauge => frame;        // 안내 화면이 이 자리를 가리킨다
     public RectTransform TimeLabel => timeTag.rectTransform;
 
@@ -98,6 +107,11 @@ public class WitchView : MonoBehaviour
     private Transform body;        // 먹을 때 움직이는 것: 모델, 없으면 임시 얼굴
     private Vector3 bodyScale;
     private Quaternion bodyRotation;
+    private Animator animator;     // 모델의 동작: 앉기, 잠들기, 자기, 깨기
+    private bool napping;          // 지금 자는 모습인가 (안내에서 보여 주는 잠도 친다)
+    private bool popped = true;
+    private float wokeAt = float.MinValue;
+    private PlaytestGuide shownGuide;
     private MaterialPropertyBlock faceBlock;
     private Texture2D shownTexture;
     private RectTransform frame;    // 안내 화면이 가리키는 자리
@@ -150,7 +164,8 @@ public class WitchView : MonoBehaviour
         face = TempUi.CreateImage(transform, "Face", new Vector2(0f, 210f), faceSize, Color.white);
         face.preserveAspect = true;
         face.enabled = model == null;
-        body = model != null ? model.GetComponentInParent<Animator>().transform : face.transform;
+        animator = model != null ? model.GetComponentInParent<Animator>() : null;
+        body = animator != null ? animator.transform : face.transform;
         bodyScale = body.localScale;
         bodyRotation = body.localRotation;
         faceBlock = new MaterialPropertyBlock();
@@ -310,6 +325,12 @@ public class WitchView : MonoBehaviour
             gainText.DOKill();
             gainText.color = Color.clear;
             shownAsleep = false;
+            SitUp();
+        }
+        if (run.Guide != shownGuide)
+        {
+            shownGuide = run.Guide;
+            SitUp();   // 재우기 안내가 자는 중에 끝나도 깨는 동작 없이 바로 시작한다
         }
         if (run.SandwichesFed > shownSandwiches)
         {
@@ -347,7 +368,12 @@ public class WitchView : MonoBehaviour
         DrawGauge(shownFullness, asleep ? sleepColor : hungry ? hungryColor : happy ? happyColor : normalColor, asleep, witch.Effect);
         face.sprite = hungry ? hungryFace : happy ? happyFace : normalFace;
         if (model != null)
-            ShowModelFace(asleep ? sleepTexture : hungry ? hungryTexture : happy ? happyTexture : normalTexture);
+        {
+            ShowSleep(asleep);
+            float awake = Time.time - wokeAt;
+            ShowModelFace(asleep || awake < popSeconds ? sleepTexture : awake < surprisedSeconds ? wakeTexture
+                          : hungry ? hungryTexture : happy ? happyTexture : normalTexture);
+        }
 
         if (witch.Endless)
         {
@@ -363,6 +389,35 @@ public class WitchView : MonoBehaviour
         timeText.color = seconds <= hurrySeconds ? hungryColor : inkColor;
         timeText.fontSize = TimeTextSize;
         timeTag.gameObject.SetActive(true);
+    }
+
+    // 잠들면 꾸벅 졸다 자고, 깨면 콧물 방울이 터지며 놀란다. 동작의 이음은 AC_Witch가 맡는다.
+    private void ShowSleep(bool asleep)
+    {
+        if (napping && !asleep)
+        {
+            wokeAt = Time.time;
+            popped = false;
+        }
+        napping = asleep;
+        animator.SetBool(AsleepId, asleep);
+        if (!popped && Time.time - wokeAt >= popSeconds)
+        {
+            popped = true;
+            BubblePopped?.Invoke();
+        }
+    }
+
+    // 동작 없이 바로 깨어 앉은 모습으로
+    private void SitUp()
+    {
+        napping = false;
+        popped = true;
+        wokeAt = float.MinValue;
+        if (animator == null)
+            return;
+        animator.SetBool(AsleepId, false);
+        animator.Play(SitId, 0, 0f);
     }
 
     private void ShowModelFace(Texture2D texture)

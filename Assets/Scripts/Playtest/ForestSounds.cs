@@ -4,11 +4,12 @@ using UnityEngine;
 //  - 바람: 1라운드를 시작하자마자 한 번, 그 뒤로 가끔
 //  - 조리대: 1라운드에서 게이지가 기준까지 오르면 타이핑 소리가 숲으로 바뀐다. 게이지가 내려가도 그대로이고, 지면 나무부터 다시
 //  - 벌레를 내쫓으면 "후", 이어서 그 벌레가 날아가는 소리. 무시해서 저절로 날아갈 때는 날아가는 소리만
-//  - 4라운드: 돌진을 시작할 때, 바퀴 수가 오를 때
+//  - 4라운드: 돌진을 시작할 때, 바퀴 수가 오를 때, 마녀가 깨며 콧물 방울이 터질 때
 public class ForestSounds : MonoBehaviour
 {
     [SerializeField] private PlaytestRun run;
     [SerializeField] private TicketBugView bugs;
+    [SerializeField] private WitchView witchView;
 
     [Header("조리대")]
     [SerializeField] private CounterSkin forestSkin;
@@ -35,6 +36,8 @@ public class ForestSounds : MonoBehaviour
     [SerializeField] private AudioClip turtleDash;
     [Tooltip("바퀴 수가 오를 때")]
     [SerializeField] private AudioClip score;
+    [Tooltip("마녀가 깨며 콧물 방울이 터질 때")]
+    [SerializeField] private AudioClip bubblePop;
 
     [Header("크기")]
     [SerializeField, Range(0f, 1f)] private float volume = 0.8f;              // TODO(임시): 조리대 소리와 같게
@@ -75,11 +78,16 @@ public class ForestSounds : MonoBehaviour
         return source;
     }
 
-    private void OnEnable() => bugs.FlewOff += HearLeaving;
+    private void OnEnable()
+    {
+        bugs.FlewOff += HearLeaving;
+        witchView.BubblePopped += HearBubble;
+    }
 
     private void OnDisable()
     {
         bugs.FlewOff -= HearLeaving;
+        witchView.BubblePopped -= HearBubble;
         if (CounterSkins.Active != null)
             CounterSkins.Active.Place = null;
     }
@@ -138,6 +146,13 @@ public class ForestSounds : MonoBehaviour
     {
         if (run.State == PlaytestState.Playing && !run.IsPaused)
             PlayFly(bug, 0f);
+    }
+
+    // 재우기 안내에서는 몇 초마다 되풀이되므로 조용하다
+    private void HearBubble()
+    {
+        if (run.State == PlaytestState.Playing && !run.IsPaused && run.Guide == PlaytestGuide.None)
+            Play(bubblePop);
     }
 
     private void PlayFly(TicketBug bug, float delay)
