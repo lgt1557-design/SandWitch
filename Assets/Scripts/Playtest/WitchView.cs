@@ -29,6 +29,8 @@ public class WitchView : MonoBehaviour
     [SerializeField] private Texture2D hungryTexture;
     [SerializeField] private Texture2D normalTexture;
     [SerializeField] private Texture2D happyTexture;
+    [Tooltip("4라운드: 자는 동안")]
+    [SerializeField] private Texture2D sleepTexture;
 
     [Header("모양 (시안 C: Docs/UI/UI통일_게이지_시안.html)")]
     [SerializeField] private Color hungryColor = new Color(0.85f, 0.28f, 0.23f);
@@ -341,11 +343,11 @@ public class WitchView : MonoBehaviour
         shownFullness = Mathf.Lerp(shownFullness, fullness, 1f - Mathf.Exp(-12f * Time.deltaTime));
         bool hungry = fullness < hungryBelow;
         bool happy = fullness >= happyFrom;
-        happy |= asleep;   // TODO(임시): 자는 얼굴 그림이 없어 만족한 얼굴로 대신한다
+        happy |= asleep;   // 임시 그림에는 자는 얼굴이 없어 만족한 얼굴로 대신한다. 모델은 자는 얼굴을 쓴다
         DrawGauge(shownFullness, asleep ? sleepColor : hungry ? hungryColor : happy ? happyColor : normalColor, asleep, witch.Effect);
         face.sprite = hungry ? hungryFace : happy ? happyFace : normalFace;
         if (model != null)
-            ShowModelFace(hungry ? hungryTexture : happy ? happyTexture : normalTexture);
+            ShowModelFace(asleep ? sleepTexture : hungry ? hungryTexture : happy ? happyTexture : normalTexture);
 
         if (witch.Endless)
         {
