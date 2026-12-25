@@ -6,11 +6,11 @@ using UnityEngine.UI;
 
 // 플레이테스트 설정창의 내용 (기획서 3.3). 마우스로 고른다:
 //   Music    < Bossa Nova >   < Cafe 1 >
-//   Counter  < Sand >
 //   Language < 한국어 >
 //        [Start]  또는  [Continue]  [New Game]   (시작 전. 하던 곳이 있으면 둘)
 //      [Resume]  [Retry]  [Quit]            (게임 중, Esc)
-// 고르기만 한다. 고른 값의 주인은 TypingMusic(음악), CounterSkins(스킨), GameText(언어)이고 저장도 거기서 한다.
+// 고르기만 한다. 고른 값의 주인은 TypingMusic(음악), GameText(언어)이고 저장도 거기서 한다.
+// 조리대 스킨 고르기는 공모전까지 뺐다. 장소가 이야기를 따라 바뀌므로 늘 기본 스킨이다 (사용자, 2026-12-25)
 // PlaytestView가 만들고, 설정 화면이나 게임 중 설정창일 때만 켠다.
 // TODO(임시): 임시 판 (구현 중 결정 2026-12-22)
 public class PlaytestSettings : MonoBehaviour
@@ -21,7 +21,7 @@ public class PlaytestSettings : MonoBehaviour
     private const float LabelWidth = 215f;
     private const float Gap = 36f;
 
-    private static readonly Vector2 Size = new Vector2(LabelWidth + (ArrowSize * 2f + NameWidth) * 2f + Gap, 426f);
+    private static readonly Vector2 Size = new Vector2(LabelWidth + (ArrowSize * 2f + NameWidth) * 2f + Gap, 330f);
     public static readonly Color ButtonColor = new Color(0.52f, 0.33f, 0.17f);
     private static readonly Color StartColor = new Color(0.36f, 0.65f, 0.21f);
     private static readonly Color QuitColor = new Color(0.8f, 0.29f, 0.2f);
@@ -33,7 +33,6 @@ public class PlaytestSettings : MonoBehaviour
     private Text genreText;
     private Text trackText;
     private readonly List<GameObject> trackArrows = new List<GameObject>();   // 고를 다른 곡이 있을 때만 보인다
-    private Text skinText;
     private Text languageText;
     private readonly List<(Text text, string key)> words = new List<(Text, string)>();   // 언어가 바뀌면 다시 쓸 글
     private PlaytestRun run;
@@ -43,7 +42,6 @@ public class PlaytestSettings : MonoBehaviour
     private Button newGameButton;
     private GameObject inGameButtons;   // 게임 중: Resume, Retry, Quit
     private TypingMusic music;
-    private CounterSkins skins;
 
     public static PlaytestSettings Create(Transform parent, Font font, int fontSize, Color textColor, PlaytestRun run, UiArt art)
     {
@@ -76,21 +74,18 @@ public class PlaytestSettings : MonoBehaviour
     private void Build()
     {
         music = TypingMusic.Active;
-        skins = CounterSkins.Active;
+        if (CounterSkins.Active != null)
+            CounterSkins.Active.UseDefault();   // 전에 다른 스킨을 골라 저장해 둔 컴퓨터에서도
 
         float left = -Size.x / 2f;
         float first = left + LabelWidth;
         float second = first + ArrowSize * 2f + NameWidth + Gap;
         float musicY = Size.y / 2f - RowHeight / 2f;
-        float skinY = musicY - RowHeight - 16f;
-
-        float languageY = skinY - RowHeight - 16f;
+        float languageY = musicY - RowHeight - 16f;
 
         Label("settings.music", left, musicY);
         genreText = Stepper(first, musicY, direction => { if (music != null) music.StepGenre(direction); });
         trackText = Stepper(second, musicY, direction => { if (music != null) music.StepTrack(direction); }, trackArrows);
-        Label("settings.counter", left, skinY);
-        skinText = Stepper(first, skinY, StepSkin);
         Label("settings.language", left, languageY);
         languageText = Stepper(first, languageY, GameText.Step);
 
@@ -105,8 +100,6 @@ public class PlaytestSettings : MonoBehaviour
 
         if (music != null)
             music.Changed += ShowNames;
-        if (skins != null)
-            skins.Changed += ShowNames;
         GameText.Changed += ShowNames;
         ShowNames();
 
@@ -123,16 +116,6 @@ public class PlaytestSettings : MonoBehaviour
         GameText.Changed -= ShowNames;
         if (music != null)
             music.Changed -= ShowNames;
-        if (skins != null)
-            skins.Changed -= ShowNames;
-    }
-
-    private void StepSkin(int direction)
-    {
-        if (skins == null)
-            return;
-        skins.Step(direction);
-        skins.PlayKey();   // 미리 듣기
     }
 
     private void ShowNames()
@@ -144,7 +127,6 @@ public class PlaytestSettings : MonoBehaviour
         trackText.text = NameOr(music != null && music.Track != null ? music.Track.englishName : null);
         foreach (GameObject arrow in trackArrows)
             arrow.SetActive(music != null && music.HasOtherTracks);
-        skinText.text = NameOr(skins != null && skins.Current != null ? skins.Current.EnglishName : null);
     }
 
     private static string NameOr(string value) => string.IsNullOrEmpty(value) ? "-" : GameText.Name(value);

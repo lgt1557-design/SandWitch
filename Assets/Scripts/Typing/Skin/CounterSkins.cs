@@ -72,6 +72,15 @@ public class CounterSkins : MonoBehaviour
         Changed?.Invoke();
     }
 
+    // 고를 수 없는 화면(플레이테스트)에서는 저장된 것과 상관없이 기본 스킨. 저장된 것은 그대로 둔다.
+    public void UseDefault()
+    {
+        if (skins.Count == 0 || IsDefault)
+            return;
+        Current = skins[0];
+        Changed?.Invoke();
+    }
+
     // 아래 소리들의 skin: 이 스킨의 소리를 낸다. 비우면 고른 스킨. 손질대·포장대처럼 구역 전용 소리를 쓰는 격자가 넘긴다.
 
     // 열린 칸을 눌렀을 때: 맞으면 키 소리, 틀리면 막히는 소리. 두 격자(조리대 모형, 화면 격자)가 같이 쓴다.
