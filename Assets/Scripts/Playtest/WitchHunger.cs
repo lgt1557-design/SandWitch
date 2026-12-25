@@ -66,6 +66,7 @@ public class WitchHunger
     public Herb Effect { get; private set; }       // 마지막으로 먹은 약초. 다음 샌드위치를 먹을 때까지 간다
 
     public float Fullness => Mathf.Clamp01(points / numbers.FullPoints);
+    public float Peak { get; private set; }        // 이 라운드에서 가장 높이 오른 게이지 (0~1). 장소가 숲으로 바뀌는 기준이라 내려가지 않는다
     public float Elapsed { get; private set; }
     public float TimeLeft => Mathf.Max(0f, numbers.TimeLimit - Elapsed);
     public int DigestStep => numbers.StepOf(Fullness);
@@ -77,6 +78,7 @@ public class WitchHunger
         this.numbers = numbers;
         this.digestRate = digestRate;
         points = numbers.FullPoints * numbers.StartFullness;
+        Peak = Fullness;
     }
 
     public void Tick(float deltaTime)
@@ -113,6 +115,7 @@ public class WitchHunger
         if (Result != FeedResult.None || Asleep)
             return;
         points += score;
+        Peak = Mathf.Max(Peak, Fullness);
         Effect = score > 0 ? herb : Herb.None;   // 빈 샌드위치에 약초만 넣어 먹이지 못하게
         if (points < numbers.FullPoints)
             return;

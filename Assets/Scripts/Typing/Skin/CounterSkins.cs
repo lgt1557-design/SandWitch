@@ -26,6 +26,9 @@ public class CounterSkins : MonoBehaviour
 
     public IReadOnlyList<CounterSkin> Skins => skins;
     public CounterSkin Current { get; private set; }
+    public bool IsDefault => skins.Count > 0 && Current == skins[0];
+    // 이야기가 데려온 장소의 스킨(숲). 기본 스킨일 때 소리만 이것으로 바뀐다. 다른 스킨을 골랐으면 고른 소리 그대로. 없으면 null
+    public CounterSkin Place { get; set; }
     public AudioClip LastPlayed { get; private set; }   // 확인용: 마지막으로 낸 소리
 
     public event Action Changed;
@@ -93,7 +96,7 @@ public class CounterSkins : MonoBehaviour
 
     public void PlayUndo(CounterSkin skin = null) => Play(s => s.UndoSound, skin);
 
-    private CounterSkin Pick(CounterSkin skin) => skin != null ? skin : Current;
+    private CounterSkin Pick(CounterSkin skin) => skin != null ? skin : Place != null && IsDefault ? Place : Current;
 
     private void Play(Func<CounterSkin, AudioClip> sound, CounterSkin skin)
     {

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98940a6fbc553c469760f351b4a80e5, type: 3}
+  m_Name: Skin_Forest
+  m_EditorClassIdentifier: Assembly-CSharp::CounterSkin
+  displayName: "\uC232"
+  englishName: Forest
+  counterMaterial: {fileID: 0}
+  boardMaterial: {fileID: 0}
+  binMaterial: {fileID: 0}
+  cellColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
+  scenery: {fileID: 0}
+  keySounds:
+  - {fileID: 8300000, guid: 49c1a34ba6d23ec49acbeff8d4a21eac, type: 3}
+  - {fileID: 8300000, guid: f3e6e2d162780484aa383c3901b4f3d4, type: 3}
+  - {fileID: 8300000, guid: 2e984f777f734a140becd62796784d63, type: 3}
+  - {fileID: 8300000, guid: a72ab3e203299cc42a081572e8dd5e97, type: 3}
+  - {fileID: 8300000, guid: 08e24579c58d6334da1fd92eac560f50, type: 3}
+  - {fileID: 8300000, guid: 0bf9db6879da7c4448146316a01e3fba, type: 3}
+  wrongSound: {fileID: 8300000, guid: ba53eabfbe7af4745b3dcf77b019dc00, type: 3}
+  confirmSound: {fileID: 8300000, guid: 0089b1bcd15cd6a4a90d3722677a6d91, type: 3}
+  undoSound: {fileID: 8300000, guid: b04ccbc2573616b4cadec03a00714647, type: 3}
+  volume: 0.8
+  pitchJitter: 0.06

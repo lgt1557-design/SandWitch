@@ -1,0 +1,163 @@
+using UnityEngine;
+
+// 1스테이지(숲)의 소리. 듣게만 하고 입력을 막지 않는다. 정보는 PlaytestRun에서 읽는다. (스테이지 기획서 8장 "장소의 흐름")
+//  - 바람: 1라운드를 시작하자마자 한 번, 그 뒤로 가끔
+//  - 조리대: 1라운드에서 게이지가 기준까지 오르면 타이핑 소리가 숲으로 바뀐다. 게이지가 내려가도 그대로이고, 지면 나무부터 다시
+//  - 벌레를 내쫓으면 "후", 이어서 그 벌레가 날아가는 소리
+//  - 4라운드: 돌진을 시작할 때, 바퀴 수가 오를 때
+public class ForestSounds : MonoBehaviour
+{
+    [SerializeField] private PlaytestRun run;
+    [SerializeField] private TicketBugView bugs;
+
+    [Header("조리대")]
+    [SerializeField] private CounterSkin forestSkin;
+    [Tooltip("1라운드에서 게이지가 이만큼 오르면 조리대가 숲이 된다 (0~1)")]
+    [SerializeField, Range(0f, 1f)] private float counterDoneAt = 0.75f;
+
+    [Header("바람")]
+    [SerializeField] private AudioClip wind;
+    [SerializeField, Range(0f, 1f)] private float windVolume = 0.5f;          // TODO(임시)
+    [Tooltip("바람이 부는 간격(초): 이 둘 사이에서 무작위")]
+    [SerializeField] private Vector2 windEvery = new Vector2(9f, 18f);        // TODO(임시)
+
+    [Header("벌레 내쫓기")]
+    [SerializeField] private AudioClip blow;
+    [Tooltip("BugKind 순서: 무당벌레, 나비, 장수풍뎅이")]
+    [SerializeField] private AudioClip[] flies = new AudioClip[0];
+    [Tooltip("후 하고 분 뒤 날아가기까지(초)")]
+    [SerializeField, Min(0f)] private float flyDelay = 0.11f;                 // TODO(임시)
+    [Tooltip("두 마리면 둘째가 이만큼 늦다(초)")]
+    [SerializeField, Min(0f)] private float secondDelay = 0.07f;              // TODO(임시)
+
+    [Header("4라운드 경주")]
+    [SerializeField] private AudioClip hareDash;
+    [SerializeField] private AudioClip turtleDash;
+    [Tooltip("바퀴 수가 오를 때")]
+    [SerializeField] private AudioClip score;
+
+    [Header("크기")]
+    [SerializeField, Range(0f, 1f)] private float volume = 0.8f;              // TODO(임시): 조리대 소리와 같게
+    [Tooltip("동시에 낼 수 있는 소리 수")]
+    [SerializeField, Min(1)] private int voices = 6;
+
+    // 경주하는 동물 하나에서 마지막으로 본 것. 달라지는 순간에 소리를 낸다
+    private class Heard
+    {
+        public bool Dashing;
+        public int Laps;
+    }
+
+    private readonly Heard hare = new Heard();
+    private readonly Heard turtle = new Heard();
+    private AudioSource[] sources;
+    private AudioSource windSource;   // 바람은 길어서 따로. 다시 시작을 연달아 해도 겹치지 않게
+    private int nextSource;
+    private WitchHunger heardWitch;   // 라운드마다 새로 생긴다: 바뀌면 새 라운드
+    private TicketBug chased;         // 이미 소리를 낸 벌레
+    private float windIn;             // 다음 바람까지 남은 시간(초)
+
+    // 조리대가 숲이 됐는가. 마녀가 없는 때(첫 화면, 튜토리얼)는 목조 건물이다
+    public bool CounterIsForest => run.Witch != null && (run.RoundIndex > 0 || run.Witch.Peak >= counterDoneAt);
+
+    private void Awake()
+    {
+        sources = new AudioSource[voices];
+        for (int i = 0; i < voices; i++)
+            sources[i] = NewSource();
+        windSource = NewSource();
+    }
+
+    private AudioSource NewSource()
+    {
+        AudioSource source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        return source;
+    }
+
+    private void OnDisable()
+    {
+        if (CounterSkins.Active != null)
+            CounterSkins.Active.Place = null;
+    }
+
+    private void Update()
+    {
+        if (run.Witch != heardWitch)
+        {
+            heardWitch = run.Witch;
+            windIn = 0f;
+            Forget(hare);
+            Forget(turtle);
+        }
+        if (CounterSkins.Active != null)
+            CounterSkins.Active.Place = CounterIsForest ? forestSkin : null;
+        if (run.Witch == null || run.State != PlaytestState.Playing || run.IsPaused)
+            return;
+
+        HearBug();
+        if (run.Guide != PlaytestGuide.None)
+            return;   // 안내를 읽는 동안은 게임이 멈춰 있다
+        HearWind();
+        if (run.Race != null && run.Race.Phase == RacePhase.Running)
+        {
+            HearRacer(run.Race.Hare, hare, hareDash);
+            HearRacer(run.Race.Turtle, turtle, turtleDash);
+        }
+    }
+
+    // 바다 같은 다른 스킨을 골랐으면 그 풍경의 소리가 따로 있어 바람은 불지 않는다.
+    private void HearWind()
+    {
+        windIn -= Time.deltaTime;
+        if (windIn > 0f)
+            return;
+        windIn = Random.Range(windEvery.x, windEvery.y);
+        if (windSource.isPlaying || (CounterSkins.Active != null && !CounterSkins.Active.IsDefault))
+            return;
+        windSource.clip = wind;
+        windSource.volume = windVolume;
+        windSource.Play();
+    }
+
+    private void HearBug()
+    {
+        TicketBug bug = run.Bug;
+        if (bug == null || !bug.Chased || bug == chased)
+            return;
+        chased = bug;
+        Play(blow);
+        int count = bugs.CountOf(bug);
+        for (int i = 0; i < count; i++)
+            Play(flies[(int)bug.Kind], flyDelay + i * secondDelay);
+    }
+
+    private void HearRacer(Racer racer, Heard heard, AudioClip dash)
+    {
+        if (racer.Boosting && !heard.Dashing)
+            Play(dash);
+        heard.Dashing = racer.Boosting;
+
+        int laps = Mathf.FloorToInt(racer.Progress);
+        if (laps > heard.Laps)
+            Play(score);
+        heard.Laps = laps;
+    }
+
+    private static void Forget(Heard heard)
+    {
+        heard.Dashing = false;
+        heard.Laps = 0;
+    }
+
+    private void Play(AudioClip clip, float delay = 0f)
+    {
+        if (clip == null)
+            return;
+        AudioSource source = sources[nextSource];
+        nextSource = (nextSource + 1) % sources.Length;
+        source.clip = clip;
+        source.volume = volume;
+        source.PlayDelayed(delay);
+    }
+}

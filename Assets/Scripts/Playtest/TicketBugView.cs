@@ -76,6 +76,9 @@ public class TicketBugView : MonoBehaviour
 
     public bool LessonChasing { get; private set; }   // 시범에서 내쫓는 키가 눌린 순간. 안내 화면 제목의 키가 같이 눌린다
 
+    // 개수를 가리면 한 자리에 여러 마리가 앉기도 한다. 소리도 이만큼 낸다
+    public int CountOf(TicketBug bug) => bug.HidesCount ? looks[(int)bug.Kind].tailAngles.Length : 1;
+
     // 주문서가 그 프레임의 배치를 마친 뒤에 자리를 읽는다. 먼저 읽으면 다시 그린 주문서에서 한 프레임 어긋난다.
     private void OnEnable() => Canvas.willRenderCanvases += Draw;
 

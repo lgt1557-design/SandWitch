@@ -11499,6 +11499,69 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 184008328}
   m_Mesh: {fileID: -5643374019591035744, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &184689001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 184689003}
+  - component: {fileID: 184689002}
+  m_Layer: 0
+  m_Name: ForestSounds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &184689002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 184689001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6be9b107a736c674bbf067ff9b51dae3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ForestSounds
+  run: {fileID: 1868614930}
+  bugs: {fileID: 1676403117}
+  forestSkin: {fileID: 11400000, guid: 504f1483861ba3a4db6b57d87926c186, type: 2}
+  counterDoneAt: 0.75
+  wind: {fileID: 8300000, guid: 0f5bcec1cd9d6ab45a1be6a31ac9a652, type: 3}
+  windVolume: 0.5
+  windEvery: {x: 9, y: 18}
+  blow: {fileID: 8300000, guid: 0c277ce1c73324e4ebd3707e34a9a5e3, type: 3}
+  flies:
+  - {fileID: 8300000, guid: 24cd1e30ea81a1a4fbc3924671e4b5eb, type: 3}
+  - {fileID: 8300000, guid: f852cf9e9e66fad4bb04a777a2768c74, type: 3}
+  - {fileID: 8300000, guid: 18c2de76775b7094eb9e2a6d93ff08f9, type: 3}
+  flyDelay: 0.11
+  secondDelay: 0.07
+  hareDash: {fileID: 8300000, guid: 4891f5737a757ee4d817f42b3f6342b7, type: 3}
+  turtleDash: {fileID: 8300000, guid: 2fdee5a9fa5da9146b92946594508d4d, type: 3}
+  score: {fileID: 8300000, guid: 79281cf26874817498bdeaa19e8973fe, type: 3}
+  volume: 0.8
+  voices: 6
+--- !u!4 &184689003
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 184689001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &185962761
 GameObject:
   m_ObjectHideFlags: 0
@@ -99851,3 +99914,4 @@ SceneRoots:
   - {fileID: 1490544909}
   - {fileID: 829060821}
   - {fileID: 1485037081}
+  - {fileID: 184689003}
