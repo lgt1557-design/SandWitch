@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2048" height="2048" viewBox="-126 -210 2142 2142">
+<defs><radialGradient id="b"><stop offset="0" stop-color="#FF9E90" stop-opacity=".50"/><stop offset=".55" stop-color="#FFA596" stop-opacity=".28"/><stop offset="1" stop-color="#FFB0A0" stop-opacity="0"/></radialGradient>
+<clipPath id="w"><path d="M1204,560 C1250,440 1330,392 1435,392 C1570,392 1668,490 1668,630 C1668,760 1560,846 1400,846 C1270,846 1204,740 1204,560Z"/></clipPath><clipPath id="i"><ellipse cx="1391" cy="643" rx="143" ry="192"/></clipPath>
+<g id="eye"><path d="M1204,560 C1250,440 1330,392 1435,392 C1570,392 1668,490 1668,630 C1668,760 1560,840 1400,846 C1270,846 1204,740 1204,560Z" fill="#FFFFFF"/>
+<path clip-path="url(#w)" d="M1190,600 C1240,440 1330,380 1435,380 C1590,380 1690,490 1690,680 C1650,540 1560,458 1430,458 C1330,458 1250,500 1190,600Z" fill="#DAD0D2"/>
+<g clip-path="url(#i)"><rect x="1200" y="430" width="400" height="430" fill="#8C171C"/><ellipse cx="1391" cy="785" rx="128" ry="150" fill="#CF3336"/><ellipse cx="1391" cy="805" rx="74" ry="78" fill="#EC5A56"/></g>
+<ellipse cx="1391" cy="643" rx="143" ry="192" fill="none" stroke="#1C130E" stroke-width="13"/><ellipse cx="1388" cy="655" rx="47" ry="78" fill="#1C130E"/>
+<path d="M1196,556 C1236,428 1330,346 1437,346 C1584,346 1692,446 1714,562 C1716,632 1684,694 1638,738 C1660,664 1660,602 1640,550 C1600,462 1520,414 1430,414 C1330,414 1260,462 1196,556Z" fill="#1C130E"/>
+<path d="M1648,470 Q1695,488 1731,458 Q1718,503 1676,524Z M1694,556 Q1738,578 1779,566 Q1748,604 1700,610Z" fill="#1C130E"/>
+<path d="M1296,828 Q1390,852 1478,844" fill="none" stroke="#1C130E" stroke-width="9" stroke-linecap="round"/>
+<path d="M1200,420 C1236,350 1330,308 1420,317 C1340,326 1266,352 1200,420Z" fill="#DB8C66"/>
+<path d="M1176,198 C1240,120 1330,94 1420,98 C1540,104 1642,166 1720,248 C1620,182 1530,150 1420,150 C1330,150 1250,162 1176,198Z" fill="#C9A964" stroke="#4A3620" stroke-width="7" stroke-linejoin="round"/></g></defs>
+BG
+<ellipse cx="350" cy="962" rx="215" ry="130" fill="url(#b)"/><ellipse cx="1540" cy="962" rx="215" ry="130" fill="url(#b)"/>
+<use xlink:href="#eye"/><use xlink:href="#eye" transform="translate(1890,0) scale(-1,1)"/>
+<ellipse cx="1362" cy="550" rx="55" ry="63" fill="#fff"/><ellipse cx="478" cy="550" rx="55" ry="63" fill="#fff"/>
+<path d="M936,935 C902,974 898,1004 936,1040 C930,1005 930,970 936,935Z" fill="#E69B77"/>
+<path d="M690,1192 C800,1312 1090,1312 1200,1192 C1094,1296 796,1296 690,1192Z" fill="#1C130E" stroke="#1C130E" stroke-width="7" stroke-linejoin="round"/></svg>

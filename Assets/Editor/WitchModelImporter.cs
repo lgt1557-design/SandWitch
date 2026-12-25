@@ -1,0 +1,46 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+/// 새 마녀 모델은 그늘이 단순하게 지도록 빛 받는 방향(노멀)을 일부러 바꿔 두었다.
+/// 그 방향으로 외곽선을 밀면 선이 끊기므로, 실제 모양의 방향을 계산해 탄젠트에 넣어 둔다.
+/// (셰이더 Sandwich/Toon Character의 _OutlineTangent가 읽는다)
+public class WitchModelImporter : AssetPostprocessor
+{
+    bool IsWitch => assetPath.EndsWith("/Char_Witch.fbx");
+
+    void OnPreprocessModel()
+    {
+        if (!IsWitch) return;
+        var importer = (ModelImporter)assetImporter;
+        importer.importNormals = ModelImporterNormals.Import;
+        importer.importTangents = ModelImporterTangents.None;
+        importer.materialImportMode = ModelImporterMaterialImportMode.None;
+    }
+
+    void OnPostprocessModel(GameObject root)
+    {
+        if (!IsWitch) return;
+        foreach (var skin in root.GetComponentsInChildren<SkinnedMeshRenderer>()) StoreOutlineDirection(skin.sharedMesh);
+    }
+
+    static void StoreOutlineDirection(Mesh mesh)
+    {
+        var points = mesh.vertices;
+        var triangles = mesh.triangles;
+        var sums = new Dictionary<Vector3, Vector3>();   // 같은 자리의 점은 한 점으로 본다
+        for (int i = 0; i < triangles.Length; i += 3)
+        {
+            Vector3 a = points[triangles[i]], b = points[triangles[i + 1]], c = points[triangles[i + 2]];
+            Vector3 normal = Vector3.Cross((b - a) * 1e4f, (c - a) * 1e4f);   // 큰 면일수록 많이 반영된다. 모델 단위가 작아 키워서 계산한다
+            foreach (var p in new[] { a, b, c }) { sums.TryGetValue(p, out var sum); sums[p] = sum + normal; }
+        }
+        var tangents = new Vector4[points.Length];
+        for (int i = 0; i < points.Length; i++)
+        {
+            Vector3 n = sums.TryGetValue(points[i], out var sum) ? sum.normalized : Vector3.up;
+            tangents[i] = new Vector4(n.x, n.y, n.z, 1);
+        }
+        mesh.tangents = tangents;
+    }
+}

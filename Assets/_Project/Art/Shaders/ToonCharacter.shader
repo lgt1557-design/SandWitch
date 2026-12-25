@@ -10,6 +10,9 @@ Shader "Sandwich/Toon Character"
         _ShadeColor("그늘 색 (곱하기)", Color) = (0.72, 0.70, 0.82, 1)
         _ShadeEdge("그늘이 시작되는 자리", Range(-1, 1)) = 0
         _ShadeSoft("경계의 부드러움", Range(0.001, 0.5)) = 0.03
+        [Toggle] _UseShadeMap("그늘 색을 그림에서 읽기", Float) = 0
+        [NoScaleOffset] _ShadeMap("그늘 색 그림 (부위마다 다른 그늘 색)", 2D) = "white" {}
+        [Toggle] _OutlineTangent("외곽선을 탄젠트에 넣어 둔 방향으로 밀기", Float) = 0
         _OutlineColor("외곽선 색", Color) = (0.10, 0.09, 0.16, 1)
         _OutlineWidth("외곽선 굵기 (1080p 픽셀)", Range(0, 8)) = 2
         _CutHeight("이 높이 아래는 안 그림 (월드 y)", Float) = -1000
@@ -25,6 +28,7 @@ Shader "Sandwich/Toon Character"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_ShadeMap);
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half4 _BaseColor;
@@ -35,8 +39,10 @@ Shader "Sandwich/Toon Character"
             float _OutlineWidth;
             float _CutHeight;
             half4 _BackColor;
+            half _UseShadeMap;
+            half _OutlineTangent;
         CBUFFER_END
-        struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
+        struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 tangentOS : TANGENT; float2 uv : TEXCOORD0; };
         struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float2 uv : TEXCOORD1; float height : TEXCOORD2; };
 
         Varyings Vert(Attributes v)
@@ -65,7 +71,8 @@ Shader "Sandwich/Toon Character"
                 half lit = smoothstep(_ShadeEdge - _ShadeSoft, _ShadeEdge + _ShadeSoft, ndl);
                 half3 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
                 if (!front) color = lerp(color, _BackColor.rgb, _BackColor.a);
-                return half4(color * lerp(_ShadeColor.rgb, 1, lit), 1);
+                half3 shade = lerp(color * _ShadeColor.rgb, SAMPLE_TEXTURE2D(_ShadeMap, sampler_BaseMap, i.uv).rgb, _UseShadeMap);
+                return half4(lerp(shade, color, lit), 1);
             }
             ENDHLSL
         }
@@ -84,7 +91,7 @@ Shader "Sandwich/Toon Character"
             {
                 height = TransformObjectToWorld(v.positionOS.xyz).y;
                 float4 p = TransformObjectToHClip(v.positionOS.xyz);
-                float2 n = mul((float3x3)UNITY_MATRIX_VP, TransformObjectToWorldNormal(v.normalOS)).xy;
+                float2 n = mul((float3x3)UNITY_MATRIX_VP, TransformObjectToWorldNormal(_OutlineTangent > 0.5 ? v.tangentOS.xyz : v.normalOS)).xy;
                 n.x *= _ScreenParams.x / _ScreenParams.y;
                 n = normalize(n + 1e-5);
                 n.x *= _ScreenParams.y / _ScreenParams.x;

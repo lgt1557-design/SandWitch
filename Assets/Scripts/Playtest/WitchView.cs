@@ -22,7 +22,7 @@ public class WitchView : MonoBehaviour
     [Tooltip("게이지가 이만큼 차면 만족한 얼굴 (0~1)")]
     [SerializeField, Range(0f, 1f)] private float happyFrom = 0.75f;     // TODO(임시)
 
-    [Header("마녀 모델 (조리대 건너편에 앉은 할머니)")]
+    [Header("마녀 모델 (조리대 건너편에 앉은 마녀)")]
     [SerializeField] private Renderer model;
     [Tooltip("모델에서 얼굴 재질이 있는 칸")]
     [SerializeField, Min(0)] private int faceSlot = 1;
