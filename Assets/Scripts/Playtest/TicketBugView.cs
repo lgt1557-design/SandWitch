@@ -76,6 +76,9 @@ public class TicketBugView : MonoBehaviour
 
     public bool LessonChasing { get; private set; }   // 시범에서 내쫓는 키가 눌린 순간. 안내 화면 제목의 키가 같이 눌린다
 
+    // 내쫓지 않은 벌레가 앉은 칸이 없어져 날아가기 시작하는 순간
+    public event Action<TicketBug> FlewOff;
+
     // 개수를 가리면 한 자리에 여러 마리가 앉기도 한다. 소리도 이만큼 낸다
     public int CountOf(TicketBug bug) => bug.HidesCount ? looks[(int)bug.Kind].tailAngles.Length : 1;
 
@@ -166,6 +169,8 @@ public class TicketBugView : MonoBehaviour
     // 앞에서부터 count자리의 벌레가 날아간다. 이미 달아나던 중이면 이어서 난다.
     private void LetGo(int count)
     {
+        if (count > 0 && !shown.Chased)
+            FlewOff?.Invoke(shown);
         for (int i = 0; i < count; i++)
             leaving.Add(new Leaving { seat = seats[i], kind = shown.Kind, onCount = shown.HidesCount, since = sinceChased });
     }

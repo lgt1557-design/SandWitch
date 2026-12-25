@@ -3,7 +3,7 @@ using UnityEngine;
 // 1스테이지(숲)의 소리. 듣게만 하고 입력을 막지 않는다. 정보는 PlaytestRun에서 읽는다. (스테이지 기획서 8장 "장소의 흐름")
 //  - 바람: 1라운드를 시작하자마자 한 번, 그 뒤로 가끔
 //  - 조리대: 1라운드에서 게이지가 기준까지 오르면 타이핑 소리가 숲으로 바뀐다. 게이지가 내려가도 그대로이고, 지면 나무부터 다시
-//  - 벌레를 내쫓으면 "후", 이어서 그 벌레가 날아가는 소리
+//  - 벌레를 내쫓으면 "후", 이어서 그 벌레가 날아가는 소리. 무시해서 저절로 날아갈 때는 날아가는 소리만
 //  - 4라운드: 돌진을 시작할 때, 바퀴 수가 오를 때
 public class ForestSounds : MonoBehaviour
 {
@@ -75,8 +75,11 @@ public class ForestSounds : MonoBehaviour
         return source;
     }
 
+    private void OnEnable() => bugs.FlewOff += HearLeaving;
+
     private void OnDisable()
     {
+        bugs.FlewOff -= HearLeaving;
         if (CounterSkins.Active != null)
             CounterSkins.Active.Place = null;
     }
@@ -127,9 +130,21 @@ public class ForestSounds : MonoBehaviour
             return;
         chased = bug;
         Play(blow);
+        PlayFly(bug, flyDelay);
+    }
+
+    // 무시한 벌레가 저절로 날아간다. 라운드가 끝나거나 그만두어 주문서가 치워질 때는 조용하다
+    private void HearLeaving(TicketBug bug)
+    {
+        if (run.State == PlaytestState.Playing && !run.IsPaused)
+            PlayFly(bug, 0f);
+    }
+
+    private void PlayFly(TicketBug bug, float delay)
+    {
         int count = bugs.CountOf(bug);
         for (int i = 0; i < count; i++)
-            Play(flies[(int)bug.Kind], flyDelay + i * secondDelay);
+            Play(flies[(int)bug.Kind], delay + i * secondDelay);
     }
 
     private void HearRacer(Racer racer, Heard heard, AudioClip dash)
