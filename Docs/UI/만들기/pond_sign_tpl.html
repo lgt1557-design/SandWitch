@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>연못 점수판 시안</title>
+<style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,@@FONT@@)}
+body{margin:0;background:#f7f0df;color:#33241a;font:17px/1.6 "Malgun Gothic",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 80px}h1{font-size:28px;margin:0 0 6px}h2{font-size:23px;margin:44px 0 4px}p{margin:0 0 12px;max-width:75ch}
+svg.s{width:100%;height:auto;display:block;border-radius:8px;background:#222}svg text{font-family:Jua,sans-serif}
+.bar{position:sticky;top:0;z-index:3;background:#f7f0df;border-bottom:2px solid #33241a;padding:10px 0;display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}
+.bar button{font:inherit;padding:5px 14px;border:2px solid #33241a;background:#fff8e6;color:inherit;border-radius:6px;cursor:pointer}.bar button:hover{background:#ffe9ad}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:start}@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style><main>
+<h1>연못 점수판 시안</h1>
+<p>뒤 그림은 지금 게임의 4라운드 화면입니다. 숫자는 지금처럼 "몇 바퀴째 / 모두 7바퀴"입니다. 아래 버튼을 누르면 종이가 넘어가는 동작과, 이미 정한 점수 소리를 볼 수 있습니다.</p>
+<div class="bar"><button id="bh">토끼 한 바퀴</button><button id="bt">거북이 한 바퀴</button><button id="b0">처음으로</button><label><input id="snd" type="checkbox" checked> 소리</label></div>
+<svg width="0" height="0" style="position:absolute"><defs><image id="bg" width="1920" height="1080" href="data:image/jpeg;base64,@@BG@@"/></defs></svg>
+<h2>A. 넓은 팻말 하나</h2><p>기둥 두 개에 판 하나, 종이 두 장. 숫자가 가장 크고 둘을 바로 견줄 수 있습니다. 대신 폭이 넓어 연못 뒤쪽을 달리는 둘을 가장 오래 가립니다.</p><div class="two"><svg class="s" data-s="A" viewBox="560 270 800 450"></svg><svg class="s" data-s="A" viewBox="0 0 1920 1080"></svg></div>
+<h2>B. 작은 팻말 두 개</h2><p>토끼 것과 거북이 것이 따로 서고, 한 바퀴를 돈 쪽만 흔들립니다. 누가 올랐는지 가장 잘 보이고 사이가 비어 있어 뒤가 보입니다. 대신 물건이 둘이라 조금 어수선합니다.</p><div class="two"><svg class="s" data-s="B" viewBox="560 270 800 450"></svg><svg class="s" data-s="B" viewBox="0 0 1920 1080"></svg></div>
+<h2>C. 이정표</h2><p>기둥 하나에 판 두 개가 위아래로 달립니다. 폭이 가장 좁아 달리는 둘을 가장 적게 가리고 숲의 길 안내판 같습니다. 대신 숫자가 조금 작습니다.</p><div class="two"><svg class="s" data-s="C" viewBox="560 270 800 450"></svg><svg class="s" data-s="C" viewBox="0 0 1920 1080"></svg></div>
+</main><script>
+@@TOOLS@@
+const LAPS=7;
+const el=(x,y,a,b,c,rot=0,w=3.5)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" stroke="${INK}" stroke-width="${w}" transform="rotate(${rot} ${x} ${y})"/>`;
+const dot=(x,y,r,c=INK)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const hareF=()=>el(-8,-24,6,16,'#f3e9dc',-10)+el(9,-24,6,16,'#f3e9dc',14)+`<path d="M-9 -30l1 14M11 -30l-2 14" stroke="#e8a9a0" stroke-width="4" stroke-linecap="round"/>`+el(0,0,18,15.5,'#f3e9dc')+dot(-7,-2,2.8)+dot(7,-2,2.8)+`<path d="M-3 4h6l-3 3z" fill="#d9786f"/><path d="M-5 9q2.500 2.500 5 0q2.500 2.500 5 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+const turtF=()=>el(0,-6,25,21,'#47784c')+`<path d="M-19 -19l6 6M0 -27v7M19 -19l-6 6M-25 -4h7M25 -4h-7" stroke="${INK}" stroke-width="2.600" stroke-linecap="round"/>`+el(0,3,16.5,14.5,'#8dba5e')+dot(-6.5,0,3.200)+dot(6.5,0,3.200)+dot(-5.6,-1.2,1.100,'#fff')+dot(7.4,-1.2,1.100,'#fff')+`<path d="M-5 8q5 4 10 0" fill="none" stroke="${INK}" stroke-width="2.200" stroke-linecap="round"/>`;
+const face=(k,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${k=='h'?hareF():turtF()}</g>`;
+const plank=(sd,x,y,w,h,n)=>{seed=sd;const p=box(x,y,w,h,3);return board(p,W,WS,5,[5,7],strokes(x,y,w,h,n,INK,.55))};
+const post=(sd,x,y,w,h)=>{seed=sd;return board(box(x-w/2,y,w,h,1.5),'#95592f','#6b3c1e',4.5,[w*.35,0],pen([x-w*.2,y+8],[x-w*.15,y+h-10],2.4,{taper:1,o:.7}))};
+const ring=(x,w)=>`<path d="M${x-w} 0q${w} 13 ${w*2} 0M${x-w*1.5} 7q${w*1.5} 15 ${w*3} 0" fill="none" stroke="#eafcff" stroke-width="3.500" stroke-linecap="round" opacity=".9"/>`;
+// 점수 종이: 주문서와 같은 양피지. 아랫단이 찢기고 섬유 선이 있다 (확정 2026-12-25)
+const sheet=(x,y,w,h)=>{const p=[[x,y],[x+w,y+1],...Array.from({length:8},(_,i)=>[x+w-w*i/7,y+h+2-(i%2?0:6)+J(1.2)])];let s='';for(let i=0;i<4;i++){const Y=y+12+R()*(h-30),L=4+R()*5,X=i%2?x+3:x+w-9-L;s+=pen([X,Y],[X+L,Y+J(1.5)],2.2,{c:'#a88a55',o:.6,taper:1})}return board(p,P,PS,4.5,[4,6],s)};
+// 종이 한 장. flip 0~1: 앞 장이 위로 넘어가며 새 숫자가 드러난다
+function page(sd,x,y,w,h,num,flip,fs,ic){const one=(v,pop)=>{seed=sd;const cx=x+w/2+(ic?w*.16:0);return sheet(x,y,w,h)+(ic?face(ic,x+w*.21,y+h/2+fs*.12,fs/52):'')+`<g transform="translate(${cx} ${y+h/2+fs*.36}) scale(${pop})"><text font-size="${fs}" fill="${TX}" text-anchor="middle">${v}<tspan font-size="${fs*.52}" fill="${SOFT}" dx="2">/${LAPS}</tspan></text></g>`};
+ let s=one(num,flip<1?1+.22*Math.sin(Math.PI*flip):1);if(flip<1){const k=Math.max(.02,Math.cos(Math.min(1,flip*1.7)*Math.PI/2));if(flip*1.7<1)s+=`<g transform="translate(0 ${y}) scale(1 ${k}) translate(0 ${-y})">${one(num-1,1)}</g>`}
+ return s+dot(x+w/2,y+5,5,INK)+dot(x+w/2-1,y+4,3,'#c9473a')}
+const wob=(t,a=4)=>t<1?a*Math.sin(t*Math.PI*5)*(1-t)**1.5:0;
+function sign(k,h,t,fh,ft,wh,wt){const g=(x,a,s)=>`<g transform="translate(${x} 0) rotate(${a})">${s}</g>`;
+ if(k=='A')return ring(-112,20)+ring(112,20)+g(0,wob(Math.min(wh,wt),1.6),post(3,-112,-182,20,184)+post(4,112,-182,20,184)+plank(7,-158,-168,316,116,9)+page(11,-144,-157,138,94,h,fh,62,'h')+page(12,6,-157,138,94,t,ft,62,'t'));
+ if(k=='B')return ring(-90,18)+ring(90,18)+g(-90,-2+wob(wh),post(3,0,-88,18,90)+face('h',0,-139,1.05)+plank(7,-62,-128,124,92,5)+page(11,-50,-119,100,72,h,fh,56))+g(90,2+wob(wt),post(4,0,-88,18,90)+face('t',0,-130,1.05)+plank(8,-62,-122,124,92,5)+page(12,-50,-113,100,72,t,ft,56));
+ return ring(0,24)+g(0,wob(Math.min(wh,wt),2),post(3,0,-186,24,188)+g(4,-2+wob(wh,2),plank(7,-92,-174,184,64,6)+page(11,-78,-168,156,51,h,fh,46,'h'))+g(-4,2+wob(wt,2),plank(8,-92,-104,184,64,6)+page(12,-78,-98,156,51,t,ft,46,'t')))}
+let H=1,Q=1,th=-9e9,tt=-9e9;const all=[...document.querySelectorAll('[data-s]')];
+all.forEach(s=>s.innerHTML='<use href="#bg"/><g transform="translate(960 508)"></g>');
+function draw(){const n=performance.now(),c=(t,d)=>Math.min(1,(n-t)/d);uid=0;all.forEach(s=>s.lastChild.innerHTML=sign(s.dataset.s,H,Q,c(th,380),c(tt,380),c(th,650),c(tt,650)));if(n-Math.max(th,tt)<700)requestAnimationFrame(draw)}
+const au=new Audio('data:audio/wav;base64,@@WAV@@'),clack=()=>{if(snd.checked){au.currentTime=0;au.play().catch(()=>{})}};
+bh.onclick=()=>{if(H<LAPS){H++;th=performance.now();clack();draw()}};bt.onclick=()=>{if(Q<LAPS){Q++;tt=performance.now();clack();draw()}};b0.onclick=()=>{H=Q=1;th=tt=-9e9;draw()};
+draw();
+</script></html>

@@ -29,6 +29,19 @@ shut=f'<path d="M1190,640 C1290,764 1530,776 1672,640 L1742,632 L1700,684 L1752,
 o='<ellipse cx="945" cy="1300" rx="82" ry="98" fill="#7E2A2A"/><clipPath id="o"><ellipse cx="945" cy="1300" rx="82" ry="98"/></clipPath><ellipse clip-path="url(#o)" cx="945" cy="1372" rx="84" ry="80" fill="#F08674"/>'+f'<ellipse cx="945" cy="1300" rx="82" ry="98" fill="none" stroke="{INK}" stroke-width="18"/>'
 sleep=face(shut+f'<g transform="translate(0,30)">{brow}</g>',o)
 wake=face(eye0.replace(brow,f'<g transform="translate(0,-60)">{brow}</g>').replace(iris,rings.replace('r="176"','r="150"').replace('r="164"','r="139"').replace('r="120"','r="102"').replace('r="80"','r="68"').replace('r="34"','r="29"')).replace(lid,''),f'<g transform="translate(0,-10)">{o}</g>')   # 깨는 순간: 놀란 눈
-for n,s in dict(wake=wake,hungry=hungry,hungry2=hungry2,happy=happy,sleep=sleep,normal=B.replace('BG\n','')).items():
+# 잘못 먹은 얼굴 (사용자 참고 그림: 얼굴 위쪽에 그늘이 지고, 반쯤 감은 눈으로 찌푸린 짜증): 1·4라운드에서 남긴 샌드위치를 떨어뜨릴 때
+lidline='M1168,668 C1290,622 1480,604 1716,618'
+half=f'<clipPath id="h"><path d="{lidline} L1760,900 L1150,900Z"/></clipPath>'
+annoyed=(half+f'<g clip-path="url(#h)"><path d="M1204,560 C1250,440 1330,392 1435,392 C1570,392 1668,490 1668,630 C1668,740 1560,806 1400,808 C1280,806 1204,730 1204,560Z" fill="#fff"/><path d="M1150,520 H1760 V656 C1500,640 1300,654 1150,722Z" fill="#DAD0D2"/>'
+ f'<g clip-path="url(#i)"><rect x="1200" y="430" width="400" height="430" fill="#8C171C"/><ellipse cx="1391" cy="785" rx="128" ry="120" fill="#B8292D"/></g><ellipse cx="1391" cy="643" rx="143" ry="172" fill="none" stroke="{INK}" stroke-width="13"/><ellipse cx="1388" cy="655" rx="40" ry="66" fill="{INK}"/></g>'
+ f'<path d="M1160,682 C1280,602 1480,570 1700,584 L1786,574 L1738,618 L1780,644 L1700,642 C1500,624 1300,638 1160,682Z" fill="{INK}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
+ f'<path d="M1262,800 C1350,838 1480,836 1590,776" fill="none" stroke="{INK}" stroke-width="13" stroke-linecap="round"/><path d="M1236,560 C1340,500 1470,482 1610,502 C1470,502 1350,518 1236,560Z" fill="#DB8C66"/>'
+ '<path d="M1110,420 C1190,320 1400,262 1690,300 C1520,304 1330,352 1192,446 C1152,462 1118,450 1110,420Z" fill="#C9A964" stroke="#4A3620" stroke-width="9" stroke-linejoin="round"/>')
+crease=f'<path d="M884,318 C906,356 908,392 890,430 M1006,318 C984,356 982,392 1000,430" fill="none" stroke="{INK}" stroke-width="13" stroke-linecap="round"/>'
+grim=f'<path d="M706,1398 C760,1290 860,1262 960,1256 C1060,1250 1140,1262 1200,1330 C1120,1318 1050,1330 960,1352 C870,1374 790,1384 706,1398Z" fill="#fff" stroke="{INK}" stroke-width="22" stroke-linejoin="round"/><path d="M850,1462 C900,1444 960,1438 1010,1446" fill="none" stroke="#B9714F" stroke-width="13" stroke-linecap="round"/>'
+sweat='<path d="M1600,1010 C1560,1078 1550,1112 1562,1146 C1578,1180 1628,1180 1642,1144 C1652,1108 1630,1068 1600,1010Z" fill="#BFE6F7" stroke="#5AA9CF" stroke-width="9" stroke-linejoin="round"/>'
+gloom='<path d="M-126,-210 H2016 V800 C1500,846 700,900 -126,1010Z" fill="#54406B" fill-opacity=".40"/>'
+yuck=face(annoyed,grim,crease,bl='').replace('</svg>',gloom+sweat+'</svg>')
+for n,s in dict(yuck=yuck,wake=wake,hungry=hungry,hungry2=hungry2,happy=happy,sleep=sleep,normal=B.replace('BG\n','')).items():
     open(f'q/fx/{n}.svg','w',encoding='utf8').write(s)
     open(f'q/fx/{n}.html','w',encoding='utf8').write('<body style="margin:0;background:#FDE0CF">'+s)
