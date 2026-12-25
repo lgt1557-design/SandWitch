@@ -11531,11 +11531,16 @@ MonoBehaviour:
   run: {fileID: 1868614930}
   bugs: {fileID: 1676403117}
   witchView: {fileID: 186416679}
+  lids: {fileID: 466788754}
   forestSkin: {fileID: 11400000, guid: 504f1483861ba3a4db6b57d87926c186, type: 2}
   counterDoneAt: 0.75
   wind: {fileID: 8300000, guid: 0f5bcec1cd9d6ab45a1be6a31ac9a652, type: 3}
   windVolume: 0.5
   windEvery: {x: 9, y: 18}
+  lidRattle: {fileID: 8300000, guid: dc50a65db6039eb39c36d132d9c1f800, type: 3}
+  lidPop: {fileID: 8300000, guid: 43691c8006258b7059f6d842da8458bc, type: 3}
+  lidVolume: 1
+  lidPitch: 0.06
   blow: {fileID: 8300000, guid: 0c277ce1c73324e4ebd3707e34a9a5e3, type: 3}
   flies:
   - {fileID: 8300000, guid: 24cd1e30ea81a1a4fbc3924671e4b5eb, type: 3}
@@ -26096,6 +26101,66 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 465831925}
   m_Mesh: {fileID: -5643374019591035744, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &466788753
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 466788755}
+  - component: {fileID: 466788754}
+  m_Layer: 0
+  m_Name: CounterLids
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &466788754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 466788753}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbec3f45d9d247440b809dd8b4abc6ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CounterLidOpener
+  run: {fileID: 1868614930}
+  counters:
+  - {fileID: 230927227}
+  - {fileID: 228391249}
+  viewCamera: {fileID: 123578148}
+  rattleSeconds: 0.45
+  flySeconds: 0.8
+  stagger: 0.12
+  rattles: 3
+  rattleDegrees: 8
+  rattleHeight: 0.02
+  jump: 0.22
+  fall: 1.6
+  sideways: 0.16
+  towardCamera: 0.6
+  spinDegrees: 300
+--- !u!4 &466788755
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 466788753}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &471096924
 GameObject:
   m_ObjectHideFlags: 0
@@ -100189,3 +100254,4 @@ SceneRoots:
   - {fileID: 184689003}
   - {fileID: 1672771910}
   - {fileID: 363727230}
+  - {fileID: 466788755}

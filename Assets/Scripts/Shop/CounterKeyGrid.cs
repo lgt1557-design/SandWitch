@@ -60,6 +60,7 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         public Text AmountText;
         public bool Open = true;
         public GameObject Extra;        // 재료가 아닌 것(약초 소스)이 담겨 있으면 그 모습. 재료 통의 일(뚜껑, 이름)은 이 칸을 건너뛴다
+        public bool Held;               // 열렸지만 아직 뚜껑을 덮어 둔 칸 (HoldLids)
     }
 
     private readonly Dictionary<Key, Slot> slots = new Dictionary<Key, Slot>();
@@ -71,6 +72,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     private readonly HashSet<IngredientBin> watched = new HashSet<IngredientBin>();   // 이미 따라가는 통
 
     public ZoneType Zone => zone;
+    public bool HoldLids { get; set; }   // 켜면 새로 열린 칸의 뚜껑을 바로 치우지 않고 ReleaseLid를 기다린다 (CounterLidOpener)
+    public bool IsShown => body.gameObject.activeInHierarchy;
 
     private void Awake()
     {
@@ -101,7 +104,7 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
                 continue;
             bool open = source.TryGetBin(pair.Key, out _);
             if (pair.Value.Lid != null)
-                pair.Value.Lid.SetActive(!open);   // 닫힌 칸만 뚜껑을 덮는다
+                Cover(pair.Value, !open);   // 닫힌 칸만 뚜껑을 덮는다
             if (pair.Value.Food != null && !open)
                 pair.Value.Food.SetActive(false);  // 닫힌 칸은 비어 보인다
         }
@@ -134,7 +137,7 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     {
         visible = on;
         foreach (Slot slot in slots.Values)
-            slot.Label.gameObject.SetActive(on && slot.NameText.text.Length > 0);
+            RefreshLabel(slot);
     }
 
     public void SetCell(Key key, string label, bool open, string amount = "")
@@ -144,7 +147,30 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         slot.Open = open;
         slot.NameText.text = open ? label : "";
         slot.AmountText.text = open ? amount : "";
-        slot.Label.gameObject.SetActive(visible && slot.NameText.text.Length > 0);
+        RefreshLabel(slot);
+    }
+
+    private void RefreshLabel(Slot slot) =>
+        slot.Label.gameObject.SetActive(visible && !slot.Held && slot.NameText.text.Length > 0);
+
+    // 칸이 닫히면 뚜껑을 덮고, 열리면 치운다. HoldLids면 덮여 있던 뚜껑을 그대로 두고 기다린다.
+    private void Cover(Slot slot, bool closed)
+    {
+        slot.Held = !closed && HoldLids && slot.Lid.activeSelf;
+        slot.Lid.SetActive(closed || slot.Held);
+        RefreshLabel(slot);
+    }
+
+    // 열렸지만 아직 덮어 둔 뚜껑. 없으면 null
+    public Transform HeldLid(Key key) => slots.TryGetValue(key, out Slot slot) && slot.Held ? slot.Lid.transform : null;
+
+    public void ReleaseLid(Key key)
+    {
+        if (!slots.TryGetValue(key, out Slot slot) || !slot.Held)
+            return;
+        slot.Held = false;
+        slot.Lid.SetActive(false);
+        RefreshLabel(slot);
     }
 
     // 닫힌 칸을 열어 재료가 아닌 것을 담아 둔다 (4라운드의 약초 소스). 재료가 든 칸이면 그대로 둔다.
@@ -154,9 +180,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
             return;
         slot.Extra = Instantiate(look, slot.Bin);
         slot.Open = true;
-        slot.Lid.SetActive(false);
         slot.NameText.text = label;
-        slot.Label.gameObject.SetActive(visible);
+        Cover(slot, false);
     }
 
     public void CloseExtra(Key key)
@@ -166,9 +191,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         Destroy(slot.Extra);
         slot.Extra = null;
         slot.Open = false;
-        slot.Lid.SetActive(true);
         slot.NameText.text = "";
-        slot.Label.gameObject.SetActive(false);
+        Cover(slot, true);
     }
 
     public void PressExtra(Key key)
