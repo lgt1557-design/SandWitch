@@ -4,12 +4,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 숲의 토끼와 거북이. 보여 주기만 하고 입력을 막지 않는다. 정보는 PlaytestRun에서 읽는다. (스테이지 기획서 3장)
-//  - 1~3라운드: 조리대 위 마녀 앞에 앉아 있다가 마녀가 남긴 샌드위치를 얻어먹는다. 남은 것이 없으면 군침만 흘린다
+//  - 1~3라운드: 3D 토끼와 거북이(CounterAnimal)가 조리대 위로 걸어와 마녀 앞에 앉아 있다가 마녀가 남긴 샌드위치를 얻어먹는다. 남은 것이 없으면 군침만 흘린다
 //  - 4라운드: 3D 토끼와 거북이(RaceRunner)가 배경의 연못 둘레로 뛰어가 경주한다. 주문서 오른쪽에 약초 쪽지(HerbCard)를 띄우고, 마녀가 남긴 것은 화면 밖으로 던져진다
 //  - 장면(입장, 경주가 끝난 뒤)에서는 경주장 말고는 어두워진다
 //  - 동물이 자는 동안 코 고는 소리가 나서, 주문서를 보면서도 알 수 있다
 // 샌드위치가 어디로 날아갈지와, 닿은 뒤에 누가 얼마나 먹는지도 여기서 이어 준다(도마 → 마녀 → 동물). 글자는 영어(itch.io).
-// TODO(임시): 조리대 위의 그림은 동그라미를 겹친 것, 코 고는 소리는 코드로 만든 것. 재미를 확인한 뒤에 제대로 만든다.
+// TODO(임시): 날아가는 샌드위치는 동그라미를 겹친 그림, 코 고는 소리는 코드로 만든 것. 재미를 확인한 뒤에 제대로 만든다.
 [RequireComponent(typeof(RectTransform), typeof(AudioSource))]
 public class TurtleRaceView : MonoBehaviour
 {
@@ -23,9 +23,8 @@ public class TurtleRaceView : MonoBehaviour
     [SerializeField] private UiArt art;
 
     [Header("조리대 위, 마녀 앞 (화면 가운데가 0)")]
-    [SerializeField] private Vector2 hareHome = new Vector2(-640f, -168f);
-    [SerializeField] private Vector2 turtleHome = new Vector2(-815f, -168f);
-    [SerializeField, Min(0.1f)] private float homeScale = 1.35f;
+    [SerializeField] private CounterAnimal hare;
+    [SerializeField] private CounterAnimal turtle;
     [Tooltip("마녀의 입. 남긴 샌드위치가 여기서 날아온다")]
     [SerializeField] private Vector2 mouthPosition = new Vector2(-742f, 140f);
     [Tooltip("4라운드: 남긴 샌드위치를 던지는 곳 (화면 밖)")]
@@ -57,9 +56,7 @@ public class TurtleRaceView : MonoBehaviour
     [SerializeField, Min(0.01f)] private float walkInSeconds = 2.5f;
 
     [Header("모양 (임시)")]
-    [SerializeField] private Color hareColor = new Color(0.93f, 0.89f, 0.84f);
-    [SerializeField] private Color turtleColor = new Color(0.55f, 0.76f, 0.36f);
-    [SerializeField] private Color shellColor = new Color(0.27f, 0.47f, 0.2f);
+    [SerializeField] private Color droolColor = new Color(0.62f, 0.86f, 1f);
     [SerializeField] private Color darkColor = new Color(0.13f, 0.1f, 0.08f);
     [SerializeField] private Color breadColor = new Color(0.87f, 0.62f, 0.32f);
     [SerializeField] private Color fillingColor = new Color(0.5f, 0.75f, 0.3f);
@@ -73,8 +70,8 @@ public class TurtleRaceView : MonoBehaviour
     private Image dim;
     private Sprite spotlight;
     private RectTransform tosses;   // 날아가는 조각들
-    private RaceAnimal hare;
-    private RaceAnimal turtle;
+    private Image hareDrool;
+    private Image turtleDrool;
     private Text hareWord;
     private Text turtleWord;
     private Text lapText;
@@ -110,24 +107,8 @@ public class TurtleRaceView : MonoBehaviour
         hareWord = NewWord(transform, Vector2.zero);
         turtleWord = NewWord(transform, Vector2.zero);
 
-        hare = new RaceAnimal(transform, "Hare", new Vector2(42f, 28f), 98f, NewWord, body =>
-        {
-            Oval(body, "Tail", new Vector2(-30f, 18f), new Vector2(16f, 16f), Color.white);
-            Oval(body, "EarBack", new Vector2(18f, 60f), new Vector2(13f, 40f), Shade(hareColor));
-            Oval(body, "Body", new Vector2(0f, 20f), new Vector2(60f, 40f), hareColor);
-            Oval(body, "EarFront", new Vector2(29f, 60f), new Vector2(13f, 40f), hareColor);
-            Oval(body, "Head", new Vector2(26f, 36f), new Vector2(34f, 32f), hareColor);
-            Oval(body, "Eye", new Vector2(33f, 40f), new Vector2(7f, 9f), darkColor);
-        });
-        turtle = new RaceAnimal(transform, "Turtle", new Vector2(48f, 14f), 66f, NewWord, body =>
-        {
-            Oval(body, "LegBack", new Vector2(-18f, 4f), new Vector2(18f, 16f), Shade(turtleColor));
-            Oval(body, "LegFront", new Vector2(18f, 4f), new Vector2(18f, 16f), Shade(turtleColor));
-            Oval(body, "Head", new Vector2(37f, 22f), new Vector2(28f, 25f), turtleColor);
-            Oval(body, "Shell", new Vector2(0f, 22f), new Vector2(64f, 46f), shellColor);
-            Oval(body, "ShellSpot", new Vector2(-2f, 27f), new Vector2(28f, 20f), Color.Lerp(shellColor, turtleColor, 0.4f));
-            Oval(body, "Eye", new Vector2(43f, 25f), new Vector2(6f, 8f), darkColor);
-        });
+        hareDrool = NewDrool();
+        turtleDrool = NewDrool();
 
         tosses = NewGroup("Tosses");
         caption = NewText("Caption", transform, new Vector2(0f, -350f), 44);
@@ -149,9 +130,15 @@ public class TurtleRaceView : MonoBehaviour
     // 마녀가 없는 때(첫 화면, 튜토리얼)에는 동물도 없다.
     private void HideAll()
     {
-        hare.Reset(shown: false);
-        turtle.Reset(shown: false);
+        HideCounter();
         ShowRace(false);
+    }
+
+    private void HideCounter()
+    {
+        hare.Hide();
+        turtle.Hide();
+        hareDrool.enabled = turtleDrool.enabled = false;
     }
 
     // 라운드가 끝나거나 그만두면 이 화면은 꺼져서 Update가 돌지 않는다. 3D 동물은 이 화면 밖에 있어 여기서 따로 끈다.
@@ -159,6 +146,8 @@ public class TurtleRaceView : MonoBehaviour
     {
         if (run.Race == null)
             raceScene.SetActive(false);
+        if (run.Witch == null)
+            HideCounter();
     }
 
     // 주문서가 그 프레임의 배치를 마친 뒤에 자리를 읽는다 (TicketBugView와 같다)
@@ -222,8 +211,8 @@ public class TurtleRaceView : MonoBehaviour
             Toss(throwPosition, left, null);
         else if (left > 0f)
         {
-            Toss(hareHome + Vector2.up * 40f, left / 2f, () => hare.Eat(left));
-            Toss(turtleHome + Vector2.up * 40f, left / 2f, () => turtle.Eat(left));
+            Toss(OnCanvas(hare.HandsPosition), left / 2f, () => hare.Eat(left));
+            Toss(OnCanvas(turtle.HandsPosition), left / 2f, () => turtle.Eat(left));
         }
         else if (!racing)
         {
@@ -273,14 +262,20 @@ public class TurtleRaceView : MonoBehaviour
         TurtleRace race = run.Race;
         if (run.Witch != shownWitch)
         {
+            bool firstMeeting = shownWitch == null;
             shownWitch = run.Witch;
             behind = run.WillTeach(PlaytestGuide.Race) ? LessonSpread : 0f;
             dimmed = race != null ? 1f : 0f;   // 4라운드는 어두운 입장 장면부터
             hareEaten = turtleEaten = 0;
-            hare.Reset(shown: race == null);
-            turtle.Reset(shown: race == null);
             ClearTosses();
             ShowRace(race != null);
+            if (race != null)
+                HideCounter();
+            else
+            {
+                hare.Show(comes: firstMeeting);
+                turtle.Show(comes: firstMeeting);
+            }
             if (race != null)
             {
                 hareRunner.ResetAt(entranceFrom, trackCenter - entranceFrom);
@@ -290,8 +285,8 @@ public class TurtleRaceView : MonoBehaviour
         Snore(race);
         if (race == null)
         {
-            Rest(hare, hareHome, 3.1f);
-            Rest(turtle, turtleHome, 2.2f);
+            Rest(hare, hareWord, hareDrool);
+            Rest(turtle, turtleWord, turtleDrool);
             return;
         }
 
@@ -328,9 +323,32 @@ public class TurtleRaceView : MonoBehaviour
             snore.Stop();
     }
 
-    // 1~3라운드: 조리대 위에 앉아 숨을 쉰다.
-    private void Rest(RaceAnimal animal, Vector2 home, float breath) =>
-        animal.Draw(home, homeScale, height: 1f + Mathf.Sin(Time.time * breath) * 0.025f);
+    // 1~3라운드: 조리대 위에 앉아 기다리거나 먹는다. 글자와 군침은 3D 동물의 자리를 따라간다.
+    private void Rest(CounterAnimal animal, Text word, Image drool)
+    {
+        animal.Draw(ready: run.Guide == PlaytestGuide.None);
+        word.text = animal.Word;
+        word.rectTransform.position = Camera.main.WorldToScreenPoint(animal.WordPosition);
+        drool.enabled = animal.Drooling;
+        float fall = Mathf.Repeat(animal.DroolShare * 2f, 1f);
+        drool.rectTransform.anchoredPosition = OnCanvas(animal.HandsPosition) + animal.DroolOffset + Vector2.down * (fall * 26f);
+        drool.rectTransform.localScale = new Vector3(1f, 1f + fall, 1f);
+    }
+
+    // 월드의 자리가 이 화면에서 보이는 자리 (화면 가운데가 0)
+    private Vector2 OnCanvas(Vector3 world)
+    {
+        RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, Camera.main.WorldToScreenPoint(world), null, out Vector2 at);
+        return at;
+    }
+
+    private Image NewDrool()
+    {
+        Image drop = TempUi.CreateImage(transform, "Drool", Vector2.zero, new Vector2(9f, 13f), droolColor);
+        drop.sprite = TempUi.Circle;
+        drop.enabled = false;
+        return drop;
+    }
 
     // 4라운드: 연못 둘레의 자리. 화면 앞쪽 가운데가 출발선이고, 앞쪽을 오른쪽으로 달려 한 바퀴를 돈다.
     private void Run(RaceRunner runner, Text word, TurtleRace race, Racer racer, ref int shownEaten, float lane, float behind, bool won)
@@ -394,8 +412,7 @@ public class TurtleRaceView : MonoBehaviour
         dim.gameObject.SetActive(on);
         raceScene.SetActive(on);
         lapText.gameObject.SetActive(false);
-        hareWord.gameObject.SetActive(on);
-        turtleWord.gameObject.SetActive(on);
+        hareWord.text = turtleWord.text = "";
         caption.gameObject.SetActive(on);
         herbs.Hide();
     }
