@@ -443,7 +443,11 @@ public class PlaytestRun : MonoBehaviour
     }
 
     // 시간이 다 됐을 때 치고 있던 Enter로 결과를 못 보고 넘어가지 않게 잠깐 기다린다.
-    private bool ResultShown => Time.time - stateTime >= rules.ResultHoldSeconds;
+    private bool ResultShown => Time.time - stateTime >= ResultDelay + rules.ResultHoldSeconds;
+
+    // 1라운드를 깬 순간에만 방이 숲으로 걷히는 모습을 먼저 보여 준다.
+    private float ResultDelay => !InTutorial && RoundIndex == 0 && Cleared ? rules.PlaceTurnSeconds : 0f;
+    public bool ResultReady => Time.time - stateTime >= ResultDelay;   // 결과 판을 띄울 때가 됐다
 
     // 라운드를 준비하고 바로 첫 주문을 낸다.
     private void StartRound(int index, bool tutorial = false)

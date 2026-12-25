@@ -33,6 +33,9 @@ public class WitchView : MonoBehaviour
     [SerializeField] private Texture2D sleepTexture;
     [Tooltip("4라운드: 잠에서 깨는 순간의 놀란 얼굴")]
     [SerializeField] private Texture2D wakeTexture;
+    [Tooltip("받아먹을 동물이 없는 라운드: 잘못 만든 샌드위치를 먹고 질색하는, 그늘진 얼굴")]
+    [SerializeField] private Texture2D yuckTexture;
+    [SerializeField, Min(0f)] private float yuckSeconds = 1.4f;          // TODO(임시)
     [Tooltip("깨기 시작하고 콧물 방울이 터지기까지(초). 모델의 깨는 동작(Wake)과 맞춘다")]
     [SerializeField, Min(0f)] private float popSeconds = 0.12f;
     [Tooltip("깨기 시작하고 놀란 얼굴이 풀리기까지(초)")]
@@ -99,6 +102,7 @@ public class WitchView : MonoBehaviour
     private const float PenaltyDrop = 0.1f;
 
     public float LessonPressTime { get; private set; } = float.MinValue;   // Backspace 안내에서 마지막으로 누른 시각. 안내 화면의 키가 같이 눌린다
+    public event System.Action Disliked;         // 잘못 만든 샌드위치에 질색했다. 소리는 ForestSounds가 낸다
     public event System.Action BubblePopped;     // 잠에서 깨며 콧물 방울이 터졌다. 소리는 ForestSounds가 낸다
     public RectTransform Gauge => frame;        // 안내 화면이 이 자리를 가리킨다
     public RectTransform TimeLabel => timeTag.rectTransform;
@@ -111,6 +115,7 @@ public class WitchView : MonoBehaviour
     private bool napping;          // 지금 자는 모습인가 (안내에서 보여 주는 잠도 친다)
     private bool popped = true;
     private float wokeAt = float.MinValue;
+    private float dislikedAt = float.MinValue;
     private PlaytestGuide shownGuide;
     private MaterialPropertyBlock faceBlock;
     private Texture2D shownTexture;
@@ -372,6 +377,7 @@ public class WitchView : MonoBehaviour
             ShowSleep(asleep);
             float awake = Time.time - wokeAt;
             ShowModelFace(asleep || awake < popSeconds ? sleepTexture : awake < surprisedSeconds ? wakeTexture
+                          : Time.time - dislikedAt < yuckSeconds ? yuckTexture
                           : hungry ? hungryTexture : happy ? happyTexture : normalTexture);
         }
 
@@ -413,7 +419,7 @@ public class WitchView : MonoBehaviour
     {
         napping = false;
         popped = true;
-        wokeAt = float.MinValue;
+        wokeAt = dislikedAt = float.MinValue;
         if (animator == null)
             return;
         animator.SetBool(AsleepId, false);
@@ -444,6 +450,15 @@ public class WitchView : MonoBehaviour
             body.DOPunchScale(Vector3.Scale(bodyScale, new Vector3(0.08f, -0.08f, 0f)), 0.35f, 4);
         else
             body.DOPunchRotation(new Vector3(0f, 0f, 8f), 0.5f, 6);
+    }
+
+    // 잘못 만든 샌드위치였다: 잠깐 그늘진 얼굴로 질색한다. 먹고 잠들었으면 자는 얼굴이 먼저다.
+    public void Dislike()
+    {
+        if (napping)
+            return;
+        dislikedAt = Time.time;
+        Disliked?.Invoke();
     }
 
     // 샌드위치를 완성했다: 얻은 점수와 별이 바로 뜬다.

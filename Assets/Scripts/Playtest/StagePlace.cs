@@ -1,0 +1,74 @@
+using UnityEngine;
+
+// 1스테이지의 장소: 목조 방에서 숲으로. 어디까지 숲이 됐는지를 여기서 정하고, 방·넝쿨·숲을 그에 맞게 보여 준다. (스테이지 기획서 8장 "장소의 흐름")
+//  - 첫 화면과 튜토리얼: 목조 방과 나무 조리대
+//  - 1라운드: 게이지가 오르면 조리대에 넝쿨이 자란다. 게이지가 내려가도 그대로이고, 지면 방부터 다시
+//    넝쿨이 다 자라면 방의 벽 널빤지가 하나씩 떨어져 숲이 드러나고, 깨는 순간 남은 것이 와르르 무너진다 (RoomBoards)
+//  - 2라운드부터: 다 자란 넝쿨과 숲
+// 소리(ForestSounds)도 여기의 CounterIsForest를 읽는다.
+public class StagePlace : MonoBehaviour
+{
+    [SerializeField] private PlaytestRun run;
+
+    [Header("조리대")]
+    [SerializeField] private Renderer vines;
+    [Tooltip("1라운드에서 게이지가 이만큼 오르면 넝쿨이 자라기 시작한다 (0~1)")]
+    [SerializeField, Range(0f, 1f)] private float counterStartAt = 0.5f;
+    [Tooltip("1라운드에서 게이지가 이만큼 오르면 조리대가 숲이 된다 (0~1)")]
+    [SerializeField, Range(0f, 1f)] private float counterDoneAt = 0.75f;
+    [Tooltip("샌드위치를 먹여 게이지가 한 번에 올라도 넝쿨은 천천히 따라 자란다: 처음부터 끝까지 자라는 데 걸리는 시간(초)")]
+    [SerializeField, Min(0.01f)] private float growSeconds = 5f;   // TODO(임시)
+
+    [Header("풍경")]
+    [SerializeField] private RoomBoards room;
+    [Tooltip("숲의 햇살과 떨어지는 잎. 벽이 열리기 전에는 방 안에 비치지 않게 끈다. 숲은 방에 완전히 가려지므로 늘 켜 둔다(타이핑 중에 켜면 화면이 끊긴다)")]
+    [SerializeField] private GameObject forestAir;
+
+    private static readonly int GrowId = Shader.PropertyToID("_Grow");
+
+    private MaterialPropertyBlock block;
+    private WitchHunger seenWitch;   // 라운드마다 새로 생긴다: 바뀌면 새 라운드
+    private bool wasForest;
+
+    public float Growth { get; private set; }   // 지금 보이는 넝쿨이 자란 정도 (0~1)
+
+    // 조리대가 숲이 된 정도 (0~1). 마녀가 없는 때(첫 화면, 튜토리얼)는 목조 방이다
+    public float CounterTarget =>
+        run.Witch == null ? 0f : run.RoundIndex > 0 ? 1f : Mathf.InverseLerp(counterStartAt, counterDoneAt, run.Witch.Peak);
+    public bool CounterIsForest => CounterTarget >= 1f;
+    // 1라운드에서 풍경이 숲으로 드러난 정도 (0~1): 조리대가 다 된 뒤부터 가득 찰 때까지
+    private float SceneryTarget => run.Witch == null ? 0f : Mathf.InverseLerp(counterDoneAt, 1f, run.Witch.Peak);
+    public bool SceneryIsForest => run.Witch != null && (run.RoundIndex > 0 || run.Witch.Result == FeedResult.Full);
+
+    private void Awake() => block = new MaterialPropertyBlock();
+
+    private void Update()
+    {
+        bool newRound = run.Witch != seenWitch;
+        seenWitch = run.Witch;
+        // 새 라운드는 처음부터 제 모습이고, 라운드 안에서만 천천히 자란다
+        Growth = newRound ? CounterTarget : Mathf.MoveTowards(Growth, CounterTarget, Time.deltaTime / growSeconds);
+
+        // 바다 같은 다른 스킨을 골랐으면 그 조리대 그대로 둔다 (타이핑 소리와 같은 규칙)
+        vines.enabled = Growth > 0f && (CounterSkins.Active == null || CounterSkins.Active.IsDefault);
+        block.SetFloat(GrowId, Growth);
+        vines.SetPropertyBlock(block);
+
+        ShowScenery(newRound);
+    }
+
+    private void ShowScenery(bool newRound)
+    {
+        bool isForest = SceneryIsForest;
+        if (newRound && isForest)
+            room.gameObject.SetActive(false);
+        else if (newRound)
+            room.Restore();
+        else if (isForest && !wasForest)
+            room.Collapse();
+        else if (!isForest)
+            room.Show(SceneryTarget);
+        wasForest = isForest;
+        forestAir.SetActive(isForest || room.Opened);
+    }
+}

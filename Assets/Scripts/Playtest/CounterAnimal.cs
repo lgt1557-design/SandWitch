@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 1~3라운드: 조리대 위, 마녀 앞에 앉은 3D 동물 하나 (프리팹 Characters/Hare/HareSitting, Turtle/TurtleSitting).
+// 2~3라운드: 조리대 위, 마녀 앞에 앉은 3D 동물 하나 (프리팹 Characters/Hare/HareSitting, Turtle/TurtleSitting).
 // 처음 만나면 화면 왼쪽에서 걸어와 앉고, 마녀를 보며 기다리다가, 얻어먹으면 두 손으로 들고 먹는다.
 // 언제 무엇을 할지는 TurtleRaceView가 알려 주고, 여기서는 동작만 맡는다. 앉는 자리와 크기는 이 물체의 자리와 크기다.
 // 동작은 Animator의 상태 이름으로 고른다. 경주하는 동물은 RaceRunner.

@@ -39,6 +39,7 @@ public class PlaytestView : MonoBehaviour
     private GameObject binChoice;     // 칸 수 버튼들
     private GameObject roundChoice;   // 라운드 버튼들과 Back
     private Text panelText;
+    private bool waitingResult;   // 라운드는 끝났지만 결과 판을 아직 띄우지 않는다
     private PlaytestSettings settings;
     private Button settingsButton;   // 플레이 중 위 왼쪽
     private Text hintText;   // "Press Enter to ..."
@@ -176,9 +177,16 @@ public class PlaytestView : MonoBehaviour
             run.Changed -= Refresh;
     }
 
+    private void Update()
+    {
+        if (waitingResult && run.ResultReady)
+            Refresh();
+    }
+
     private void Refresh()
     {
         bool playing = run.State == PlaytestState.Playing && !run.IsPaused;
+        waitingResult = run.State is PlaytestState.RoundResult or PlaytestState.Finished && !run.ResultReady;
         foreach (GameObject screen in hideOutsidePlay)
             if (screen != null)
                 screen.SetActive(playing);
@@ -186,8 +194,8 @@ public class PlaytestView : MonoBehaviour
         settingsButton.gameObject.SetActive(playing);
         progressTag.gameObject.SetActive(playing && run.InTutorial);
         progressText.text = $"Sandwich {run.OrderNumber}/{run.Rules.TutorialStages.Count}";
-        dim.gameObject.SetActive(!playing);
-        panel.gameObject.SetActive(!playing);
+        dim.gameObject.SetActive(!playing && !waitingResult);
+        panel.gameObject.SetActive(!playing && !waitingResult);
         panelText.text = run.State switch
         {
             PlaytestState.Thanks => run.Rules.ThanksText,

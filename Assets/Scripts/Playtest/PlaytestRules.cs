@@ -41,19 +41,23 @@ public class PlaytestRound
     [SerializeField, Range(0f, 1f)] private float bugChance;             // TODO(임시)
     [Tooltip("토끼와 거북이 경주를 하는가. 켜면 게이지 100%와 제한 시간 대신 토끼 샌드위치를 먹어야 깬다")]
     [SerializeField] private bool race;
+    [Tooltip("토끼와 거북이가 조리대에 앉아 마녀가 남긴 샌드위치를 얻어먹는가. 끄면 마녀가 남긴 것을 조리대 아래로 떨어뜨린다")]
+    [SerializeField] private bool guests;
 
     public int BackspacePenalty => backspacePenalty;
     public float DigestRate => digestRate;
     public float BugChance => bugChance;
     public bool Bugs => bugChance > 0f;
     public bool Race => race;
+    public bool Guests => guests;
 
-    public PlaytestRound(int backspacePenalty, float digestRate, float bugChance = 0f, bool race = false)
+    public PlaytestRound(int backspacePenalty, float digestRate, float bugChance = 0f, bool race = false, bool guests = false)
     {
         this.backspacePenalty = backspacePenalty;
         this.digestRate = digestRate;
         this.bugChance = bugChance;
         this.race = race;
+        this.guests = guests;
     }
 }
 
@@ -75,8 +79,8 @@ public class PlaytestRules : ScriptableObject
     {
         // TODO(임시): 소화력 배수. 1라운드는 처음 하는 라운드라 쉽게(2026-12-23 플레이 테스트), 2라운드는 개발자 기록(1라운드보다 6% 느림)으로, 3라운드는 어림으로 정했다
         new PlaytestRound(0, 0.8f),
-        new PlaytestRound(20, 0.95f),   // TODO(임시): 틀린 채로 둘 때의 손해(보통 45점쯤)보다 작게
-        new PlaytestRound(20, 0.85f, bugChance: 0.6f),
+        new PlaytestRound(20, 0.95f, guests: true),   // TODO(임시): 틀린 채로 둘 때의 손해(보통 45점쯤)보다 작게
+        new PlaytestRound(20, 0.85f, bugChance: 0.6f, guests: true),
         new PlaytestRound(20, 1f, bugChance: 0.3f, race: true)
     };
     [Tooltip("주문 난이도 0·1·2·3·4단계를 몇 개씩 섞어서 한 묶음으로 내는가. 다 내면 다시 섞어서 이어 낸다")]
@@ -100,6 +104,8 @@ public class PlaytestRules : ScriptableObject
     [SerializeField] private WitchHungerNumbers witch = new WitchHungerNumbers();
     [Tooltip("라운드가 끝난 뒤 이만큼은 Enter를 받지 않는다(초). 치던 Enter가 결과 화면을 넘기지 않게")]
     [SerializeField, Min(0f)] private float resultHoldSeconds = 1f;   // TODO(임시)
+    [Tooltip("1라운드를 깨면 방이 숲으로 걷히는 모습이 보이게 결과 판을 이만큼 늦게 띄운다(초)")]
+    [SerializeField, Min(0f)] private float placeTurnSeconds = 1.2f;   // TODO(임시)
 
     [Header("샌드위치 점수: 맞게 넣은 키 수 × 키 점수 × 난이도 배수 × 별(4개 중 남은 것)")]
     [SerializeField, Min(0)] private int pointsPerKey = 10;
@@ -130,6 +136,7 @@ public class PlaytestRules : ScriptableObject
     public TicketBugNumbers Bug => bug;
     public TurtleRaceNumbers Race => race;
     public float ResultHoldSeconds => resultHoldSeconds;
+    public float PlaceTurnSeconds => placeTurnSeconds;
     public OrderStageNumbers StageNumbers => stageNumbers;
     public KeyPlanNumbers KeyPlan => keyPlan;
     public IReadOnlyList<PlaytestLevel> Levels => levels;

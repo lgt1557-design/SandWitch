@@ -2,8 +2,10 @@ using UnityEngine;
 
 // 1스테이지(숲)의 소리. 듣게만 하고 입력을 막지 않는다. 정보는 PlaytestRun에서 읽는다. (스테이지 기획서 8장 "장소의 흐름")
 //  - 바람: 1라운드를 시작하자마자 한 번, 그 뒤로 가끔
-//  - 조리대: 1라운드에서 게이지가 기준까지 오르면 타이핑 소리가 숲으로 바뀐다. 게이지가 내려가도 그대로이고, 지면 나무부터 다시
+//  - 조리대: 숲이 되면(StagePlace) 타이핑 소리가 숲으로 바뀐다
+//  - 1라운드: 널빤지가 바닥에 닿을 때, 방이 무너질 때 (RoomBoards가 알려 준다)
 //  - 새로 열린 칸의 뚜껑이 덜컹거릴 때, 튀어 오를 때 (CounterLidOpener가 알려 준다)
+//  - 마녀가 잘못 만든 샌드위치에 질색할 때 (WitchView가 알려 준다)
 //  - 벌레를 내쫓으면 "후", 이어서 그 벌레가 날아가는 소리. 무시해서 저절로 날아갈 때는 날아가는 소리만
 //  - 4라운드: 돌진을 시작할 때, 바퀴 수가 오를 때, 마녀가 깨며 콧물 방울이 터질 때
 public class ForestSounds : MonoBehaviour
@@ -11,12 +13,13 @@ public class ForestSounds : MonoBehaviour
     [SerializeField] private PlaytestRun run;
     [SerializeField] private TicketBugView bugs;
     [SerializeField] private WitchView witchView;
+    [Tooltip("조리대가 숲이 됐는지 알려 준다")]
+    [SerializeField] private StagePlace place;
+    [SerializeField] private RoomBoards room;
     [SerializeField] private CounterLidOpener lids;
 
     [Header("조리대")]
     [SerializeField] private CounterSkin forestSkin;
-    [Tooltip("1라운드에서 게이지가 이만큼 오르면 조리대가 숲이 된다 (0~1)")]
-    [SerializeField, Range(0f, 1f)] private float counterDoneAt = 0.75f;
 
     [Header("바람")]
     [SerializeField] private AudioClip wind;
@@ -24,12 +27,24 @@ public class ForestSounds : MonoBehaviour
     [Tooltip("바람이 부는 간격(초): 이 둘 사이에서 무작위")]
     [SerializeField] private Vector2 windEvery = new Vector2(9f, 18f);        // TODO(임시)
 
+    [Header("목조 방")]
+    [SerializeField] private AudioClip boardLand;
+    [Tooltip("타이핑하는 동안 여러 번 나므로 작게")]
+    [SerializeField, Range(0f, 1f)] private float boardVolume = 0.35f;        // TODO(임시)
+    [Tooltip("널빤지마다 높낮이를 이만큼 흔든다")]
+    [SerializeField, Range(0f, 0.5f)] private float boardPitch = 0.12f;       // TODO(임시)
+    [SerializeField] private AudioClip roomCollapse;
+
     [Header("칸의 뚜껑")]
     [SerializeField] private AudioClip lidRattle;
     [SerializeField] private AudioClip lidPop;
     [SerializeField, Range(0f, 1f)] private float lidVolume = 1f;             // TODO(임시)
     [Tooltip("뚜껑마다 높낮이를 이만큼 흔든다")]
     [SerializeField, Range(0f, 0.5f)] private float lidPitch = 0.06f;         // TODO(임시)
+
+    [Header("마녀")]
+    [Tooltip("잘못 만든 샌드위치에 질색할 때")]
+    [SerializeField] private AudioClip yuck;
 
     [Header("벌레 내쫓기")]
     [SerializeField] private AudioClip blow;
@@ -69,9 +84,6 @@ public class ForestSounds : MonoBehaviour
     private TicketBug chased;         // 이미 소리를 낸 벌레
     private float windIn;             // 다음 바람까지 남은 시간(초)
 
-    // 조리대가 숲이 됐는가. 마녀가 없는 때(첫 화면, 튜토리얼)는 목조 건물이다
-    public bool CounterIsForest => run.Witch != null && (run.RoundIndex > 0 || run.Witch.Peak >= counterDoneAt);
-
     private void Awake()
     {
         sources = new AudioSource[voices];
@@ -91,6 +103,9 @@ public class ForestSounds : MonoBehaviour
     {
         bugs.FlewOff += HearLeaving;
         witchView.BubblePopped += HearBubble;
+        witchView.Disliked += HearYuck;
+        room.BoardLanded += HearBoard;
+        room.Collapsed += HearCollapse;
         lids.Rattled += HearLidRattle;
         lids.Popped += HearLidPop;
     }
@@ -99,6 +114,9 @@ public class ForestSounds : MonoBehaviour
     {
         bugs.FlewOff -= HearLeaving;
         witchView.BubblePopped -= HearBubble;
+        witchView.Disliked -= HearYuck;
+        room.BoardLanded -= HearBoard;
+        room.Collapsed -= HearCollapse;
         lids.Rattled -= HearLidRattle;
         lids.Popped -= HearLidPop;
         if (CounterSkins.Active != null)
@@ -115,7 +133,7 @@ public class ForestSounds : MonoBehaviour
             Forget(turtle);
         }
         if (CounterSkins.Active != null)
-            CounterSkins.Active.Place = CounterIsForest ? forestSkin : null;
+            CounterSkins.Active.Place = place.CounterIsForest ? forestSkin : null;
         if (run.Witch == null || run.State != PlaytestState.Playing || run.IsPaused)
             return;
 
@@ -168,9 +186,18 @@ public class ForestSounds : MonoBehaviour
             Play(bubblePop);
     }
 
+    private void HearYuck() => Play(yuck);
+    private void HearCollapse() => Play(roomCollapse);
+
     private void HearLidRattle() => PlayLid(lidRattle);
     private void HearLidPop() => PlayLid(lidPop);
     private void PlayLid(AudioClip clip) => Play(clip, 0f, lidVolume, Random.Range(1f - lidPitch, 1f + lidPitch));
+
+    private void HearBoard()
+    {
+        if (!run.IsPaused)
+            Play(boardLand, 0f, boardVolume, Random.Range(1f - boardPitch, 1f + boardPitch));
+    }
 
     private void PlayFly(TicketBug bug, float delay)
     {
