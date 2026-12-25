@@ -43,11 +43,16 @@ public class SandwichModel : MonoBehaviour
     private MaterialPropertyBlock block;
     private float toast = -1f;
     private float burn;
+    private Transform spread;   // 뿌린 약초 소스와, 덮은 뒤 흘러내린 소스. 약초가 없으면 null
+    private Transform drip;
 
     // 지금 이 모형을 맡은 곳 (도마, 화덕). 아무도 안 맡으면 null
     public Object Holder { get; set; }
     // 옮겨지는 중이면 true. 맡은 곳은 이동이 끝날 때까지 자리를 잡지 않는다
     public bool Moving { get; private set; }
+
+    // 덮기 전에 뿌릴 약초 소스 (4라운드). 없으면 null
+    public HerbSauceLook.Sauce Sauce { get; set; }
 
     // 이 샌드위치의 모형. 없으면 null
     public static SandwichModel For(Sandwich sandwich) =>
@@ -209,6 +214,12 @@ public class SandwichModel : MonoBehaviour
         if (close)
         {
             float closeAt = after + (order.Count > 0 ? order.Count * look.DropStagger + look.DropSeconds : 0f);
+            if (Sauce != null)
+            {
+                float pourAt = after + order.Count * look.DropStagger;   // 재료 위에 마지막으로 뿌린다
+                closeAt = pourAt + look.DropSeconds;
+                Pour(pourAt, closeAt + look.FoldSeconds);
+            }
             Close(closeAt);
             end = closeAt + look.FoldSeconds + look.SettleSeconds;
         }
@@ -319,6 +330,30 @@ public class SandwichModel : MonoBehaviour
         foreach (PieceView piece in floating)
             if (!IsSauce(piece))
                 piece.Transform.localPosition = Vector3.Lerp(piece.Transform.localPosition, FloatPosition(piece, kinds), follow);
+    }
+
+    // ---------- 약초 소스 (4라운드) ----------
+
+    // pourAt초 뒤에 다른 소스처럼 옆으로 뿌려지고, 위 빵이 닿는 순간(shutAt)부터 윗빵 밑에서 흘러내린다.
+    // 흘러내리는 시간은 덮인 빵이 눌렸다 멈추는 시간 안이라 날아가는 것을 늦추지 않는다.
+    private void Pour(float pourAt, float shutAt)
+    {
+        spread = Instantiate(Sauce.spread, vegRoot).transform;
+        spread.localScale = Vector3.zero;   // 폭만 0이면 외곽선이 가는 선으로 보인다
+        spread.DOScale(1f, look.DropSeconds).SetEase(Ease.OutQuad).SetDelay(pourAt).From(new Vector3(0f, 1f, 1f), setImmediately: false);
+
+        drip = Instantiate(Sauce.drip, transform).transform;
+        drip.gameObject.SetActive(false);
+        DOVirtual.Float(0f, 1f, look.SettleSeconds, Flow).SetEase(Ease.OutCubic).SetDelay(shutAt).SetTarget(this)
+                 .OnComplete(() => spread.gameObject.SetActive(false));   // 이제 빵 속이라 안 보인다. 글자가 삐져나오지 않게 끈다
+    }
+
+    // 0 = 윗빵 밑에 맺힘, 1 = 다 흘러내림. 위쪽 끝은 제자리에 두고 아래로 늘어난다.
+    private void Flow(float amount)
+    {
+        drip.gameObject.SetActive(amount > 0f);
+        drip.localScale = new Vector3(1f, amount, 1f);
+        drip.localPosition = new Vector3(0f, look.VegBase + look.DripTop * (1f - amount), 0f);
     }
 
     // ---------- 덮기 ----------
@@ -500,5 +535,7 @@ public class SandwichModel : MonoBehaviour
                 piece.Transform.DOKill();
         if (vegRoot != null)
             vegRoot.DOKill();
+        if (spread != null)
+            spread.DOKill();
     }
 }

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b1b23b98783000478d12bf878e93b18, type: 3}
+  m_Name: HerbSauceLook
+  m_EditorClassIdentifier: Assembly-CSharp::HerbSauceLook
+  sauces:
+  - herb: 1
+    bin: {fileID: 8990704473179331290, guid: 80e545d883cc45642b469b2610527cd8, type: 3}
+    spread: {fileID: 5095257050115510742, guid: b6cd6cabd5d5dea4b8a118d858c972c7, type: 3}
+    drip: {fileID: 6622927328109284506, guid: 98ccd2cdbc782ab428ac8ab47e901f90, type: 3}
+  - herb: 2
+    bin: {fileID: 8275506042414234363, guid: f617e56f27ff3f14b86dc2687aa02c00, type: 3}
+    spread: {fileID: 5661556867091208878, guid: 755d29c707c8c024e99c010b6431d83c, type: 3}
+    drip: {fileID: 7271341422501331336, guid: 5076ce73109117a43bd67f63f663df73, type: 3}

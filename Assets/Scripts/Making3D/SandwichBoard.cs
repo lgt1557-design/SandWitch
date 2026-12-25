@@ -39,6 +39,7 @@ public class SandwichBoard : MonoBehaviour
     // 플레이어 도마: 다음에 보낼 샌드위치 하나에만 쓰고 비운다.
     public Vector3? SendTo { get; set; }        // packTarget 대신 날아갈 곳 (4라운드: 경주하는 동물)
     public System.Action Delivered { get; set; }   // 다 날아갔을 때 부른다
+    public HerbSauceLook.Sauce Sauce { get; set; } // 덮기 전에 뿌릴 약초 소스 (4라운드)
 
     private Sandwich shown;
     private SandwichModel model;
@@ -157,6 +158,8 @@ public class SandwichBoard : MonoBehaviour
         System.Action delivered = Delivered;
         SendTo = null;
         Delivered = null;
+        model.Sauce = Sauce;
+        Sauce = null;
         model.Send(player ? slide : Vector3.zero,
                    player ? shown.Confirmed : staffAmounts,
                    close: !meat, target, vanishAtEnd: !meat, delivered);

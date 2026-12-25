@@ -59,6 +59,7 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         public Text NameText;
         public Text AmountText;
         public bool Open = true;
+        public GameObject Extra;        // 재료가 아닌 것(약초 소스)이 담겨 있으면 그 모습. 재료 통의 일(뚜껑, 이름)은 이 칸을 건너뛴다
     }
 
     private readonly Dictionary<Key, Slot> slots = new Dictionary<Key, Slot>();
@@ -96,6 +97,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         IngredientZone source = prepTable.GetZone(zone);
         foreach (var pair in slots)
         {
+            if (pair.Value.Extra != null)
+                continue;
             bool open = source.TryGetBin(pair.Key, out _);
             if (pair.Value.Lid != null)
                 pair.Value.Lid.SetActive(!open);   // 닫힌 칸만 뚜껑을 덮는다
@@ -136,12 +139,42 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
 
     public void SetCell(Key key, string label, bool open, string amount = "")
     {
-        if (!slots.TryGetValue(key, out Slot slot))
+        if (!slots.TryGetValue(key, out Slot slot) || slot.Extra != null)
             return;
         slot.Open = open;
         slot.NameText.text = open ? label : "";
         slot.AmountText.text = open ? amount : "";
         slot.Label.gameObject.SetActive(visible && slot.NameText.text.Length > 0);
+    }
+
+    // 닫힌 칸을 열어 재료가 아닌 것을 담아 둔다 (4라운드의 약초 소스). 재료가 든 칸이면 그대로 둔다.
+    public void OpenExtra(Key key, string label, GameObject look)
+    {
+        if (!slots.TryGetValue(key, out Slot slot) || slot.Extra != null || prepTable.GetZone(zone).TryGetBin(key, out _))
+            return;
+        slot.Extra = Instantiate(look, slot.Bin);
+        slot.Open = true;
+        slot.Lid.SetActive(false);
+        slot.NameText.text = label;
+        slot.Label.gameObject.SetActive(visible);
+    }
+
+    public void CloseExtra(Key key)
+    {
+        if (!slots.TryGetValue(key, out Slot slot) || slot.Extra == null)
+            return;
+        Destroy(slot.Extra);
+        slot.Extra = null;
+        slot.Open = false;
+        slot.Lid.SetActive(true);
+        slot.NameText.text = "";
+        slot.Label.gameObject.SetActive(false);
+    }
+
+    public void PressExtra(Key key)
+    {
+        if (slots.TryGetValue(key, out Slot slot) && slot.Extra != null)
+            Press(slot);
     }
 
     public void Flash(Key key, bool right)

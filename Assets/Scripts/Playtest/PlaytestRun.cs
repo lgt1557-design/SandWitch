@@ -147,6 +147,7 @@ public class PlaytestRun : MonoBehaviour
     public float LessonSeconds => Time.time - lessonTime;   // 지금 안내가 뜬 뒤 지난 시간. 화면마다의 시범이 처음부터 시작하게
 
     public event Action Changed;   // 화면이 다시 그린다
+    public event Action<Herb> HerbPressed;   // 경주하는 동안 약초 키를 눌렀다. 이미 켜 둔 것을 다시 눌러도 알린다
 
     private void Start()
     {
@@ -625,7 +626,10 @@ public class PlaytestRun : MonoBehaviour
         if (Race == null || (key != SleepyKey && key != ZippyKey))
             return false;
         if (Race.Phase == RacePhase.Running)
+        {
             Herb = key == SleepyKey ? Herb.Sleepy : Herb.Zippy;
+            HerbPressed?.Invoke(Herb);
+        }
         return true;
     }
 

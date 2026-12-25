@@ -57,6 +57,8 @@ public class SandwichLook : ScriptableObject
     [SerializeField] private float joinOverlap = 0.006f;
     [SerializeField] private float vegBase = 0.054f;
     [SerializeField] private float maxSpan = 0.44f;
+    [Tooltip("덮은 뒤 흘러내리는 약초 소스의 위쪽 끝 높이(m). 아래 빵 자른 면에서 잰다")]
+    [SerializeField] private float dripTop = 0.066f;
 
     [Header("움직임")]
     [Tooltip("떠 있는 재료 중 가장 낮은 줄의 높이(m). 그 구역 맨 위 층에서 잰다")]
@@ -108,6 +110,7 @@ public class SandwichLook : ScriptableObject
     public float JoinOverlap => joinOverlap;
     public float VegBase => vegBase;
     public float MaxSpan => maxSpan;
+    public float DripTop => dripTop;
     public float FloatHeight => floatHeight;
     public float FloatTierGap => floatTierGap;
     public float OrderedLayerGap => orderedLayerGap;
