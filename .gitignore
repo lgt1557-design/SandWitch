@@ -145,3 +145,6 @@ crashlytics-build.properties
 
 # 소리 후보(VARCO 원본·듣기 페이지). 고른 것만 Assets/_Project/Audio에 넣는다
 /Docs/Sound/후보/
+/Docs/Sound/숲/원본/
+/Docs/Sound/숲/후보/
+/Docs/Sound/숲/듣기_*.html
