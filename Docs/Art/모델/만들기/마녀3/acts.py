@@ -47,8 +47,6 @@ def clear_loop(t,e=1):
     return dict(move=(0,0,.013*s*e),body=(-3*e,3*r*e,0),head=(-6*e,5*r*e,0),hands=both(FIST,e,(0,0,.030*s)),curl={'L':95*e,'R':95*e},plant=e<.01)
 def clear(t): return clear_loop(max(t-.3,0),env(t,3.4,.3,.35)),'joy'
 CLIPS={'idle':(IDLE,idle),'eat':(EAT+.3,lambda t:eat(min(t,EAT))),'urge':(4.0,urge),'content':(4.8,content),'yuck':(YUCK+.2,lambda t:yuck(min(t,YUCK))),'clear':(3.4,clear)}
-# 게임에 넣는 동작: 샌드위치가 닿는 때(HIT)를 기준으로 '앙'(MouthOpen)과 '오물오물'(Chew)을 나눈다. 되풀이하는 동작은 처음과 끝이 같다
+# 게임에 넣는 동작. 되풀이하는 동작은 처음과 끝이 같다. 먹는 동작과 질색하기는 meal.py의 MEAL
 GAME={'Idle':(IDLE,lambda t:idle(min(t,IDLE-1e-6))[0]),
-      'MouthOpen':(HIT,lambda t:eat(t)[0]), 'Chew':(EAT-HIT,lambda t:eat(HIT+t)[0]),
-      'Urge':(URGE,lambda t:urge_loop(t)), 'Content':(SWAY,lambda t:sway_loop(t)),
-      'Yuck':(YUCK,lambda t:yuck(t)[0]), 'Clear':(CLEAR*2,lambda t:clear_loop(t))}
+      'Urge':(URGE,lambda t:urge_loop(t)), 'Content':(SWAY,lambda t:sway_loop(t)), 'Clear':(CLEAR*2,lambda t:clear_loop(t))}

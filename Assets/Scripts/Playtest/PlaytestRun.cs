@@ -113,7 +113,7 @@ public class PlaytestRun : MonoBehaviour
     private RacePhase racePhase;   // 마지막으로 조리대를 맞춘 경주의 차례
     private readonly int[] roundHerbs = new int[3];   // 기록용: 마녀가 먹은 약초의 수 (Herb의 순서)
     private int roundNaps;                            // 기록용: 마녀가 잠든 횟수
-    private float lastBiteUntil;   // 이기는 샌드위치가 닿기를 이때까지 기다린다. 입에 닿은 뒤에는 다 씹는 때
+    private float lastBiteUntil;   // 이기는 샌드위치를 다 먹기를 이때까지 기다린다. 마지막 한 입 뒤에는 다 삼키는 때
 
     public PlaytestRules Rules => rules;
     public PlaytestState State { get; private set; } = PlaytestState.Thanks;
@@ -677,7 +677,7 @@ public class PlaytestRun : MonoBehaviour
             roundHerbs[(int)Herb]++;
         if (Witch.Fills(LastScore))
         {
-            // 게이지는 마녀가 먹는 순간 가득 찬다 (사용자, 2026-12-26)
+            // 게이지는 마녀가 마지막 한 입을 먹는 순간 가득 찬다 (사용자, 2026-12-26)
             LastBite = true;
             lastBiteUntil = Time.time + PlaytestRules.DeliveryLimitSeconds;
             return;
@@ -687,7 +687,7 @@ public class PlaytestRun : MonoBehaviour
             roundNaps++;
     }
 
-    // 이기는 샌드위치가 마녀의 입에 닿았다 (TurtleRaceView가 알려 준다). 다른 때 불러도 아무 일도 없다.
+    // 마녀가 이기는 샌드위치의 마지막 한 입을 베어 물었다 (TurtleRaceView가 알려 준다). 다른 때 불러도 아무 일도 없다.
     public void EatLastBite()
     {
         if (!LastBite || Witch.Result != FeedResult.None)

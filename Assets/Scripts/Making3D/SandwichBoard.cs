@@ -40,7 +40,7 @@ public class SandwichBoard : MonoBehaviour
     public Vector3? SendTo { get; set; }        // packTarget 대신 날아갈 곳 (4라운드: 경주하는 동물, 튜토리얼: 화면 밖)
     public bool SlideOut { get; set; }         // 날리지 않고 조리대 위를 미끄러뜨려 보낸다 (튜토리얼)
     public System.Action TookOff { get; set; }     // 날아가기 시작할 때 부른다
-    public System.Action Delivered { get; set; }   // 다 날아갔을 때 부른다
+    public System.Action<SandwichModel> Delivered { get; set; }   // 다 날아갔을 때 부른다. 받은 쪽이 맡지 않으면(Holder) 모형은 사라진다
     public HerbSauceLook.Sauce Sauce { get; set; } // 덮기 전에 뿌릴 약초 소스 (4라운드)
 
     private Sandwich shown;
@@ -157,15 +157,17 @@ public class SandwichBoard : MonoBehaviour
             model.Holder = null;   // 고기 구역: 화덕이 받아 간다 (화덕이 이번 프레임에 먼저 받았으면 그대로 둔다)
         Vector3 slide = transform.TransformVector(sendOffset);
         target = SendTo ?? target;
-        System.Action delivered = Delivered, tookOff = TookOff;
+        System.Action<SandwichModel> delivered = Delivered;
+        System.Action tookOff = TookOff;
         bool slideOut = SlideOut;
         SendTo = null;
         SlideOut = false;
-        Delivered = TookOff = null;
+        Delivered = null;
+        TookOff = null;
         model.Sauce = Sauce;
         Sauce = null;
         model.Send(player ? slide : Vector3.zero,
                    player ? shown.Confirmed : staffAmounts,
-                   close: !meat, target, vanishAtEnd: !meat, delivered, slideOut, tookOff);
+                   close: !meat, target, delivered, slideOut, tookOff);
     }
 }

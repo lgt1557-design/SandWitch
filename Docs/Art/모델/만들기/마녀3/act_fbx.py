@@ -11,16 +11,20 @@ print('LOG legs',_t,_q[:])
 whole=open('q/sleep_fbx.py',encoding='utf8').read(); cut=whole.index("apply((0,)*5); print('LOG clips'")
 exec(whole[:cut]); arm.animation_data_clear(); apply((0,)*5); bpy.context.view_layer.update()   # 앞서 구운 동작의 자세가 남지 않게
 from act import *; import acts
+# 샌드위치 뼈: 게임에서 샌드위치 모형이 이 뼈를 따라간다 (WitchMeal.cs)
+bpy.context.view_layer.objects.active=arm; bpy.ops.object.mode_set(mode='EDIT'); _b=arm.data.edit_bones.new('Food'); _b.head=(0,0,0); _b.tail=(0,.01,0); _b.parent=arm.data.edit_bones['Root']; _b.use_connect=False; bpy.ops.object.mode_set(mode='OBJECT'); pb=arm.pose.bones; pb['Food'].rotation_mode='QUATERNION'; bpy.context.view_layer.update()
+import meal; REST=pb['Food'].bone.matrix_local; ROOT=pb['Root'].bone.matrix_local
 class Skip(Act):                          # 방울과 물방울 뼈는 숨긴 채로 둔다
     pass
 hide={b.name:b.matrix_basis.copy() for b in pb if b.name=='Bubble' or b.name.startswith('Drop')}
 act=Act(arm)
-def bake(name,L_,fn):
+def bake(name,L_,fn,food=None):
     arm.animation_data_clear(); arm.animation_data_create(); arm.animation_data.action=bpy.data.actions.new(name); arm.animation_data.action.use_fake_user=True; last={}
     N=round(L_*FPS)
     for k in range(N+1):
         act.set(**fn(k/FPS))
         for n,m in hide.items(): pb[n].matrix_basis=m
+        if food: pb['Food'].matrix_basis=(act.G['Root']@ROOT.inverted()@REST).inverted()@I@food(k/FPS)
         for b in pb:
             q=b.rotation_quaternion
             if b.name in last and last[b.name].dot(q)<0: b.rotation_quaternion=-q
@@ -28,5 +32,6 @@ def bake(name,L_,fn):
             for c in ('location','rotation_quaternion','scale'): b.keyframe_insert(c,frame=k+1)
     print('LOG bake',name,N)
 for n,(L_,f) in acts.GAME.items(): bake(n,L_,f)
+for n,(L_,f,g) in meal.MEAL.items(): bake(n,L_,f,g)
 apply((0,)*5)
 exec(whole[whole.index("sc.frame_start=1"):])

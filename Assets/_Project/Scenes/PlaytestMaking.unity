@@ -11536,6 +11536,7 @@ MonoBehaviour:
   run: {fileID: 1868614930}
   bugs: {fileID: 1676403117}
   witchView: {fileID: 186416679}
+  meal: {fileID: 421434004}
   place: {fileID: 1156915353}
   room: {fileID: 920190798}
   lids: {fileID: 466788754}
@@ -11553,6 +11554,12 @@ MonoBehaviour:
   lidVolume: 1
   lidPitch: 0.06
   yuck: {fileID: 8300000, guid: 7d7ccfe3c54c91bc1960d673418a825b, type: 3}
+  bites:
+  - {fileID: 8300000, guid: c0fc2f60b6508484e827109758917d2e, type: 3}
+  - {fileID: 8300000, guid: 12d9c065c5802bf49a1e72be8ce5cd58, type: 3}
+  - {fileID: 8300000, guid: ee57f564b742a0b4eb644beaed47d863, type: 3}
+  biteVolume: 0.8
+  bitePitch: 0.06
   blow: {fileID: 8300000, guid: 0c277ce1c73324e4ebd3707e34a9a5e3, type: 3}
   flies:
   - {fileID: 8300000, guid: 24cd1e30ea81a1a4fbc3924671e4b5eb, type: 3}
@@ -11734,13 +11741,13 @@ MonoBehaviour:
   happyFrom: 0.75
   model: {fileID: 421433999}
   faceSlot: 1
+  meal: {fileID: 421434004}
   hungryTexture: {fileID: 2800000, guid: 50d21d51bb7d40e1ab2c5eda8ca77ea0, type: 3}
   normalTexture: {fileID: 2800000, guid: 5e9a704a6cc9b754ca0e9116d073d055, type: 3}
   happyTexture: {fileID: 2800000, guid: 7eae23ad9bac473a822b31aba21fb577, type: 3}
   sleepTexture: {fileID: 2800000, guid: 5517cfe797214abdbf1ca88eb01fa6c0, type: 3}
   wakeTexture: {fileID: 2800000, guid: 6552ef8e00644dde89fd4a192b8c1c4a, type: 3}
   yuckTexture: {fileID: 2800000, guid: 78754538cad7efc93aba127d75d11af7, type: 3}
-  yuckSeconds: 1.6
   blinkTexture: {fileID: 2800000, guid: 36b0bfd42ffc52e48b552f67a15a0c65, type: 3}
   biteTexture: {fileID: 2800000, guid: adf8ed05e62673d42ada00bf192f771d, type: 3}
   chewTexture: {fileID: 2800000, guid: 342e71f30847c9944b97083fd78cd90d, type: 3}
@@ -13028,6 +13035,37 @@ MonoBehaviour:
   m_EffectColor: {r: 0.1, g: 0.05, b: 0.03, a: 0.95}
   m_EffectDistance: {x: 2, y: -2}
   m_UseGraphicAlpha: 1
+--- !u!1 &215115970
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 215115971}
+  m_Layer: 0
+  m_Name: LeftoverDrop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &215115971
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 215115970}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -18.47219, y: 0.5107503, z: -17.13905}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 265520492}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &219229804
 GameObject:
   m_ObjectHideFlags: 0
@@ -16043,6 +16081,7 @@ Transform:
   - {fileID: 424829704}
   - {fileID: 230927226}
   - {fileID: 1109359827}
+  - {fileID: 215115971}
   m_Father: {fileID: 293150800}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &266010580
@@ -24309,6 +24348,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 325a981d043437e47b099401c205e6aa, type: 3}
       insertIndex: -1
       addedObject: {fileID: 421434001}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 325a981d043437e47b099401c205e6aa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 421434004}
   m_SourcePrefab: {fileID: 100100000, guid: 325a981d043437e47b099401c205e6aa, type: 3}
 --- !u!137 &421433999 stripped
 SkinnedMeshRenderer:
@@ -24347,6 +24389,25 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 325a981d043437e47b099401c205e6aa, type: 3}
   m_PrefabInstance: {fileID: 421433998}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &421434003 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8145332125081327469, guid: 325a981d043437e47b099401c205e6aa, type: 3}
+  m_PrefabInstance: {fileID: 421433998}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &421434004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 421434000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d87ebc534a196b249af606d936817a25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WitchMeal
+  food: {fileID: 421434003}
+  speed: 1
 --- !u!1 &422967516
 GameObject:
   m_ObjectHideFlags: 0
@@ -31969,15 +32030,16 @@ MonoBehaviour:
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   board: {fileID: 1441586494}
   witch: {fileID: 186416679}
+  meal: {fileID: 421434004}
   ticket: {fileID: 1536196257}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   hare: {fileID: 2071576606}
   turtle: {fileID: 416185484}
-  mouthPosition: {x: -742, y: 140}
-  dropX: -640
-  counterEdgeY: -76
+  dropPoint: {fileID: 215115971}
   dropSeconds: 0.6
   tossSeconds: 0.45
+  tossHeight: 0.35
+  halfSize: 0.72
   raceScene: {fileID: 1485037080}
   hareRunner: {fileID: 1234696733}
   turtleRunner: {fileID: 1191495019}
@@ -32008,8 +32070,6 @@ MonoBehaviour:
   walkInSeconds: 2.5
   droolColor: {r: 0.62, g: 0.86, b: 1, a: 1}
   darkColor: {r: 0.13, g: 0.1, b: 0.08, a: 1}
-  breadColor: {r: 0.87, g: 0.62, b: 0.32, a: 1}
-  fillingColor: {r: 0.5, g: 0.75, b: 0.3, a: 1}
   snoreVolume: 0.35
 --- !u!82 &598471582
 AudioSource:
@@ -60358,7 +60418,7 @@ Transform:
   m_GameObject: {fileID: 1109359826}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -18.118137, y: 1.7358538, z: -16.75}
+  m_LocalPosition: {x: -18.236647, y: 1.3363311, z: -16.687895}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

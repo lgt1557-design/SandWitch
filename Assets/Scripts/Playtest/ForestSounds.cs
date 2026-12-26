@@ -5,6 +5,7 @@ using UnityEngine;
 //  - 조리대: 숲이 되면(StagePlace) 타이핑 소리가 숲으로 바뀐다
 //  - 1라운드: 널빤지가 바닥에 닿을 때, 방이 무너질 때 (RoomBoards가 알려 준다)
 //  - 새로 열린 칸의 뚜껑이 덜컹거릴 때, 튀어 오를 때 (CounterLidOpener가 알려 준다)
+//  - 마녀가 샌드위치를 한 입 베어 물 때 (WitchMeal이 알려 준다)
 //  - 마녀가 잘못 만든 샌드위치에 질색할 때 (WitchView가 알려 준다)
 //  - 벌레를 내쫓으면 "후", 이어서 그 벌레가 날아가는 소리. 무시해서 저절로 날아갈 때는 날아가는 소리만
 //  - 먹히는 장면: 토끼의 놀람, 빵이 닫힐 때, 소스를 뿌릴 때, 꿀꺽 (EatenScene이 알려 준다)
@@ -14,6 +15,7 @@ public class ForestSounds : MonoBehaviour
     [SerializeField] private PlaytestRun run;
     [SerializeField] private TicketBugView bugs;
     [SerializeField] private WitchView witchView;
+    [SerializeField] private WitchMeal meal;
     [Tooltip("조리대가 숲이 됐는지 알려 준다")]
     [SerializeField] private StagePlace place;
     [SerializeField] private RoomBoards room;
@@ -47,6 +49,11 @@ public class ForestSounds : MonoBehaviour
     [Header("마녀")]
     [Tooltip("잘못 만든 샌드위치에 질색할 때")]
     [SerializeField] private AudioClip yuck;
+    [Tooltip("한 입 베어 물 때. 번갈아 낸다")]
+    [SerializeField] private AudioClip[] bites = new AudioClip[0];
+    [SerializeField, Range(0f, 1f)] private float biteVolume = 0.8f;         // TODO(임시)
+    [Tooltip("한 입마다 높낮이를 이만큼 흔든다")]
+    [SerializeField, Range(0f, 0.5f)] private float bitePitch = 0.06f;        // TODO(임시)
 
     [Header("벌레 내쫓기")]
     [SerializeField] private AudioClip blow;
@@ -90,6 +97,7 @@ public class ForestSounds : MonoBehaviour
     private AudioSource[] sources;
     private AudioSource windSource;   // 바람은 길어서 따로. 다시 시작을 연달아 해도 겹치지 않게
     private int nextSource;
+    private int nextBite;
     private WitchHunger heardWitch;   // 라운드마다 새로 생긴다: 바뀌면 새 라운드
     private TicketBug chased;         // 이미 소리를 낸 벌레
     private float windIn;             // 다음 바람까지 남은 시간(초)
@@ -114,6 +122,7 @@ public class ForestSounds : MonoBehaviour
         bugs.FlewOff += HearLeaving;
         witchView.BubblePopped += HearBubble;
         witchView.Disliked += HearYuck;
+        meal.Bitten += HearBite;
         room.BoardLanded += HearBoard;
         room.Collapsed += HearCollapse;
         lids.Rattled += HearLidRattle;
@@ -126,6 +135,7 @@ public class ForestSounds : MonoBehaviour
         bugs.FlewOff -= HearLeaving;
         witchView.BubblePopped -= HearBubble;
         witchView.Disliked -= HearYuck;
+        meal.Bitten -= HearBite;
         room.BoardLanded -= HearBoard;
         room.Collapsed -= HearCollapse;
         lids.Rattled -= HearLidRattle;
@@ -199,6 +209,12 @@ public class ForestSounds : MonoBehaviour
     }
 
     private void HearYuck() => Play(yuck);
+    private void HearBite()
+    {
+        if (bites.Length > 0)
+            Play(bites[nextBite++ % bites.Length], 0f, biteVolume, Random.Range(1f - bitePitch, 1f + bitePitch));
+    }
+
     private void HearCollapse() => Play(roomCollapse);
 
     private void HearEaten(EatenSound sound) => Play(sound switch

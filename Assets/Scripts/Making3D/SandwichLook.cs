@@ -98,6 +98,12 @@ public class SandwichLook : ScriptableObject
     // TODO(임시): 사용자 확인 전
     [SerializeField, Range(0.5f, 1f)] private float travelScale = 0.85f;
 
+    [Header("마녀가 베어 먹기")]
+    [Tooltip("입 모양 자국이 있는 셰이더 (Sandwich/Toon Prop Bitten). 한 입 먹으면 바꿔 끼운다")]
+    [SerializeField] private Shader bittenShader;
+    [Tooltip("베어 문 자리로 보이는 빵 속살")]
+    [SerializeField] private Color crumbColor = new Color(0.984f, 0.906f, 0.745f);
+
     [Header("굽기")]
     [Tooltip("구운 그림에 곱하는 색. 굽기 차이를 더 진하게 보이게 한다")]
     // TODO(임시): 구운 그림이 조명에 묻혀 옅어서 곱한다. 값은 사용자 확인 전
@@ -134,6 +140,8 @@ public class SandwichLook : ScriptableObject
     public float SlideOutPullSeconds => slideOutPullSeconds;
     public float FlyHeight => flyHeight;
     public float TravelScale => travelScale;
+    public Shader BittenShader => bittenShader;
+    public Color CrumbColor => crumbColor;
     public Color ToastTint => toastTint;
     public Color BurntColor => burntColor;
 

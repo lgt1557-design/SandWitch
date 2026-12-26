@@ -585,5 +585,7 @@ MonoBehaviour:
   slideOutPullSeconds: 0.14
   flyHeight: 0.4
   travelScale: 0.85
+  bittenShader: {fileID: 4800000, guid: 28ea42700ceddc04785e1bdb2360b4a5, type: 3}
+  crumbColor: {r: 0.984, g: 0.906, b: 0.745, a: 1}
   toastTint: {r: 1, g: 1, b: 1, a: 1}
   burntColor: {r: 0.3, g: 0.2, b: 0.15, a: 1}

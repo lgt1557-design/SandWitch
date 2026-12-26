@@ -25,8 +25,16 @@ public class SandwichModel : MonoBehaviour
         public int Layer = -1;   // 순서가 있는 주문: 쌓인 순서(구역마다 0부터). -1이면 종류마다 정해진 높이
     }
 
+    public const float Length = 0.62f;      // 바게트의 길이 (모형 1배에서 m)
+    private const float BiteDepth = 0.1f;   // U자 자국이 파고드는 깊이만큼 가장자리를 남긴다
     private const float FollowRate = 18f;   // 떠 있는 재료가 새 자리로 따라가는 빠르기 (재료가 늘고 줄 때만 움직인다)
     private static readonly Dictionary<Sandwich, SandwichModel> live = new Dictionary<Sandwich, SandwichModel>();
+    private static readonly Dictionary<Material, Material> bitten = new Dictionary<Material, Material>();   // 재질마다 하나씩 만들어 돌려쓴다
+    private static readonly int BiteAlongId = Shader.PropertyToID("_BiteAlong");
+    private static readonly int BiteAcrossId = Shader.PropertyToID("_BiteAcross");
+    private static readonly int BiteUpId = Shader.PropertyToID("_BiteUp");
+    private static readonly int BiteEdgeId = Shader.PropertyToID("_BiteEdge");
+    private static readonly int InsideColorId = Shader.PropertyToID("_InsideColor");
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
     private SandwichLook look;
@@ -446,12 +454,71 @@ public class SandwichModel : MonoBehaviour
         }
     }
 
+    // ---------- 베어 먹히기 (마녀의 손: WitchMeal) ----------
+
+    // share: 길이의 얼마만큼 먹혔나 (0~1). outward: 입에서 먼 끝이 x가 큰 쪽이면 1, 작은 쪽이면 -1
+    public void SetBites(float share, float outward)
+    {
+        float edge = (share - 0.5f) * Length - BiteDepth;
+        foreach (MeshRenderer part in GetComponentsInChildren<MeshRenderer>())
+        {
+            ReadLook(part);
+            part.sharedMaterial = Bitten(part.sharedMaterial);   // 덜 구워져 두 장을 겹친 재료는 아래 장만 남는다
+            Matrix4x4 inside = transform.worldToLocalMatrix * part.transform.localToWorldMatrix;
+            block.SetVector(BiteAlongId, inside.GetRow(0) * outward);
+            block.SetVector(BiteAcrossId, inside.GetRow(2));
+            block.SetVector(BiteUpId, inside.GetRow(1));
+            block.SetFloat(BiteEdgeId, edge);
+            Color crumb = look.CrumbColor;
+            crumb.a = bread.Contains(part) ? 1f : 0f;   // 재료는 제 색이 보인다
+            block.SetColor(InsideColorId, crumb);
+            part.SetPropertyBlock(null, 0);
+            part.SetPropertyBlock(block);
+        }
+    }
+
+    // 지금 모습 그대로의 껍데기를 하나 더 만든다 (남은 것을 둘로 나눌 때). 받은 쪽이 없앤다.
+    public Transform CopyLook()
+    {
+        Transform copy = new GameObject(name + " (나눈 것)").transform;
+        copy.SetPositionAndRotation(transform.position, transform.rotation);
+        copy.localScale = transform.localScale;
+        foreach (MeshRenderer part in GetComponentsInChildren<MeshRenderer>())
+        {
+            MeshRenderer twin = AddMesh(part.name, part.GetComponent<MeshFilter>().sharedMesh, copy, transform.InverseTransformPoint(part.transform.position));
+            twin.transform.rotation = part.transform.rotation;
+            Vector3 size = part.transform.lossyScale / transform.lossyScale.x;
+            twin.transform.localScale = size;
+            twin.sharedMaterials = part.sharedMaterials;
+            ReadLook(part);
+            twin.SetPropertyBlock(block);
+        }
+        return copy;
+    }
+
+    // 재질 칸에 따로 준 값이 있으면 그것을, 없으면 전체에 준 값을 읽는다
+    private void ReadLook(Renderer part)
+    {
+        part.GetPropertyBlock(block, 0);
+        if (block.isEmpty)
+            part.GetPropertyBlock(block);
+    }
+
+    private Material Bitten(Material whole)
+    {
+        if (whole.shader == look.BittenShader)
+            return whole;
+        if (!bitten.TryGetValue(whole, out Material eaten) || eaten == null)
+            bitten[whole] = eaten = new Material(whole) { shader = look.BittenShader };
+        return eaten;
+    }
+
     // ---------- 옮기기 (기획서 4.2) ----------
 
     // Enter 뒤: 빵과 재료가 slide만큼 옆으로 비키고 → 잠깐 멈췄다가 → 쌓이고(close면 덮이고) → 90도 돌며 작아지고 → target으로 날아간다.
     // slideOut이면 돌거나 날지 않고, 살짝 움츠렸다가 target까지 바닥을 미끄러진다.
-    // 다 날아간 뒤 vanishAtEnd이거나 아무도 맡지 않았으면 사라진다.
-    public void Send(Vector3 slide, IReadOnlyDictionary<IngredientData, int> confirmed, bool close, Vector3 target, bool vanishAtEnd, System.Action delivered = null, bool slideOut = false, System.Action tookOff = null)
+    // 다 날아가면 delivered로 이 모형을 넘긴다. 그 뒤에도 아무도 맡지 않았으면(Holder) 사라진다.
+    public void Send(Vector3 slide, IReadOnlyDictionary<IngredientData, int> confirmed, bool close, Vector3 target, System.Action<SandwichModel> delivered = null, bool slideOut = false, System.Action tookOff = null)
     {
         Moving = true;
         transform.DOKill();
@@ -477,8 +544,8 @@ public class SandwichModel : MonoBehaviour
         go.OnComplete(() =>
         {
             Moving = false;
-            delivered?.Invoke();
-            if (vanishAtEnd || Holder == null)
+            delivered?.Invoke(this);
+            if (Holder == null)
                 Vanish();
         });
     }

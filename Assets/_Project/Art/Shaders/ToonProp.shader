@@ -23,26 +23,7 @@ Shader "Sandwich/Toon Prop"
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
 
         HLSLINCLUDE
-        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-        TEXTURE2D(_BaseMap);
-        SAMPLER(sampler_BaseMap);
-        CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST;
-            half4 _BaseColor;
-            half4 _LitColor;
-            half4 _ShadeColor;
-            float _ShadeOffset;
-            half _ShadeEdge;
-            half _ShadeSoft;
-            half _ShadowStrength;
-            half _Gloss;
-            half _GlossSize;
-            half4 _OutlineColor;
-            float _OutlineWidth;
-        CBUFFER_END
-        struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
-        struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float2 uv : TEXCOORD1; float3 positionWS : TEXCOORD2; };
+        #include "ToonProp.hlsl"
         ENDHLSL
 
         Pass
@@ -54,34 +35,6 @@ Shader "Sandwich/Toon Prop"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
-
-            Varyings Vert(Attributes v)
-            {
-                Varyings o;
-                o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(o.positionWS);
-                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
-                o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
-                return o;
-            }
-
-            half4 Frag(Varyings i) : SV_Target
-            {
-                half3 n = normalize(i.normalWS);
-                #if defined(_MAIN_LIGHT_SHADOWS_SCREEN)
-                Light light = GetMainLight(ComputeScreenPos(TransformWorldToHClip(i.positionWS)));
-                #else
-                Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
-                #endif
-                half lit = smoothstep(_ShadeEdge - _ShadeSoft, _ShadeEdge + _ShadeSoft, dot(n, light.direction));
-                lit *= lerp(1, light.shadowAttenuation, _ShadowStrength);
-                half3 bright = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _LitColor.rgb;
-                half3 shade = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv + float2(_ShadeOffset, 0)).rgb * _ShadeColor.rgb;
-                half3 color = lerp(shade, bright, lit) * _BaseColor.rgb;
-                half shine = dot(n, SafeNormalize(light.direction + GetWorldSpaceNormalizeViewDir(i.positionWS)));
-                color += smoothstep(1 - _GlossSize, 1 - _GlossSize * 0.5, shine) * _Gloss * lit;
-                return half4(color, 1);
-            }
             ENDHLSL
         }
 
@@ -94,18 +47,6 @@ Shader "Sandwich/Toon Prop"
             HLSLPROGRAM
             #pragma vertex OutlineVert
             #pragma fragment OutlineFrag
-            // 화면에서 늘 같은 굵기로 보이게 밀어낸다 (Toon Character와 같다)
-            float4 OutlineVert(Attributes v) : SV_POSITION
-            {
-                float4 p = TransformObjectToHClip(v.positionOS.xyz);
-                float2 n = mul((float3x3)UNITY_MATRIX_VP, TransformObjectToWorldNormal(v.normalOS)).xy;
-                n.x *= _ScreenParams.x / _ScreenParams.y;
-                n = normalize(n + 1e-5);
-                n.x *= _ScreenParams.y / _ScreenParams.x;
-                p.xy += n * (_OutlineWidth * 2.0 / 1080.0) * p.w;
-                return p;
-            }
-            half4 OutlineFrag() : SV_Target { return half4(_OutlineColor.rgb, 1); }
             ENDHLSL
         }
 

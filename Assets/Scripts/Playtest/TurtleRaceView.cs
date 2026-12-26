@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,8 +10,8 @@ using UnityEngine.UI;
 //  - 4라운드: 3D 토끼와 거북이(RaceRunner)가 배경의 연못 둘레로 뛰어가 경주한다. 주문서 오른쪽에 약초 쪽지(HerbCard)를 띄운다
 //  - 장면(입장, 경주가 끝난 뒤)에서는 경주장 말고는 어두워진다
 //  - 동물이 자는 동안 코 고는 소리가 나서, 주문서를 보면서도 알 수 있다
-// 샌드위치가 어디로 날아갈지와, 닿은 뒤에 누가 얼마나 먹는지도 여기서 이어 준다(도마 → 마녀 → 동물). 글은 번역표(GameText)에서 읽는다.
-// TODO(임시): 날아가는 샌드위치는 동그라미를 겹친 그림, 코 고는 소리는 코드로 만든 것. 재미를 확인한 뒤에 제대로 만든다.
+// 샌드위치가 어디로 날아갈지와, 닿은 뒤에 누가 얼마나 먹는지도 여기서 이어 준다(도마 → 마녀의 손 WitchMeal → 동물). 글은 번역표(GameText)에서 읽는다.
+// TODO(임시): 코 고는 소리는 코드로 만든 것. 재미를 확인한 뒤에 제대로 만든다.
 [RequireComponent(typeof(RectTransform), typeof(AudioSource))]
 public class TurtleRaceView : MonoBehaviour
 {
@@ -19,6 +20,8 @@ public class TurtleRaceView : MonoBehaviour
     [Tooltip("완성한 샌드위치가 날아가는 도마 (야채 조리대)")]
     [SerializeField] private SandwichBoard board;
     [SerializeField] private WitchView witch;
+    [Tooltip("마녀가 두 손에 든 샌드위치 (마녀 모델)")]
+    [SerializeField] private WitchMeal meal;
     [Tooltip("약초 쪽지가 오른쪽에 붙는 주문서")]
     [SerializeField] private TicketView ticket;
     [SerializeField] private UiArt art;
@@ -26,14 +29,14 @@ public class TurtleRaceView : MonoBehaviour
     [Header("조리대 위, 마녀 앞 (화면 가운데가 0)")]
     [SerializeField] private CounterAnimal hare;
     [SerializeField] private CounterAnimal turtle;
-    [Tooltip("마녀의 입. 남긴 샌드위치가 여기서 날아온다")]
-    [SerializeField] private Vector2 mouthPosition = new Vector2(-742f, 140f);
-    [Tooltip("받아먹을 동물이 없는 라운드: 남긴 샌드위치가 떨어지는 가로 자리 (마녀와 게이지 사이)")]
-    [SerializeField] private float dropX = -640f;                     // TODO(임시)
-    [Tooltip("조리대 건너편 끝의 화면 높이. 떨어지는 샌드위치가 여기서부터 가려진다")]
-    [SerializeField] private float counterEdgeY = -76f;
+    [Tooltip("받아먹을 동물이 없는 라운드: 남긴 샌드위치가 떨어져 사라지는 자리. 조리대 건너편 끝의 뒤쪽 아래")]
+    [SerializeField] private Transform dropPoint;
     [SerializeField, Min(0.01f)] private float dropSeconds = 0.6f;    // TODO(임시)
     [SerializeField, Min(0.01f)] private float tossSeconds = 0.45f;   // TODO(임시)
+    [Tooltip("던진 조각이 그리는 포물선의 높이(m)")]
+    [SerializeField, Min(0f)] private float tossHeight = 0.35f;       // TODO(임시)
+    [Tooltip("둘로 나눈 조각 하나의 크기 (남은 것 = 1)")]
+    [SerializeField, Range(0.1f, 1f)] private float halfSize = 0.72f; // TODO(임시)
 
     [Header("경주장: 숲 배경의 연못 둘레. 배경을 바꾸면 같이 맞춘다 (월드 위치, 화면 오른쪽이 -x)")]
     [Tooltip("출발선과 두 동물을 담은 묶음. 경주하는 라운드에만 켠다")]
@@ -67,8 +70,6 @@ public class TurtleRaceView : MonoBehaviour
     [Header("모양 (임시)")]
     [SerializeField] private Color droolColor = new Color(0.62f, 0.86f, 1f);
     [SerializeField] private Color darkColor = new Color(0.13f, 0.1f, 0.08f);
-    [SerializeField] private Color breadColor = new Color(0.87f, 0.62f, 0.32f);
-    [SerializeField] private Color fillingColor = new Color(0.5f, 0.75f, 0.3f);
     [SerializeField, Range(0f, 1f)] private float snoreVolume = 0.35f;   // TODO(임시)
 
     private const float LessonSpread = 0.06f;       // 안내가 나올 라운드: 출발선에 겹치지 않게 거북이가 이만큼 뒤에 선다 (바퀴)
@@ -79,8 +80,7 @@ public class TurtleRaceView : MonoBehaviour
 
     private Image dim;
     private Sprite spotlight;
-    private RectTransform tosses;   // 날아가는 조각들
-    private RectTransform drops;    // 조리대 아래로 떨어지는 조각들. 조리대 뒤로 들어가면 잘린다
+    private readonly List<Transform> leftovers = new List<Transform>();   // 날아가거나 떨어지는 남은 것들
     private Image hareDrool;
     private Image turtleDrool;
     private Text hareWord;
@@ -119,12 +119,6 @@ public class TurtleRaceView : MonoBehaviour
         hareDrool = NewDrool();
         turtleDrool = NewDrool();
 
-        tosses = NewGroup("Tosses");
-        drops = NewGroup("Drops");
-        drops.sizeDelta = new Vector2(1920f, 1080f);
-        drops.pivot = new Vector2(0.5f, 0f);
-        drops.anchoredPosition = new Vector2(0f, counterEdgeY);
-        drops.gameObject.AddComponent<RectMask2D>();
         caption = NewText("Caption", transform, new Vector2(0f, -350f), 44);
         herbs = new HerbCard(transform, font, art, herbPictures);
 
@@ -174,7 +168,7 @@ public class TurtleRaceView : MonoBehaviour
     {
         run.Changed -= AimBoard;
         run.Changed -= HideRunners;
-        ClearTosses();
+        ClearLeftovers();
         Destroy(snoreClip);
         Destroy(spotlight.texture);
         Destroy(spotlight);
@@ -210,21 +204,45 @@ public class TurtleRaceView : MonoBehaviour
         bool wins = run.LastBite, naps = eater.Asleep;
         if (naps)
             witch.HoldNap();
+        bool Here() => run.Witch == eater && isActiveAndEnabled;   // 날아오는 동안 라운드가 끝나지 않았으면
         board.TookOff = () =>
         {
-            if (run.Witch == eater && isActiveAndEnabled && stars > 0)
-                witch.OpenWide();
+            if (Here())
+                meal.Reach();
         };
-        board.Delivered = () =>
+        board.Delivered = sandwich =>
         {
-            if (run.Witch == eater && isActiveAndEnabled)   // 날아오는 동안 라운드가 끝나지 않았으면
+            if (!Here())
+                return;
+            float left = 1f - (float)stars / PlaytestRules.MaxStars;
+            bool guests = run.Round.Guests;
+            meal.Eat(sandwich, new WitchMeal.Plan
             {
-                Share((float)stars / PlaytestRules.MaxStars, dislikes: !wins && !naps);
-                if (naps)   // 앞서 날아가던 샌드위치가 닿았을 때는 아직 잠들지 않는다
-                    witch.NapAfterSwallow();
-                if (wins)   // 앞서 날아가던 샌드위치가 아니라 이기는 그 샌드위치가 닿았을 때만
-                    run.EatLastBite();
-            }
+                Bites = stars,
+                Leaving = guests ? WitchMeal.Leaving.Toss : wins || naps ? WitchMeal.Leaving.Quiet : WitchMeal.Leaving.Drop,
+                LastBite = () =>
+                {
+                    if (guests && left <= 0f)
+                    {
+                        hare.Drool();
+                        turtle.Drool();
+                    }
+                    if (wins)
+                        run.EatLastBite();
+                },
+                LetGo = rest =>
+                {
+                    if (guests)
+                        TossHalves(rest, left);
+                    else
+                        Drop(rest.transform);
+                },
+                Done = () =>
+                {
+                    if (naps)
+                        witch.NapNow();
+                }
+            });
         };
     }
 
@@ -238,77 +256,53 @@ public class TurtleRaceView : MonoBehaviour
 
     // 마녀가 별의 비율만큼 먹고, 나머지는 토끼와 거북이가 반씩 먹는다. 둘이 없는 라운드에는 질색하며 조리대 아래로 떨어뜨린다.
     // 보여 주기만 한다: 마녀의 배는 이미 같은 비율의 점수로 찼고, 동물이 먹은 양은 아무것도 바꾸지 않는다. (구현 중 결정 2026-12-23)
-    private void Share(float eaten, bool dislikes)
+    private void TossHalves(SandwichModel rest, float left)
     {
-        witch.Bite(eaten > 0f);
-        float left = 1f - eaten;
-        if (!run.Round.Guests)
-        {
-            if (left > 0f)
-            {
-                if (dislikes)
-                    witch.Dislike();
-                Drop(left);
-            }
-        }
-        else if (left > 0f)
-        {
-            Toss(OnCanvas(hare.HandsPosition), left / 2f, () => hare.Eat(left));
-            Toss(OnCanvas(turtle.HandsPosition), left / 2f, () => turtle.Eat(left));
-        }
-        else
-        {
-            hare.Drool();
-            turtle.Drool();
-        }
+        Toss(rest.CopyLook(), hare.HandsPosition, () => hare.Eat(left));
+        Toss(rest.transform, turtle.HandsPosition, () => turtle.Eat(left));
     }
 
-    private void Toss(Vector2 to, float amount, Action arrived)
+    private void Toss(Transform piece, Vector3 to, Action arrived)
     {
-        RectTransform piece = NewLeftover(tosses, amount);
-        piece.anchoredPosition = mouthPosition;
-        piece.DORotate(new Vector3(0f, 0f, 360f), tossSeconds, RotateMode.FastBeyond360);
-        piece.DOJumpAnchorPos(to, 120f, 1, tossSeconds).SetEase(Ease.Linear).OnComplete(() =>
+        leftovers.Add(piece);
+        piece.DOScale(piece.localScale * halfSize, tossSeconds * 0.3f);
+        piece.DORotate(new Vector3(0f, 360f, 0f), tossSeconds, RotateMode.WorldAxisAdd).SetEase(Ease.Linear);
+        piece.DOJump(to, tossHeight, 1, tossSeconds).SetEase(Ease.Linear).OnComplete(() =>
         {
-            arrived?.Invoke();
+            arrived();
             Remove(piece);
         });
     }
 
-    // 입에서 옆으로 툭 떨어져 조리대 건너편 아래로 사라진다
-    private void Drop(float amount)
+    // 손에서 옆으로 툭 떨어져 조리대 건너편 아래로 사라진다
+    private void Drop(Transform piece)
     {
-        RectTransform piece = NewLeftover(drops, amount);
-        piece.anchorMin = piece.anchorMax = new Vector2(0.5f, 0f);
-        piece.anchoredPosition = mouthPosition - Vector2.up * counterEdgeY;
-        piece.DORotate(new Vector3(0f, 0f, -200f), dropSeconds, RotateMode.FastBeyond360).SetEase(Ease.InQuad);
-        piece.DOAnchorPosX(dropX, dropSeconds).SetEase(Ease.OutQuad);
-        piece.DOAnchorPosY(-80f, dropSeconds).SetEase(Ease.InBack).OnComplete(() => Remove(piece));
+        leftovers.Add(piece);
+        piece.DORotate(new Vector3(0f, 0f, 120f), dropSeconds, RotateMode.WorldAxisAdd).SetEase(Ease.InQuad);
+        piece.DOMoveX(dropPoint.position.x, dropSeconds).SetEase(Ease.OutQuad);
+        piece.DOMoveZ(dropPoint.position.z, dropSeconds).SetEase(Ease.OutQuad);
+        piece.DOMoveY(dropPoint.position.y, dropSeconds).SetEase(Ease.InBack).OnComplete(() => Remove(piece));
     }
 
-    private static void Remove(RectTransform piece)
+    private void Remove(Transform piece)
     {
+        leftovers.Remove(piece);
+        Clear(piece);
+    }
+
+    private static void Clear(Transform piece)
+    {
+        if (piece == null)
+            return;
         piece.DOKill();
         Destroy(piece.gameObject);
     }
 
-    private RectTransform NewLeftover(Transform parent, float amount)
+    private void ClearLeftovers()
     {
-        RectTransform piece = NewGroup("Leftover");
-        piece.SetParent(parent, false);
-        piece.localScale = Vector3.one * Mathf.Lerp(0.6f, 1.4f, amount);
-        Oval(piece, "Bottom", new Vector2(0f, -9f), new Vector2(64f, 20f), Shade(breadColor));
-        Oval(piece, "Filling", Vector2.zero, new Vector2(70f, 14f), fillingColor);
-        Oval(piece, "Top", new Vector2(0f, 11f), new Vector2(62f, 26f), breadColor);
-        return piece;
-    }
-
-    private void ClearTosses()
-    {
-        foreach (RectTransform piece in tosses)
-            Remove(piece);
-        foreach (RectTransform piece in drops)
-            Remove(piece);
+        foreach (Transform piece in leftovers)
+            Clear(piece);
+        leftovers.Clear();
     }
 
     // ---------- 그리기 ----------
@@ -329,7 +323,7 @@ public class TurtleRaceView : MonoBehaviour
             behind = run.WillTeach(PlaytestGuide.Race) ? LessonSpread : 0f;
             dimmed = race != null ? 1f : 0f;   // 4라운드는 어두운 입장 장면부터
             hareEaten = turtleEaten = 0;
-            ClearTosses();
+            ClearLeftovers();
             ShowRace(race != null);
             if (!run.Round.Guests)
                 HideCounter();
@@ -498,18 +492,6 @@ public class TurtleRaceView : MonoBehaviour
         tex.SetPixels(pixels);
         tex.Apply();
         return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
-    }
-
-    private static Color Shade(Color color) => Color.Lerp(color, Color.black, 0.18f);
-
-    private static void Oval(Transform parent, string ovalName, Vector2 position, Vector2 size, Color color) =>
-        TempUi.CreateImage(parent, ovalName, position, size, color).sprite = TempUi.Circle;
-
-    private RectTransform NewGroup(string groupName)
-    {
-        var group = (RectTransform)new GameObject(groupName, typeof(RectTransform)).transform;
-        group.SetParent(transform, false);
-        return group;
     }
 
     private Text NewWord(Transform parent, Vector2 position) => NewText("Word", parent, position, 26);
