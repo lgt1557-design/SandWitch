@@ -15798,6 +15798,8 @@ RectTransform:
   - {fileID: 835201965}
   - {fileID: 2041185464}
   - {fileID: 565359960}
+  - {fileID: 1103830570}
+  - {fileID: 408779082}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -23195,6 +23197,114 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 406576730}
   m_Mesh: {fileID: 3794657893871461691, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &408779081
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 408779082}
+  - component: {fileID: 408779083}
+  - component: {fileID: 408779084}
+  m_Layer: 0
+  m_Name: WitchTalk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &408779082
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 408779081}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &408779083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 408779081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c30f1ec88a9752848b5b78dc33cc2c1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WitchTalkView
+  run: {fileID: 1868614930}
+  witch: {fileID: 186416679}
+  meal: {fileID: 421434004}
+  fadeWhileClose:
+  - {fileID: 2039941727}
+  - {fileID: 1536196255}
+  - {fileID: 1676403115}
+  witchModel: {fileID: 421434002}
+  inTheWay:
+  - {fileID: 2014836593}
+  - {fileID: 1690801623}
+  - {fileID: 390084020}
+  - {fileID: 1509908398}
+  - {fileID: 1534820514}
+  - {fileID: 1728224987}
+  - {fileID: 1377531020}
+  - {fileID: 799029274}
+  - {fileID: 446433427}
+  - {fileID: 149210463}
+  - {fileID: 2052021517}
+  - {fileID: 1692019314}
+  counters:
+  - {fileID: 1794806247}
+  - {fileID: 757643204}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
+  distance: 2.25
+  height: 1.9
+  aside: 15
+  fieldOfView: 30
+  comeSeconds: 0.8
+  leaveSeconds: 0.4
+  wakeSeconds: 0.8
+  textColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
+  thinkPaper: {r: 0.8, g: 0.86, b: 0.93, a: 1}
+  textSize: 54
+--- !u!114 &408779084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 408779081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ab3904e3c29c304a9b95537a558f2c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TalkSounds
+  run: {fileID: 1868614930}
+  letters:
+  - {fileID: 8300000, guid: 7a4f2225562f16e45a5d4bd1f63c481f, type: 3}
+  - {fileID: 8300000, guid: 70721693ac93a7743b1416aefbd17e2d, type: 3}
+  - {fileID: 8300000, guid: 8b2202fd39c64c34ba256df8598588ee, type: 3}
+  volume: 0.5
+  every: 2
+  shake: 0.06
+  witchPitch: 1.2
+  mePitch: 0.9
+  quietPitch: 0.75
 --- !u!1 &410214158
 GameObject:
   m_ObjectHideFlags: 0
@@ -44495,6 +44605,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 565113205}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &757643204 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 15848254627247868, guid: 98f9f5259dcbb4042b891a326eddd2da, type: 3}
+  m_PrefabInstance: {fileID: 230927225}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &758584717
 GameObject:
   m_ObjectHideFlags: 0
@@ -60033,6 +60148,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1103548333}
   m_Mesh: {fileID: 2766266886106591235, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &1103830569
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1103830570}
+  - component: {fileID: 1103830571}
+  m_Layer: 0
+  m_Name: FaintScene
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1103830570
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1103830569}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1103830571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1103830569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5b7c53914f7c6d48a7f820437f38848, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaintScene
+  run: {fileID: 1868614930}
+  roll: 8
+  turn: {x: 1, y: 4}
+  drift: 0.25
+  zoom: 6
+  swaySeconds: 2.2
+  fallsAt: 0.68
+  fallRoll: 50
+  fallDrop: 0.5
 --- !u!1 &1104594011
 GameObject:
   m_ObjectHideFlags: 0
@@ -98065,6 +98237,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1794083082}
   m_Mesh: {fileID: -5306182915129498513, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!23 &1794806247 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5799133058249320556, guid: bdbf71d757ecda2478cb644f929a6c2d, type: 3}
+  m_PrefabInstance: {fileID: 228391248}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1797569303
 GameObject:
   m_ObjectHideFlags: 0
@@ -119369,6 +119546,7 @@ MonoBehaviour:
   panelTextSize: 46
   binButtonSize: {x: 170, y: 130}
   binButtonTextSize: 64
+  besideWitch: 560
 --- !u!1 &2046354498
 GameObject:
   m_ObjectHideFlags: 0

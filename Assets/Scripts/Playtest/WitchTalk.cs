@@ -1,0 +1,65 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public enum TalkVoice
+{
+    Tell,      // 해설. 검은 화면에 글만
+    Think,     // 주인공의 마음속 생각
+    Me,        // 주인공의 말
+    Witch,
+    Stranger   // 아직 이름을 모르는 마녀
+}
+
+// 마녀와 주인공의 대화 한 번: 줄들과, 지금 어느 줄의 몇 글자까지 나왔나. 언제 시작하고 끝낼지는 PlaytestRun이, 보여 주는 일은 WitchTalkView가 한다.
+// 대사는 번역표(GameText)에서 "talk.장면.번호.누가"로 시작하는 줄을 차례로 읽는다. 뒤에 붙일 수 있는 것: dark(검은 화면), happy(만족한 얼굴)
+public class WitchTalk
+{
+    public class Line
+    {
+        public TalkVoice Voice;
+        public bool Dark;
+        public bool Happy;
+        public string Text;
+    }
+
+    private readonly List<Line> lines;
+    private int index;
+    private float letters;
+
+    public WitchTalk(string scene) => lines = GameText.KeysUnder($"talk.{scene}.").Select(Read).ToList();
+
+    public bool IsEmpty => lines.Count == 0;
+    public Line Now => lines[index];
+    public int Letters => Mathf.Min((int)letters, Now.Text.Length);   // 지금 줄에서 나온 글자 수
+    public bool LineShown => Letters >= Now.Text.Length;
+
+    public void Tick(float seconds, float lettersPerSecond) => letters += seconds * lettersPerSecond;
+
+    // 나오는 중이면 줄 전체를, 다 나왔으면 다음 줄을 보인다. 더 없으면 false
+    public bool Next()
+    {
+        if (!LineShown)
+        {
+            letters = Now.Text.Length;
+            return true;
+        }
+        if (index + 1 >= lines.Count)
+            return false;
+        index++;
+        letters = 0f;
+        return true;
+    }
+
+    private static Line Read(string key)
+    {
+        string[] parts = key.Split('.');
+        return new Line
+        {
+            Voice = (TalkVoice)System.Enum.Parse(typeof(TalkVoice), parts[3], ignoreCase: true),
+            Dark = parts.Skip(4).Contains("dark"),
+            Happy = parts.Skip(4).Contains("happy"),
+            Text = GameText.Get(key)
+        };
+    }
+}

@@ -9,9 +9,12 @@ public enum PlaytestState
 {
     Thanks,        // 감사 인사만 뜬 화면
     Settings,      // 음악·조리대 스킨 고르기
+    Naming,        // 튜토리얼 앞: 주인공의 이름 적기
     ChooseBins,    // 확인용(chooseFreely): 칸 수 고르기
     ChooseRound,   // 확인용: 라운드 고르기. 고르면 바로 시작
     Playing,
+    Fainting,      // 튜토리얼을 마친 주인공이 어지러워하다 쓰러지는 장면 (FaintScene)
+    Talking,       // 마녀와 주인공의 대화 (Talk)
     RoundResult,   // 튜토리얼이나 라운드가 끝남. Enter로 다음 라운드
     Finished       // 마지막 라운드까지 깼거나 졌다. 깼으면 Enter로 첫 화면, 졌으면 그 라운드를 다시
 }
@@ -49,6 +52,7 @@ public enum EatenVictim
 
 // 조리대 플레이테스트 한 판의 진행 (기획서 3.3). 순수 타이핑 모드: 주문서가 하나씩 나오고 고기 → 야채만 한다.
 // 튜토리얼(9칸, 마녀 없이 주문만 정해진 수) → 1스테이지(12칸)의 라운드(규칙표의 Rounds)를 차례로 한다. 지면 그 라운드부터 다시 한다. (2026-12-24)
+// 1라운드 앞과 라운드를 이긴 뒤마다 마녀와 대화한다(WitchTalk). 지고 다시 할 때는 하지 않는다. (2026-12-26)
 // 어디까지 왔는지 저장해서, 껐다 켜면 그 라운드부터 이어 한다. 에디터에서 Choose Freely를 켜면 전처럼 칸 수와 라운드를 고른다.
 // 주문은 규칙표(OrdersByStage)의 개수대로 난이도를 섞어서 끝없이 낸다. 샌드위치를 먹여 마녀의 게이지(WitchHunger)를 가득 채우면 라운드를 깬다. (2026-12-23)
 // 설정과 고르기 말고는 모두 Enter로 넘긴다. 조리대에서 나갈 수 없다: 매장(ShopController) 없이 작업 화면 카메라가 가만히 있고 통이 뒤집혀 고기 ↔ 야채가 바뀐다.
@@ -81,6 +85,8 @@ public class PlaytestRun : MonoBehaviour
 
     private const string ProgressKey = "PlaytestProgress";   // 이어 할 라운드 번호 (1부터). 없으면 튜토리얼부터
 
+    private const string OpeningKey = "PlaytestOpening";     // 첫 대화를 이미 봤으면 1
+
     private ScorePace pace;   // 최근 초당 점수와 단계. 음악과 풍경이 같이 따른다
     private KeyPlan keyPlan;  // 이 칸 수의 키 연습 계획. 규칙을 끄면 null (완전 무작위)
     private readonly Dictionary<int, KeyPlan> keyPlans = new Dictionary<int, KeyPlan>();   // 칸 수마다. 다시 해도 이어서 센다
@@ -107,6 +113,9 @@ public class PlaytestRun : MonoBehaviour
     private float tutorialSeconds;   // 튜토리얼을 시작하고 지난 시간. 라운드의 시간은 마녀가 잰다
     private Sandwich lastSandwich;   // 마지막으로 확정한 조리대의 샌드위치. 완성되면 이것으로 점수를 낸다
     private int sandwichKeys;        // 그 샌드위치에 맞게 넣은 키 수 (두 조리대의 합)
+    private bool openingSeen;          // 첫 대화를 이미 봤다. 처음부터 시작하면 다시 본다
+    private Action afterTalk;          // 대화가 끝나면 이어서 할 일
+    private InputAction skipTalkAction;   // Tab: 대화 전체 건너뛰기
     private InputAction pauseAction;   // Esc: 게임 중 설정창 열고 닫기
     private InputAction chaseAction;   // Space: 벌레 내쫓기. 재료 키판에 없는 키라 따로 받는다
     private ZoneType? shownZone;   // 지금 보이는 조리대
@@ -146,6 +155,7 @@ public class PlaytestRun : MonoBehaviour
     public bool LastBite { get; private set; }       // 이기는 샌드위치를 보냈다. 승리는 정해졌고, 마녀가 다 먹으면 라운드가 끝난다. 그동안 시간과 소화가 멈춘다
     public int Served { get; private set; }          // 이 라운드에서 완성한 샌드위치 수 (누가 먹었든)
     public TicketBug Bug { get; private set; }   // 지금 조리대의 주문서에 붙은 벌레. 벌레가 없는 라운드면 null
+    public WitchTalk Talk { get; private set; }   // 지금 하는 대화. 대화하는 화면(Talking)이 아니면 null
     public PlaytestRound Round => rules.Rounds[RoundIndex];
     public PlaytestRound NextRound => InTutorial ? rules.Rounds[0] : RoundIndex + 1 < rules.Rounds.Count ? rules.Rounds[RoundIndex + 1] : null;
     public IReadOnlyList<PlaytestRecord> Records => records;
@@ -174,18 +184,15 @@ public class PlaytestRun : MonoBehaviour
         controller.ZoneSubmitted += OnZoneSubmitted;
         line.SandwichCompleted += OnSandwichCompleted;
         typingInput.EnterPressed += OnEnter;
+        openingSeen = PlayerPrefs.GetInt(OpeningKey, 0) > 0;
         typingInput.enabled = true;   // 매장이 없으므로 처음부터 켠다. 화면이 떠 있는 동안 재료 키는 조리하는 손이 무시한다
 
         // 시작하자마자 조리대 작업 화면 (구현 중 결정 2026-12-21). 첫 번째 칸 수의 통을 미리 놓아 둔다.
         prepTable.ApplyLayout(ZoneType.Meat, rules.Levels[0].MeatBins);
         prepTable.ApplyLayout(ZoneType.Vegetable, rules.Levels[0].VegetableBins);
         ShowCounter(ZoneType.Meat);
-        if (music != null)
-        {
-            if (startTrack != null)
-                music.StartWith(startTrack);
-            music.SetPlaying(true);
-        }
+        if (music != null && startTrack != null)
+            music.StartWith(startTrack);
         SetState(PlaytestState.Thanks);
     }
 
@@ -196,24 +203,33 @@ public class PlaytestRun : MonoBehaviour
         pauseAction.performed += _ => SetPaused(!IsPaused);
         chaseAction = new InputAction("PlaytestChaseBug", InputActionType.Button, TypingKeyLayout.BindingPath(TicketBug.ChaseKey));
         chaseAction.performed += _ => ChaseBug();
+        skipTalkAction = new InputAction("PlaytestSkipTalk", InputActionType.Button, "<Keyboard>/tab");
+        skipTalkAction.performed += _ =>
+        {
+            if (Keyboard.current == null || !Keyboard.current.altKey.isPressed)   // Alt+Tab으로 다른 창에 가는 것은 건너뛰기가 아니다
+                EndTalk();
+        };
     }
 
     private void OnEnable()
     {
         pauseAction.Enable();
         chaseAction.Enable();
+        skipTalkAction.Enable();
     }
 
     private void OnDisable()
     {
         pauseAction.Disable();
         chaseAction.Disable();
+        skipTalkAction.Disable();
     }
 
     private void OnDestroy()
     {
         pauseAction.Dispose();
         chaseAction.Dispose();
+        skipTalkAction.Dispose();
         if (IsPaused)
             Time.timeScale = 1f;
         if (controller != null)
@@ -241,6 +257,9 @@ public class PlaytestRun : MonoBehaviour
             FinishLesson();
         if (State == PlaytestState.Playing && Race != null && lessons.Count == 0)
             FollowRace();
+        if (State == PlaytestState.Fainting && StateSeconds >= rules.FaintSeconds)
+            StartStage(0);
+        Talk?.Tick(Time.deltaTime, rules.TalkLettersPerSecond);
         if (Working)
         {
             pace.Tick(Time.deltaTime);   // 설정창이 떠 있으면 시간이 멈춰 있다
@@ -332,7 +351,7 @@ public class PlaytestRun : MonoBehaviour
         SetState(PlaytestState.Thanks);
     }
 
-    // 설정 화면의 Start: 하던 곳이 있으면 그 라운드부터, 없으면 튜토리얼부터.
+    // 설정 화면의 Start: 하던 곳이 있으면 그 라운드부터, 없으면 이름을 적고 튜토리얼부터.
     private void StartGame()
     {
         if (FreeChoice)
@@ -347,19 +366,30 @@ public class PlaytestRun : MonoBehaviour
             StartStage(SavedRound - 1);
         }
         else
-            StartTutorial();
+            SetState(PlaytestState.Naming);
     }
 
     // 설정 화면의 New Game: 다른 사람이 이어서 하거나 처음부터 하고 싶을 때.
     public void NewGame()
     {
         if (State == PlaytestState.Settings && !FreeChoice)
-            StartTutorial();
+            SetState(PlaytestState.Naming);
+    }
+
+    // 이름을 적었다 (PlaytestNameField). 비워도 된다.
+    public void StartNamed(string playerName)
+    {
+        if (State != PlaytestState.Naming)
+            return;
+        PlayerName.Save(playerName);
+        StartTutorial();
     }
 
     private void StartTutorial()
     {
         learned.Clear();
+        openingSeen = false;
+        PlayerPrefs.DeleteKey(OpeningKey);
         LevelIndex = rules.TutorialLevel;
         PlanKeys();
         StartRound(0, tutorial: true);
@@ -387,6 +417,7 @@ public class PlaytestRun : MonoBehaviour
         if (State != PlaytestState.ChooseRound)
             return;
         PlanKeys();
+        openingSeen = false;   // 확인용: 1라운드를 고르면 첫 대화부터
         StartRound(roundIndex);
     }
 
@@ -437,11 +468,16 @@ public class PlaytestRun : MonoBehaviour
             case PlaytestState.Playing when InScene && !IsPaused:
                 Race.SkipScene();   // 다음 Update가 이어서 한다
                 break;
+            case PlaytestState.Fainting when StateSeconds >= rules.ResultHoldSeconds:
+                StartStage(0);
+                break;
+            case PlaytestState.Talking:
+                if (!Talk.Next())
+                    EndTalk();
+                break;
             case PlaytestState.Finished when ResultShown:
-                if (Cleared && FreeChoice)
-                    SetState(PlaytestState.ChooseBins);
-                else if (Cleared)
-                    ReturnToFirstScreen();
+                if (Cleared)
+                    StartTalk($"win{RoundNumber}", FreeChoice ? () => SetState(PlaytestState.ChooseBins) : ReturnToFirstScreen);
                 else
                 {
                     pace.Reset();
@@ -450,11 +486,48 @@ public class PlaytestRun : MonoBehaviour
                 break;
             case PlaytestState.RoundResult when ResultShown:
                 if (InTutorial)
-                    StartStage(0);
+                    SetState(PlaytestState.Fainting);
                 else
-                    StartRound(RoundIndex + 1);
+                    StartTalk($"win{RoundNumber}", () => StartRound(RoundIndex + 1));
                 break;
         }
+    }
+
+    // ---------- 마녀와의 대화 ----------
+
+    // 번역표에 이 장면의 대사가 없으면 바로 next를 한다.
+    private void StartTalk(string scene, Action next)
+    {
+        var talk = new WitchTalk(scene);
+        if (talk.IsEmpty)
+        {
+            next();
+            return;
+        }
+        Talk = talk;
+        afterTalk = next;
+        SetState(PlaytestState.Talking);
+    }
+
+    private void EndTalk()
+    {
+        if (State != PlaytestState.Talking || Time.frameCount == stateFrame)
+            return;
+        Action next = afterTalk;
+        Talk = null;
+        afterTalk = null;
+        next();
+    }
+
+    private void FinishOpening()
+    {
+        openingSeen = true;
+        if (!FreeChoice)
+        {
+            PlayerPrefs.SetInt(OpeningKey, 1);
+            PlayerPrefs.Save();
+        }
+        BeginRound();
     }
 
     // 시간이 다 됐을 때 치고 있던 Enter로 결과를 못 보고 넘어가지 않게 잠깐 기다린다.
@@ -465,10 +538,12 @@ public class PlaytestRun : MonoBehaviour
                                : !InTutorial && RoundIndex == 0 && Cleared ? rules.PlaceTurnSeconds : 0f;
     public EatenVictim Eaten => InTutorial || State is not (PlaytestState.RoundResult or PlaytestState.Finished) ? EatenVictim.None
                               : !Cleared ? EatenVictim.Player : Round.Race ? EatenVictim.Hare : EatenVictim.None;
+    // 마녀가 배불리 먹고 환호하는 중이다. 마지막 한 입부터 대화까지 마녀 앞에서 이어서 보여 준다 (WitchTalkView)
+    public bool WitchFull => !InTutorial && Cleared && Eaten == EatenVictim.None && State is PlaytestState.RoundResult or PlaytestState.Finished;
     public float StateSeconds => Time.time - stateTime;
     public bool ResultReady => StateSeconds >= ResultDelay;   // 결과 판을 띄울 때가 됐다
 
-    // 라운드를 준비하고 바로 첫 주문을 낸다.
+    // 라운드를 준비하고 바로 첫 주문을 낸다. 1라운드 앞에서는 마녀와 처음 만나는 대화부터 한다.
     private void StartRound(int index, bool tutorial = false)
     {
         RoundIndex = index;
@@ -498,6 +573,14 @@ public class PlaytestRun : MonoBehaviour
         pace.StartRound();
         if (TypingMeter.Active != null)
             TypingMeter.Active.Clear();   // 앞 라운드의 타수가 섞이지 않게
+        if (!tutorial && index == 0 && !openingSeen)
+            StartTalk("open", FinishOpening);
+        else
+            BeginRound();
+    }
+
+    private void BeginRound()
+    {
         SetState(PlaytestState.Playing);
         controller.EnterZone(ZoneType.Meat);
         if (InScene)
@@ -932,13 +1015,20 @@ public class PlaytestRun : MonoBehaviour
             Race = null;
             Herb = Herb.None;
         }
+        typingInput.enabled = state != PlaytestState.Naming;   // 이름을 적는 동안 타이핑 소리와 타수에 섞이지 않게
         stateFrame = Time.frameCount;
         stateTime = Time.time;
         if (state == PlaytestState.ChooseBins || state == PlaytestState.Thanks)
             pace.Reset();   // 새 판은 평소 가게와 보통 빠르기부터
         PauseMeter();
+        if (music != null)
+            music.SetPlaying(MusicOn, state == PlaytestState.Fainting ? rules.FaintSeconds : TalkHush);
         Changed?.Invoke();
     }
+
+    // 노래는 라운드를 시작할 때 처음부터 나오고, 대화가 시작되면 끊긴다(사용자, 2026-12-26). 설정 화면에서는 고르며 들어야 해서 나온다.
+    private const float TalkHush = 0.3f;
+    private bool MusicOn => State is not (PlaytestState.Thanks or PlaytestState.Naming or PlaytestState.Fainting or PlaytestState.Talking);
 
     // 지금 만들고 있나. 화면이나 안내를 읽거나 장면을 보는 동안은 아니다. 시간·소화·벌레와 타수 재기는 이때만 흐른다.
     private bool Working => State == PlaytestState.Playing && !InScene && !LastBite && lessons.Count == 0;

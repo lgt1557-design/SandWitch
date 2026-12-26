@@ -15,6 +15,7 @@ public static class GameText
 
     private static readonly List<string> languages = new List<string>();
     private static Dictionary<string, string[]> table;
+    private static readonly List<string> order = new List<string>();   // 번역표에 적힌 차례
     private static int current;
 
     public static event Action Changed;   // 언어가 바뀌었다. 글을 한 번만 쓰는 화면은 이때 다시 쓴다
@@ -33,6 +34,13 @@ public static class GameText
             return text;
         Debug.LogWarning($"[번역표] {key}가 없습니다.");
         return key;
+    }
+
+    // 이 말로 시작하는 줄들의 이름. 번역표에 적힌 차례대로 (대화의 줄들)
+    public static IEnumerable<string> KeysUnder(string prefix)
+    {
+        Load();
+        return order.FindAll(key => key.StartsWith(prefix, StringComparison.Ordinal));
     }
 
     public static string Get(string key, params object[] values) => string.Format(Get(key), values);
@@ -66,6 +74,7 @@ public static class GameText
         table = new Dictionary<string, string[]>();
         List<string[]> rows = ReadCsv(Resources.Load<TextAsset>(TablePath).text.TrimStart('\uFEFF'));
         languages.Clear();
+        order.Clear();
         for (int i = 1; i < rows[0].Length; i++)
             languages.Add(rows[0][i]);
         for (int i = 1; i < rows.Count; i++)
@@ -75,7 +84,9 @@ public static class GameText
             var texts = new string[languages.Count];
             for (int j = 0; j < texts.Length; j++)
                 texts[j] = j + 1 < rows[i].Length ? rows[i][j + 1].Replace("\\n", "\n") : "";
-            if (!table.TryAdd(rows[i][0], texts))
+            if (table.TryAdd(rows[i][0], texts))
+                order.Add(rows[i][0]);
+            else
                 Debug.LogWarning($"[번역표] {rows[i][0]}가 두 번 있습니다.");
         }
         string system = Application.systemLanguage == SystemLanguage.Korean ? "ko" : Fallback;

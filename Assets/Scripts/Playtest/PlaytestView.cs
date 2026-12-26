@@ -40,7 +40,11 @@ public class PlaytestView : MonoBehaviour
     private GameObject roundChoice;   // 라운드 버튼들과 Back
     private Text panelText;
     private bool waitingResult;   // 라운드는 끝났지만 결과 판을 아직 띄우지 않는다
+    [Tooltip("이긴 뒤 다가간 마녀의 얼굴을 가리지 않게 결과 판을 옆으로 비키는 거리")]
+    [SerializeField] private float besideWitch = 560f;
+
     private PlaytestSettings settings;
+    private PlaytestNameField nameField;
     private Button settingsButton;   // 플레이 중 위 왼쪽
     private Text backText;
     private Text hintText;   // "Press Enter to ..."
@@ -106,6 +110,8 @@ public class PlaytestView : MonoBehaviour
 
         panelText = NewPanelText("Text", panelTextColor);
         settings = PlaytestSettings.Create(panel.transform, font, 42, panelTextColor, run, art);
+        nameField = PlaytestNameField.Create(panel.transform, font, 54, panelTextColor, run);
+        nameField.gameObject.SetActive(false);
         BuildChoices();
         hintText = NewPanelText("Hint", hintColor);
     }
@@ -184,6 +190,8 @@ public class PlaytestView : MonoBehaviour
     {
         if (waitingResult && run.ResultReady)
             Refresh();
+        if (run.LastBite && settingsButton.gameObject.activeSelf)
+            settingsButton.gameObject.SetActive(false);   // 이때는 열리지 않고, 다가간 마녀를 가린다
     }
 
     private void Refresh()
@@ -197,18 +205,22 @@ public class PlaytestView : MonoBehaviour
         settingsButton.gameObject.SetActive(playing);
         progressTag.gameObject.SetActive(playing && run.InTutorial);
         progressText.text = GameText.Get("progress", run.OrderNumber, run.Rules.TutorialStages.Count);
-        dim.gameObject.SetActive(!playing && !waitingResult);
-        panel.gameObject.SetActive(!playing && !waitingResult);
+        bool showPanel = !playing && !waitingResult && run.State is not (PlaytestState.Talking or PlaytestState.Fainting);   // 대화는 WitchTalkView가, 쓰러지는 장면은 FaintScene이 보여 준다
+        dim.gameObject.SetActive(showPanel && !run.WitchFull);
+        panel.rectTransform.anchoredPosition = new Vector2(run.WitchFull ? besideWitch : 0f, 0f);
+        panel.gameObject.SetActive(showPanel);
         panelText.text = run.State switch
         {
             PlaytestState.Thanks => GameText.Get("thanks"),
             PlaytestState.Settings or PlaytestState.Playing => $"<b>{GameText.Get("settings.title")}</b>",
+            PlaytestState.Naming => GameText.Get("name.title"),
             PlaytestState.ChooseBins => GameText.Get("choose.bins"),
             PlaytestState.ChooseRound => GameText.Get("choose.round", run.Level.BinCount),
             PlaytestState.RoundResult or PlaytestState.Finished => BuildResult(),
             _ => ""
         };
         settings.gameObject.SetActive(run.State == PlaytestState.Settings || run.IsPaused);
+        nameField.gameObject.SetActive(run.State == PlaytestState.Naming);
         settings.ShowButtons(inGame: run.IsPaused);
         binChoice.SetActive(run.State == PlaytestState.ChooseBins);
         backText.text = GameText.Get("button.back");
@@ -217,8 +229,9 @@ public class PlaytestView : MonoBehaviour
         string next = run.State switch
         {
             PlaytestState.Thanks => "hint.continue",
-            PlaytestState.RoundResult => run.InTutorial ? "hint.meet" : "hint.next",
-            PlaytestState.Finished => run.Cleared ? "hint.again" : "hint.retry",
+            PlaytestState.Naming => "hint.name",
+            PlaytestState.RoundResult => run.InTutorial ? "hint.continue" : "hint.next",
+            PlaytestState.Finished => run.Cleared ? "hint.continue" : "hint.retry",
             _ => ""   // 설정과 칸 수는 버튼으로 (시작 전에는 Enter도 된다)
         };
         hintText.text = next != "" ? GameText.Get(next) : "";
@@ -247,9 +260,6 @@ public class PlaytestView : MonoBehaviour
         if (run.SecondsPerKey > 0f)
             sb.AppendLine(GameText.Get("result.speed", run.SecondsPerKey));
         sb.AppendLine(GameText.Get("result.score", run.RoundScore));
-
-        if (run.State == PlaytestState.Finished && run.Cleared)
-            sb.Append($"\n{GameText.Get("thanks")}");
         return sb.ToString();
     }
 }

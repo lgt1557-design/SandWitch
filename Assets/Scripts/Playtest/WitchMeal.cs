@@ -44,6 +44,7 @@ public class WitchMeal : MonoBehaviour
     [Tooltip("먹는 빠르기. 1이면 한 입에 0.45초, 네 입에 약 2.5초")]
     [SerializeField, Range(0.7f, 2f)] private float speed = 1f;   // TODO(임시). 더 느리면 이긴 판에서 남은 것을 던지기 전에 라운드가 끝난다 (PlaytestRules의 lastChewSeconds)
 
+    public bool Busy => reaching || plan != null;   // 받으려고 손을 내민 때부터 다 먹고 놓을 때까지
     public event Action Bitten;   // 한 입 베어 물었다 (소리)
 
     private Animator animator;

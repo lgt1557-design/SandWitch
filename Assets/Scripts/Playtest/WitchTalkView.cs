@@ -1,0 +1,243 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+// 대화창 (시안 A "마주 보기", Docs/UI/마녀대화창_시안.html). 앉아 있는 마녀에게 다가가고, 아래의 종이 한 장에 대사를 보여 준다.
+//  - 주인공은 화면에 나오지 않고 이름표로만 나온다: 마녀는 왼쪽, 주인공은 오른쪽
+//  - 이기는 샌드위치를 받을 때부터 다가가서, 먹고 환호하고 대화가 끝날 때까지 그 앞에 머문다
+//  - 마음속 생각은 기울인 글씨와 다른 종이색, 해설은 종이 없이 검은 화면에
+// 보여 주기만 한다. 어느 줄의 몇 글자까지인지는 PlaytestRun의 Talk에서 읽고, 넘기는 키도 PlaytestRun이 받는다.
+[RequireComponent(typeof(RectTransform))]
+public class WitchTalkView : MonoBehaviour
+{
+    [SerializeField] private PlaytestRun run;
+    [SerializeField] private WitchView witch;
+    [SerializeField] private WitchMeal meal;
+    [Tooltip("다가가는 동안 흐려져 사라지는 게임 화면의 UI. 끄면 먹는 순서가 멈추는 것이 있어 투명하게만 한다")]
+    [SerializeField] private GameObject[] fadeWhileClose = new GameObject[0];
+    [Tooltip("마녀 모델의 뿌리. 카메라가 이 앞으로 다가간다")]
+    [SerializeField] private Transform witchModel;
+    [Tooltip("조리대 위에 앉은 동물들. 다가가는 길을 가려 잠깐 숨긴다")]
+    [SerializeField] private Renderer[] inTheWay = new Renderer[0];
+    [Tooltip("조리대. 다 다가가면 카메라가 그 위를 지나와 뒷면의 테두리만 줄로 남아서 숨긴다")]
+    [SerializeField] private Renderer[] counters = new Renderer[0];
+    [SerializeField] private Font font;
+    [SerializeField] private UiArt art;
+
+    [Header("다가간 카메라 (마녀 모델에서, m)")]
+    [SerializeField, Min(0.1f)] private float distance = 2.25f;
+    [Tooltip("카메라의 높이. 얼굴이 대화창에 가리지 않게 얼굴보다 낮다")]
+    [SerializeField] private float height = 1.9f;
+    [Tooltip("마녀의 정면에서 옆으로 비켜난 각도. 마녀도 이만큼 돌아 카메라를 마주 본다. 첫 장면에서 방의 벽 밖이 보이지 않게")]
+    [SerializeField, Range(-90f, 90f)] private float aside = 15f;
+    [SerializeField, Range(10f, 90f)] private float fieldOfView = 30f;
+    [SerializeField, Min(0.01f)] private float comeSeconds = 0.8f;    // TODO(임시)
+    [Tooltip("대화가 끝나고 게임 화면으로 돌아오는 시간")]
+    [SerializeField, Min(0.01f)] private float leaveSeconds = 0.4f;   // TODO(임시)
+    [Tooltip("검은 화면이 걷히는 시간")]
+    [SerializeField, Min(0.01f)] private float wakeSeconds = 0.8f;    // TODO(임시)
+
+    [Header("모양")]
+    [SerializeField] private Color textColor = new Color(0.24f, 0.157f, 0.078f);
+    [SerializeField] private Color thinkPaper = new Color(0.8f, 0.86f, 0.93f);
+    [SerializeField, Min(1)] private int textSize = 54;
+
+    private Camera view;
+    private Vector3 homePosition;
+    private Quaternion homeRotation;
+    private float homeFov;
+    private float homeClip;
+    private const float CloseClip = 0.1f;   // 게임 카메라는 1.7m 안쪽을 그리지 않는다. 그대로 두면 마녀의 팔과 샌드위치가 잘린다
+    private Quaternion witchHome;   // 마녀가 앉은 방향
+    private bool talking;
+    private bool close;       // 마녀 앞에 가 있거나 가는 중
+    private CanvasGroup[] faded;
+    private float near;       // 0이면 게임 화면, 1이면 마녀 앞
+    private float darkness;
+
+    private Image black;
+    private GameObject box;
+    private Image paper;
+    private Text body;
+    private Text tell;        // 해설
+    private RectTransform tag;
+    private Text tagText;
+    private Text next;
+    private Text hint;
+
+    private void Awake()
+    {
+        view = Camera.main;
+        faded = new CanvasGroup[fadeWhileClose.Length];
+        for (int i = 0; i < faded.Length; i++)
+            if (!fadeWhileClose[i].TryGetComponent(out faded[i]))
+                faded[i] = fadeWhileClose[i].AddComponent<CanvasGroup>();
+        var rect = (RectTransform)transform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+
+        black = TempUi.CreateImage(transform, "Black", Vector2.zero, Vector2.zero, Color.black);
+        Stretch(black.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        tell = NewText(transform, "Tell", textSize, Color.white, TextAnchor.MiddleCenter);
+        Stretch(tell.rectTransform, Vector2.zero, Vector2.one, new Vector2(120f, 0f), new Vector2(-120f, 0f));
+
+        var boxRect = new GameObject("Box", typeof(RectTransform)).GetComponent<RectTransform>();
+        boxRect.SetParent(transform, false);
+        Stretch(boxRect, Vector2.zero, new Vector2(1f, 0f), new Vector2(135f, 33f), new Vector2(-135f, 342f));
+        box = boxRect.gameObject;
+        paper = TempUi.CreateImage(boxRect, "Paper", Vector2.zero, Vector2.zero, Color.white);
+        UiArt.Slice(paper, art.WidePaper);
+        Stretch(paper.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        body = NewText(boxRect, "Text", textSize, textColor, TextAnchor.UpperLeft);
+        body.lineSpacing = 1.15f;
+        Stretch(body.rectTransform, Vector2.zero, Vector2.one, new Vector2(84f, 40f), new Vector2(-84f, -66f));
+        next = NewText(boxRect, "Next", 33, new Color(0.54f, 0.35f, 0.2f), TextAnchor.LowerRight);
+        next.text = "Enter ▼";
+        Stretch(next.rectTransform, Vector2.zero, Vector2.one, new Vector2(84f, 42f), new Vector2(-60f, 0f));
+
+        Image tagImage = TempUi.CreateImage(boxRect, "NameTag", Vector2.zero, new Vector2(240f, 84f), Color.white);
+        UiArt.Slice(tagImage, art.Tag);
+        tag = tagImage.rectTransform;
+        tagText = NewText(tag, "Name", 42, textColor, TextAnchor.MiddleCenter);
+        Stretch(tagText.rectTransform, Vector2.zero, Vector2.one, new Vector2(0f, 0f), new Vector2(-6f, 0f));
+
+        hint = NewText(transform, "Hint", 30, Color.white, TextAnchor.MiddleRight);
+        hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = hint.rectTransform.pivot = Vector2.one;
+        hint.rectTransform.anchoredPosition = new Vector2(-30f, -20f);
+        hint.rectTransform.sizeDelta = new Vector2(700f, 50f);
+        var edge = hint.gameObject.AddComponent<Outline>();
+        edge.effectColor = new Color(0f, 0f, 0f, 0.8f);
+        edge.effectDistance = new Vector2(2f, -2f);
+
+        ShowBox(false);
+        black.enabled = false;
+    }
+
+    private Text NewText(Transform parent, string textName, int size, Color color, TextAnchor anchor)
+    {
+        Text text = TempUi.CreateText(parent, textName, Vector2.zero, Vector2.zero, size, anchor);
+        text.color = color;
+        text.supportRichText = false;   // 이름에 무엇을 적어도 그대로 보인다
+        if (font != null)
+            text.font = font;
+        return text;
+    }
+
+    private static void Stretch(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+    {
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.offsetMin = offsetMin;
+        rect.offsetMax = offsetMax;
+    }
+
+    // 게임 카메라를 옮기는 것들보다 나중에
+    private void LateUpdate()
+    {
+        WitchTalk talk = run.Talk;
+        bool shouldClose = talk != null || run.LastBite && (close || meal.Busy) || close && run.WitchFull;
+        if (shouldClose != close)
+            SetClose(shouldClose);
+        if (talk != null && !talking)
+            Begin(talk);
+        else if (talk == null && talking)
+            Finish();
+
+        if (talk != null)
+            Draw(talk);
+        else if (darkness > 0f)
+            Darken(0f);   // 검은 화면에서 건너뛰었다
+        MoveView();
+    }
+
+    private void Begin(WitchTalk talk)
+    {
+        talking = true;
+        if (talk.Now.Dark)
+            near = darkness = 1f;   // 검은 화면 뒤에서 이미 다가가 있다
+        hint.text = GameText.Get("talk.hint");
+        witch.SitForTalk();
+    }
+
+    private void Finish()
+    {
+        talking = false;
+        ShowBox(false);
+    }
+
+    private void SetClose(bool on)
+    {
+        close = on;
+        if (on && near <= 0f)
+        {
+            view.transform.GetPositionAndRotation(out homePosition, out homeRotation);
+            homeFov = view.fieldOfView;
+            homeClip = view.nearClipPlane;
+            witchHome = witchModel.rotation;
+        }
+        foreach (Renderer thing in inTheWay)
+            thing.forceRenderingOff = on;
+    }
+
+    private void ShowBox(bool on)
+    {
+        box.SetActive(on);
+        tell.enabled = hint.enabled = on;
+    }
+
+    private void Draw(WitchTalk talk)
+    {
+        WitchTalk.Line line = talk.Now;
+        bool told = line.Voice == TalkVoice.Tell;
+        bool byWitch = line.Voice is TalkVoice.Witch or TalkVoice.Stranger;
+        bool thinking = line.Voice == TalkVoice.Think;
+        ShowBox(true);
+        box.SetActive(!told);
+        tell.enabled = told;
+        string shown = line.Text.Substring(0, talk.Letters);
+        (told ? tell : body).text = shown;
+        body.fontStyle = thinking ? FontStyle.Italic : FontStyle.Normal;
+        paper.color = thinking ? thinkPaper : Color.white;
+        next.enabled = talk.LineShown;
+
+        tagText.text = line.Voice switch
+        {
+            TalkVoice.Witch => GameText.Get("talk.name.witch"),
+            TalkVoice.Stranger => GameText.Get("talk.name.stranger"),
+            _ => PlayerName.Shown
+        };
+        tag.sizeDelta = new Vector2(Mathf.Max(180f, tagText.preferredWidth + 70f), tag.sizeDelta.y);
+        tag.anchorMin = tag.anchorMax = tag.pivot = new Vector2(byWitch ? 0f : 1f, 1f);
+        tag.anchoredPosition = new Vector2(byWitch ? 60f : -60f, 58f);
+
+        if (byWitch)
+            witch.ShowTalkFace(line.Happy);
+        Darken(line.Dark ? 1f : 0f);
+    }
+
+    private void Darken(float target)
+    {
+        darkness = Mathf.MoveTowards(darkness, target, Time.deltaTime / wakeSeconds);
+        black.color = new Color(0f, 0f, 0f, Mathf.SmoothStep(0f, 1f, darkness));
+        black.enabled = darkness > 0f;
+    }
+
+    private void MoveView()
+    {
+        if (!close && near <= 0f)
+            return;
+        near = Mathf.MoveTowards(near, close ? 1f : 0f, Time.deltaTime / (close ? comeSeconds : leaveSeconds));
+        Quaternion facing = Quaternion.Euler(0f, aside, 0f) * witchHome;
+        Vector3 ahead = facing * Vector3.forward;
+        Vector3 at = witchModel.position + ahead * distance + Vector3.up * height;
+        float share = Mathf.SmoothStep(0f, 1f, near);
+        witchModel.rotation = Quaternion.Slerp(witchHome, facing, share);
+        foreach (CanvasGroup group in faded)
+            group.alpha = 1f - share;
+        foreach (Renderer counter in counters)
+            counter.forceRenderingOff = near >= 1f;
+        view.transform.SetPositionAndRotation(Vector3.Lerp(homePosition, at, share), Quaternion.Slerp(homeRotation, Quaternion.LookRotation(-ahead), share));
+        view.fieldOfView = Mathf.Lerp(homeFov, fieldOfView, share);
+        view.nearClipPlane = near > 0f ? CloseClip : homeClip;
+    }
+}

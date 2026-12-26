@@ -45,6 +45,7 @@ public class TypingMusic : MonoBehaviour
     private bool playing;
     private bool trackChanging;   // 곡을 바꾸는 중: 다 줄어들면 새 곡을 튼다
     private float master;         // 켜고 끌 때의 크기(0~1)
+    private float stopSeconds = 1f;   // 끌 때 줄어드는 시간
     private MusicTrack loadedTrack;
 
     public int GenreIndex { get; private set; }
@@ -88,11 +89,18 @@ public class TypingMusic : MonoBehaviour
     // 단계를 타수로 정하지 않고 밖에서 정한 것을 따른다 (플레이테스트: 초당 점수. 스킨 풍경과 같이 넘어가게).
     public void FollowStage(int stage) => followedStage = stage;
 
-    public void SetPlaying(bool on)
+    // fadeOut: 끌 때 줄어드는 시간(초). 안 정하면 켤 때와 같다. 줄어드는 중에 다시 끄면 더 짧은 쪽을 따른다
+    public void SetPlaying(bool on, float? fadeOut = null)
     {
+        float seconds = Mathf.Max(0.01f, fadeOut ?? fadeSeconds);
         if (on == playing)
+        {
+            if (!on)
+                stopSeconds = Mathf.Min(stopSeconds, seconds);
             return;
+        }
         playing = on;
+        stopSeconds = seconds;
         if (on && current == null)
             Begin(true);
     }
@@ -147,7 +155,7 @@ public class TypingMusic : MonoBehaviour
     private void Update()
     {
         bool audible = playing && !trackChanging;
-        master = Mathf.MoveTowards(master, audible ? 1f : 0f, Time.unscaledDeltaTime / fadeSeconds);
+        master = Mathf.MoveTowards(master, audible ? 1f : 0f, Time.unscaledDeltaTime / (playing ? fadeSeconds : stopSeconds));
         if (current == null)
             return;
         if (master <= 0f && (trackChanging || !playing))

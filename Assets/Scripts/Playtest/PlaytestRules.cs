@@ -109,6 +109,12 @@ public class PlaytestRules : ScriptableObject
     [Tooltip("1라운드를 깨면 방이 숲으로 걷히는 모습이 보이게 결과 판을 이만큼 늦게 띄운다(초)")]
     [SerializeField, Min(0f)] private float placeTurnSeconds = 1.2f;   // TODO(임시)
 
+    [Header("마녀와의 대화")]
+    [Tooltip("튜토리얼 뒤에 어지러워하다 쓰러지는 시간(초)")]
+    [SerializeField, Min(0.1f)] private float faintSeconds = 5f;   // TODO(임시)
+    [Tooltip("대사가 1초에 나오는 글자 수")]
+    [SerializeField, Min(1f)] private float talkLettersPerSecond = 30f;   // TODO(임시)
+
     [Header("샌드위치 점수: 맞게 넣은 키 수 × 키 점수 × 난이도 배수 × 별(4개 중 남은 것)")]
     [SerializeField, Min(0)] private int pointsPerKey = 10;
     [Tooltip("주문 난이도 0·1·2·3·4단계마다의 배수. 플레이 기록에서 키 하나에 걸린 시간의 비율")]
@@ -134,6 +140,8 @@ public class PlaytestRules : ScriptableObject
     public float ResultHoldSeconds => resultHoldSeconds;
     public float PlaceTurnSeconds => placeTurnSeconds;
     public float LastChewSeconds => lastChewSeconds;
+    public float FaintSeconds => faintSeconds;
+    public float TalkLettersPerSecond => talkLettersPerSecond;
     public const float DeliveryLimitSeconds = 8f;   // 보낸 샌드위치를 다 먹었다는 알림이 이만큼 안 오면 먹은 것으로 친다. 보통 5초쯤 걸린다
     public OrderStageNumbers StageNumbers => stageNumbers;
     public KeyPlanNumbers KeyPlan => keyPlan;

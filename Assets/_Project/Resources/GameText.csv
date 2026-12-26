@@ -15,12 +15,10 @@ button.back,뒤로,Back
 choose.bins,<b>통을 몇 개로 할까요?</b>\n마녀가 배부를 때까지 먹여 주세요!,<b>How many bins?</b>\nFeed the witch until she is full!
 choose.round,<b>몇 라운드를 할까요?</b>\n통 {0}개,<b>Which round?</b>\n{0} bins
 hint.continue,<b>Enter</b>를 눌러 계속,Press <b>Enter</b> to continue
-hint.meet,<b>Enter</b>를 눌러 마녀 만나기,Press <b>Enter</b> to meet the witch
 hint.next,<b>Enter</b>를 눌러 다음 라운드로,Press <b>Enter</b> to go to the next round
-hint.again,<b>Enter</b>를 눌러 한 번 더,Press <b>Enter</b> to play again
 hint.retry,<b>Enter</b>를 눌러 다시 도전,Press <b>Enter</b> to try again
 progress,샌드위치 {0}/{1},Sandwich {0}/{1}
-result.tutorial,<b><color=#3f7a1c>잘했어요! 이제 샌드위치를 만들 수 있어요!</color></b>\n\n키 하나에 <b>{0:F2}초</b>\n\n숲속에 <b>몹시 배고픈</b> 누군가가 있어요...,<b><color=#3f7a1c>Great! You can make sandwiches!</color></b>\n\nSpeed <b>{0:F2}s</b> per key\n\nSomeone is <b>very hungry</b> in the forest...
+result.tutorial,"<b><color=#3f7a1c>잘했어요! 이제 샌드위치를 만들 수 있어요!</color></b>\n\n키 하나에 <b>{0:F2}초</b>\n\n내일도 <b>맛있는 샌드위치</b>를 만들어요.","<b><color=#3f7a1c>Great! You can make sandwiches!</color></b>\n\nSpeed <b>{0:F2}s</b> per key\n\nMore <b>tasty sandwiches</b> tomorrow!"
 result.turtle,<color=#3f7a1c>거북이가 이겼어요! 숲 클리어!</color>,<color=#3f7a1c>The turtle wins! Forest clear!</color>
 result.hare,<color=#b03a2e>토끼가 경주에서 이겼어요...</color>,<color=#b03a2e>The hare won the race...</color>
 result.full,<color=#3f7a1c>마녀가 배불러요! 클리어!</color>,<color=#3f7a1c>She is full! Clear!</color>
@@ -226,3 +224,42 @@ name.Jig 1,지그 1,Jig 1
 name.Jig 2,지그 2,Jig 2
 name.Market 1,시장 1,Market 1
 name.Market 2,시장 2,Market 2
+hint.name,<b>Enter</b>를 눌러 시작,Press <b>Enter</b> to start
+name.title,<b>이름을 알려 주세요</b>,<b>What is your name?</b>
+talk.hint,Enter 다음  ·  Tab 건너뛰기,Enter: next  ·  Tab: skip
+talk.name.witch,모래,Morae
+talk.name.stranger,???,???
+talk.name.me,주인공,Me
+talk.open.01.tell.dark,무언가 몸을 짓누르는 듯한 느낌이 든다.,Something seems to be pressing down on you.
+talk.open.02.think.dark,(몸이 무겁다... 무언가 몸을 짓누르는 듯하다),(I feel so heavy... Something is pressing down on me.)
+talk.open.03.me,누... 누구세요?,Wh... who are you?
+talk.open.04.stranger,안녕? 난 모래라고 해. 네가 샌드위치를 잘 만든다고 해서 왔어.,"Hi! I'm Morae. I heard you make great sandwiches, so here I am."
+talk.open.05.me,"어... 자신 있는 편이긴 한데, 그래서요?","Uh... I'm pretty good at it, I guess. So?"
+talk.open.06.witch,만들어 줘.,Make me one.
+talk.open.07.me,지금이요?,Right now?
+talk.open.08.witch.happy,응!,Yep!
+talk.open.09.me,죄송하지만 그럴 수 없어요. 그보다 여긴 어떻게 들어오신...,"I'm sorry, but I can't. And how did you even get in he..."
+talk.open.10.me,?????,?????
+talk.open.11.witch,만들어 줘.,Make me one.
+talk.open.12.me,"저기, 샌드위치만 만들어 드리면 될까요?","Um, so I just need to make you sandwiches?"
+talk.open.13.witch.happy,응! 내가 만족할 때까지.,Yep! Until I'm satisfied.
+talk.open.14.me,알겠습니다.,Understood.
+talk.win1.01.think,"(샌드위치를 물 마시듯이 먹다니... 아니, 물도 저렇게는 못 먹지 않나?)","(She downs sandwiches like water... No, nobody even drinks water like that.)"
+talk.win1.02.think,(그보다 여긴 도대체 어디지?),(And where on earth am I?)
+talk.win1.03.me,저기... 이제 만족하셨죠?,"Um... you're satisfied now, right?"
+talk.win1.04.witch,전혀? 이제 겨우 허기가 가신걸? 하마터면 널 먹을 뻔했잖아.,"Not at all! I only just stopped starving. I almost ate you, you know."
+talk.win1.05.think,"(평범하고 행복한 가정에 태어나 열심히 일하고 드디어 내 가게를 차렸는데, 나에게 어째서 이런 일이...)","(I grew up in a happy, ordinary family, worked hard, and finally opened my own shop. Why me...?)"
+talk.win1.06.think,"(아니, 난 꼭 살아서 돌아간다.)","(No. I'm getting home alive, no matter what.)"
+talk.win1.07.witch,이제 실수는 안 돼! 실수하는 걸 보면 더 배고파져! 시작해!,No more mistakes! Watching you mess up makes me hungrier! Now start!
+talk.win2.01.witch.happy,제법인걸? 이제 배가 조금 찼어.,Not bad! Now I'm a little bit full.
+talk.win2.02.think,(조금? 그 많은 양이 도대체 어디로 사라지는 거지...?),(A little? Where does all that food even go...?)
+talk.win2.03.witch.happy,인사해! 여긴 내 친구들이야!,Say hello! These are my friends!
+talk.win2.04.witch,얘들이 호기심이 많아. 조금 귀찮을 수도 있어. 그래도 해치면 안 돼~ 시작해!,"They're very curious, so they might bug you a little. But don't you hurt them! Now start!"
+talk.win3.01.witch.happy,좋아! 좋아!,Good! So good!
+talk.win3.02.witch.happy,너희도 좋니? 더 먹고 싶지?,"You two like it too? You want more, don't you?"
+talk.win3.03.witch,경기를 할 거야. 지는 사람은...,Then let's have a race. And the loser...
+talk.win4.01.witch.happy,잘 먹었습니다!,Thanks for the meal!
+talk.win4.02.think,(헉... 헉... 팔이 떨어져 나가도록 미친 듯이 만들었다. 이제 만족했겠지?),"(Huff... huff... I worked until my arms nearly fell off. She must be satisfied now, right?)"
+talk.win4.03.me,저기... 이제 만족하셨을까요?,Um... are you satisfied now?
+talk.win4.04.witch.happy,응! 오늘은!,Yep! For today!
+talk.win4.05.me,오늘이요?,For today?

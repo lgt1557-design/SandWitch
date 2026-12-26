@@ -308,7 +308,7 @@ public class WitchView : MonoBehaviour
             meal.Stop();
         face.gameObject.SetActive(here);
         body.gameObject.SetActive(here);
-        if (here && run.Cleared && run.State != PlaytestState.Playing && run.Eaten == EatenVictim.None)
+        if (here && run.Cleared && run.State is PlaytestState.RoundResult or PlaytestState.Finished && run.Eaten == EatenVictim.None)
             Cheer();
         frame.gameObject.SetActive(here);
         if (!here)
@@ -513,6 +513,15 @@ public class WitchView : MonoBehaviour
         if (!still && run.Cleared && run.State != PlaytestState.Playing)
             Cheer();
     }
+
+    // 대화하는 동안(WitchTalkView): 환호를 멈추고 가만히 앉아 이쪽을 본다. 이때 이 화면은 꺼져 있어 얼굴은 대화가 정한다.
+    public void SitForTalk()
+    {
+        SitUp();
+        ShowTalkFace(false);
+    }
+
+    public void ShowTalkFace(bool happy) => ShowModelFace(happy ? happyTexture : normalTexture);
 
     public void ShowFace(Texture2D texture) => ShowModelFace(texture);
 
