@@ -1,5 +1,6 @@
 # 목조 방 (2026-12-25): 튜토리얼과 1라운드 시작의 배경. 시안 Docs/Art/시안/목조건물/2_문오른쪽_게임화면.png
-# 창 없이 막힌 나무 방에 문 하나. 게임 카메라가 고정이라 보이는 면만 만든다(천장 없음).
+# 창 없이 막힌 나무 방에 문 하나. 게임 카메라가 고정이라 보이는 면만 만든다.
+# 지붕(세모)과 뒤쪽(플레이어가 선 쪽)은 2026-12-26에 더했다. 눈뜨는 장면처럼 카메라가 움직일 때만 보인다. 시안 Docs/Art/시안/목조건물/지붕_뒤쪽_하늘_시안.html
 # 벽은 짧은 널빤지를 벽돌처럼 이음이 엇갈리게 쌓았다(사용자, 2026-12-25. 못과 ㄴㄱ자 이음은 뺌).
 # 벽과 바닥은 널빤지마다 따로 떨어진 물건이다: 1라운드의 75~100%에 위에서부터 하나씩 떨어지고 100%에 모두 무너진다.
 # 자리: x = 화면 오른쪽(s), y = 카메라 앞(d), z = 높이. 게임 카메라의 바닥 자리가 원점이라, Unity에서는
@@ -75,9 +76,14 @@ def uv_at(row, along, across):
     return (along / 6.0, (row + 0.05 + 0.9 * across) / ROWS)
 
 
+LEAN = [-math.inf]      # 이보다 앞쪽(카메라 쪽)은 여기서와 같은 만큼만 벌린다. None이면 벌리지 않는다
+
+
 def upright(p):
     """카메라가 19도 내려다봐서 똑바로 선 기둥도 화면에서는 아래로 모인다. 게임 카메라에서 곧게 보이게 가로 자리를 미리 벌려 둔다."""
-    far = lambda z: 0.9461 * p.y + 0.3239 * (2.75 - z)
+    if LEAN[0] is None:
+        return Vector(p)
+    far = lambda z: 0.9461 * max(p.y, LEAN[0]) + 0.3239 * (2.75 - z)
     return Vector((p.x * far(p.z) / far(1.2), p.y, p.z))
 
 
@@ -144,7 +150,7 @@ def seams(lo, hi, step, wobble):
     return [lo] + [lo + (hi - lo) * i / count + R(-wobble, wobble) for i in range(1, count)] + [hi]
 
 
-def planks(part, place, cuts, a0, a1, rows, normal, name=None):
+def planks(part, place, cuts, a0, a1, rows, normal, name=None, split=None):
     """널빤지를 나란히 깐다. 사이 틈으로 뒤의 검은 판이 보여 펜으로 그은 이음 선이 된다(굵기가 조금씩 다르다).
     place(결 방향, 가로지르는 방향, 뒤로) → 자리.
     name을 주면 널빤지마다 따로 떼어 만든다(바닥. 1라운드가 끝나면 하나씩 꺼진다).
@@ -155,7 +161,7 @@ def planks(part, place, cuts, a0, a1, rows, normal, name=None):
     for i in range(len(cuts) - 1):
         row = rnd.choice([r for r in rows if r != last])
         last, shift = row, R(0, 4)
-        ends = [0, steps]
+        ends = [0, *split(i), steps] if split else [0, steps]
         if name:
             part = Part()
         for k in range(steps):
@@ -228,7 +234,8 @@ above = [h for h in levels if h > DOOR_H + 0.1]
 stacked(back, [DOOR_H] + above, left - FRAME / 2, right + FRAME / 2, 1.42, (0, -1, 0), (1, 0, 0), "Env_Room_WallBack")
 stacked(lambda a, c, b: (-HALF - b, a, c), levels, SIDE, BACK, 1.25, (1, 0, 0), (0, 1, 0), "Env_Room_WallLeft")
 stacked(lambda a, c, b: (HALF + b, a, c), levels, SIDE, BACK, 1.25, (-1, 0, 0), (0, 1, 0), "Env_Room_WallRight")
-planks(None, lambda a, c, b: (c, a, -b), seams(-HALF, HALF, 0.42, 0.03), NEAR, BACK + 0.1, FLOOR, (0, 0, 1), "Env_Room_Floor")
+floor_cuts = seams(-HALF, HALF, 0.42, 0.03)
+planks(None, lambda a, c, b: (c, a, -b), floor_cuts, NEAR, BACK + 0.1, FLOOR, (0, 0, 1), "Env_Room_Floor")
 
 # ---------- 기둥과 들보 ----------
 for name, side in (("Left", -1), ("Right", 1)):
@@ -306,6 +313,80 @@ ring(right - 0.17, 0.98, 0.078, 0.013)
 p.box((right - 0.196, front - 0.06, 1.035), (right - 0.144, front + 0.005, 1.115), 2, IRON, 0.012)
 p.build("Env_Room_Door", (left, front, 0))
 
+# ---------- 뒤쪽과 지붕 ----------
+# 이름에 "Wall"을 쓰지 않는다: RoomBoards가 그 이름만 하나씩 떨어뜨린다. 여기 것은 100%에 모두 함께 무너진다(사용자, 2026-12-26).
+REAR, EAVE, RIDGE, REACH = -1.7, 2.955, 1.7, 4.2      # 뒤쪽 벽, 처마 높이, 처마에서 마룻대까지, 지붕의 절반 너비
+
+
+def join(prefix):
+    """안 보이는 뒤쪽 벽은 한 줄씩 한 덩어리로 묶어 조각 수를 줄인다."""
+    lines = {}
+    for ob in bpy.data.objects:
+        if ob.name.startswith(prefix):
+            lines.setdefault(round(ob.location.z, 2), []).append(ob)
+    for line in lines.values():
+        bpy.ops.object.select_all(action="DESELECT")
+        for ob in line:
+            ob.select_set(True)
+        bpy.context.view_layer.objects.active = line[0]
+        if len(line) > 1:
+            bpy.ops.object.join()
+
+
+def beam(a, b, wide, tall, row, name, up=(0, 0, 1)):
+    """a에서 b까지 비스듬한 각재. up 쪽이 윗면이다"""
+    a, b, up = Vector(a), Vector(b), Vector(up)
+    x = (b - a).normalized()
+    y = up.cross(x).normalized()
+    z = x.cross(y)
+    turn = lambda q: x * q.x + y * q.y + z * q.z
+    p = Part()
+    p.box((0, -wide / 2, -tall), ((b - a).length, wide / 2, 0), 0, row)
+    p.v, p.n = [a + turn(q) for q in p.v], [turn(q) for q in p.n]
+    p.build(name, (a + b) / 2)
+
+
+LEAN[0] = NEAR
+planks(None, lambda a, c, b: (c, a, -b), floor_cuts, REAR - 0.05, NEAR, FLOOR, (0, 0, 1), "Env_Room_FloorRear")
+for name, side in (("Left", -1), ("Right", 1)):
+    p = Part()
+    a, b = sorted((side * (HALF + 0.12), side * (HALF - 0.16)))
+    p.box((a, REAR, BEAM[0]), (b, NEAR, BEAM[1]), 1, POST[1])
+    p.build("Env_Room_SideBeamRear" + name)
+LEAN[0] = SIDE
+for name, side in (("Left", -1), ("Right", 1)):
+    stacked(lambda a, c, b: (side * (HALF + b), a, c), levels, REAR, SIDE, 1.25, (-side, 0, 0), (0, 1, 0), "Env_Room_Rear" + name)
+    join("Env_Room_Rear" + name)
+    p = Part()
+    a, b = sorted((side * HALF, side * (HALF - 0.27)))
+    p.box((a, REAR - 0.02, -0.02), (b, REAR + 0.24, BEAM[0] + 0.02), 2, POST[0])
+    p.build("Env_Room_PostRear" + name)
+p = Part()
+p.box((-HALF, REAR - 0.02, BEAM[0]), (HALF, REAR + 0.2, BEAM[1]), 0, POST[2])
+p.build("Env_Room_BeamRear")
+stacked(lambda a, c, b: (a, REAR - b, c), levels, -HALF, HALF, 1.42, (0, 1, 0), (1, 0, 0), "Env_Room_RearBoard")
+join("Env_Room_RearBoard")
+
+LEAN[0] = None
+slope, start, stop = math.hypot(REACH, RIDGE), REAR - 0.1, BACK + 0.15
+for name, side in (("Left", -1), ("Right", 1)):
+    along, down = Vector((-side * REACH, 0, RIDGE)) / slope, Vector((-side * RIDGE, 0, -REACH)) / slope
+    # 한 줄을 세 토막으로, 이음은 줄마다 엇갈리게
+    planks(None, lambda a, c, b: tuple(Vector((side * REACH, start + a, EAVE)) + along * c - down * b), seams(0, slope, 0.36, 0.02), 0, stop - start,
+           WALL[2:], tuple(down), "Env_Room_Roof" + name, lambda i: ((3, 7), (2, 5), (4, 8), (3, 6))[i % 4])
+    for i in range(7):
+        y = REAR + 0.35 + i * 1.58
+        beam((side * REACH, y, EAVE), (0, y, EAVE + RIDGE), 0.15, 0.17, POST[i % 3], f"Env_Room_RoofRafter{name}{i}", -down)
+beam((0, start, EAVE + RIDGE - 0.02), (0, stop, EAVE + RIDGE - 0.02), 0.22, 0.3, POST[1], "Env_Room_RoofRidgeBeam")
+for name, y, way in (("Back", BACK, 1), ("Rear", REAR, -1)):      # 앞뒤의 세모 벽
+    steps = [EAVE - 0.01] + [EAVE + 0.245 * k for k in range(1, 7)]
+    for k in range(6):
+        wide = REACH * (1 - (steps[k] - EAVE) / RIDGE) - 0.02
+        stacked(lambda a, c, b: (a, y + way * b, c), steps[k:k + 2], -wide, wide, 1.42, (0, -way, 0), (1, 0, 0), "Env_Room_Gable" + name)
+    wide = REACH * (1 - (steps[6] - EAVE) / RIDGE) - 0.02
+    stacked(lambda a, c, b: (a, y + way * b, c), [steps[6], EAVE + RIDGE], -wide, wide, 1.42, (0, -way, 0), (1, 0, 0), "Env_Room_Gable" + name)
+join("Env_Room_GableRear")
+
 # ---------- 저장 ----------
 MAT.use_nodes = True
 tex = MAT.node_tree.nodes.new("ShaderNodeTexImage")
@@ -374,9 +455,10 @@ e, o = black.node_tree.nodes.new("ShaderNodeEmission"), black.node_tree.nodes.ne
 e.inputs[0].default_value = (0.0116, 0.0065, 0.0044, 1)
 black.node_tree.links.new(e.outputs[0], o.inputs[0])
 for ob in list(sc.objects):
-    if any(k in ob.name for k in ("Wall", "Floor", "SideBeam")):
+    above = any(k in ob.name for k in ("Roof", "Gable", "Rear"))      # 지붕과 뒤쪽은 그림자를 끈다. 켜면 방 전체가 그늘진다
+    if above or any(k in ob.name for k in ("Wall", "Floor", "SideBeam")):
         ob.visible_shadow = False
-    if any(k in ob.name for k in ("Wall", "Floor")):
+    if above or any(k in ob.name for k in ("Wall", "Floor")):
         continue
     hull = ob.copy()                            # 외곽선: 뒤집은 껍데기를 화면에서 1.3픽셀만큼 부풀린다
     hull.data = ob.data.copy()

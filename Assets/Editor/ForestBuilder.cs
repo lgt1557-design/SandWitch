@@ -14,6 +14,7 @@ public static class ForestBuilder
     private const string Folder = "Assets/_Project/Art/Env/Forest/";
     private const string RootName = "Forest";
     private const string AirName = "ForestAir";   // 햇살과 떠다니는 잎
+    private const string SkyName = "ForestSky";   // 하늘 그림과 줄기 꼭대기의 잎
     private static readonly Vector2 Sun = new Vector2(6f, 16f);   // 빛줄기가 퍼져 나오는 곳 (화면 오른쪽으로 s, 높이)
     private static readonly Vector3 Eye = new Vector3(-19.9f, 0f, -12.75f);   // 게임 카메라가 선 자리 (바닥)
     private static readonly Vector2 PondCenter = new Vector2(0f, 9.29f);      // 4라운드에 도는 자리(TurtleRaceView)와 맞춘 것
@@ -335,6 +336,56 @@ public static class ForestBuilder
         mesh = new Mesh { name = "FallingLeaf", vertices = points.ToArray(), normals = normals.ToArray(), uv = new Vector2[points.Count], triangles = triangles.ToArray() };
         AssetDatabase.CreateAsset(mesh, path);
         return mesh;
+    }
+
+    // ---------- 하늘 ----------
+
+    // 마녀에게 다가갈 때만 보인다: 숲 뒤에 세운 하늘 그림 한 장과, 위가 잘린 줄기를 덮는 잎. (사용자, 2026-12-26)
+    // 게임 화면은 그대로다: 거기서 보이는 높이의 그림은 카메라의 배경색과 같다. 지어진 숲의 줄기를 보고 씌우니, 숲을 다시 지으면 이것도 다시 짓는다.
+    [MenuItem("Sandwich/숲 하늘 짓기")]
+    public static void BuildSky()
+    {
+        GameObject forest = GameObject.Find(RootName);
+        if (EditorApplication.isPlaying || forest == null)
+        {
+            Debug.LogWarning("[숲] Play를 끄고, 숲을 먼저 지은 뒤 실행하세요.");
+            return;
+        }
+        random = new System.Random(31);
+        parts = AssetDatabase.LoadAllAssetsAtPath(Folder + "Env_Forest.fbx").OfType<Mesh>().ToDictionary(m => m.name);
+        GameObject old = GameObject.Find(SkyName);
+        if (old != null)
+            Object.DestroyImmediate(old);
+        root = new GameObject(SkyName).transform;
+
+        Vector3 middle = At(-2f, 26f, 6.5f);
+        MeshRenderer board = Put(Resources.GetBuiltinResource<Mesh>("Quad.fbx"), SkyMaterial(), middle, new Vector3(52f, 13f, 1f), 180f, false);
+        board.name = "Sky";
+        board.receiveShadows = false;
+
+        foreach (MeshFilter trunk in forest.GetComponentsInChildren<MeshFilter>().Where(f => f.name.StartsWith("Env_Trunk")))
+        {
+            string bark = trunk.GetComponent<MeshRenderer>().sharedMaterial.name;   // M_Forest_Bark + 줄 번호
+            int row = bark[bark.Length - 1] - '0';
+            Vector3[] points = trunk.sharedMesh.vertices.Select(trunk.transform.TransformPoint).ToArray();
+            float top = points.Max(p => p.y);
+            Vector3[] tip = points.Where(p => p.y > top - 0.15f).ToArray();
+            var place = new Vector3(tip.Average(p => p.x), top - (row < 2 ? 0.12f : 0.05f), tip.Average(p => p.z));
+            string part = row == 0 ? "Env_Leaves_A" : row == 1 ? "Env_Leaves_B" : "Env_Leaves_Far";
+            float size = (row == 0 ? 1.05f : row == 1 ? 0.9f : 0.95f) * Range(0.92f, 1.12f);
+            Put(parts[part], Leaf(row), place, Vector3.one * size, Range(0f, 360f), false);
+        }
+        EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
+    }
+
+    // 빛과 상관없이 그림 색 그대로 보인다
+    private static Material SkyMaterial()
+    {
+        Material material = Mat("Sky", "Sky", Color.white, 0f);
+        material.SetColor("_LitColor", Color.white);
+        material.SetColor("_ShadeColor", Color.white);
+        material.SetFloat("_ShadowStrength", 0f);
+        return material;
     }
 
     // ---------- 도구 ----------

@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // 목조 방이 숲으로 걷히는 모습. 벽돌처럼 쌓인 벽 널빤지가 위에서부터 하나씩 떨어지고, 마지막에 남은 것이 와르르 무너진다. (스테이지 기획서 8장 "장소의 흐름")
+// 지붕과 뒤쪽(플레이어 쪽) 벽은 마지막에만 무너진다. 그중 마녀보다 앞에 있던 것은 화면 밖에서 그냥 사라진다.
 // 떨어진 것은 바닥에 닿자마자 먼지와 나뭇조각을 내며 사라진다.
 // 보여 주기만 한다. 얼마나 떨어질지는 StagePlace가 알려 준다. 방 모델(Env_Room)의 맨 위 오브젝트에 붙인다.
 public class RoomBoards : MonoBehaviour
@@ -26,6 +27,8 @@ public class RoomBoards : MonoBehaviour
     [SerializeField, Min(0f)] private float collapseSpread = 0.3f;           // TODO(임시)
     [Tooltip("마룻바닥은 위에서 떨어진 것을 받은 뒤 이만큼 늦게 꺼진다(초)")]
     [SerializeField, Min(0f)] private float floorDelay = 0.7f;               // TODO(임시)
+    [Tooltip("지붕과 뒤쪽에서 카메라로부터 이 거리 안에 걸친 조각은 무너질 때 바로 없앤다 (모형에서 m). 마녀에게 다가간 카메라 앞으로 떨어져 얼굴을 가리지 않게")]
+    [SerializeField, Min(0f)] private float clearWithin = 5.6f;
     [Tooltip("무너질 때 함께 터지는 잎과 먼지")]
     [SerializeField] private ParticleSystem[] burst = new ParticleSystem[0];
 
@@ -50,7 +53,8 @@ public class RoomBoards : MonoBehaviour
         public Vector3 HomePosition;
         public Quaternion HomeRotation;
         public Bounds Home;       // 처음 자리에서 차지하는 곳 (월드)
-        public Vector3 In;        // 방 안쪽
+        public Vector3 In;        // 방 안쪽. 지붕은 마녀 뒤로 떨어지게 뒷벽 쪽
+        public bool Clears;       // 마녀 앞에 있어 무너질 때 바로 없앤다
         public Move Move;
         public float Age;         // 움직이기 시작한 뒤 지난 시간. 음수면 아직 기다린다
         public Vector3 Velocity;
@@ -74,10 +78,12 @@ public class RoomBoards : MonoBehaviour
     private void Awake()
     {
         random = new System.Random(7);   // 판마다 같은 차례로 떨어진다
+        float clearLine = transform.TransformPoint(Vector3.back * clearWithin).z;
         foreach (Transform body in transform)
         {
             string part = body.name;
             var look = body.GetComponent<Renderer>();
+            bool roof = part.Contains("Roof");
             pieces.Add(new Piece
             {
                 Body = body,
@@ -87,7 +93,8 @@ public class RoomBoards : MonoBehaviour
                 HomeRotation = body.localRotation,
                 Home = look.bounds,
                 // 게임 카메라는 -z를 보고 서서 화면 왼쪽이 +x다
-                In = part.Contains("WallLeft") ? Vector3.left : part.Contains("WallRight") ? Vector3.right : Vector3.forward
+                In = part.Contains("WallLeft") ? Vector3.left : part.Contains("WallRight") ? Vector3.right : roof ? Vector3.back : Vector3.forward,
+                Clears = (roof || part.Contains("Rear")) && look.bounds.max.z > clearLine
             });
         }
         PlanDrops();
@@ -143,6 +150,11 @@ public class RoomBoards : MonoBehaviour
         {
             if (!piece.Body.gameObject.activeSelf || piece.Move == Move.Dropping && piece.Age > rattleSeconds)
                 continue;   // 이미 떨어지는 것은 마저 떨어진다
+            if (piece.Clears)
+            {
+                piece.Body.gameObject.SetActive(false);
+                continue;
+            }
             piece.Move = Move.Collapsing;
             piece.Age = -(piece.Kind == Kind.Floor ? floorDelay : 0f) - Range(0f, collapseSpread);
             if (piece.Kind == Kind.Board)
