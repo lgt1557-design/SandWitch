@@ -35,7 +35,7 @@ public class WitchView : MonoBehaviour
     [SerializeField] private Texture2D sleepTexture;
     [Tooltip("4라운드: 잠에서 깨는 순간의 놀란 얼굴")]
     [SerializeField] private Texture2D wakeTexture;
-    [Tooltip("받아먹을 동물이 없는 라운드: 잘못 만든 샌드위치를 먹고 질색하는, 그늘진 얼굴")]
+    [Tooltip("잘못 만든 샌드위치를 먹고 질색하는, 그늘진 얼굴")]
     [SerializeField] private Texture2D yuckTexture;
     [Tooltip("눈을 깜빡이는 얼굴. 삼킬 때도 쓴다")]
     [SerializeField] private Texture2D blinkTexture;

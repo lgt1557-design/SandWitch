@@ -215,11 +215,12 @@ public class TurtleRaceView : MonoBehaviour
             if (!Here())
                 return;
             float left = 1f - (float)stars / PlaytestRules.MaxStars;
-            bool guests = run.Round.Guests;
+            bool guests = run.Round.Guests, dislikes = stars < PlaytestRules.MaxStars && !wins && !naps;
             meal.Eat(sandwich, new WitchMeal.Plan
             {
                 Bites = stars,
-                Leaving = guests ? WitchMeal.Leaving.Toss : wins || naps ? WitchMeal.Leaving.Quiet : WitchMeal.Leaving.Drop,
+                Leaving = guests ? WitchMeal.Leaving.Toss : dislikes ? WitchMeal.Leaving.Drop : WitchMeal.Leaving.Quiet,
+                Dislikes = dislikes,
                 LastBite = () =>
                 {
                     if (guests && left <= 0f)
@@ -254,7 +255,7 @@ public class TurtleRaceView : MonoBehaviour
         return Camera.main.ScreenToWorldPoint(screen);
     }
 
-    // 마녀가 별의 비율만큼 먹고, 나머지는 토끼와 거북이가 반씩 먹는다. 둘이 없는 라운드에는 질색하며 조리대 아래로 떨어뜨린다.
+    // 마녀가 별의 비율만큼 먹고, 나머지는 토끼와 거북이가 반씩 먹는다. 둘이 없는 라운드에는 조리대 아래로 떨어뜨린다. 별이 모자라면 어느 라운드든 질색한다.
     // 보여 주기만 한다: 마녀의 배는 이미 같은 비율의 점수로 찼고, 동물이 먹은 양은 아무것도 바꾸지 않는다. (구현 중 결정 2026-12-23)
     private void TossHalves(SandwichModel rest, float left)
     {

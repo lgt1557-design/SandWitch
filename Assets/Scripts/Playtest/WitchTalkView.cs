@@ -36,6 +36,20 @@ public class WitchTalkView : MonoBehaviour
     [Tooltip("검은 화면이 걷히는 시간")]
     [SerializeField, Min(0.01f)] private float wakeSeconds = 0.8f;    // TODO(임시)
 
+    [Header("눈을 뜨는 장면: 코앞의 마녀 → 놀라 물러선다")]
+    [Tooltip("눈을 떴을 때 마녀와의 거리(m)")]
+    [SerializeField, Min(0.1f)] private float faceDistance = 1.2f;   // TODO(임시)
+    [Tooltip("그때의 높이. 얼굴 높이다")]
+    [SerializeField] private float faceHeight = 2.25f;               // TODO(임시)
+    [Tooltip("누워서 보듯 기운 각도")]
+    [SerializeField] private float faceRoll = 10f;                   // TODO(임시)
+    [Tooltip("눈을 뜬 정도 (가로: 장면의 0~1, 세로: 0이면 감음)")]
+    [SerializeField] private AnimationCurve eyes = new AnimationCurve(
+        new Keyframe(0f, 0f), new Keyframe(0.12f, 0.22f), new Keyframe(0.22f, 0f), new Keyframe(0.3f, 0f), new Keyframe(0.42f, 0.5f),
+        new Keyframe(0.5f, 0.04f), new Keyframe(0.6f, 1f), new Keyframe(1f, 1f));   // TODO(임시)
+    [Tooltip("이만큼 지나면 놀라 물러선다")]
+    [SerializeField, Range(0f, 0.95f)] private float startleAt = 0.82f;   // TODO(임시)
+
     [Header("모양")]
     [SerializeField] private Color textColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color thinkPaper = new Color(0.8f, 0.86f, 0.93f);
@@ -55,6 +69,7 @@ public class WitchTalkView : MonoBehaviour
     private float darkness;
 
     private Image black;
+    private EyeLids lids;
     private GameObject box;
     private Image paper;
     private Text body;
@@ -78,6 +93,12 @@ public class WitchTalkView : MonoBehaviour
 
         black = TempUi.CreateImage(transform, "Black", Vector2.zero, Vector2.zero, Color.black);
         Stretch(black.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        lids = new GameObject("EyeLids", typeof(RectTransform)).AddComponent<EyeLids>();
+        lids.transform.SetParent(transform, false);
+        lids.color = Color.black;
+        lids.raycastTarget = false;
+        Stretch(lids.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        lids.Open = 1f;
         tell = NewText(transform, "Tell", textSize, Color.white, TextAnchor.MiddleCenter);
         Stretch(tell.rectTransform, Vector2.zero, Vector2.one, new Vector2(120f, 0f), new Vector2(-120f, 0f));
 
@@ -135,7 +156,8 @@ public class WitchTalkView : MonoBehaviour
     private void LateUpdate()
     {
         WitchTalk talk = run.Talk;
-        bool shouldClose = talk != null || run.LastBite && (close || meal.Busy) || close && run.WitchFull;
+        bool alone = run.InTutorial;   // 마녀를 만나기 전의 혼잣말은 조리대 앞에서 그대로 한다
+        bool shouldClose = talk != null && !alone || run.LastBite && (close || meal.Busy) || close && run.WitchFull;
         if (shouldClose != close)
             SetClose(shouldClose);
         if (talk != null && !talking)
@@ -156,12 +178,14 @@ public class WitchTalkView : MonoBehaviour
         if (talk.Now.Dark)
             near = darkness = 1f;   // 검은 화면 뒤에서 이미 다가가 있다
         hint.text = GameText.Get("talk.hint");
-        witch.SitForTalk();
+        if (!run.InTutorial)
+            witch.SitForTalk();
     }
 
     private void Finish()
     {
         talking = false;
+        lids.Open = 1f;
         ShowBox(false);
     }
 
@@ -191,9 +215,12 @@ public class WitchTalkView : MonoBehaviour
         bool told = line.Voice == TalkVoice.Tell;
         bool byWitch = line.Voice is TalkVoice.Witch or TalkVoice.Stranger;
         bool thinking = line.Voice == TalkVoice.Think;
-        ShowBox(true);
-        box.SetActive(!told);
+        hint.enabled = true;
+        box.SetActive(!told && !talk.Waking);
         tell.enabled = told;
+        lids.Open = talk.Waking ? Mathf.Clamp01(eyes.Evaluate(talk.WakeShare)) : 1f;
+        if (talk.Waking)
+            darkness = 0f;   // 검은 화면 대신 눈꺼풀이 덮고 있다
         string shown = line.Text.Substring(0, talk.Letters);
         (told ? tell : body).text = shown;
         body.fontStyle = thinking ? FontStyle.Italic : FontStyle.Normal;
@@ -239,5 +266,17 @@ public class WitchTalkView : MonoBehaviour
         view.transform.SetPositionAndRotation(Vector3.Lerp(homePosition, at, share), Quaternion.Slerp(homeRotation, Quaternion.LookRotation(-ahead), share));
         view.fieldOfView = Mathf.Lerp(homeFov, fieldOfView, share);
         view.nearClipPlane = near > 0f ? CloseClip : homeClip;
+        if (run.Talk != null && run.Talk.Waking)
+            LieClose(run.Talk.WakeShare, ahead);
+    }
+
+    // 코앞의 얼굴을 보다가, 놀라 확 물러나 살짝 지나쳤다가 제자리에 선다
+    private void LieClose(float share, Vector3 ahead)
+    {
+        float back = Mathf.Clamp01((share - startleAt) / (1f - startleAt)) - 1f;
+        float moved = 1f + 2.7f * back * back * back + 1.7f * back * back;
+        Vector3 face = witchModel.position + ahead * faceDistance + Vector3.up * faceHeight;
+        view.transform.position = Vector3.LerpUnclamped(face, view.transform.position, moved);
+        view.transform.rotation *= Quaternion.Euler(0f, 0f, faceRoll * (1f - moved));
     }
 }

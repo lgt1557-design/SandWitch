@@ -498,7 +498,7 @@ public class PlaytestRun : MonoBehaviour
     // 번역표에 이 장면의 대사가 없으면 바로 next를 한다.
     private void StartTalk(string scene, Action next)
     {
-        var talk = new WitchTalk(scene);
+        var talk = new WitchTalk(scene, rules.WakeSeconds);
         if (talk.IsEmpty)
         {
             next();
@@ -543,7 +543,7 @@ public class PlaytestRun : MonoBehaviour
     public float StateSeconds => Time.time - stateTime;
     public bool ResultReady => StateSeconds >= ResultDelay;   // 결과 판을 띄울 때가 됐다
 
-    // 라운드를 준비하고 바로 첫 주문을 낸다. 1라운드 앞에서는 마녀와 처음 만나는 대화부터 한다.
+    // 라운드를 준비하고 바로 첫 주문을 낸다. 1라운드 앞에서는 마녀와 처음 만나는 대화부터, 이름을 막 적었으면 주인공의 혼잣말부터 한다.
     private void StartRound(int index, bool tutorial = false)
     {
         RoundIndex = index;
@@ -575,6 +575,8 @@ public class PlaytestRun : MonoBehaviour
             TypingMeter.Active.Clear();   // 앞 라운드의 타수가 섞이지 않게
         if (!tutorial && index == 0 && !openingSeen)
             StartTalk("open", FinishOpening);
+        else if (State == PlaytestState.Naming)
+            StartTalk("start", BeginRound);
         else
             BeginRound();
     }

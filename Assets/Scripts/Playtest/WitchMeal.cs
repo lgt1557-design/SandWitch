@@ -8,13 +8,14 @@ using UnityEngine;
 [RequireComponent(typeof(Animator))]
 public class WitchMeal : MonoBehaviour
 {
-    public enum Leaving { Toss, Drop, Quiet }                               // 남은 것을: 동물에게 던지기, 질색하며 버리기, 조용히 버리기
+    public enum Leaving { Toss, Drop, Quiet }                               // 남은 것을: 동물에게 던지기, 진저리치며 버리기, 조용히 버리기
     public enum Look { None, Open, Chew, ChewOther, Swallow, Plain, Yuck }   // 먹는 동안의 얼굴
 
     public class Plan
     {
         public int Bites;                       // 별 개수만큼 (0~4)
         public Leaving Leaving;
+        public bool Dislikes;                   // 먹고 나서 질색하는 얼굴을 한다
         public Action LastBite;                 // 마지막 한 입을 베어 문 때. 한 입도 안 먹으면 놓을 때
         public Action<SandwichModel> LetGo;     // 남은 것을 놓았다. 다 먹었으면 안 부른다. 받은 쪽이 없앤다
         public Action Done;                     // 삼키거나 놓고 난 뒤
@@ -72,7 +73,7 @@ public class WitchMeal : MonoBehaviour
             if (plan == null)
                 return Look.None;
             float after = clock - BitesTo;
-            if (plan.Leaving == Leaving.Drop && !EatsAll && (after >= 0f || plan.Bites == 0 && after >= -YuckBefore))
+            if (plan.Dislikes && (after >= 0f || plan.Bites == 0 && after >= -YuckBefore))
                 return after < YuckSeconds ? Look.Yuck : Look.Plain;
             if (clock < BitesFrom)
                 return Look.Plain;
@@ -179,7 +180,7 @@ public class WitchMeal : MonoBehaviour
             held = null;
             now.LetGo(rest);
         }
-        if (plan == now && clock >= (EatsAll ? BitesTo : LetGoTime) + RestSeconds && (now.Leaving != Leaving.Drop || EatsAll || clock >= BitesTo + YuckSeconds))
+        if (plan == now && clock >= (EatsAll ? BitesTo : LetGoTime) + RestSeconds && (!now.Dislikes || clock >= BitesTo + YuckSeconds))
         {
             plan = null;
             now.Done?.Invoke();

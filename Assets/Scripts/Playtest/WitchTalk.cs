@@ -12,7 +12,7 @@ public enum TalkVoice
 }
 
 // 마녀와 주인공의 대화 한 번: 줄들과, 지금 어느 줄의 몇 글자까지 나왔나. 언제 시작하고 끝낼지는 PlaytestRun이, 보여 주는 일은 WitchTalkView가 한다.
-// 대사는 번역표(GameText)에서 "talk.장면.번호.누가"로 시작하는 줄을 차례로 읽는다. 뒤에 붙일 수 있는 것: dark(검은 화면), happy(만족한 얼굴)
+// 대사는 번역표(GameText)에서 "talk.장면.번호.누가"로 시작하는 줄을 차례로 읽는다. 뒤에 붙일 수 있는 것: dark(검은 화면), happy(만족한 얼굴), wake(눈을 뜨는 장면부터)
 public class WitchTalk
 {
     public class Line
@@ -20,25 +20,46 @@ public class WitchTalk
         public TalkVoice Voice;
         public bool Dark;
         public bool Happy;
+        public bool Wake;    // 눈을 떠 마녀를 보고 놀라는 장면이 끝난 뒤에 글자가 나온다
         public string Text;
     }
 
     private readonly List<Line> lines;
+    private readonly float wakeSeconds;
     private int index;
     private float letters;
+    private float woken;   // 눈을 뜨는 장면이 지난 시간
 
-    public WitchTalk(string scene) => lines = GameText.KeysUnder($"talk.{scene}.").Select(Read).ToList();
+    public WitchTalk(string scene, float wakeSeconds)
+    {
+        lines = GameText.KeysUnder($"talk.{scene}.").Select(Read).ToList();
+        this.wakeSeconds = wakeSeconds;
+    }
 
     public bool IsEmpty => lines.Count == 0;
     public Line Now => lines[index];
     public int Letters => Mathf.Min((int)letters, Now.Text.Length);   // 지금 줄에서 나온 글자 수
     public bool LineShown => Letters >= Now.Text.Length;
 
-    public void Tick(float seconds, float lettersPerSecond) => letters += seconds * lettersPerSecond;
+    public bool Waking => Now.Wake && woken < wakeSeconds;
+    public float WakeShare => Mathf.Clamp01(woken / wakeSeconds);
 
-    // 나오는 중이면 줄 전체를, 다 나왔으면 다음 줄을 보인다. 더 없으면 false
+    public void Tick(float seconds, float lettersPerSecond)
+    {
+        if (Waking)
+            woken += seconds;
+        else
+            letters += seconds * lettersPerSecond;
+    }
+
+    // 눈을 뜨는 중이면 바로 대사로 간다. 나오는 중이면 줄 전체를, 다 나왔으면 다음 줄을 보인다. 더 없으면 false
     public bool Next()
     {
+        if (Waking)
+        {
+            woken = wakeSeconds;
+            return true;
+        }
         if (!LineShown)
         {
             letters = Now.Text.Length;
@@ -59,6 +80,7 @@ public class WitchTalk
             Voice = (TalkVoice)System.Enum.Parse(typeof(TalkVoice), parts[3], ignoreCase: true),
             Dark = parts.Skip(4).Contains("dark"),
             Happy = parts.Skip(4).Contains("happy"),
+            Wake = parts.Skip(4).Contains("wake"),
             Text = GameText.Get(key)
         };
     }

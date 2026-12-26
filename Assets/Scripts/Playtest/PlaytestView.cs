@@ -40,8 +40,6 @@ public class PlaytestView : MonoBehaviour
     private GameObject roundChoice;   // 라운드 버튼들과 Back
     private Text panelText;
     private bool waitingResult;   // 라운드는 끝났지만 결과 판을 아직 띄우지 않는다
-    [Tooltip("이긴 뒤 다가간 마녀의 얼굴을 가리지 않게 결과 판을 옆으로 비키는 거리")]
-    [SerializeField] private float besideWitch = 560f;
 
     private PlaytestSettings settings;
     private PlaytestNameField nameField;
@@ -207,7 +205,6 @@ public class PlaytestView : MonoBehaviour
         progressText.text = GameText.Get("progress", run.OrderNumber, run.Rules.TutorialStages.Count);
         bool showPanel = !playing && !waitingResult && run.State is not (PlaytestState.Talking or PlaytestState.Fainting);   // 대화는 WitchTalkView가, 쓰러지는 장면은 FaintScene이 보여 준다
         dim.gameObject.SetActive(showPanel && !run.WitchFull);
-        panel.rectTransform.anchoredPosition = new Vector2(run.WitchFull ? besideWitch : 0f, 0f);
         panel.gameObject.SetActive(showPanel);
         panelText.text = run.State switch
         {
