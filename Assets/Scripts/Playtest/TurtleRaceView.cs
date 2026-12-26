@@ -7,8 +7,8 @@ using UnityEngine.UI;
 // 숲의 토끼와 거북이. 보여 주기만 하고 입력을 막지 않는다. 정보는 PlaytestRun에서 읽는다. (스테이지 기획서 3장)
 //  - 1라운드: 둘은 아직 없다. 마녀가 남긴 샌드위치는 조리대 아래로 떨어진다(4라운드도 같다)
 //  - 2~3라운드: 3D 토끼와 거북이(CounterAnimal)가 조리대 위로 걸어와 마녀 앞에 앉아 있다가 마녀가 남긴 샌드위치를 얻어먹는다. 남은 것이 없으면 군침만 흘린다
-//  - 4라운드: 3D 토끼와 거북이(RaceRunner)가 배경의 연못 둘레로 뛰어가 경주한다. 주문서 오른쪽에 약초 쪽지(HerbCard)를 띄운다
-//  - 장면(입장, 경주가 끝난 뒤)에서는 경주장 말고는 어두워진다
+//  - 4라운드: 3D 토끼와 거북이(RaceRunner)가 배경의 연못 둘레를 달려 경주한다. 주문서 오른쪽에 약초 쪽지(HerbCard)를 띄운다
+//  - 장면(경주가 끝난 뒤)에서는 경주장 말고는 어두워진다
 //  - 자는 마녀와 동물이 곧 깨면 머리 위 잠 방울(WakeBubble)이 남은 초를 센다. 마녀는 약초 쪽지에도 뜬다
 //  - 동물이 자는 동안 코 고는 소리가 나서, 주문서를 보면서도 알 수 있다
 // 샌드위치가 어디로 날아갈지와, 닿은 뒤에 누가 얼마나 먹는지도 여기서 이어 준다(도마 → 마녀의 손 WitchMeal → 동물). 글은 번역표(GameText)에서 읽는다.
@@ -52,10 +52,6 @@ public class TurtleRaceView : MonoBehaviour
     [SerializeField] private Vector2 trackRadius = new Vector2(2.31f, 1.83f);
     [Tooltip("거북이는 바깥, 토끼는 안쪽 줄로 이만큼 벗어나 달린다(m)")]
     [SerializeField, Min(0f)] private float laneOffset = 0.1f;
-    [Tooltip("입장할 때 뛰어오르는 자리 (조리대 끝)")]
-    [SerializeField] private Vector3 entranceFrom = new Vector3(-19f, 1.25f, -16.8f);
-    [Tooltip("입장할 때 땅에 내려서는 자리. 조리대에 가리지 않는 연못 왼쪽 앞")]
-    [SerializeField] private Vector3 entranceLanding = new Vector3(-18f, 0f, -20.3f);
     [Tooltip("연못 가운데의 화면 자리: 장면의 밝은 자리 (화면 가운데가 0)")]
     [SerializeField] private Vector2 pondOnScreen = new Vector2(0f, 52f);
     [Tooltip("장면에서 어두워지지 않는 자리의 반지름")]
@@ -65,8 +61,6 @@ public class TurtleRaceView : MonoBehaviour
     [Tooltip("약초 쪽지의 소스와 얼굴 그림")]
     [SerializeField] private HerbCardArt herbPictures;
     [SerializeField, Range(0f, 1f)] private float sceneDim = 0.6f;
-    [Tooltip("입장: 마녀 앞에서 출발선까지 뛰어가는 시간(초)")]
-    [SerializeField, Min(0.01f)] private float walkInSeconds = 2.5f;
 
     [Header("깨기 전 카운트다운: 머리 위 잠 방울")]
     [Tooltip("마녀의 머리뼈")]
@@ -341,7 +335,7 @@ public class TurtleRaceView : MonoBehaviour
         {
             shownWitch = run.Witch;
             behind = run.WillTeach(PlaytestGuide.Race) ? LessonSpread : 0f;
-            dimmed = race != null ? 1f : 0f;   // 4라운드는 어두운 입장 장면부터
+            dimmed = 0f;
             hareEaten = turtleEaten = 0;
             ClearLeftovers();
             ShowRace(race != null);
@@ -356,8 +350,9 @@ public class TurtleRaceView : MonoBehaviour
             }
             if (race != null)
             {
-                hareRunner.ResetAt(entranceFrom, trackCenter - entranceFrom);
-                turtleRunner.ResetAt(entranceFrom, trackCenter - entranceFrom);
+                // 출발선에 서 있는 채로 시작한다
+                hareRunner.ResetAt(OnTrack(0f, -laneOffset), Vector3.left);
+                turtleRunner.ResetAt(OnTrack(-behind, laneOffset), Vector3.left);
             }
         }
         Snore(race);
@@ -374,7 +369,7 @@ public class TurtleRaceView : MonoBehaviour
         dim.color = new Color(0f, 0f, 0f, sceneDim * Mathf.SmoothStep(0f, 1f, dimmed));
 
         bool lesson = run.Guide != PlaytestGuide.None;
-        if (race.Phase != RacePhase.Entrance && !lesson)
+        if (!lesson)
             behind = Mathf.MoveTowards(behind, 0f, Time.deltaTime * LessonSpread / CatchUpSeconds);
         Run(hareRunner, hareWord, hareBubble, race, race.Hare, ref hareEaten, lane: -laneOffset, behind: 0f, won: race.Phase == RacePhase.HareWon);
         Run(turtleRunner, turtleWord, turtleBubble, race, race.Turtle, ref turtleEaten, lane: laneOffset, behind, won: race.Phase == RacePhase.TurtleWon);
@@ -445,9 +440,7 @@ public class TurtleRaceView : MonoBehaviour
         bool stirring = asleep && racer.AboutToWake;
         bool lost = race.Phase is RacePhase.HareWon or RacePhase.TurtleWon && !won;
         bool dashing = running && (racer.Boosting || LessonHerb == Herb.Zippy && racer == race.Turtle);
-        if (race.Phase == RacePhase.Entrance && race.PhaseSeconds < walkInSeconds)
-            (at, forward) = Entrance(at, race.PhaseSeconds / walkInSeconds, Mathf.Sign(lane));
-        else if (won)
+        if (won)
             forward = Vector3.ProjectOnPlane(Camera.main.transform.position - at, Vector3.up);   // 이기면 플레이어를 본다
 
         if (racer.Eaten > shownEaten)
@@ -483,26 +476,10 @@ public class TurtleRaceView : MonoBehaviour
         return trackCenter + new Vector3(-Mathf.Sin(angle) * (trackRadius.x + lane), 0f, Mathf.Cos(angle) * (trackRadius.y + lane));
     }
 
-    // 조리대에서 연못 앞으로 뛰어내려(앞의 35%) 출발선까지 달려간다. side: 둘이 겹치지 않게 벌리는 쪽
-    private (Vector3 at, Vector3 forward) Entrance(Vector3 start, float share, float side)
-    {
-        const float landed = 0.35f;
-        Vector3 apart = Vector3.right * (side * 0.3f);
-        Vector3 from = entranceFrom + apart;
-        Vector3 landing = entranceLanding + apart;
-        if (share >= landed)
-            return (Vector3.Lerp(landing, start, (share - landed) / (1f - landed)), start - landing);
-        float jump = share / landed;
-        Vector3 at = Vector3.Lerp(from, landing, jump);
-        at.y = Mathf.Lerp(from.y, landing.y, jump * jump) + 0.35f * Mathf.Sin(jump * Mathf.PI);
-        return (at, Vector3.ProjectOnPlane(landing - from, Vector3.up));
-    }
-
     private static int Lap(Racer racer, TurtleRace race) => Mathf.Min(race.Laps, Mathf.FloorToInt(racer.Progress) + (racer.Progress >= race.Laps ? 0 : 1));
 
     private static string CaptionOf(TurtleRace race) => (race.Phase switch
     {
-        RacePhase.Entrance => GameText.Get("race.title"),
         RacePhase.TurtleWon => GameText.Get("race.turtle"),
         RacePhase.HareWon => GameText.Get("race.hare"),
         _ => ""

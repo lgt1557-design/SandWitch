@@ -6,8 +6,9 @@ from mathutils import Matrix, Vector
 from poser import Body; from poses import K, add, between
 kind,out,fbx=sys.argv[sys.argv.index('--')+1:][:3]; hare=kind=='토끼'; n='Hare' if hare else 'Turtle'; side=1 if hare else -1; k=K[kind]
 DOWN,IDLE,EAT=24,90,36       # 길이 (1/30초 단위): 0.8초, 3초, 1.2초
+UP,READY=21,24 if hare else 48     # 일어서기 0.7초, 서서 들썩이기: 토끼 0.8초, 거북이 1.6초
 rig,mesh=bpy.data.objects[f'Rig_{n}'],bpy.data.objects[f'Char_{n}']; body=Body(rig,mesh); pb=rig.pose.bones; sc=bpy.context.scene; sc.render.fps=30; up=bpy.context.view_layer.update
-for a in('SitDown','SitIdle','SitEat')+(('Walk',) if hare else ()):
+for a in('SitDown','SitIdle','SitEat','StandUp','StandIdle','Shock')+(('Walk',) if hare else ()):
     if a in bpy.data.actions: bpy.data.actions.remove(bpy.data.actions[a])
 ease=lambda t:(lambda t:t*t*(3-2*t))(min(1,max(0,t))); wave=lambda t,c=1,p=0: math.sin(2*math.pi*(t*c+p))
 def record(name,count,f):
@@ -61,6 +62,19 @@ def eat(t):
     b=ease(t/.16)*(1-ease((t-.22)/.18)); c=ease((t-.36)/.08)*(1-ease((t-.92)/.08)); n=6 if hare else 3
     q=between(k['eat'],k['bite'],b); chew=wave(t,n)*c; body.pose(add(q,head=((3 if hare else 4)*chew,0,0),spine=1*chew,arm=(1.5*chew,0)),efloor)
 record('SitEat',EAT,eat)
+# --- 일어서기와 서서 기다리기 (3라운드 뒤의 대화): 앉은 자리에서 벌떡 일어나 마녀를 올려다보며 들썩인다
+tall=dict(k['stand'],spine=-4,head=(-20,36*side*.6,0),yaw=26*side,arm=(38,26),fore=(96,-14))
+hop=dict(tall,hips=10,spine=8,head=(-26,36*side*.6,0),thigh=(26,8),shin=(-20,5),arm=(28,30))
+RISE=[(0,'sit'),(.22,'drop'),(.5,'bend'),(.72,'tall'),(.86,'hop'),(1,'tall')]; k['tall'],k['hop']=tall,hop
+def rise(t):
+    (a,x),(b,y)=next((p,q) for p,q in zip(RISE,RISE[1:]) if t<=q[0]); body.pose(between(k[x],k[y],ease((t-a)/(b-a))))
+record('StandUp',UP,rise)
+def ready(t): w=.5-.5*math.cos(2*math.pi*t); body.pose(add(between(k['tall'],k['hop'],w*(.75 if hare else .45)),head=(0,0,(3 if hare else 7)*wave(t))))
+record('StandIdle',READY,ready)
+# --- 충격 (0.4초 되풀이): 몸을 곧추세우고 두 손을 볼에 댄 채 바들바들 떤다. 정면을 본다
+fright=dict(k['stand'],hips=-6,spine=-6,head=(6,0,0),arm=(58,46),fore=(146,-34),thigh=(6,16),shin=(-2,10))
+def shock(t): body.pose(add(fright,head=(0,2.5*wave(t,3),1.5*wave(t,3,.25)),arm=(2*wave(t,3),0),spine=.8*wave(t,3,.5)))
+record('Shock',12,shock)
 rig.animation_data.action=bpy.data.actions['Run' if hare else 'Walk']; sc.frame_start=1; sc.frame_end=int(rig.animation_data.action.frame_range[1]); sc.frame_set(1); bpy.ops.outliner.orphans_purge(do_recursive=True)
 print('actions',[(a.name,int(a.frame_range[1])) for a in bpy.data.actions]); bpy.ops.wm.save_as_mainfile(filepath=out)
 for o in bpy.context.selected_objects: o.select_set(False)

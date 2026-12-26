@@ -18,7 +18,7 @@ public class WitchModelImporter : AssetPostprocessor
         importer.materialImportMode = ModelImporterMaterialImportMode.None;
     }
 
-    static readonly HashSet<string> Loops = new() { "Sit", "Sleep", "Idle", "Urge", "Content", "Clear" };
+    static readonly HashSet<string> Loops = new() { "Sit", "Sleep", "Idle", "Urge", "Content", "Clear", "Gaze", "Whisper" };
 
     // 앉아 있는 동안 이어지는 동작은 되풀이한다.
     void OnPreprocessAnimation()

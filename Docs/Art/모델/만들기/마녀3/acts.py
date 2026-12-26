@@ -47,6 +47,17 @@ def clear_loop(t,e=1):
     return dict(move=(0,0,.013*s*e),body=(-3*e,3*r*e,0),head=(-6*e,5*r*e,0),hands=both(FIST,e,(0,0,.030*s)),curl={'L':95*e,'R':95*e},plant=e<.01)
 def clear(t): return clear_loop(max(t-.3,0),env(t,3.4,.3,.35)),'joy'
 CLIPS={'idle':(IDLE,idle),'eat':(EAT+.3,lambda t:eat(min(t,EAT))),'urge':(4.0,urge),'content':(4.8,content),'yuck':(YUCK+.2,lambda t:yuck(min(t,YUCK))),'clear':(3.4,clear)}
+# 8 눈높이 맞추기 (3.2초 되풀이): 조리대 위의 토끼와 거북이 쪽으로 몸을 숙이고, 둘을 번갈아 본다. 둘은 마녀의 왼쪽(+x)에 있다
+GAZE=3.2
+def gaze_loop(t):
+    t%=GAZE; w=key(t,(0,0),(1.3,0),(1.7,1),(2.8,1),(GAZE,0))[0]; b=breath(t,GAZE)
+    return dict(lift=b,body=(17,-5,13),head=(9+2*w,-5+8*w,14+15*w))
+# 9 속삭이기 (1.6초 되풀이): 더 숙이고, 이쪽(화면)에 가까운 오른손을 입가에 세우고 소곤소곤
+HUSH=((-.046,-.138,.694),(.15,.05,1),(.9,.25,-.2),(-1,-.5,-1),1); WHISPER=1.6
+def whisper_loop(t):
+    s=abs(math.sin(math.pi*t/WHISPER*3)); r=sin(t/WHISPER)
+    return dict(body=(23,-7,17),head=(8+2.2*s,-7+1.5*r,20+2*r),hands={'R':HUSH},follow=True)
 # 게임에 넣는 동작. 되풀이하는 동작은 처음과 끝이 같다. 먹는 동작과 질색하기는 meal.py의 MEAL
 GAME={'Idle':(IDLE,lambda t:idle(min(t,IDLE-1e-6))[0]),
-      'Urge':(URGE,lambda t:urge_loop(t)), 'Content':(SWAY,lambda t:sway_loop(t)), 'Clear':(CLEAR*2,lambda t:clear_loop(t))}
+      'Urge':(URGE,lambda t:urge_loop(t)), 'Content':(SWAY,lambda t:sway_loop(t)), 'Clear':(CLEAR*2,lambda t:clear_loop(t)),
+      'Gaze':(GAZE,gaze_loop), 'Whisper':(WHISPER,whisper_loop)}

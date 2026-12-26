@@ -16,7 +16,7 @@ public class WitchTalkView : MonoBehaviour
     [SerializeField] private GameObject[] fadeWhileClose = new GameObject[0];
     [Tooltip("마녀 모델의 뿌리. 카메라가 이 앞으로 다가간다")]
     [SerializeField] private Transform witchModel;
-    [Tooltip("조리대 위에 앉은 동물들. 다가가는 길을 가려 잠깐 숨긴다")]
+    [Tooltip("조리대 위에 앉은 동물들. 다가가는 길을 가려 잠깐 숨긴다. 둘에게 말하는 대화에서는 보인다")]
     [SerializeField] private Renderer[] inTheWay = new Renderer[0];
     [Tooltip("조리대. 다 다가가면 카메라가 그 위를 지나와 뒷면의 테두리만 줄로 남아서 숨긴다")]
     [SerializeField] private Renderer[] counters = new Renderer[0];
@@ -55,6 +55,15 @@ public class WitchTalkView : MonoBehaviour
     [SerializeField] private float hatHeight = 2.7f;                // TODO(임시)
     [SerializeField, Range(-45f, 45f)] private float hatTilt = 10f; // TODO(임시)
 
+    [Header("토끼와 거북이에게 말할 때: 셋이 함께 보이는 자리로 장면이 바뀐다 (마녀 모델에서, 앞 +z, 위 +y, m)")]
+    [SerializeField] private Vector3 guestsFrom = new Vector3(0.63f, 2.25f, 3.45f);   // TODO(임시)
+    [SerializeField] private Vector3 guestsLookAt = new Vector3(-0.27f, 1.6f, 0.25f); // TODO(임시)
+
+    [Tooltip("둘이 충격받으면 이 자리로 확 다가간다")]
+    [SerializeField] private Vector3 shockFrom = new Vector3(-0.2f, 2f, 2.85f);     // TODO(임시)
+    [SerializeField] private Vector3 shockLookAt = new Vector3(-0.38f, 1.84f, 1.1f); // TODO(임시)
+    [SerializeField, Min(0.01f)] private float shockComeSeconds = 0.2f;               // TODO(임시)
+
     [Header("모양")]
     [SerializeField] private Color textColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color thinkPaper = new Color(0.8f, 0.86f, 0.93f);
@@ -72,6 +81,8 @@ public class WitchTalkView : MonoBehaviour
     private CanvasGroup[] faded;
     private float near;       // 0이면 게임 화면, 1이면 마녀 앞
     private float hatShare;   // 1이면 모자가 보이는 자리
+    private bool withGuests;  // 셋이 함께 보이는 자리
+    private float shockShare; // 1이면 충격받은 둘의 앞
     private float darkness;
 
     private Image black;
@@ -205,8 +216,6 @@ public class WitchTalkView : MonoBehaviour
             homeClip = view.nearClipPlane;
             witchHome = witchModel.rotation;
         }
-        foreach (Renderer thing in inTheWay)
-            thing.forceRenderingOff = on;
     }
 
     private void ShowBox(bool on)
@@ -245,6 +254,7 @@ public class WitchTalkView : MonoBehaviour
 
         if (byWitch)
             witch.ShowTalkFace(line.Happy);
+        witch.LeanToGuests(talk.Guests);
         Darken(line.Dark ? 1f : 0f);
     }
 
@@ -269,12 +279,26 @@ public class WitchTalkView : MonoBehaviour
         float hat = Mathf.SmoothStep(0f, 1f, hatShare);
         Vector3 at = witchModel.position + ahead * Mathf.Lerp(distance, hatDistance, hat) + Vector3.up * Mathf.Lerp(height, hatHeight, hat);
         Quaternion look = Quaternion.LookRotation(-ahead) * Quaternion.Euler(hatTilt * hat, 0f, 0f);
+        // 물러나는 길에 조리대와 둘을 뚫고 지나가지 않게, 움직이지 않고 바로 바뀐다. 돌아갈 때는 그 자리에서 이어 간다
+        withGuests = run.Talk != null ? run.Talk.Guests != GuestCue.None : withGuests && near > 0f;
+        if (withGuests)
+        {
+            // 돌아가는 동안은 그 자리에서 이어 간다
+            if (run.Talk != null)
+                shockShare = run.Talk.Guests == GuestCue.Shocked ? Mathf.MoveTowards(shockShare, 1f, Time.deltaTime / shockComeSeconds) : 0f;
+            float shock = Mathf.SmoothStep(0f, 1f, shockShare);
+            Vector3 from = Vector3.Lerp(guestsFrom, shockFrom, shock);
+            at = witchModel.position + facing * from;
+            look = Quaternion.LookRotation(facing * (Vector3.Lerp(guestsLookAt, shockLookAt, shock) - from));
+        }
         float share = Mathf.SmoothStep(0f, 1f, near);
         witchModel.rotation = Quaternion.Slerp(witchHome, facing, share);
         foreach (CanvasGroup group in faded)
             group.alpha = 1f - share;
         foreach (Renderer counter in counters)
-            counter.forceRenderingOff = near >= 1f;
+            counter.forceRenderingOff = near >= 1f && !withGuests;
+        foreach (Renderer thing in inTheWay)
+            thing.forceRenderingOff = close && !withGuests;
         view.transform.SetPositionAndRotation(Vector3.Lerp(homePosition, at, share), Quaternion.Slerp(homeRotation, look, share));
         view.fieldOfView = Mathf.Lerp(homeFov, fieldOfView, share);
         view.nearClipPlane = near > 0f ? CloseClip : homeClip;

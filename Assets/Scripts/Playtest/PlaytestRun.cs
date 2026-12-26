@@ -360,11 +360,12 @@ public class PlaytestRun : MonoBehaviour
             SetState(PlaytestState.ChooseBins);
         else if (SavedRound > 0)
         {
-            // 이어 하는 사람은 앞에서 본 안내를 건너뛴다. 이어 할 라운드에서 처음 나오는 것만 남긴다.
+            // 이어 하는 사람은 앞에서 본 안내를 건너뛴다. 이어 할 라운드부터 그 뒤에 처음 나오는 것은 남긴다.
             learned.UnionWith((PlaytestGuide[])Enum.GetValues(typeof(PlaytestGuide)));
             if (SavedRound == 1)
                 learned.Remove(PlaytestGuide.Special);
-            learned.ExceptWith(RoundLessons(SavedRound));
+            for (int round = SavedRound; round <= rules.Rounds.Count; round++)
+                learned.ExceptWith(RoundLessons(round));
             StartStage(SavedRound - 1);
         }
         else
@@ -500,7 +501,7 @@ public class PlaytestRun : MonoBehaviour
     // 번역표에 이 장면의 대사가 없으면 바로 next를 한다.
     private void StartTalk(string scene, Action next)
     {
-        var talk = new WitchTalk(scene, rules.WakeSeconds, rules.BugsLeaveSeconds);
+        var talk = new WitchTalk(scene, rules.WakeSeconds, rules.BugsLeaveSeconds, rules.ShockSeconds);
         if (talk.IsEmpty)
         {
             next();
@@ -566,7 +567,7 @@ public class PlaytestRun : MonoBehaviour
         roundPressed = roundWrong = roundBackspaces = roundLostStars = roundBugs = roundChased = 0;
         Bug = null;
         Race = !tutorial && Round.Race ? new TurtleRace(rules.Race) : null;
-        racePhase = RacePhase.Entrance;
+        racePhase = RacePhase.Running;
         Herb = Race != null ? Herb.Sleepy : Herb.None;   // 마녀부터 재워야 하므로 켜 둔 채로 시작한다
         LastToRace = LastBite = false;
         Array.Clear(roundHerbs, 0, roundHerbs.Length);
@@ -587,11 +588,6 @@ public class PlaytestRun : MonoBehaviour
     {
         SetState(PlaytestState.Playing);
         controller.EnterZone(ZoneType.Meat);
-        if (InScene)
-        {
-            controller.LeaveZone();   // 장면이 끝나면 다시 들어온다. 한 번 들어갔다 나와야 처음에 떠 있는 회색 키 격자가 꺼진다
-            return;
-        }
         BeginOrders();
     }
 
@@ -707,7 +703,7 @@ public class PlaytestRun : MonoBehaviour
 
     private bool InScene => Race != null && Race.InScene;   // 장면에서는 주문과 소화가 멈춘다
 
-    // 경주를 흘리고, 차례가 바뀌면 조리대를 열거나 닫는다.
+    // 경주를 흘리고, 승부가 나면 조리대를 닫는다.
     private void FollowRace()
     {
         Race.Tick(Time.deltaTime);
@@ -717,10 +713,6 @@ public class PlaytestRun : MonoBehaviour
         PauseMeter();
         switch (racePhase)
         {
-            case RacePhase.Running:
-                controller.EnterZone(ZoneType.Meat);
-                BeginOrders();
-                break;
             case RacePhase.HareWon:
             case RacePhase.TurtleWon:
                 ClearCounter(LevelIndex);   // 만들던 주문은 치운다

@@ -1,12 +1,12 @@
 using UnityEngine;
 
-// 2~3라운드: 조리대 위, 마녀 앞에 앉은 3D 동물 하나 (프리팹 Characters/Hare/HareSitting, Turtle/TurtleSitting).
+// 2~3라운드와 그 뒤의 대화: 조리대 위, 마녀 앞에 앉은 3D 동물 하나 (프리팹 Characters/Hare/HareSitting, Turtle/TurtleSitting).
 // 처음 만나면 화면 왼쪽에서 걸어와 앉고, 마녀를 보며 기다리다가, 얻어먹으면 두 손으로 들고 먹는다.
-// 언제 무엇을 할지는 TurtleRaceView가 알려 주고, 여기서는 동작만 맡는다. 앉는 자리와 크기는 이 물체의 자리와 크기다.
+// 언제 무엇을 할지는 TurtleRaceView가(대화에서는 TalkGuests가) 알려 주고, 여기서는 동작만 맡는다. 앉는 자리와 크기는 이 물체의 자리와 크기다.
 // 동작은 Animator의 상태 이름으로 고른다. 경주하는 동물은 RaceRunner.
 public class CounterAnimal : MonoBehaviour
 {
-    private enum Doing { Coming, SittingDown, Waiting, Eating }
+    private enum Doing { Coming, SittingDown, Waiting, Eating, Standing, Shocked }
 
     private const float WordSeconds = 1f;
     private const float DroolSeconds = 1.6f;
@@ -17,6 +17,9 @@ public class CounterAnimal : MonoBehaviour
     private static readonly int SitDown = Animator.StringToHash("SitDown");
     private static readonly int SitIdle = Animator.StringToHash("SitIdle");
     private static readonly int SitEat = Animator.StringToHash("SitEat");
+    private static readonly int ShockId = Animator.StringToHash("Shock");
+    private static readonly int FaceId = Shader.PropertyToID("_BaseMap");
+    private static readonly int StandUpId = Animator.StringToHash("StandUp");   // 끝나면 서서 들썩이는 동작으로 이어진다 (Animator)
 
     [SerializeField] private Animator animator;
     [Tooltip("모형을 담은 묶음. 걸어오는 동안 이것이 움직이고 돈다")]
@@ -26,6 +29,15 @@ public class CounterAnimal : MonoBehaviour
 
     [Tooltip("군침이 떨어지기 시작하는 곳: 두 손 가운데에서 (화면 자리)")]
     [SerializeField] private Vector2 droolOffset = new Vector2(0f, 34f);
+
+    [Header("충격받은 얼굴 (3라운드 뒤의 대화)")]
+    [SerializeField] private Renderer model;
+    [Tooltip("모델에서 얼굴 재질이 있는 칸")]
+    [SerializeField, Min(0)] private int faceSlot = 1;
+    [SerializeField] private Texture2D shockFace;
+    [Tooltip("놀라 이쪽으로 홱 도는 시간(초)과 그때 뛰어오르는 높이 (모형 1배에서 m)")]
+    [SerializeField, Min(0.01f)] private float startleSeconds = 0.22f; // TODO(임시)
+    [SerializeField, Min(0f)] private float startleHeight = 0.22f;     // TODO(임시)
 
     [Header("걸어오기 (빠르기는 발이 미끄러지지 않는 값. 모형 1배에서 1초에 m)")]
     [Tooltip("걸어오는 시간(초)")]
@@ -52,6 +64,7 @@ public class CounterAnimal : MonoBehaviour
     private float bite;          // 얻어먹은 양 (0~1). 클수록 큰 샌드위치를 든다
     private bool hungry;         // 오는 동안 얻은 것: 앉으면 먹는다
     private Vector3 foodSize;
+    private Transform facing;    // 충격받고 돌아보는 쪽
 
     public bool Drooling => droolAgo < DroolSeconds;
     public Vector2 DroolOffset => droolOffset;
@@ -72,6 +85,7 @@ public class CounterAnimal : MonoBehaviour
     public void Show(bool comes)
     {
         gameObject.SetActive(true);
+        model.SetPropertyBlock(null, faceSlot);   // 충격받은 얼굴이 남지 않게
         ateAgo = droolAgo = 99f;
         hungry = false;
         Begin(comes ? Doing.Coming : Doing.Waiting, comes ? runSpeed > 0f ? Run : Walk : SitIdle, 0f);
@@ -87,6 +101,19 @@ public class CounterAnimal : MonoBehaviour
             hungry = true;
         else
             StartEating();
+    }
+
+    // 앉은 자리에서 일어나 마녀를 올려다본다
+    public void StandUp() => Begin(Doing.Standing, StandUpId, BlendSeconds);
+
+    // 놀라 이쪽(view)으로 홱 돌아서서 바들바들 떤다
+    public void Shock(Transform view)
+    {
+        facing = view;
+        var face = new MaterialPropertyBlock();
+        face.SetTexture(FaceId, shockFace);
+        model.SetPropertyBlock(face, faceSlot);
+        Begin(Doing.Shocked, ShockId, startleSeconds / 2f);
     }
 
     // 남은 것이 없다: 군침만 흘린다
@@ -147,6 +174,14 @@ public class CounterAnimal : MonoBehaviour
     // 자리의 앞(+z)은 마녀 쪽, 왼쪽(-x)에서 온다
     private void Place()
     {
+        if (doing == Doing.Shocked)
+        {
+            float startled = Mathf.Clamp01(seconds / startleSeconds);
+            Vector3 toView = Vector3.ProjectOnPlane(facing.position - transform.position, transform.up);
+            body.localPosition = Vector3.up * (startleHeight * Mathf.Sin(startled * Mathf.PI));
+            body.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toView, transform.up), Mathf.SmoothStep(0f, 1f, startled));
+            return;
+        }
         float left = doing == Doing.Coming ? comeSeconds - seconds : 0f;
         float running = runSpeed > 0f ? Mathf.Max(0f, left - lastWalkSeconds) : 0f;
         float away = running * runSpeed + (left - running) * walkSpeed;

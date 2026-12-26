@@ -240,6 +240,11 @@ MonoBehaviour:
   body: {fileID: 765257367621999133}
   height: 1
   droolOffset: {x: -28, y: 28}
+  model: {fileID: 7689269424294588101}
+  faceSlot: 1
+  shockFace: {fileID: 2800000, guid: c413966cfd0852f40b8c977d1d01ccd9, type: 3}
+  startleSeconds: 0.22
+  startleHeight: 0.22
   comeSeconds: 3.5
   walkSpeed: 0.41585395
   runSpeed: 0.74
@@ -1502,5 +1507,10 @@ Transform:
 --- !u!4 &6861503997425104399 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9b15bb0efbbb2414c8ef8c249bf8c840, type: 3}
+  m_PrefabInstance: {fileID: 6391255437849612772}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &7689269424294588101 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 3605000900622860065, guid: 9b15bb0efbbb2414c8ef8c249bf8c840, type: 3}
   m_PrefabInstance: {fileID: 6391255437849612772}
   m_PrefabAsset: {fileID: 0}

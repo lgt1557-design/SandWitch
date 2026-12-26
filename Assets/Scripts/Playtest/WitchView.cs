@@ -96,7 +96,11 @@ public class WitchView : MonoBehaviour
     private static readonly int MoodId = Animator.StringToHash("Mood");
     private static readonly int CheeringId = Animator.StringToHash("Cheering");
 
+    private static readonly int GazeId = Animator.StringToHash("Gaze");
+    private static readonly int WhisperId = Animator.StringToHash("Whisper");
+
     private const float BlinkSeconds = 0.12f;
+    private const float LeanSeconds = 0.45f;   // 토끼와 거북이 쪽으로 몸을 숙이는 시간
 
     // 1라운드 앞의 게이지 안내: 샌드위치를 먹으면 오르고 그사이 내려가는 모습을 6초마다 되풀이한다 (시안 1-A)
     private static readonly (float time, float fullness)[] Lesson =
@@ -130,6 +134,7 @@ public class WitchView : MonoBehaviour
     private Animator animator;     // 모델의 동작: 앉기, 잠들기, 자기, 깨기
     private bool napping;          // 지금 자는 모습인가 (안내에서 보여 주는 잠도 친다)
     private bool popped = true;
+    private int leaning;           // 대화에서 토끼와 거북이 쪽으로 숙인 동작. 0이면 앉아 있다
     private float wokeAt = float.MinValue;
     private float napHeldUntil = float.MinValue;   // 잠들게 한 샌드위치를 삼킬 때까지 자는 모습을 미룬다
     private bool disliking;                    // 질색하는 얼굴을 하고 있나
@@ -492,7 +497,7 @@ public class WitchView : MonoBehaviour
         napping = false;
         popped = true;
         wokeAt = napHeldUntil = float.MinValue;
-        mood = 0;
+        mood = leaning = 0;
         if (meal != null)
             meal.Stop();
         if (animator == null)
@@ -522,6 +527,16 @@ public class WitchView : MonoBehaviour
     }
 
     public void ShowTalkFace(bool happy) => ShowModelFace(happy ? happyTexture : normalTexture);
+
+    // 3라운드 뒤의 대화: 조리대 위의 둘에게 눈높이를 맞추고, 속삭인다. 다시 앉는 것은 SitUp
+    public void LeanToGuests(GuestCue cue)
+    {
+        int state = cue >= GuestCue.Whispering ? WhisperId : cue == GuestCue.None ? 0 : GazeId;
+        if (state == leaning || state == 0)
+            return;
+        leaning = state;
+        animator.CrossFadeInFixedTime(state, LeanSeconds);
+    }
 
     public void ShowFace(Texture2D texture) => ShowModelFace(texture);
 

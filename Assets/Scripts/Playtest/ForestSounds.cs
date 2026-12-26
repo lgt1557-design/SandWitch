@@ -9,12 +9,14 @@ using UnityEngine;
 //  - 마녀가 잘못 만든 샌드위치에 질색할 때 (WitchView가 알려 준다)
 //  - 벌레를 내쫓으면 "후", 이어서 그 벌레가 날아가는 소리. 무시해서 저절로 날아갈 때는 날아가는 소리만
 //  - 먹히는 장면: 토끼의 놀람, 빵이 닫힐 때, 소스를 뿌릴 때, 꿀꺽 (EatenScene이 알려 준다)
+//  - 3라운드 뒤의 대화: 토끼와 거북이가 일어설 때, 충격받아 떨 때 (TalkGuests가 알려 준다)
 //  - 4라운드: 돌진을 시작할 때, 바퀴 수가 오를 때, 마녀가 깨며 콧물 방울이 터질 때
 public class ForestSounds : MonoBehaviour
 {
     [SerializeField] private PlaytestRun run;
     [SerializeField] private TicketBugView bugs;
     [SerializeField] private TalkBugs talkBugs;
+    [SerializeField] private TalkGuests guests;
     [SerializeField] private WitchView witchView;
     [SerializeField] private WitchMeal meal;
     [Tooltip("조리대가 숲이 됐는지 알려 준다")]
@@ -64,6 +66,12 @@ public class ForestSounds : MonoBehaviour
     [SerializeField, Min(0f)] private float flyDelay = 0.11f;                 // TODO(임시)
     [Tooltip("두 마리면 둘째가 이만큼 늦다(초)")]
     [SerializeField, Min(0f)] private float secondDelay = 0.07f;              // TODO(임시)
+
+    [Header("3라운드 뒤의 대화")]
+    [SerializeField] private AudioClip guestStand;
+    [Tooltip("일어서는 차례마다의 높낮이: 토끼, 거북이")]
+    [SerializeField] private float[] guestPitches = { 1f, 0.8f };
+    [SerializeField] private AudioClip guestShock;
 
     [Header("4라운드 경주")]
     [SerializeField] private AudioClip hareDash;
@@ -122,6 +130,8 @@ public class ForestSounds : MonoBehaviour
     {
         bugs.FlewOff += HearLeaving;
         talkBugs.FlewOff += HearTalkBug;
+        guests.StoodUp += HearGuestStand;
+        guests.Shocked += HearGuestShock;
         witchView.BubblePopped += HearBubble;
         witchView.Disliked += HearYuck;
         meal.Bitten += HearBite;
@@ -136,6 +146,8 @@ public class ForestSounds : MonoBehaviour
     {
         bugs.FlewOff -= HearLeaving;
         talkBugs.FlewOff -= HearTalkBug;
+        guests.StoodUp -= HearGuestStand;
+        guests.Shocked -= HearGuestShock;
         witchView.BubblePopped -= HearBubble;
         witchView.Disliked -= HearYuck;
         meal.Bitten -= HearBite;
@@ -206,6 +218,9 @@ public class ForestSounds : MonoBehaviour
 
     // 대화가 끝나 모자를 떠나는 벌레
     private void HearTalkBug(BugKind kind) => Play(flies[(int)kind]);
+
+    private void HearGuestStand(int turn) => Play(guestStand, 0f, volume, guestPitches[turn % guestPitches.Length]);
+    private void HearGuestShock() => Play(guestShock);
 
     // 재우기 안내에서는 몇 초마다 되풀이되므로 조용하다
     private void HearBubble()

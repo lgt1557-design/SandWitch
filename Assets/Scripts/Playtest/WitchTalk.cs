@@ -11,8 +11,18 @@ public enum TalkVoice
     Stranger   // 아직 이름을 모르는 마녀
 }
 
+// 조리대 위의 토끼와 거북이가 나오는 대목. 뒤로 갈수록 나아가고, 대화가 끝날 때까지 돌아오지 않는다
+public enum GuestCue
+{
+    None,
+    Seen,        // 셋이 함께 보이고, 마녀가 둘에게 눈높이를 맞춘다
+    Standing,    // 둘이 일어선다
+    Whispering,  // 마녀가 둘에게 속삭인다
+    Shocked      // 속삭인 말을 듣고 둘이 충격받는다. 대사 없이 마지막 줄 뒤에 나온다
+}
+
 // 마녀와 주인공의 대화 한 번: 줄들과, 지금 어느 줄의 몇 글자까지 나왔나. 언제 시작하고 끝낼지는 PlaytestRun이, 보여 주는 일은 WitchTalkView가 한다.
-// 대사는 번역표(GameText)에서 "talk.장면.번호.누가"로 시작하는 줄을 차례로 읽는다. 뒤에 붙일 수 있는 것: dark(검은 화면), happy(만족한 얼굴), wake(눈을 뜨는 장면부터), bugs(벌레들이 모자에 날아온다)
+// 대사는 번역표(GameText)에서 "talk.장면.번호.누가"로 시작하는 줄을 차례로 읽는다. 뒤에 붙일 수 있는 것: dark(검은 화면), happy(만족한 얼굴), wake(눈을 뜨는 장면부터), bugs(벌레들이 모자에 날아온다), guests·stand·whisper(토끼와 거북이: GuestCue의 차례대로)
 public class WitchTalk
 {
     public class Line
@@ -22,6 +32,7 @@ public class WitchTalk
         public bool Happy;
         public bool Wake;    // 눈을 떠 마녀를 보고 놀라는 장면이 끝난 뒤에 글자가 나온다
         public bool Bugs;    // 이 줄에서 벌레들이 날아와 대화가 끝날 때까지 있는다
+        public GuestCue Guests;
         public string Text;
     }
 
@@ -30,12 +41,14 @@ public class WitchTalk
     private int index;
     private float letters;
     private float woken;   // 눈을 뜨는 장면이 지난 시간
-    private readonly float partSeconds;
-    private float parted;  // 벌레들이 떠나는 시간
+    private readonly float bugsLeaveSeconds;
+    private readonly float shockSeconds;
+    private float parted;  // 마지막 줄 뒤의 장면이 지난 시간
 
-    public WitchTalk(string scene, float wakeSeconds, float partSeconds)
+    public WitchTalk(string scene, float wakeSeconds, float bugsLeaveSeconds, float shockSeconds)
     {
-        this.partSeconds = partSeconds;
+        this.bugsLeaveSeconds = bugsLeaveSeconds;
+        this.shockSeconds = shockSeconds;
         lines = GameText.KeysUnder($"talk.{scene}.").Select(Read).ToList();
         this.wakeSeconds = wakeSeconds;
     }
@@ -47,9 +60,13 @@ public class WitchTalk
 
     public bool BugsCame => lines.Take(index + 1).Any(line => line.Bugs);
 
-    // 마지막 대사 뒤, 벌레들이 날아가는 것을 보는 동안. 다 지나면 PlaytestRun이 대화를 끝낸다
+    private GuestCue GuestsSaid => lines.Take(index + 1).Max(line => line.Guests);
+    private bool Whispered => GuestsSaid == GuestCue.Whispering;
+    public GuestCue Guests => Parting && Whispered ? GuestCue.Shocked : GuestsSaid;
+
+    // 마지막 대사 뒤, 벌레들이 날아가거나 토끼와 거북이가 충격받은 것을 보는 동안. 다 지나면 PlaytestRun이 대화를 끝낸다
     public bool Parting { get; private set; }
-    public bool Parted => Parting && parted >= partSeconds;
+    public bool Parted => Parting && parted >= (Whispered ? shockSeconds : bugsLeaveSeconds);
 
     public bool Waking => Now.Wake && woken < wakeSeconds;
     public float WakeShare => Mathf.Clamp01(woken / wakeSeconds);
@@ -79,7 +96,7 @@ public class WitchTalk
         }
         if (index + 1 >= lines.Count)
         {
-            bool stay = BugsCame && !Parting;
+            bool stay = (BugsCame || Whispered) && !Parting;
             Parting = stay;
             return stay;
         }
@@ -98,6 +115,7 @@ public class WitchTalk
             Happy = parts.Skip(4).Contains("happy"),
             Wake = parts.Skip(4).Contains("wake"),
             Bugs = parts.Skip(4).Contains("bugs"),
+            Guests = parts.Contains("whisper") ? GuestCue.Whispering : parts.Contains("stand") ? GuestCue.Standing : parts.Contains("guests") ? GuestCue.Seen : GuestCue.None,
             Text = GameText.Get(key)
         };
     }

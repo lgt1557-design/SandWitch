@@ -4,7 +4,6 @@ using UnityEngine;
 // 숲 4라운드의 차례 (스테이지 기획서 3장 "토끼와 거북이"). 장면에서는 주문과 소화를 멈추고 경주장 말고는 어둡게 한다.
 public enum RacePhase
 {
-    Entrance,    // 장면: 토끼와 거북이가 나타난다
     Running,     // 경주. 마녀가 자는 동안 앞선 동물이 샌드위치를 먹는다
     HareWon,     // 장면: 토끼가 이겼다
     TurtleWon,   // 장면: 거북이가 이겼다
@@ -39,7 +38,6 @@ public class TurtleRaceNumbers
     [SerializeField, Min(0f)] private float warnSeconds = 5f;         // TODO(임시)
 
     [Header("장면")]
-    [SerializeField, Min(0f)] private float entranceSeconds = 8f;     // TODO(임시)
     [SerializeField, Min(0f)] private float endSeconds = 4f;          // TODO(임시)
     [Tooltip("장면이 시작되고 이만큼은 Enter로 넘기지 못한다(초). 치던 Enter가 장면을 넘기지 않게")]
     [SerializeField, Min(0f)] private float skipAfterSeconds = 1f;    // TODO(임시)
@@ -53,7 +51,6 @@ public class TurtleRaceNumbers
     public float BoostLaps => boostLaps;
     public float BoostSpeed => boostSpeed;
     public float WarnSeconds => warnSeconds;
-    public float EntranceSeconds => entranceSeconds;
     public float EndSeconds => endSeconds;
     public float SkipAfterSeconds => skipAfterSeconds;
     public float CloseSeconds => closeSeconds;
@@ -118,7 +115,7 @@ public class TurtleRace
 {
     private readonly TurtleRaceNumbers numbers;
 
-    public RacePhase Phase { get; private set; } = RacePhase.Entrance;
+    public RacePhase Phase { get; private set; } = RacePhase.Running;
     public float PhaseSeconds { get; private set; }   // 이 차례가 시작되고 지난 시간
     // 장면: 주문과 소화가 멈춘다
     public bool InScene => SceneSeconds > 0f;
@@ -135,7 +132,6 @@ public class TurtleRace
     // 장면의 길이. 장면이 아니면 0
     private float SceneSeconds => Phase switch
     {
-        RacePhase.Entrance => numbers.EntranceSeconds,
         RacePhase.HareWon or RacePhase.TurtleWon => numbers.EndSeconds,
         _ => 0f
     };
@@ -153,12 +149,7 @@ public class TurtleRace
         if (Phase == RacePhase.Running)
             Run(deltaTime);
         else if (InScene && PhaseSeconds >= SceneSeconds)
-            StartPhase(Phase switch
-            {
-                RacePhase.Entrance => RacePhase.Running,
-                RacePhase.TurtleWon => RacePhase.Won,
-                _ => RacePhase.Lost
-            });
+            StartPhase(Phase == RacePhase.TurtleWon ? RacePhase.Won : RacePhase.Lost);
     }
 
     // Enter로 장면을 넘긴다. 화면이 밝아지는 동안만 남긴다.

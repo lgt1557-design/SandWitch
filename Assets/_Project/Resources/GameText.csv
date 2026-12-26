@@ -97,7 +97,6 @@ ticket.extra,+추가,+Extra
 herb.feed,먹는 이: <b>{0}</b>,Feed: <b>{0}</b>
 herb.wakes,마녀 깸 <color=#D84A3B><size=40>{0}</size></color>,Witch up in <color=#D84A3B><size=40>{0}</size></color>
 witch.woke,다시 배고파요!,Hungry again!
-race.title,<b>토끼와 거북이</b>,<b>The Hare and the Turtle</b>
 race.turtle,<b>거북이가 이겼어요!</b>,<b>The turtle wins!</b>
 race.hare,<b>토끼가 이겼어요...</b>,<b>The hare wins...</b>
 race.skip,Enter를 누르세요,Press Enter
@@ -256,9 +255,10 @@ talk.win2.01.witch.happy,제법인걸? 이제 배가 조금 찼어.,Not bad! Now
 talk.win2.02.think,(조금? 그 많은 양이 도대체 어디로 사라지는 거지...?),(A little? Where does all that food even go...?)
 talk.win2.03.witch.happy.bugs,인사해! 여긴 내 친구들이야!,Say hello! These are my friends!
 talk.win2.04.witch,얘들이 호기심이 많아. 조금 귀찮을 수도 있어. 그래도 해치면 안 돼~ 시작해!,"They're very curious, so they might bug you a little. But don't you hurt them! Now start!"
-talk.win3.01.witch.happy,좋아! 좋아!,Good! So good!
-talk.win3.02.witch.happy,너희도 좋니? 더 먹고 싶지?,"You two like it too? You want more, don't you?"
-talk.win3.03.witch,경기를 할 거야. 지는 사람은...,Then let's have a race. And the loser...
+talk.win3.01.witch.happy.guests,좋아! 좋아!,Good! So good!
+talk.win3.02.witch.happy.stand,너희도 좋니? 더 먹고 싶지?,"You two like it too? You want more, don't you?"
+talk.win3.03.witch.whisper,경기를 할 거야. 지는 사람은...,Then let's have a race. And the loser...
+talk.win3.04.witch.whisper,(속닥 속닥),(Whisper whisper)
 talk.win4.01.witch.happy,잘 먹었습니다!,Thanks for the meal!
 talk.win4.02.think,(헉... 헉... 팔이 떨어져 나가도록 미친 듯이 만들었다. 이제 만족했겠지?),"(Huff... huff... I worked until my arms nearly fell off. She must be satisfied now, right?)"
 talk.win4.03.me,저기... 이제 만족하셨을까요?,Um... are you satisfied now?
