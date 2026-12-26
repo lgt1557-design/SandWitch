@@ -45,6 +45,7 @@ public class HerbCard
     private const float GuideLeft = 250f;   // 첫 주문 전의 안내에서 걸리는 자리: 가장 좁은 주문서의 오른쪽, 화면 위 끝에서 GuideDrop 아래
     private const float GuideDrop = 16f;
     private const float PopSeconds = 0.2f;
+    private const float BeatSeconds = 0.35f;   // 마녀가 깨기까지의 숫자가 바뀔 때 커졌다가 돌아오는 시간
 
     // 약초 하나: 키, 소스, 그것을 먹으면 될 얼굴이 놓인 띠. 고르면 색이 차고 커진다.
     private class Row
@@ -65,6 +66,8 @@ public class HerbCard
     private int placedOrder = -1;
     private float left;
     private readonly Text eater;
+    private int wakesIn;      // 지금 세는 숫자. 0이면 먹는 이를 보여 준다
+    private float beatAt = float.MinValue;
     private readonly Row[] rows;
     private readonly HerbCardArt pictures;
 
@@ -140,10 +143,16 @@ public class HerbCard
         return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
 
-    public void Show(Herb picked, HerbEater feeding)
+    // witchWakesIn: 마녀가 곧 깨면 남은 초. 깨면 다음 샌드위치는 마녀가 먹으므로 먹는 이 대신 보여 준다
+    public void Show(Herb picked, HerbEater feeding, int witchWakesIn = 0)
     {
         card.SetActive(true);
-        eater.text = GameText.Get("herb.feed", GameText.Name(feeding.ToString()));
+        eater.text = witchWakesIn > 0 ? GameText.Get("herb.wakes", witchWakesIn) : GameText.Get("herb.feed", GameText.Name(feeding.ToString()));
+        if (witchWakesIn != wakesIn)
+            beatAt = witchWakesIn > 0 ? Time.time : float.MinValue;
+        wakesIn = witchWakesIn;
+        float beat = 1f - Mathf.Clamp01((Time.time - beatAt) / BeatSeconds);
+        eater.transform.localScale = Vector3.one * (1f + 0.12f * beat * beat);
         foreach (Row row in rows)
         {
             bool on = row.Herb == picked;

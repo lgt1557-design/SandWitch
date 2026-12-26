@@ -5474,7 +5474,11 @@ MonoBehaviour:
   flops: 1
   height: 0.62
   turnSpeed: 720
+  sleepingHead: {fileID: 5464103629501851786}
+  sleepingHeadReach: 0.115
+  sleepingHeadTop: 0.11
   dust: {fileID: 3657071763580968912}
+  dustDelay: 0
   streaks:
   - {fileID: 7832830694220462381}
   - {fileID: 8601006177068778602}
@@ -5596,6 +5600,11 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!4 &5464103629501851786 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8254026048460496270, guid: 9b15bb0efbbb2414c8ef8c249bf8c840, type: 3}
+  m_PrefabInstance: {fileID: 5091225127477152504}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8058126450733250842 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2986903701093086178, guid: 9b15bb0efbbb2414c8ef8c249bf8c840, type: 3}

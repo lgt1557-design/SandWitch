@@ -9,6 +9,7 @@ using UnityEngine.UI;
 //  - 2~3라운드: 3D 토끼와 거북이(CounterAnimal)가 조리대 위로 걸어와 마녀 앞에 앉아 있다가 마녀가 남긴 샌드위치를 얻어먹는다. 남은 것이 없으면 군침만 흘린다
 //  - 4라운드: 3D 토끼와 거북이(RaceRunner)가 배경의 연못 둘레로 뛰어가 경주한다. 주문서 오른쪽에 약초 쪽지(HerbCard)를 띄운다
 //  - 장면(입장, 경주가 끝난 뒤)에서는 경주장 말고는 어두워진다
+//  - 자는 마녀와 동물이 곧 깨면 머리 위 잠 방울(WakeBubble)이 남은 초를 센다. 마녀는 약초 쪽지에도 뜬다
 //  - 동물이 자는 동안 코 고는 소리가 나서, 주문서를 보면서도 알 수 있다
 // 샌드위치가 어디로 날아갈지와, 닿은 뒤에 누가 얼마나 먹는지도 여기서 이어 준다(도마 → 마녀의 손 WitchMeal → 동물). 글은 번역표(GameText)에서 읽는다.
 // TODO(임시): 코 고는 소리는 코드로 만든 것. 재미를 확인한 뒤에 제대로 만든다.
@@ -67,6 +68,14 @@ public class TurtleRaceView : MonoBehaviour
     [Tooltip("입장: 마녀 앞에서 출발선까지 뛰어가는 시간(초)")]
     [SerializeField, Min(0.01f)] private float walkInSeconds = 2.5f;
 
+    [Header("깨기 전 카운트다운: 머리 위 잠 방울")]
+    [Tooltip("마녀의 머리뼈")]
+    [SerializeField] private Transform witchHead;
+    [Tooltip("머리뼈에서 방울 가운데까지 (화면)")]
+    [SerializeField] private Vector2 witchBubbleOffset = new Vector2(117f, 278f);   // TODO(임시)
+    [SerializeField, Min(1f)] private float witchBubbleRadius = 54f;                // TODO(임시)
+    [SerializeField, Min(1f)] private float animalBubbleRadius = 36f;               // TODO(임시)
+
     [Header("모양 (임시)")]
     [SerializeField] private Color droolColor = new Color(0.62f, 0.86f, 1f);
     [SerializeField] private Color darkColor = new Color(0.13f, 0.1f, 0.08f);
@@ -75,6 +84,9 @@ public class TurtleRaceView : MonoBehaviour
     private const float LessonSpread = 0.06f;       // 안내가 나올 라운드: 출발선에 겹치지 않게 거북이가 이만큼 뒤에 선다 (바퀴)
     private const float CatchUpSeconds = 2.5f;      // 경주가 시작되면 이 동안 제자리를 따라잡는다. 아무도 뒤로 미끄러지지 않게
     private const float LessonHerbSeconds = 2.5f;   // 약초 안내: 진정제와 각성제의 시범을 이만큼씩 번갈아
+    private const float SignFromMiddle = 92f;       // 연못 한가운데에서 팻말 한가운데까지 (화면)
+    private const float TicketBlank = 26f;          // 주문서 아래쪽의 빈 종이: 방울이 이만큼은 덮어도 레시피를 가리지 않는다
+    private const float SleepWordHeight = 18f;      // 자는 동물의 머리에서 Zzz 가운데까지 (화면)
     private const float LitShare = 0.25f;   // 어둠 그림의 너비에서 밝은 자리가 차지하는 비율
     private const float SlideOutMargin = 0.12f;     // 튜토리얼: 샌드위치가 화면 왼쪽 끝에서 이만큼 더 나가야 다 가려진다 (화면 너비의 비율)
 
@@ -87,9 +99,13 @@ public class TurtleRaceView : MonoBehaviour
     private Text turtleWord;
     private Text caption;
     private HerbCard herbs;
+    private WakeBubble witchBubble;
+    private WakeBubble hareBubble;
+    private WakeBubble turtleBubble;
     private AudioSource snore;
     private AudioClip snoreClip;
     private WitchHunger shownWitch;   // 라운드마다 새로 생긴다: 바뀌면 새 라운드
+    private readonly Vector3[] ticketCorners = new Vector3[4];
     private float dimmed;
     private float behind;   // 거북이를 지금 얼마나 뒤에 그리나 (바퀴)
     private int served;
@@ -121,6 +137,9 @@ public class TurtleRaceView : MonoBehaviour
 
         caption = NewText("Caption", transform, new Vector2(0f, -350f), 44);
         herbs = new HerbCard(transform, font, art, herbPictures);
+        witchBubble = new WakeBubble(transform, "WitchBubble", font, witchBubbleRadius);
+        hareBubble = new WakeBubble(transform, "HareBubble", font, animalBubbleRadius);
+        turtleBubble = new WakeBubble(transform, "TurtleBubble", font, animalBubbleRadius);
 
         snore = GetComponent<AudioSource>();
         snore.playOnAwake = false;
@@ -357,17 +376,21 @@ public class TurtleRaceView : MonoBehaviour
         bool lesson = run.Guide != PlaytestGuide.None;
         if (race.Phase != RacePhase.Entrance && !lesson)
             behind = Mathf.MoveTowards(behind, 0f, Time.deltaTime * LessonSpread / CatchUpSeconds);
-        Run(hareRunner, hareWord, race, race.Hare, ref hareEaten, lane: -laneOffset, behind: 0f, won: race.Phase == RacePhase.HareWon);
-        Run(turtleRunner, turtleWord, race, race.Turtle, ref turtleEaten, lane: laneOffset, behind, won: race.Phase == RacePhase.TurtleWon);
+        Run(hareRunner, hareWord, hareBubble, race, race.Hare, ref hareEaten, lane: -laneOffset, behind: 0f, won: race.Phase == RacePhase.HareWon);
+        Run(turtleRunner, turtleWord, turtleBubble, race, race.Turtle, ref turtleEaten, lane: laneOffset, behind, won: race.Phase == RacePhase.TurtleWon);
 
         bool running = race.Phase == RacePhase.Running;
         hareSign.Show(Lap(race.Hare, race), race.Laps);
         turtleSign.Show(Lap(race.Turtle, race), race.Laps);
+        bool witchWakes = running && !lesson && run.Witch.AboutToWake;
+        Vector2 witchAt = OnCanvas(witchHead.position);
+        witchBubble.Show(witchAt + witchBubbleOffset, witchAt, run.Witch.SleepLeft, witchWakes);
         caption.text = race.Spotlit ? CaptionOf(race) : "";
         if (LessonHerb != Herb.None)
             herbs.Show(LessonHerb, LessonHerb == Herb.Sleepy ? HerbEater.Hare : HerbEater.Turtle);
         else if (running && !lesson)
-            herbs.Show(run.Herb, !run.Witch.Asleep ? HerbEater.Witch : race.Leader == race.Hare ? HerbEater.Hare : HerbEater.Turtle);
+            herbs.Show(run.Herb, !run.Witch.Asleep ? HerbEater.Witch : race.Leader == race.Hare ? HerbEater.Hare : HerbEater.Turtle,
+                       witchWakes ? Mathf.CeilToInt(run.Witch.SleepLeft) : 0);
         else
             herbs.Hide();
     }
@@ -412,7 +435,7 @@ public class TurtleRaceView : MonoBehaviour
     }
 
     // 4라운드: 연못 둘레의 자리. 화면 앞쪽 가운데가 출발선이고, 앞쪽을 오른쪽으로 달려 한 바퀴를 돈다.
-    private void Run(RaceRunner runner, Text word, TurtleRace race, Racer racer, ref int shownEaten, float lane, float behind, bool won)
+    private void Run(RaceRunner runner, Text word, WakeBubble bubble, TurtleRace race, Racer racer, ref int shownEaten, float lane, float behind, bool won)
     {
         float shownAt = racer.Progress - behind;
         Vector3 at = OnTrack(shownAt, lane);
@@ -433,9 +456,25 @@ public class TurtleRaceView : MonoBehaviour
             runner.Eat();
         }
         runner.Draw(at, forward, dash: dashing, down: asleep || lost, stirring, cheering: won);
-        string say = won ? "word.cheer" : stirring ? "word.stir" : asleep ? "word.sleep" : !running ? "" : dashing ? "word.dash" : runner.Chewing ? "word.eat" : "";
+        string say = won ? "word.cheer" : stirring ? "" : asleep ? "word.sleep" : !running ? "" : dashing ? "word.dash" : runner.Chewing ? "word.eat" : "";
         word.text = say != "" ? GameText.Get(say) : "";
-        word.rectTransform.position = Camera.main.WorldToScreenPoint(runner.WordPosition);   // 덮어 그리는 캔버스라 화면 픽셀과 같다
+        Vector2 head = OnCanvas(asleep ? runner.SleepingHeadTop : runner.WordPosition);
+        word.rectTransform.anchoredPosition = asleep ? head + Vector2.up * SleepWordHeight : head;
+        bubble.Show(BubbleOver(bubble, head), head, racer.SleepLeft, stirring);
+    }
+
+    // 꼬리가 자는 동물의 머리에 닿는 자리. 방울은 팻말을 덜 가리는 쪽으로 기운다: 두 팻말 사이에서는 안쪽, 그 밖에서는 바깥쪽. 주문서의 레시피에 닿으면 그만큼만 내려온다
+    private Vector2 BubbleOver(WakeBubble bubble, Vector2 head)
+    {
+        float side = Mathf.Sign(head.x - pondOnScreen.x) * (Mathf.Abs(head.x - pondOnScreen.x) < SignFromMiddle ? -1f : 1f);
+        Vector2 at = bubble.Above(head, side);
+        if (!ticket.Paper.gameObject.activeInHierarchy)
+            return at;
+        ticket.Paper.GetWorldCorners(ticketCorners);
+        Vector2 low = transform.InverseTransformPoint(ticketCorners[0]), high = transform.InverseTransformPoint(ticketCorners[2]);
+        if (at.x > low.x - animalBubbleRadius && at.x < high.x + animalBubbleRadius)
+            at.y = Mathf.Min(at.y, low.y + TicketBlank - animalBubbleRadius);
+        return at;
     }
 
     private Vector3 OnTrack(float laps, float lane)
@@ -474,6 +513,9 @@ public class TurtleRaceView : MonoBehaviour
         dim.gameObject.SetActive(on);
         raceScene.SetActive(on);
         hareWord.text = turtleWord.text = "";
+        witchBubble.Hide();
+        hareBubble.Hide();
+        turtleBubble.Hide();
         caption.gameObject.SetActive(on);
         herbs.Hide();
     }

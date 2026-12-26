@@ -124,6 +124,8 @@ MonoBehaviour:
   flops: 0
   height: 0.53
   turnSpeed: 720
+  sleepingHead: {fileID: 5229566534843832722}
+  sleepingHeadTop: 0.06
   dust: {fileID: 5552793983807552222}
   dustDelay: 0.15
   streaks:
@@ -6899,6 +6901,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 7145590300664357670}
   m_SourcePrefab: {fileID: 100100000, guid: 4e20fe459941b3d48a3d186fb8287675, type: 3}
+--- !u!4 &5229566534843832722 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1850485079696112005, guid: 4e20fe459941b3d48a3d186fb8287675, type: 3}
+  m_PrefabInstance: {fileID: 5853863052965928983}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6248639011555641340 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4e20fe459941b3d48a3d186fb8287675, type: 3}

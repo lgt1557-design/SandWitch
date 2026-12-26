@@ -260,6 +260,8 @@ public class PlaytestRun : MonoBehaviour
         if (State == PlaytestState.Fainting && StateSeconds >= rules.FaintSeconds)
             StartStage(0);
         Talk?.Tick(Time.deltaTime, rules.TalkLettersPerSecond);
+        if (Talk != null && Talk.Parted)
+            EndTalk();
         if (Working)
         {
             pace.Tick(Time.deltaTime);   // 설정창이 떠 있으면 시간이 멈춰 있다
@@ -498,7 +500,7 @@ public class PlaytestRun : MonoBehaviour
     // 번역표에 이 장면의 대사가 없으면 바로 next를 한다.
     private void StartTalk(string scene, Action next)
     {
-        var talk = new WitchTalk(scene, rules.WakeSeconds);
+        var talk = new WitchTalk(scene, rules.WakeSeconds, rules.BugsLeaveSeconds);
         if (talk.IsEmpty)
         {
             next();

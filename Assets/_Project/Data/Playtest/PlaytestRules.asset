@@ -444,7 +444,7 @@ MonoBehaviour:
     sleepSeconds: 10
     boostLaps: 0.35
     boostSpeed: 0.233
-    warnSeconds: 2
+    warnSeconds: 5
     entranceSeconds: 8
     endSeconds: 4
     skipAfterSeconds: 1

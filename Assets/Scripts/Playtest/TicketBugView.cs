@@ -11,29 +11,15 @@ using UnityEngine.UI;
 [RequireComponent(typeof(RectTransform))]
 public class TicketBugView : MonoBehaviour
 {
-    // 벌레 하나의 모습. 크기는 모형의 1이 화면에서 몇 픽셀인가.
-    [Serializable]
-    private class Look
-    {
-        public Texture2D sheet;
-        [Tooltip("그림 한 칸에 담긴 모형의 넓이")] public float span = 2.9f;
-        [Tooltip("몸 가운데가 칸 가운데보다 얼마나 위인가 (모형 크기로)")] public float middle;
-        [Header("키를 가릴 때 (한 마리)")]
-        public float keySize = 62f;
-        [Header("끝의 두 자리를 가릴 때")]
-        public float tailSize = 66f;
-        [Tooltip("마리마다 앉은 각도. 개수가 곧 몇 마리인가")] public float[] tailAngles = { 7f, -9f };
-    }
-
     [SerializeField] private PlaytestRun run;
     [SerializeField] private TicketView ticket;
 
     [Header("벌레 (BugKind 순서: 무당벌레, 나비, 장수풍뎅이)")]
-    [SerializeField] private Look[] looks =
+    [SerializeField] private BugLook[] looks =
     {
-        new Look { span = 2.9f, middle = -0.10f, keySize = 62f, tailSize = 66f, tailAngles = new[] { 7f, -9f } },
-        new Look { span = 2f, middle = 0f, keySize = 52f, tailSize = 60f, tailAngles = new[] { 7f, -9f } },
-        new Look { span = 3f, middle = 0.04f, keySize = 62f, tailSize = 84f, tailAngles = new[] { -86f } },
+        new BugLook { span = 2.9f, middle = -0.10f, keySize = 62f, tailSize = 66f, tailAngles = new[] { 7f, -9f } },
+        new BugLook { span = 2f, middle = 0f, keySize = 52f, tailSize = 60f, tailAngles = new[] { 7f, -9f } },
+        new BugLook { span = 3f, middle = 0.04f, keySize = 62f, tailSize = 84f, tailAngles = new[] { -86f } },
     };
     [Tooltip("날아와 앉는 시간(초)")]
     [SerializeField, Min(0.01f)] private float comeSeconds = 0.4f;
@@ -49,10 +35,6 @@ public class TicketBugView : MonoBehaviour
     [Tooltip("바람의 크기. 1이면 가로 360픽셀")]
     [SerializeField, Min(0f)] private float windSize = 1f;
 
-    // 그림 한 장의 칸: 가로 6, 세로 5. 0~15 앉아서 꼼지락, 16~19 날갯짓, 20~25 내려앉기, 26~29 놀라기
-    private const int Columns = 6;
-    private const int Rows = 5;
-    private const int IdleCells = 16, FlyCell = 16, FlyCells = 4, LandCell = 20, LandCells = 6, StartleCell = 26, StartleCells = 4;
     private const int WindColumns = 4, WindRows = 6;   // 바람 그림. 가운데가 벌레가 앉은 자리, 오른쪽이 부는 쪽
     private static readonly Vector2 WindCell = new Vector2(360f, 180f);
     private const float AwayAngle = 38f;   // 바람이 불고 벌레가 날아가는 쪽 (오른쪽 위)
@@ -104,6 +86,8 @@ public class TicketBugView : MonoBehaviour
 
     // 개수를 가리면 한 자리에 여러 마리가 앉기도 한다. 소리도 이만큼 낸다
     public int CountOf(TicketBug bug) => bug.HidesCount ? looks[(int)bug.Kind].tailAngles.Length : 1;
+
+    public BugLook LookOf(BugKind kind) => looks[(int)kind];
 
     // 주문서가 그 프레임의 배치를 마친 뒤에 자리를 읽는다. 먼저 읽으면 다시 그린 주문서에서 한 프레임 어긋난다.
     private void OnEnable() => Canvas.willRenderCanvases += Draw;
@@ -263,7 +247,7 @@ public class TicketBugView : MonoBehaviour
     // 한 자리의 벌레들. chased: 달아나기 시작한 뒤 지난 시간. 앉아 있으면 음수
     private void DrawBugs(Rect seat, BugKind kind, bool onCount, float chased)
     {
-        Look look = looks[(int)kind];
+        BugLook look = LookOf(kind);
         if (!onCount)
         {
             DrawBug(look, seat.center, look.keySize * seat.height / KeySpotSize, KeyAngle, 0, 1, chased);
@@ -275,7 +259,7 @@ public class TicketBugView : MonoBehaviour
     }
 
     // 벌레 한 마리. at: 몸 가운데가 앉을 자리, size: 모형의 1이 몇 픽셀인가, index: 몇 마리 가운데 몇 번째
-    private void DrawBug(Look look, Vector2 at, float size, float rest, int index, int count, float chased)
+    private void DrawBug(BugLook look, Vector2 at, float size, float rest, int index, int count, float chased)
     {
         int cell;
         Vector2 offset = Vector2.zero;
@@ -287,8 +271,7 @@ public class TicketBugView : MonoBehaviour
             float heading = count == 1 ? AwayAngle : Mathf.Lerp(80f, 35f, (float)index / (count - 1));
             float way = 380f * chased + 1500f * chased * chased;
             offset = new Vector2(Mathf.Cos(heading * Mathf.Deg2Rad), Mathf.Sin(heading * Mathf.Deg2Rad)) * way;
-            int frame = (int)(chased * 30f);
-            cell = frame < StartleCells ? StartleCell + frame : FlyCell + frame % FlyCells;
+            cell = BugLook.Startled(chased);
             angle = Mathf.Lerp(rest, heading - 90f, chased / 0.12f);
             alpha = 1f - Mathf.InverseLerp(goSeconds * 0.65f, goSeconds, chased);
         }
@@ -299,22 +282,14 @@ public class TicketBugView : MonoBehaviour
             float left = Mathf.Pow(1f - Mathf.Clamp01(t / (comeSeconds * 0.8f)), 3f);   // 1이면 멀리, 0이면 제자리
             offset = new Vector2(300f * left, 70f * left + 26f * Mathf.Sin(Mathf.PI * left));
             float landing = t - comeSeconds / 2f;
-            cell = landing < 0f ? FlyCell + (int)(t * 30f) % FlyCells : LandCell + Mathf.Min(LandCells - 1, (int)(landing * 30f));
+            cell = landing < 0f ? BugLook.Flying(t) : BugLook.Landing(landing);
             angle = Mathf.Lerp(rest, 80f, left * 2.2f);
             alpha = Mathf.Clamp01(time / 0.06f);
         }
         else
-            cell = ((int)((time - comeSeconds) * 15f) + index * 5) % IdleCells;
+            cell = BugLook.Sitting(time - comeSeconds, index);
 
-        RawImage body = Next(bodies, ref used, "Bug", 0);
-        body.texture = look.sheet;
-        body.uvRect = CellRect(cell, Columns, Rows);
-        body.color = new Color(1f, 1f, 1f, alpha);
-        RectTransform rect = body.rectTransform;
-        rect.sizeDelta = Vector2.one * (look.span * size);
-        Quaternion turn = Quaternion.Euler(0f, 0f, angle);
-        rect.localRotation = turn;
-        rect.anchoredPosition = at + offset - (Vector2)(turn * new Vector3(0f, look.middle * size, 0f));
+        look.Place(Next(bodies, ref used, "Bug", 0), cell, at + offset, size, angle, alpha);
     }
 
     // 키를 가렸을 때는 벌레처럼 칸 크기를 따른다
@@ -326,16 +301,12 @@ public class TicketBugView : MonoBehaviour
         int cell = Mathf.Min(WindColumns * WindRows - 1, (int)(since / windSeconds * WindColumns * WindRows));
         RawImage wind = Next(winds, ref usedWinds, "Wind", bodies.Count);
         wind.texture = windSheet;
-        wind.uvRect = CellRect(cell, WindColumns, WindRows);
+        wind.uvRect = BugLook.CellRect(cell, WindColumns, WindRows);
         RectTransform rect = wind.rectTransform;
         rect.sizeDelta = WindSize(seat, onCount);
         rect.localRotation = Quaternion.Euler(0f, 0f, AwayAngle);
         rect.anchoredPosition = seat.center;
     }
-
-    // 왼쪽 위부터 세는 칸의 자리
-    private static Rect CellRect(int cell, int columns, int rows) =>
-        new Rect((float)(cell % columns) / columns, 1f - (cell / columns + 1f) / rows, 1f / columns, 1f / rows);
 
     // 만들어 둔 그림을 앞에서부터 하나씩 꺼낸다. 모자라면 만든다. first: 이 목록의 그림이 몇 번째 자식부터인가
     private RawImage Next(List<RawImage> images, ref int count, string label, int first)

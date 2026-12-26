@@ -114,6 +114,8 @@ public class PlaytestRules : ScriptableObject
     [SerializeField, Min(0.1f)] private float faintSeconds = 5f;   // TODO(임시)
     [Tooltip("첫 대화에서 눈을 떠 마녀를 보고 놀라 물러서는 시간(초)")]
     [SerializeField, Min(0.1f)] private float wakeSeconds = 3.4f;   // TODO(임시)
+    [Tooltip("벌레들을 소개한 대화가 끝난 뒤, 벌레들이 모자에서 날아가는 것을 보는 시간(초). Enter나 Tab으로 넘길 수 있다")]
+    [SerializeField, Min(0f)] private float bugsLeaveSeconds = 0.8f;   // TODO(임시)
     [Tooltip("대사가 1초에 나오는 글자 수")]
     [SerializeField, Min(1f)] private float talkLettersPerSecond = 30f;   // TODO(임시)
 
@@ -144,6 +146,7 @@ public class PlaytestRules : ScriptableObject
     public float LastChewSeconds => lastChewSeconds;
     public float FaintSeconds => faintSeconds;
     public float WakeSeconds => wakeSeconds;
+    public float BugsLeaveSeconds => bugsLeaveSeconds;
     public float TalkLettersPerSecond => talkLettersPerSecond;
     public const float DeliveryLimitSeconds = 8f;   // 보낸 샌드위치를 다 먹었다는 알림이 이만큼 안 오면 먹은 것으로 친다. 보통 5초쯤 걸린다
     public OrderStageNumbers StageNumbers => stageNumbers;

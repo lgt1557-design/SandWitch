@@ -50,6 +50,11 @@ public class WitchTalkView : MonoBehaviour
     [Tooltip("이만큼 지나면 놀라 물러선다")]
     [SerializeField, Range(0f, 0.95f)] private float startleAt = 0.82f;   // TODO(임시)
 
+    [Header("벌레들을 소개할 때: 모자가 다 보이게 물러나 살짝 내려다본다")]
+    [SerializeField, Min(0.1f)] private float hatDistance = 2.7f;   // TODO(임시)
+    [SerializeField] private float hatHeight = 2.7f;                // TODO(임시)
+    [SerializeField, Range(-45f, 45f)] private float hatTilt = 10f; // TODO(임시)
+
     [Header("모양")]
     [SerializeField] private Color textColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color thinkPaper = new Color(0.8f, 0.86f, 0.93f);
@@ -66,6 +71,7 @@ public class WitchTalkView : MonoBehaviour
     private bool close;       // 마녀 앞에 가 있거나 가는 중
     private CanvasGroup[] faded;
     private float near;       // 0이면 게임 화면, 1이면 마녀 앞
+    private float hatShare;   // 1이면 모자가 보이는 자리
     private float darkness;
 
     private Image black;
@@ -215,8 +221,8 @@ public class WitchTalkView : MonoBehaviour
         bool told = line.Voice == TalkVoice.Tell;
         bool byWitch = line.Voice is TalkVoice.Witch or TalkVoice.Stranger;
         bool thinking = line.Voice == TalkVoice.Think;
-        hint.enabled = true;
-        box.SetActive(!told && !talk.Waking);
+        hint.enabled = !talk.Parting;
+        box.SetActive(!told && !talk.Waking && !talk.Parting);
         tell.enabled = told;
         lids.Open = talk.Waking ? Mathf.Clamp01(eyes.Evaluate(talk.WakeShare)) : 1f;
         if (talk.Waking)
@@ -256,14 +262,20 @@ public class WitchTalkView : MonoBehaviour
         near = Mathf.MoveTowards(near, close ? 1f : 0f, Time.deltaTime / (close ? comeSeconds : leaveSeconds));
         Quaternion facing = Quaternion.Euler(0f, aside, 0f) * witchHome;
         Vector3 ahead = facing * Vector3.forward;
-        Vector3 at = witchModel.position + ahead * distance + Vector3.up * height;
+        if (run.Talk != null && run.Talk.BugsCame)
+            hatShare = Mathf.MoveTowards(hatShare, 1f, Time.deltaTime / comeSeconds);
+        else if (near <= 0f)
+            hatShare = 0f;   // 돌아가는 동안은 그 자리에서 이어 간다
+        float hat = Mathf.SmoothStep(0f, 1f, hatShare);
+        Vector3 at = witchModel.position + ahead * Mathf.Lerp(distance, hatDistance, hat) + Vector3.up * Mathf.Lerp(height, hatHeight, hat);
+        Quaternion look = Quaternion.LookRotation(-ahead) * Quaternion.Euler(hatTilt * hat, 0f, 0f);
         float share = Mathf.SmoothStep(0f, 1f, near);
         witchModel.rotation = Quaternion.Slerp(witchHome, facing, share);
         foreach (CanvasGroup group in faded)
             group.alpha = 1f - share;
         foreach (Renderer counter in counters)
             counter.forceRenderingOff = near >= 1f;
-        view.transform.SetPositionAndRotation(Vector3.Lerp(homePosition, at, share), Quaternion.Slerp(homeRotation, Quaternion.LookRotation(-ahead), share));
+        view.transform.SetPositionAndRotation(Vector3.Lerp(homePosition, at, share), Quaternion.Slerp(homeRotation, look, share));
         view.fieldOfView = Mathf.Lerp(homeFov, fieldOfView, share);
         view.nearClipPlane = near > 0f ? CloseClip : homeClip;
         if (run.Talk != null && run.Talk.Waking)

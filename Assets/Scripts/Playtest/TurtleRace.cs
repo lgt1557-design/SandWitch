@@ -35,8 +35,8 @@ public class TurtleRaceNumbers
     [SerializeField, Min(0f)] private float boostLaps = 0.35f;        // TODO(임시)
     [Tooltip("각성제를 먹고 달리는 동안 빨라지는 만큼 (바퀴/초)")]
     [SerializeField, Min(0.01f)] private float boostSpeed = 0.233f;   // TODO(임시)
-    [Tooltip("깨기 전에 뒤척이는 시간(초)")]
-    [SerializeField, Min(0f)] private float warnSeconds = 2f;         // TODO(임시)
+    [Tooltip("깨기 전에 뒤척이며 머리 위 방울로 남은 초를 세는 시간(초)")]
+    [SerializeField, Min(0f)] private float warnSeconds = 5f;         // TODO(임시)
 
     [Header("장면")]
     [SerializeField, Min(0f)] private float entranceSeconds = 8f;     // TODO(임시)
@@ -69,6 +69,7 @@ public class Racer
 
     public float Progress { get; private set; }   // 달린 바퀴 수
     public int Eaten { get; private set; }
+    public float SleepLeft => sleepLeft;
     public bool Asleep => sleepLeft > 0f;
     public bool AboutToWake => Asleep && sleepLeft <= numbers.WarnSeconds;
     public bool Boosting => !Asleep && boostLeft > 0f;

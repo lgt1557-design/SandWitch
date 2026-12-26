@@ -95,13 +95,13 @@ guide.herbs.zippy,동물은 깨어나 질주해요,Animals wake up and dash
 guide.herbs.zippy_witch,마녀는 빨리 소화해요,The witch digests faster
 ticket.extra,+추가,+Extra
 herb.feed,먹는 이: <b>{0}</b>,Feed: <b>{0}</b>
+herb.wakes,마녀 깸 <color=#D84A3B><size=40>{0}</size></color>,Witch up in <color=#D84A3B><size=40>{0}</size></color>
 witch.woke,다시 배고파요!,Hungry again!
 race.title,<b>토끼와 거북이</b>,<b>The Hare and the Turtle</b>
 race.turtle,<b>거북이가 이겼어요!</b>,<b>The turtle wins!</b>
 race.hare,<b>토끼가 이겼어요...</b>,<b>The hare wins...</b>
 race.skip,Enter를 누르세요,Press Enter
 word.cheer,야호!,Yay!
-word.stir,음?,Hm?
 word.sleep,Zzz,Zzz
 word.dash,쌩!,Zoom!
 word.eat,냠!,Yum!
@@ -249,12 +249,12 @@ talk.win1.01.think,"(샌드위치를 물 마시듯이 먹다니... 아니, 물�
 talk.win1.02.think,(그보다 여긴 도대체 어디지?),(And where on earth am I?)
 talk.win1.03.me,저기... 이제 만족하셨죠?,"Um... you're satisfied now, right?"
 talk.win1.04.witch,전혀? 이제 겨우 허기가 가신걸? 하마터면 널 먹을 뻔했잖아.,"Not at all! I only just stopped starving. I almost ate you, you know."
-talk.win1.05.think,"(평범하고 행복한 가정에 태어나 열심히 일하고 드디어 내 가게를 차렸는데, 나에게 어째서 이런 일이...)","(I grew up in a happy, ordinary family, worked hard, and finally opened my own shop. Why me...?)"
+talk.win1.05.think,(난 영원히 내 꿈을 펼칠 수 없는 걸까...),(Will I never get to live my dream...?)
 talk.win1.06.think,"(아니, 난 꼭 살아서 돌아간다.)","(No. I'm getting home alive, no matter what.)"
 talk.win1.07.witch,이제 실수는 안 돼! 실수하는 걸 보면 더 배고파져! 시작해!,No more mistakes! Watching you mess up makes me hungrier! Now start!
 talk.win2.01.witch.happy,제법인걸? 이제 배가 조금 찼어.,Not bad! Now I'm a little bit full.
 talk.win2.02.think,(조금? 그 많은 양이 도대체 어디로 사라지는 거지...?),(A little? Where does all that food even go...?)
-talk.win2.03.witch.happy,인사해! 여긴 내 친구들이야!,Say hello! These are my friends!
+talk.win2.03.witch.happy.bugs,인사해! 여긴 내 친구들이야!,Say hello! These are my friends!
 talk.win2.04.witch,얘들이 호기심이 많아. 조금 귀찮을 수도 있어. 그래도 해치면 안 돼~ 시작해!,"They're very curious, so they might bug you a little. But don't you hurt them! Now start!"
 talk.win3.01.witch.happy,좋아! 좋아!,Good! So good!
 talk.win3.02.witch.happy,너희도 좋니? 더 먹고 싶지?,"You two like it too? You want more, don't you?"

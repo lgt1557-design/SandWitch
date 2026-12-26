@@ -17,6 +17,12 @@ public class RaceRunner : MonoBehaviour
     [SerializeField] private bool flops;
     [SerializeField, Min(0f)] private float height = 0.6f;
     [SerializeField, Min(1f)] private float turnSpeed = 720f;   // 1초에 도는 각도
+    [Tooltip("자는 동안 머리로 보이는 뼈: 토끼는 머리, 거북이는 머리를 넣은 등딱지. 잠 방울의 꼬리가 여기에 닿는다")]
+    [SerializeField] private Transform sleepingHead;
+    [Tooltip("그 뼈에서 머리 한가운데까지, 몸의 위쪽으로(m). 머리뼈는 목 이음매에 있다")]
+    [SerializeField, Min(0f)] private float sleepingHeadReach;
+    [Tooltip("머리 한가운데에서 보이는 꼭대기까지의 높이(m)")]
+    [SerializeField, Min(0f)] private float sleepingHeadTop = 0.06f;
 
     [Header("돌진 효과")]
     [SerializeField] private ParticleSystem dust;
@@ -40,6 +46,8 @@ public class RaceRunner : MonoBehaviour
 
     public bool Chewing => ateAgo < ChewSeconds;
     public Vector3 WordPosition => transform.position + Vector3.up * (Mathf.Lerp(height, height * 0.45f, flops ? lying : animator.GetBool(DownSwitch) ? 1f : 0f) + 0.06f);
+
+    public Vector3 SleepingHeadTop => sleepingHead.position + body.up * sleepingHeadReach + Vector3.up * sleepingHeadTop;
 
     public void Eat() => ateAgo = 0f;
 

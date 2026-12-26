@@ -14,6 +14,7 @@ public class ForestSounds : MonoBehaviour
 {
     [SerializeField] private PlaytestRun run;
     [SerializeField] private TicketBugView bugs;
+    [SerializeField] private TalkBugs talkBugs;
     [SerializeField] private WitchView witchView;
     [SerializeField] private WitchMeal meal;
     [Tooltip("조리대가 숲이 됐는지 알려 준다")]
@@ -120,6 +121,7 @@ public class ForestSounds : MonoBehaviour
     private void OnEnable()
     {
         bugs.FlewOff += HearLeaving;
+        talkBugs.FlewOff += HearTalkBug;
         witchView.BubblePopped += HearBubble;
         witchView.Disliked += HearYuck;
         meal.Bitten += HearBite;
@@ -133,6 +135,7 @@ public class ForestSounds : MonoBehaviour
     private void OnDisable()
     {
         bugs.FlewOff -= HearLeaving;
+        talkBugs.FlewOff -= HearTalkBug;
         witchView.BubblePopped -= HearBubble;
         witchView.Disliked -= HearYuck;
         meal.Bitten -= HearBite;
@@ -200,6 +203,9 @@ public class ForestSounds : MonoBehaviour
         if (run.State == PlaytestState.Playing && !run.IsPaused)
             PlayFly(bug, 0f);
     }
+
+    // 대화가 끝나 모자를 떠나는 벌레
+    private void HearTalkBug(BugKind kind) => Play(flies[(int)kind]);
 
     // 재우기 안내에서는 몇 초마다 되풀이되므로 조용하다
     private void HearBubble()
