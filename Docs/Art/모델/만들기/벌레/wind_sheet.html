@@ -1,0 +1,20 @@
+<!DOCTYPE html><meta charset="utf-8">
+<!-- 벌레를 쫓는 바람 줄기 (UI_Wind_Sheet.png). 가로 4, 세로 6칸. 한 칸은 화면의 360x180픽셀, 0.48초를 24칸으로.
+     뽑기: msedge --headless --default-background-color=00000000 --window-size=2048,1536 --screenshot=(나갈 파일) (이 파일) -->
+<style>body{margin:0}canvas{display:block}</style><canvas width="2048" height="1536"></canvas>
+<script>
+const INK='#1d1410',c01=t=>Math.max(0,Math.min(1,t)),out=t=>1-Math.pow(1-c01(t),3);
+function streak(y,len,curl,up,bend){ // 곧게 가다가 끝에서 말린다
+ const p=[];for(let i=0;i<=100;i++){const u=i/100;p.push([-170+u*(170+len),y+bend*Math.sin(u*Math.PI)])}
+ const n=120,cy=y+up*curl;for(let i=1;i<=n;i++){const u=i/n,a=u*Math.PI*1.65,r=curl*(1-.55*u);p.push([len+Math.sin(a)*r,cy-up*Math.cos(a)*r])}return p}
+function ribbon(g,p,a,b,w,col,trim=0){ // a~b 구간만. 양 끝이 가늘다
+ const n=p.length-1;let i0=Math.max(0,Math.floor(a*n)),i1=Math.min(n,Math.ceil(b*n));while(trim&&i1>i0&&Math.hypot(p[i1][0]-p[Math.ceil(b*n)>n?n:Math.ceil(b*n)][0],p[i1][1]-p[Math.ceil(b*n)>n?n:Math.ceil(b*n)][1])<trim)i1--;if(i1-i0<2)return;
+ const L=[],R=[];for(let i=i0;i<=i1;i++){const q=p[Math.min(n,i+1)],o=p[Math.max(0,i-1)],dx=q[0]-o[0],dy=q[1]-o[1],m=Math.hypot(dx,dy)||1,u=(i-i0)/(i1-i0),
+  h=w*Math.min(1,Math.pow(u*1.6+.02,.7))*Math.sqrt(Math.min(1,(1-u)*9+.03))/2;L.push([p[i][0]-dy/m*h,p[i][1]+dx/m*h]);R.push([p[i][0]+dy/m*h,p[i][1]-dx/m*h])}
+ g.fillStyle=col;g.strokeStyle=col;g.beginPath();L.concat(R.reverse()).forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.fill()}
+const lines=[{p:streak(-30,62,21,-1,-8),d:.03,w:9},{p:streak(2,112,27,-1,7),d:0,w:12},{p:streak(33,48,18,1,8),d:.06,w:8}];
+function windA(g,t){for(const l of lines){const q=t-l.d;if(q<0)continue;const b=out(q/.24),a=Math.pow(c01((q-.1)/.32),1.4);
+  const s=1-.5*c01((q-.25)/.2);ribbon(g,l.p,a,b,(l.w+7)*s,INK);ribbon(g,l.p,Math.min(1,a+.012),b,l.w*s,'#fff',3.5*s)}}
+const g=document.querySelector('canvas').getContext('2d'),s=512/360;
+for(let i=0;i<24;i++){g.save();g.beginPath();g.rect(i%4*512,Math.floor(i/4)*256,512,256);g.clip();g.translate(i%4*512+256,Math.floor(i/4)*256+128);g.scale(s,s);windA(g,(i+.5)/24*.48);g.restore()}
+</script>

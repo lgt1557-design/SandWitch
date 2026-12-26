@@ -6,7 +6,8 @@ using UnityEngine.UI;
 // 주문서를 가리는 벌레의 그림. 보여 주기만 한다. 무엇을 가리는지는 PlaytestRun의 TicketBug에서, 자리는 TicketView에서 읽는다.
 // 키는 한 마리가, 개수는 끝의 두 자리를 무당벌레·나비 두 마리나 옆으로 엎드린 장수풍뎅이 한 마리가 덮는다. (2026-12-25 사용자)
 // 내쫓으면 날아가고, 무시하고 조리대를 확정해도 그 자리에서 날아간다. 새 주문서에는 새 벌레가 따로 온다. (2026-12-25 사용자)
-// 그림과 움직임은 Docs/Art/모델/만들기/벌레 (make_bugs.py, preview_bug.py)에서 왔다.
+// 내쫓을 때만 바람 줄기가 벌레를 밀고 지나간다. 보여 주기만 하고 아무것도 기다리지 않는다. (2026-12-26 사용자)
+// 그림과 움직임은 Docs/Art/모델/만들기/벌레 (make_bugs.py, preview_bug.py, wind_sheet.html)에서 왔다.
 [RequireComponent(typeof(RectTransform))]
 public class TicketBugView : MonoBehaviour
 {
@@ -41,19 +42,31 @@ public class TicketBugView : MonoBehaviour
     [Tooltip("두 마리일 때 둘째가 늦게 오는 시간(초)")]
     [SerializeField, Min(0f)] private float secondDelay = 0.06f;
 
+    [Header("내쫓는 바람")]
+    [SerializeField] private Texture2D windSheet;
+    [Tooltip("바람이 불고 사라지는 시간(초)")]
+    [SerializeField, Min(0.01f)] private float windSeconds = 0.48f;
+    [Tooltip("바람의 크기. 1이면 가로 360픽셀")]
+    [SerializeField, Min(0f)] private float windSize = 1f;
+
     // 그림 한 장의 칸: 가로 6, 세로 5. 0~15 앉아서 꼼지락, 16~19 날갯짓, 20~25 내려앉기, 26~29 놀라기
     private const int Columns = 6;
     private const int Rows = 5;
     private const int IdleCells = 16, FlyCell = 16, FlyCells = 4, LandCell = 20, LandCells = 6, StartleCell = 26, StartleCells = 4;
+    private const int WindColumns = 4, WindRows = 6;   // 바람 그림. 가운데가 벌레가 앉은 자리, 오른쪽이 부는 쪽
+    private static readonly Vector2 WindCell = new Vector2(360f, 180f);
+    private const float AwayAngle = 38f;   // 바람이 불고 벌레가 날아가는 쪽 (오른쪽 위)
     private const float KeyAngle = -6f;
     private const float KeySpotSize = 42f;   // 크기를 맞춘 키 칸. 섞인 순서 주문서처럼 칸이 작으면 벌레도 작아진다
 
     private readonly List<RawImage> bodies = new List<RawImage>();   // 모자라면 더 만들고 남으면 끈다
+    private readonly List<RawImage> winds = new List<RawImage>();
     private readonly Vector3[] corners = new Vector3[4];
     private TicketBug shown;
     private float sinceShown;
     private float sinceChased;
     private int used;
+    private int usedWinds;
 
     // 벌레가 앉은 자리들. 주문서에서 그 칸이 없어진 뒤에도 그 자리에서 날아갈 수 있게 적어 둔다.
     private readonly List<Rect> seats = new List<Rect>();
@@ -66,6 +79,16 @@ public class TicketBugView : MonoBehaviour
     {
         public Rect seat;
         public BugKind kind;
+        public bool onCount;
+        public float since;
+    }
+
+    // 불고 있는 바람들. 불기 시작하면 벌레나 주문서가 어떻게 되든 그 자리에서 끝까지 분다
+    private readonly List<Gust> gusts = new List<Gust>();
+    private bool blown;   // 지금 벌레에게 이미 불었다
+    private struct Gust
+    {
+        public Rect seat;
         public bool onCount;
         public float since;
     }
@@ -90,6 +113,7 @@ public class TicketBugView : MonoBehaviour
         Canvas.willRenderCanvases -= Draw;
         seats.Clear();   // 다시 켜졌을 때 옛 벌레가 날아가지 않게
         leaving.Clear();
+        gusts.Clear();
     }
 
     // 가려질 자리를 주문서에 알린다. 내쫓은 뒤에도 그대로 두어 주문서가 흔들리지 않게 한다.
@@ -106,13 +130,15 @@ public class TicketBugView : MonoBehaviour
 
     private void Draw()
     {
-        used = 0;
+        used = usedWinds = 0;
         if (run.Guide == PlaytestGuide.Bugs)
             DrawLesson();
         else
             DrawGame();
         for (int i = used; i < bodies.Count; i++)
             bodies[i].gameObject.SetActive(false);
+        for (int i = usedWinds; i < winds.Count; i++)
+            winds[i].gameObject.SetActive(false);
     }
 
     private void DrawGame()
@@ -126,6 +152,7 @@ public class TicketBugView : MonoBehaviour
             staying = -1;
             shown = bug;
             sinceShown = sinceChased = 0f;
+            blown = false;
         }
         if (bug != null && bug.Appeared && sinceChased < goSeconds)
         {
@@ -134,6 +161,11 @@ public class TicketBugView : MonoBehaviour
                 sinceChased += Time.deltaTime;
             if (ticket.Shows(bug.Session))   // 주문서가 먼저 넘어간 프레임에는 앞 자리를 그대로 쓴다
                 Settle(bug);
+            if (bug.Chased && !blown && seats.Count > 0)
+            {
+                blown = true;
+                Blow(bug.HidesCount);
+            }
             foreach (Rect seat in seats)
                 DrawBugs(seat, bug.Kind, bug.HidesCount, bug.Chased ? sinceChased : -1f);
         }
@@ -149,6 +181,16 @@ public class TicketBugView : MonoBehaviour
                 DrawBugs(one.seat, one.kind, one.onCount, one.since);
             else
                 leaving.RemoveAt(i);
+        }
+
+        for (int i = gusts.Count - 1; i >= 0; i--)
+        {
+            Gust gust = gusts[i];
+            DrawWind(gust.seat, gust.onCount, gust.since);
+            gust.since += Time.deltaTime;
+            gusts[i] = gust;
+            if (gust.since >= windSeconds)
+                gusts.RemoveAt(i);
         }
     }
 
@@ -175,6 +217,24 @@ public class TicketBugView : MonoBehaviour
             leaving.Add(new Leaving { seat = seats[i], kind = shown.Kind, onCount = shown.HidesCount, since = sinceChased });
     }
 
+    // 앉은 자리마다 바람이 분다. 옆 칸에 나란히 앉았으면(바람 폭의 반보다 가까우면) 묶어서 한 번만 분다. 겹치면 줄기가 엉켜 보인다.
+    private void Blow(bool onCount)
+    {
+        Rect group = seats[0];
+        for (int i = 1; i < seats.Count; i++)
+        {
+            Rect seat = seats[i];
+            if (Mathf.Abs(seat.center.y - group.center.y) < seat.height / 2f && seat.xMin - group.xMax < WindSize(seat, onCount).y / 2f)
+            {
+                group.xMax = seat.xMax;
+                continue;
+            }
+            gusts.Add(new Gust { seat = group, onCount = onCount });
+            group = seat;
+        }
+        gusts.Add(new Gust { seat = group, onCount = onCount });
+    }
+
     private void FindSeats(int line, bool hidesCount)
     {
         found.Clear();
@@ -195,6 +255,9 @@ public class TicketBugView : MonoBehaviour
         if (chased < goSeconds)
             foreach (Rect seat in found)
                 DrawBugs(seat, (BugKind)(turn % looks.Length), onCount, chased);
+        if (LessonChasing && chased < windSeconds)
+            foreach (Rect seat in found)
+                DrawWind(seat, onCount, chased);
     }
 
     // 한 자리의 벌레들. chased: 달아나기 시작한 뒤 지난 시간. 앉아 있으면 음수
@@ -221,7 +284,7 @@ public class TicketBugView : MonoBehaviour
         if (chased >= 0f)
         {
             // 화들짝 놀라고, 갈수록 빠르게 날아간다. 두 마리면 서로 다른 쪽으로.
-            float heading = count == 1 ? 38f : Mathf.Lerp(80f, 35f, (float)index / (count - 1));
+            float heading = count == 1 ? AwayAngle : Mathf.Lerp(80f, 35f, (float)index / (count - 1));
             float way = 380f * chased + 1500f * chased * chased;
             offset = new Vector2(Mathf.Cos(heading * Mathf.Deg2Rad), Mathf.Sin(heading * Mathf.Deg2Rad)) * way;
             int frame = (int)(chased * 30f);
@@ -243,9 +306,9 @@ public class TicketBugView : MonoBehaviour
         else
             cell = ((int)((time - comeSeconds) * 15f) + index * 5) % IdleCells;
 
-        RawImage body = NextBody();
+        RawImage body = Next(bodies, ref used, "Bug", 0);
         body.texture = look.sheet;
-        body.uvRect = new Rect((float)(cell % Columns) / Columns, 1f - (cell / Columns + 1f) / Rows, 1f / Columns, 1f / Rows);
+        body.uvRect = CellRect(cell, Columns, Rows);
         body.color = new Color(1f, 1f, 1f, alpha);
         RectTransform rect = body.rectTransform;
         rect.sizeDelta = Vector2.one * (look.span * size);
@@ -254,19 +317,40 @@ public class TicketBugView : MonoBehaviour
         rect.anchoredPosition = at + offset - (Vector2)(turn * new Vector3(0f, look.middle * size, 0f));
     }
 
-    private RawImage NextBody()
+    // 키를 가렸을 때는 벌레처럼 칸 크기를 따른다
+    private Vector2 WindSize(Rect seat, bool onCount) => WindCell * (windSize * (onCount ? 1f : seat.height / KeySpotSize));
+
+    // 한 자리에 부는 바람. 벌레보다 앞에 그린다.
+    private void DrawWind(Rect seat, bool onCount, float since)
     {
-        if (used == bodies.Count)
+        int cell = Mathf.Min(WindColumns * WindRows - 1, (int)(since / windSeconds * WindColumns * WindRows));
+        RawImage wind = Next(winds, ref usedWinds, "Wind", bodies.Count);
+        wind.texture = windSheet;
+        wind.uvRect = CellRect(cell, WindColumns, WindRows);
+        RectTransform rect = wind.rectTransform;
+        rect.sizeDelta = WindSize(seat, onCount);
+        rect.localRotation = Quaternion.Euler(0f, 0f, AwayAngle);
+        rect.anchoredPosition = seat.center;
+    }
+
+    // 왼쪽 위부터 세는 칸의 자리
+    private static Rect CellRect(int cell, int columns, int rows) =>
+        new Rect((float)(cell % columns) / columns, 1f - (cell / columns + 1f) / rows, 1f / columns, 1f / rows);
+
+    // 만들어 둔 그림을 앞에서부터 하나씩 꺼낸다. 모자라면 만든다. first: 이 목록의 그림이 몇 번째 자식부터인가
+    private RawImage Next(List<RawImage> images, ref int count, string label, int first)
+    {
+        if (count == images.Count)
         {
-            var made = new GameObject("Bug", typeof(RectTransform)).AddComponent<RawImage>();
+            var made = new GameObject(label, typeof(RectTransform)).AddComponent<RawImage>();
             made.transform.SetParent(transform, false);
-            made.transform.SetSiblingIndex(used);   // 내쫓는 키보다 뒤에
+            made.transform.SetSiblingIndex(first + count);
             made.raycastTarget = false;
-            bodies.Add(made);
+            images.Add(made);
         }
-        RawImage body = bodies[used++];
-        body.gameObject.SetActive(true);
-        return body;
+        RawImage image = images[count++];
+        image.gameObject.SetActive(true);
+        return image;
     }
 
     private Rect LocalRect(RectTransform target)

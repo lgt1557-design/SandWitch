@@ -92760,6 +92760,9 @@ MonoBehaviour:
   comeSeconds: 0.4
   goSeconds: 0.4
   secondDelay: 0.06
+  windSheet: {fileID: 2800000, guid: 4df25dcec718cb54b992e60c1ee9f109, type: 3}
+  windSeconds: 0.48
+  windSize: 1
 --- !u!1 &1677739039
 GameObject:
   m_ObjectHideFlags: 0
