@@ -104,6 +104,8 @@ public class PlaytestRules : ScriptableObject
     [SerializeField] private WitchHungerNumbers witch = new WitchHungerNumbers();
     [Tooltip("라운드가 끝난 뒤 이만큼은 Enter를 받지 않는다(초). 치던 Enter가 결과 화면을 넘기지 않게")]
     [SerializeField, Min(0f)] private float resultHoldSeconds = 1f;   // TODO(임시)
+    [Tooltip("이기는 샌드위치가 마녀의 입에 닿은 뒤 이만큼 씹고 나서 라운드가 끝난다(초). 그때 환호한다")]
+    [SerializeField, Min(0f)] private float lastChewSeconds = 1.04f;   // TODO(임시): 꿀꺽 삼킬 때 (WitchView의 ChewSeconds)
     [Tooltip("1라운드를 깨면 방이 숲으로 걷히는 모습이 보이게 결과 판을 이만큼 늦게 띄운다(초)")]
     [SerializeField, Min(0f)] private float placeTurnSeconds = 1.2f;   // TODO(임시)
 
@@ -131,6 +133,8 @@ public class PlaytestRules : ScriptableObject
     public TurtleRaceNumbers Race => race;
     public float ResultHoldSeconds => resultHoldSeconds;
     public float PlaceTurnSeconds => placeTurnSeconds;
+    public float LastChewSeconds => lastChewSeconds;
+    public const float DeliveryLimitSeconds = 6f;   // 보낸 샌드위치가 닿았다는 알림이 이만큼 안 오면 닿은 것으로 친다. 보통 3초쯤 걸린다
     public OrderStageNumbers StageNumbers => stageNumbers;
     public KeyPlanNumbers KeyPlan => keyPlan;
     public IReadOnlyList<PlaytestLevel> Levels => levels;

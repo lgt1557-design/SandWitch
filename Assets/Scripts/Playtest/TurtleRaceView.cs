@@ -206,6 +206,10 @@ public class TurtleRaceView : MonoBehaviour
         }
         WitchHunger eater = run.Witch;
         int stars = run.LastStars;
+        // 이 샌드위치로 이기거나 잠들면 질색하지 않는다: 바로 환호하거나 잠들어야 하므로 (사용자, 2026-12-26)
+        bool wins = run.LastBite, naps = eater.Asleep;
+        if (naps)
+            witch.HoldNap();
         board.TookOff = () =>
         {
             if (run.Witch == eater && isActiveAndEnabled && stars > 0)
@@ -214,7 +218,13 @@ public class TurtleRaceView : MonoBehaviour
         board.Delivered = () =>
         {
             if (run.Witch == eater && isActiveAndEnabled)   // 날아오는 동안 라운드가 끝나지 않았으면
-                Share((float)stars / PlaytestRules.MaxStars);
+            {
+                Share((float)stars / PlaytestRules.MaxStars, dislikes: !wins && !naps);
+                if (naps)   // 앞서 날아가던 샌드위치가 닿았을 때는 아직 잠들지 않는다
+                    witch.NapAfterSwallow();
+                if (wins)   // 앞서 날아가던 샌드위치가 아니라 이기는 그 샌드위치가 닿았을 때만
+                    run.EatLastBite();
+            }
         };
     }
 
@@ -228,7 +238,7 @@ public class TurtleRaceView : MonoBehaviour
 
     // 마녀가 별의 비율만큼 먹고, 나머지는 토끼와 거북이가 반씩 먹는다. 둘이 없는 라운드에는 질색하며 조리대 아래로 떨어뜨린다.
     // 보여 주기만 한다: 마녀의 배는 이미 같은 비율의 점수로 찼고, 동물이 먹은 양은 아무것도 바꾸지 않는다. (구현 중 결정 2026-12-23)
-    private void Share(float eaten)
+    private void Share(float eaten, bool dislikes)
     {
         witch.Bite(eaten > 0f);
         float left = 1f - eaten;
@@ -236,7 +246,8 @@ public class TurtleRaceView : MonoBehaviour
         {
             if (left > 0f)
             {
-                witch.Dislike();
+                if (dislikes)
+                    witch.Dislike();
                 Drop(left);
             }
         }

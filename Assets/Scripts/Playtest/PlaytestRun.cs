@@ -113,6 +113,7 @@ public class PlaytestRun : MonoBehaviour
     private RacePhase racePhase;   // 마지막으로 조리대를 맞춘 경주의 차례
     private readonly int[] roundHerbs = new int[3];   // 기록용: 마녀가 먹은 약초의 수 (Herb의 순서)
     private int roundNaps;                            // 기록용: 마녀가 잠든 횟수
+    private float lastBiteUntil;   // 이기는 샌드위치가 닿기를 이때까지 기다린다. 입에 닿은 뒤에는 다 씹는 때
 
     public PlaytestRules Rules => rules;
     public PlaytestState State { get; private set; } = PlaytestState.Thanks;
@@ -142,6 +143,7 @@ public class PlaytestRun : MonoBehaviour
     public TurtleRace Race { get; private set; }     // 토끼와 거북이. 경주가 없는 라운드면 null
     public Herb Herb { get; private set; }           // 켜 둔 약초. 바꿀 때까지 만드는 샌드위치마다 계속 들어간다. 경주가 없는 라운드면 None
     public bool LastToRace { get; private set; }     // 마지막 샌드위치를 경주하는 동물이 먹었다
+    public bool LastBite { get; private set; }       // 이기는 샌드위치를 보냈다. 승리는 정해졌고, 마녀가 다 먹으면 라운드가 끝난다. 그동안 시간과 소화가 멈춘다
     public int Served { get; private set; }          // 이 라운드에서 완성한 샌드위치 수 (누가 먹었든)
     public TicketBug Bug { get; private set; }   // 지금 조리대의 주문서에 붙은 벌레. 벌레가 없는 라운드면 null
     public PlaytestRound Round => rules.Rounds[RoundIndex];
@@ -239,7 +241,7 @@ public class PlaytestRun : MonoBehaviour
             FinishLesson();
         if (State == PlaytestState.Playing && Race != null && lessons.Count == 0)
             FollowRace();
-        if (State == PlaytestState.Playing && !InScene && lessons.Count == 0)
+        if (Working)
         {
             pace.Tick(Time.deltaTime);   // 설정창이 떠 있으면 시간이 멈춰 있다
             if (InTutorial)
@@ -248,7 +250,9 @@ public class PlaytestRun : MonoBehaviour
                 Witch.Tick(Time.deltaTime);
             UpdateBug();
         }
-        if (State == PlaytestState.Playing && Witch != null && Witch.Result != FeedResult.None)
+        if (LastBite)
+            FollowLastBite();
+        else if (State == PlaytestState.Playing && Witch != null && Witch.Result != FeedResult.None)
             EndRound();
         ShowPace();
     }
@@ -278,7 +282,7 @@ public class PlaytestRun : MonoBehaviour
     // 게임 중 설정창. 시간이 멈춰서 구역 시간(점수)과 타수 시계도 함께 멈춘다. 음악은 고르며 들을 수 있게 계속 나온다.
     public void SetPaused(bool on)
     {
-        if (on == IsPaused || (on && State != PlaytestState.Playing))
+        if (on == IsPaused || (on && (State != PlaytestState.Playing || LastBite)))   // 이미 이긴 판을 다시 하기로 잃지 않게
             return;
         IsPaused = on;
         Time.timeScale = on ? 0f : 1f;
@@ -487,7 +491,7 @@ public class PlaytestRun : MonoBehaviour
         Race = !tutorial && Round.Race ? new TurtleRace(rules.Race) : null;
         racePhase = RacePhase.Entrance;
         Herb = Race != null ? Herb.Sleepy : Herb.None;   // 마녀부터 재워야 하므로 켜 둔 채로 시작한다
-        LastToRace = false;
+        LastToRace = LastBite = false;
         Array.Clear(roundHerbs, 0, roundHerbs.Length);
         roundNaps = 0;
         Witch = tutorial ? null : new WitchHunger(rules.Witch, DigestRate, endless: Round.Race);
@@ -671,9 +675,35 @@ public class PlaytestRun : MonoBehaviour
         SandwichesFed++;
         if (Race != null)
             roundHerbs[(int)Herb]++;
+        if (Witch.Fills(LastScore))
+        {
+            // 게이지는 마녀가 먹는 순간 가득 찬다 (사용자, 2026-12-26)
+            LastBite = true;
+            lastBiteUntil = Time.time + PlaytestRules.DeliveryLimitSeconds;
+            return;
+        }
         Witch.Feed(LastScore, Herb);
         if (Witch.Asleep)
             roundNaps++;
+    }
+
+    // 이기는 샌드위치가 마녀의 입에 닿았다 (TurtleRaceView가 알려 준다). 다른 때 불러도 아무 일도 없다.
+    public void EatLastBite()
+    {
+        if (!LastBite || Witch.Result != FeedResult.None)
+            return;
+        Witch.Feed(LastScore, Herb);
+        lastBiteUntil = Time.time + rules.LastChewSeconds;
+    }
+
+    private void FollowLastBite()
+    {
+        if (Time.time < lastBiteUntil)
+            return;
+        if (Witch.Result == FeedResult.None)
+            EatLastBite();
+        else
+            EndRound();
     }
 
     // 만들던 것을 통에 돌려준 뒤 줄을 비우고, 이 칸 수의 통을 놓고 고기 조리대를 본다.
@@ -791,6 +821,15 @@ public class PlaytestRun : MonoBehaviour
         LastScore = rules.ScoreOf(lastSandwich, sandwichKeys);
         RoundScore += LastScore;
         Serve();
+        if (LastBite)
+        {
+            // 새 주문 없이, 날아가는 샌드위치를 지켜본다
+            controller.LeaveZone();
+            Bug = null;
+            PauseMeter();
+            Changed?.Invoke();
+            return;
+        }
         if (InTutorial ? Cleared : Witch.Result != FeedResult.None)
         {
             EndRound();
@@ -857,11 +896,22 @@ public class PlaytestRun : MonoBehaviour
             RecordRound("Quit");
     }
 
-    private void OnApplicationQuit() => RecordQuit();
+    private void OnApplicationQuit()
+    {
+        if (LastBite)
+        {
+            // 이미 이겼다: 그만둔 판이 아니라 이긴 판으로 남긴다
+            EatLastBite();
+            EndRound();
+            return;
+        }
+        RecordQuit();
+    }
 
     private void EndRound()
     {
         controller.LeaveZone();
+        LastBite = false;
         RecordRound(InTutorial ? "Done" : Witch.Result.ToString());
 
         if (Cleared)
@@ -890,10 +940,12 @@ public class PlaytestRun : MonoBehaviour
         Changed?.Invoke();
     }
 
-    // 화면이나 안내를 읽거나 장면을 보는 동안은 타수를 재지 않는다.
+    // 지금 만들고 있나. 화면이나 안내를 읽거나 장면을 보는 동안은 아니다. 시간·소화·벌레와 타수 재기는 이때만 흐른다.
+    private bool Working => State == PlaytestState.Playing && !InScene && !LastBite && lessons.Count == 0;
+
     private void PauseMeter()
     {
         if (TypingMeter.Active != null)
-            TypingMeter.Active.Paused = State != PlaytestState.Playing || InScene || lessons.Count > 0;
+            TypingMeter.Active.Paused = !Working;
     }
 }

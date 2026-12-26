@@ -110,6 +110,9 @@ public class WitchHunger
             Result = FeedResult.Starved;
     }
 
+    // 이 점수를 먹이면 가득 차서 이기는가. 4라운드는 가득 차도 이기지 않는다.
+    public bool Fills(int score) => !Endless && Result == FeedResult.None && points + score >= numbers.FullPoints;
+
     public void Feed(int score, Herb herb = Herb.None)
     {
         if (Result != FeedResult.None || Asleep)

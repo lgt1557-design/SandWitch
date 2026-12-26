@@ -146,6 +146,7 @@ public class WitchView : MonoBehaviour
     private float dislikedAt = float.MinValue;
     private float openedAt = float.MinValue;   // 받아먹으려고 입을 벌린 때
     private float bitAt = float.MinValue;      // 샌드위치가 입에 닿은 때
+    private float napHeldUntil = float.MinValue;   // 잠들게 한 샌드위치를 삼킬 때까지 자는 모습을 미룬다
     private float blinkAt;
     private int mood;                          // -1 배고파 재촉한다, 0 보통, 1 만족한다
     private PlaytestGuide shownGuide;
@@ -408,10 +409,11 @@ public class WitchView : MonoBehaviour
         face.sprite = hungry ? hungryFace : happy ? happyFace : normalFace;
         if (model != null)
         {
-            ShowSleep(asleep);
+            bool naps = asleep && Time.time >= napHeldUntil;
+            ShowSleep(naps);
             float awake = Time.time - wokeAt;
             ShowMood(fullness);
-            ShowModelFace(asleep || awake < popSeconds ? sleepTexture : awake < surprisedSeconds ? wakeTexture
+            ShowModelFace(naps || awake < popSeconds ? sleepTexture : awake < surprisedSeconds ? wakeTexture
                           : Time.time - dislikedAt < yuckSeconds ? yuckTexture
                           : EatingFace() ?? (mood < 0 ? hungryTexture : mood > 0 ? happyTexture : Blinks() ? blinkTexture : normalTexture));
         }
@@ -507,7 +509,7 @@ public class WitchView : MonoBehaviour
     {
         napping = false;
         popped = true;
-        wokeAt = dislikedAt = openedAt = bitAt = float.MinValue;
+        wokeAt = dislikedAt = openedAt = bitAt = napHeldUntil = float.MinValue;
         mood = 0;
         if (animator == null)
             return;
@@ -549,6 +551,10 @@ public class WitchView : MonoBehaviour
         body.localScale = bodyScale;
         body.localRotation = bodyRotation;
     }
+
+    // 지금 날아오는 샌드위치를 먹으면 잠든다 (TurtleRaceView가 알려 준다). 규칙으로는 이미 잠들었고, 자는 모습만 삼킨 뒤에 보인다.
+    public void HoldNap() => napHeldUntil = Time.time + PlaytestRules.DeliveryLimitSeconds;
+    public void NapAfterSwallow() => napHeldUntil = Time.time + SwallowSeconds;   // 그 샌드위치가 입에 닿았다
 
     // 샌드위치가 날아오기 시작했다 (TurtleRaceView가 알려 준다). 입을 벌려 받을 준비를 한다. 씹는 중이면 멈추고 바로 다시 벌린다.
     public void OpenWide()
