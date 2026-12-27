@@ -119,16 +119,16 @@ name.Chicken,치킨,Chicken
 name.Bacon,베이컨,Bacon
 name.Pepperoni,페퍼로니,Pepperoni
 name.Salami,살라미,Salami
-name.RoastBeef,로스트비프,RoastBeef
+name.RoastBeef,로스트비프,Roast Beef
 name.American,아메리칸,American
 name.Cheddar,체다,Cheddar
-name.EggMayo,에그마요,EggMayo
+name.EggMayo,에그마요,Egg Mayo
 name.Mozzarella,모차렐라,Mozzarella
 name.Brie,브리,Brie
 name.Swiss,스위스,Swiss
 name.Provolone,프로볼로네,Provolone
 name.Meatball,미트볼,Meatball
-name.PulledPork,풀드포크,PulledPork
+name.PulledPork,풀드포크,Pulled Pork
 name.Sausage,소시지,Sausage
 name.Shrimp,새우,Shrimp
 name.Trout,송어,Trout
@@ -141,19 +141,19 @@ name.Chorizo,초리소,Chorizo
 name.Lamb,양고기,Lamb
 name.Duck,오리고기,Duck
 name.Crab,게살,Crab
-name.BlueCheese,블루치즈,BlueCheese
+name.BlueCheese,블루치즈,Blue Cheese
 name.Feta,페타,Feta
 name.Gouda,고다,Gouda
 name.Havarti,하바티,Havarti
 name.Lettuce,양상추,Lettuce
 name.Tomato,토마토,Tomato
 name.Onion,양파,Onion
-name.RedOnion,적양파,RedOnion
+name.RedOnion,적양파,Red Onion
 name.Pickle,피클,Pickle
 name.Cucumber,오이,Cucumber
 name.Olive,올리브,Olive
 name.Jalapeno,할라피뇨,Jalapeno
-name.GreenPepper,피망,GreenPepper
+name.GreenPepper,피망,Green Pepper
 name.Spinach,시금치,Spinach
 name.Avocado,아보카도,Avocado
 name.Mushroom,버섯,Mushroom
@@ -166,40 +166,40 @@ name.Radish,무,Radish
 name.Basil,바질,Basil
 name.Mayo,마요네즈,Mayo
 name.Mustard,머스터드,Mustard
-name.HoneyMustard,허니머스터드,HoneyMustard
+name.HoneyMustard,허니머스터드,Honey Mustard
 name.BBQ,바비큐,BBQ
 name.Ranch,랜치,Ranch
 name.Chipotle,치폴레,Chipotle
-name.HotChilli,핫칠리,HotChilli
-name.SweetChilli,스위트칠리,SweetChilli
+name.HotChilli,핫칠리,Hot Chilli
+name.SweetChilli,스위트칠리,Sweet Chilli
 name.Garlic,갈릭,Garlic
 name.Marinara,마리나라,Marinara
-name.OliveOil,올리브유,OliveOil
+name.OliveOil,올리브유,Olive Oil
 name.Pepper,후추,Pepper
 name.Salt,소금,Salt
 name.Honey,꿀,Honey
 name.Pesto,페스토,Pesto
-name.BaconSandwich,베이컨 샌드위치,BaconSandwich
-name.ChickenSandwich,치킨 샌드위치,ChickenSandwich
-name.TurkeySandwich,터키 샌드위치,TurkeySandwich
-name.VeggieSandwich,야채 샌드위치,VeggieSandwich
-name.HamSandwich,햄 샌드위치,HamSandwich
-name.EggSandwich,에그 샌드위치,EggSandwich
-name.TunaSandwich,참치 샌드위치,TunaSandwich
-name.ItalianSandwich,이탈리안 샌드위치,ItalianSandwich
-name.SpicyItalian,스파이시 이탈리안,SpicyItalian
-name.CrabSandwich,게살 샌드위치,CrabSandwich
-name.DuckSandwich,오리 샌드위치,DuckSandwich
-name.LambSandwich,양고기 샌드위치,LambSandwich
-name.MeatballSandwich,미트볼 샌드위치,MeatballSandwich
-name.MortadellaSandwich,모르타델라 샌드위치,MortadellaSandwich
-name.PastramiSandwich,파스트라미 샌드위치,PastramiSandwich
-name.ProsciuttoSandwich,프로슈토 샌드위치,ProsciuttoSandwich
-name.PulledPorkSandwich,풀드포크 샌드위치,PulledPorkSandwich
-name.RoastBeefSandwich,로스트비프 샌드위치,RoastBeefSandwich
-name.SausageSandwich,소시지 샌드위치,SausageSandwich
-name.ShrimpSandwich,새우 샌드위치,ShrimpSandwich
-name.SteakSandwich,스테이크 샌드위치,SteakSandwich
+name.BaconSandwich,베이컨 샌드위치,Bacon Sandwich
+name.ChickenSandwich,치킨 샌드위치,Chicken Sandwich
+name.TurkeySandwich,터키 샌드위치,Turkey Sandwich
+name.VeggieSandwich,야채 샌드위치,Veggie Sandwich
+name.HamSandwich,햄 샌드위치,Ham Sandwich
+name.EggSandwich,에그 샌드위치,Egg Sandwich
+name.TunaSandwich,참치 샌드위치,Tuna Sandwich
+name.ItalianSandwich,이탈리안 샌드위치,Italian Sandwich
+name.SpicyItalian,스파이시 이탈리안,Spicy Italian
+name.CrabSandwich,게살 샌드위치,Crab Sandwich
+name.DuckSandwich,오리 샌드위치,Duck Sandwich
+name.LambSandwich,양고기 샌드위치,Lamb Sandwich
+name.MeatballSandwich,미트볼 샌드위치,Meatball Sandwich
+name.MortadellaSandwich,모르타델라 샌드위치,Mortadella Sandwich
+name.PastramiSandwich,파스트라미 샌드위치,Pastrami Sandwich
+name.ProsciuttoSandwich,프로슈토 샌드위치,Prosciutto Sandwich
+name.PulledPorkSandwich,풀드포크 샌드위치,Pulled Pork Sandwich
+name.RoastBeefSandwich,로스트비프 샌드위치,Roast Beef Sandwich
+name.SausageSandwich,소시지 샌드위치,Sausage Sandwich
+name.ShrimpSandwich,새우 샌드위치,Shrimp Sandwich
+name.SteakSandwich,스테이크 샌드위치,Steak Sandwich
 name.Forest,숲,Forest
 name.Ocean,바다,Ocean
 name.Sand,모래,Sand

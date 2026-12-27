@@ -42,6 +42,8 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     [SerializeField, Min(1)] private int keySize = 30;
 
     private const float LabelSize = 120f;   // 글자를 배치하는 기준 크기. 화면의 통 크기에 맞춰 통째로 늘이고 줄인다
+    private const int NameSize = 19;
+    private const float MaxNameWidth = 108f;   // 재료 이름의 최대 너비 (LabelSize 기준)
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
     private class Slot
@@ -147,8 +149,18 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
             return;
         slot.Open = open;
         slot.NameText.text = open ? label : "";
+        FitName(slot.NameText);
         slot.AmountText.text = open ? amount : "";
         RefreshLabel(slot);
+    }
+
+    // 긴 이름(Honey Mustard)은 옆 통의 이름에 닿지 않게 글자를 줄인다
+    private static void FitName(Text text)
+    {
+        text.fontSize = NameSize;
+        float width = text.preferredWidth;
+        if (width > MaxNameWidth)
+            text.fontSize = Mathf.FloorToInt(NameSize * MaxNameWidth / width);
     }
 
     private void RefreshLabel(Slot slot) =>
@@ -454,7 +466,7 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         Text keyText = CreateText("KeyText", Mathf.RoundToInt(keySize * labelScale), TextAnchor.UpperLeft);
         keyText.text = TypingKeyLayout.Label(key);
         keyText.alignByGeometry = labelScale > 1f;   // 기호도 통 왼쪽 위 모서리에 붙게
-        slot.NameText = CreateText("NameText", 19, TextAnchor.LowerCenter);
+        slot.NameText = CreateText("NameText", NameSize, TextAnchor.LowerCenter);
         slot.AmountText = CreateText("AmountText", 24, TextAnchor.UpperRight);
         go.SetActive(false);
 

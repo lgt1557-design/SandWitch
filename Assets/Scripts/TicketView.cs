@@ -67,6 +67,7 @@ public class TicketView : MonoBehaviour
 
     // 끝의 재료를 가리는 쪽(벌레)이 덮는 자리 수. 그 밑의 진짜 재료는 하나이거나 둘이다.
     public const int TailSlots = 2;
+    private const float NameKeyGap = 8f;   // 긴 이름과 키 사이에 적어도 이만큼
     private int tailLine = -1;
     private int tailUnder;
     private bool tailChanged;
@@ -398,7 +399,8 @@ public class TicketView : MonoBehaviour
 
         TMP_Text name = NewText("Name", row, nameSize, WithAlpha(extra ? extraColor : inkColor, alpha), TextAlignmentOptions.Left);
         name.text = GameText.Name(line.Label);
-        name.enableAutoSizing = true;   // 긴 이름(HoneyMustard)은 키에 가리지 않게 글자를 조금 줄인다
+        name.enableAutoSizing = true;   // 긴 이름(Honey Mustard)은 키에 닿지 않게 글자를 조금 줄인다
+        name.margin = new Vector4(0f, 0f, NameKeyGap, 0f);
         name.fontSizeMin = nameSize * 0.6f;
         name.fontSizeMax = nameSize;
         name.GetComponent<LayoutElement>().preferredWidth = nameWidth;
@@ -571,7 +573,7 @@ public class TicketView : MonoBehaviour
         var sb = new StringBuilder();
         for (int i = 0; i < name.Length; i++)
         {
-            if (i > 0 && char.IsUpper(name[i]) && !char.IsUpper(name[i - 1]))
+            if (i > 0 && char.IsUpper(name[i]) && !char.IsUpper(name[i - 1]) && name[i - 1] != ' ')
                 sb.Append(' ');
             sb.Append(name[i]);
         }
