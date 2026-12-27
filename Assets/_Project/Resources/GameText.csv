@@ -3,6 +3,8 @@ language.name,한국어,English
 thanks,<size=68><b>플레이해 주셔서 감사합니다!</b></size>\n남겨 주신 플레이는\nSandWitch의 레벨을 만드는 데 쓰여요.,<size=68><b>Thank you for playtesting!</b></size>\nYour play helps us design\nthe levels of SandWitch.
 settings.title,설정,Settings
 settings.music,음악,Music
+settings.musicVolume,음악 크기,Music Volume
+settings.soundVolume,효과음 크기,Sound Volume
 settings.counter,조리대,Counter
 settings.language,언어,Language
 button.start,시작,Start

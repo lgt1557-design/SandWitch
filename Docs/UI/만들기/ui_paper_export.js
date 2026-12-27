@@ -13,7 +13,8 @@ const D=[ // 이름, 너비, 높이, 그림
 ['Gear',40,40,"gear(20,20,17,TX)"],['FaceHappy',40,40,"faceI(20,20,16,1,'#8fd37f')"],['FaceHungry',40,40,"faceI(20,20,16,0,'#f08a7c')"],
 ['Chevron',32,24,"`<path d='M7 7l9 9l9 -9' fill='none' stroke='${INK}' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/><path d='M7 7l9 9l9 -9' fill='none' stroke='#fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/>`"],
 ['BottleBack',100,340,"`<g transform='translate(50 195)'>${bottleBack()}</g>`"],['BottleMask',100,340,"`<g transform='translate(50 195)'>${poly(BOTTLE,'#fff')}</g>`"],['BottleFront',100,340,"`<g transform='translate(50 195)'>${bottleFront()}</g>`"],
-['Wave',120,16,"`<path d='M0 8q15 -7 30 0t30 0t30 0t30 0V16H0Z' fill='#fff'/>`"],['WaveFoam',120,16,"`<path d='M0 8q15 -7 30 0t30 0t30 0t30 0' fill='none' stroke='#fff' stroke-width='4'/>`"]];
+['Wave',120,16,"`<path d='M0 8q15 -7 30 0t30 0t30 0t30 0V16H0Z' fill='#fff'/>`"],['WaveFoam',120,16,"`<path d='M0 8q15 -7 30 0t30 0t30 0t30 0' fill='none' stroke='#fff' stroke-width='4'/>`"],
+['Slot',320,48,"board(box(6,8,302,26,1),'#7a5230','#5a3a20',5,[3,5])"],['Knob',56,84,"board(box(6,6,44,66,2),'#c98a4c','#94602f',5,[5,7],pen([22,25],[22,51],3,{o:.6})+pen([33,25],[33,51],3,{o:.6}))"]];
 let y=0;const pos=D.map(d=>{const q=y;y+=d[2]+4;return q});
 fs.writeFileSync(tmp+'/sheet.html','<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:transparent}svg{position:absolute;left:0;overflow:hidden}</style><body><script>'+sc+
  'document.body.innerHTML=['+D.map((d,i)=>`(seed=${91+i*7},'<svg style="top:${pos[i]}px" width="${d[1]}" height="${d[2]}">'+(${d[3]})+'</svg>')`).join(',')+'].join("");</script>');

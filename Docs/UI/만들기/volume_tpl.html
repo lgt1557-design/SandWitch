@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>소리 크기 시안</title>
+<style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,@@FONT@@)}
+body{margin:0;background:#f7f0df;color:#33241a;font:17px/1.6 "Malgun Gothic",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 80px}h1{font-size:28px;margin:0 0 6px}h2{font-size:23px;margin:44px 0 4px}p{margin:0 0 12px;max-width:75ch}
+svg.s{width:100%;height:auto;display:block;border-radius:8px;background:#222;touch-action:none}svg text{font-family:Jua,sans-serif;user-select:none;pointer-events:none}
+.bar{position:sticky;top:0;z-index:3;background:#f7f0df;border-bottom:2px solid #33241a;padding:10px 0;display:flex;gap:10px 22px;flex-wrap:wrap}
+[data-v]{cursor:pointer}
+</style><main>
+<h1>설정창의 소리 크기 시안</h1>
+<p>마우스로 직접 조절해 보세요. 게임의 음악과 타이핑 소리가 그 크기로 들립니다. 셋은 같은 값을 함께 씁니다.</p>
+<div class="bar"><label><input id="snd" type="checkbox"> 음악 틀기</label><label><input id="game" type="checkbox"> 게임 중에 열었을 때의 버튼</label><label><input id="en" type="checkbox"> English</label></div>
+<h2>A. 나무 막대 (확정 2026-12-27)</h2><p>손잡이를 끌거나 막대를 눌러 맞춥니다. 가장 익숙한 모양이고 세밀하게 맞출 수 있습니다. 대신 끄는 조작이 이 설정창에서 처음 나옵니다.</p><svg class="s" id="A" viewBox="0 0 1920 1080"></svg>
+<h2>B. 화살표와 열 칸 (추천)</h2><p>곡과 언어를 고르는 화살표를 그대로 씁니다. 칸을 바로 눌러도 됩니다. 한 번 누를 때마다 소리가 나서 크기를 비교하기 쉽고, 지금 설정창과 가장 잘 어울립니다. 대신 크게 바꿀 때 화살표로는 여러 번 눌러야 합니다.</p><svg class="s" id="B" viewBox="0 0 1920 1080"></svg>
+<h2>C. 토마토 다섯 장</h2><p>토마토를 눌러 몇 장까지 채울지 고릅니다. 샌드위치 게임다운 재미가 있습니다. 대신 다섯 단계뿐이고, 소리를 끄려면 첫 장을 한 번 더 눌러야 해서 처음에는 모를 수 있습니다.</p><svg class="s" id="C" viewBox="0 0 1920 1080"></svg>
+</main><script>
+@@LIB@@
+const $=i=>document.getElementById(i),KO={title:'설정',music:'음악',mv:'음악 크기',sv:'효과음 크기',lang:'언어',genre:'보사노바',track:'카페 1',name:'한국어',back:'뒤로',resume:'계속하기',retry:'다시 하기',quit:'그만하기'},
+EN={title:'Settings',music:'Music',mv:'Music Volume',sv:'Sound Volume',lang:'Language',genre:'Bossa Nova',track:'Cafe 1',name:'English',back:'Back',resume:'Resume',retry:'Retry',quit:'Quit'};
+const vol={m:100,s:100},ROW={m:438,s:534},X0=924,X1=1500,G=['#6cb33f','#437d26'];
+const btn=(x,y,w,h,c,s,t,fs,v='')=>`<g ${v}>${board(box(x,y,w,h,2),c,s,5,[6,8],strokes(x,y,w,h,2,INK,.35))}${T(x+w/2-3,y+h/2+fs*.33-3,fs,t,'#fdf3d8','middle')}</g>`;
+const arrow=(x,y,t,v)=>btn(x,y-32,64,64,W,WS,t,42,v),num=(k)=>T(1650,ROW[k]+15,42,vol[k]+'%',TX,'middle');
+function frame(control){seed=11;const w=$('en').checked?EN:KO;let s=`<image width="1920" height="1080" href="data:image/jpeg;base64,@@BG@@"/>`;
+ s+=paper(torn(662,176,1190,700,11),[],8)+clip(921,160)+clip(1597,160)+T(1257,262,46,w.title,TX,'middle');
+ for(const [t,y] of [[w.music,342],[w.mv,438],[w.sv,534],[w.lang,630]])s+=T(714,y+14,t.length>10?32:42,t);
+ for(const [t,y] of [[w.genre,342],[w.name,630]])s+=arrow(X0,y,'‹','')+T(1138,y+14,42,t,TX,'middle')+arrow(1278,y,'›','');
+ s+=T(1650,356,42,w.track,TX,'middle')+control('m')+control('s');
+ return s+($('game').checked?btn(767,716,300,92,...G,w.resume,42)+btn(1107,716,300,92,W,WS,w.retry,42)+btn(1447,716,300,92,'#cc4a34','#8f2d20',w.quit,42):btn(1107,716,300,92,...G,w.back,42))}
+const hit=(k,v,x,y,w,h)=>`<rect data-v="${k},${v}" x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>`;
+function A(k){const y=ROW[k],x=X0+20+(X1-X0-40)*vol[k]/100;return board(box(X0,y-13,X1-X0,26,1),'#7a5230','#5a3a20',5,[3,5])+(vol[k]?poly([[X0+6,y-7],[x,y-7],[x,y+5],[X0+6,y+5]],'#7cc440'):'')
+ +board(box(x-22,y-33,44,66,2),'#c98a4c','#94602f',5,[5,7],pen([x-6,y-14],[x-6,y+12],3,{o:.6})+pen([x+5,y-14],[x+5,y+12],3,{o:.6}))+num(k)+`<rect data-v="${k},drag" x="${X0-20}" y="${y-44}" width="${X1-X0+40}" height="88" fill="transparent"/>`}
+function B(k){const y=ROW[k];let s=arrow(X0,y,'‹',`data-v="${k},-"`)+arrow(1436,y,'›',`data-v="${k},+"`);
+ for(let i=0;i<10;i++){const x=1008+i*41.5,on=i*10<vol[k],h=26+i*3.4;s+=board(box(x,y+30-h,29,h,1),on?'#7cc440':'#e3d2a4',on?'#4c8f28':'#cdb887',4,[4,5])+hit(k,(i+1)*10,x-6,y-36,41,72)}return s+num(k)}
+function C(k){const y=ROW[k];let s='';for(let i=0;i<5;i++){const x=985+i*112,on=i*20<vol[k],o=on?1:.28;s+=`<g opacity="${o}"><circle cx="${x+4}" cy="${y+6}" r="42" opacity=".3"/><circle cx="${x}" cy="${y}" r="41" fill="#e2452f" stroke="${INK}" stroke-width="5"/><circle cx="${x}" cy="${y}" r="32" fill="#f4775c"/>`
+ +[0,1,2,3,4].map(j=>{const a=j*72*Math.PI/180-1.57,c=x+Math.cos(a)*19,d=y+Math.sin(a)*19;return `<ellipse cx="${c}" cy="${d}" rx="10" ry="7.5" transform="rotate(${j*72-90} ${c} ${d})" fill="#c9301f"/><circle cx="${c}" cy="${d}" r="3" fill="#ffdf8a"/>`}).join('')+'</g>'+hit(k,vol[k]===20&&i===0?0:(i+1)*20,x-54,y-46,108,92)}return s+num(k)}
+const music=new Audio('data:audio/mpeg;base64,@@MUSIC@@');music.loop=true;const KEY='data:audio/mpeg;base64,@@KEY@@';
+const draw=()=>{for(const [i,c] of [['A',A],['B',B],['C',C]])$(i).innerHTML=frame(c);music.volume=.5*vol.m/100};
+function setTo(k,v){v=Math.max(0,Math.min(100,v));if(v===vol[k])return;vol[k]=v;draw();if(k==='s'){const a=new Audio(KEY);a.volume=.8*v/100;a.play().catch(()=>{})}}
+let drag=null;const at=e=>{const r=$('A').getBoundingClientRect(),x=(e.clientX-r.left)*1920/r.width;setTo(drag,Math.round((x-X0-20)/(X1-X0-40)*20)*5)};
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-v]');if(!t)return;const [k,v]=t.dataset.v.split(',');if(v==='drag'){drag=k;at(e)}else setTo(k,v==='+'?Math.floor(vol[k]/10)*10+10:v==='-'?Math.ceil(vol[k]/10)*10-10:+v)});
+document.addEventListener('pointermove',e=>drag&&at(e));document.addEventListener('pointerup',()=>drag=null);
+$('snd').onchange=e=>e.target.checked?music.play():music.pause();for(const i of ['game','en'])$(i).onchange=draw;
+if(location.hash==='#t'){vol.m=60;vol.s=40;$('game').checked=$('en').checked=true}
+document.fonts.load('100px Jua','설정').then(draw);
+</script></html>

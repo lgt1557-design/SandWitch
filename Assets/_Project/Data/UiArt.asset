@@ -21,6 +21,8 @@ MonoBehaviour:
   button: {fileID: 21300000, guid: 92b47d3936e9f7544a9922f452b9cc0f, type: 3}
   key: {fileID: 21300000, guid: 05ed8255afc0ffc4b853b228a8ce74d6, type: 3}
   gear: {fileID: 21300000, guid: 06dc57516ee5fe842b7c73f0b2b15d68, type: 3}
+  slot: {fileID: 21300000, guid: 146537166c83eea4cb8a3ff8d4fa6c42, type: 3}
+  knob: {fileID: 21300000, guid: d2d54bf5b0554f94195ac6f53f510190, type: 3}
   bottleBack: {fileID: 21300000, guid: 74fe9d20bce3d7545bd6e0fac4dcf08d, type: 3}
   bottleMask: {fileID: 21300000, guid: c72588bd4b29633448a560a02991e834, type: 3}
   bottleFront: {fileID: 21300000, guid: 4ea3cffc2a9770c40813931020524358, type: 3}

@@ -6,25 +6,31 @@ using UnityEngine.UI;
 
 // 플레이테스트 설정창의 내용 (기획서 3.3). 마우스로 고른다:
 //   Music    < Bossa Nova >   < Cafe 1 >
+//   Music Volume  ====|==  60%
+//   Sound Volume  ==|====  40%
 //   Language < 한국어 >
 //               [Back]                   (제목 화면에서 열었을 때)
 //      [Resume]  [Retry]  [Quit]            (게임 중, Esc)
-// 고르기만 한다. 고른 값의 주인은 TypingMusic(음악), GameText(언어)이고 저장도 거기서 한다.
+// 고르기만 한다. 고른 값의 주인은 TypingMusic(음악), SoundVolume(소리 크기), GameText(언어)이고 저장도 거기서 한다.
 // 조리대 스킨 고르기는 공모전까지 뺐다. 장소가 이야기를 따라 바뀌므로 늘 기본 스킨이다 (사용자, 2026-12-25)
 // PlaytestView가 만들고, 제목 화면에서 연 설정창이나 게임 중 설정창일 때만 켠다.
 // TODO(임시): 임시 판 (구현 중 결정 2026-12-22)
 public class PlaytestSettings : MonoBehaviour
 {
     private const float RowHeight = 80f;
+    private const float RowStep = 96f;
     private const float ArrowSize = 64f;
     private const float NameWidth = 290f;
     private const float LabelWidth = 215f;
     private const float Gap = 36f;
+    private const float SlotWidth = 576f;
+    private const int VolumeSteps = 20;   // 5%씩
 
-    private static readonly Vector2 Size = new Vector2(LabelWidth + (ArrowSize * 2f + NameWidth) * 2f + Gap, 330f);
+    private static readonly Vector2 Size = new Vector2(LabelWidth + (ArrowSize * 2f + NameWidth) * 2f + Gap, 522f);
     public static readonly Color ButtonColor = new Color(0.52f, 0.33f, 0.17f);
     public static readonly Color StartColor = new Color(0.36f, 0.65f, 0.21f);
     public static readonly Color QuitColor = new Color(0.8f, 0.29f, 0.2f);
+    private static readonly Color SlotFillColor = new Color(0.49f, 0.77f, 0.25f);
     private static readonly Color ButtonTextColor = new Color(0.98f, 0.93f, 0.8f);
 
     private Font font;
@@ -75,11 +81,18 @@ public class PlaytestSettings : MonoBehaviour
         float first = left + LabelWidth;
         float second = first + ArrowSize * 2f + NameWidth + Gap;
         float musicY = Size.y / 2f - RowHeight / 2f;
-        float languageY = musicY - RowHeight - 16f;
+        float languageY = musicY - RowStep * 3f;
 
         Label("settings.music", left, musicY);
         genreText = Stepper(first, musicY, direction => { if (music != null) music.StepGenre(direction); });
         trackText = Stepper(second, musicY, direction => { if (music != null) music.StepTrack(direction); }, trackArrows);
+        VolumeRow("settings.musicVolume", musicY - RowStep, SoundVolume.Music, SoundVolume.SetMusic);
+        VolumeRow("settings.soundVolume", musicY - RowStep * 2f, SoundVolume.Effects, value =>
+        {
+            SoundVolume.SetEffects(value);
+            if (CounterSkins.Active != null)
+                CounterSkins.Active.PlayKey();   // 지금 크기를 바로 들어 보게
+        });
         Label("settings.language", left, languageY);
         languageText = Stepper(first, languageY, GameText.Step);
 
@@ -96,12 +109,21 @@ public class PlaytestSettings : MonoBehaviour
         GameText.Changed += ShowNames;
         ShowNames();
 
+        void VolumeRow(string key, float y, float value, Action<float> set)
+        {
+            Label(key, left, y);
+            Text percent = CreateText("Percent", new Vector2(second + ArrowSize + NameWidth / 2f, y), ArrowSize * 2f, TextAnchor.MiddleCenter);   // 곡 이름과 같은 세로줄
+            Bar(first, y, value, percent, set);
+        }
+
         void Button(GameObject row, string key, Vector2 position, Color color, Action click)
         {
             Button button = CreateButton(row.transform, key, position, big, color, art.Button, font, fontSize, click);
             words.Add((button.GetComponentInChildren<Text>(), key));
         }
     }
+
+    private void OnDisable() => SoundVolume.Save();
 
     private void OnDestroy()
     {
@@ -113,7 +135,10 @@ public class PlaytestSettings : MonoBehaviour
     private void ShowNames()
     {
         foreach ((Text text, string key) in words)
+        {
             text.text = GameText.Get(key);
+            Fit(text);
+        }
         languageText.text = GameText.Get("language.name");
         genreText.text = NameOr(music != null && music.Genre != null ? music.Genre.englishName : null);
         trackText.text = NameOr(music != null && music.Track != null ? music.Track.englishName : null);
@@ -139,6 +164,52 @@ public class PlaytestSettings : MonoBehaviour
         Button next = CreateButton(transform, ">", new Vector2(left + ArrowSize * 1.5f + NameWidth, y), arrow, ButtonColor, art.Button, font, fontSize, () => step(1));
         arrows?.AddRange(new[] { previous.gameObject, next.gameObject });
         return name;
+    }
+
+    // 나무 막대. 손잡이를 끌거나 막대를 눌러 맞춘다.
+    private void Bar(float left, float y, float value, Text percent, Action<float> set)
+    {
+        const float knobHalf = 22f;
+        Image area = TempUi.CreateImage(transform, "VolumeBar", new Vector2(left + SlotWidth / 2f, y), new Vector2(SlotWidth, 72f), Color.clear);
+        area.raycastTarget = true;   // 가는 막대보다 넓게 눌린다
+        UiArt.Slice(UiArt.NewPicture(area.transform, "Slot", new Vector2(0f, -3f), new Vector2(SlotWidth + 18f, 48f), art.Slot), art.Slot);   // 그림의 아래와 오른쪽은 그림자라 조금 내린다
+
+        // 손잡이가 오가는 길. 채운 색과 손잡이의 자리는 Slider가 정한다.
+        var range = new GameObject("Range", typeof(RectTransform)).GetComponent<RectTransform>();
+        range.SetParent(area.transform, false);
+        range.sizeDelta = new Vector2(SlotWidth - knobHalf * 2f, 12f);
+        Image fill = TempUi.CreateImage(range, "Fill", Vector2.zero, Vector2.zero, SlotFillColor);
+        Image knob = UiArt.NewPicture(range, "Knob", Vector2.zero, Vector2.zero, art.Knob);
+
+        var slider = area.gameObject.AddComponent<Slider>();
+        slider.navigation = new Navigation { mode = Navigation.Mode.None };   // 누른 뒤에도 선택되지 않아 글자 키가 막대를 움직이지 않는다
+        slider.targetGraphic = knob;
+        slider.fillRect = fill.rectTransform;
+        slider.handleRect = knob.rectTransform;
+        fill.rectTransform.offsetMin = new Vector2(6f - knobHalf, 0f);
+        fill.rectTransform.offsetMax = Vector2.zero;
+        knob.rectTransform.sizeDelta = new Vector2(56f, 84f - range.sizeDelta.y);
+        knob.rectTransform.anchoredPosition = new Vector2(0f, -3f);
+        slider.wholeNumbers = true;
+        slider.maxValue = VolumeSteps;
+        slider.SetValueWithoutNotify(Mathf.Round(value * VolumeSteps));
+        ShowPercent();
+        slider.onValueChanged.AddListener(step =>
+        {
+            set(step / VolumeSteps);
+            ShowPercent();
+        });
+
+        void ShowPercent() => percent.text = Mathf.RoundToInt(slider.value * 100f / VolumeSteps) + "%";
+    }
+
+    // 자리보다 긴 글은 글자를 줄인다 (영어 Sound Volume)
+    private void Fit(Text text)
+    {
+        text.fontSize = fontSize;
+        float room = text.rectTransform.rect.width - 20f;
+        if (text.preferredWidth > room)
+            text.fontSize = Mathf.FloorToInt(fontSize * room / text.preferredWidth);
     }
 
     private Text CreateText(string textName, Vector2 position, float width, TextAnchor anchor)

@@ -23,6 +23,10 @@ public class UiArt : ScriptableObject
     [SerializeField] private Sprite key;
     [SerializeField] private Sprite gear;
 
+    [Header("소리 크기 막대")]
+    [SerializeField] private Sprite slot;
+    [SerializeField] private Sprite knob;
+
     [Header("게이지: 물약병")]
     [SerializeField] private Sprite bottleBack;
     [SerializeField] private Sprite bottleMask;
@@ -42,6 +46,8 @@ public class UiArt : ScriptableObject
     public Sprite Button => button;
     public Sprite Key => key;
     public Sprite Gear => gear;
+    public Sprite Slot => slot;
+    public Sprite Knob => knob;
     public Sprite BottleBack => bottleBack;
     public Sprite BottleMask => bottleMask;
     public Sprite BottleFront => bottleFront;

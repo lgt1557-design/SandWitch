@@ -72,6 +72,7 @@ public class TypingMusic : MonoBehaviour
             var source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.loop = true;
+            source.ignoreListenerVolume = true;   // 귀의 크기는 효과음 몫이다 (SoundVolume)
             voices[i] = new Voice { Source = source };
         }
 
@@ -263,7 +264,7 @@ public class TypingMusic : MonoBehaviour
     // 겹쳐 넘기는 동안 앞 파일은 작아지고 뒤 파일은 커진다. 끝나면 뒤 파일이 지금 파일이 된다.
     private void ApplyVolumes()
     {
-        float level = volume * master;
+        float level = volume * SoundVolume.Music * master;
         if (next == null)
         {
             current.Source.volume = level;
