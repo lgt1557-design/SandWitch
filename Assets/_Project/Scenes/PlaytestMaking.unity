@@ -16885,6 +16885,7 @@ RectTransform:
   - {fileID: 1676403116}
   - {fileID: 598471580}
   - {fileID: 835201965}
+  - {fileID: 1675324165}
   - {fileID: 2041185464}
   - {fileID: 565359960}
   - {fileID: 1103830570}
@@ -101845,6 +101846,77 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1674553756}
   m_Mesh: {fileID: -5643374019591035744, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &1675324164
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1675324165}
+  - component: {fileID: 1675324166}
+  m_Layer: 0
+  m_Name: TitleView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1675324165
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1675324164}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1675324166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1675324164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a1db3f0a0ae60e4d9e9e814fd467952, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TitleView
+  run: {fileID: 1868614930}
+  witch: {fileID: 186416679}
+  witchModel: {fileID: 421434002}
+  inTheWay:
+  - {fileID: 1794806247}
+  - {fileID: 757643204}
+  - {fileID: 414791775}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
+  logo: {fileID: 21300000, guid: bc010100dc9cf714e98cdbca05a771d5, type: 3}
+  distance: 2.1
+  height: 2.2
+  left: 0.5
+  aside: 15
+  turn: 32
+  fieldOfView: 30
+  logoPosition: {x: 440, y: 250}
+  logoSize: {x: 920, y: 330}
+  firstButton: {x: 440, y: 10}
+  buttonSize: {x: 380, y: 98}
+  buttonStep: 118
+  buttonTextSize: 46
+  fadeSeconds: 0.4
 --- !u!1 &1676403115
 GameObject:
   m_ObjectHideFlags: 0
@@ -130369,6 +130441,7 @@ MonoBehaviour:
   hintColor: {r: 0.48, g: 0.35, b: 0.16, a: 1}
   panelPadding: {x: 56, y: 40}
   panelTextSize: 46
+  besideWitchX: 300
   binButtonSize: {x: 170, y: 130}
   binButtonTextSize: 64
 --- !u!1 &2046354498

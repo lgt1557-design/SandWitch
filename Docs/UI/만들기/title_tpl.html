@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>제목 화면 시안</title>
+<style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,@@FONT@@)}
+body{margin:0;background:#f7f0df;color:#33241a;font:17px/1.6 "Malgun Gothic",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 80px}h1{font-size:28px;margin:0 0 6px}h2{font-size:23px;margin:44px 0 4px}p{margin:0 0 12px;max-width:75ch}
+svg.s{width:100%;height:auto;display:block;border-radius:8px;background:#222}svg text{font-family:Jua,sans-serif;user-select:none}
+.bar{position:sticky;top:0;z-index:3;background:#f7f0df;border-bottom:2px solid #33241a;padding:10px 0;display:flex;gap:10px 22px;flex-wrap:wrap}
+.b{cursor:pointer;transition:transform .15s;transform-box:fill-box;transform-origin:center}.b:hover{transform:scale(1.05)}.layer:hover{transform:translateX(26px)}
+@media(prefers-reduced-motion:reduce){.b{transition:none}}
+</style><main>
+<h1>제목 화면 시안</h1>
+<p>뒤 그림은 모두 지금 게임에서 찍은 장면입니다. 버튼에 마우스를 올려 보세요. 실제로 넘어가지는 않습니다.</p>
+<div class="bar"><label><input id="saved" type="checkbox"> 하던 곳이 있을 때 (이어하기·새 게임)</label><label><input id="en" type="checkbox"> English</label><label><input id="web" type="checkbox"> 웹 빌드 (끝내기 없음)</label></div>
+<h2>A. 가게 간판</h2><p>게임이 시작되는 목조 가게에 간판이 걸려 있습니다. 시작을 누르면 화면이 바뀌지 않고 그 자리에서 튜토리얼로 이어지고, 마녀와 숲은 아직 숨겨 둡니다. 대신 첫인상이 조용합니다.</p><svg class="s" id="A" viewBox="0 0 1920 1080"></svg>
+<h2>B. 숲과 마녀 (확정 2026-12-27, 손이 안 보이게 더 확대하고 마녀가 화면 가운데를 바라봄)</h2><p>마녀가 활짝 웃으며 맞이합니다. 어떤 게임인지, 누가 나오는지 한눈에 보이고 공모전의 대표 그림으로도 쓸 수 있습니다. 대신 마녀의 모습과 숲을 첫 만남 전에 미리 보여 줍니다.</p><svg class="s" id="B" viewBox="0 0 1920 1080"></svg>
+<h2>C. 샌드위치 메뉴</h2><p>빵 사이의 재료 한 장 한 장이 버튼입니다. 샌드위치 게임인 것이 가장 잘 보이고 재미있습니다. 대신 재료 그림을 새로 그려야 해서 셋 중 손이 가장 많이 가고, 마녀가 안 보입니다.</p><svg class="s" id="C" viewBox="0 0 1920 1080"></svg>
+</main><script>
+@@LIB@@
+const $=i=>document.getElementById(i),KO={start:'시작',cont:'이어하기',fresh:'새 게임',set:'설정',quit:'끝내기'},EN={start:'Start',cont:'Continue',fresh:'New Game',set:'Settings',quit:'Quit'};
+const menu=()=>{const w=$('en').checked?EN:KO;return [...($('saved').checked?['cont','fresh']:['start']),'set',...($('web').checked?[]:['quit'])].map(k=>[k,w[k]])};
+const img=n=>`<image width="1920" height="1080" href="data:image/jpeg;base64,${n}"/>`;
+const cx=document.createElement('canvas').getContext('2d');
+// 마녀 모자: (0,0)이 챙의 가운데
+const hat=k=>`<g transform="scale(${k}) rotate(-9)" stroke="${INK}" stroke-width="5" stroke-linejoin="round"><path d="M-34 -4C-24 -30 -20 -62 2 -92C14 -104 34 -98 46 -84C34 -86 26 -82 24 -72C28 -46 32 -24 36 -4Z" fill="#2f2d33"/><path d="M-34 -4C-31 -12 -29 -18 -27 -26C-8 -18 14 -18 31 -26L36 -4Z" fill="#d8392f"/><ellipse rx="72" ry="13" fill="#2f2d33"/><circle cx="2" cy="-14" r="9" fill="none" stroke="#e8b23c" stroke-width="6"/></g>`;
+// 제목 글자. W 위에 모자를 씌운다
+function logo(x,y,s,o={}){cx.font=s+'px Jua';const t='SandWitch',W=cx.measureText(t).width;let p=x-W/2,h='',out='',top='';
+ [...t].forEach((c,i)=>{const w=cx.measureText(c).width,dy=o.flat?0:[6,-4,3,-3,0,-5,4,-3,5][i]*s/170,r=o.flat?0:[-4,3,-2,3,0,-3,2,-2,4][i],g=a=>`<text x="${p+w/2}" y="${y+dy}" font-size="${s}" text-anchor="middle" transform="rotate(${r} ${p+w/2} ${y})" ${a}>${c}</text>`;
+  out+=g(`fill="${INK}" stroke="${INK}" stroke-width="${s*.17}" stroke-linejoin="round"`);
+  top+=g(`transform-origin="0 0" fill="${i<4?(o.a||'#d99a3c'):(o.c||'#a8281f')}" stroke="${i<4?(o.a||'#d99a3c'):(o.c||'#a8281f')}" stroke-width="${s*.05}"`)+g(`fill="${i<4?'#fff1cc':'#ff6a52'}"`).replace(`y="${y+dy}"`,`y="${y+dy-s*.03}"`);
+  if(i==4)h=`<g transform="translate(${p+w/2} ${y-s*.7})">${hat(s/175)}</g>`;p+=w});
+ return `<g transform="translate(5 9)" opacity=".35">${out}</g>`+out+top+h}
+const btn=(x,y,w,h,c,s,t,fs)=>`<g class="b">${board(box(x,y,w,h,2),c,s,5,[6,8],strokes(x,y,w,h,3,INK,.35))}${T(x+w/2-3,y+h/2+fs*.33-3,fs,t,'#fdf3d8','middle')}</g>`;
+const COL={start:['#6cb33f','#437d26'],cont:['#6cb33f','#437d26'],fresh:[W,WS],set:[W,WS],quit:['#cc4a34','#8f2d20']};
+function A(){seed=7;const m=menu(),x=340,w=860;let s=img(BG.room);
+ for(const q of [x+120,x+w-120])s+=pen([q,60],[q,140],12,{c:'#64431f',bow:0});
+ s+=wood(x,130,w,220,9)+logo(x+w/2,300,170);
+ const n=m.length,ph=60+n*78;s+=`<g>${paper(torn(x+230,372,400,ph,9),[],3)}</g>`+clip(x+280,356)+clip(x+580,356);
+ m.forEach(([k,t],i)=>s+=`<g class="b"><rect x="${x+250}" y="${398+i*78}" width="360" height="70" fill="transparent"/>${T(x+430,448+i*78,i?42:52,t,i?TX:'#3f7d22','middle')}</g>`);return s}
+function B(){seed=19;const m=menu();let s=img(BG.witch)+logo(1370,330,218);
+ m.forEach(([k,t],i)=>s+=btn(1180,478+i*122,380,98,...COL[k],t,48));return s}
+function blob(x,y,w,h,z,n){let u=`M${x} ${y+h/2}`;const P=[];for(let i=0;i<=n;i++)P.push([x+w*i/n,y+(i%2?0:z)+J(3)]);for(let i=n;i>=0;i--)P.push([x+w*i/n,y+h-(i%2?0:z)+J(3)]);
+ return P.reduce((d,p,i)=>{const q=P[(i+1)%P.length];return d+(i?'':`M${(p[0]+q[0])/2} ${(p[1]+q[1])/2}`)+(()=>{const r=P[(i+2)%P.length];return `Q${q[0]} ${q[1]} ${(q[0]+r[0])/2} ${(q[1]+r[1])/2}`})()},'')+'Z'}
+function slab(d,c,sh,inner=''){const id='s'+(++uid);return `<path d="${d}" transform="translate(6 10)" opacity=".3"/><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${sh}"/><g clip-path="url(#${id})"><path d="${d}" fill="${c}" transform="translate(-4 -16)"/>${inner}</g><path d="${d}" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`}
+const FOOD={start:['#7cc440','#4c8f28',26,22,'#fffbe6'],cont:['#7cc440','#4c8f28',26,22,'#fffbe6'],fresh:['#e2452f','#a82a1c',6,8,'#fffbe6'],set:['#ffc83a','#dd9420',3,4,TX],quit:['#f59aa8','#d56a7c',12,12,TX]};
+function C(){seed=5;const m=menu(),x=520,w=880,lh=104,H=290+m.length*lh+110;let y=Math.max(60,(1080-H)/2+20),s=img(BG.forest);
+ const by=y+290+m.length*lh-24;
+ s+=slab(`M${x+10} ${by}H${x+w-10}Q${x+w+6} ${by+20} ${x+w-8} ${by+90}Q${x+w-40} ${by+122} ${x+w-90} ${by+122}H${x+90}Q${x+40} ${by+122} ${x+8} ${by+90}Q${x-6} ${by+20} ${x+10} ${by}Z`,'#f2d49a','#c98d45');
+ m.map((e,i)=>[e,i]).reverse().forEach(([[k,t],i])=>{const f=FOOD[k],Y=y+262+i*lh;s+=`<g class="b layer">${slab(blob(x-26,Y,w+52,lh+14,f[2],f[3]),f[0],f[1],strokes(x,Y+14,w,lh-30,4,INK,.3))}${T(960,Y+76,56,t,f[4],'middle',f[4]==TX?'':OUT)}</g>`});
+ s+=slab(`M${x-6} ${y+250}C${x-40} ${y+60} ${x+150} ${y} 960 ${y}C${x+w-150} ${y} ${x+w+40} ${y+60} ${x+w+6} ${y+250}Q${x+w-10} ${y+284} ${x+w-60} ${y+284}H${x+60}Q${x+10} ${y+284} ${x-6} ${y+250}Z`,'#eebb6c','#b9722f')+logo(960,y+215,168);return s}
+const draw=()=>{for(const [k,f] of [['A',A],['B',B],['C',C]])$(k).innerHTML=f()};
+for(const i of ['saved','en','web'])$(i).onchange=draw;
+const BG={room:'@@ROOM@@',witch:'@@WITCH@@',forest:'@@FOREST@@'};
+document.fonts.load('100px Jua','SandWitch').then(draw);
+</script></html>

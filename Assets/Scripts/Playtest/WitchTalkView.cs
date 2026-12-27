@@ -74,7 +74,7 @@ public class WitchTalkView : MonoBehaviour
     private Quaternion homeRotation;
     private float homeFov;
     private float homeClip;
-    private const float CloseClip = 0.1f;   // 게임 카메라는 1.7m 안쪽을 그리지 않는다. 그대로 두면 마녀의 팔과 샌드위치가 잘린다
+    public const float CloseClip = 0.1f;   // 게임 카메라는 1.7m 안쪽을 그리지 않는다. 그대로 두면 마녀의 팔과 샌드위치가 잘린다
     private Quaternion witchHome;   // 마녀가 앉은 방향
     private bool talking;
     private bool close;       // 마녀 앞에 가 있거나 가는 중

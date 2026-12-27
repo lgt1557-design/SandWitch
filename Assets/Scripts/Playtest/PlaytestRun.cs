@@ -7,8 +7,9 @@ using UnityEngine.InputSystem;
 
 public enum PlaytestState
 {
-    Thanks,        // 감사 인사만 뜬 화면
-    Settings,      // 음악·조리대 스킨 고르기
+    Title,         // 제목 화면 (TitleView). 켜면 여기부터
+    Thanks,        // 마지막 대화까지 끝난 뒤의 감사 인사. Enter로 제목 화면
+    Settings,      // 제목 화면에서 연 설정창
     Naming,        // 튜토리얼 앞: 주인공의 이름 적기
     ChooseBins,    // 확인용(chooseFreely): 칸 수 고르기
     ChooseRound,   // 확인용: 라운드 고르기. 고르면 바로 시작
@@ -16,7 +17,7 @@ public enum PlaytestState
     Fainting,      // 튜토리얼을 마친 주인공이 어지러워하다 쓰러지는 장면 (FaintScene)
     Talking,       // 마녀와 주인공의 대화 (Talk)
     RoundResult,   // 튜토리얼이나 라운드가 끝남. Enter로 다음 라운드
-    Finished       // 마지막 라운드까지 깼거나 졌다. 깼으면 Enter로 첫 화면, 졌으면 그 라운드를 다시
+    Finished       // 마지막 라운드까지 깼거나 졌다. 깼으면 Enter로 마지막 대화와 감사 인사, 졌으면 그 라운드를 다시
 }
 
 // 지금 알려 줄 것. 보여 주는 일은 PlaytestGuideView가 한다. (시안 1-A)
@@ -125,7 +126,8 @@ public class PlaytestRun : MonoBehaviour
     private float lastBiteUntil;   // 이기는 샌드위치를 다 먹기를 이때까지 기다린다. 마지막 한 입 뒤에는 다 삼키는 때
 
     public PlaytestRules Rules => rules;
-    public PlaytestState State { get; private set; } = PlaytestState.Thanks;
+    public PlaytestState State { get; private set; } = PlaytestState.Title;
+    public bool AtTitle => State is PlaytestState.Title or PlaytestState.Thanks or PlaytestState.Settings;   // 뒤에 제목 화면의 장면(숲과 마녀)이 보인다
     public bool IsPaused { get; private set; }    // 게임 중 설정창이 떠 있다. 시간과 타이핑이 멈춘다
     public int LevelIndex { get; private set; }   // 고른 칸 수 (rules.Levels의 번호)
     public int RoundIndex { get; private set; }   // 0부터
@@ -193,14 +195,20 @@ public class PlaytestRun : MonoBehaviour
         ShowCounter(ZoneType.Meat);
         if (music != null && startTrack != null)
             music.StartWith(startTrack);
-        SetState(PlaytestState.Thanks);
+        SetState(PlaytestState.Title);
     }
 
     private void Awake()
     {
         pace = new ScorePace(rules.PaceStages, rules.PaceWindowSeconds, rules.PaceMinSeconds);
         pauseAction = new InputAction("PlaytestPause", InputActionType.Button, "<Keyboard>/escape");
-        pauseAction.performed += _ => SetPaused(!IsPaused);
+        pauseAction.performed += _ =>
+        {
+            if (State == PlaytestState.Settings)
+                Continue();   // 제목 화면으로
+            else
+                SetPaused(!IsPaused);
+        };
         chaseAction = new InputAction("PlaytestChaseBug", InputActionType.Button, TypingKeyLayout.BindingPath(TicketBug.ChaseKey));
         chaseAction.performed += _ => ChaseBug();
         skipTalkAction = new InputAction("PlaytestSkipTalk", InputActionType.Button, "<Keyboard>/tab");
@@ -328,14 +336,16 @@ public class PlaytestRun : MonoBehaviour
         StartRound(RoundIndex, InTutorial);
     }
 
-    // 게임 끄기. 웹(itch.io)에서는 스스로 창을 닫을 수 없어서 첫 화면으로 간다.
+    // 게임 끄기. 웹(itch.io)에서는 스스로 창을 닫을 수 없어서 제목 화면으로 간다.
+    public static bool CanClose => Application.platform != RuntimePlatform.WebGLPlayer;
+
     public void Quit()
     {
         SetPaused(false);
-        if (Application.platform == RuntimePlatform.WebGLPlayer)
+        if (!CanClose)
         {
             RecordQuit();
-            ReturnToFirstScreen();
+            LeaveGame(PlaytestState.Title);
             return;
         }
 #if UNITY_EDITOR
@@ -345,15 +355,15 @@ public class PlaytestRun : MonoBehaviour
 #endif
     }
 
-    private void ReturnToFirstScreen()
+    private void LeaveGame(PlaytestState to)
     {
         ClearCounter(0);
         InTutorial = false;
         Witch = null;
-        SetState(PlaytestState.Thanks);
+        SetState(to);
     }
 
-    // 설정 화면의 Start: 하던 곳이 있으면 그 라운드부터, 없으면 이름을 적고 튜토리얼부터.
+    // 제목 화면의 Start: 하던 곳이 있으면 그 라운드부터, 없으면 이름을 적고 튜토리얼부터.
     private void StartGame()
     {
         if (FreeChoice)
@@ -372,10 +382,16 @@ public class PlaytestRun : MonoBehaviour
             SetState(PlaytestState.Naming);
     }
 
-    // 설정 화면의 New Game: 다른 사람이 이어서 하거나 처음부터 하고 싶을 때.
+    public void OpenSettings()
+    {
+        if (State == PlaytestState.Title)
+            SetState(PlaytestState.Settings);
+    }
+
+    // 제목 화면의 New Game: 다른 사람이 이어서 하거나 처음부터 하고 싶을 때.
     public void NewGame()
     {
-        if (State == PlaytestState.Settings && !FreeChoice)
+        if (State == PlaytestState.Title && !FreeChoice)
             SetState(PlaytestState.Naming);
     }
 
@@ -448,7 +464,7 @@ public class PlaytestRun : MonoBehaviour
         keyPlans[LevelIndex] = keyPlan;
     }
 
-    // 다음 화면으로. Enter나 화면의 버튼(설정창 Start)이 부른다.
+    // 다음 화면으로. Enter나 화면의 버튼(제목 화면의 Start, 설정창의 Back)이 부른다.
     public void Continue() => OnEnter();
 
     private void OnEnter()
@@ -458,11 +474,12 @@ public class PlaytestRun : MonoBehaviour
 
         switch (State)
         {
-            case PlaytestState.Thanks:
-                SetState(PlaytestState.Settings);
-                break;
-            case PlaytestState.Settings:
+            case PlaytestState.Title:
                 StartGame();
+                break;
+            case PlaytestState.Thanks when StateSeconds >= rules.ResultHoldSeconds:   // 대화를 빠르게 넘기던 Enter로 못 보고 지나가지 않게
+            case PlaytestState.Settings:
+                SetState(PlaytestState.Title);
                 break;
             case PlaytestState.Playing when lessons.Count > 0:
                 // 앞 주문을 끝낸 Enter나 치던 손으로 안내를 못 보고 넘어가지 않게 잠깐 기다린다
@@ -480,7 +497,7 @@ public class PlaytestRun : MonoBehaviour
                 break;
             case PlaytestState.Finished when ResultShown:
                 if (Cleared)
-                    StartTalk($"win{RoundNumber}", FreeChoice ? () => SetState(PlaytestState.ChooseBins) : ReturnToFirstScreen);
+                    StartTalk($"win{RoundNumber}", FreeChoice ? () => SetState(PlaytestState.ChooseBins) : () => LeaveGame(PlaytestState.Thanks));
                 else
                 {
                     pace.Reset();
@@ -1014,7 +1031,7 @@ public class PlaytestRun : MonoBehaviour
         typingInput.enabled = state != PlaytestState.Naming;   // 이름을 적는 동안 타이핑 소리와 타수에 섞이지 않게
         stateFrame = Time.frameCount;
         stateTime = Time.time;
-        if (state == PlaytestState.ChooseBins || state == PlaytestState.Thanks)
+        if (state is PlaytestState.ChooseBins or PlaytestState.Title or PlaytestState.Thanks)
             pace.Reset();   // 새 판은 평소 가게와 보통 빠르기부터
         PauseMeter();
         if (music != null)
@@ -1022,7 +1039,7 @@ public class PlaytestRun : MonoBehaviour
         Changed?.Invoke();
     }
 
-    // 노래는 라운드를 시작할 때 처음부터 나오고, 대화가 시작되면 끊긴다(사용자, 2026-12-26). 설정 화면에서는 고르며 들어야 해서 나온다.
+    // 노래는 라운드를 시작할 때 처음부터 나오고, 대화가 시작되면 끊긴다(사용자, 2026-12-26). 제목 화면에서는 나오고, 설정창에서도 고르며 들어야 해서 이어진다.
     private const float TalkHush = 0.3f;
     private bool MusicOn => State is not (PlaytestState.Thanks or PlaytestState.Naming or PlaytestState.Fainting or PlaytestState.Talking);
 

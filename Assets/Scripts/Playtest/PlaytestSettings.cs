@@ -7,11 +7,11 @@ using UnityEngine.UI;
 // 플레이테스트 설정창의 내용 (기획서 3.3). 마우스로 고른다:
 //   Music    < Bossa Nova >   < Cafe 1 >
 //   Language < 한국어 >
-//        [Start]  또는  [Continue]  [New Game]   (시작 전. 하던 곳이 있으면 둘)
+//               [Back]                   (제목 화면에서 열었을 때)
 //      [Resume]  [Retry]  [Quit]            (게임 중, Esc)
 // 고르기만 한다. 고른 값의 주인은 TypingMusic(음악), GameText(언어)이고 저장도 거기서 한다.
 // 조리대 스킨 고르기는 공모전까지 뺐다. 장소가 이야기를 따라 바뀌므로 늘 기본 스킨이다 (사용자, 2026-12-25)
-// PlaytestView가 만들고, 설정 화면이나 게임 중 설정창일 때만 켠다.
+// PlaytestView가 만들고, 제목 화면에서 연 설정창이나 게임 중 설정창일 때만 켠다.
 // TODO(임시): 임시 판 (구현 중 결정 2026-12-22)
 public class PlaytestSettings : MonoBehaviour
 {
@@ -23,8 +23,8 @@ public class PlaytestSettings : MonoBehaviour
 
     private static readonly Vector2 Size = new Vector2(LabelWidth + (ArrowSize * 2f + NameWidth) * 2f + Gap, 330f);
     public static readonly Color ButtonColor = new Color(0.52f, 0.33f, 0.17f);
-    private static readonly Color StartColor = new Color(0.36f, 0.65f, 0.21f);
-    private static readonly Color QuitColor = new Color(0.8f, 0.29f, 0.2f);
+    public static readonly Color StartColor = new Color(0.36f, 0.65f, 0.21f);
+    public static readonly Color QuitColor = new Color(0.8f, 0.29f, 0.2f);
     private static readonly Color ButtonTextColor = new Color(0.98f, 0.93f, 0.8f);
 
     private Font font;
@@ -37,9 +37,7 @@ public class PlaytestSettings : MonoBehaviour
     private readonly List<(Text text, string key)> words = new List<(Text, string)>();   // 언어가 바뀌면 다시 쓸 글
     private PlaytestRun run;
     private UiArt art;
-    private GameObject beforeButtons;   // 시작 전: Start, 하던 곳이 있으면 Continue와 New Game
-    private Button startButton;
-    private Button newGameButton;
+    private GameObject titleButtons;    // 제목 화면에서 열었을 때: Back
     private GameObject inGameButtons;   // 게임 중: Resume, Retry, Quit
     private TypingMusic music;
 
@@ -63,12 +61,8 @@ public class PlaytestSettings : MonoBehaviour
 
     public void ShowButtons(bool inGame)
     {
-        beforeButtons.SetActive(!inGame);
+        titleButtons.SetActive(!inGame);
         inGameButtons.SetActive(inGame);
-        bool saved = run.SavedRound > 0;
-        startButton.GetComponentInChildren<Text>().text = GameText.Get(saved ? "button.continue" : "button.start");
-        ((RectTransform)startButton.transform).anchoredPosition = saved ? new Vector2(-170f, 0f) : Vector2.zero;
-        newGameButton.gameObject.SetActive(saved);
     }
 
     private void Build()
@@ -90,9 +84,8 @@ public class PlaytestSettings : MonoBehaviour
         languageText = Stepper(first, languageY, GameText.Step);
 
         var big = new Vector2(300f, 92f);
-        beforeButtons = ButtonRow("BeforeButtons");
-        startButton = CreateButton(beforeButtons.transform, "Start", Vector2.zero, big, StartColor, art.Button, font, fontSize, run.Continue);
-        newGameButton = Button(beforeButtons, "button.new", new Vector2(170f, 0f), ButtonColor, run.NewGame);
+        titleButtons = ButtonRow("TitleButtons");
+        Button(titleButtons, "button.back", Vector2.zero, StartColor, run.Continue);
         inGameButtons = ButtonRow("InGameButtons");
         Button(inGameButtons, "button.resume", new Vector2(-340f, 0f), StartColor, () => run.SetPaused(false));
         Button(inGameButtons, "button.retry", Vector2.zero, ButtonColor, run.Retry);
@@ -103,11 +96,10 @@ public class PlaytestSettings : MonoBehaviour
         GameText.Changed += ShowNames;
         ShowNames();
 
-        Button Button(GameObject row, string key, Vector2 position, Color color, Action click)
+        void Button(GameObject row, string key, Vector2 position, Color color, Action click)
         {
             Button button = CreateButton(row.transform, key, position, big, color, art.Button, font, fontSize, click);
             words.Add((button.GetComponentInChildren<Text>(), key));
-            return button;
         }
     }
 

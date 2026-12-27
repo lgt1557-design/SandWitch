@@ -310,14 +310,14 @@ public class WitchView : MonoBehaviour
         }
     }
 
-    // 1라운드에서 처음 만난다: 그 전(첫 화면, 튜토리얼)에는 마녀도 게이지도 없다.
+    // 1라운드에서 처음 만난다: 튜토리얼에는 마녀도 게이지도 없다. 제목 화면에는 마녀만 있다.
     private void ShowWitch()
     {
         bool here = run.Witch != null;
         if (meal != null && run.State != PlaytestState.Playing)
             meal.Stop();
         face.gameObject.SetActive(here);
-        body.gameObject.SetActive(here);
+        body.gameObject.SetActive(here || run.AtTitle && model != null);
         if (here && run.Cleared && run.State is PlaytestState.RoundResult or PlaytestState.Finished && run.Eaten == EatenVictim.None)
             Cheer();
         frame.gameObject.SetActive(here);
@@ -532,6 +532,10 @@ public class WitchView : MonoBehaviour
         ShowTalkFace(false);
     }
 
+    // 제목 화면(TitleView): 앉아서 웃으며 눈을 깜빡인다
+    public void SitForTitle() => SitUp();
+    public void ShowTitleFace() => ShowModelFace(Blinks() ? blinkTexture : happyTexture);
+
     public void ShowTalkFace(bool happy) => ShowModelFace(happy ? happyTexture : normalTexture);
 
     // 3라운드 뒤의 대화: 조리대 위의 둘에게 눈높이를 맞추고, 속삭인다. 다시 앉는 것은 SitUp
@@ -584,11 +588,10 @@ public class WitchView : MonoBehaviour
         gainText.text = text;
         gainText.color = color;
         gainText.rectTransform.anchoredPosition = gainHome + Vector2.down * 16f;
+        KeepGainInSight();
         gainText.rectTransform.DOAnchorPosY(gainHome.y, 0.25f).SetEase(Ease.OutQuad);
         gainText.DOFade(0f, 0.4f).SetDelay(holdSeconds);
     }
-}
-        KeepGainInSight();
 
     // 재료가 많은 주문서는 왼쪽으로 넓어져 점수의 별을 덮는다. 그만큼 왼쪽으로 비킨다. 떠 있는 동안 주문서가 좁아져도 되돌아오지 않는다.
     private void KeepGainInSight()
@@ -601,3 +604,4 @@ public class WitchView : MonoBehaviour
         at.x = Mathf.Min(at.x, paperLeft - gainGap - gainText.preferredWidth / 2f);
         gainText.rectTransform.anchoredPosition = at;
     }
+}

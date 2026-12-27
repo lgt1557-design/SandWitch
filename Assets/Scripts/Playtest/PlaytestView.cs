@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 // 플레이테스트 화면 (기획서 3.3). 글은 번역표(GameText)에서 읽는다.
 //  - 플레이 중: 위 왼쪽에 Esc 쪽지(설정). 튜토리얼에서만 그 아래에 몇 번째 샌드위치인지. 라운드와 점수는 결과 화면에만 나온다. 설정창이 뜨면 주문서도 숨긴다(멈춰 놓고 미리 읽지 못하게)
-//  - 그 밖(감사·설정·결과, 확인용 칸 수와 라운드 고르기): 가운데 양피지 판만. 제조 화면 UI는 숨긴다
+//  - 제목 화면은 TitleView가 보여 준다. 그 밖(감사·설정·결과, 확인용 칸 수와 라운드 고르기): 가운데 양피지 판만. 제조 화면 UI는 숨긴다
 // 보여 주기만 한다. 정보는 PlaytestRun에서 읽는다.
 // 모양은 시안 C (Docs/UI/UI통일_게이지_시안.html).
 [RequireComponent(typeof(RectTransform))]
@@ -24,6 +24,8 @@ public class PlaytestView : MonoBehaviour
     [Tooltip("판의 안쪽 여백. 판 크기는 내용에 맞춰 저절로 정해진다")]
     [SerializeField] private Vector2Int panelPadding = new Vector2Int(56, 40);
     [SerializeField, Min(1)] private int panelTextSize = 46;
+    [Tooltip("제목 화면의 장면 위에서는 왼쪽의 마녀 얼굴을 가리지 않게 판을 이만큼 오른쪽에 둔다")]
+    [SerializeField] private float besideWitchX = 300f;   // 더 크면 16:10 화면에서 설정 종이가 잘린다
     [SerializeField] private Vector2 binButtonSize = new Vector2(170f, 130f);
     [SerializeField, Min(1)] private int binButtonTextSize = 64;
 
@@ -203,9 +205,10 @@ public class PlaytestView : MonoBehaviour
         settingsButton.gameObject.SetActive(playing);
         progressTag.gameObject.SetActive(playing && run.InTutorial);
         progressText.text = GameText.Get("progress", run.OrderNumber, run.Rules.TutorialStages.Count);
-        bool showPanel = !playing && !waitingResult && run.State is not (PlaytestState.Talking or PlaytestState.Fainting);   // 대화는 WitchTalkView가, 쓰러지는 장면은 FaintScene이 보여 준다
+        bool showPanel = !playing && !waitingResult && run.State is not (PlaytestState.Title or PlaytestState.Talking or PlaytestState.Fainting);   // 대화는 WitchTalkView가, 쓰러지는 장면은 FaintScene이 보여 준다
         dim.gameObject.SetActive(showPanel && !run.WitchFull);
         panel.gameObject.SetActive(showPanel);
+        panel.rectTransform.anchoredPosition = new Vector2(run.AtTitle ? besideWitchX : 0f, 0f);
         panelText.text = run.State switch
         {
             PlaytestState.Thanks => GameText.Get("thanks"),
@@ -229,7 +232,7 @@ public class PlaytestView : MonoBehaviour
             PlaytestState.Naming => "hint.name",
             PlaytestState.RoundResult => run.InTutorial ? "hint.continue" : "hint.next",
             PlaytestState.Finished => run.Cleared ? "hint.continue" : "hint.retry",
-            _ => ""   // 설정과 칸 수는 버튼으로 (시작 전에는 Enter도 된다)
+            _ => ""   // 설정과 칸 수는 버튼으로 (제목 화면에서 연 설정창은 Enter나 Esc로도 닫힌다)
         };
         hintText.text = next != "" ? GameText.Get(next) : "";
         hintText.gameObject.SetActive(next != "");
