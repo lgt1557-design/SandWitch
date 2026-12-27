@@ -12,6 +12,8 @@ public class WitchView : MonoBehaviour
     [SerializeField] private PlaytestRun run;
     [SerializeField] private Font font;
     [SerializeField] private UiArt art;
+    [Tooltip("얻은 점수가 이 종이에 가려지지 않게 비켜 뜬다")]
+    [SerializeField] private TicketView ticket;
 
     [Header("얼굴 (임시 그림)")]
     [SerializeField] private Sprite hungryFace;
@@ -73,6 +75,8 @@ public class WitchView : MonoBehaviour
     [Tooltip("남은 시간 쪽지와 얻은 점수의 자리 (병의 가운데가 0)")]
     [SerializeField] private Vector2 timePosition = new Vector2(0f, -166f);
     [SerializeField] private Vector2 gainPosition = new Vector2(0f, 212f);
+    [Tooltip("얻은 점수와 주문서 사이")]
+    [SerializeField, Min(0f)] private float gainGap = 12f;
     [Tooltip("남은 시간이 이보다 적으면 빨갛게 (초)")]
     [SerializeField, Min(0f)] private float hurrySeconds = 15f;          // TODO(임시)
 
@@ -155,6 +159,7 @@ public class WitchView : MonoBehaviour
     private Text timeText;
     private Text gainText;
     private Vector2 gainHome;
+    private readonly Vector3[] ticketCorners = new Vector3[4];
     private WitchHunger shownWitch;
     private int shownSandwiches;
     private int shownPenalties;
@@ -376,6 +381,7 @@ public class WitchView : MonoBehaviour
         if (shownAsleep && !witch.Asleep)
             ShowGain(GameText.Get("witch.woke"), hungryColor, 1.5f);
         shownAsleep = witch.Asleep;
+        KeepGainInSight();
 
         float fullness = run.Guide switch
         {
@@ -508,12 +514,12 @@ public class WitchView : MonoBehaviour
         animator.Play(SitId, 0, 0f);
     }
 
-    // 먹히는 장면(EatenScene): 깨어 앉은 모습으로 멈추고, 얼굴은 장면이 정한다. 끝나면 다시 움직인다: 이겼으면(토끼가 먹혔으면) 신나 하고, 졌으면 보통 얼굴이다.
+    // 먹히는 장면(EatenScene): 깨어 앉은 모습으로 멈추고, 얼굴은 장면이 정한다. 끝나면 다시 움직인다: 이겼으면(토끼가 먹혔으면) 신나 하고, 졌으면 아직 배고픈 얼굴이다.
     public void HoldStill(bool still)
     {
         if (still)
             SitUp();
-        ShowModelFace(normalTexture);
+        ShowModelFace(still || run.Cleared ? normalTexture : hungryTexture);
         animator.speed = still ? 0f : 1f;
         if (!still && run.Cleared && run.State != PlaytestState.Playing)
             Cheer();
@@ -582,3 +588,16 @@ public class WitchView : MonoBehaviour
         gainText.DOFade(0f, 0.4f).SetDelay(holdSeconds);
     }
 }
+        KeepGainInSight();
+
+    // 재료가 많은 주문서는 왼쪽으로 넓어져 점수의 별을 덮는다. 그만큼 왼쪽으로 비킨다. 떠 있는 동안 주문서가 좁아져도 되돌아오지 않는다.
+    private void KeepGainInSight()
+    {
+        if (gainText.color.a <= 0f || !ticket.Paper.gameObject.activeInHierarchy)
+            return;
+        ticket.Paper.GetWorldCorners(ticketCorners);
+        float paperLeft = Mathf.Min(transform.InverseTransformPoint(ticketCorners[0]).x, transform.InverseTransformPoint(ticketCorners[1]).x);
+        Vector2 at = gainText.rectTransform.anchoredPosition;
+        at.x = Mathf.Min(at.x, paperLeft - gainGap - gainText.preferredWidth / 2f);
+        gainText.rectTransform.anchoredPosition = at;
+    }
