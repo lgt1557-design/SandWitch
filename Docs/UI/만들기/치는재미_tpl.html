@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>치는 재미 시안</title>
+<style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,%%FONT%%)}
+*{box-sizing:border-box}body{margin:0;background:#1f2a1c;color:#f4e6c4;font:17px/1.5 Jua,"Malgun Gothic",sans-serif;padding:16px}
+main{max-width:1240px;margin:auto}h1{font-size:25px;margin:0 0 4px;font-weight:400}p{margin:4px 0}.soft{color:#cdbf99}
+#wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;margin:12px 0;background:#000}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#stage>img{position:absolute;inset:0;width:1920px;height:1080px}
+#stage>*{pointer-events:none}
+.edge{position:absolute;inset:0;opacity:0;z-index:5}
+#red{background:radial-gradient(ellipse 62% 66% at 50% 42%,transparent 55%,rgba(120,8,4,.55) 82%,rgba(70,0,0,.92) 100%)}
+#green{background:radial-gradient(ellipse 60% 64% at 50% 45%,transparent 52%,rgba(92,232,96,.5) 80%,rgba(60,214,74,.95) 100%)}
+#bottle{position:absolute;left:459px;top:92px;width:44px;height:156px;background:#26313f;overflow:hidden;border-radius:4px 4px 10px 10px}
+#bottle i{position:absolute;left:0;right:0;bottom:0;background:#58b45c;transition:height .25s,background .25s}
+.ticket{position:absolute;left:541px;top:14px;min-width:478px;border:solid transparent;border-width:44px 72px 70px 56px;border-image:url(data:image/png;base64,%%PAPER%%) 44 72 70 56 fill;color:#3d2814;z-index:10}
+.ticket .in{margin:-22px -42px -20px -32px;padding:4px 0}
+.ticket h3{font-weight:400;font-size:37px;line-height:1.2;margin:0 0 6px;padding-bottom:4px;border-bottom:3px solid #3d2814;display:flex;justify-content:space-between;align-items:end}.ticket h3 small{font-size:23px;color:#8a6a3c}
+.line{display:flex;align-items:center;height:58px;font-size:29px;gap:6px}.line b{font-weight:400;width:148px}.line kbd{font:26px Jua;background:#3d2814;color:#f4e6c4;width:42px;height:42px;border-radius:6px;display:grid;place-items:center;margin-right:4px}
+.ic{width:54px;height:54px;display:block;background-size:contain;background-repeat:no-repeat;background-position:center}.todo{filter:grayscale(1);opacity:.42}.bad{outline:4px solid #d6291a;background-color:#d6291a40;border-radius:4px}
+#glow{position:absolute;z-index:9;border-radius:8px;opacity:0;box-shadow:0 0 34px 16px #ffcb33,0 0 10px 8px #ffcb33;transition:opacity .2s}
+#stamp{position:absolute;z-index:11;width:108px;height:108px;border-radius:50%;border:6px solid #b03a2e;background:#f7eacb;color:#b03a2e;display:grid;place-content:center;text-align:center;line-height:1;opacity:0}
+#stamp b{font-weight:400;font-size:52px}#stamp span{font-size:20px}#stamp.max{border-color:#c98a00;color:#c98a00;background:#fff0b3}
+#verdict{position:absolute;z-index:11;font-size:62px;-webkit-text-stroke:2px #0003;transform-origin:0 0;opacity:0;white-space:nowrap}
+.press{position:absolute;width:92px;height:88px;border-radius:6px;background:#fff6;opacity:0}
+#cover{position:absolute;inset:0;z-index:20;background:#10180ccc;display:grid;place-items:center;pointer-events:auto!important}
+button{font:inherit;min-height:44px;padding:8px 16px;border:0;border-radius:5px;background:#855429;color:#fff3d8;cursor:pointer}button.go{background:#4a8a2c;font-size:26px;padding:16px 34px}#cover button{font-size:44px;padding:26px 60px}
+button:focus-visible{outline:3px solid #ffd35c}
+.panel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:900px){.panel{grid-template-columns:1fr}}
+section{background:#f4e6c4;color:#3d2814;border-radius:6px;padding:12px 14px}h2{font-weight:400;font-size:20px;margin:0 0 4px}section p{font-size:15px;color:#6b5230}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}.seg button{min-height:40px;padding:4px 12px;background:#dcc896;color:#3d2814;font-size:16px}.seg button[aria-pressed=true]{background:#4a8a2c;color:#fff}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}.lab{font-size:15px;color:#6b5230;margin-top:4px}#info{min-width:300px}
+</style></head><body><main>
+<h1>치는 재미 시안: 살아남기, 틀림, 잘 침</h1>
+<p class="soft">주문서대로 <b>Q W E A S D Z X C</b>를 치고 <b>Enter</b>. 틀리면 <b>Backspace</b>. 일부러 틀려 보고, 느리게도 빠르게도 쳐 보세요. 아래에서 세기를 바꾸면 바로 바뀝니다.</p>
+<div id="wrap"><div id="stage"><img alt="" src="data:image/jpeg;base64,%%BG%%"><div id="bottle"><i></i></div><div class="edge" id="red"></div><div class="edge" id="green"></div><div id="glow"></div><div id="stamp"><b></b><span>콤보</span></div><div id="verdict"></div><div id="cover"><button id="start">눌러서 시작 (소리 켜기)</button></div></div></div>
+<div class="bar"><button id="crisis">위기로 만들기</button><button id="combo9">9콤보로 만들기</button><button id="mus">음악 끄기</button><span id="info" class="soft"></span></div>
+<div class="panel">
+<section><h2>가. 위기에서 살아남</h2><p>"위기로 만들기"를 누른 뒤 주문을 한두 개 끝내면 살아납니다. 심장이 멎고, 음악이 트이고, 초록 테두리가 퍼집니다.</p><div class="lab">살아나는 소리</div><div class="seg" data-k="save"></div></section>
+<section><h2>나. 틀렸을 때</h2><p>주문서가 흔들리고 음악이 잠깐 눌립니다. 지우면 재료가 튀어나가고, 틀린 주문을 끝내면 콤보가 끊깁니다.</p><div class="lab">세기</div><div class="seg" data-k="miss"></div><div class="lab">틀린 키 소리</div><div class="seg" data-k="wrong"></div><div class="lab">지울 때 소리</div><div class="seg" data-k="undo"></div><div class="lab">콤보가 끊기는 소리</div><div class="seg" data-k="lost"></div></section>
+<section><h2>다. 잘 쳤을 때</h2><p>아이콘이 톡 튀고, 빨리 끝낼수록 Enter의 소리와 주문서의 움직임이 세집니다(3단계).</p><div class="lab">세기</div><div class="seg" data-k="good"></div><div class="lab">조리대 소리 (서로 바꾼 뒤)</div><div class="seg" data-k="skin"></div></section>
+</div><p class="soft">Powered by VARCO Sound</p></main>
+<script>
+const SND=%%SOUNDS%%,ICON=%%ICONS%%,FAST=%%FAST%%;
+const ITEMS={Q:['햄','Ham',384,752],W:['터키','Turkey',482,752],E:['참치','Tuna',580,752],A:['아메리칸','American',400,856],S:['체다','Cheddar',498,856],D:['에그마요','EggMayo',596,856],Z:['베이컨','Bacon',442,962],X:['페퍼로니','Pepperoni',540,962],C:['살라미','Salami',638,962]};
+const LEVEL=[['0','지금 게임'],['1','약하게'],['2','보통'],['3','세게']];
+const OPT={save:[['save1','1'],['save2','2'],['save3','3'],['','없음']],miss:LEVEL,wrong:[['now','지금'],['wrong1','웅'],['wrong2','철퍽']],undo:[['undo0','지금'],['undo1','뽁 1'],['undo2','뽁 2']],lost:[['lost1','유리 1'],['lost2','유리 2'],['lost3','유리 3'],['lost4','유리 4'],['lost5','유리 5']],good:LEVEL,skin:[['forest','숲'],['wood','목조 방']]};
+const set={save:'save2',miss:'1',wrong:'wrong1',undo:'undo2',lost:'lost3',good:'3',skin:'forest'}   /* 2026-12-28 사용자가 고른 것 */;
+const $=s=>document.querySelector(s),stage=$('#stage');
+const fit=()=>stage.style.transform=`scale(${$('#wrap').clientWidth/1920})`;addEventListener('resize',fit);fit();
+for(const box of document.querySelectorAll('.seg')){const k=box.dataset.k;for(const[v,t]of OPT[k]){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',set[k]===v);b.onclick=()=>{set[k]=v;for(const o of box.children)o.setAttribute('aria-pressed',o===b);b.blur();if(ctx&&v&&'save wrong undo lost'.includes(k))play(v==='now'?set.skin+'_wrong':v,1)};box.append(b)}}
+let ctx,buf={},filter,music,musicOn=true;
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+async function boot(){ctx=new AudioContext();await Promise.all(Object.entries(SND).map(async([k,v])=>buf[k]=await ctx.decodeAudioData(bytes(v))));
+ filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=20000;music=ctx.createGain();music.gain.value=.35;filter.connect(music).connect(ctx.destination);
+ const m=ctx.createBufferSource();m.buffer=buf.music;m.loop=true;m.connect(filter);m.start()}
+function play(n,vol=1,rate=1){if(!ctx||!buf[n])return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[n];s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(ctx.destination);s.start()}
+const jit=()=>1+(Math.random()-.5)*.12;
+let order,entries,first,flawed,combo=0,num=0,ticket,g=.55,danger=false,duckUntil=0,duckTo=20000,open=0,beat=0,keyN=0,last=performance.now(),running=false;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function next(){const ks=Object.keys(ITEMS).sort(()=>Math.random()-.5).slice(0,rnd(3,4));order=ks.map(k=>[k,rnd(1,3)]);entries=[];first=0;flawed=false;num++;ticket=document.createElement('div');ticket.className='ticket';stage.append(ticket);draw()}
+function fill(){const f=order.map(()=>[]);let extra=[];for(const e of entries){const i=order.findIndex(([k])=>k===e.k);if(i>=0&&f[i].length<order[i][1]){f[i].push(e);e.bad=false}else{extra.push(e);e.bad=true}}return[f,extra]}
+function draw(){const[f,extra]=fill();let h=`<div class="in"><h3><span>샌드위치</span><small>#${num}</small></h3>`;const cell=(k,c,id='')=>`<span class="ic ${c}" ${id} style="background-image:url(data:image/png;base64,${ICON[ITEMS[k][1]]})"></span>`;
+ order.forEach(([k,n],i)=>{h+=`<div class="line"><b>${ITEMS[k][0]}</b><kbd>${k}</kbd>`;f[i].forEach(e=>h+=cell(e.k,'',e===entries.at(-1)?'id="last"':''));for(let j=f[i].length;j<n;j++)h+=cell(k,'todo');if(i===Math.min(order.length-1,cur(f)))extra.forEach(e=>h+=cell(e.k,'bad',e===entries.at(-1)?'id="last"':''));h+='</div>'});ticket.innerHTML=h+'</div>'}
+function cur(f){const i=order.findIndex(([,n],i)=>f[i].length<n);return i<0?order.length-1:i}
+const L=k=>+set[k];
+const box=()=>({x:ticket.offsetLeft,y:ticket.offsetTop,w:ticket.offsetWidth,h:ticket.offsetHeight});
+function shake(){const a=[0,5,11,20][L('miss')];if(!a)return;ticket.getAnimations().forEach(x=>x.id==='shake'&&x.cancel());const an=ticket.animate([0,1,-1,.7,-.6,.3,0].map(v=>({transform:`translateX(${v*a}px) rotate(${v*a*.05}deg)`})),{duration:[0,160,220,300][L('miss')]});an.id='shake'}
+function press(k){const[,,x,y]=ITEMS[k],d=document.createElement('div');d.className='press';d.style.left=x+'px';d.style.top=y+'px';stage.append(d);d.animate([{opacity:.8},{opacity:0}],{duration:160}).onfinish=()=>d.remove()}
+function key(k){if(!first)first=performance.now();const e={k};entries.push(e);draw();press(k);const el=$('#last');
+ if(e.bad){flawed=true;const l=L('miss');play(set.wrong==='now'?set.skin+'_wrong':set.wrong,[.8,.8,1,1.3][l],jit());shake();if(l){duckUntil=performance.now()+[0,130,230,380][l];duckTo=[0,1400,800,450][l];ticket.animate([{filter:`drop-shadow(0 0 ${[0,8,18,30][l]}px #ff2a14)`},{filter:'drop-shadow(0 0 0 #ff2a1400)'}],{duration:320})}}
+ else{play(set.skin==='wood'?'wood_key'+(1+keyN++%6):'forest_key',.8,jit());const l=L('good');if(l&&el)el.animate([{transform:`translateY(${-[0,5,11,18][l]}px) scale(${[1,1.22,1.45,1.75][l]})`},{transform:'none'}],{duration:[0,120,160,200][l],easing:'cubic-bezier(.3,1.6,.5,1)'})}}
+function back(){if(!entries.length)return;const e=entries.at(-1),el=$('#last'),l=L('miss');flawed=true;
+ if(l&&el){const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect(),z=s.width/1920,c=el.cloneNode();c.removeAttribute('id');Object.assign(c.style,{position:'absolute',zIndex:15,left:(r.left-s.left)/z+'px',top:(r.top-s.top)/z+'px'});stage.append(c);const d=[0,60,110,170][l],q=rnd(0,1)?1:-1;c.animate([{transform:'none'},{transform:`translate(${q*d*.6}px,${-d}px) rotate(${q*90}deg) scale(1.2)`,offset:.35,easing:'ease-in'},{transform:`translate(${q*d*1.3}px,${d*2}px) rotate(${q*260}deg) scale(.7)`,opacity:0}],{duration:520}).onfinish=()=>c.remove()}
+ play(l?set.undo:'undo0',l?1:.8,jit());entries.pop();draw()}
+function verdict(t,c,s){const v=$('#verdict'),b=box();v.textContent=t;v.style.color=c;v.style.left=b.x+140+'px';v.style.top=b.y+b.h-4+'px';v.getAnimations().forEach(a=>a.cancel());v.animate([{opacity:1,transform:'scale(1)'},{opacity:1,transform:`scale(${s})`,offset:.1},{opacity:1,transform:'scale(1)',offset:.3},{opacity:1,offset:.6},{opacity:0}],{duration:900})}
+function enter(){if(!entries.length)return;const[f,extra]=fill(),ok=!extra.length&&f.every((x,i)=>x.length===order[i][1]),sec=Math.max(.15,(performance.now()-first)/1000),speed=entries.length/sec,l=L('good'),great=ok&&!flawed;
+ let tier=!l||!great?0:speed>=FAST[1]?2:speed>=FAST[0]?1:0;const old=ticket,b=box();
+ const vol=l&&great?[[.6,.8,.95],[.55,.85,1.15],[.5,.9,1.4]][l-1][tier]:.8;play(set.skin+'_enter',vol,l&&great?[.94,1,1.07][tier]:jit());if(tier===2)play('whoosh',[0,.35,.6,.9][l]);
+ g=Math.min(1,g+f.reduce((a,x)=>a+x.length,0)*.018*(ok?1:.5));
+ const before=combo;if(great)combo++;else combo=0;
+ next();const lv=[0,.6,1,1.5][l];old.style.zIndex=8;
+ if(!l)old.remove();else{const t=[`translateY(${-60*lv}px)`,`translate(${90*lv}px,${-220*lv}px) rotate(${4*lv}deg)`,`translate(${420*lv}px,${-460*lv}px) rotate(${14*lv}deg)`][tier];old.animate([{transform:'none',opacity:1},{transform:t,opacity:0}],{duration:[160,220,300][tier],easing:'ease-in'}).onfinish=()=>old.remove();
+  ticket.animate([{transform:`translateY(${-[10,26,48][tier]*lv}px)`},{transform:`translateY(${[1,5,10][tier]*lv}px)`,offset:.6},{transform:'none'}],{duration:[90,150,190][tier]});
+  if(tier===2){const s=document.createElement('div'),w=box();Object.assign(s.style,{position:'absolute',zIndex:9,left:w.x+'px',top:w.y+'px',width:w.w+'px',height:w.h+'px',borderRadius:'10px',boxShadow:'0 0 0 6px #fff3b0'});stage.append(s);s.animate([{transform:'scale(1)',opacity:.9},{transform:`scale(${1+.1*lv},${1+.22*lv})`,opacity:0}],{duration:320,easing:'ease-out'}).onfinish=()=>s.remove()}}
+ const top=l?[1.05,1.25,1.25+.25*lv][tier]:1.3;
+ if(great)verdict(combo>=10?'Perfect!':'Great!',combo>=10?'#ffd633':'#73d9ff',top);else verdict(ok?'Good':'Bad',ok?'#80e680':'#f25959',1.1);
+ const st=$('#stamp');st.getAnimations().forEach(a=>a.cancel());
+ if(combo>=2){st.className=combo>=10?'max':'';st.firstChild.textContent=combo;st.style.opacity=1;st.animate([{transform:'scale(1.6)'},{transform:'scale(1)'}],{duration:180})}
+ else if(before>=2){st.style.opacity=0;st.animate([{transform:'none',opacity:1},{transform:'translateY(190px) rotate(-40deg)',opacity:0}],{duration:450,easing:'ease-in'});const m=L('miss');if(m){play(set.lost,.9);$('#glow').animate([{opacity:1,filter:'none'},{opacity:.9,filter:'grayscale(1) brightness(.6)',offset:.3},{opacity:0,filter:'grayscale(1) brightness(.3)'}],{duration:[0,300,450,650][m]});duckUntil=performance.now()+[0,250,450,800][m];duckTo=[0,1400,800,450][m]}}
+ $('#info').textContent=great?`초당 ${speed.toFixed(1)}개 · ${['보통','빠름','아주 빠름'][speed>=FAST[1]?2:speed>=FAST[0]?1:0]}`:'콤보가 끊김'}
+function rescue(){open=performance.now();if(set.save)play(set.save,1);$('#green').animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'scale(1)',offset:.18},{opacity:.85,offset:.4},{opacity:0,transform:'scale(1.35)'}],{duration:1500,easing:'ease-out'})}
+function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;requestAnimationFrame(frame);if(!running)return;
+ g=Math.max(.04,g-dt*.012);const was=danger;danger=danger?g<.33:g<.3;if(was&&!danger)rescue();const deep=Math.min(1,Math.max(0,(.3-g)/.15)),every=950-400*deep;
+ if(danger&&t-beat>every){beat=t;play('heart',.9)}
+ const pulse=Math.max(0,1-(t-beat)/350)*.3;$('#red').style.opacity=danger?Math.min(1,.62+.3*deep+pulse):0;
+ const q=$('#bottle i');q.style.height=g*100+'%';q.style.background=danger?'#e05a3c':g<.6?'#f0ac3c':'#58b45c';
+ const target=Math.min(danger?900-450*deep:20000,t<duckUntil?duckTo:20000);filter.frequency.setTargetAtTime(target,ctx.currentTime,target<20000?.03:.06);
+ const up=Math.max(0,1-(t-open)/1200);music.gain.setTargetAtTime(musicOn?(danger?.28:t<duckUntil?.22:.35)*(1+(open?up*.6:0)):0,ctx.currentTime,.05);
+ const b=box(),w=$('#glow').style;w.left=b.x+12+'px';w.top=b.y+12+'px';w.width=b.w-24+'px';w.height=b.h-26+'px';w.opacity=combo>=2?Math.min(1,combo/10):0;$('#stamp').style.left=b.x+16+'px';$('#stamp').style.top=b.y+b.h-2+'px'}
+$('#start').onclick=async e=>{e.target.textContent='소리를 읽는 중…';await boot();$('#cover').remove();running=true;next()};
+$('#crisis').onclick=e=>{if(running){g=.2;danger=true}e.target.blur()};$('#combo9').onclick=e=>{if(running){combo=9;const s=$('#stamp');s.className='';s.firstChild.textContent=9;s.style.opacity=1}e.target.blur()};$('#mus').onclick=e=>{musicOn=!musicOn;e.target.textContent=musicOn?'음악 끄기':'음악 켜기';e.target.blur()};
+addEventListener('keydown',e=>{if(!running||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.code.startsWith('Key')?e.code[3]:'';if(ITEMS[k]){e.preventDefault();if(!e.repeat)key(k)}else if(e.code==='Enter'&&!(document.activeElement instanceof HTMLButtonElement)){e.preventDefault();if(!e.repeat)enter()}else if(e.code==='Backspace'){e.preventDefault();back()}});
+requestAnimationFrame(frame);
+</script></body></html>
