@@ -19,16 +19,16 @@ MonoBehaviour:
     amount: 4
   - ingredient: {fileID: 11400000, guid: 5fd79fba0c33c5548acf18f3897cae82, type: 2}
     amount: 2
-  - ingredient: {fileID: 11400000, guid: 1199c55148b59dd42bca0c4b9e78032f, type: 2}
-    amount: 2
-  - ingredient: {fileID: 11400000, guid: a4461f113f835a743bbe5aea1c4ab690, type: 2}
-    amount: 2
-  - ingredient: {fileID: 11400000, guid: 01b35367deae4c24e980b142ad7da61b, type: 2}
-    amount: 2
-  - ingredient: {fileID: 11400000, guid: fad0ff98a3aef394da2d81b2d16be5fd, type: 2}
-    amount: 2
   - ingredient: {fileID: 11400000, guid: 46a0fa48e1d1a3a4d801f696932b104e, type: 2}
     amount: 2
-  - ingredient: {fileID: 11400000, guid: 12c741ef8b98b514186f41788efddd23, type: 2}
+  - ingredient: {fileID: 11400000, guid: fad0ff98a3aef394da2d81b2d16be5fd, type: 2}
+    amount: 3
+  - ingredient: {fileID: 11400000, guid: a1e5ed0626bd8f548a594a946572482f, type: 2}
     amount: 1
+  - ingredient: {fileID: 11400000, guid: 1199c55148b59dd42bca0c4b9e78032f, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 01b35367deae4c24e980b142ad7da61b, type: 2}
+    amount: 1
+  - ingredient: {fileID: 11400000, guid: 12c741ef8b98b514186f41788efddd23, type: 2}
+    amount: 2
   price: 9000

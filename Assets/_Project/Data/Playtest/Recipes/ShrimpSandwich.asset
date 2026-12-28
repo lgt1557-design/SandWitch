@@ -19,13 +19,13 @@ MonoBehaviour:
     amount: 4
   - ingredient: {fileID: 11400000, guid: c8fb85a88fcf21c46b4d5243d5ec608d, type: 2}
     amount: 1
+  - ingredient: {fileID: 11400000, guid: fff1a8b03101696459cbc5f70d001e83, type: 2}
+    amount: 3
   - ingredient: {fileID: 11400000, guid: 1199c55148b59dd42bca0c4b9e78032f, type: 2}
-    amount: 2
+    amount: 1
   - ingredient: {fileID: 11400000, guid: a4461f113f835a743bbe5aea1c4ab690, type: 2}
     amount: 2
-  - ingredient: {fileID: 11400000, guid: 01b35367deae4c24e980b142ad7da61b, type: 2}
-    amount: 2
-  - ingredient: {fileID: 11400000, guid: fff1a8b03101696459cbc5f70d001e83, type: 2}
+  - ingredient: {fileID: 11400000, guid: 78f4d7dbab1e4ee4894bdc196db148d6, type: 2}
     amount: 2
   - ingredient: {fileID: 11400000, guid: 58db39c17184a694c9e9b89df581abd1, type: 2}
     amount: 1

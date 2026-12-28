@@ -22,7 +22,7 @@ public class KeyPlanNumbers
     [Tooltip("재료를 고를 때 먼 키를 꺼리는 정도 (키 한 칸마다). 크면 덜 뛰지만 덜 골고루 나온다")]
     [SerializeField, Min(0f)] private float farPenalty = 0.15f;
     [Tooltip("스페셜: 재료 하나의 최대 개수")]
-    [SerializeField, Min(1)] private int maxPerKind = 4;
+    [SerializeField, Min(1)] private int maxPerKind = 2;
 
     [Tooltip("앞으로 낼 키 몇 개까지 보고 모자람을 재는가 (구역 하나쯤)")]
     [SerializeField, Min(0f)] private float lookAhead = 10f;

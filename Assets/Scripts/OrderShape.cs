@@ -13,7 +13,7 @@ public class OrderStageNumbers
     [Tooltip("3단계: 더해지는 재료 하나의 개수 (최소~최대)")]
     [SerializeField] private Vector2Int extraAmount = new Vector2Int(1, 3);
     [Tooltip("4단계 스페셜: 구역마다 재료 종류 수 (최소~최대)")]
-    [SerializeField] private Vector2Int specialKinds = new Vector2Int(2, 5);
+    [SerializeField] private Vector2Int specialKinds = new Vector2Int(4, 7);
     [Tooltip("4단계 스페셜: 구역 하나의 키 수 합 (최소~최대)")]
     [SerializeField] private Vector2Int specialKeys = new Vector2Int(6, 12);
 
