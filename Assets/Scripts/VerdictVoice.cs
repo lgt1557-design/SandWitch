@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// 판정을 말해 주는 마녀 할머니의 목소리. 스킨 확정 소리 위에 얹는다. (구현 중 결정 2026-12-23)
+// 판정을 말해 주는 젊은 마녀의 목소리. 스킨 확정 소리 위에 얹는다. (구현 중 결정 2026-12-23)
 // 등급마다 소리를 넣고, 비운 등급은 조용하다. 규칙은 모른다. 등급과 콤보는 조리하는 손(MakingController)에게서 읽는다.
 [RequireComponent(typeof(AudioSource))]
 public class VerdictVoice : MonoBehaviour
