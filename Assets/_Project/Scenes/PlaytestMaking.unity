@@ -12208,6 +12208,12 @@ MonoBehaviour:
   turtleDash: {fileID: 8300000, guid: 2fdee5a9fa5da9146b92946594508d4d, type: 3}
   score: {fileID: 8300000, guid: 79281cf26874817498bdeaa19e8973fe, type: 3}
   bubblePop: {fileID: 8300000, guid: fa39874fa611d8a43b50da7267497148, type: 3}
+  wakeCount: {fileID: 8300000, guid: f15890a6aa435f8488150d3ed52536ee, type: 3}
+  clear: {fileID: 8300000, guid: 85ea1fddf0fea2643b60c84c6d84faef, type: 3}
+  clockTicks:
+  - {fileID: 8300000, guid: d7af74e562f6ad34eb7fd13ed5b23bdd, type: 3}
+  - {fileID: 8300000, guid: 7129de2f0342d0249a82b5375eabe1d6, type: 3}
+  clockSeconds: 10
   hareGasp: {fileID: 8300000, guid: 3b4cce13f41d0b94b969f4f19cd6dade, type: 3}
   breadClose: {fileID: 8300000, guid: 90484489b134b1e4986bcaf9e5c6a7fb, type: 3}
   sauceSquirt: {fileID: 8300000, guid: ac772624d04cef745a9270b5ee1f6fea, type: 3}
@@ -34532,7 +34538,8 @@ MonoBehaviour:
   animalBubbleRadius: 36
   droolColor: {r: 0.62, g: 0.86, b: 1, a: 1}
   darkColor: {r: 0.13, g: 0.1, b: 0.08, a: 1}
-  snoreVolume: 0.35
+  snoreSound: {fileID: 8300000, guid: f19d938929c28514db086040ea09614c, type: 3}
+  snoreVolume: 0.6
 --- !u!82 &598471582
 AudioSource:
   m_ObjectHideFlags: 0

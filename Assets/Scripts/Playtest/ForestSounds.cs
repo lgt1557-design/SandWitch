@@ -10,9 +10,12 @@ using UnityEngine;
 //  - 벌레를 내쫓으면 "후", 이어서 그 벌레가 날아가는 소리. 무시해서 저절로 날아갈 때는 날아가는 소리만
 //  - 먹히는 장면: 토끼의 놀람, 빵이 닫힐 때, 소스를 뿌릴 때, 꿀꺽 (EatenScene이 알려 준다)
 //  - 3라운드 뒤의 대화: 토끼와 거북이가 일어설 때, 충격받아 떨 때 (TalkGuests가 알려 준다)
-//  - 4라운드: 돌진을 시작할 때, 바퀴 수가 오를 때, 마녀가 깨며 콧물 방울이 터질 때
+//  - 4라운드: 돌진을 시작할 때, 바퀴 수가 오를 때, 마녀와 동물이 깨기 전에 초를 셀 때, 다 자고 방울이 터질 때
+//  - 제한 시간이 얼마 안 남으면 1초에 한 번 똑딱, 라운드를 깨는 순간 (4라운드는 거북이가 이긴 순간)
 public class ForestSounds : MonoBehaviour
 {
+    private const float SleptOut = 0.2f;   // 깨기 바로 앞 프레임에 이보다 적게 남았으면 끝까지 잔 것이다(초)
+
     [SerializeField] private PlaytestRun run;
     [SerializeField] private TicketBugView bugs;
     [SerializeField] private TalkBugs talkBugs;
@@ -78,8 +81,18 @@ public class ForestSounds : MonoBehaviour
     [SerializeField] private AudioClip turtleDash;
     [Tooltip("바퀴 수가 오를 때")]
     [SerializeField] private AudioClip score;
-    [Tooltip("마녀가 깨며 콧물 방울이 터질 때")]
+    [Tooltip("다 자고 깨며 방울이 터질 때: 마녀, 동물")]
     [SerializeField] private AudioClip bubblePop;
+    [Tooltip("깨기 전, 잠 방울의 숫자가 바뀔 때마다: 마녀, 동물")]
+    [SerializeField] private AudioClip wakeCount;
+
+    [Header("라운드의 끝")]
+    [Tooltip("라운드를 깨는 순간")]
+    [SerializeField] private AudioClip clear;
+    [Tooltip("시간이 얼마 안 남았을 때 1초마다. 번갈아 낸다 (똑, 딱)")]
+    [SerializeField] private AudioClip[] clockTicks = new AudioClip[0];
+    [Tooltip("제한 시간이 이만큼 남으면 시계 소리가 난다(초)")]
+    [SerializeField, Min(0f)] private float clockSeconds = 10f;               // TODO(임시)
 
     [Header("먹히는 장면")]
     [SerializeField] private AudioClip hareGasp;
@@ -99,6 +112,7 @@ public class ForestSounds : MonoBehaviour
     {
         public bool Dashing;
         public int Laps;
+        public float SleepLeft;
     }
 
     private readonly Heard hare = new Heard();
@@ -108,6 +122,9 @@ public class ForestSounds : MonoBehaviour
     private int nextSource;
     private int nextBite;
     private WitchHunger heardWitch;   // 라운드마다 새로 생긴다: 바뀌면 새 라운드
+    private float witchSleepLeft;     // 앞 프레임에 마녀가 깰 때까지 남았던 시간
+    private int clockSecond;          // 마지막으로 똑딱인 초
+    private bool clearHeard;          // 이 라운드를 깬 소리를 이미 냈다
     private TicketBug chased;         // 이미 소리를 낸 벌레
     private float windIn;             // 다음 바람까지 남은 시간(초)
 
@@ -165,7 +182,9 @@ public class ForestSounds : MonoBehaviour
         if (run.Witch != heardWitch)
         {
             heardWitch = run.Witch;
-            windIn = 0f;
+            windIn = witchSleepLeft = 0f;
+            clockSecond = 0;
+            clearHeard = false;
             Forget(hare);
             Forget(turtle);
         }
@@ -178,6 +197,9 @@ public class ForestSounds : MonoBehaviour
         if (run.Guide != PlaytestGuide.None)
             return;   // 안내를 읽는 동안은 게임이 멈춰 있다
         HearWind();
+        HearClock(run.Witch);
+        HearClear();
+        HearCount(run.Witch.SleepLeft, run.Witch.AboutToWake, ref witchSleepLeft);
         if (run.Race != null && run.Race.Phase == RacePhase.Running)
         {
             HearRacer(run.Race.Hare, hare, hareDash);
@@ -263,8 +285,40 @@ public class ForestSounds : MonoBehaviour
             Play(flies[(int)bug.Kind], delay + i * secondDelay);
     }
 
+    // 이기는 샌드위치를 먹는 동안에는 시간이 멈춰서 새로 똑딱이지 않는다. 4라운드에는 제한 시간이 없다
+    private void HearClock(WitchHunger witch)
+    {
+        if (witch.Endless || witch.Result != FeedResult.None || witch.TimeLeft > clockSeconds || clockTicks.Length == 0)
+            return;
+        int second = Mathf.CeilToInt(witch.TimeLeft);
+        if (second > 0 && second != clockSecond)
+            Play(clockTicks[second % clockTicks.Length]);
+        clockSecond = second;
+    }
+
+    private void HearClear()
+    {
+        if (clearHeard || run.Witch.Result != FeedResult.Full && run.Race?.Phase != RacePhase.TurtleWon)
+            return;
+        clearHeard = true;
+        Play(clear);
+    }
+
+    // 잠 방울의 숫자가 바뀔 때마다 (WakeBubble과 같은 초)
+    private void HearCount(float sleepLeft, bool aboutToWake, ref float before)
+    {
+        if (aboutToWake && Mathf.CeilToInt(sleepLeft) != Mathf.CeilToInt(before))
+            Play(wakeCount);
+        before = sleepLeft;
+    }
+
     private void HearRacer(Racer racer, Heard heard, AudioClip dash)
     {
+        // 끝까지 자고 깼을 때만 방울이 터진다. 각성제를 먹거나 많이 뒤져서 일찍 깨면 조용히 사라진다
+        if (!racer.Asleep && heard.SleepLeft > 0f && heard.SleepLeft < SleptOut)
+            Play(bubblePop);
+        HearCount(racer.SleepLeft, racer.AboutToWake, ref heard.SleepLeft);
+
         if (racer.Boosting && !heard.Dashing)
             Play(dash);
         heard.Dashing = racer.Boosting;
@@ -279,6 +333,7 @@ public class ForestSounds : MonoBehaviour
     {
         heard.Dashing = false;
         heard.Laps = 0;
+        heard.SleepLeft = 0f;
     }
 
     private void Play(AudioClip clip, float delay = 0f) => Play(clip, delay, volume, 1f);

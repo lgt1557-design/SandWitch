@@ -73,7 +73,9 @@ public class TurtleRaceView : MonoBehaviour
     [Header("모양 (임시)")]
     [SerializeField] private Color droolColor = new Color(0.62f, 0.86f, 1f);
     [SerializeField] private Color darkColor = new Color(0.13f, 0.1f, 0.08f);
-    [SerializeField, Range(0f, 1f)] private float snoreVolume = 0.35f;   // TODO(임시)
+    [Tooltip("동물이 자는 동안 되풀이한다. 쉬는 틈까지 파일에 들어 있다")]
+    [SerializeField] private AudioClip snoreSound;
+    [SerializeField, Range(0f, 1f)] private float snoreVolume = 0.6f;    // TODO(임시)
 
     private const float LessonSpread = 0.06f;       // 안내가 나올 라운드: 출발선에 겹치지 않게 거북이가 이만큼 뒤에 선다 (바퀴)
     private const float CatchUpSeconds = 2.5f;      // 경주가 시작되면 이 동안 제자리를 따라잡는다. 아무도 뒤로 미끄러지지 않게
@@ -97,7 +99,6 @@ public class TurtleRaceView : MonoBehaviour
     private WakeBubble hareBubble;
     private WakeBubble turtleBubble;
     private AudioSource snore;
-    private AudioClip snoreClip;
     private WitchHunger shownWitch;   // 라운드마다 새로 생긴다: 바뀌면 새 라운드
     private readonly Vector3[] ticketCorners = new Vector3[4];
     private float dimmed;
@@ -138,7 +139,7 @@ public class TurtleRaceView : MonoBehaviour
         snore = GetComponent<AudioSource>();
         snore.playOnAwake = false;
         snore.loop = true;
-        snore.clip = snoreClip = MakeSnore();
+        snore.clip = snoreSound;
         HideAll();
     }
 
@@ -182,7 +183,6 @@ public class TurtleRaceView : MonoBehaviour
         run.Changed -= AimBoard;
         run.Changed -= HideRunners;
         ClearLeftovers();
-        Destroy(snoreClip);
         Destroy(spotlight.texture);
         Destroy(spotlight);
     }
@@ -527,27 +527,5 @@ public class TurtleRaceView : MonoBehaviour
         outline.effectColor = darkColor;
         outline.effectDistance = new Vector2(2f, -2f);
         return text;
-    }
-
-    // 드르렁(들이쉼) - 푸우(내쉼) 한 번을 되풀이한다.
-    private static AudioClip MakeSnore()
-    {
-        const int rate = 22050;
-        const float seconds = 2.6f;
-        var samples = new float[Mathf.RoundToInt(rate * seconds)];
-        var random = new System.Random(1);
-        float low = 0f;
-        for (int i = 0; i < samples.Length; i++)
-        {
-            float t = (float)i / rate;
-            low += ((float)random.NextDouble() * 2f - 1f - low) * 0.12f;
-            float inhale = t < 1.1f ? Mathf.Sin(t / 1.1f * Mathf.PI) : 0f;
-            float exhale = t > 1.4f && t < 2.4f ? Mathf.Sin((t - 1.4f) * Mathf.PI) : 0f;
-            float rattle = Mathf.Repeat(t * 38f, 1f);   // 목이 떨리는 드르렁
-            samples[i] = Mathf.Clamp(inhale * (low * 1.6f + 0.15f) * (1f - rattle) * 1.4f + exhale * low * 0.5f, -1f, 1f);
-        }
-        AudioClip clip = AudioClip.Create("Snore", samples.Length, 1, rate, false);
-        clip.SetData(samples, 0);
-        return clip;
     }
 }
