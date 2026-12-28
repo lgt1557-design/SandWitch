@@ -445,6 +445,11 @@ MonoBehaviour:
     boostLaps: 0.35
     boostSpeed: 0.233
     warnSeconds: 5
+    hareCatchUp: 0.6
+    hareCatchUpMax: 1.2
+    turtleCatchUp: 0.3
+    turtleCatchUpMax: 0.6
+    hareWakeGap: 1
     endSeconds: 4
     skipAfterSeconds: 1
     closeSeconds: 0.5

@@ -20,7 +20,7 @@ public enum Herb
 }
 
 // 경주의 수치. 게임 중에 안 바뀐다. 규칙표(PlaytestRules)에 둔다.
-// 지금 값의 뜻: 아무도 안 먹으면 토끼가 3분 7초쯤에 이긴다. 초당 24점인 사람이 약초를 늘 맞게 고르면 2분 50초쯤에 거북이가 이긴다.
+// 지금 값의 뜻: 아무도 안 먹으면 토끼가 3분 7초쯤에 이긴다. 초당 24점인 사람이 약초를 거의 맞게 고르면 3분쯤에 거북이가 이긴다.
 [Serializable]
 public class TurtleRaceNumbers
 {
@@ -37,6 +37,18 @@ public class TurtleRaceNumbers
     [Tooltip("깨기 전에 뒤척이며 머리 위 방울로 남은 초를 세는 시간(초)")]
     [SerializeField, Min(0f)] private float warnSeconds = 5f;         // TODO(임시)
 
+    [Header("뒤처진 쪽 돕기: 실력에 따라 차이가 너무 벌어지지 않게")]
+    [Tooltip("토끼가 한 바퀴 뒤질 때마다 빨라지는 비율 (0.6 = 60%)")]
+    [SerializeField, Min(0f)] private float hareCatchUp = 0.6f;       // TODO(임시)
+    [Tooltip("토끼가 빨라지는 한도")]
+    [SerializeField, Min(0f)] private float hareCatchUpMax = 1.2f;    // TODO(임시)
+    [Tooltip("거북이가 한 바퀴 뒤질 때마다 빨라지는 비율")]
+    [SerializeField, Min(0f)] private float turtleCatchUp = 0.3f;     // TODO(임시)
+    [Tooltip("거북이가 빨라지는 한도")]
+    [SerializeField, Min(0f)] private float turtleCatchUpMax = 0.6f;  // TODO(임시)
+    [Tooltip("자던 토끼가 이만큼(바퀴) 뒤지면 깬다")]
+    [SerializeField, Min(0f)] private float hareWakeGap = 1f;         // TODO(임시)
+
     [Header("장면")]
     [SerializeField, Min(0f)] private float endSeconds = 4f;          // TODO(임시)
     [Tooltip("장면이 시작되고 이만큼은 Enter로 넘기지 못한다(초). 치던 Enter가 장면을 넘기지 않게")]
@@ -51,6 +63,10 @@ public class TurtleRaceNumbers
     public float BoostLaps => boostLaps;
     public float BoostSpeed => boostSpeed;
     public float WarnSeconds => warnSeconds;
+    public float HareWakeGap => hareWakeGap;
+    // 이만큼(바퀴) 뒤졌을 때의 빠르기 배수. 앞서거나 나란하면 1
+    public float HarePace(float behind) => 1f + Mathf.Clamp(behind * hareCatchUp, 0f, hareCatchUpMax);
+    public float TurtlePace(float behind) => 1f + Mathf.Clamp(behind * turtleCatchUp, 0f, turtleCatchUpMax);
     public float EndSeconds => endSeconds;
     public float SkipAfterSeconds => skipAfterSeconds;
     public float CloseSeconds => closeSeconds;
@@ -96,7 +112,10 @@ public class Racer
         }
     }
 
-    public void Run(float deltaTime)
+    public void Wake() => sleepLeft = 0f;
+
+    // pace: 원래 빠르기의 몇 배로 달리나. 각성제로 더 가는 거리에는 곱하지 않는다
+    public void Run(float deltaTime, float pace)
     {
         if (Asleep)
         {
@@ -105,7 +124,7 @@ public class Racer
         }
         float boost = Mathf.Min(boostLeft, numbers.BoostSpeed * deltaTime);
         boostLeft -= boost;
-        Progress += speed * deltaTime + boost;
+        Progress += speed * pace * deltaTime + boost;
     }
 }
 
@@ -167,8 +186,12 @@ public class TurtleRace
 
     private void Run(float deltaTime)
     {
-        Hare.Run(deltaTime);
-        Turtle.Run(deltaTime);
+        // 뒤처진 쪽이 힘을 낸다. 많이 뒤진 토끼는 자다가도 깬다
+        float hareBehind = Turtle.Progress - Hare.Progress;
+        if (hareBehind > numbers.HareWakeGap)
+            Hare.Wake();
+        Hare.Run(deltaTime, numbers.HarePace(hareBehind));
+        Turtle.Run(deltaTime, numbers.TurtlePace(-hareBehind));
         if (Leader.Progress >= numbers.Laps)
             StartPhase(Leader == Turtle ? RacePhase.TurtleWon : RacePhase.HareWon);
     }
