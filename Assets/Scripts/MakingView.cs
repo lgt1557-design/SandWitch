@@ -18,6 +18,13 @@ public class MakingView : MonoBehaviour
     [SerializeField] private Text nextReceiptsText;   // 다음 영수증들 (오른쪽)
     [SerializeField] private Text boardText;          // 도마 위 샌드위치
     [SerializeField] private Text verdictText;        // 등급: Miss ~ Marvelous (샌드위치 바로 위, 구현 중 결정 2026-12-14)
+    [Tooltip("넣으면 판정 글자가 이 주문서 바로 아래에 뜬다. 비우면 씬에 놓인 자리에 그대로")]
+    [SerializeField] private TicketView verdictUnder;
+    [Tooltip("종이의 왼쪽 아래 끝에서 판정 글자의 왼쪽 위 끝까지. 왼쪽에는 콤보 도장이 매달린다")]
+    [SerializeField] private Vector2 verdictOffset = new Vector2(136f, -6f);   // TODO(임시)
+    [Tooltip("넣으면 조리대를 빨리 끝낼수록 Great 글자가 크게 튄다. 비우면 늘 같다")]
+    [SerializeField] private TicketFeel feel;
+    [Tooltip("비우면 콤보를 글자로 안 쓴다 (플레이테스트는 주문서에 매달린 도장이 대신한다)")]
     [SerializeField] private Text comboText;
     [SerializeField] private Text statusText;         // 구역, 대기열, 오븐
     [SerializeField] private Text messageText;
@@ -30,6 +37,7 @@ public class MakingView : MonoBehaviour
     [SerializeField] private Color goodColor = new Color(0.5f, 0.9f, 0.5f);
     [SerializeField] private Color badColor = new Color(0.95f, 0.35f, 0.35f);
     [SerializeField] private Color missColor = new Color(0.65f, 0.65f, 0.65f);      // TODO(임시)
+    [SerializeField] private Color blockedColor = new Color(0.45f, 0.82f, 1f);      // TODO(임시)
     [SerializeField, Min(0f)] private float verdictHoldSeconds = 0.5f;
     [SerializeField, Min(0f)] private float verdictFadeSeconds = 0.4f;
     [Tooltip("보통 판정 글자와 콤보 숫자가 톡 튀는 크기")]
@@ -49,17 +57,29 @@ public class MakingView : MonoBehaviour
     [Tooltip("맡은 주문이 없을 때 영수증 자리에 쓰는 글")]
     [SerializeField] private string emptyReceiptText = "대기 중인 주문 없음";
 
+    private readonly Vector3[] paperCorners = new Vector3[4];
+
     private void Start()
     {
         controller.ZoneSubmitted += ShowVerdict;
+        controller.KeyJudged += OnKey;
         verdictText.text = "";
-        comboText.text = "";
+        if (verdictUnder != null)
+        {
+            // 커질 때 오른쪽과 아래로만 커져서 도장과 주문서를 가리지 않는다
+            verdictText.rectTransform.pivot = new Vector2(0f, 1f);
+            verdictText.alignment = TextAnchor.MiddleLeft;
+        }
+        if (comboText != null)
+            comboText.text = "";
     }
 
     private void OnDestroy()
     {
-        if (controller != null)
-            controller.ZoneSubmitted -= ShowVerdict;
+        if (controller == null)
+            return;
+        controller.ZoneSubmitted -= ShowVerdict;
+        controller.KeyJudged -= OnKey;
     }
 
     private void Update()
@@ -74,9 +94,36 @@ public class MakingView : MonoBehaviour
         boardText.text = BuildBoard(station);
         statusText.text = BuildStatus();
         messageText.text = controller.Message;
-        if (controller.Combo.Combo == 0)
+        if (comboText != null && controller.Combo.Combo == 0)
             comboText.text = "";   // 새 판을 시작하면 앞 판의 콤보 글자를 바로 지운다
         lastResultText.text = line.LastResult != null ? line.LastResult.ToString() : "";
+    }
+
+    // 주문서가 다시 그려진 뒤에 자리를 맞춘다.
+    private void LateUpdate()
+    {
+        if (verdictUnder == null || !verdictUnder.Paper.gameObject.activeInHierarchy)
+            return;
+        verdictUnder.Paper.GetWorldCorners(paperCorners);
+        RectTransform rect = verdictText.rectTransform;
+        rect.localPosition = (Vector2)rect.parent.InverseTransformPoint(paperCorners[0]) + verdictOffset;
+        if (burst != null)
+            burst.transform.localPosition = rect.localPosition + new Vector3(verdictText.preferredWidth / 2f, -rect.rect.height / 2f);
+    }
+
+    // 틀린 키: 떠 있던 판정을 지운다. 방패가 막았으면 그 자리에 잠깐 알린다.
+    private void OnKey(UnityEngine.InputSystem.Key key, KeyResult result)
+    {
+        if (result == KeyResult.Right)
+            return;
+        verdictText.DOKill();
+        verdictText.text = "";   // 틀렸는데 앞 조리대의 "Great!"가 남아 있지 않게
+        if (result == KeyResult.Wrong)
+            return;
+        verdictText.text = GameText.Get("combo.blocked");
+        verdictText.color = blockedColor;
+        Pop(verdictText.transform);
+        verdictText.DOFade(0f, verdictFadeSeconds).SetDelay(verdictHoldSeconds);
     }
 
     private void ShowVerdict(ZoneWork work)
@@ -101,12 +148,18 @@ public class MakingView : MonoBehaviour
             if (burst != null)
                 burst.Play(color, scale / perfectScale);
         }
+        else if (feel != null && controller.LastGrade == TypingGrade.Great)
+        {
+            GrowAndReturn(verdictText.transform, feel.VerdictScaleOf(work));
+        }
         else
         {
             Pop(verdictText.transform);
         }
         verdictText.DOFade(0f, verdictFadeSeconds).SetDelay(verdictHoldSeconds);
 
+        if (comboText == null)
+            return;
         int combo = controller.Combo.Combo;
         comboText.text = combo >= 2 ? $"{combo} Combo" : "";
         Pop(comboText.transform);

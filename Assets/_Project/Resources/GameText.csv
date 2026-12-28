@@ -105,6 +105,8 @@ race.skip,Enter를 누르세요,Press Enter
 word.cheer,야호!,Yay!
 word.sleep,Zzz,Zzz
 word.dash,쌩!,Zoom!
+combo.label,콤보,Combo
+combo.blocked,막았다!,Blocked!
 word.eat,냠!,Yum!
 name.Witch,마녀,Witch
 name.Hare,토끼,Hare
@@ -266,3 +268,27 @@ talk.win4.02.think,(헉... 헉... 팔이 떨어져 나가도록 미친 듯이 �
 talk.win4.03.me,저기... 이제 만족하셨을까요?,Um... are you satisfied now?
 talk.win4.04.witch.happy,응! 오늘은!,Yep! For today!
 talk.win4.05.me,오늘이요?,For today?
+button.endless,끝없는 배고픔,Endless Hunger
+hint.endless,<b>Enter</b>를 눌러 다시 하기  ·  <b>Esc</b>를 눌러 제목으로,Press <b>Enter</b> to try again  ·  <b>Esc</b> for title
+endless.level,레벨 {0},Level {0}
+endless.choose,레벨 {0}! 마녀의 선물을 하나 골라요,Level {0}! Pick a gift from the witch
+endless.new,새 선물,New gift
+endless.upgrade,레벨 {0} → {1},Level {0} → {1}
+endless.shield,방패가 실수를 막았어요!,Your shield blocked a mistake!
+endless.result.time,버틴 시간 <b>{0}</b>,Survived <b>{0}</b>
+endless.note.bins,통이 {0}개로 늘어나요!,Now {0} bins!
+endless.note.penalty,이제 지우면 게이지가 줄어요!,Erasing now costs gauge!
+endless.note.bugs,벌레 떼가 몰려와요! Space로 내쫓아요!,A swarm of bugs! Press Space to chase them!
+endless.note.someBugs,벌레가 가끔 와요,Bugs may drop by
+gift.CarefulHands.name,꼼꼼한 손,Careful Hands
+gift.CarefulHands.text,"안 지우고 별 4개로 만들면 점수 {0:0.#}배, 지우면 {1:0.#}배","Four stars without erasing: score x{0:0.#}. Erase: x{1:0.#}"
+gift.WhileWarm.name,식기 전에,While It's Warm
+gift.WhileWarm.text,점수 {0:0.#}배로 시작해 {1:0}초 동안 1배까지 식어요,Score starts at x{0:0.#} and cools to x1 over {1:0}s
+gift.ComboShield.name,콤보 방패,Combo Shield
+gift.ComboShield.text,{0:0}콤보마다 방패 하나 (최대 {1:0}개). 틀린 키를 막아 줘요,A shield every {0:0} combo (max {1:0}). Blocks a wrong key
+gift.ShieldCrack.name,깨지는 소리,Shield Crack
+gift.ShieldCrack.text,방패가 깨질 때마다 게이지 +{0:0},Gauge +{0:0} whenever a shield breaks
+gift.GrowingAppetite.name,커지는 입맛,Growing Appetite
+gift.GrowingAppetite.text,{0}콤보마다 점수 +{1:0}% (최대 +{2:0}%). 콤보가 끊기면 0부터,Score +{1:0}% every {0} combo (max +{2:0}%). Resets when the combo breaks
+gift.CliffEdge.name,벼랑 끝,Cliff Edge
+gift.CliffEdge.text,게이지가 {0:0}%보다 낮을 때 점수 {1:0.#}배,Score x{1:0.#} while the gauge is below {0:0}%

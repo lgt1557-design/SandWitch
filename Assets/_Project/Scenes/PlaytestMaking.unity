@@ -12377,7 +12377,6 @@ MonoBehaviour:
   run: {fileID: 1868614930}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
-  ticket: {fileID: 1536196257}
   hungryFace: {fileID: 21300000, guid: a231abfa818b39a4497b179e38039e08, type: 3}
   normalFace: {fileID: 21300000, guid: dcd26edf073330541b1d3aef19f673fd, type: 3}
   happyFace: {fileID: 21300000, guid: 6f9059d1165c71e49b5dc8c8381adf2c, type: 3}
@@ -12411,9 +12410,10 @@ MonoBehaviour:
   fastColor: {r: 1, g: 0.54, b: 0.29, a: 1}
   sleepTextColor: {r: 0.35, g: 0.3, b: 0.69, a: 1}
   faceSize: {x: 320, y: 380}
-  timePosition: {x: 0, y: -166}
-  gainPosition: {x: 0, y: 212}
-  gainGap: 12
+  bottlePosition: {x: -479, y: -145}
+  bottleScale: 0.7
+  clockPosition: {x: -477, y: -296}
+  scorePosition: {x: 220, y: -62}
   hurrySeconds: 15
 --- !u!1 &186449190
 GameObject:
@@ -16886,8 +16886,10 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1134236866}
   - {fileID: 2039941728}
   - {fileID: 1536196256}
+  - {fileID: 442756708}
   - {fileID: 1676403116}
   - {fileID: 598471580}
   - {fileID: 835201965}
@@ -27647,6 +27649,76 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 441236594}
   m_Mesh: {fileID: 146733573462272687, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &442756707
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 442756708}
+  - component: {fileID: 442756709}
+  m_Layer: 0
+  m_Name: Combo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &442756708
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 442756707}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &442756709
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 442756707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e51fa213b10c97f45a0ad00cb266f667, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ComboView
+  run: {fileID: 1868614930}
+  controller: {fileID: 1913917038}
+  ticket: {fileID: 1536196257}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  showFrom: 2
+  goldFrom: 10
+  tagOffset: {x: 66, y: -62}
+  tagSize: 108
+  redColor: {r: 0.69, g: 0.227, b: 0.18, a: 1}
+  paperColor: {r: 0.969, g: 0.918, b: 0.796, a: 1}
+  goldColor: {r: 0.79, g: 0.54, b: 0, a: 1}
+  goldPaperColor: {r: 1, g: 0.94, b: 0.7, a: 1}
+  stringColor: {r: 0.42, g: 0.29, b: 0.15, a: 1}
+  glowColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+  glowWidth: 26
+  breakSound: {fileID: 8300000, guid: dc474d60d24dbac48b514236914808a9, type: 3}
+  breakVolume: 0.9
+  glowOutSeconds: 0.3
+  deadGlowColor: {r: 0.35, g: 0.33, b: 0.28, a: 1}
+  dipSeconds: 0.25
+  dipHertz: 1400
+  dipLoudness: 0.63
 --- !u!1 &442936273
 GameObject:
   m_ObjectHideFlags: 0
@@ -32969,7 +33041,7 @@ MonoBehaviour:
     x: -954
     y: -178
     width: 534
-    height: 626
+    height: 710
   pondSize: {x: 860, y: 320}
   fadeSeconds: 0.15
 --- !u!1 &566717054
@@ -35735,7 +35807,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &626300699
 RectTransform:
   m_ObjectHideFlags: 0
@@ -67834,6 +67906,73 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1127986136}
   m_Mesh: {fileID: -5643374019591035744, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &1134236865
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1134236866}
+  - component: {fileID: 1134236867}
+  m_Layer: 0
+  m_Name: Danger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1134236866
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1134236865}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1134236867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1134236865}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f570f718529212041b907b74fe578535, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DangerView
+  run: {fileID: 1868614930}
+  lowBelow: 0.3
+  veryLowBelow: 0.15
+  margin: 0.03
+  heartbeat: {fileID: 8300000, guid: b7556f2a05064464ab5cb18b5a0c27c5, type: 3}
+  volume: 0.9
+  beatEvery: {x: 0.95, y: 0.55}
+  muffle: {x: 900, y: 450}
+  color: {r: 0.42, g: 0.02, b: 0.01, a: 1}
+  strength: {x: 0.75, y: 1}
+  pulse: 0.3
+  fadeSeconds: 0.4
+  rescueSound: {fileID: 8300000, guid: 8c2e37069cf664f4cb25a8fd59ce0e5a, type: 3}
+  rescueVolume: 1
+  rescueColor: {r: 0.24, g: 0.88, b: 0.3, a: 0.65}
+  rescueSeconds: 1.5
+  rescueSpread: 1.35
+  musicBoost: 0.6
+  musicBoostSeconds: 1.2
 --- !u!1 &1134484771
 GameObject:
   m_ObjectHideFlags: 0
@@ -89820,6 +89959,7 @@ MonoBehaviour:
   openColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
   acceptedFlashColor: {r: 1, g: 1, b: 1, a: 1}
   rejectedFlashColor: {r: 0.9, g: 0.25, b: 0.25, a: 1}
+  blockedFlashColor: {r: 0.35, g: 0.75, b: 1, a: 1}
   flashSeconds: 0.15
   zoneSkin: {fileID: 11400000, guid: c1ce02db9a3ab3a49bdc0a5570d9a963, type: 2}
 --- !u!1 &1465997312
@@ -94434,6 +94574,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1536196256}
   - component: {fileID: 1536196257}
+  - component: {fileID: 1536196258}
   m_Layer: 0
   m_Name: Ticket
   m_TagString: Untagged
@@ -94492,11 +94633,58 @@ MonoBehaviour:
   columnGap: 28
   paperWidth: 460
   topMargin: 12
-  centerX: 0
+  leftX: -420
+  rightLimit: 495
   iconSize: 56
   nameWidth: 150
   titleSize: 38
   nameSize: 29
+--- !u!114 &1536196258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1536196255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00591275248314c4e987738e29e01054, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TicketFeel
+  controller: {fileID: 1913917038}
+  popScale: 1.75
+  popHeight: 18
+  popSeconds: 0.2
+  shake: 5
+  shakeSeconds: 0.16
+  wrongEdge: {r: 1, g: 0.16, b: 0.08, a: 0.8}
+  wrongEdgeSeconds: 0.32
+  dipSeconds: 0.13
+  dipHertz: 1400
+  dipLoudness: 0.63
+  shieldEdge: {r: 0.3, g: 0.72, b: 1, a: 1}
+  shieldBurst: {r: 0.45, g: 0.82, b: 1, a: 0.95}
+  shieldEdgeSeconds: 0.55
+  shieldSound: {fileID: 8300000, guid: 7883357ce5f349a4c9d25b05dc10156a, type: 3}
+  shieldVolume: 0.9
+  flingHeight: 60
+  flingSeconds: 0.52
+  fastFrom: 3
+  veryFastFrom: 5
+  enterLoudness: {x: 0.63, y: 1.13, z: 1.75}
+  enterPitch: {x: 0.94, y: 1, z: 1.07}
+  verdictScale: {x: 1.05, y: 1.25, z: 1.6}
+  fastSound: {fileID: 8300000, guid: d2b7e14b70b42ee478cdd25f35e67832, type: 3}
+  fastVolume: 0.9
+  flyTo:
+  - {x: 0, y: 90}
+  - {x: 135, y: 330}
+  - {x: 630, y: 690}
+  flyTilt: {x: 0, y: -6, z: -21}
+  flySeconds: {x: 0.16, y: 0.22, z: 0.3}
+  dropFrom: {x: 15, y: 39, z: 72}
+  dropSeconds: {x: 0.09, y: 0.15, z: 0.19}
+  burstColor: {r: 1, g: 0.95, b: 0.69, a: 0.9}
 --- !u!1 &1537438733
 GameObject:
   m_ObjectHideFlags: 0
@@ -130666,7 +130854,10 @@ MonoBehaviour:
   nextReceiptsText: {fileID: 874444751}
   boardText: {fileID: 519392384}
   verdictText: {fileID: 1408501854}
-  comboText: {fileID: 626300701}
+  verdictUnder: {fileID: 1536196257}
+  verdictOffset: {x: 136, y: -6}
+  feel: {fileID: 1536196258}
+  comboText: {fileID: 0}
   statusText: {fileID: 210595860}
   messageText: {fileID: 758873513}
   lastResultText: {fileID: 173217595}
@@ -130676,6 +130867,7 @@ MonoBehaviour:
   goodColor: {r: 0.5, g: 0.9, b: 0.5, a: 1}
   badColor: {r: 0.95, g: 0.35, b: 0.35, a: 1}
   missColor: {r: 0.65, g: 0.65, b: 0.65, a: 1}
+  blockedColor: {r: 0.45, g: 0.82, b: 1, a: 1}
   verdictHoldSeconds: 0.5
   verdictFadeSeconds: 0.4
   popScale: 0.3

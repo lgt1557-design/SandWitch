@@ -50,7 +50,7 @@ public class CounterLidOpener : MonoBehaviour
     // 통이 늘었다고 알려 주는 때이거나, 첫 주문이 나와 칠 수 있게 된 때
     private bool Ready => run.Guide is PlaytestGuide.NewBins or PlaytestGuide.HerbBins ? run.LessonSeconds >= lessonDelay
                           : run.State == PlaytestState.Playing && !run.IsPaused && run.Guide == PlaytestGuide.None
-                          && run.OrderNumber > 0 && (run.Race == null || run.Race.Phase == RacePhase.Running);
+                          && run.OrderNumber > 0 && !run.Choosing && (run.Race == null || run.Race.Phase == RacePhase.Running);
 
     private void Update()
     {
@@ -79,10 +79,10 @@ public class CounterLidOpener : MonoBehaviour
             }
     }
 
-    // 재료 칸이 새로 열리는 것은 1라운드뿐이다. 게임을 켜고 뒤 라운드부터 시작하면(이어 하기, 라운드 고르기) 이미 열려 있던 것처럼 바로 치운다.
+    // 재료 칸이 새로 열리는 것은 1라운드와 끝없는 배고픔뿐이다. 게임을 켜고 뒤 라운드부터 시작하면(이어 하기, 라운드 고르기) 이미 열려 있던 것처럼 바로 치운다.
     private void ReleaseOldLids()
     {
-        if (run.State != PlaytestState.Playing || run.RoundNumber == 1)
+        if (run.State != PlaytestState.Playing || run.RoundNumber == 1 || run.Endless != null)
             return;
         foreach (CounterKeyGrid counter in counters)
             foreach (Key key in TypingKeyLayout.AllKeys)

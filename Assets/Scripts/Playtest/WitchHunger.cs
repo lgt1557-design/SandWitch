@@ -60,10 +60,11 @@ public class WitchHungerNumbers
 public class WitchHunger
 {
     private readonly WitchHungerNumbers numbers;
-    private readonly float digestRate;   // 칸 수마다의 소화력 배수
+    private readonly bool sleeps;
     private float points;
 
-    public bool Endless { get; }   // 4라운드: 가득 차도 끝나지 않고 잠든다. 제한 시간이 없다
+    public float DigestRate { get; set; }   // 소화력 배수. 라운드에서는 그대로이고, 끝없는 배고픔에서는 시간이 갈수록 오른다
+    public bool Endless { get; }   // 가득 차도 이기지 않고, 제한 시간이 없다. 4라운드에서는 가득 차면 잠들고, 끝없는 배고픔에서는 가득 찬 채로 이어진다
     public float SleepLeft { get; private set; }   // 깰 때까지 남은 시간(초)
     public bool Asleep => SleepLeft > 0f;
     public bool AboutToWake => Asleep && SleepLeft <= numbers.WakeWarnSeconds;
@@ -76,11 +77,12 @@ public class WitchHunger
     public int DigestStep => numbers.StepOf(Fullness);
     public FeedResult Result { get; private set; } = FeedResult.None;
 
-    public WitchHunger(WitchHungerNumbers numbers, float digestRate, bool endless = false)
+    public WitchHunger(WitchHungerNumbers numbers, float digestRate, bool endless = false, bool sleeps = false)
     {
         Endless = endless;
         this.numbers = numbers;
-        this.digestRate = digestRate;
+        this.sleeps = sleeps;
+        DigestRate = digestRate;
         points = numbers.FullPoints * numbers.StartFullness;
         Peak = Fullness;
     }
@@ -97,11 +99,20 @@ public class WitchHunger
             points = numbers.FullPoints * Mathf.Lerp(numbers.StartFullness, 1f, SleepLeft / numbers.SleepSeconds);
             return;
         }
-        points -= numbers.DigestAt(Fullness) * numbers.DigestOf(Effect) * digestRate * deltaTime;
+        points -= numbers.DigestAt(Fullness) * numbers.DigestOf(Effect) * DigestRate * deltaTime;
         if (points <= 0f)
             Result = FeedResult.Starved;
         else if (!Endless && TimeLeft <= 0f)
             Result = FeedResult.TimeUp;
+    }
+
+    public float Room => numbers.FullPoints - points;   // 가득 찰 때까지 남은 점수
+
+    // 샌드위치가 아닌 것으로 게이지만 오른다 (끝없는 배고픔의 선물).
+    public void Gain(int amount)
+    {
+        if (Result == FeedResult.None)
+            points = Mathf.Min(numbers.FullPoints, points + amount);
     }
 
     // 벌칙: 게이지가 바로 깎인다 (2라운드부터의 Backspace). 자는 동안에는 안 깎인다.
@@ -132,6 +143,8 @@ public class WitchHunger
             Result = FeedResult.Full;
             return;
         }
+        if (!sleeps)
+            return;
         SleepLeft = numbers.SleepSeconds;
         Effect = Herb.None;
     }

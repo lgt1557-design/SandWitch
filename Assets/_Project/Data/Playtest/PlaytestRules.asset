@@ -41,7 +41,7 @@ MonoBehaviour:
   stageNumbers:
     extraKinds: {x: 1, y: 2}
     extraAmount: {x: 1, y: 3}
-    specialKinds: {x: 2, y: 5}
+    specialKinds: {x: 4, y: 7}
     specialKeys: {x: 6, y: 12}
   keyPlan:
     on: 1
@@ -50,7 +50,7 @@ MonoBehaviour:
     stayKeys: 3
     maxRepeat: 2
     farPenalty: 0.15
-    maxPerKind: 4
+    maxPerKind: 2
     lookAhead: 10
     noise: 0.4
     recipeSamples: 3
@@ -79,12 +79,12 @@ MonoBehaviour:
     newBins: 0
     digestRate: 1
     menu:
-    - {fileID: 11400000, guid: 1e06657d2a7a25d41be1ccf11162b698, type: 2}
-    - {fileID: 11400000, guid: b8bc702610a377e4cbea0d35a7de7ca6, type: 2}
+    - {fileID: 11400000, guid: dbd8ef9b63aa47a4bac04c10485b5708, type: 2}
+    - {fileID: 11400000, guid: a0e10e0219904dbb85f44f8bcf855e99, type: 2}
     - {fileID: 11400000, guid: 23dcba530e6f1eb418896cccf35af463, type: 2}
-    - {fileID: 11400000, guid: bba5922702de25f4084469f925ae437a, type: 2}
-    - {fileID: 11400000, guid: f1a75efae27b1334f9e64bc35ebc83b6, type: 2}
-    - {fileID: 11400000, guid: eced4678f683ca64080f782a45828816, type: 2}
+    - {fileID: 11400000, guid: d0fd62e9068d4cf294acdf29eba60c56, type: 2}
+    - {fileID: 11400000, guid: f0e33da1f8d34ed59fc21be0a1d5e8eb, type: 2}
+    - {fileID: 11400000, guid: 41dc2a55b47f449a9801e3d1ee319eca, type: 2}
   - displayName: "\uD1B5 12\uAC1C"
     meatBins:
     - {fileID: 11400000, guid: 335c3e6f9954b0f46b09322a47070b72, type: 2}
@@ -115,12 +115,12 @@ MonoBehaviour:
     newBins: 3
     digestRate: 1
     menu:
-    - {fileID: 11400000, guid: 1e06657d2a7a25d41be1ccf11162b698, type: 2}
+    - {fileID: 11400000, guid: dbd8ef9b63aa47a4bac04c10485b5708, type: 2}
     - {fileID: 11400000, guid: c4fc5fb93e24fd4459afbad5d8978688, type: 2}
     - {fileID: 11400000, guid: 23dcba530e6f1eb418896cccf35af463, type: 2}
-    - {fileID: 11400000, guid: bba5922702de25f4084469f925ae437a, type: 2}
-    - {fileID: 11400000, guid: f1a75efae27b1334f9e64bc35ebc83b6, type: 2}
-    - {fileID: 11400000, guid: eced4678f683ca64080f782a45828816, type: 2}
+    - {fileID: 11400000, guid: d0fd62e9068d4cf294acdf29eba60c56, type: 2}
+    - {fileID: 11400000, guid: f0e33da1f8d34ed59fc21be0a1d5e8eb, type: 2}
+    - {fileID: 11400000, guid: 41dc2a55b47f449a9801e3d1ee319eca, type: 2}
     - {fileID: 11400000, guid: ffb98417b93edd9409ac64797eda298c, type: 2}
     - {fileID: 11400000, guid: 95c1a3d0fe100be438833bb3dc46e509, type: 2}
     - {fileID: 11400000, guid: 077e599be1fffe6478a848d47b34dcf2, type: 2}
@@ -160,12 +160,12 @@ MonoBehaviour:
     newBins: 3
     digestRate: 0.9
     menu:
-    - {fileID: 11400000, guid: 1e06657d2a7a25d41be1ccf11162b698, type: 2}
-    - {fileID: 11400000, guid: b8bc702610a377e4cbea0d35a7de7ca6, type: 2}
-    - {fileID: 11400000, guid: 0cf56b82b58d35b469ca4d41c3b991e4, type: 2}
-    - {fileID: 11400000, guid: bba5922702de25f4084469f925ae437a, type: 2}
-    - {fileID: 11400000, guid: f1a75efae27b1334f9e64bc35ebc83b6, type: 2}
-    - {fileID: 11400000, guid: eced4678f683ca64080f782a45828816, type: 2}
+    - {fileID: 11400000, guid: dbd8ef9b63aa47a4bac04c10485b5708, type: 2}
+    - {fileID: 11400000, guid: a0e10e0219904dbb85f44f8bcf855e99, type: 2}
+    - {fileID: 11400000, guid: b22550635edf409f8ae8d384f8c8f656, type: 2}
+    - {fileID: 11400000, guid: d0fd62e9068d4cf294acdf29eba60c56, type: 2}
+    - {fileID: 11400000, guid: f0e33da1f8d34ed59fc21be0a1d5e8eb, type: 2}
+    - {fileID: 11400000, guid: 41dc2a55b47f449a9801e3d1ee319eca, type: 2}
     - {fileID: 11400000, guid: 4d4cc64d1c222ca47b155c27daef4556, type: 2}
     - {fileID: 11400000, guid: 1fc2b8ec3ab528940a183078699183be, type: 2}
     - {fileID: 11400000, guid: 077e599be1fffe6478a848d47b34dcf2, type: 2}
@@ -213,12 +213,12 @@ MonoBehaviour:
     newBins: 3
     digestRate: 0.84
     menu:
-    - {fileID: 11400000, guid: 1e06657d2a7a25d41be1ccf11162b698, type: 2}
-    - {fileID: 11400000, guid: b8bc702610a377e4cbea0d35a7de7ca6, type: 2}
-    - {fileID: 11400000, guid: 0cf56b82b58d35b469ca4d41c3b991e4, type: 2}
-    - {fileID: 11400000, guid: bba5922702de25f4084469f925ae437a, type: 2}
-    - {fileID: 11400000, guid: f1a75efae27b1334f9e64bc35ebc83b6, type: 2}
-    - {fileID: 11400000, guid: eced4678f683ca64080f782a45828816, type: 2}
+    - {fileID: 11400000, guid: dbd8ef9b63aa47a4bac04c10485b5708, type: 2}
+    - {fileID: 11400000, guid: a0e10e0219904dbb85f44f8bcf855e99, type: 2}
+    - {fileID: 11400000, guid: b22550635edf409f8ae8d384f8c8f656, type: 2}
+    - {fileID: 11400000, guid: d0fd62e9068d4cf294acdf29eba60c56, type: 2}
+    - {fileID: 11400000, guid: f0e33da1f8d34ed59fc21be0a1d5e8eb, type: 2}
+    - {fileID: 11400000, guid: 41dc2a55b47f449a9801e3d1ee319eca, type: 2}
     - {fileID: 11400000, guid: 4d4cc64d1c222ca47b155c27daef4556, type: 2}
     - {fileID: 11400000, guid: 1fc2b8ec3ab528940a183078699183be, type: 2}
     - {fileID: 11400000, guid: 077e599be1fffe6478a848d47b34dcf2, type: 2}
@@ -273,12 +273,12 @@ MonoBehaviour:
     newBins: 3
     digestRate: 0.78
     menu:
-    - {fileID: 11400000, guid: 1e06657d2a7a25d41be1ccf11162b698, type: 2}
-    - {fileID: 11400000, guid: b8bc702610a377e4cbea0d35a7de7ca6, type: 2}
-    - {fileID: 11400000, guid: 0cf56b82b58d35b469ca4d41c3b991e4, type: 2}
-    - {fileID: 11400000, guid: bba5922702de25f4084469f925ae437a, type: 2}
-    - {fileID: 11400000, guid: f1a75efae27b1334f9e64bc35ebc83b6, type: 2}
-    - {fileID: 11400000, guid: eced4678f683ca64080f782a45828816, type: 2}
+    - {fileID: 11400000, guid: dbd8ef9b63aa47a4bac04c10485b5708, type: 2}
+    - {fileID: 11400000, guid: a0e10e0219904dbb85f44f8bcf855e99, type: 2}
+    - {fileID: 11400000, guid: b22550635edf409f8ae8d384f8c8f656, type: 2}
+    - {fileID: 11400000, guid: d0fd62e9068d4cf294acdf29eba60c56, type: 2}
+    - {fileID: 11400000, guid: f0e33da1f8d34ed59fc21be0a1d5e8eb, type: 2}
+    - {fileID: 11400000, guid: 41dc2a55b47f449a9801e3d1ee319eca, type: 2}
     - {fileID: 11400000, guid: 4d4cc64d1c222ca47b155c27daef4556, type: 2}
     - {fileID: 11400000, guid: 1fc2b8ec3ab528940a183078699183be, type: 2}
     - {fileID: 11400000, guid: 077e599be1fffe6478a848d47b34dcf2, type: 2}
@@ -341,12 +341,12 @@ MonoBehaviour:
     newBins: 3
     digestRate: 0.75
     menu:
-    - {fileID: 11400000, guid: 1e06657d2a7a25d41be1ccf11162b698, type: 2}
-    - {fileID: 11400000, guid: b8bc702610a377e4cbea0d35a7de7ca6, type: 2}
-    - {fileID: 11400000, guid: 0cf56b82b58d35b469ca4d41c3b991e4, type: 2}
-    - {fileID: 11400000, guid: bba5922702de25f4084469f925ae437a, type: 2}
-    - {fileID: 11400000, guid: f1a75efae27b1334f9e64bc35ebc83b6, type: 2}
-    - {fileID: 11400000, guid: eced4678f683ca64080f782a45828816, type: 2}
+    - {fileID: 11400000, guid: dbd8ef9b63aa47a4bac04c10485b5708, type: 2}
+    - {fileID: 11400000, guid: a0e10e0219904dbb85f44f8bcf855e99, type: 2}
+    - {fileID: 11400000, guid: b22550635edf409f8ae8d384f8c8f656, type: 2}
+    - {fileID: 11400000, guid: d0fd62e9068d4cf294acdf29eba60c56, type: 2}
+    - {fileID: 11400000, guid: f0e33da1f8d34ed59fc21be0a1d5e8eb, type: 2}
+    - {fileID: 11400000, guid: 41dc2a55b47f449a9801e3d1ee319eca, type: 2}
     - {fileID: 11400000, guid: 4d4cc64d1c222ca47b155c27daef4556, type: 2}
     - {fileID: 11400000, guid: 1fc2b8ec3ab528940a183078699183be, type: 2}
     - {fileID: 11400000, guid: 077e599be1fffe6478a848d47b34dcf2, type: 2}
@@ -415,12 +415,12 @@ MonoBehaviour:
     newBins: 3
     digestRate: 0.73
     menu:
-    - {fileID: 11400000, guid: 1e06657d2a7a25d41be1ccf11162b698, type: 2}
-    - {fileID: 11400000, guid: b8bc702610a377e4cbea0d35a7de7ca6, type: 2}
-    - {fileID: 11400000, guid: 0cf56b82b58d35b469ca4d41c3b991e4, type: 2}
-    - {fileID: 11400000, guid: bba5922702de25f4084469f925ae437a, type: 2}
-    - {fileID: 11400000, guid: f1a75efae27b1334f9e64bc35ebc83b6, type: 2}
-    - {fileID: 11400000, guid: eced4678f683ca64080f782a45828816, type: 2}
+    - {fileID: 11400000, guid: dbd8ef9b63aa47a4bac04c10485b5708, type: 2}
+    - {fileID: 11400000, guid: a0e10e0219904dbb85f44f8bcf855e99, type: 2}
+    - {fileID: 11400000, guid: b22550635edf409f8ae8d384f8c8f656, type: 2}
+    - {fileID: 11400000, guid: d0fd62e9068d4cf294acdf29eba60c56, type: 2}
+    - {fileID: 11400000, guid: f0e33da1f8d34ed59fc21be0a1d5e8eb, type: 2}
+    - {fileID: 11400000, guid: 41dc2a55b47f449a9801e3d1ee319eca, type: 2}
     - {fileID: 11400000, guid: 4d4cc64d1c222ca47b155c27daef4556, type: 2}
     - {fileID: 11400000, guid: 1fc2b8ec3ab528940a183078699183be, type: 2}
     - {fileID: 11400000, guid: 077e599be1fffe6478a848d47b34dcf2, type: 2}
@@ -465,10 +465,18 @@ MonoBehaviour:
     - 22
     - 27
     sleepSeconds: 30
+    wakeWarnSeconds: 5
     sleepyDigest: 0.3
     zippyDigest: 1.5
   resultHoldSeconds: 1
+  lastChewSeconds: 1.04
   placeTurnSeconds: 1.2
+  endless: {fileID: 11400000, guid: d54ed421772876e4c80f4feedbe80fbd, type: 2}
+  faintSeconds: 5
+  wakeSeconds: 3.4
+  bugsLeaveSeconds: 0.8
+  shockSeconds: 2.2
+  talkLettersPerSecond: 30
   pointsPerKey: 10
   difficultyRates:
   - 1

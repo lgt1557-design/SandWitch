@@ -12,8 +12,6 @@ public class WitchView : MonoBehaviour
     [SerializeField] private PlaytestRun run;
     [SerializeField] private Font font;
     [SerializeField] private UiArt art;
-    [Tooltip("얻은 점수가 이 종이에 가려지지 않게 비켜 뜬다")]
-    [SerializeField] private TicketView ticket;
 
     [Header("얼굴 (임시 그림)")]
     [SerializeField] private Sprite hungryFace;
@@ -73,10 +71,12 @@ public class WitchView : MonoBehaviour
     [SerializeField] private Color sleepTextColor = new Color(0.35f, 0.3f, 0.69f);
     [SerializeField] private Vector2 faceSize = new Vector2(320f, 380f);
     [Tooltip("남은 시간 쪽지와 얻은 점수의 자리 (병의 가운데가 0)")]
-    [SerializeField] private Vector2 timePosition = new Vector2(0f, -166f);
-    [SerializeField] private Vector2 gainPosition = new Vector2(0f, 212f);
-    [Tooltip("얻은 점수와 주문서 사이")]
-    [SerializeField, Min(0f)] private float gainGap = 12f;
+    [Header("주문서 옆의 병 (x는 화면 가운데, y는 화면 맨 위에서부터)")]
+    [SerializeField] private Vector2 bottlePosition = new Vector2(-479f, -145f);   // TODO(임시)
+    [SerializeField, Range(0.3f, 1f)] private float bottleScale = 0.7f;            // TODO(임시)
+    [SerializeField] private Vector2 clockPosition = new Vector2(-477f, -296f);    // TODO(임시)
+    [Tooltip("얻은 점수. 마녀 옆의 빈자리 (이 화면의 가운데에서)")]
+    [SerializeField] private Vector2 scorePosition = new Vector2(220f, -62f);      // TODO(임시)
     [Tooltip("남은 시간이 이보다 적으면 빨갛게 (초)")]
     [SerializeField, Min(0f)] private float hurrySeconds = 15f;          // TODO(임시)
 
@@ -148,6 +148,7 @@ public class WitchView : MonoBehaviour
     private MaterialPropertyBlock faceBlock;
     private Texture2D shownTexture;
     private RectTransform frame;    // 안내 화면이 가리키는 자리
+    private Vector2 gaugeCenter;    // 병 그림에서 게이지의 한가운데
     private RectTransform bottle;   // 병 그림들. 벌칙을 받으면 흔들린다
     private Image wave;
     private Image foam;
@@ -159,7 +160,6 @@ public class WitchView : MonoBehaviour
     private Text timeText;
     private Text gainText;
     private Vector2 gainHome;
-    private readonly Vector3[] ticketCorners = new Vector3[4];
     private WitchHunger shownWitch;
     private int shownSandwiches;
     private int shownPenalties;
@@ -204,16 +204,18 @@ public class WitchView : MonoBehaviour
         napLesson = NapLessonFrom(run.Rules.Witch.StartFullness);
 
         BuildGauge();
-        timeTag = UiArt.NewPicture(transform, "TimeTag", timePosition, new Vector2(132f, 66f), art.Tag);
+        timeTag = UiArt.NewPicture(transform, "TimeTag", Vector2.zero, new Vector2(132f, 66f), art.Tag);
         timeTag.type = Image.Type.Sliced;
         timeTag.gameObject.SetActive(false);
         timeText = TempUi.CreateText(timeTag.transform, "Time", new Vector2(-3f, 4f), timeTag.rectTransform.sizeDelta, TimeTextSize, TextAnchor.MiddleCenter);
         if (font != null)
             timeText.font = font;
-        gainHome = gainPosition;
+        gainHome = scorePosition;
         gainText = NewText("Gain", gainHome, 36);
+        gainText.alignment = TextAnchor.MiddleLeft;   // 짧은 글도 마녀 바로 옆에서 시작한다
         gainText.color = Color.clear;
 
+        PlaceGauge();
         // 라운드가 끝나면 이 화면은 꺼져서 Update가 돌지 않는다. 3D 마녀는 이 화면 밖에 있어 알림을 받아 켜고 끈다.
         run.Changed += ShowWitch;
         ShowWitch();
@@ -224,9 +226,9 @@ public class WitchView : MonoBehaviour
     {
         // 안내 화면이 가리키는 자리: 아래 끝이 0%, 위 끝이 100%, 오른쪽 끝은 얼굴까지
         float left = -LiquidWidth / 2f, right = SideX + SideWidth / 2f;
-        var center = new Vector2((left + right) / 2f, LiquidBottom + LiquidHeight / 2f);
-        frame = NewGroup(transform, "Gauge", center, new Vector2(right - left, LiquidHeight));
-        bottle = NewGroup(frame, "Bottle", -center, Vector2.zero);
+        gaugeCenter = new Vector2((left + right) / 2f, LiquidBottom + LiquidHeight / 2f);
+        frame = NewGroup(transform, "Gauge", gaugeCenter, new Vector2(right - left, LiquidHeight));
+        bottle = NewGroup(frame, "Bottle", -gaugeCenter, Vector2.zero);
 
         var middle = new Vector2(0f, BottleCenterY);
         UiArt.NewPicture(bottle, "Back", middle, BottleSize, art.BottleBack);
@@ -260,6 +262,17 @@ public class WitchView : MonoBehaviour
         UiArt.NewPicture(bottle, "Hungry", new Vector2(SideX, LiquidBottom + 12f), Vector2.one * SideWidth, art.FaceHungry);
         for (int i = 0; i < chevrons.Length; i++)
             chevrons[i] = UiArt.NewPicture(bottle, "Digest", new Vector2(SideX, 0f), new Vector2(32f, 24f), art.Chevron);
+    }
+
+    // 주문서만 보고 있어도 게이지가 보이게 병과 시간을 주문서 왼쪽에 둔다. 주문서처럼 화면 맨 위에 맞춘다. (구현 중 결정 2026-12-28)
+    private void PlaceGauge()
+    {
+        var screen = (RectTransform)GetComponentInParent<Canvas>().rootCanvas.transform;
+        Vector2 Here(Vector2 at) => transform.InverseTransformPoint(screen.TransformPoint(at.x, screen.rect.yMax + at.y, 0f));
+
+        frame.localScale = timeTag.transform.localScale = Vector3.one * bottleScale;
+        frame.localPosition = Here(bottlePosition) + (gaugeCenter - new Vector2(0f, BottleCenterY)) * bottleScale;
+        timeTag.transform.localPosition = Here(clockPosition);
     }
 
     // 물약 윗면의 물결. 좌우로 흘러도 비지 않게 한 물결만큼 넓다
@@ -321,6 +334,7 @@ public class WitchView : MonoBehaviour
         if (here && run.Cleared && run.State is PlaytestState.RoundResult or PlaytestState.Finished && run.Eaten == EatenVictim.None)
             Cheer();
         frame.gameObject.SetActive(here);
+        PlaceGauge();   // 창 크기가 바뀌었을 수 있다
         if (!here)
             timeTag.gameObject.SetActive(false);   // 켜는 것은 Update: 쓸 글이 있을 때만
     }
@@ -381,7 +395,6 @@ public class WitchView : MonoBehaviour
         if (shownAsleep && !witch.Asleep)
             ShowGain(GameText.Get("witch.woke"), hungryColor, 1.5f);
         shownAsleep = witch.Asleep;
-        KeepGainInSight();
 
         float fullness = run.Guide switch
         {
@@ -414,7 +427,7 @@ public class WitchView : MonoBehaviour
                           : EatingFace() ?? (mood < 0 ? hungryTexture : mood > 0 ? happyTexture : Blinks() ? blinkTexture : normalTexture));
         }
 
-        if (witch.Endless)
+        if (witch.Endless && run.Endless == null)
         {
             // 4라운드: 남은 시간 대신, 얼마나 더 자는지나 지금 듣는 약초
             timeText.text = asleep ? $"Zzz {Mathf.CeilToInt(sleepLeft)}" : witch.Effect == Herb.None ? "" : witch.Effect.ToString();
@@ -423,9 +436,10 @@ public class WitchView : MonoBehaviour
             timeTag.gameObject.SetActive(timeText.text != "");
             return;
         }
-        int seconds = Mathf.CeilToInt(witch.TimeLeft);
+        bool lasts = run.Endless != null;   // 끝없는 배고픔: 남은 시간 대신 버틴 시간
+        int seconds = lasts ? Mathf.FloorToInt(witch.Elapsed) : Mathf.CeilToInt(witch.TimeLeft);
         timeText.text = $"{seconds / 60}:{seconds % 60:00}";
-        timeText.color = seconds <= hurrySeconds ? hungryColor : inkColor;
+        timeText.color = !lasts && seconds <= hurrySeconds ? hungryColor : inkColor;
         timeText.fontSize = TimeTextSize;
         timeTag.gameObject.SetActive(true);
     }
@@ -567,7 +581,8 @@ public class WitchView : MonoBehaviour
     private void ShowScore()
     {
         int stars = run.LastStars;
-        ShowGain($"+{run.LastScore}  {new string('★', stars)}{new string('☆', PlaytestRules.MaxStars - stars)}",
+        string rate = run.Endless != null && run.Endless.LastBonuses.Count > 0 ? $" <size=30>x{run.Endless.LastRate:0.0#}</size>" : "";
+        ShowGain($"+{run.LastScore}{rate}  {new string('★', stars)}{new string('☆', PlaytestRules.MaxStars - stars)}",
                  stars == PlaytestRules.MaxStars ? Color.white : stars > 1 ? normalColor : hungryColor, 1f);
     }
 
@@ -588,20 +603,7 @@ public class WitchView : MonoBehaviour
         gainText.text = text;
         gainText.color = color;
         gainText.rectTransform.anchoredPosition = gainHome + Vector2.down * 16f;
-        KeepGainInSight();
         gainText.rectTransform.DOAnchorPosY(gainHome.y, 0.25f).SetEase(Ease.OutQuad);
         gainText.DOFade(0f, 0.4f).SetDelay(holdSeconds);
-    }
-
-    // 재료가 많은 주문서는 왼쪽으로 넓어져 점수의 별을 덮는다. 그만큼 왼쪽으로 비킨다. 떠 있는 동안 주문서가 좁아져도 되돌아오지 않는다.
-    private void KeepGainInSight()
-    {
-        if (gainText.color.a <= 0f || !ticket.Paper.gameObject.activeInHierarchy)
-            return;
-        ticket.Paper.GetWorldCorners(ticketCorners);
-        float paperLeft = Mathf.Min(transform.InverseTransformPoint(ticketCorners[0]).x, transform.InverseTransformPoint(ticketCorners[1]).x);
-        Vector2 at = gainText.rectTransform.anchoredPosition;
-        at.x = Mathf.Min(at.x, paperLeft - gainGap - gainText.preferredWidth / 2f);
-        gainText.rectTransform.anchoredPosition = at;
     }
 }

@@ -56,6 +56,14 @@ public static class TypingVerdictRule
     };
 }
 
+// 누른 재료 키의 결과. Blocked: 틀렸지만 방패가 막아서 없던 일이 됐다
+public enum KeyResult
+{
+    Right,
+    Wrong,
+    Blocked
+}
+
 // 연속 Great(콤보)와 Great 횟수. 일일 목표(4.15)가 읽는다.
 public class ComboCounter
 {
@@ -69,6 +77,9 @@ public class ComboCounter
         BestCombo = 0;
         GreatCount = 0;
     }
+
+    // 확정하기 전에 이미 Great가 될 수 없게 됐다.
+    public void Break() => Combo = 0;
 
     public void Record(TypingVerdict verdict)
     {

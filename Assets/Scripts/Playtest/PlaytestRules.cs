@@ -109,6 +109,9 @@ public class PlaytestRules : ScriptableObject
     [Tooltip("1라운드를 깨면 방이 숲으로 걷히는 모습이 보이게 결과 판을 이만큼 늦게 띄운다(초)")]
     [SerializeField, Min(0f)] private float placeTurnSeconds = 1.2f;   // TODO(임시)
 
+    [Header("끝없는 배고픔 (시험용 모드)")]
+    [SerializeField] private EndlessRules endless;
+
     [Header("마녀와의 대화")]
     [Tooltip("튜토리얼 뒤에 어지러워하다 쓰러지는 시간(초)")]
     [SerializeField, Min(0.1f)] private float faintSeconds = 5f;   // TODO(임시)
@@ -141,6 +144,7 @@ public class PlaytestRules : ScriptableObject
     public IReadOnlyList<int> OrdersByStage => ordersByStage;
     public int WarmupOrders => warmupOrders;
     public WitchHungerNumbers Witch => witch;
+    public EndlessRules Endless => endless;
     public TicketBugNumbers Bug => bug;
     public TurtleRaceNumbers Race => race;
     public float ResultHoldSeconds => resultHoldSeconds;

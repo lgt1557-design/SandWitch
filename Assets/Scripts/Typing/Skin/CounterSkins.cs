@@ -23,6 +23,8 @@ public class CounterSkins : MonoBehaviour
     private AudioSource[] sources;
     private int nextSource;
     private int nextKeySound;
+    private float confirmLoudness = 1f;
+    private float confirmPitch = 1f;
 
     public IReadOnlyList<CounterSkin> Skins => skins;
     public CounterSkin Current { get; private set; }
@@ -101,28 +103,39 @@ public class CounterSkins : MonoBehaviour
         Play(skin.KeySounds[nextKeySound], skin);
     }
 
-    public void PlayConfirm(CounterSkin skin = null) => Play(s => s.ConfirmSound, skin);
+    // 다음 확정 소리 한 번만 이 크기와 높이(배)로 낸다. 빨리 끝낸 조리대일수록 세게 (TicketFeel)
+    public void ShapeConfirm(float loudness, float pitch)
+    {
+        confirmLoudness = loudness;
+        confirmPitch = pitch;
+    }
+
+    public void PlayConfirm(CounterSkin skin = null)
+    {
+        Play(s => s.ConfirmSound, skin, confirmLoudness, confirmPitch);
+        ShapeConfirm(1f, 1f);
+    }
 
     public void PlayUndo(CounterSkin skin = null) => Play(s => s.UndoSound, skin);
 
     private CounterSkin Pick(CounterSkin skin) => skin != null ? skin : Place != null && IsDefault ? Place : Current;
 
-    private void Play(Func<CounterSkin, AudioClip> sound, CounterSkin skin)
+    private void Play(Func<CounterSkin, AudioClip> sound, CounterSkin skin, float loudness = 1f, float pitch = 1f)
     {
         skin = Pick(skin);
         if (skin != null)
-            Play(sound(skin), skin);
+            Play(sound(skin), skin, loudness, pitch);
     }
 
     // 높이를 살짝 흔들어 같은 소리도 매번 조금 다르게 들리게 한다.
-    private void Play(AudioClip clip, CounterSkin skin)
+    private void Play(AudioClip clip, CounterSkin skin, float loudness = 1f, float pitch = 1f)
     {
         if (clip == null)
             return;
         AudioSource source = sources[nextSource];
         nextSource = (nextSource + 1) % sources.Length;
-        source.pitch = 1f + UnityEngine.Random.Range(-skin.PitchJitter, skin.PitchJitter);
-        source.PlayOneShot(clip, skin.Volume);
+        source.pitch = pitch * (1f + UnityEngine.Random.Range(-skin.PitchJitter, skin.PitchJitter));
+        source.PlayOneShot(clip, skin.Volume * loudness);
         LastPlayed = clip;
     }
 }

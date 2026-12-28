@@ -21,6 +21,7 @@ public class KeyGridView : MonoBehaviour, IKeyGrid
     [SerializeField] private Color openColor = new Color(0.55f, 0.55f, 0.55f, 1f);
     [SerializeField] private Color acceptedFlashColor = Color.white;
     [SerializeField] private Color rejectedFlashColor = new Color(0.9f, 0.25f, 0.25f, 1f);
+    [SerializeField] private Color blockedFlashColor = new Color(0.35f, 0.75f, 1f);
     [SerializeField] private float flashSeconds = 0.15f;
 
     [Header("소리")]
@@ -120,6 +121,15 @@ public class KeyGridView : MonoBehaviour, IKeyGrid
 
     // 눌렀을 때 반짝임. 맞는 키는 흰색, 틀린 키(주문에 없거나 더 넣음, 재료 부족, 닫힌 칸)는 빨간색.
     // 연출은 입력을 막지 않는다. 다음 키를 누르면 바로 새 반짝임으로 바뀐다.
+    public void FlashBlocked(Key key)
+    {
+        if (!cells.TryGetValue(key, out Cell cell))
+            return;
+        FlashColor(cell, blockedFlashColor);
+        if (cell.Open && TypingMeter.Active != null)
+            TypingMeter.Active.Record(false);
+    }
+
     public void Flash(Key key, bool right)
     {
         if (!cells.TryGetValue(key, out Cell cell))

@@ -30,7 +30,7 @@ public class PlaytestGuideView : MonoBehaviour
     [SerializeField, Min(0f)] private float holePadding = 16f;
     [SerializeField, Min(0f)] private float holeRadius = 26f;
     [Tooltip("게이지 안내에서 비출 자리: 마녀와 게이지 (화면 가운데가 0)")]
-    [SerializeField] private Rect witchArea = new Rect(-954f, -178f, 534f, 626f);
+    [SerializeField] private Rect witchArea = new Rect(-954f, -178f, 534f, 710f);
     [Tooltip("경주 안내에서 비출 자리의 크기: 연못과 두 동물")]
     [SerializeField] private Vector2 pondSize = new Vector2(860f, 320f);
     [SerializeField, Min(0.01f)] private float fadeSeconds = 0.15f;
@@ -41,6 +41,10 @@ public class PlaytestGuideView : MonoBehaviour
     private const int NoteSize = 46;
     private const int HerbNoteSize = 29;
     private const float BottomRowY = -470f;
+    // 게이지 안내의 글: 병이 작아 가리킬 곳이 서로 가까우므로, 글은 제목 아래로 간격을 두고 줄이 비스듬히 잇는다
+    private const float GaugeNoteX = 150f;       // 비춘 자리의 오른쪽 끝에서
+    private const float GaugeNoteTop = 185f;     // 비춘 자리의 위 끝에서 첫 글까지
+    private const float GaugeNoteGap = 140f;
     private static readonly Key[] HerbKeys = { PlaytestRun.SleepyKey, PlaytestRun.ZippyKey };
 
     // 가리키는 줄 하나와 그 옆의 글
@@ -280,14 +284,12 @@ public class PlaytestGuideView : MonoBehaviour
         holes.Add(witchArea);
         Rect gauge = ToLocal(witch.Gauge);
         SetTitle(GameText.Get("guide.gauge.title"), new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f), new Vector2(0f, 0.5f));
-        float left = gauge.xMax + 8f;
-        float reach = witchArea.xMax + 40f - left;
-        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.08f), reach, GameText.Get("guide.gauge.fill"), GameText.Get("guide.gauge.fill_detail"));
-        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.63f), reach, GameText.Get("guide.gauge.drop"), GameText.Get("guide.gauge.drop_detail"));
+        PointAtGauge(0, OnGauge(gauge, 0.92f), GameText.Get("guide.gauge.fill"), GameText.Get("guide.gauge.fill_detail"));
+        PointAtGauge(1, OnGauge(gauge, 0.37f), GameText.Get("guide.gauge.drop"), GameText.Get("guide.gauge.drop_detail"));
         Rect time = ToLocal(witch.TimeLabel);
         int seconds = Mathf.RoundToInt(run.Rules.Witch.TimeLimit);
-        PointRight(new Vector2(time.xMax + 6f, time.center.y), witchArea.xMax + 34f - time.xMax,
-                   seconds % 60 == 0 ? GameText.Get("guide.gauge.minutes", seconds / 60) : GameText.Get("guide.gauge.seconds", seconds), "");
+        PointAtGauge(2, new Vector2(time.xMax + 6f, time.center.y),
+                     seconds % 60 == 0 ? GameText.Get("guide.gauge.minutes", seconds / 60) : GameText.Get("guide.gauge.seconds", seconds), "");
         ShowKey("Enter", "key.start", BottomRowY);
     }
 
@@ -299,11 +301,8 @@ public class PlaytestGuideView : MonoBehaviour
         var titleAt = new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f);
         SetTitle(GameText.Get("guide.penalty.title"), titleAt, new Vector2(0f, 0.5f));
         ShowTitleKey("Backspace", Time.time - witch.LessonPressTime < KeyPressSeconds);
-        float left = gauge.xMax + 8f;
-        float reach = witchArea.xMax + 40f - left;
-        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.22f), reach, GameText.Get("guide.penalty.text"), GameText.Get("guide.penalty.detail", run.Round.BackspacePenalty));
-        SetNote(NextNote(), GameText.Get("guide.penalty.wrong"), GameText.Get("guide.penalty.wrong_detail"),
-                new Vector2(left + reach + 16f, gauge.yMax - gauge.height), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
+        PointAtGauge(0, OnGauge(gauge, 0.78f), GameText.Get("guide.penalty.text"), GameText.Get("guide.penalty.detail", run.Round.BackspacePenalty));
+        SetNote(NextNote(), GameText.Get("guide.penalty.wrong"), GameText.Get("guide.penalty.wrong_detail"), GaugeNoteAt(1), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
         ShowKey("Enter", "key.start", BottomRowY);
     }
 
@@ -343,11 +342,8 @@ public class PlaytestGuideView : MonoBehaviour
         holes.Add(witchArea);
         Rect gauge = ToLocal(witch.Gauge);
         SetTitle(GameText.Get("guide.nap.title"), new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f), new Vector2(0f, 0.5f));
-        float left = gauge.xMax + 8f;
-        float reach = witchArea.xMax + 40f - left;
-        PointRight(new Vector2(left, gauge.yMax - gauge.height * 0.08f), reach, GameText.Get("guide.nap.text"), wakes);
-        SetNote(NextNote(), GameText.Get("guide.nap.leader"), GameText.Get("guide.nap.leader_detail"),
-                new Vector2(left + reach + 16f, gauge.yMax - gauge.height * 0.87f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
+        PointAtGauge(0, OnGauge(gauge, 0.92f), GameText.Get("guide.nap.text"), wakes);
+        SetNote(NextNote(), GameText.Get("guide.nap.leader"), GameText.Get("guide.nap.leader_detail"), GaugeNoteAt(1), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
         ShowKey("Enter", "key.go", BottomRowY);
     }
 
@@ -357,7 +353,7 @@ public class PlaytestGuideView : MonoBehaviour
         Rect card = Padded(ToLocal(race.HerbPaper));
         holes.Add(card);
         holes.Add(PondArea());
-        float left = card.xMin - 700f;
+        float left = card.xMin - 635f;   // 주문서 옆의 병과 겹치지 않게
         SetTitle(GameText.Get("guide.herbs.title"), new Vector2(left, card.yMax - 70f), new Vector2(0f, 0.5f));
         SetNote(NextNote(), GameText.Get("guide.herbs.text"), GameText.Get("guide.herbs.detail"), new Vector2(left, card.yMax - 185f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
         PointAtHerb(Herb.Sleepy, card, GameText.Get("guide.herbs.sleepy"), GameText.Get("guide.herbs.sleepy_witch"));
@@ -392,6 +388,20 @@ public class PlaytestGuideView : MonoBehaviour
         SetNote(note, text, detail, from + new Vector2(length + 16f, -drop), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
     }
 
+    private static Vector2 OnGauge(Rect gauge, float fullness) => new Vector2(gauge.xMax + 8f, Mathf.Lerp(gauge.yMin, gauge.yMax, fullness));
+    private Vector2 GaugeNoteAt(int row) => new Vector2(witchArea.xMax + GaugeNoteX, witchArea.yMax - GaugeNoteTop - row * GaugeNoteGap);
+
+    // 게이지의 한 곳(from)에서 row번째 글까지 비스듬한 줄
+    private void PointAtGauge(int row, Vector2 from, string text, string detail)
+    {
+        Note note = NextNote();
+        Vector2 at = GaugeNoteAt(row);
+        Vector2 to = at + new Vector2(-16f, detail == "" ? 0f : 31f);   // 줄이 큰 글씨 한가운데를 가리키게
+        SetLine(note, (from + to) / 2f, new Vector2(Vector2.Distance(from, to), LineWidth));
+        note.Line.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(to.y - from.y, to.x - from.x) * Mathf.Rad2Deg);
+        SetNote(note, text, detail, at, new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
+    }
+
     private Note NextNote()
     {
         if (usedNotes == notes.Count)
@@ -409,6 +419,7 @@ public class PlaytestGuideView : MonoBehaviour
     {
         note.Line.rectTransform.anchoredPosition = center;
         note.Line.rectTransform.sizeDelta = size;
+        note.Line.transform.localRotation = Quaternion.identity;
     }
 
     private void SetNote(Note note, string text, string detail, Vector2 at, Vector2 pivot, TextAnchor alignment)

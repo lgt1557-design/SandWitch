@@ -51,14 +51,22 @@ public class MakingController : MonoBehaviour
     // Enter로 구역을 확정했을 때. 화면이 등급을 띄우고, 플레이테스트가 기록한다.
     public event Action<ZoneWork> ZoneSubmitted;
 
-    // 구역에서 재료 키를 눌렀을 때 (키, 맞았나). 플레이테스트가 키별로 기록한다.
-    public event Action<Key, bool> KeyJudged;
+    // 구역에서 재료 키를 눌렀을 때. 플레이테스트가 키별로 기록하고, 주문서가 반응한다.
+    public event Action<Key, KeyResult> KeyJudged;
+
+    // 이어지던 콤보가 Enter 전에 끊겼다: 틀린 키를 누르거나 지운 순간. (구현 중 결정 2026-12-28)
+    public event Action ComboBroken;
 
     // 재료가 아닌 키(약초 등)를 먼저 볼 사람. 참을 돌려주면 그 키는 재료로 치지 않고, 틀린 키로도 세지 않는다.
     public Func<Key, bool> ClaimKey { get; set; }
 
+    // 틀린 키를 눌렀을 때 막아 줄 사람. 참을 돌려주면 없던 일이 되어 판정과 콤보가 그대로다. 틀린 키로는 그대로 기록한다. (끝없는 배고픔의 방패)
+    public Func<Key, bool> BlockMistake { get; set; }
+
     // 손을 뗀다: 주문서와 조리대는 그대로 보이고, 키·Backspace·Enter만 받지 않는다. 플레이테스트의 안내가 떠 있는 동안 쓴다.
     public bool HandsOff { get; set; }
+
+    private bool justBlocked;   // 방패가 막은 바로 뒤. 버릇대로 친 Backspace가 멀쩡한 재료를 지우지 않게 한 번 넘긴다
 
     // Backspace로 재료 하나를 실제로 지웠다. 지울 것이 없으면 알리지 않는다.
     public event Action IngredientUndone;
@@ -179,9 +187,14 @@ public class MakingController : MonoBehaviour
         MakingStation station = CurrentStation;
         if (station.Current == null || !station.Zone.TryGetBin(key, out IngredientBin bin))
         {
+            // 닫힌 칸이거나 맡은 샌드위치가 없음
+            if (station.Current != null && Blocked(key))
+                return;
             station.RecordMissedKey();
-            currentGrid.Flash(key, false);   // 닫힌 칸이거나 맡은 샌드위치가 없음
-            KeyJudged?.Invoke(key, false);
+            currentGrid.Flash(key, false);
+            KeyJudged?.Invoke(key, KeyResult.Wrong);
+            if (station.Current != null)
+                BreakCombo();
             return;
         }
 
@@ -193,6 +206,13 @@ public class MakingController : MonoBehaviour
             var ingredient = bin.Ingredient;
             station.Session.Add(new WorkEntry(key, ingredient, ingredient.Category.ToString(), ingredient.DisplayName));
             right = !station.Session.LastIsWrong;   // 더 넣음·없는 재료·순서 틀림 (주문 1·2단계)
+            if (!right && Blocked(key))
+            {
+                station.Session.CancelLast();
+                station.Current.Undo();
+                RefreshGrid();
+                return;
+            }
         }
         else
         {
@@ -208,7 +228,31 @@ public class MakingController : MonoBehaviour
 
         RefreshGrid();
         currentGrid.Flash(key, right);
-        KeyJudged?.Invoke(key, right);
+        KeyJudged?.Invoke(key, right ? KeyResult.Right : KeyResult.Wrong);
+        if (right)
+            justBlocked = false;
+        else
+            BreakCombo();
+    }
+
+    // 틀린 키를 방패가 막았으면 참. 막았다는 반응까지 여기서 보인다.
+    private bool Blocked(Key key)
+    {
+        justBlocked = BlockMistake != null && BlockMistake(key);
+        if (!justBlocked)
+            return false;
+        currentGrid.FlashBlocked(key);
+        KeyJudged?.Invoke(key, KeyResult.Blocked);
+        return true;
+    }
+
+    // 틀리거나 지운 순간 이 조리대는 Great가 될 수 없다. Enter를 기다리지 않고 콤보를 끊는다.
+    private void BreakCombo()
+    {
+        if (Combo.Combo == 0)
+            return;
+        Combo.Break();
+        ComboBroken?.Invoke();
     }
 
     private bool IsBeingFetched(IngredientData ingredient) => staff != null && staff.IsFetching(ingredient);
@@ -219,6 +263,12 @@ public class MakingController : MonoBehaviour
         if (!IsInZone || HandsOff || station.Current == null)
             return;
 
+        if (justBlocked)
+        {
+            justBlocked = false;
+            return;
+        }
+
         // 1층 입력 칸(WorkSession 안의 TypingBuffer)과 재고(Sandwich)를 같이 되돌린다.
         if (station.Session.RemoveLast())
         {
@@ -226,6 +276,7 @@ public class MakingController : MonoBehaviour
             currentGrid.Undo();
             RefreshGrid();
             IngredientUndone?.Invoke();
+            BreakCombo();
         }
     }
 
@@ -241,6 +292,7 @@ public class MakingController : MonoBehaviour
             return;
         }
 
+        justBlocked = false;
         Sandwich done = station.Submit(PlayerName, Time.time, out ZoneWork work);
         Combo.Record(work.Verdict);
         LastGrade = TypingVerdictRule.GradeOf(work.Verdict, Combo.Combo, line.Rules.PerfectStreak, line.Rules.MarvelousStreak);

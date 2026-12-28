@@ -82,6 +82,16 @@ public class WorkSession
         return true;
     }
 
+    // 방금 넣은 것이 없던 일이 된다 (방패가 막았다). Backspace로 세지 않으므로 판정도 깎이지 않는다. 틀린 횟수(기록용)에는 남는다.
+    public void CancelLast()
+    {
+        if (IsSubmitted || entries.Count == 0)
+            return;
+        buffer.CancelLast();
+        entries.RemoveAt(entries.Count - 1);
+        version++;
+    }
+
     // 틀린 키가 들어가지 않았을 때(손질, 닫힌·빈 칸), 눌렀다고 기록만 한다.
     public void RecordWrongKey()
     {

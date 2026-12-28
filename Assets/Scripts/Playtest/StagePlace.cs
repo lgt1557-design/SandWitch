@@ -36,11 +36,11 @@ public class StagePlace : MonoBehaviour
 
     // 조리대가 숲이 된 정도 (0~1). 제목 화면이 아닌데 마녀가 없는 때(튜토리얼)는 목조 방이다
     public float CounterTarget =>
-        run.AtTitle ? 1f : run.Witch == null ? 0f : run.RoundIndex > 0 ? 1f : Mathf.InverseLerp(counterStartAt, counterDoneAt, run.Witch.Peak);
+        run.AtTitle ? 1f : run.Witch == null ? 0f : run.StartsInForest ? 1f : Mathf.InverseLerp(counterStartAt, counterDoneAt, run.Witch.Peak);
     public bool CounterIsForest => CounterTarget >= 1f;
     // 1라운드에서 풍경이 숲으로 드러난 정도 (0~1): 조리대가 다 된 뒤부터 가득 찰 때까지
     private float SceneryTarget => run.Witch == null ? 0f : Mathf.InverseLerp(counterDoneAt, 1f, run.Witch.Peak);
-    public bool SceneryIsForest => run.AtTitle || run.Witch != null && (run.RoundIndex > 0 || run.Witch.Result == FeedResult.Full);
+    public bool SceneryIsForest => run.AtTitle || run.Witch != null && (run.StartsInForest || run.Witch.Result == FeedResult.Full);
 
     private void Awake() => block = new MaterialPropertyBlock();
 

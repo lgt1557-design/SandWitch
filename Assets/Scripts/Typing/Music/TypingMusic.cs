@@ -29,6 +29,11 @@ public class TypingMusic : MonoBehaviour
 
     private const double ScheduleLead = 0.1;   // 이보다 가까운 마디는 준비가 늦을 수 있어 다음 마디로 넘긴다
 
+    public const float ClearSound = 22000f;
+    private const float MuffleSpeed = 5f;
+    private const float QuickSpeed = 25f;       // 잠깐 누르거나 확 트일 때
+    private const float QuickSeconds = 0.3f;    // 그 뒤로 이만큼은 빠르게 돌아온다
+
     private class Voice
     {
         public AudioSource Source;
@@ -47,6 +52,15 @@ public class TypingMusic : MonoBehaviour
     private float master;         // 켜고 끌 때의 크기(0~1)
     private float stopSeconds = 1f;   // 끌 때 줄어드는 시간
     private MusicTrack loadedTrack;
+    private AudioLowPassFilter filter;   // 먹먹하게 할 일이 생기면 만든다
+    private float muffleTarget = ClearSound;
+    private float dipUntil;        // 이때까지 음악을 눌러 둔다 (Dip)
+    private float dipHertz = ClearSound;
+    private float dipLoudness = 1f;
+    private float quickUntil;      // 이때까지는 먹먹함이 빠르게 바뀐다
+    private float loudness = 1f;   // 눌림으로 작아진 크기(배)
+    private float swell;           // 확 트일 때 커진 크기(배). 0으로 돌아온다
+    private float swellFall;       // 1초에 줄어드는 양
 
     public int GenreIndex { get; private set; }
     public int TrackIndex { get; private set; }
@@ -135,6 +149,45 @@ public class TypingMusic : MonoBehaviour
         ChangeTo(GenreIndex, (TrackIndex + direction + count) % count);
     }
 
+    // 물속에서 듣는 것처럼 높은 소리를 깎는다. hertz: 이보다 높은 소리가 줄어든다. ClearSound면 원래대로
+    public void MuffleTo(float hertz) => muffleTarget = hertz;
+
+    // 아주 잠깐 누른다: 틀린 키, 끊긴 콤보. loud: 누르는 동안의 크기(배)
+    public void Dip(float seconds, float hertz, float loud)
+    {
+        dipUntil = Time.unscaledTime + seconds;
+        dipHertz = hertz;
+        dipLoudness = loud;
+        quickUntil = dipUntil + QuickSeconds;
+    }
+
+    // 먹먹하던 음악이 확 트인다: 커졌다가 seconds 동안 제 크기로 돌아온다. MuffleTo(ClearSound)와 같이 쓴다
+    public void OpenUp(float boost, float seconds)
+    {
+        swell = boost;
+        swellFall = boost / seconds;
+        quickUntil = Time.unscaledTime + QuickSeconds;
+    }
+
+    private void Muffle()
+    {
+        bool dipping = Time.unscaledTime < dipUntil;
+        float target = dipping ? Mathf.Min(muffleTarget, dipHertz) : muffleTarget;
+        float speed = Time.unscaledTime < quickUntil ? QuickSpeed : MuffleSpeed;
+        loudness = Mathf.Lerp(loudness, dipping ? dipLoudness : 1f, 1f - Mathf.Exp(-QuickSpeed * Time.unscaledDeltaTime));
+        swell = Mathf.MoveTowards(swell, 0f, swellFall * Time.unscaledDeltaTime);
+        if (filter == null)
+        {
+            if (target >= ClearSound)
+                return;
+            filter = gameObject.AddComponent<AudioLowPassFilter>();
+            filter.cutoffFrequency = ClearSound;
+        }
+        // 귀는 높낮이를 비율로 듣는다. 비율로 옮겨야 고르게 먹먹해진다
+        filter.cutoffFrequency *= Mathf.Pow(target / filter.cutoffFrequency, 1f - Mathf.Exp(-speed * Time.unscaledDeltaTime));
+        filter.enabled = target < ClearSound || filter.cutoffFrequency < ClearSound * 0.95f;
+    }
+
     private void ChangeTo(int genre, int track)
     {
         Select(genre, track);
@@ -155,6 +208,7 @@ public class TypingMusic : MonoBehaviour
 
     private void Update()
     {
+        Muffle();
         bool audible = playing && !trackChanging;
         master = Mathf.MoveTowards(master, audible ? 1f : 0f, Time.unscaledDeltaTime / (playing ? fadeSeconds : stopSeconds));
         if (current == null)
@@ -264,7 +318,7 @@ public class TypingMusic : MonoBehaviour
     // 겹쳐 넘기는 동안 앞 파일은 작아지고 뒤 파일은 커진다. 끝나면 뒤 파일이 지금 파일이 된다.
     private void ApplyVolumes()
     {
-        float level = volume * SoundVolume.Music * master;
+        float level = volume * SoundVolume.Music * master * loudness * (1f + swell);
         if (next == null)
         {
             current.Source.volume = level;

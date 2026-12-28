@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
@@ -77,6 +78,7 @@ public class PlaytestView : MonoBehaviour
         if (font != null)
             progressText.font = font;
 
+        EndlessView.Create(transform, font, run, art);   // 설정창과 결과 판이 그 위에 오게 먼저 만든다
         BuildPanel();
     }
 
@@ -231,7 +233,7 @@ public class PlaytestView : MonoBehaviour
             PlaytestState.Thanks => "hint.continue",
             PlaytestState.Naming => "hint.name",
             PlaytestState.RoundResult => run.InTutorial ? "hint.continue" : "hint.next",
-            PlaytestState.Finished => run.Cleared ? "hint.continue" : "hint.retry",
+            PlaytestState.Finished => run.Endless != null ? "hint.endless" : run.Cleared ? "hint.continue" : "hint.retry",
             _ => ""   // 설정과 칸 수는 버튼으로 (제목 화면에서 연 설정창은 Enter나 Esc로도 닫힌다)
         };
         hintText.text = next != "" ? GameText.Get(next) : "";
@@ -240,11 +242,25 @@ public class PlaytestView : MonoBehaviour
 
     private bool OneRound => run.Rules.Rounds.Count == 1;
 
+    private string BuildEndlessResult()
+    {
+        int seconds = Mathf.FloorToInt(run.Witch.Elapsed);
+        var sb = new StringBuilder($"<b>{GameText.Get("result.starved")}</b>\n{GameText.Get("endless.level", run.Endless.Level)}  ·  {GameText.Get("result.bins", run.Level.BinCount)}\n\n");
+        sb.AppendLine(GameText.Get("endless.result.time", $"{seconds / 60}:{seconds % 60:00}"));
+        sb.AppendLine(GameText.Get("result.sandwiches", run.SandwichesFed));
+        sb.AppendLine(GameText.Get("result.score", run.RoundScore));
+        if (run.Endless.Owned.Count > 0)
+            sb.AppendLine($"<size=32>{string.Join(" · ", run.Endless.Owned.Select(k => $"{EndlessRun.NameOf(k)} {run.Endless.LevelOf(k)}"))}</size>");
+        return sb.ToString();
+    }
+
     // 라운드 하나의 결과
     private string BuildResult()
     {
         if (run.InTutorial)
             return GameText.Get("result.tutorial", run.SecondsPerKey);
+        if (run.Endless != null)
+            return BuildEndlessResult();
         string title = run.Witch.Result switch
         {
             FeedResult.Full when run.Round.Race => "result.turtle",

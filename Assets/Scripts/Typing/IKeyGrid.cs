@@ -13,6 +13,9 @@ public interface IKeyGrid
     // 열린 칸이면 스킨 소리도 낸다(맞으면 키 소리, 틀리면 막히는 소리). 열리지 않은 칸은 조용하다. (기획서 4.16)
     void Flash(Key key, bool right);
 
+    // 틀린 키를 방패가 막았다. 빨간 표시와 막히는 소리 대신 푸르게 보인다. 소리는 부르는 쪽이 낸다.
+    void FlashBlocked(Key key);
+
     // Enter로 작업이 확정됐을 때의 반응(확정 소리). 덜 됐을 때의 Enter에는 부르지 않는다.
     void Confirm();
 

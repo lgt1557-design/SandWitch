@@ -55,6 +55,7 @@ public class TitleView : MonoBehaviour
     private GameObject menu;
     private Button start;
     private Button newGame;
+    private Button endless;
     private Button settings;
     private Button quit;
     private Image black;
@@ -73,6 +74,7 @@ public class TitleView : MonoBehaviour
         UiArt.NewPicture(menu.transform, "Logo", logoPosition, logoSize, logo).preserveAspect = true;
         start = NewButton("Start", PlaytestSettings.StartColor, run.Continue);
         newGame = NewButton("NewGame", PlaytestSettings.ButtonColor, run.NewGame);
+        endless = NewButton("Endless", PlaytestSettings.ButtonColor, run.StartEndless);
         settings = NewButton("Settings", PlaytestSettings.ButtonColor, run.OpenSettings);
         quit = NewButton("Quit", PlaytestSettings.QuitColor, run.Quit);
 
@@ -112,6 +114,7 @@ public class TitleView : MonoBehaviour
         int row = 0;
         Place(start, saved ? "button.continue" : "button.start", true);
         Place(newGame, "button.new", saved);
+        Place(endless, "button.endless", PlaytestRun.EndlessOpen);
         Place(settings, "settings.title", true);
         Place(quit, "button.quit", PlaytestRun.CanClose);
 

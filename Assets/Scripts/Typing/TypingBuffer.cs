@@ -31,6 +31,13 @@ public class TypingBuffer
         return true;
     }
 
+    // 마지막 키가 없던 일이 된다 (방패가 막았다). 지운 것으로 세지 않는다.
+    public void CancelLast()
+    {
+        if (entries.Count > 0)
+            entries.RemoveAt(entries.Count - 1);
+    }
+
     // Enter: 지금까지의 입력을 넘겨주고 비운다.
     public List<Key> Submit()
     {

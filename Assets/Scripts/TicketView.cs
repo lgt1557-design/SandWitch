@@ -46,8 +46,10 @@ public class TicketView : MonoBehaviour
     [SerializeField, Min(0f)] private float columnGap = 28f;
     [SerializeField] private float paperWidth = 460f;
     [SerializeField] private float topMargin = 12f;   // 화면 위에서 밧줄까지
-    [Tooltip("종이의 가로 자리 (화면 가운데가 0). 조리대 가운데에 맞춘다")]
-    [SerializeField] private float centerX;
+    [Tooltip("종이의 왼쪽 끝(화면 가운데가 0). 여기서 오른쪽으로만 넓어져서 재료 이름과 키가 늘 같은 자리에서 시작한다")]
+    [SerializeField] private float leftX = -420f;       // TODO(임시)
+    [Tooltip("종이의 오른쪽 끝이 넘지 않을 자리(화면 가운데가 0). 잘못 넣은 재료로 더 길어지면 종이가 왼쪽으로 밀린다")]
+    [SerializeField] private float rightLimit = 495f;   // TODO(임시)
     [SerializeField] private float iconSize = 56f;
     [SerializeField] private float nameWidth = 150f;
     [SerializeField] private float titleSize = 38f;
@@ -67,12 +69,15 @@ public class TicketView : MonoBehaviour
 
     // 끝의 재료를 가리는 쪽(벌레)이 덮는 자리 수. 그 밑의 진짜 재료는 하나이거나 둘이다.
     public const int TailSlots = 2;
+    private const float PaperDrop = 6f;    // 밧줄에서 종이 위까지
     private const float NameKeyGap = 8f;   // 긴 이름과 키 사이에 적어도 이만큼
     private int tailLine = -1;
     private int tailUnder;
     private bool tailChanged;
 
     public RectTransform Paper => paper;
+    public RectTransform LastIcon { get; private set; }   // 마지막에 넣은 재료의 칸. 넣은 것이 없으면 null
+    public Vector2 Nudge { get; set; }   // 종이를 제자리에서 이만큼 벗어나 그린다 (TicketFeel의 흔들림)
 
     // 지금 이 작업의 주문서를 보여 주고 있나
     public bool Shows(WorkSession session) => session != null && session == shownSession;
@@ -124,9 +129,9 @@ public class TicketView : MonoBehaviour
         UiArt.Slice(paperImage, art.TornPaper);
         paper = (RectTransform)paperImage.transform;
         paper.anchorMin = paper.anchorMax = new Vector2(0.5f, 1f);
-        paper.pivot = new Vector2(0.5f, 1f);
-        paper.anchoredPosition = new Vector2(centerX, -topMargin - 4f);
-        paper.localRotation = Quaternion.Euler(0f, 0f, 1f);
+        paper.pivot = new Vector2(0f, 1f);
+        paper.anchoredPosition = new Vector2(leftX, -topMargin - PaperDrop);
+        paper.localRotation = Quaternion.Euler(0f, 0f, 0.6f);
         var layout = paper.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(24, 30, 32, 38)   /* 오른쪽과 아래에는 그림의 그늘이 있다 */;
         layout.spacing = 4f;
@@ -156,7 +161,7 @@ public class TicketView : MonoBehaviour
         var clipRect = (RectTransform)clip.transform;
         clipRect.anchorMin = clipRect.anchorMax = new Vector2(0.5f, 1f);
         clipRect.pivot = new Vector2(0.5f, 1f);
-        clipRect.anchoredPosition = new Vector2(centerX, -topMargin + 10f);
+        clipRect.anchoredPosition = new Vector2(leftX + paperWidth / 2f, -topMargin + 10f);
 
         paper.gameObject.SetActive(false);
         GameText.Changed += RedrawTicket;
@@ -176,6 +181,7 @@ public class TicketView : MonoBehaviour
     // 주문이 바뀌거나 키를 누르거나 지웠을 때만 다시 그린다.
     private void LateUpdate()
     {
+        Place();
         MakingStation station = controller.IsInZone ? controller.CurrentStation : null;
         WorkSession session = station?.Session;
         int version = session?.Version ?? -1;
@@ -197,6 +203,7 @@ public class TicketView : MonoBehaviour
     {
         for (int i = body.childCount - 1; i >= 0; i--)
             Destroy(body.GetChild(i).gameObject);
+        LastIcon = null;
         keySpots.Clear();
         countSpots.Clear();
 
@@ -212,7 +219,10 @@ public class TicketView : MonoBehaviour
         else
             BuildGroups(station, session, shape);
         LayoutRebuilder.ForceRebuildLayoutImmediate(paper);
+        Place();
     }
+
+    private void Place() => paper.anchoredPosition = new Vector2(Mathf.Min(leftX, rightLimit - paper.rect.width), -topMargin - PaperDrop) + Nudge;
 
     // 0·3·4단계 (순서 자유): 종류별 머리글 아래 줄들. 3단계에서 더해진 재료는 +Extra.
     private void BuildGroups(MakingStation station, WorkSession session, OrderShape shape)
@@ -280,7 +290,7 @@ public class TicketView : MonoBehaviour
             return;
         RectTransform row = NewRow("Line", body, iconSize);
         foreach (WorkEntry entry in session.Entries)
-            NewIcon(row, entry.Item as IngredientData, wrong: true);
+            LastIcon = NewIcon(row, entry.Item as IngredientData, wrong: true);
     }
 
     // 1단계 (순서가 생김): 줄마다 순서 번호. 지금 넣을 줄은 ▶와 밝은 바탕, 아직 차례가 아닌 줄은 흐리게.
@@ -319,7 +329,7 @@ public class TicketView : MonoBehaviour
         }
 
         for (int i = 0; i < session.Entries.Count; i++)
-            NewCell(NextRow(), station, session.Entries[i].Item as IngredientData, LineState.Free, session.IsWrong(i));
+            NewCell(NextRow(), station, session.Entries[i].Item as IngredientData, LineState.Free, session.IsWrong(i), last: i == session.Entries.Count - 1);
 
         var sequence = new List<int>();   // 칸마다 몇 번째 줄의 재료인가
         for (int i = 0; i < session.Order.Lines.Count; i++)
@@ -333,7 +343,7 @@ public class TicketView : MonoBehaviour
     }
 
     // 칸의 키 자리를 돌려준다.
-    private RectTransform NewCell(RectTransform row, MakingStation station, IngredientData ingredient, LineState state, bool wrong)
+    private RectTransform NewCell(RectTransform row, MakingStation station, IngredientData ingredient, LineState state, bool wrong, bool last = false)
     {
         Image cell = NewImage("Cell", row, wrong ? WithAlpha(wrongColor, 0.25f) : state == LineState.Now ? nowColor : Color.clear);
         if (wrong || state == LineState.Now)
@@ -345,7 +355,9 @@ public class TicketView : MonoBehaviour
         layout.childControlWidth = layout.childControlHeight = true;
         layout.childForceExpandWidth = layout.childForceExpandHeight = false;
 
-        NewIcon((RectTransform)cell.transform, ingredient, wrong: false, todo: state == LineState.Later);
+        RectTransform icon = NewIcon((RectTransform)cell.transform, ingredient, wrong: false, todo: state == LineState.Later);
+        if (last)
+            LastIcon = icon;
         // 틀린 칸에는 키를 안 쓴다. 눌러야 할 키로 착각하기 때문이다 (구현 중 결정 2026-12-22). 자리는 비워 둬서 줄이 흔들리지 않는다.
         RectTransform badge = NewKeyBadge(cell.transform, KeyOf(station, ingredient), 0.6f, lit: state == LineState.Now, hidden: wrong);
 
@@ -412,7 +424,9 @@ public class TicketView : MonoBehaviour
         for (int i = 0; i < session.Entries.Count; i++)
             if (session.LineOf(i) == lineIndex)
             {
-                NewIcon(row, session.Entries[i].Item as IngredientData, wrong: session.IsWrong(i));
+                RectTransform icon = NewIcon(row, session.Entries[i].Item as IngredientData, wrong: session.IsWrong(i));
+                if (i == session.Entries.Count - 1)
+                    LastIcon = icon;
                 icons++;
             }
         for (int i = filled; i < line.Required; i++, icons++)
@@ -499,7 +513,7 @@ public class TicketView : MonoBehaviour
         outline.effectDistance = new Vector2(2f, -2f);
     }
 
-    private void NewIcon(RectTransform row, IngredientData ingredient, bool wrong, bool todo = false)
+    private RectTransform NewIcon(RectTransform row, IngredientData ingredient, bool wrong, bool todo = false)
     {
         Image frame = NewImage("Icon", row, wrong ? WithAlpha(wrongColor, 0.25f) : Color.clear);
         var element = frame.gameObject.AddComponent<LayoutElement>();
@@ -514,6 +528,7 @@ public class TicketView : MonoBehaviour
         if (icon.sprite == null)
             icon.color = todo ? todoTint : softInkColor;   // 아이콘이 없는 재료는 색 네모
         Stretch((RectTransform)icon.transform);
+        return (RectTransform)frame.transform;
     }
 
     private RectTransform NewRow(string rowName, Transform parent, float height)

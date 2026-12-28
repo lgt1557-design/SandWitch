@@ -31,6 +31,9 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     [Header("틀린 키 (주문에 없거나 더 넣음, 재료 부족, 닫힌 칸)")]
     [SerializeField] private Color wrongColor = new Color(1f, 0.3f, 0.3f);
     [SerializeField, Min(0.01f)] private float wrongSeconds = 0.15f;
+    [Tooltip("틀린 키를 방패가 막았을 때")]
+    [SerializeField] private Color blockedColor = new Color(0.35f, 0.75f, 1f);   // TODO(임시)
+    [SerializeField, Min(0.01f)] private float blockedSeconds = 0.35f;           // TODO(임시)
 
     [Header("글자")]
     [Tooltip("키 글자와 재료 이름의 글꼴. 비우면 기본 글꼴")]
@@ -230,7 +233,21 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         if (right)
             ClearTint(slot);
         else
-            TintRed(slot);
+            Flare(slot, wrongColor, wrongSeconds);
+    }
+
+    public void FlashBlocked(Key key)
+    {
+        if (!slots.TryGetValue(key, out Slot slot))
+            return;
+        if (slot.Open)
+        {
+            Press(slot);
+            if (TypingMeter.Active != null)
+                TypingMeter.Active.Record(false);
+        }
+        DOTween.Kill(slot);
+        Flare(slot, blockedColor, blockedSeconds);
     }
 
     public void Confirm()
@@ -311,9 +328,9 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
                .Append(slot.Bin.DOLocalMove(slot.RestPosition, releaseSeconds).SetEase(releaseEase));
     }
 
-    private void TintRed(Slot slot)
+    private void Flare(Slot slot, Color from, float seconds)
     {
-        DOVirtual.Color(wrongColor, Color.white, wrongSeconds, color => Tint(slot, color))
+        DOVirtual.Color(from, Color.white, seconds, color => Tint(slot, color))
                  .SetTarget(slot)
                  .OnComplete(() => ClearTint(slot));
     }
