@@ -236,7 +236,7 @@ public class TurtleRaceView : MonoBehaviour
                 Dislikes = dislikes,
                 LastBite = () =>
                 {
-                    if (guests && left <= 0f)
+                    if (guests && left <= 0f && !wins)   // 이기는 한 입에는 바로 환호하므로 군침을 흘리지 않는다
                     {
                         hare.Drool();
                         turtle.Drool();

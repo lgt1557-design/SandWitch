@@ -69,7 +69,7 @@ public class CounterAnimal : MonoBehaviour
     public bool Drooling => droolAgo < DroolSeconds;
     public Vector2 DroolOffset => droolOffset;
     public float DroolShare => droolAgo / DroolSeconds;
-    public string Word => ateAgo < WordSeconds ? "Yum!" : Drooling ? "Drool..." : "";
+    public string Word => ateAgo < WordSeconds ? "Yum!" : "";
     public Vector3 WordPosition => body.position + Vector3.up * (height * transform.lossyScale.y);
     public Vector3 HandsPosition => (leftHand.position + rightHand.position) / 2f;
 
@@ -116,7 +116,7 @@ public class CounterAnimal : MonoBehaviour
         Begin(Doing.Shocked, ShockId, startleSeconds / 2f);
     }
 
-    // 남은 것이 없다: 군침만 흘린다
+    // 남은 것이 없다: 글자 없이 군침만 흘린다 (사용자, 2026-12-28)
     public void Drool() => droolAgo = 0f;
 
     // ready: 안내 화면이 떠 있으면 아직 출발하지 않는다
