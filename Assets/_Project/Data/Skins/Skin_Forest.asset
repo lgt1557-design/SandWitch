@@ -20,14 +20,9 @@ MonoBehaviour:
   cellColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
   scenery: {fileID: 0}
   keySounds:
-  - {fileID: 8300000, guid: 49c1a34ba6d23ec49acbeff8d4a21eac, type: 3}
-  - {fileID: 8300000, guid: f3e6e2d162780484aa383c3901b4f3d4, type: 3}
-  - {fileID: 8300000, guid: 2e984f777f734a140becd62796784d63, type: 3}
-  - {fileID: 8300000, guid: a72ab3e203299cc42a081572e8dd5e97, type: 3}
-  - {fileID: 8300000, guid: 08e24579c58d6334da1fd92eac560f50, type: 3}
-  - {fileID: 8300000, guid: 0bf9db6879da7c4448146316a01e3fba, type: 3}
-  wrongSound: {fileID: 8300000, guid: ba53eabfbe7af4745b3dcf77b019dc00, type: 3}
-  confirmSound: {fileID: 8300000, guid: 0089b1bcd15cd6a4a90d3722677a6d91, type: 3}
-  undoSound: {fileID: 8300000, guid: b04ccbc2573616b4cadec03a00714647, type: 3}
+  - {fileID: 8300000, guid: 8cd85d4b53fc6734d8bb299fdda70f64, type: 3}
+  wrongSound: {fileID: 8300000, guid: 0274e9f61ba6526489c751e4385b1671, type: 3}
+  confirmSound: {fileID: 8300000, guid: 67930530f662334488feaff0ac7568b5, type: 3}
+  undoSound: {fileID: 8300000, guid: 5ef0ee22fa5d3f5409d854d50f09af91, type: 3}
   volume: 0.8
   pitchJitter: 0.06
