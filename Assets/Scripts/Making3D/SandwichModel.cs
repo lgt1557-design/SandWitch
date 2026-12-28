@@ -145,6 +145,13 @@ public class SandwichModel : MonoBehaviour
             same++;
         if (same == floating.Count && same == wanted.Count)
             return;
+        if (IsOneLess(wanted, same))
+        {
+            RemovePiece(floating[same]);
+            floating.RemoveAt(same);
+            Relayout(snap: false);
+            return;
+        }
 
         for (int i = floating.Count - 1; i >= same; i--)
             RemovePiece(floating[i]);
@@ -164,6 +171,17 @@ public class SandwichModel : MonoBehaviour
         List<IngredientData> kinds = FloatKinds();
         for (int i = same; i < floating.Count; i++)
             floating[i].Transform.localPosition = FloatPosition(floating[i], kinds);   // 새로 뜬 것은 제자리에서 나타난다
+    }
+
+    // 가운데에서 하나만 빠졌나 (틀린 재료만 지우기). 그러면 나머지는 다시 띄우지 않는다.
+    private bool IsOneLess(IReadOnlyList<IngredientData> wanted, int gone)
+    {
+        if (wanted.Count != floating.Count - 1)
+            return false;
+        for (int i = gone; i < wanted.Count; i++)
+            if (floating[i + 1].Ingredient != wanted[i])
+                return false;
+        return true;
     }
 
     // Enter: 떠 있는 재료가 아래 층부터 아주 짧은 시간차로 한꺼번에 떨어진다. close면 이어서 위 빵이 덮인다.

@@ -18,6 +18,8 @@ CBUFFER_START(UnityPerMaterial)
     half _GlossSize;
     half4 _OutlineColor;
     float _OutlineWidth;
+    half _Gray;
+    half4 _Paint;
 #ifdef TOON_BITTEN
     float4 _BiteAlong;
     float4 _BiteAcross;
@@ -92,6 +94,8 @@ half4 Frag(Varyings i) : SV_Target
     half3 color = lerp(shade, bright, lit) * _BaseColor.rgb;
     half shine = dot(n, SafeNormalize(light.direction + GetWorldSpaceNormalizeViewDir(i.positionWS)));
     color += smoothstep(1 - _GlossSize, 1 - _GlossSize * 0.5, shine) * _Gloss * lit;
+    color = lerp(color, dot(color, half3(0.3, 0.59, 0.11)).xxx, _Gray);
+    color = lerp(color, _Paint.rgb, _Paint.a);
     return half4(color, 1);
 }
 

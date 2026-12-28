@@ -66,6 +66,9 @@ public class MakingController : MonoBehaviour
     // 손을 뗀다: 주문서와 조리대는 그대로 보이고, 키·Backspace·Enter만 받지 않는다. 플레이테스트의 안내가 떠 있는 동안 쓴다.
     public bool HandsOff { get; set; }
 
+    // 켜면 Backspace가 틀린 재료만 하나씩 뺀다. 맞게 넣은 것은 그대로이고, 틀린 것이 없으면 아무 일도 없다. (끝없는 배고픔)
+    public bool EraseWrongOnly { get; set; }
+
     private bool justBlocked;   // 방패가 막은 바로 뒤. 버릇대로 친 Backspace가 멀쩡한 재료를 지우지 않게 한 번 넘긴다
 
     // Backspace로 재료 하나를 실제로 지웠다. 지울 것이 없으면 알리지 않는다.
@@ -263,6 +266,17 @@ public class MakingController : MonoBehaviour
         if (!IsInZone || HandsOff || station.Current == null)
             return;
 
+        if (EraseWrongOnly)
+        {
+            int removed = station.Session.RemoveLastWrong();
+            if (removed >= 0)
+            {
+                station.Current.UndoAt(removed);
+                ShowUndone();
+            }
+            return;
+        }
+
         if (justBlocked)
         {
             justBlocked = false;
@@ -273,11 +287,16 @@ public class MakingController : MonoBehaviour
         if (station.Session.RemoveLast())
         {
             station.Current.Undo();
-            currentGrid.Undo();
-            RefreshGrid();
-            IngredientUndone?.Invoke();
-            BreakCombo();
+            ShowUndone();
         }
+    }
+
+    private void ShowUndone()
+    {
+        currentGrid.Undo();
+        RefreshGrid();
+        IngredientUndone?.Invoke();
+        BreakCombo();
     }
 
     private void OnEnter()

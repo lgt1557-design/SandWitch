@@ -82,6 +82,21 @@ public class WorkSession
         return true;
     }
 
+    // 가장 최근에 잘못 넣은 것 하나만 지운다. 맞게 넣은 것은 그대로다. 지운 자리를 돌려주고, 틀린 것이 없으면 -1.
+    // 틀린 것은 순서를 세지 않으므로(Evaluate) 가운데에서 빼도 나머지의 맞고 틀림은 바뀌지 않는다.
+    public int RemoveLastWrong()
+    {
+        if (IsSubmitted)
+            return -1;
+        Evaluate();
+        int index = wrong.LastIndexOf(true);
+        if (index < 0 || !buffer.RemoveAt(index))
+            return -1;
+        entries.RemoveAt(index);
+        version++;
+        return index;
+    }
+
     // 방금 넣은 것이 없던 일이 된다 (방패가 막았다). Backspace로 세지 않으므로 판정도 깎이지 않는다. 틀린 횟수(기록용)에는 남는다.
     public void CancelLast()
     {

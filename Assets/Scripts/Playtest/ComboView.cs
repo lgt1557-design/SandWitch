@@ -19,6 +19,8 @@ public class ComboView : MonoBehaviour
     [SerializeField, Min(2)] private int goldFrom = 10;
     [Tooltip("종이의 왼쪽 아래 끝에서 도장 한가운데까지")]
     [SerializeField] private Vector2 tagOffset = new Vector2(66f, -62f);  // TODO(임시)
+    [Tooltip("종이를 걸지 않을 때(조리대가 주문서): 도마 위의 도장 한가운데 (화면 가운데가 0)")]
+    [SerializeField] private Vector2 onBoard = new Vector2(200f, -122f);  // TODO(임시)
     [SerializeField, Min(1f)] private float tagSize = 108f;               // TODO(임시)
     [SerializeField] private Color redColor = new Color(0.69f, 0.227f, 0.18f);
     [SerializeField] private Color paperColor = new Color(0.969f, 0.918f, 0.796f);
@@ -48,13 +50,15 @@ public class ComboView : MonoBehaviour
 
     private RectTransform tag;
     private CanvasGroup tagGroup;
+    private readonly Image[] strings = new Image[2];
     private RectTransform stamp;
     private Image rim;
     private Image face;
     private Text number;
     private Text label;
     private Image glow;
-    private Texture2D glowTexture;
+    private Sprite paperGlow;    // 종이 둘레
+    private Sprite stampGlow;    // 도마 위의 도장 둘레
     private AudioSource source;
     private float lostBright;   // 끊기는 순간의 금빛 밝기
     private float lostLeft;     // 꺼지는 중이면 1에서 0으로
@@ -73,7 +77,7 @@ public class ComboView : MonoBehaviour
         tagGroup = tag.gameObject.AddComponent<CanvasGroup>();
         tagGroup.blocksRaycasts = false;
         for (int side = -1; side <= 1; side += 2)
-            TempUi.CreateImage(tag, "String", new Vector2(side * tagSize * 0.18f, tagSize * 0.5f), new Vector2(4f, 26f), stringColor);
+            strings[(side + 1) / 2] = TempUi.CreateImage(tag, "String", new Vector2(side * tagSize * 0.18f, tagSize * 0.5f), new Vector2(4f, 26f), stringColor);
         stamp = TempUi.CreateImage(tag, "Stamp", Vector2.zero, Vector2.zero, Color.clear).rectTransform;
         rim = UiArt.NewPicture(stamp, "Rim", Vector2.zero, Vector2.one * tagSize, TempUi.Circle);
         face = UiArt.NewPicture(stamp, "Face", Vector2.zero, Vector2.one * (tagSize - 12f), TempUi.Circle);
@@ -87,7 +91,9 @@ public class ComboView : MonoBehaviour
         // 종이 뒤에 있어야 해서 주문서 쪽에 둔다
         glow = TempUi.CreateImage(ticket.transform, "ComboGlow", Vector2.zero, Vector2.zero, Color.clear);
         glow.transform.SetAsFirstSibling();
-        UiArt.Slice(glow, MakeGlow());
+        paperGlow = MakeGlow(glowWidth + 4f, 1f);   // 종이의 그림이 네모보다 조금 작다
+        stampGlow = MakeGlow(GlowPixels / 2f, 2f);
+        UiArt.Slice(glow, paperGlow);
         controller.ZoneSubmitted += Follow;
         controller.ComboBroken += Break;
         controller.KeyJudged += Shielded;
@@ -102,11 +108,13 @@ public class ComboView : MonoBehaviour
             controller.KeyJudged -= Shielded;
         }
         Still();
-        if (glowTexture == null)
-            return;
-        if (glow != null)
-            Destroy(glow.sprite);
-        Destroy(glowTexture);
+        foreach (Sprite sprite in new[] { paperGlow, stampGlow })
+        {
+            if (sprite == null)
+                continue;
+            Destroy(sprite.texture);
+            Destroy(sprite);
+        }
     }
 
     private Text NewText(string textName, float y, int size)
@@ -204,7 +212,8 @@ public class ComboView : MonoBehaviour
         }
 
         RectTransform paper = ticket.Paper;
-        bool open = paper.gameObject.activeInHierarchy;
+        bool board = ticket.Hidden;
+        bool open = board || paper.gameObject.activeInHierarchy;
         float bright = playing ? BrightAt(shownCombo) : 0f;
         lostLeft = playing ? Mathf.MoveTowards(lostLeft, 0f, Time.deltaTime / glowOutSeconds) : 0f;
         Color light = glowColor;
@@ -217,29 +226,41 @@ public class ComboView : MonoBehaviour
         if (!open)
             return;   // 주문이 바뀌는 사이: 도장은 있던 자리에 둔다
 
+        glow.color = new Color(light.r, light.g, light.b, bright);
+        foreach (Image line in strings)
+            line.enabled = !board;
+        glow.sprite = board ? stampGlow : paperGlow;
+        glow.type = board ? Image.Type.Simple : Image.Type.Sliced;
+        if (board)
+        {
+            // 도마 위: 금빛은 도장 둘레에만. 통의 "지금 칠 키" 빛과 헷갈리지 않게 한다
+            tag.anchoredPosition = onBoard + Vector2.down * fallen;
+            glow.transform.SetPositionAndRotation(transform.TransformPoint(onBoard), Quaternion.identity);
+            glow.rectTransform.sizeDelta = Vector2.one * (tagSize + glowWidth * 3f);
+            return;
+        }
+
         // 떨어지는 동안에도 지금 주문서의 아래에서부터 잰다. 새 주문서가 더 길어도 재료를 가리지 않는다
         paper.GetWorldCorners(corners);
         tag.anchoredPosition = (Vector2)transform.InverseTransformPoint(corners[0]) + tagOffset + Vector2.down * fallen;
-        glow.color = new Color(light.r, light.g, light.b, bright);
         glow.transform.SetPositionAndRotation(paper.TransformPoint(paper.rect.center), paper.rotation);
         glow.rectTransform.sizeDelta = paper.rect.size + Vector2.one * glowWidth * 2f;
     }
 
-    // 가장자리로 갈수록 옅어지는 네모. 테두리는 그대로 두고 가운데만 늘려 쓴다.
-    private Sprite MakeGlow()
+    // 가장자리로 갈수록 옅어지는 네모. 테두리는 그대로 두고 가운데만 늘려 쓴다. 테두리(edge)가 그림의 절반이면 동그라미가 된다.
+    private static Sprite MakeGlow(float edge, float strength)
     {
-        glowTexture = new Texture2D(GlowPixels, GlowPixels, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var texture = new Texture2D(GlowPixels, GlowPixels, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         var pixels = new Color[GlowPixels * GlowPixels];
-        float edge = glowWidth + 4f;   // 종이의 그림이 네모보다 조금 작다
         for (int y = 0; y < GlowPixels; y++)
             for (int x = 0; x < GlowPixels; x++)
             {
                 var outside = new Vector2(Mathf.Max(0f, edge - Mathf.Min(x + 0.5f, GlowPixels - x - 0.5f)), Mathf.Max(0f, edge - Mathf.Min(y + 0.5f, GlowPixels - y - 0.5f)));
-                float near = Mathf.Clamp01(1f - outside.magnitude / edge);
+                float near = Mathf.Clamp01((1f - outside.magnitude / edge) * strength);
                 pixels[y * GlowPixels + x] = new Color(1f, 1f, 1f, near * near);
             }
-        glowTexture.SetPixels(pixels);
-        glowTexture.Apply();
-        return Sprite.Create(glowTexture, new Rect(0f, 0f, GlowPixels, GlowPixels), Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect, Vector4.one * (GlowPixels / 2f - 1f));
+        texture.SetPixels(pixels);
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0f, 0f, GlowPixels, GlowPixels), Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect, Vector4.one * (GlowPixels / 2f - 1f));
     }
 }

@@ -16,6 +16,8 @@ Shader "Sandwich/Toon Prop"
         _GlossSize("윤기의 크기", Range(0.001, 0.3)) = 0.06
         _OutlineColor("외곽선 색", Color) = (0.22, 0.11, 0.07, 1)
         _OutlineWidth("외곽선 굵기 (1080p 픽셀)", Range(0, 8)) = 1.6
+        [HideInInspector] _Gray("색을 뺀 정도 (조리대 주문서)", Range(0, 1)) = 0
+        [HideInInspector] _Paint("덧칠할 색, 알파가 세기 (조리대 주문서)", Color) = (0, 0, 0, 0)
     }
 
     SubShader

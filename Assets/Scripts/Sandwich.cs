@@ -149,13 +149,16 @@ public class Sandwich
     public void DropSoldOutSide(IngredientData side) => Order = Order.WithoutSide(side);
 
     // Backspace: 떠 있는 재료 중 마지막 하나를 꺼낸 곳으로 되돌린다.
-    public bool Undo()
+    public bool Undo() => UndoAt(floating.Count - 1);
+
+    // 떠 있는 재료 중 index번째 하나를 꺼낸 곳으로 되돌린다.
+    public bool UndoAt(int index)
     {
-        if (floating.Count == 0)
+        if (index < 0 || index >= floating.Count)
             return false;
 
-        PlacedIngredient last = floating[floating.Count - 1];
-        floating.RemoveAt(floating.Count - 1);
+        PlacedIngredient last = floating[index];
+        floating.RemoveAt(index);
 
         if (last.FromReservation)
             reservedLeft[last.Bin] += 1;

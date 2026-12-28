@@ -31,6 +31,17 @@ public class TypingBuffer
         return true;
     }
 
+    // index번째 키 하나를 지운다 (틀린 것만 골라 지우기). RemoveLast와 같이 센다.
+    public bool RemoveAt(int index)
+    {
+        if (!AllowBackspace || index < 0 || index >= entries.Count)
+            return false;
+
+        entries.RemoveAt(index);
+        BackspaceCount++;
+        return true;
+    }
+
     // 마지막 키가 없던 일이 된다 (방패가 막았다). 지운 것으로 세지 않는다.
     public void CancelLast()
     {

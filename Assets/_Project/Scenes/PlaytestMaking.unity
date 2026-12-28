@@ -14408,6 +14408,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
     - target: {fileID: 2831347580039684149, guid: bdbf71d757ecda2478cb644f929a6c2d, type: 3}
+      propertyPath: keyCap
+      value: 
+      objectReference: {fileID: 21300000, guid: 05ed8255afc0ffc4b853b228a8ce74d6, type: 3}
+    - target: {fileID: 2831347580039684149, guid: bdbf71d757ecda2478cb644f929a6c2d, type: 3}
       propertyPath: foodLook
       value: 
       objectReference: {fileID: 11400000, guid: 60a1ae8062a425c4d871bc89ba3eab2c, type: 2}
@@ -15296,6 +15300,10 @@ PrefabInstance:
       propertyPath: font
       value: 
       objectReference: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+    - target: {fileID: 4997446936843090223, guid: 98f9f5259dcbb4042b891a326eddd2da, type: 3}
+      propertyPath: keyCap
+      value: 
+      objectReference: {fileID: 21300000, guid: 05ed8255afc0ffc4b853b228a8ce74d6, type: 3}
     - target: {fileID: 4997446936843090223, guid: 98f9f5259dcbb4042b891a326eddd2da, type: 3}
       propertyPath: foodLook
       value: 
@@ -16889,6 +16897,7 @@ RectTransform:
   - {fileID: 1134236866}
   - {fileID: 2039941728}
   - {fileID: 1536196256}
+  - {fileID: 929323363}
   - {fileID: 442756708}
   - {fileID: 1676403116}
   - {fileID: 598471580}
@@ -27704,6 +27713,7 @@ MonoBehaviour:
   showFrom: 2
   goldFrom: 10
   tagOffset: {x: 66, y: -62}
+  onBoard: {x: 200, y: -122}
   tagSize: 108
   redColor: {r: 0.69, g: 0.227, b: 0.18, a: 1}
   paperColor: {r: 0.969, g: 0.918, b: 0.796, a: 1}
@@ -59248,6 +59258,69 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 927549404}
   m_Mesh: {fileID: -5643374019591035744, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &929323362
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 929323363}
+  - component: {fileID: 929323364}
+  m_Layer: 0
+  m_Name: CounterOrder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &929323363
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 929323362}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &929323364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 929323362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69c30195e1c9ff24099b5db10db05196, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CounterOrderView
+  run: {fileID: 1868614930}
+  controller: {fileID: 1913917038}
+  ticket: {fileID: 1536196257}
+  counters:
+  - {fileID: 228391249}
+  - {fileID: 230927227}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  menuPosition: {x: 690, y: -122}
+  erasePosition: {x: 355, y: -48}
+  inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
+  eraseColor: {r: 0.76, g: 0.16, b: 0.1, a: 1}
+  shield: {fileID: 21300000, guid: 7cd7bae2da2bd154487fea1d6cfec3fb, type: 3}
+  shieldSize: 0.95
+  shieldSeconds: 0.65
 --- !u!1 &932109298
 GameObject:
   m_ObjectHideFlags: 0
@@ -130856,6 +130929,7 @@ MonoBehaviour:
   verdictText: {fileID: 1408501854}
   verdictUnder: {fileID: 1536196257}
   verdictOffset: {x: 136, y: -6}
+  verdictOnBoard: {x: 262, y: -78}
   feel: {fileID: 1536196258}
   comboText: {fileID: 0}
   statusText: {fileID: 210595860}

@@ -60,6 +60,7 @@ public class TicketView : MonoBehaviour
     private TMP_Text titleText;
     private TMP_Text numberText;
     private GameObject rope;
+    private GameObject clip;
     private Sprite arrowSprite;
     private WorkSession shownSession;
     private int shownVersion = -1;
@@ -78,6 +79,21 @@ public class TicketView : MonoBehaviour
     public RectTransform Paper => paper;
     public RectTransform LastIcon { get; private set; }   // 마지막에 넣은 재료의 칸. 넣은 것이 없으면 null
     public Vector2 Nudge { get; set; }   // 종이를 제자리에서 이만큼 벗어나 그린다 (TicketFeel의 흔들림)
+
+    // 켜면 종이를 걸지 않는다. 조리대가 주문서 노릇을 할 때 (CounterOrderView)
+    public bool Hidden
+    {
+        get => hidden;
+        set
+        {
+            if (hidden == value)
+                return;
+            hidden = value;
+            clip.SetActive(!hidden);
+            tailChanged = true;   // 다시 그린다
+        }
+    }
+    private bool hidden;
 
     // 지금 이 작업의 주문서를 보여 주고 있나
     public bool Shows(WorkSession session) => session != null && session == shownSession;
@@ -157,7 +173,7 @@ public class TicketView : MonoBehaviour
         body.SetParent(paper, false);
         AddLineLayout(body);
 
-        Image clip = art.NewClip(transform, Vector2.zero);
+        clip = art.NewClip(transform, Vector2.zero).gameObject;
         var clipRect = (RectTransform)clip.transform;
         clipRect.anchorMin = clipRect.anchorMax = new Vector2(0.5f, 1f);
         clipRect.pivot = new Vector2(0.5f, 1f);
@@ -191,8 +207,8 @@ public class TicketView : MonoBehaviour
         shownSession = session;
         shownVersion = version;
 
-        paper.gameObject.SetActive(session != null);
-        if (session != null)
+        paper.gameObject.SetActive(session != null && !hidden);
+        if (session != null && !hidden)
             Rebuild(station, session);
     }
 

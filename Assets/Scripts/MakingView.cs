@@ -22,6 +22,8 @@ public class MakingView : MonoBehaviour
     [SerializeField] private TicketView verdictUnder;
     [Tooltip("종이의 왼쪽 아래 끝에서 판정 글자의 왼쪽 위 끝까지. 왼쪽에는 콤보 도장이 매달린다")]
     [SerializeField] private Vector2 verdictOffset = new Vector2(136f, -6f);   // TODO(임시)
+    [Tooltip("종이를 걸지 않을 때(조리대가 주문서): 도마 위에서 판정 글자의 왼쪽 위 끝 (화면 가운데가 0)")]
+    [SerializeField] private Vector2 verdictOnBoard = new Vector2(262f, -78f);   // TODO(임시)
     [Tooltip("넣으면 조리대를 빨리 끝낼수록 Great 글자가 크게 튄다. 비우면 늘 같다")]
     [SerializeField] private TicketFeel feel;
     [Tooltip("비우면 콤보를 글자로 안 쓴다 (플레이테스트는 주문서에 매달린 도장이 대신한다)")]
@@ -102,11 +104,18 @@ public class MakingView : MonoBehaviour
     // 주문서가 다시 그려진 뒤에 자리를 맞춘다.
     private void LateUpdate()
     {
-        if (verdictUnder == null || !verdictUnder.Paper.gameObject.activeInHierarchy)
+        if (verdictUnder == null || (!verdictUnder.Hidden && !verdictUnder.Paper.gameObject.activeInHierarchy))
             return;
-        verdictUnder.Paper.GetWorldCorners(paperCorners);
         RectTransform rect = verdictText.rectTransform;
-        rect.localPosition = (Vector2)rect.parent.InverseTransformPoint(paperCorners[0]) + verdictOffset;
+        if (verdictUnder.Hidden)
+        {
+            rect.localPosition = verdictOnBoard;
+        }
+        else
+        {
+            verdictUnder.Paper.GetWorldCorners(paperCorners);
+            rect.localPosition = (Vector2)rect.parent.InverseTransformPoint(paperCorners[0]) + verdictOffset;
+        }
         if (burst != null)
             burst.transform.localPosition = rect.localPosition + new Vector3(verdictText.preferredWidth / 2f, -rect.rect.height / 2f);
     }

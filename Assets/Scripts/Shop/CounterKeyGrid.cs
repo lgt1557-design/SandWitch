@@ -35,6 +35,23 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     [SerializeField] private Color blockedColor = new Color(0.35f, 0.75f, 1f);   // TODO(임시)
     [SerializeField, Min(0.01f)] private float blockedSeconds = 0.35f;           // TODO(임시)
 
+    [Header("조리대가 주문서일 때 통의 모습 (CounterOrderView가 정해 준다)")]
+    [Tooltip("치면 안 되는 통")]
+    [SerializeField] private BinLook offLook = new BinLook { tint = new Color(0.24f, 0.24f, 0.24f), gray = 0.9f };      // TODO(임시)
+    [Tooltip("칠 통이지만 아직 차례가 아니다")]
+    [SerializeField] private BinLook laterLook = new BinLook { tint = new Color(1.05f, 1.05f, 1.05f), gray = 1f, wood = new Color(0.62f, 0.62f, 0.62f, 0.7f) };   // TODO(임시)
+    [Tooltip("지금 칠 통")]
+    [SerializeField] private BinLook nowLook = new BinLook { tint = new Color(1.1f, 1.1f, 1.1f) };   // TODO(임시)
+    [Tooltip("잘못 넣은 통")]
+    [SerializeField] private BinLook wrongLook = new BinLook { tint = Color.white, wood = new Color(1f, 0.12f, 0.06f, 0.92f), food = new Color(0.9f, 0.08f, 0.04f, 0.5f) };   // TODO(임시)
+    [Tooltip("맞는 키를 누른 통이 번쩍이는 색과 시간")]
+    [SerializeField] private Color rightFlash = new Color(1f, 1f, 1f, 0.75f);        // TODO(임시)
+    [SerializeField, Min(0.01f)] private float rightFlashSeconds = 0.14f;            // TODO(임시)
+    [Tooltip("지금 칠 통의 테두리")]
+    [SerializeField] private Color nowFrameColor = new Color(1f, 0.85f, 0.2f);
+    [Tooltip("키캡 그림 (흰색)")]
+    [SerializeField] private Sprite keyCap;
+
     [Header("글자")]
     [Tooltip("키 글자와 재료 이름의 글꼴. 비우면 기본 글꼴")]
     [SerializeField] private Font font;
@@ -49,6 +66,20 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     private const float MaxNameWidth = 108f;   // 재료 이름의 최대 너비 (LabelSize 기준)
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
+    private static readonly int GrayId = Shader.PropertyToID("_Gray");
+    private static readonly int PaintId = Shader.PropertyToID("_Paint");
+
+    // 통을 어떻게 물들이나. 나무와 재료에 따로 덧칠한다 (알파가 세기)
+    [System.Serializable]
+    private class BinLook
+    {
+        public Color tint = Color.white;
+        [Range(0f, 1f)] public float gray;
+        public Color wood = Color.clear;
+        public Color food = Color.clear;
+    }
+    private static readonly BinLook PlainLook = new BinLook();
+
     private class Slot
     {
         public Transform Bin;
@@ -62,6 +93,11 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         public Renderer FoodRenderer;
         public MeshFilter FoodMesh;     // foodLook을 쓸 때: 통에 든 재료에 맞춰 모양을 바꾼다
         public RectTransform Label;
+        public Text KeyText;
+        public BinKeyCap Cap;
+        public BinLamps Lamps;
+        public BinLight Light;          // 조리대가 주문서일 때 무엇을 알리나. 아니면 None
+        public Color FoodTint = Color.white;
         public Text NameText;
         public Text AmountText;
         public bool Open = true;
@@ -230,7 +266,9 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
                 TypingMeter.Active.Record(right);
         }
         DOTween.Kill(slot);   // 앞서 틀린 표시가 남아 있으면 멈춘다
-        if (right)
+        if (right && slot.Light != BinLight.None)
+            Flare(slot, rightFlash, rightFlashSeconds);
+        else if (right)
             ClearTint(slot);
         else
             Flare(slot, wrongColor, wrongSeconds);
@@ -248,6 +286,29 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         }
         DOTween.Kill(slot);
         Flare(slot, blockedColor, blockedSeconds);
+    }
+
+    // 조리대가 주문서일 때 통 하나의 모습과 불. 닫힌 칸은 그대로 둔다.
+    public void Light(Key key, BinSign sign)
+    {
+        if (!slots.TryGetValue(key, out Slot slot) || (!slot.Open && sign.Light != BinLight.None))
+            return;
+        slot.Lamps.Show(sign);
+        if (slot.Light == sign.Light)
+            return;
+        slot.Light = sign.Light;
+        bool plain = sign.Light == BinLight.None;
+        slot.NameText.enabled = plain;   // 이름은 불과 자리가 겹치고, 색으로 이미 알 수 있다
+        slot.KeyText.enabled = plain;
+        slot.Cap.Show(sign.Light);
+        if (!DOTween.IsTweening(slot))   // 번쩍이는 중이면 끝날 때 이 모습이 된다
+            ClearTint(slot);
+    }
+
+    public void ClearLights()
+    {
+        foreach (Key key in slots.Keys)
+            Light(key, default);
     }
 
     public void Confirm()
@@ -330,22 +391,69 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
 
     private void Flare(Slot slot, Color from, float seconds)
     {
-        DOVirtual.Color(from, Color.white, seconds, color => Tint(slot, color))
+        Color to = slot.Light == BinLight.None ? Color.white : new Color(from.r, from.g, from.b, 0f);
+        DOVirtual.Color(from, to, seconds, color => Tint(slot, color))
                  .SetTarget(slot)
                  .OnComplete(() => ClearTint(slot));
     }
 
     private void Tint(Slot slot, Color color)
     {
+        if (slot.Light != BinLight.None)
+        {
+            Paint(slot, color);
+            return;
+        }
+        tintBlock.Clear();
         tintBlock.SetColor(BaseColorId, color);
         foreach (Renderer wood in slot.Wood)
             wood.SetPropertyBlock(tintBlock);
     }
 
-    private static void ClearTint(Slot slot)
+    private void ClearTint(Slot slot) => Paint(slot, Color.clear);
+
+    private BinLook LookOf(BinLight light) => light switch
     {
+        BinLight.Off => offLook,
+        BinLight.Later => laterLook,
+        BinLight.Now => nowLook,
+        BinLight.Wrong => wrongLook,
+        _ => PlainLook
+    };
+
+    // 통의 나무와 재료를 지금 모습대로 칠하고, 그 위에 번쩍임(알파가 세기)을 얹는다.
+    private void Paint(Slot slot, Color flash)
+    {
+        BinLook look = LookOf(slot.Light);
         foreach (Renderer wood in slot.Wood)
-            wood.SetPropertyBlock(null);
+        {
+            if (slot.Light == BinLight.None)
+                wood.SetPropertyBlock(null);
+            else
+                PaintOne(wood, look, look.tint, Over(look.wood, flash));
+        }
+        if (slot.FoodRenderer != null)
+            PaintOne(slot.FoodRenderer, look, look.tint * slot.FoodTint, Over(look.food, flash * new Color(1f, 1f, 1f, 0.5f)));
+    }
+
+    private void PaintOne(Renderer target, BinLook look, Color tint, Color paint)
+    {
+        tintBlock.Clear();
+        tintBlock.SetColor(BaseColorId, tint);
+        tintBlock.SetFloat(GrayId, look.gray);
+        tintBlock.SetColor(PaintId, paint);
+        target.SetPropertyBlock(tintBlock);
+    }
+
+    // 아래 칠 위에 위 칠을 겹친 색
+    private static Color Over(Color below, Color above)
+    {
+        float alpha = above.a + below.a * (1f - above.a);
+        if (alpha <= 0f)
+            return Color.clear;
+        Color mixed = (above * above.a + below * (below.a * (1f - above.a))) / alpha;
+        mixed.a = alpha;
+        return mixed;
     }
 
     private void ShowFood(IngredientBin bin)
@@ -361,8 +469,9 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
             if (show)
             {
                 slot.FoodRenderer.sharedMaterial = foodLook.MaterialOf(look);
-                tintBlock.SetColor(BaseColorId, look.tint);
-                slot.FoodRenderer.SetPropertyBlock(tintBlock);
+                slot.FoodTint = look.tint;
+                if (!DOTween.IsTweening(slot))
+                    ClearTint(slot);
             }
         }
         slot.Food.SetActive(show);
@@ -482,9 +591,12 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         float labelScale = TypingKeyLayout.LabelScale(key);
         Text keyText = CreateText("KeyText", Mathf.RoundToInt(keySize * labelScale), TextAnchor.UpperLeft);
         keyText.text = TypingKeyLayout.Label(key);
+        slot.KeyText = keyText;
         keyText.alignByGeometry = labelScale > 1f;   // 기호도 통 왼쪽 위 모서리에 붙게
         slot.NameText = CreateText("NameText", NameSize, TextAnchor.LowerCenter);
         slot.AmountText = CreateText("AmountText", 24, TextAnchor.UpperRight);
+        slot.Cap = new BinKeyCap(slot.Label, LabelSize, TypingKeyLayout.Label(key), labelScale, keyCap, font, nowFrameColor);
+        slot.Lamps = new BinLamps(slot.Label, LabelSize, font);
         go.SetActive(false);
 
         Text CreateText(string textName, int size, TextAnchor anchor)
