@@ -441,6 +441,37 @@ MonoBehaviour:
   player: {fileID: 1891894410}
   follow: 18
   leftover: 0.25
+--- !u!1 &106313418
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 106313419}
+  m_Layer: 0
+  m_Name: Way_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &106313419
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106313418}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.1499996, y: 0.05, z: -0.62000084}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1396033955}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &123578147
 GameObject:
   m_ObjectHideFlags: 0
@@ -893,7 +924,7 @@ Transform:
   m_GameObject: {fileID: 223326179}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.05, z: -1.7000027}
+  m_LocalPosition: {x: -1.1499996, y: 0.05, z: -1.7000027}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4004,7 +4035,7 @@ Transform:
   m_GameObject: {fileID: 775473084}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.05, z: -1.7000027}
+  m_LocalPosition: {x: -1.1499996, y: 0.05, z: -1.7000027}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4462,7 +4493,7 @@ Transform:
   m_GameObject: {fileID: 922628056}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.05, z: -1.7000027}
+  m_LocalPosition: {x: -1.1499996, y: 0.05, z: -1.7000027}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4516,36 +4547,28 @@ MonoBehaviour:
   seats: {fileID: 995680609}
   looks:
   - id: regular
-    prefab: {fileID: 7354309667740350542, guid: f27ddbd7bc98dd24997fc20ad0af6dd0, type: 3}
+    prefabs:
+    - {fileID: 1215640147225584666, guid: 045a8224a8dad094f822719997c87284, type: 3}
+    - {fileID: 2453509519943348084, guid: b3c735a6024300343b2a6727610514c5, type: 3}
+    - {fileID: 4688626691218741628, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
     scale: 1
-    height: 2
+    height: 1.35
     walk: Walk
-    stand: Idle
-    sitHeight: -0.38
-    clothes:
-    - {r: 0.45, g: 0.6, b: 0.95, a: 1}
-    - {r: 0.5, g: 0.85, b: 0.5, a: 1}
-    - {r: 0.95, g: 0.8, b: 0.4, a: 1}
-    without:
-    - Cloth_Hero_Apron
+    sitHeight: 0
   - id: squirrel
-    prefab: {fileID: 6385378943348433032, guid: 5d0919f5a20f77744a14c3fef1d897b2, type: 3}
+    prefabs:
+    - {fileID: 6385378943348433032, guid: 5d0919f5a20f77744a14c3fef1d897b2, type: 3}
     scale: 1.6
     height: 1.35
     walk: Run
-    stand: 
     sitHeight: 0.4
-    clothes: []
-    without: []
   - id: mole
-    prefab: {fileID: 1271470582682504443, guid: b58ef6307d1d1b54e8e809813283665a, type: 3}
+    prefabs:
+    - {fileID: 1271470582682504443, guid: b58ef6307d1d1b54e8e809813283665a, type: 3}
     scale: 1.6
     height: 1.35
     walk: Walk
-    stand: 
     sitHeight: 0.4
-    clothes: []
-    without: []
   wayIn:
   - {fileID: 1494306678}
   - {fileID: 456880308}
@@ -4610,14 +4633,17 @@ MonoBehaviour:
     dish: {fileID: 503842136}
     way:
     - {fileID: 775473085}
+    - {fileID: 106313419}
   - sit: {fileID: 1517320778}
     dish: {fileID: 1216286716}
     way:
     - {fileID: 922628057}
+    - {fileID: 1083599148}
   - sit: {fileID: 773296461}
     dish: {fileID: 1307992374}
     way:
     - {fileID: 223326180}
+    - {fileID: 1137561719}
   - sit: {fileID: 1062964013}
     dish: {fileID: 529264218}
     way:
@@ -4760,6 +4786,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 267187633}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1083599147
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1083599148}
+  m_Layer: 0
+  m_Name: Way_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1083599148
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1083599147}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.1499996, y: 0.05, z: -0.62000084}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1778365877}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1088678986
 GameObject:
   m_ObjectHideFlags: 0
@@ -4822,6 +4879,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 265520492}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1137561718
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1137561719}
+  m_Layer: 0
+  m_Name: Way_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1137561719
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1137561718}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.1499996, y: 0.05, z: -0.62000084}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1178509388}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1178509387
 GameObject:
   m_ObjectHideFlags: 0
@@ -4854,6 +4942,7 @@ Transform:
   - {fileID: 773296461}
   - {fileID: 1307992374}
   - {fileID: 223326180}
+  - {fileID: 1137561719}
   m_Father: {fileID: 995680608}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1198753517
@@ -5526,6 +5615,7 @@ Transform:
   - {fileID: 1198753518}
   - {fileID: 503842136}
   - {fileID: 775473085}
+  - {fileID: 106313419}
   m_Father: {fileID: 995680608}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1408501851
@@ -6490,6 +6580,7 @@ Transform:
   - {fileID: 1517320778}
   - {fileID: 1216286716}
   - {fileID: 922628057}
+  - {fileID: 1083599148}
   m_Father: {fileID: 995680608}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1802178782

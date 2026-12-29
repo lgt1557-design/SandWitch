@@ -59,7 +59,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 628acb4683bfadd48a555b87e38cb9be, type: 3}
       insertIndex: -1
       addedObject: {fileID: 219831974383787462}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 628acb4683bfadd48a555b87e38cb9be, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 38465627580598303}
   m_SourcePrefab: {fileID: 100100000, guid: 628acb4683bfadd48a555b87e38cb9be, type: 3}
+--- !u!137 &1173579327204060350 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -2478856809122477933, guid: 628acb4683bfadd48a555b87e38cb9be, type: 3}
+  m_PrefabInstance: {fileID: 5607035359441396781}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &4688626691218741628 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 628acb4683bfadd48a555b87e38cb9be, type: 3}
@@ -87,3 +95,28 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &38465627580598303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4688626691218741628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79cfc78243d622f4692036567b5750fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestFigure
+  moves: {fileID: 219831974383787462}
+  body: {fileID: 1173579327204060350}
+  clothes:
+  - {fileID: 2100000, guid: 7a4dab8526bdf3c4a9986d372fa99cae, type: 2}
+  - {fileID: 2100000, guid: d3db8845c38aa304d8b1aa3062a484f5, type: 2}
+  - {fileID: 2100000, guid: 893127c474ac08b46990b1697e153593, type: 2}
+  normal: {fileID: 2800000, guid: 440a476568f340a42b3dd18554c8d316, type: 3}
+  happy: {fileID: 2800000, guid: b0a7d51d0c1b490469cf8b1739c7512d, type: 3}
+  angry: {fileID: 2800000, guid: b7a186a68cf4de144956cfeb051584f9, type: 3}
+  eat: {fileID: 2800000, guid: fb3ff4810ffb4a5419504edd8088ec32, type: 3}
+  sitFrom: {x: 0, y: -0.05, z: 0.22}
+  strideSpeed: 1.33
+  maxStride: 1.8

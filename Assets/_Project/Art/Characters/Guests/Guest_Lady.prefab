@@ -59,6 +59,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 063d4d6498a8e6748841008ddcc23fb4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4013520042229237001}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 063d4d6498a8e6748841008ddcc23fb4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6152804921935449069}
   m_SourcePrefab: {fileID: 100100000, guid: 063d4d6498a8e6748841008ddcc23fb4, type: 3}
 --- !u!1 &2453509519943348084 stripped
 GameObject:
@@ -87,3 +90,33 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &6152804921935449069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2453509519943348084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79cfc78243d622f4692036567b5750fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestFigure
+  moves: {fileID: 4013520042229237001}
+  body: {fileID: 7497935159513397634}
+  clothes:
+  - {fileID: 2100000, guid: b20ba325a583d154b9c582c50eac8ecd, type: 2}
+  - {fileID: 2100000, guid: b4f4455b0d2e2e148a544c6938c2892a, type: 2}
+  - {fileID: 2100000, guid: aa21d64899ea5d24e9f242e1f6792992, type: 2}
+  normal: {fileID: 2800000, guid: b3e1f80a3122ed840b7cff55605b5782, type: 3}
+  happy: {fileID: 2800000, guid: 6c2db187ac1f1ee4995dae0a0b0ead23, type: 3}
+  angry: {fileID: 2800000, guid: 8c255d94ecc29bc40a01a05d4dbdc3d6, type: 3}
+  eat: {fileID: 2800000, guid: de73b8c7de6d21c4eab4a34cb626350f, type: 3}
+  sitFrom: {x: 0, y: -0.05, z: 0.22}
+  strideSpeed: 1.33
+  maxStride: 1.8
+--- !u!137 &7497935159513397634 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -4124188452281701465, guid: 063d4d6498a8e6748841008ddcc23fb4, type: 3}
+  m_PrefabInstance: {fileID: 3372620223118971429}
+  m_PrefabAsset: {fileID: 0}

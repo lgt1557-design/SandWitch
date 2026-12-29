@@ -1,0 +1,71 @@
+using UnityEngine;
+
+// 손님 모델 하나의 옷, 표정, 동작. 모델에 딸린 값만 가지고, 언제 무엇을 할지는 LunchGuestsView가 정한다.
+public class GuestFigure : MonoBehaviour
+{
+    public enum Mood { Normal, Happy, Angry, Eat }
+
+    public const string SitDown = "SitDown", SitEat = "SitEat", StandUp = "StandUp", Angry = "Angry";   // AC_Guest의 상태 이름
+    private const string Walk = "Walk";
+    private const int FaceSlot = 1;   // 재질 0번은 몸, 1번은 얼굴
+    private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+
+    [SerializeField] private Animator moves;
+    [SerializeField] private SkinnedMeshRenderer body;
+    [Tooltip("갈아입는 옷 (몸 재질)")]
+    [SerializeField] private Material[] clothes = new Material[0];
+    [Header("표정")]
+    [SerializeField] private Texture normal;
+    [SerializeField] private Texture happy;
+    [SerializeField] private Texture angry;
+    [SerializeField] private Texture eat;
+    [Header("동작")]
+    [Tooltip("앉는 동작을 시작할 때 서 있을 곳. 앉는 자리(GuestSeats의 sit)에서 잰다. 앞으로 나와 서야 엉덩이가 의자 가운데에 닿는다")]
+    [SerializeField] private Vector3 sitFrom = new Vector3(0f, -0.05f, 0.22f);
+    [Tooltip("발이 미끄러지지 않는 걷기 빠르기(m/초)")]
+    [SerializeField, Min(0.1f)] private float strideSpeed = 1.33f;
+    [Tooltip("걷는 동작은 이 배까지만 빨라진다. 더 빨리 걸으면 발이 조금 미끄러지지만 다리가 떨려 보이지 않는다")]
+    [SerializeField, Min(1f)] private float maxStride = 1.8f;   // TODO(임시)
+
+    private MaterialPropertyBlock paint;
+    private Mood? shown;
+
+    public Vector3 SitFrom => sitFrom;
+
+    public void Wear(int number)
+    {
+        if (clothes.Length == 0)
+            return;
+        Material[] worn = body.sharedMaterials;
+        worn[0] = clothes[number % clothes.Length];
+        body.sharedMaterials = worn;
+    }
+
+    public void Show(Mood mood)
+    {
+        if (shown == mood)
+            return;
+        shown = mood;
+        paint ??= new MaterialPropertyBlock();
+        paint.SetTexture(BaseMapId, mood == Mood.Happy ? happy : mood == Mood.Angry ? angry : mood == Mood.Eat ? eat : normal);
+        body.SetPropertyBlock(paint, FaceSlot);
+    }
+
+    public void PlayWalk(float speed) => Play(Walk, Mathf.Min(speed / strideSpeed, maxStride));
+
+    // 동작을 시작하고, 한 번 하는 데 걸리는 시간(초)을 돌려준다
+    public float Play(string state)
+    {
+        Play(state, 1f);
+        foreach (AnimationClip clip in moves.runtimeAnimatorController.animationClips)
+            if (clip.name == state)
+                return clip.length;
+        return 0f;
+    }
+
+    private void Play(string state, float speed)
+    {
+        moves.speed = speed;
+        moves.CrossFadeInFixedTime(state, 0.1f);
+    }
+}

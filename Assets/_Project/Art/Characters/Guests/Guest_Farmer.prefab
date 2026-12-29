@@ -59,7 +59,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f7b97b2ae0fd8184d8698dcbd81354c4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5867131868039590086}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f7b97b2ae0fd8184d8698dcbd81354c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5103041181108297708}
   m_SourcePrefab: {fileID: 100100000, guid: f7b97b2ae0fd8184d8698dcbd81354c4, type: 3}
+--- !u!137 &203936389786884958 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7004438253849984491, guid: f7b97b2ae0fd8184d8698dcbd81354c4, type: 3}
+  m_PrefabInstance: {fileID: 2026544601838950731}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1215640147225584666 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: f7b97b2ae0fd8184d8698dcbd81354c4, type: 3}
@@ -87,3 +95,28 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &5103041181108297708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215640147225584666}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79cfc78243d622f4692036567b5750fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestFigure
+  moves: {fileID: 5867131868039590086}
+  body: {fileID: 203936389786884958}
+  clothes:
+  - {fileID: 2100000, guid: 85e49ff8398fa6548914318f7962c232, type: 2}
+  - {fileID: 2100000, guid: 5ddbc11d6fea3dd4e9c6abc3f76fec33, type: 2}
+  - {fileID: 2100000, guid: 80e196bf5cdbd924780b8d26ec7f438d, type: 2}
+  normal: {fileID: 2800000, guid: 9edec3c233bd3124cb006b97e23ffbc3, type: 3}
+  happy: {fileID: 2800000, guid: e3d938358dece7f4c8f92dd266f3ed93, type: 3}
+  angry: {fileID: 2800000, guid: 8e71b6518ece39845aaab5b7a4fc02a5, type: 3}
+  eat: {fileID: 2800000, guid: 36b6f64efb681ca498d06d792bac2917, type: 3}
+  sitFrom: {x: 0, y: -0.05, z: 0.22}
+  strideSpeed: 1.33
+  maxStride: 1.8
