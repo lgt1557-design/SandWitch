@@ -21,7 +21,7 @@ public class LunchGuestsView : MonoBehaviour
         [NonSerialized] internal int Entered;   // 지금까지 이 겉모습으로 들어온 수. 모델과 옷을 돌아가며 고른다
     }
 
-    // 걸어 다니는 손님 하나. 머리 위의 표시(GuestSignView)가 읽는다
+    // 걸어 다니는 손님 하나. 머리 위의 표시(GuestSignView)와 발밑의 자국(FootShadowsView)이 읽는다
     public class Walker
     {
         internal GuestFigure Figure;
@@ -40,6 +40,8 @@ public class LunchGuestsView : MonoBehaviour
         public bool IsLeaving { get; internal set; }
         public bool IsHappy => Guest.IsServed;   // 먹고 떠나나, 지쳐서 떠나나
         public Vector3 Head => Body.position + Vector3.up * Look.height;
+        public Vector3 Feet => Body.position;
+        public bool IsSitting => Seated && !IsLeaving;
     }
 
     [SerializeField] private LunchRun run;

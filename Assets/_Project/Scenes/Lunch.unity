@@ -551,7 +551,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.05, g: 0.16, b: 0.15, a: 1}
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -823,6 +823,57 @@ MonoBehaviour:
   m_EffectColor: {r: 0.1, g: 0.05, b: 0.03, a: 0.95}
   m_EffectDistance: {x: 2, y: -2}
   m_UseGraphicAlpha: 1
+--- !u!1 &209629660
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 209629661}
+  - component: {fileID: 209629662}
+  m_Layer: 0
+  m_Name: FootShadows
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &209629661
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 209629660}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 293150800}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &209629662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 209629660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea48bf9b9b0732345b6dcc6fedcba97e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FootShadowsView
+  player: {fileID: 1891894410}
+  guests: {fileID: 939918768}
+  shape: {fileID: 21300000, guid: 28d2ec7d717038046aaeb90a161ebc4f, type: 3}
+  color: {r: 0.1, g: 0.05, b: 0.03, a: 0.75}
+  size: {x: 1.6, y: 1.3}
+  lift: 0.05
+  fadeSeconds: 0.3
 --- !u!1 &210595857
 GameObject:
   m_ObjectHideFlags: 0
@@ -976,6 +1027,7 @@ MonoBehaviour:
   fontSize: 36
   asideDistance: 495
   asideSeconds: 0.22
+  closeDelay: 1
   openColor: {r: 0.36, g: 0.6, b: 0.26, a: 1}
   closeColor: {r: 0.76, g: 0.3, b: 0.2, a: 1}
   closingColor: {r: 0.5, g: 0.44, b: 0.36, a: 1}
@@ -2575,7 +2627,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 281004776}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.11950935, y: 0.85678667, z: -0.44601488, w: 0.22957532}
+  m_LocalRotation: {x: 0.5291369, y: 0.1464534, z: -0.09330111, w: 0.83057845}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2628,7 +2680,7 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 10, y: 10}
   m_Shadows:
-    m_Type: 2
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -2778,6 +2830,7 @@ Transform:
   - {fileID: 1962811437}
   - {fileID: 76506895}
   - {fileID: 1113242871}
+  - {fileID: 209629661}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &325982923
@@ -6224,6 +6277,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 293150800}
     m_Modifications:
     - target: {fileID: 1211532340024404073, guid: aace197b88a7f894aa310f738e0ffa8d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1661097340810136545, guid: aace197b88a7f894aa310f738e0ffa8d, type: 3}
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
