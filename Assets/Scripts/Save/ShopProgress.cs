@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// 가게의 진행 상태: 며칠째인가, 가진 돈, 산 물건. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
+// 가게의 진행 상태: 며칠째인가, 가진 돈, 산 물건, 오기로 한 이웃. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
 // 파일은 모른다. 저장과 불러오기는 ShopSaveFile이 한다.
 public class ShopProgress
 {
@@ -10,12 +10,14 @@ public class ShopProgress
     public int Day { get; private set; } = 1;   // 지금 며칠째. 하루를 마치면 곧바로 다음 날이 된다
     public int Money { get; private set; }
     public IReadOnlyList<string> OwnedItems => ownedItems;   // 산 물건의 id. 산 순서대로
+    public NeighborVisits Neighbors { get; }   // 마을에서 말을 건 이웃과 오늘 올 이웃
 
     public ShopProgress(int startingMoney)
     {
         if (startingMoney < 0)
             throw new ArgumentOutOfRangeException(nameof(startingMoney));
         Money = startingMoney;
+        Neighbors = new NeighborVisits();
     }
 
     public ShopProgress(ShopSaveData data)
@@ -23,15 +25,21 @@ public class ShopProgress
         Day = data.day;
         Money = data.money;
         ownedItems.AddRange(data.ownedItems);
+        Neighbors = new NeighborVisits(data);
     }
 
-    public ShopSaveData ToSaveData() => new ShopSaveData
+    public ShopSaveData ToSaveData()
     {
-        version = ShopSaveData.CurrentVersion,
-        day = Day,
-        money = Money,
-        ownedItems = new List<string>(ownedItems),
-    };
+        var data = new ShopSaveData
+        {
+            version = ShopSaveData.CurrentVersion,
+            day = Day,
+            money = Money,
+            ownedItems = new List<string>(ownedItems),
+        };
+        Neighbors.WriteTo(data);
+        return data;
+    }
 
     public bool Owns(string itemId) => ownedItems.Contains(itemId);
 
