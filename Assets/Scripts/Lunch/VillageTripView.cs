@@ -1,0 +1,71 @@
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 문 앞의 안내, 오갈 때 검어지는 화면, 마을에 있는 동안 왼쪽 위에 뜨는 "기다리는 손님" 수. 보여 주기만 한다.
+[RequireComponent(typeof(RectTransform))]
+public class VillageTripView : MonoBehaviour
+{
+    [SerializeField] private VillageTrip trip;
+    [SerializeField] private LunchRun run;
+    [SerializeField] private Font font;
+
+    [Header("모양 (화면 가운데가 0)")]
+    [Tooltip("문 자리에서 안내까지의 높이(m)")]
+    [SerializeField, Min(0f)] private float hintHeight = 2.5f;                   // TODO(임시)
+    [Tooltip("기다리는 손님 수가 뜨는 자리. 가게에서는 여는 버튼이 있는 곳이다")]
+    [SerializeField] private Vector2 waitingAt = new Vector2(-770f, 455f);       // TODO(임시)
+    [SerializeField] private Vector2 waitingSize = new Vector2(290f, 74f);       // TODO(임시)
+    [SerializeField, Min(0f)] private float edge = 6f;                           // TODO(임시)
+    [SerializeField, Min(1)] private int fontSize = 32;                          // TODO(임시)
+    [SerializeField] private Color paperColor = new Color(1f, 0.945f, 0.81f);
+    [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
+    [SerializeField] private Color urgentColor = new Color(0.76f, 0.23f, 0.13f);
+
+    private Text hint;
+    private GameObject waitingBox;
+    private Text waiting;
+    private Image black;
+
+    private void Awake()
+    {
+        Image box = TempUi.CreateImage(transform, "WaitingGuests", waitingAt, waitingSize + Vector2.one * edge * 2f, inkColor);
+        TempUi.CreateImage(box.transform, "Paper", Vector2.zero, waitingSize, paperColor);
+        waitingBox = box.gameObject;
+        waiting = NewText(box.transform, "Text", waitingSize, inkColor);
+        hint = NewText(transform, "DoorHint", new Vector2(700f, 60f), paperColor);
+        var rim = hint.gameObject.AddComponent<Outline>();
+        rim.effectColor = inkColor;
+        rim.effectDistance = new Vector2(3f, 3f);
+        black = TempUi.CreateImage(transform, "Black", Vector2.zero, Vector2.zero, Color.black);
+        black.rectTransform.anchorMin = Vector2.zero;
+        black.rectTransform.anchorMax = Vector2.one;
+    }
+
+    private void LateUpdate()
+    {
+        black.enabled = trip.Darkness > 0f;
+        black.color = new Color(0f, 0f, 0f, trip.Darkness);
+
+        hint.enabled = trip.DoorHere != null;
+        if (hint.enabled)
+        {
+            hint.text = GameText.Get(trip.IsOut ? "town.go_shop" : "town.go_out");
+            hint.rectTransform.position = (Vector2)trip.View.WorldToScreenPoint(trip.DoorHere.position + Vector3.up * hintHeight);
+        }
+
+        waitingBox.SetActive(trip.IsOut && run.IsOpen);
+        if (!waitingBox.activeSelf)
+            return;
+        waiting.text = GameText.Get("town.waiting", run.Guests.Waiting.Count + run.Guests.Ready.Count);
+        waiting.color = run.Guests.Waiting.Any(guest => guest.Patience < run.UrgentPatience) ? urgentColor : inkColor;
+    }
+
+    private Text NewText(Transform parent, string textName, Vector2 area, Color color)
+    {
+        Text text = TempUi.CreateText(parent, textName, Vector2.zero, area, fontSize, TextAnchor.MiddleCenter);
+        text.font = font;
+        text.color = color;
+        return text;
+    }
+}

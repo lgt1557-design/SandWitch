@@ -19,6 +19,7 @@ public class PlayerMover : MonoBehaviour
     private bool walking;
 
     public bool IsWalking => walking;
+    public bool Held { get; set; }   // 이웃과 말하거나 문을 나서는 동안. 선 채로 방향키를 듣지 않는다
 
     private void Awake()
     {
@@ -39,7 +40,15 @@ public class PlayerMover : MonoBehaviour
     }
     private void OnDestroy() => moveAction.Dispose();
 
-    private void Update() => Move(moveAction.ReadValue<Vector2>());
+    // 걷지 않고 그 자리에 바로 선다
+    public void StandAt(Transform spot)
+    {
+        body.enabled = false;   // 켜 둔 채로는 자리를 바로 옮길 수 없다
+        transform.SetPositionAndRotation(spot.position, spot.rotation);
+        body.enabled = true;
+    }
+
+    private void Update() => Move(Held ? Vector2.zero : moveAction.ReadValue<Vector2>());
 
     public void Move(Vector2 input)
     {
