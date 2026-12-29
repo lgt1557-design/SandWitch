@@ -6,13 +6,16 @@ using System.Collections.Generic;
 [Serializable]
 public class ShopSaveData
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;   // 2: 이웃 손님
 
     // version과 day에는 기본값을 주지 않는다. 0이면 칸이 빠진 파일이라는 뜻이다.
     public int version;
     public int day;
     public int money;
     public List<string> ownedItems = new List<string>();
+    public List<string> promisedNeighbors = new List<string>();   // 말을 걸어 다음 날 오기로 한 이웃
+    public List<string> visitingNeighbors = new List<string>();   // visitDay에 오는 이웃
+    public int visitDay;                                          // 0이면 아직 정한 적이 없다
 
     // 더 새 버전의 저장도 읽지 않는다. 모르는 칸을 버린 채 덮어쓰게 되기 때문이다.
     public bool IsReadable =>
