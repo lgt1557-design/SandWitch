@@ -124,6 +124,7 @@ public class PlaytestRun : MonoBehaviour
     private readonly int[] roundHerbs = new int[3];   // 기록용: 마녀가 먹은 약초의 수 (Herb의 순서)
     private int roundNaps;                            // 기록용: 마녀가 잠든 횟수
     private PlaytestFile endlessFile;
+    private readonly RoundOrders roundOrders = new RoundOrders();   // 끝없는 배고픔의 그림·연타·Shift 주문을 만든다
     private int endlessTries;             // 기록용: 켠 뒤로 끝없는 배고픔을 몇 판째 하나
     private InputAction[] giftActions;    // 1 · 2 · 3: 선물 고르기
     private float lastBiteUntil;   // 이기는 샌드위치를 다 먹기를 이때까지 기다린다. 마지막 한 입 뒤에는 다 삼키는 때
@@ -775,7 +776,7 @@ public class PlaytestRun : MonoBehaviour
         pace.Reset();
         Endless = new EndlessRun(rules.Endless);
         endlessTries++;
-        LevelIndex = Endless.BinsIndex;
+        LevelIndex = Endless.Round.Bins;
         PlanKeys();
         StartRound(0);
     }
@@ -814,12 +815,12 @@ public class PlaytestRun : MonoBehaviour
         PauseMeter();
     }
 
-    // 레벨에 맞게 통을 늘린다. 만들던 샌드위치가 없을 때만 부른다. 콤보는 이어진다.
+    // 라운드에 맞게 통을 바꾼다. 만들던 샌드위치가 없을 때만 부른다. 콤보는 이어진다.
     private void OpenBins()
     {
-        if (LevelIndex == Endless.BinsIndex)
+        if (LevelIndex == Endless.Round.Bins)
             return;
-        LevelIndex = Endless.BinsIndex;
+        LevelIndex = Endless.Round.Bins;
         PlanKeys();
         prepTable.ApplyLayout(ZoneType.Meat, Level.MeatBins);
         prepTable.ApplyLayout(ZoneType.Vegetable, Level.VegetableBins);
@@ -937,8 +938,9 @@ public class PlaytestRun : MonoBehaviour
     private void AddStages(int warmupOrders)
     {
         // 0단계가 맨 앞이므로, 섞기 전에 앞에서 떼어 낸 만큼이 몸풀기 주문이다.
-        List<int> stages = rules.OrdersByStage.SelectMany((count, stage) => Enumerable.Repeat(stage, count)).ToList();
-        int warmup = Mathf.Min(warmupOrders, rules.OrdersByStage[0]);
+        IReadOnlyList<int> ordersByStage = Endless != null ? Endless.Round.OrdersByStage : rules.OrdersByStage;
+        List<int> stages = ordersByStage.SelectMany((count, stage) => Enumerable.Repeat(stage, count)).ToList();
+        int warmup = Mathf.Min(warmupOrders, ordersByStage[0]);
         stageOrder.AddRange(stages.Take(warmup));
         stageOrder.AddRange(stages.Skip(warmup).OrderBy(_ => UnityEngine.Random.value));
     }
@@ -948,7 +950,9 @@ public class PlaytestRun : MonoBehaviour
         // 주문 난이도 단계(기획서 4.3)는 고기·야채 구역 모두에 같이 적용한다 (구현 중 결정 2026-12-21).
         SandwichRecipe recipe = keyPlan != null ? keyPlan.PickRecipe(Level.Menu)
                                                 : Level.Menu[UnityEngine.Random.Range(0, Level.Menu.Count)];
-        OrderShape shape = OrderShape.Make(Stage, recipe, OpenIngredients, rules.StageNumbers, keyPlan);
+        OrderShape shape = Stage > OrderShape.SpecialStage ? roundOrders.Make(Stage, Endless.Round, keyOf, keyPlan)
+                                                           : OrderShape.Make(Stage, recipe, OpenIngredients, rules.StageNumbers, keyPlan);
+        controller.ThickOpen = Endless != null && Endless.Round.HasThick;
         keyLog.StartZone(Time.time);
         Endless?.StartSandwich();
         OrderNumber++;
@@ -972,9 +976,13 @@ public class PlaytestRun : MonoBehaviour
             roundWrong++;
         string expected = "";
         WorkSession session = controller.CurrentStation.Session;
-        if (!right && session != null && session.Order.InOrder
-            && session.ExpectedNext() is IngredientData item && keyOf.TryGetValue(item, out Key wanted))
-            expected = wanted.ToString();
+        if (!right && session != null)
+        {
+            if (session.Order.InOrder && session.ExpectedNext() is IngredientData item && keyOf.TryGetValue(item, out Key wanted) && wanted != key)
+                expected = wanted.ToString();
+            else if (session.LastMissedShift && session.Entries[^1].Key == key)
+                expected = session.Entries[^1].Thick ? "NoShift" : "Shift";   // 키는 맞았고 Shift만 틀렸다
+        }
         string context = string.Join(",", RoundNumber, Level.BinCount, Attempt, keyPlan != null ? 1 : 0,
                                      controller.CurrentStation.Current?.Order.Shape.Stage ?? Stage, OrderNumber, controller.CurrentZone);
         keyLog.AddKey(context, key, newKeys.Contains(key), right, expected, Time.time);

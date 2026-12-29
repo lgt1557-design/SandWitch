@@ -332,6 +332,20 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     // 이 키의 통들만
     public Rect BinsOnScreen(IEnumerable<Key> keys) => OnScreen(keys.Where(slots.ContainsKey).Select(key => slots[key]));
 
+    // 통이 눌려 내려가 있어도 변하지 않는, 통 한가운데가 화면에 보이는 자리 (픽셀). 조리대에 그림을 그리는 쪽이 묻는다.
+    public Vector2 RestOnScreen(Key key)
+    {
+        Slot slot = slots[key];
+        return viewCamera.WorldToScreenPoint(slot.Bin.parent.TransformPoint(slot.RestPosition));
+    }
+
+    // Shift를 누르고 있는 동안 통의 글자를 노랗게: 지금 치면 두툼하게 들어간다.
+    public void ShowThick(bool on)
+    {
+        foreach (Slot slot in slots.Values)
+            slot.KeyText.color = slot.NameText.color = on ? nowFrameColor : labelColor;
+    }
+
     private Rect OnScreen(IEnumerable<Slot> bins)
     {
         Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;

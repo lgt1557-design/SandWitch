@@ -126,8 +126,8 @@ public class PlaytestRules : ScriptableObject
 
     [Header("샌드위치 점수: 맞게 넣은 키 수 × 키 점수 × 난이도 배수 × 별(4개 중 남은 것)")]
     [SerializeField, Min(0)] private int pointsPerKey = 10;
-    [Tooltip("주문 난이도 0·1·2·3·4단계마다의 배수. 플레이 기록에서 키 하나에 걸린 시간의 비율")]
-    [SerializeField] private float[] difficultyRates = { 1f, 1f, 1.4f, 1.1f, 1f };   // TODO(임시): 1단계는 기록이 없다
+    [Tooltip("주문 난이도 0~7단계마다의 배수 (5 그림 · 6 연타 · 7 Shift). 플레이 기록에서 키 하나에 걸린 시간의 비율")]
+    [SerializeField] private float[] difficultyRates = { 1f, 1f, 1.4f, 1.1f, 1f, 1f, 1f, 1.5f };   // TODO(임시): 6·7은 2026-12-29 기록으로 초당 점수를 다른 주문과 맞췄다. 1은 기록이 없다
 
     [Header("초당 점수: 음악 빠르기와 스킨 풍경의 단계를 정한다")]
     [Tooltip("단계 기준(점/초)과 단계마다의 음악 빠르기")]

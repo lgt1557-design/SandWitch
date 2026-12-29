@@ -20,6 +20,9 @@ public class TypingInput : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetCount() => enabledCount = 0;   // 도메인 다시 읽기를 끈 Play에서도 0부터
 
+    // 왼쪽이든 오른쪽이든 Shift를 누르고 있나
+    public static bool ShiftHeld => Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
+
     private InputAction keyAction;
     private InputAction backspaceAction;
     private InputAction enterAction;

@@ -20,7 +20,7 @@ public class EndlessRun
     public int Level { get; private set; } = 1;
     public float Experience { get; private set; }
     public float Needed => rules.PointsAt(Level);
-    public int BinsIndex => rules.BinsAt(Level);
+    public EndlessRound Round => rules.Rounds[0];   // TODO(임시): 라운드가 둘이 되면 일정 시간마다 바뀐다
     public EndlessStage Stage => rules.StageAt(Level);
     public int Shields { get; private set; }
     public int ShieldsBroken { get; private set; }   // 지금까지 깨진 수. 화면이 새로 깨진 것을 안다

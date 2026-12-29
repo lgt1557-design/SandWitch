@@ -276,7 +276,6 @@ endless.new,새 선물,New gift
 endless.upgrade,레벨 {0} → {1},Level {0} → {1}
 endless.shield,방패가 실수를 막았어요!,Your shield blocked a mistake!
 endless.result.time,버틴 시간 <b>{0}</b>,Survived <b>{0}</b>
-endless.note.bins,통이 {0}개로 늘어나요!,Now {0} bins!
 endless.note.penalty,이제 지우면 게이지가 줄어요!,Erasing now costs gauge!
 endless.note.bugs,벌레 떼가 몰려와요! Space로 내쫓아요!,A swarm of bugs! Press Space to chase them!
 endless.note.someBugs,벌레가 가끔 와요,Bugs may drop by
@@ -292,3 +291,19 @@ gift.GrowingAppetite.name,커지는 입맛,Growing Appetite
 gift.GrowingAppetite.text,{0}콤보마다 점수 +{1:0}% (최대 +{2:0}%). 콤보가 끊기면 0부터,Score +{1:0}% every {0} combo (max +{2:0}%). Resets when the combo breaks
 gift.CliffEdge.name,벼랑 끝,Cliff Edge
 gift.CliffEdge.text,게이지가 {0:0}%보다 낮을 때 점수 {1:0.#}배,Score x{1:0.#} while the gauge is below {0:0}%
+name.Frame,액자,Frame
+name.Snake,뱀,Snake
+name.Door,문,Door
+name.Cup,컵,Cup
+name.Stairs,계단,Stairs
+name.Snail,달팽이,Snail
+name.Zigzag,구불길,Zigzag
+name.Flag,깃발,Flag
+name.House,집,House
+picture.start,시작,Start
+ticket.picture.draw,조리대의 그림을\n따라 치세요,Trace the picture\non the counter
+ticket.picture.done,완성!\nEnter,Done!\nEnter
+ticket.burst,{0} 듬뿍,Loads of {0}
+ticket.pile.done,끝!,Done!
+ticket.thick,두툼한 샌드위치,Thick Sandwich
+thick.hold,Shift: 두툼하게,Shift: thick

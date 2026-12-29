@@ -35,6 +35,7 @@ public class PlaytestKeyLog
     }
 
     // context: 라운드~구역까지의 앞 칸들. expected: 틀렸을 때 눌러야 했던 키. 순서가 자유인 주문은 알 수 없어 비워 둔다.
+    // 키는 맞았는데 Shift만 틀렸으면 Shift(눌러야 했다)나 NoShift(누르지 말아야 했다).
     public void AddKey(string context, Key key, bool isNew, bool right, string expected, float now)
     {
         string distance = previousKey == Key.None

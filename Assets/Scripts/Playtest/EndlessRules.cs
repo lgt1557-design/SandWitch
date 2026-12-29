@@ -76,11 +76,21 @@ public class EndlessRules : ScriptableObject
     [Tooltip("레벨이 오를 때마다 다음 레벨 업에 더 드는 점수")]
     [SerializeField, Min(0f)] private float morePerLevel = 500f;
 
-    [Header("칸 수 (PlaytestRules의 Levels 번호)")]
-    [SerializeField, Min(0)] private int startBins = 1;
-    [SerializeField, Min(0)] private int lastBins = 6;
-    [Tooltip("이만큼 레벨이 오를 때마다 칸이 3개 늘어난다")]
-    [SerializeField, Min(1)] private int levelsPerBins = 2;
+    [Header("번갈아 나오는 라운드 (지금은 왼손 연주 하나)")]
+    [SerializeField] private List<EndlessRound> rounds = new List<EndlessRound>
+    {
+        new EndlessRound(1,
+            new KeyPicture("Frame", "QWERFVCXZAQ", filled: true),
+            new KeyPicture("Snake", "QWERFDSAZXCV"),
+            new KeyPicture("Door", "ZAQWERFV", filled: true),
+            new KeyPicture("Cup", "QAZXCVFR", filled: true),
+            new KeyPicture("Stairs", "ZXSDER"),
+            new KeyPicture("Stairs", "QWSDCV"),
+            new KeyPicture("Snail", "SDEWQAZXCVFR"),
+            new KeyPicture("Zigzag", "QAZXSWEDCVFR"),
+            new KeyPicture("Flag", "ZAQWERFDS"),
+            new KeyPicture("House", "ZAWEFVCXZ", filled: true))
+    };
 
     [Header("소화력")]
     [Tooltip("시작할 때의 소화력 배수")]
@@ -89,13 +99,10 @@ public class EndlessRules : ScriptableObject
     [SerializeField, Min(0f)] private float digestPerMinute = 0.35f;
 
     [Header("레벨마다의 어려움 (레벨이 낮은 것부터)")]
+    [Tooltip("새 라운드가 재미있는지 먼저 보려고 벌칙과 벌레를 꺼 두었다. 전에는 3레벨부터 벌칙 20, 5레벨에 벌레 떼(확률 1), 7레벨부터 벌레 0.3이었다")]
     [SerializeField] private List<EndlessStage> stages = new List<EndlessStage>
     {
-        new EndlessStage(1, new PlaytestRound(0, 1f)),
-        new EndlessStage(3, new PlaytestRound(20, 1f), "endless.note.penalty"),
-        new EndlessStage(5, new PlaytestRound(20, 0.9f, bugChance: 1f), "endless.note.bugs"),
-        new EndlessStage(6, new PlaytestRound(20, 1f)),
-        new EndlessStage(7, new PlaytestRound(20, 1f, bugChance: 0.3f), "endless.note.someBugs")
+        new EndlessStage(1, new PlaytestRound(0, 1f))
     };
 
     [Header("선물")]
@@ -119,13 +126,12 @@ public class EndlessRules : ScriptableObject
         new GiftNumbers(GiftKind.CliffEdge, new GiftLevel(1f, 0.3f), new GiftLevel(1.6f, 0.25f), new GiftLevel(2.5f, 0.2f))
     };
 
-    public int StartBins => startBins;
+    public IReadOnlyList<EndlessRound> Rounds => rounds;
     public int MaxKinds => maxKinds;
     public int AppetiteCombo => appetiteCombo;
     public IReadOnlyList<GiftNumbers> Gifts => gifts;
 
     public float PointsAt(int level) => firstLevelPoints + morePerLevel * (level - 1);
-    public int BinsAt(int level) => Mathf.Min(lastBins, startBins + (level - 1) / levelsPerBins);
     public float DigestAt(float seconds) => startDigest * (1f + digestPerMinute * seconds / 60f);
     public GiftNumbers Gift(GiftKind kind) => gifts.Find(g => g.Kind == kind);
 

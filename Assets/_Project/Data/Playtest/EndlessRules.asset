@@ -14,9 +14,53 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EndlessRules
   firstLevelPoints: 600
   morePerLevel: 500
-  startBins: 1
-  lastBins: 6
-  levelsPerBins: 2
+  rounds:
+  - bins: 1
+    ordersByStage: 0200000000000000020000000000000000000000040000000200000002000000
+    pictures:
+    - displayName: Frame
+      path: QWERFVCXZAQ
+      filled: 1
+      art: {fileID: 21300000, guid: a46eb97792e3368489687dc52d9bc4df, type: 3}
+    - displayName: Snake
+      path: QWERFDSAZXCV
+      filled: 0
+      art: {fileID: 21300000, guid: f8f1bba0ef38d9d43bd3a58c2b9ce94f, type: 3}
+    - displayName: Door
+      path: ZAQWERFV
+      filled: 1
+      art: {fileID: 21300000, guid: 83f5465ed4f314a44bcaf9c0f12744a9, type: 3}
+    - displayName: Cup
+      path: QAZXCVFR
+      filled: 1
+      art: {fileID: 21300000, guid: 3227407e16128984386d73b399f2ea90, type: 3}
+    - displayName: Stairs
+      path: ZXSDER
+      filled: 0
+      art: {fileID: 21300000, guid: 2b2814a1a2670ac4b9c955a1edc18572, type: 3}
+    - displayName: Stairs
+      path: QWSDCV
+      filled: 0
+      art: {fileID: 21300000, guid: 2b2814a1a2670ac4b9c955a1edc18572, type: 3}
+    - displayName: Snail
+      path: SDEWQAZXCVFR
+      filled: 0
+      art: {fileID: 21300000, guid: ca3d1c1f362aaec468863a3fec02520a, type: 3}
+    - displayName: Zigzag
+      path: QAZXSWEDCVFR
+      filled: 0
+      art: {fileID: 21300000, guid: e43a34bab5fd9924a8d10bc9411ee6e0, type: 3}
+    - displayName: Flag
+      path: ZAQWERFDS
+      filled: 0
+      art: {fileID: 21300000, guid: a20ecc77a056dfe49b3a141ab43dc9b0, type: 3}
+    - displayName: House
+      path: ZAWEFVCXZ
+      filled: 1
+      art: {fileID: 21300000, guid: 6a0435d449e2a894c9d6ed20cb41114b, type: 3}
+    burstAmount: {x: 6, y: 9}
+    smallAmount: {x: 1, y: 2}
+    noThickKeys: 1f0000000f00000028000000
   startDigest: 0.85
   digestPerMinute: 0.35
   stages:
@@ -28,38 +72,6 @@ MonoBehaviour:
       race: 0
       guests: 0
     note: 
-  - fromLevel: 3
-    rule:
-      backspacePenalty: 20
-      digestRate: 1
-      bugChance: 0
-      race: 0
-      guests: 0
-    note: endless.note.penalty
-  - fromLevel: 5
-    rule:
-      backspacePenalty: 20
-      digestRate: 0.9
-      bugChance: 1
-      race: 0
-      guests: 0
-    note: endless.note.bugs
-  - fromLevel: 6
-    rule:
-      backspacePenalty: 20
-      digestRate: 1
-      bugChance: 0
-      race: 0
-      guests: 0
-    note: 
-  - fromLevel: 7
-    rule:
-      backspacePenalty: 20
-      digestRate: 1
-      bugChance: 0.3
-      race: 0
-      guests: 0
-    note: endless.note.someBugs
   maxKinds: 5
   appetiteCombo: 4
   gifts:

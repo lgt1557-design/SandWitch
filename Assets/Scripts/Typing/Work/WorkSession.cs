@@ -9,9 +9,11 @@ public readonly struct WorkEntry
     public ScriptableObject Item { get; }
     public string Group { get; }
     public string Label { get; }
+    public bool Thick { get; }   // Shift를 누른 채 넣었다
 
-    public WorkEntry(Key key, ScriptableObject item, string group, string label)
+    public WorkEntry(Key key, ScriptableObject item, string group, string label, bool thick = false)
     {
+        Thick = thick;
         Key = key;
         Item = item;
         Group = group;
@@ -33,6 +35,7 @@ public class WorkSession
     private readonly List<bool> wrong = new List<bool>();
     private readonly List<int> lineOf = new List<int>();   // 넣은 것마다 작업서의 몇 번째 줄에서 일어났나
     private readonly List<int> readingOrder = new List<int>();   // 화면에서 읽는 줄 순서
+    private int[] filled;             // 줄마다 맞게 채운 수
     private int matched;              // 순서대로 하는 작업: 작업서 앞에서부터 맞게 넣은 수
     private int version;
     private int evaluatedVersion = -1;
@@ -115,6 +118,7 @@ public class WorkSession
     }
 
     // 넣은 것 하나하나가 틀렸나 정한다.
+    //  - 두툼한 재료를 Shift 없이 넣거나, 보통 재료를 Shift와 함께 넣으면 틀림. 넣은 수에도 들어가지 않는다.
     //  - 순서 자유: 작업서보다 더 넣었거나 작업서에 없으면 틀림.
     //  - 순서대로(손질, 주문 1·2단계): 작업서가 지금 기다리는 것과 다르면 틀림. 틀린 것은 진행을 바꾸지 않고
     //    작업서는 계속 같은 것을 기다린다. (구현 중 결정 2026-12-21: 틀린 키만 빨갛게)
@@ -135,7 +139,7 @@ public class WorkSession
         {
             foreach (WorkEntry entry in entries)
             {
-                bool right = entry.Item == ItemAt(matched);
+                bool right = entry.Item == ItemAt(matched) && ThickFits(entry);
                 wrong.Add(!right);
                 if (right)
                     matched++;
@@ -146,20 +150,27 @@ public class WorkSession
         var seen = new Dictionary<ScriptableObject, int>();
         foreach (WorkEntry entry in entries)
         {
+            if (!ThickFits(entry))
+            {
+                wrong.Add(true);
+                continue;
+            }
             seen.TryGetValue(entry.Item, out int count);
             seen[entry.Item] = ++count;
             wrong.Add(count > Order.RequiredOf(entry.Item));
         }
     }
 
+    private bool ThickFits(WorkEntry entry) => entry.Thick == Order.IsThick(entry.Item);
+
     // 넣은 것마다 어느 줄에서 일어났나.
-    //  - 맞은 것: 그 재료의 줄.
+    //  - 맞은 것과, Shift를 틀린 것: 그 재료의 줄.
     //  - 틀린 것: 이미 다 채운 재료를 더 넣었으면 그 재료의 줄, 아니면 그때 채우고 있던(다음에 채울) 줄.
     // 주문서가 틀린 것을 "틀린 그 자리"에 보여 주려고 쓴다. (구현 중 결정 2026-12-22)
     private void PlaceOnLines()
     {
         lineOf.Clear();
-        var filled = new int[Order.Lines.Count];
+        filled = new int[Order.Lines.Count];
         int at = 0;   // readingOrder에서 마지막으로 맞게 넣은 줄의 자리
         for (int e = 0; e < entries.Count; e++)
         {
@@ -171,14 +182,15 @@ public class WorkSession
                 lineOf.Add(readingOrder[at]);
                 continue;
             }
-            int full = open >= 0 ? -1 : readingOrder.FindLastIndex(i => Order.Lines[i].Item == entries[e].Item);
-            int place = full >= 0 ? full : NextOpen(filled, at);
+            int own = open < 0 ? readingOrder.FindLastIndex(i => Order.Lines[i].Item == entries[e].Item)
+                    : Order.InOrder ? -1 : open;   // 순서가 자유인데 덜 찬 줄이 있으면 Shift만 틀린 것이다
+            int place = own >= 0 ? own : NextOpen(at);
             lineOf.Add(place < readingOrder.Count ? readingOrder[place] : -1);
         }
     }
 
     // 지금 채우고 있는 줄: from부터 아래로, 없으면 위에서부터 덜 찬 줄. 모두 찼으면 from.
-    private int NextOpen(int[] filled, int from)
+    private int NextOpen(int from)
     {
         for (int step = 0; step < readingOrder.Count; step++)
         {
@@ -216,6 +228,9 @@ public class WorkSession
 
     public bool LastIsWrong => entries.Count > 0 && IsWrong(entries.Count - 1);
 
+    // 방금 넣은 것이 Shift를 틀렸나 (빼먹었거나, 보통 재료에 눌렀거나)
+    public bool LastMissedShift => entries.Count > 0 && !ThickFits(entries[entries.Count - 1]);
+
     // 순서대로 하는 작업: 작업서 앞에서부터 맞게 넣은 수 (주문서 아이콘 띠의 "지금 칸").
     public int MatchedCount
     {
@@ -241,14 +256,8 @@ public class WorkSession
     // 작업서 lineIndex번째 줄에서 채운 개수 (●의 수). 넘친 것·틀린 것은 세지 않는다.
     public int FilledAt(int lineIndex)
     {
-        WorkOrderLine line = Order.Lines[lineIndex];
-        if (!Order.InOrder)
-            return Mathf.Min(CountOf(line.Item), Order.RequiredOf(line.Item));
-
-        int start = 0;
-        for (int i = 0; i < lineIndex; i++)
-            start += Order.Lines[i].Required;
-        return Mathf.Clamp(MatchedCount - start, 0, line.Required);
+        Evaluate();
+        return filled[lineIndex];
     }
 
     // 줄로 묻기. 같은 줄이 두 번 있는 작업서(주문 2단계)에서는 FilledAt을 쓴다.

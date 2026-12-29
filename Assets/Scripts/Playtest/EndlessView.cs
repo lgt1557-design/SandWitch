@@ -224,12 +224,8 @@ public class EndlessView : MonoBehaviour
     private void DrawOffer(EndlessRun endless)
     {
         title.text = GameText.Get("endless.choose", endless.Level);
-        var notes = new List<string>();
-        if (endless.BinsIndex != run.LevelIndex)
-            notes.Add(GameText.Get("endless.note.bins", run.Rules.Levels[endless.BinsIndex].BinCount));
-        if (endless.Stage.FromLevel == endless.Level && endless.Stage.Note != "")
-            notes.Add(GameText.Get(endless.Stage.Note));
-        note.text = string.Join("   ", notes);
+        bool newStage = endless.Stage.FromLevel == endless.Level && endless.Stage.Note != "";
+        note.text = newStage ? GameText.Get(endless.Stage.Note) : "";
         for (int i = 0; i < cards.Count; i++)
         {
             bool on = i < endless.Offer.Count;

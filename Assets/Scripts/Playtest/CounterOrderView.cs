@@ -9,7 +9,7 @@ using UnityEngine.UI;
 //  - 순서가 있는 주문: 지금 칠 통은 빛, 다음 통은 색만, 그 뒤는 회색. 순서가 자유인 주문: 칠 통이 모두 빛난다.
 //  - 넣을 때마다 초록불, 잘못 넣으면 그 통이 붉어지고 빨간불. 방패가 막으면 그 통 위에 파란 방패.
 // 2026-12-28 종이 주문서로 되돌림: 끝과 순서가 한눈에 안 들어왔다 (Docs/플레이테스트/2026-12-28_5.md). useCounter를 켜면 끝없는 배고픔에서 다시 볼 수 있다.
-// 꺼 두어도 남는 것: 방패가 막은 통 위의 파란 방패, 틀린 재료만 빼는 Backspace (둘 다 끝없는 배고픔에서만).
+// 꺼 두어도 남는 것: 방패가 막으면 주문서에서 튀어나오는 파란 방패, 틀린 재료만 빼는 Backspace (둘 다 끝없는 배고픔에서만).
 // 보여 주기만 한다. 주문과 진행은 조리하는 손(MakingController)의 작업 자리에서 읽고, 통을 칠하는 일은 조리대(CounterKeyGrid)가 한다.
 public class CounterOrderView : MonoBehaviour
 {
@@ -28,11 +28,12 @@ public class CounterOrderView : MonoBehaviour
     [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color eraseColor = new Color(0.76f, 0.16f, 0.1f);
 
-    [Header("방패가 막음: 누른 통 위의 파란 방패")]
+    [Header("방패가 막음: 주문서에서 튀어나오는 파란 방패")]
     [SerializeField] private Sprite shield;
-    [Tooltip("통에 대한 방패의 크기")]
-    [SerializeField, Range(0.3f, 1.5f)] private float shieldSize = 0.95f;         // TODO(임시)
-    [SerializeField, Min(0.1f)] private float shieldSeconds = 0.65f;              // TODO(임시)
+    [SerializeField, Min(1f)] private float ticketShieldSize = 230f;              // TODO(임시)
+    [Tooltip("주문서 오른쪽 끝에서 방패 한가운데까지. 키와 재료 이름을 가리지 않게 오른쪽에 둔다")]
+    [SerializeField] private float ticketShieldInset = 60f;                       // TODO(임시)
+    [SerializeField, Min(0.1f)] private float ticketShieldSeconds = 0.52f;        // TODO(임시)
 
     private const float NoteHeight = 56f;
     private const int NoteText = 30;
@@ -195,25 +196,22 @@ public class CounterOrderView : MonoBehaviour
         return new BinSign(steps.IndexOf(item, now) >= 0 ? BinLight.Later : BinLight.Off);
     }
 
-    // 방패가 막은 통 위에 파란 방패가 톡 튀어나왔다가 사라진다. 통보다 크지 않아 옆 통을 가리지 않는다.
+    // 방패가 막으면 눈이 머무는 주문서에서 파란 방패가 튀어나왔다가 사라진다. (사용자 결정 2026-12-29: 통 위에서 주문서로 옮김)
     private void OnKey(Key key, KeyResult result)
     {
         if (result != KeyResult.Blocked || run.Endless == null || shield == null)
             return;
-        CounterKeyGrid counter = Array.Find(counters, c => c.Zone == controller.CurrentZone);
-        if (counter == null)
-            return;
-        Rect bin = counter.BinsOnScreen(new[] { key });
-        float scale = transform.lossyScale.x;
-        Image picture = UiArt.NewPicture(transform, "Shield", Vector2.zero, Vector2.one * (Mathf.Min(bin.width, bin.height) / scale * shieldSize), shield);
-        picture.transform.position = bin.center;
+        Image picture = UiArt.NewPicture(transform, "Shield", Vector2.zero, Vector2.one * ticketShieldSize, shield);
+        picture.preserveAspect = true;
+        Rect paper = ticket.Paper.rect;
+        picture.transform.position = ticket.Paper.TransformPoint(new Vector3(paper.xMax - ticketShieldInset, paper.center.y));
         Transform move = picture.transform;
-        move.localScale = Vector3.one * 0.4f;
+        move.localScale = Vector3.one * 0.3f;
         DOTween.Sequence().SetLink(picture.gameObject)
-            .Append(move.DOScale(1f, shieldSeconds * 0.26f).SetEase(Ease.OutBack, 2.5f))
-            .AppendInterval(shieldSeconds * 0.4f)
-            .Append(picture.DOFade(0f, shieldSeconds * 0.34f))
-            .Join(move.DOLocalMoveY(move.localPosition.y + 10f, shieldSeconds * 0.34f))
+            .Append(move.DOScale(1.15f, ticketShieldSeconds * 0.22f).SetEase(Ease.OutQuad))
+            .Append(move.DOScale(1f, ticketShieldSeconds * 0.18f))
+            .Append(move.DOScale(1.25f, ticketShieldSeconds * 0.6f).SetEase(Ease.InQuad))
+            .Join(picture.DOFade(0f, ticketShieldSeconds * 0.6f).SetEase(Ease.InQuad))
             .OnComplete(() => Destroy(picture.gameObject));
     }
 }

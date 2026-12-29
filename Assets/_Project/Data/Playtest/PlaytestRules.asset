@@ -484,6 +484,9 @@ MonoBehaviour:
   - 1.4
   - 1.1
   - 1
+  - 1
+  - 1
+  - 1.5
   paceStages: {fileID: 11400000, guid: 4f797e14c2355fb41bfd62034627eb0b, type: 2}
   paceWindowSeconds: 25
   paceMinSeconds: 10

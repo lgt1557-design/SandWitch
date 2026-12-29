@@ -8,9 +8,11 @@ public readonly struct WorkOrderLine
     public ScriptableObject Item { get; }   // 재료·사이드·손질 도구 데이터
     public string Label { get; }
     public int Required { get; }
+    public bool Thick { get; }              // Shift를 누른 채 넣어야 한다 (두툼한 재료)
 
-    public WorkOrderLine(string group, ScriptableObject item, string label, int required)
+    public WorkOrderLine(string group, ScriptableObject item, string label, int required, bool thick = false)
     {
+        Thick = thick;
         Group = group;
         Item = item;
         Label = label;
@@ -44,6 +46,14 @@ public class WorkOrder
 
         foreach (WorkOrderLine line in this.lines)
             TotalRequired += line.Required;
+    }
+
+    public bool IsThick(ScriptableObject item)
+    {
+        foreach (WorkOrderLine line in lines)
+            if (line.Item == item)
+                return line.Thick;
+        return false;
     }
 
     public int RequiredOf(ScriptableObject item)

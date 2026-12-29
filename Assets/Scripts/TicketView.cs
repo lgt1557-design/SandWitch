@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -11,6 +12,8 @@ using UnityEngine.UI;
 // 보여 주기만 한다. 주문·진행은 MakingController(지금 자리)에서, 키는 조리대(PrepTable)에서, 아이콘은 BinFoodLook에서 읽는다.
 // 주문 난이도 단계(기획서 4.3)마다 모양이 다르다 (시안: Docs/UI/주문서/주문서_단계별.html):
 //   0·4단계 종류별 줄 · 1단계 순서 번호, 지금 줄에 ▶ · 2단계 한 줄 아이콘 띠, 지금 칸에 ▶ · 3단계 더해진 재료에 +Extra. 4단계 제목은 Special.
+// 끝없는 배고픔의 라운드 주문 (시안: Docs/UI/라운드주문_시안.html):
+//   5 그림의 이름과 작은 그림(순서는 조리대에 그려진다) · 6 연타: 아이콘을 겹쳐 쌓고 남은 수 · 7 두툼한 재료의 키 앞에 노란 Shift
 public class TicketView : MonoBehaviour
 {
     [SerializeField] private MakingController controller;
@@ -44,6 +47,14 @@ public class TicketView : MonoBehaviour
     [SerializeField, Min(2)] private int twoColumnsFrom = 4;
     [Tooltip("두 단 사이 간격")]
     [SerializeField, Min(0f)] private float columnGap = 28f;
+    [Header("라운드 주문 (Docs/UI/라운드주문_시안.html)")]
+    [Tooltip("그림 주문: 작은 그림에서 키 한 칸의 너비")]
+    [SerializeField, Min(1f)] private float pictureStep = 24f;                                     // TODO(임시)
+    [SerializeField] private Color pictureLineColor = new Color(0.69f, 0.54f, 0.31f);
+    [SerializeField] private Color sauceColor = new Color(1f, 0.76f, 0.1f);
+    [SerializeField] private Color shiftColor = new Color(1f, 0.85f, 0.3f);
+    [Tooltip("한 재료가 이만큼부터는 아이콘을 겹쳐 쌓고 남은 수를 적는다")]
+    [SerializeField, Min(2)] private int pileFrom = 6;                                             // TODO(임시)
     [SerializeField] private float paperWidth = 460f;
     [SerializeField] private float topMargin = 12f;   // 화면 위에서 밧줄까지
     [Tooltip("종이의 왼쪽 끝(화면 가운데가 0). 여기서 오른쪽으로만 넓어져서 재료 이름과 키가 늘 같은 자리에서 시작한다")]
@@ -61,7 +72,6 @@ public class TicketView : MonoBehaviour
     private TMP_Text numberText;
     private GameObject rope;
     private GameObject clip;
-    private Sprite arrowSprite;
     private WorkSession shownSession;
     private int shownVersion = -1;
     // 줄마다 키가 있는 자리와, 가려질 끝의 두 자리. 다시 그릴 때마다 새로 적는다.
@@ -129,7 +139,6 @@ public class TicketView : MonoBehaviour
         root.anchoredPosition = Vector2.zero;
         root.sizeDelta = new Vector2(0f, 0f);
 
-        arrowSprite = MakeArrow();
         Image ropeImage = NewImage("Rope", transform, Color.white);
         ropeImage.sprite = art.Rope;
         ropeImage.type = Image.Type.Tiled;
@@ -185,14 +194,7 @@ public class TicketView : MonoBehaviour
 
     private void RedrawTicket() => tailChanged = true;
 
-    private void OnDestroy()
-    {
-        GameText.Changed -= RedrawTicket;
-        if (arrowSprite == null)
-            return;
-        Destroy(arrowSprite.texture);
-        Destroy(arrowSprite);
-    }
+    private void OnDestroy() => GameText.Changed -= RedrawTicket;
 
     // 주문이 바뀌거나 키를 누르거나 지웠을 때만 다시 그린다.
     private void LateUpdate()
@@ -225,10 +227,13 @@ public class TicketView : MonoBehaviour
 
         Sandwich sandwich = station.Current;
         OrderShape shape = sandwich?.Order.Shape;
-        titleText.text = sandwich != null ? Spaced(GameText.Name(sandwich.MenuName)) : session.Order.Title;
+        KeyPicture picture = shape?.PictureIn(station.Zone.Type);
+        titleText.text = sandwich != null ? TitleOf(sandwich, picture, session.Order) : session.Order.Title;
         numberText.text = sandwich != null ? $"#{sandwich.Order.Number}" : "";
 
-        if (session.Order.InOrder && shape != null && shape.Stage == 2)
+        if (picture != null)
+            BuildPicture(session, picture);
+        else if (session.Order.InOrder && shape != null && shape.Stage == 2)
             BuildStrip(station, session);
         else if (session.Order.InOrder)
             BuildSteps(station, session);
@@ -236,6 +241,59 @@ public class TicketView : MonoBehaviour
             BuildGroups(station, session, shape);
         LayoutRebuilder.ForceRebuildLayoutImmediate(paper);
         Place();
+    }
+
+    private static string TitleOf(Sandwich sandwich, KeyPicture picture, WorkOrder order)
+    {
+        if (picture != null)
+            return GameText.Name(picture.DisplayName);
+        switch (sandwich.Order.Shape.Stage)
+        {
+            case OrderShape.BurstStage:
+                WorkOrderLine most = order.Lines.OrderByDescending(line => line.Required).First();
+                return GameText.Get("ticket.burst", GameText.Name(most.Label));
+            case OrderShape.ThickStage:
+                return GameText.Get("ticket.thick");
+            default:
+                return Spaced(GameText.Name(sandwich.MenuName));
+        }
+    }
+
+    // 5 그림: 작은 그림과 할 일만 적는다. 어디를 칠지는 조리대의 그림(CounterPictureView)이 보여 준다. 잘못 넣은 것은 그 아래에.
+    private void BuildPicture(WorkSession session, KeyPicture picture)
+    {
+        List<Vector2> points = picture.Keys.Select(key => Vector2.Scale(TypingKeyLayout.Position(key), new Vector2(pictureStep, -pictureStep * 1.25f))).ToList();
+        var low = new Vector2(points.Min(p => p.x), points.Min(p => p.y));
+        Vector2 size = new Vector2(points.Max(p => p.x), points.Max(p => p.y)) - low;
+        for (int i = 0; i < points.Count; i++)
+            points[i] -= low + size / 2f;
+        const float width = 9f;
+
+        RectTransform row = NewRow("Picture", body, 0f);
+        row.GetComponent<HorizontalLayoutGroup>().spacing = 24f;
+        var frame = (RectTransform)new GameObject("Small", typeof(RectTransform)).transform;
+        frame.SetParent(row, false);
+        var element = frame.gameObject.AddComponent<LayoutElement>();
+        element.preferredWidth = size.x + width * 2f;
+        element.preferredHeight = pictureStep * 2.5f + width * 2f;
+        if (session.IsExact && picture.Filled)
+            PathArt.Fill(frame, points, sauceColor);
+        PathArt.Line(frame, points, points.Count, width, pictureLineColor);
+        PathArt.Line(frame, points, session.MatchedCount, width, inkColor);
+
+        NewText("Hint", row, nameSize * 0.85f, softInkColor, TextAlignmentOptions.Left).text = GameText.Get(session.IsExact ? "ticket.picture.done" : "ticket.picture.draw");
+
+        RectTransform wrongs = null;
+        for (int i = 0; i < session.Entries.Count; i++)
+        {
+            if (!session.IsWrong(i))
+                continue;
+            wrongs ??= NewRow("Wrong", body, iconSize);
+            RectTransform icon = NewIcon(wrongs, session.Entries[i].Item as IngredientData, wrong: true);
+            LastIcon = i == session.Entries.Count - 1 ? icon : null;
+        }
+        if (wrongs != null)
+            NewText("Backspace", wrongs, nameSize, wrongColor, TextAlignmentOptions.Left).text = " Backspace";
     }
 
     private void Place() => paper.anchoredPosition = new Vector2(Mathf.Min(leftX, rightLimit - paper.rect.width), -topMargin - PaperDrop) + Nudge;
@@ -394,7 +452,7 @@ public class TicketView : MonoBehaviour
     private Image NewArrow(Transform parent, bool visible)
     {
         Image arrow = NewImage("Arrow", parent, visible ? inkColor : Color.clear);
-        arrow.sprite = arrowSprite;
+        arrow.sprite = PathArt.Arrow;
         arrow.preserveAspect = true;
         var element = arrow.gameObject.AddComponent<LayoutElement>();
         element.preferredWidth = element.preferredHeight = arrowSize;
@@ -434,19 +492,30 @@ public class TicketView : MonoBehaviour
         name.GetComponent<LayoutElement>().preferredWidth = nameWidth;
 
         var ingredient = line.Item as IngredientData;
+        NewShiftBadge(row, session.Order, line);
         AddSpot(keySpots, lineIndex, NewKeyBadge(row, KeyOf(station, ingredient), 0.75f, lit: step == 0 || state == LineState.Now));
 
         int icons = 0;
+        bool pile = line.Required >= pileFrom;
+        RectTransform iconRow = row;
+        if (pile)
+        {
+            iconRow = NewRow("Pile", row, iconSize);
+            iconRow.GetComponent<HorizontalLayoutGroup>().spacing = -iconSize * 0.62f;
+        }
         for (int i = 0; i < session.Entries.Count; i++)
             if (session.LineOf(i) == lineIndex)
             {
-                RectTransform icon = NewIcon(row, session.Entries[i].Item as IngredientData, wrong: session.IsWrong(i));
+                RectTransform icon = NewIcon(iconRow, session.Entries[i].Item as IngredientData, session.IsWrong(i), thick: session.Entries[i].Thick);
                 if (i == session.Entries.Count - 1)
                     LastIcon = icon;
                 icons++;
             }
         for (int i = filled; i < line.Required; i++, icons++)
-            NewIcon(row, ingredient, wrong: false, todo: true);
+            NewIcon(iconRow, ingredient, wrong: false, todo: true, thick: line.Thick);
+        if (pile)
+            NewText("Left", row, nameSize * 1.2f, inkColor, TextAlignmentOptions.Left).text =
+                filled < line.Required ? $" ×{line.Required - filled}" : " " + GameText.Get("ticket.pile.done");
 
         if (lineIndex == tailLine)
         {
@@ -494,6 +563,28 @@ public class TicketView : MonoBehaviour
         return spot;
     }
 
+    // 두툼한 재료의 키 앞에 붙는 노란 Shift. 섞여 있는 보통 재료는 자리만 비워 두어 키가 한 줄로 맞는다.
+    private void NewShiftBadge(RectTransform row, WorkOrder order, WorkOrderLine line)
+    {
+        if (!order.Lines.Any(other => other.Thick))
+            return;
+        Image badge = NewImage("Shift", row, line.Thick ? inkColor : Color.clear);
+        UiArt.Slice(badge, art.Key);
+        var element = badge.gameObject.AddComponent<LayoutElement>();
+        element.preferredWidth = iconSize * 1.3f;
+        element.preferredHeight = iconSize * 0.75f;
+        if (!line.Thick)
+            return;
+        Image face = NewImage("Face", badge.transform, shiftColor);
+        UiArt.Slice(face, art.Key);
+        Stretch(face.rectTransform);
+        face.rectTransform.offsetMin = Vector2.one * 3f;
+        face.rectTransform.offsetMax = Vector2.one * -3f;
+        TMP_Text label = NewText("Label", face.transform, nameSize * 0.8f, inkColor, TextAlignmentOptions.Center);
+        label.text = "Shift";
+        Stretch((RectTransform)label.transform);
+    }
+
     private void NewGroupHead(Transform parent, string group) =>
         NewText("Group", parent, nameSize * 0.6f, softInkColor, TextAlignmentOptions.Left).text = GameText.Name(group);
 
@@ -529,7 +620,7 @@ public class TicketView : MonoBehaviour
         outline.effectDistance = new Vector2(2f, -2f);
     }
 
-    private RectTransform NewIcon(RectTransform row, IngredientData ingredient, bool wrong, bool todo = false)
+    private RectTransform NewIcon(RectTransform row, IngredientData ingredient, bool wrong, bool todo = false, bool thick = false)
     {
         Image frame = NewImage("Icon", row, wrong ? WithAlpha(wrongColor, 0.25f) : Color.clear);
         var element = frame.gameObject.AddComponent<LayoutElement>();
@@ -543,7 +634,12 @@ public class TicketView : MonoBehaviour
         icon.preserveAspect = true;
         if (icon.sprite == null)
             icon.color = todo ? todoTint : softInkColor;   // 아이콘이 없는 재료는 색 네모
-        Stretch((RectTransform)icon.transform);
+        Stretch(icon.rectTransform);
+        if (thick)   // 두툼한 재료는 칸보다 조금 크게
+        {
+            icon.rectTransform.offsetMin = Vector2.one * -6f;
+            icon.rectTransform.offsetMax = Vector2.one * 6f;
+        }
         return (RectTransform)frame.transform;
     }
 
@@ -609,23 +705,5 @@ public class TicketView : MonoBehaviour
             sb.Append(name[i]);
         }
         return sb.ToString();
-    }
-
-    // 오른쪽을 가리키는 흰 세모. 색은 Image가 입힌다.
-    private static Sprite MakeArrow()
-    {
-        const int size = 64;
-        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-        var pixels = new Color32[size * size];
-        for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                // 세로 가운데에서 멀수록 짧다. 가장자리 한 점은 부드럽게.
-                float tip = (size - 2) * (1f - Mathf.Abs(y + 0.5f - size / 2f) / (size / 2f));
-                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * Mathf.Clamp01(tip - x)));
-            }
-        tex.SetPixels32(pixels);
-        tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
     }
 }

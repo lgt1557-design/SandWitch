@@ -211,14 +211,14 @@ public class Sandwich
         bool ordered = Order.Shape.InOrder && zone != ZoneType.Packaging;   // 포장(사이드)은 단계와 상관없이 순서 자유
         IEnumerable<WorkOrderLine> lines = ordered
             ? Runs(Order.Shape.Sequence.Where(item => item.Zone == zone))
-            : RequiredIn(zone).Select(pair => Line(pair.Key, pair.Value));
+            : RequiredIn(zone).Select(pair => Line(pair.Key, pair.Value, Order.Shape.IsThick(pair.Key)));
 
         return new WorkOrder($"#{Order.Number} {MenuName}", groups, lines,
                              footer: $"{Order.Price:N0}원", inOrder: ordered);
     }
 
-    private static WorkOrderLine Line(IngredientData item, int amount) =>
-        new WorkOrderLine(item.Category.ToString(), item, item.DisplayName, amount);
+    private static WorkOrderLine Line(IngredientData item, int amount, bool thick = false) =>
+        new WorkOrderLine(item.Category.ToString(), item, item.DisplayName, amount, thick);
 
     // 순서가 있는 주문(1·2단계): 같은 재료가 이어지는 만큼을 한 줄로. 예: 햄 햄 치즈 햄 → 햄×2, 치즈×1, 햄×1
     private static IEnumerable<WorkOrderLine> Runs(IEnumerable<IngredientData> sequence)

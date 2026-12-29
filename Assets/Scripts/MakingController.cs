@@ -69,6 +69,10 @@ public class MakingController : MonoBehaviour
     // 켜면 Backspace가 틀린 재료만 하나씩 뺀다. 맞게 넣은 것은 그대로이고, 틀린 것이 없으면 아무 일도 없다. (끝없는 배고픔)
     public bool EraseWrongOnly { get; set; }
 
+    // 켜면 Shift를 누른 채 친 재료가 두툼하게 들어간다. 끄면 Shift는 아무 일도 하지 않는다. (끝없는 배고픔의 왼손 연주)
+    public bool ThickOpen { get; set; }
+    public bool HoldingThick => ThickOpen && TypingInput.ShiftHeld;   // 지금 치면 두툼하게 들어가나
+
     private bool justBlocked;   // 방패가 막은 바로 뒤. 버릇대로 친 Backspace가 멀쩡한 재료를 지우지 않게 한 번 넘긴다
 
     // Backspace로 재료 하나를 실제로 지웠다. 지울 것이 없으면 알리지 않는다.
@@ -207,7 +211,7 @@ public class MakingController : MonoBehaviour
         {
             Message = "";
             var ingredient = bin.Ingredient;
-            station.Session.Add(new WorkEntry(key, ingredient, ingredient.Category.ToString(), ingredient.DisplayName));
+            station.Session.Add(new WorkEntry(key, ingredient, ingredient.Category.ToString(), ingredient.DisplayName, HoldingThick));
             right = !station.Session.LastIsWrong;   // 더 넣음·없는 재료·순서 틀림 (주문 1·2단계)
             if (!right && Blocked(key))
             {

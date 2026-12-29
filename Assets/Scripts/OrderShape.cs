@@ -26,14 +26,21 @@ public class OrderStageNumbers
 // 주문의 모양: 주문 난이도 단계(기획서 4.3, 게임데이터 3.5)에 따라 같은 메뉴라도 무엇을·어떤 순서로 넣는지가 달라진다.
 //  0 레시피대로(순서 자유) · 1 순서가 생김(종류별로 차례대로) · 2 순서가 뒤섞임(한 장씩 정해진 순서)
 //  3 종류가 뒤섞임(레시피에 없는 재료가 더해짐, 순서 자유) · 4 스페셜(종류와 개수가 자유, 순서 자유)
+// 끝없는 배고픔의 라운드에만 나오는 것 (스테이지 기획서 4장, 만드는 일은 RoundOrders):
+//  5 그림(조리대의 그림을 따라 친다, 순서 있음) · 6 연타(재료 하나가 아주 많다) · 7 Shift(두툼한 재료가 섞인다)
 // 고기·야채 구역에 똑같이 적용한다. 게임 중에 바뀌지 않는다.
 public class OrderShape
 {
     public const int SpecialStage = 4;
+    public const int PictureStage = 5;
+    public const int BurstStage = 6;
+    public const int ThickStage = 7;
 
     private readonly Dictionary<IngredientData, int> amounts;
     private readonly HashSet<IngredientData> extras;
     private readonly List<IngredientData> sequence;
+    private IReadOnlyDictionary<ZoneType, KeyPicture> pictures;
+    private HashSet<IngredientData> thick;
 
     public int Stage { get; }
     public bool IsSpecial => Stage == SpecialStage;
@@ -42,6 +49,8 @@ public class OrderShape
     public bool IsExtra(IngredientData item) => extras.Contains(item);
     public IReadOnlyList<IngredientData> Sequence => sequence;             // 1·2단계: 넣는 순서(두 구역 모두). 순서 자유면 null
     public bool InOrder => sequence != null;
+    public KeyPicture PictureIn(ZoneType zone) => pictures != null && pictures.TryGetValue(zone, out KeyPicture picture) ? picture : null;   // 이 조리대에 그릴 그림. 없으면 null
+    public bool IsThick(IngredientData item) => thick != null && thick.Contains(item);   // Shift를 누른 채 넣어야 하는 두툼한 재료
 
     private OrderShape(int stage, Dictionary<IngredientData, int> amounts, HashSet<IngredientData> extras, List<IngredientData> sequence)
     {
@@ -54,6 +63,11 @@ public class OrderShape
     // 0단계: 레시피 그대로.
     public static OrderShape Recipe(SandwichRecipe recipe) =>
         new OrderShape(0, recipe.BuildRequiredAmounts(), new HashSet<IngredientData>(), null);
+
+    // 5~7단계: 끝없는 배고픔의 라운드 주문. 무엇을 넣을지는 RoundOrders가 정해서 준다.
+    public static OrderShape OfRound(int stage, Dictionary<IngredientData, int> amounts, List<IngredientData> sequence,
+                                     IReadOnlyDictionary<ZoneType, KeyPicture> pictures, HashSet<IngredientData> thick) =>
+        new OrderShape(stage, amounts, new HashSet<IngredientData>(), sequence) { pictures = pictures, thick = thick };
 
     // 단계에 맞는 주문을 만든다. openIn: 구역마다 지금 열린 칸의 재료 (3·4단계는 이 안에서만 고른다).
     // plan이 있으면 섞는 순서·더할 재료·스페셜의 재료를 키 연습 계획이 고르고, 없으면 완전 무작위.
@@ -93,7 +107,7 @@ public class OrderShape
         return new OrderShape(Mathf.Clamp(stage, 0, SpecialStage), amounts, extras, sequence);
     }
 
-    private static readonly ZoneType[] MakingZones = { ZoneType.Meat, ZoneType.Vegetable };
+    public static readonly ZoneType[] MakingZones = { ZoneType.Meat, ZoneType.Vegetable };
 
     // 1단계: 종류별로 한 줄씩. 고기 → 치즈, 야채 → 소스 순서이고, 같은 종류 안에서는 레시피 순서.
     private static IEnumerable<IngredientData> Grouped(Dictionary<IngredientData, int> amounts, ZoneType zone) =>
@@ -130,8 +144,8 @@ public class OrderShape
             amounts[kinds[Random.Range(0, kinds.Count)]]++;
     }
 
-    private static List<IngredientData> PickKinds(List<IngredientData> from, int count, KeyPlan plan) =>
+    public static List<IngredientData> PickKinds(IEnumerable<IngredientData> from, int count, KeyPlan plan) =>
         plan != null ? plan.PickKinds(from, count) : from.OrderBy(_ => Random.value).Take(count).ToList();
 
-    private static int RandomIn(Vector2Int range) => Random.Range(range.x, Mathf.Max(range.x, range.y) + 1);
+    public static int RandomIn(Vector2Int range) => Random.Range(range.x, Mathf.Max(range.x, range.y) + 1);
 }

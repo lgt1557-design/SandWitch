@@ -165,7 +165,7 @@ public class SandwichModel : MonoBehaviour
             floating.Add(piece);
             piece.Transform.localScale = Vector3.zero;
             if (!IsSauce(piece))   // 소스는 떠 있지 않고 확정할 때 뿌려진다 (기획서 4.2)
-                piece.Transform.DOScale(1f, look.PopSeconds).SetEase(Ease.OutBack);
+                piece.Transform.DOScale(FullScale(piece), look.PopSeconds).SetEase(Ease.OutBack);
         }
         Relayout(snap: false);
         List<IngredientData> kinds = FloatKinds();
@@ -228,10 +228,10 @@ public class SandwichModel : MonoBehaviour
             }
             else
             {
-                drop.Join(t.DOScale(1f, look.DropSeconds * 0.5f));
+                drop.Join(t.DOScale(FullScale(piece), look.DropSeconds * 0.5f));
                 drop.Join(t.DOLocalMove(SlotPosition(piece), look.DropSeconds).SetEase(Ease.InQuad));
                 drop.Append(t.DOScale(new Vector3(1.06f, 0.6f, 1.06f), 0.05f));
-                drop.Append(t.DOScale(1f, 0.12f).SetEase(Ease.OutBack));
+                drop.Append(t.DOScale(FullScale(piece), 0.12f).SetEase(Ease.OutBack));
             }
             drop.OnComplete(() => piece.State = PieceState.Landed);
             end = Mathf.Max(end, delay + look.DropSeconds + 0.17f);
@@ -277,6 +277,10 @@ public class SandwichModel : MonoBehaviour
         t.DOScale(0f, look.PopSeconds * 0.7f).SetEase(Ease.InBack).OnComplete(() => Destroy(t.gameObject));
         Relayout(snap: false);
     }
+
+    // 두툼한 재료(Shift)는 위아래로 두껍게 보인다
+    private Vector3 FullScale(PieceView piece) =>
+        sandwich != null && sandwich.Order.Shape.IsThick(piece.Ingredient) ? new Vector3(1.05f, 1.9f, 1.05f) : Vector3.one;   // TODO(임시)
 
     private static bool IsSauce(PieceView piece) => piece.Ingredient.Category == IngredientCategory.Sauce;
 
@@ -434,7 +438,7 @@ public class SandwichModel : MonoBehaviour
             ApplyToast(piece.Renderer, RawOf(piece), piece.Look.tint);
             float spread = Mathf.Lerp(1f, piece.Look.meltSpread, Mathf.Max(toast, 0f));
             if (piece.State == PieceState.Landed)
-                piece.Transform.localScale = new Vector3(spread, 1f, spread);
+                piece.Transform.localScale = Vector3.Scale(FullScale(piece), new Vector3(spread, 1f, spread));
         }
         else
         {
