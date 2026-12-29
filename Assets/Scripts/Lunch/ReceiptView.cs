@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,6 +28,9 @@ public class ReceiptView : MonoBehaviour
     [SerializeField, Min(0.01f)] private float comeSeconds = 0.3f;            // TODO(임시)
     [SerializeField, Min(0.01f)] private float lineSeconds = 0.14f;           // TODO(임시)
     [SerializeField, Min(0.01f)] private float countSeconds = 0.5f;           // TODO(임시)
+
+    public event Action LinePrinted;
+    public event Action<float> CountStarted;   // 오늘 번 돈이 차오르기 시작한다. 다 찰 때까지 걸리는 시간(초)
 
     private Image shade;
     private RectTransform paper;
@@ -95,7 +99,8 @@ public class ReceiptView : MonoBehaviour
         printing.AppendCallback(() => rule.gameObject.SetActive(true));
         nextY -= 42f;
         Text earned = Line(GameText.Get("shop.receipt.earned"), "0", 54, inkColor);
-        printing.Append(DOVirtual.Int(0, ledger.Earned, countSeconds, value => earned.text = Money(value)).SetEase(Ease.OutCubic))
+        printing.AppendCallback(() => CountStarted?.Invoke(countSeconds))
+                .Append(DOVirtual.Int(0, ledger.Earned, countSeconds, value => earned.text = Money(value)).SetEase(Ease.OutCubic))
                 .Append(earned.transform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 1, 0f));
         nextY -= 10f;
         Line(GameText.Get("shop.receipt.money"), Money(day.Progress.Money), 34, dimColor);
@@ -118,6 +123,7 @@ public class ReceiptView : MonoBehaviour
         {
             left.gameObject.SetActive(true);
             right.gameObject.SetActive(true);
+            LinePrinted?.Invoke();
         });
         return right;
     }
