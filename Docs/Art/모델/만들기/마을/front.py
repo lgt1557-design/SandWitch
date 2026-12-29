@@ -33,10 +33,10 @@ def wall(b, w, door, wins, plaster=PLASTER, curtain=CURTAIN, depth=4.8, brace=Tr
     for z in (.42, 1.62): b.box(door, .11, z, 1.2, .03, .09, IRON)
     b.box(door+.5, .13, 1.02, .06, .06, .16, IRON); b.box(door, .06, 2.08, 1.72, .16, .2, TIM, 1.03); b.box(door, .24, 0, 1.6, .4, .1, STONE)
 def slope(b, r, M, w, L, c, cols=None, rows=None):      # 기와 한 쪽. M의 원점이 처마 가운데, x가 처마 방향, -y가 위로 올라가는 방향
-    o = b.m.copy(); b.m = M; rows = rows or round(L/.56); q = cols or round(w/.62); e = w/q; b.box(0, -L/2, -.07, w-.04, L, .07, DARK, .85, 0)
+    o = b.m.copy(); b.m = M; rows = rows or round(L/.56); q = cols or round(w/.62); e = w/q; b.box(0, -L/2, -.08, w, L, .1, DARK, .95, 0); b.box(0, -L/2, .02, w-.03, L-.03, .02, '2A1A12', 1, 0)      # 기와 틈으로 보이는 어두운 밑판이 곧 펜 선이다 (게임의 외곽선은 얕은 턱에는 나오지 않는다)
     for j in range(rows):
         x = -w/2 - (j % 2)*e/2
-        while x < w/2-.02: u, v = max(x, -w/2), min(x+e, w/2); x += e; (v-u > .06) and b.box((u+v)/2, -L/rows*(j+.5), r.uniform(0, .015), v-u-.018, L/rows*1.07, .05, c, r.choice([.9, .96, 1, 1.05]), 0)
+        while x < w/2-.02: u, v = max(x, -w/2), min(x+e, w/2); x += e; (v-u > .06) and b.box((u+v)/2, -L/rows*(j+.5), r.uniform(0, .015), v-u-.036, L/rows-.036, .05, c, r.choice([.9, .96, 1, 1.05]), 0)
     b.m = o
 T, RX, RZ = Matrix.Translation, (lambda a: Matrix.Rotation(math.radians(a), 4, 'X')), (lambda a: Matrix.Rotation(math.radians(a), 4, 'Z'))
 def roof_side(b, c, r, w, col=ROOF, wall_c=PLASTER, a=37, depth=4.8):      # 처마가 앞을 보는 지붕
