@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>바 테이블 시안</title>
+<style>body{margin:0;background:#f3ede1;color:#2b211a;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1280px;margin:auto;padding:24px}h1{margin:0 0 4px;font-size:27px}h2{margin:34px 0 8px;font-size:20px}.b{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}button{font:inherit;font-weight:700;padding:9px 18px;border:2px solid #4a3425;border-radius:8px;background:#fff;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#4a3425;color:#fff}img{display:block;width:100%;border-radius:8px;margin-bottom:12px}p{margin:6px 0}table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #d9ccb6;padding:8px 12px;text-align:left;vertical-align:top}</style>
+<main><h1>도마가 이어진 바 테이블: 세 가지 시안</h1><p>길이 9m, 윗면 높이 1.13m로 자리는 모두 같습니다. 버튼이나 숫자 키 1~3으로 바꿔 보세요.</p>
+<div class="b"><button data-n="A">1 A 판자 바 (추천)</button><button data-n="B">2 B 술통 바</button><button data-n="C">3 C 돌 바</button></div>
+<h2>가게에서 보이는 모습 (카메라를 180도 돌렸을 때)</h2><img id="g" alt="가게 카메라에서 본 바"><h2>앞에서 가까이</h2><img id="f" alt="앞에서 본 바">
+<h2>세 가지의 차이</h2><table><tr><th><th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A 판자 바</b><br>판자 앞면, 발 올리는 가로대<td>가장 바처럼 보이고 탁자와 잘 어울림. 앞면이 막혀 바 뒤가 지저분해 보이지 않음<td>가장 평범함</tr>
+<tr><td><b>B 술통 바</b><br>통나무 판을 술통 4개가 받침<td>개성이 있고 저장실의 술통과 이어짐. 밑이 트여 가벼움<td>위에서 보면 술통이 잘 안 보임. 바 뒤 주인공의 다리가 보임</tr>
+<tr><td><b>C 돌 바</b><br>돌을 쌓은 받침에 두꺼운 도마<td>묵직하고 튼튼해 보임<td>돌바닥과 색이 비슷해 앞면이 묻힘</tr></table>
+<p>Blender로 그린 예상 모습입니다. 포장대, 조리대, 하얀 덩어리가 놓인 작은 탁자는 뺐습니다.</p></main>
+<script>const b=[...document.querySelectorAll('button')];function s(n){g.src='바_'+n+'_게임.jpg';f.src='바_'+n+'_앞.jpg';b.forEach(x=>x.setAttribute('aria-pressed',x.dataset.n==n))}b.forEach(x=>x.onclick=()=>s(x.dataset.n));onkeydown=e=>b[e.key-1]&&s(b[e.key-1].dataset.n);s('A')</script></html>
