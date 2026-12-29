@@ -6,11 +6,11 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 // 우물 광장 마을을 씬 Lunch에 넣고(메뉴 Sandwich > 마을을 씬에 넣기), 시간표와 대사가 맞는지 확인한다(메뉴 Sandwich > 마을 검사). 게임 중에는 쓰이지 않는다.
-// 나무와 덤불은 자리를 보려는 임시 도형이고, 나머지는 확정한 모델이다. 배치는 시안 Docs/UI/마을_시안.html의 1번.
+// 모두 확정한 모델이다. 배치는 시안 Docs/UI/마을_시안.html의 1번.
 public static class VillageSetup
 {
-    private const string MaterialFolder = "Assets/_Project/Art/Env/Village_Temp";
     private const string ArtFolder = "Assets/_Project/Art/Env/Village";
+    private const string ForestFolder = "Assets/_Project/Art/Env/Forest";      // 나무와 덤불은 숲 스테이지의 조각을 다시 쓴다
     private const string PeopleFolder = "Assets/_Project/Art/Characters/Villagers";
     private const string PortraitFolder = "Assets/_Project/Art/UI/Portraits";
     private const string RugPlace = "장터 자리";
@@ -110,7 +110,7 @@ public static class VillageSetup
             itemShop = NewObject("ItemShop", market.transform.parent).AddComponent<ItemShop>();
         itemShop.transform.position = VillageAt + new Vector3(3.9f, 0.05f, 3f);
         Link(itemShop, ("run", run), ("day", day), ("player", player));
-        Transform scenery = village.transform.Find("Scenery_Temp");
+        Transform scenery = village.transform.Find("Scenery");
         Transform jar = scenery.Find("Shelf_TipJar");
         if (jar == null)
             jar = BuildTipJar(scenery);
@@ -150,7 +150,7 @@ public static class VillageSetup
         Spot(root.transform, "ShopDoor", VillageAt + ShopDoorAt, 180f);   // 나오면 카메라 쪽을 본다
 
         BuildCamera(root.transform, shopCamera);
-        BuildScenery(Group(root.transform, "Scenery_Temp"));
+        BuildScenery(Group(root.transform, "Scenery"));
 
         Transform places = Group(root.transform, "Places");
         foreach (PlaceSpec spec in Places)
@@ -170,7 +170,7 @@ public static class VillageSetup
         // 마르타가 오는 날에는 하루 종일 양탄자를 편다
         var wares = root.AddComponent<VillagerWares>();
         Link(wares, ("village", village), ("owner", people.Find("marta").GetComponent<Villager>()), ("place", places.Find(RugPlace).GetComponent<VillagePlace>()),
-             ("wares", root.transform.Find("Scenery_Temp/Prop_MarketRug").gameObject));
+             ("wares", root.transform.Find("Scenery/Prop_MarketRug").gameObject));
         return village;
     }
 
@@ -229,11 +229,8 @@ public static class VillageSetup
         return data;
     }
 
-    // TODO(임시): 아트가 정해지면 통째로 바꾼다
     private static void BuildScenery(Transform parent)
     {
-        Color darkWood = new Color(0.42f, 0.25f, 0.13f), leaf = new Color(0.36f, 0.6f, 0.26f);
-
         // 바닥. 모델에는 충돌체가 없어서 밟는 판을 따로 둔다. 광장 돌의 높이가 0이다
         var floor = Model("Env_VillageGround", 0f, 0f).AddComponent<BoxCollider>();
         floor.center = new Vector3(0f, -0.5f, 4f);
@@ -259,13 +256,18 @@ public static class VillageSetup
         Solid("Prop_MarketRug", 8.7f, 0.55f, 2.04f, 0.5f, -0.57f, 0.57f);   // VillagerWares가 켜고 끈다
         Model("Prop_StallGoods", 5.6f, 4.2f);   // 진열대와 원점이 같다. 왼쪽은 팁 항아리의 자리
 
-        foreach (Vector2 at in new[] { new Vector2(-14f, 2.6f), new Vector2(14.4f, 1.8f), new Vector2(2.6f, 8.6f), new Vector2(8.4f, 8.8f) })
-        {
-            Box("Trunk", at.x, at.y, 0.45f, 0.45f, 0f, 1.8f, darkWood, true);
-            Shape(parent, PrimitiveType.Sphere, "Leaves", new Vector3(at.x, 2.6f, at.y), new Vector3(3f, 2.4f, 3f), leaf, false);
-        }
-        foreach (Vector2 at in new[] { new Vector2(-12.6f, -6f), new Vector2(-3f, -7.4f), new Vector2(2.8f, -7.4f), new Vector2(12.2f, -6f) })
-            Shape(parent, PrimitiveType.Sphere, "Bush", new Vector3(at.x, 0.3f, at.y), new Vector3(1.8f, 1.1f, 1.3f), leaf, false);
+        // 모두 보이지 않는 벽의 바깥이라 충돌체가 없다
+        Dictionary<string, Mesh> forest = AssetDatabase.LoadAllAssetsAtPath(ForestFolder + "/Env_Forest.fbx").OfType<Mesh>().ToDictionary(mesh => mesh.name);
+        Material bark = AssetDatabase.LoadAssetAtPath<Material>(ForestFolder + "/Materials/M_Forest_Bark0.mat"),
+                 leaf = AssetDatabase.LoadAssetAtPath<Material>(ForestFolder + "/Materials/M_Forest_Leaf0.mat");
+        Tree(-14f, 2.6f, 1f, 0f);
+        Tree(14.4f, 1.8f, 1f, 70f);
+        Tree(2.6f, 8.6f, 1.1f, 140f);
+        Tree(8.4f, 8.8f, 1.2f, 220f);
+        Bush(-12.6f, -6f);
+        Bush(-3f, -7.4f);
+        Bush(2.8f, -7.4f);
+        Bush(12.2f, -6f);
 
         // 화면 밖으로 나가지 못하게 막는 보이지 않는 벽
         Wall("Wall_Left", -13.3f, 0f, 1f, 16f);
@@ -288,8 +290,36 @@ public static class VillageSetup
             box.size = new Vector3(wide, tall, far - near);
         }
 
-        void Box(string name, float x, float z, float wide, float deep, float bottom, float top, Color color, bool solid) =>
-            Shape(parent, PrimitiveType.Cube, name, new Vector3(x, (bottom + top) / 2f, z), new Vector3(wide, top - bottom, deep), color, solid);
+        // 줄기 하나에 잎 뭉치 넷
+        void Tree(float x, float z, float size, float turn)
+        {
+            Transform tree = Group(parent, "Tree");
+            tree.localPosition = new Vector3(x, 0f, z);
+            tree.localScale = Vector3.one * size;
+            Piece(tree, "Env_Trunk_C", bark, Vector3.zero, new Vector3(1.5f, 0.75f, 1.5f), turn);
+            Piece(tree, "Env_Leaves_A", leaf, new Vector3(-0.85f, 2.3f, 0.1f), Vector3.one * 2.1f, turn);
+            Piece(tree, "Env_Leaves_B", leaf, new Vector3(0.85f, 2.45f, 0.05f), Vector3.one * 2.1f, turn + 97f);
+            Piece(tree, "Env_Leaves_A", leaf, new Vector3(0f, 2.2f, -0.7f), Vector3.one * 2f, turn + 194f);
+            Piece(tree, "Env_Leaves_B", leaf, new Vector3(0f, 3.2f, 0.2f), Vector3.one * 2.4f, turn + 291f);
+        }
+
+        void Bush(float x, float z)
+        {
+            Transform bush = Group(parent, "Bush");
+            bush.localPosition = new Vector3(x, 0f, z);
+            Piece(bush, "Env_Bush_A", leaf, new Vector3(-0.4f, 0.35f, 0f), Vector3.one * 1.3f, 40f);
+            Piece(bush, "Env_Bush_B", leaf, new Vector3(0.45f, 0.3f, -0.05f), Vector3.one * 1.15f, 200f);
+        }
+
+        void Piece(Transform whole, string mesh, Material material, Vector3 at, Vector3 size, float turn)
+        {
+            GameObject piece = NewObject(mesh, whole);
+            piece.AddComponent<MeshFilter>().sharedMesh = forest[mesh];
+            piece.AddComponent<MeshRenderer>().sharedMaterial = material;
+            piece.transform.localPosition = at;
+            piece.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
+            piece.transform.localScale = size;
+        }
 
         void Wall(string name, float x, float z, float wide, float deep)
         {
@@ -306,34 +336,6 @@ public static class VillageSetup
         jar.name = "Shelf_TipJar";
         jar.transform.localPosition = new Vector3(3.75f, 0.91f, 4.15f);
         return jar.transform;
-    }
-
-    // solid: 지나갈 수 없다
-    private static void Shape(Transform parent, PrimitiveType type, string name, Vector3 at, Vector3 scale, Color color, bool solid)
-    {
-        GameObject go = GameObject.CreatePrimitive(type);
-        go.name = name;
-        go.transform.SetParent(parent, false);
-        go.transform.localPosition = at;
-        go.transform.localScale = scale;
-        go.GetComponent<Renderer>().sharedMaterial = Paint(color);
-        if (type != PrimitiveType.Cube || !solid)
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-        if (type != PrimitiveType.Cube && solid)
-            go.AddComponent<MeshCollider>();   // 납작한 원기둥에는 캡슐이 맞지 않는다
-    }
-
-    private static Material Paint(Color color)
-    {
-        MakeFolder(MaterialFolder);
-        string path = $"{MaterialFolder}/M_Temp_{ColorUtility.ToHtmlStringRGB(color)}.mat";
-        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (material != null)
-            return material;
-        material = new Material(Shader.Find("Sandwich/Toon Prop"));
-        material.SetColor("_BaseColor", color);
-        AssetDatabase.CreateAsset(material, path);
-        return material;
     }
 
     // ---------- 씬에 놓고 잇기 ----------
