@@ -8,7 +8,11 @@ public class VillagePlace : MonoBehaviour
     [Tooltip("드나들 때 거치는 곳 (건물을 뚫고 가지 않게). 비워 두면 곧장 간다")]
     [SerializeField] private Transform entrance;
 
+    [Tooltip("마을을 떠나는 곳. 여기 도착하면 사라지고, 여기서 나올 때 나타난다")]
+    [SerializeField] private bool outside;
+
     public string PlaceName => placeName;
+    public bool IsOutside => outside;
     public Vector3 Position => transform.position;
     public bool HasEntrance => entrance != null;
     public Vector3 Entrance => entrance.position;

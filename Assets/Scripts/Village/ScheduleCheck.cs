@@ -50,8 +50,8 @@ public static class ScheduleCheck
         {
             ScheduleStop stop = stops[i];
             string line = $"{where} {i + 1}번째 줄({stop.hour:00}:{stop.minute:00} {stop.place})";
-            if (stop.hour < 0 || stop.hour > 23 || stop.minute < 0 || stop.minute > 59)
-                problems.Add($"{line}: 없는 시각입니다. 00:00~23:59로 적어 주세요.");
+            if (stop.minute < 0 || stop.minute > 59 || stop.MinuteOfDay < VillageDay.Start || stop.MinuteOfDay > VillageDay.End)
+                problems.Add($"{line}: 하루에 없는 시각입니다. 06:00~27:00으로 적어 주세요 (새벽 1시는 25:00).");
             if (i > 0 && stop.MinuteOfDay <= stops[i - 1].MinuteOfDay)
                 problems.Add($"{line}: 바로 윗줄보다 늦은 시각이어야 합니다. 이른 시각부터 차례로 적어 주세요.");
             if (!places.Contains(stop.place ?? ""))

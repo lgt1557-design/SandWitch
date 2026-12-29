@@ -25,7 +25,7 @@ public class Villager : MonoBehaviour
         this.facing = facing;
         path.Clear();
         transform.position = place.Position;
-        Face();
+        Settle();
     }
 
     // 같은 곳을 다시 시켜도 괜찮다. 걷는 중에 다른 곳을 시키면 거기서 바로 방향을 바꾼다.
@@ -35,6 +35,7 @@ public class Villager : MonoBehaviour
         if (place != target)
         {
             target = place;
+            gameObject.SetActive(true);   // 마을 밖에 있었으면 나타난다
             PlanPath();
         }
         if (!IsWalking)
@@ -75,7 +76,14 @@ public class Villager : MonoBehaviour
         // 남은 점이 하나면 이제 도착지의 입구 안이고, 그보다 많으면 앞 장소에서 막 나온 것이다.
         inside = path.Count <= 1 && target.HasEntrance ? target : null;
         if (!IsWalking)
-            Face();
+            Settle();
+    }
+
+    // 자리에 섰다. 마을 밖이면 보이지 않는다.
+    private void Settle()
+    {
+        Face();
+        gameObject.SetActive(!target.IsOutside);
     }
 
     private void Face() => transform.rotation = Quaternion.Euler(0f, (int)facing * 45f, 0f);

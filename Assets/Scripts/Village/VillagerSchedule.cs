@@ -28,11 +28,19 @@ public enum Facing
     NorthWest
 }
 
+// 마을의 하루: 06:00에 시작해 다음 날 새벽 03:00에 끝난다. 자정이 지나도 잠들기 전까지는 같은 날이라
+// 새벽 1시는 25시로 센다. (Travellers Rest와 같은 길이)
+public static class VillageDay
+{
+    public const int Start = 6 * 60;
+    public const int End = 27 * 60;
+}
+
 // 시간표의 한 줄: 이 시각에 이 장소로 떠나고, 도착하면 이쪽을 본다.
 [Serializable]
 public class ScheduleStop
 {
-    public int hour;
+    public int hour;   // 6~27. 새벽 1시는 25
     public int minute;
     public string place;   // VillagePlace의 이름과 똑같이 적는다
     public Facing facing;
