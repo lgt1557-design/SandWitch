@@ -7244,6 +7244,8 @@ MonoBehaviour:
   edge: 3
   faceSize: 52
   sandwichSize: {x: 76, y: 50}
+  bubbleSize: {x: 132, y: 107}
+  sandwichAt: {x: 0, y: 8}
   hop: 16
   hopsPerSecond: 2
   carriedScale: 1.5
@@ -8808,6 +8810,8 @@ MonoBehaviour:
   walkSpeed: 4.5
   angrySpeed: 6
   turnSpeed: 600
+  besideSeat: 1.15
+  hopTime: {x: 0.3, y: 0.68}
 --- !u!1 &953467265
 GameObject:
   m_ObjectHideFlags: 0
@@ -14569,6 +14573,8 @@ MonoBehaviour:
   player: {fileID: 1891894412}
   carryLimit: 3
   reach: 2.1
+  bar: {fileID: 1752021491}
+  barReach: 1.2
 --- !u!1 &1844196199
 GameObject:
   m_ObjectHideFlags: 0
