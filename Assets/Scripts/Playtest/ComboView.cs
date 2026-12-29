@@ -7,6 +7,7 @@ using UnityEngine.UI;
 // 쌓일 때는 소리를 내지 않는다(만들었다가 뺐다, 사용자). 끊기는 순간(틀린 키, 지우기, 덜 만든 채 확정)에만 유리 깨지는 소리와 함께 금빛이 꺼지고 음악이 잠깐 눌린다. 보여 주고 들려주기만 한다. 콤보는 조리하는 손(MakingController)에게서 읽는다.
 public class ComboView : MonoBehaviour
 {
+    [Tooltip("스테이지 방식의 진행. 가게 씬에서는 비워 둔다: 조리대에 있는 동안 보인다")]
     [SerializeField] private PlaytestRun run;
     [SerializeField] private MakingController controller;
     [SerializeField] private TicketView ticket;
@@ -204,7 +205,7 @@ public class ComboView : MonoBehaviour
     // 주문서가 다시 그려진 뒤에 자리를 맞춘다.
     private void LateUpdate()
     {
-        bool playing = run.State == PlaytestState.Playing;
+        bool playing = run != null ? run.State == PlaytestState.Playing : controller.IsInZone;
         if (!falling && (controller.Combo.Combo == 0 || !playing))
         {
             shownCombo = 0;   // 새 라운드: 떨어뜨리지 않고 치운다
