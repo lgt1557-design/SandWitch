@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>손님이 주문하는 화면</title>
+<style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,%%FONT%%)}
+*{box-sizing:border-box}body{margin:0;background:#1f2a1c;color:#f4e6c4;font:17px/1.5 Jua,"Malgun Gothic",sans-serif;padding:16px}main{max-width:1240px;margin:auto}
+h1{font-size:25px;font-weight:400;margin:0}p{margin:4px 0}.soft{color:#cdbf99}
+.bar{display:flex;gap:8px 26px;flex-wrap:wrap;margin:10px 0}.seg{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.seg span{color:#cdbf99;margin-right:4px}
+button{font:inherit;min-height:44px;padding:6px 14px;border:0;border-radius:5px;background:#4b3a26;color:#fff3d8;cursor:pointer}button[aria-pressed=true]{background:#4a8a2c}button:focus-visible{outline:3px solid #ffd35c}
+#wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#000}#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:url(data:image/png;base64,%%BG%%)}
+#behind{position:absolute;left:0;top:0;width:1920px;height:616px;overflow:hidden}
+#guest{position:absolute;top:96px;width:420px;height:520px}#guest svg{width:100%;height:100%;overflow:visible}
+#guest.in{animation:in .32s cubic-bezier(.2,1.4,.5,1)}@keyframes in{from{transform:translateY(520px)}}
+#guest.out{animation:out .2s ease-in forwards}@keyframes out{to{transform:translateY(540px)}}
+#bub{position:absolute;color:#3d2814;transform-origin:0 60%}#bub.in{animation:pop .2s .16s backwards}@keyframes pop{from{transform:scale(.4);opacity:0}}
+#bub svg.sh{position:absolute;left:0;top:0;overflow:visible}#in{position:relative;padding:16px 26px 34px 28px;white-space:nowrap}
+h3{font-weight:400;font-size:38px;line-height:1.2;margin:0 0 6px;padding-bottom:4px;border-bottom:3px solid #3d2814}
+.line{display:flex;align-items:center;height:60px;font-size:29px;gap:6px}.line>span{width:146px}kbd{font:28px Jua;background:#3d2814;color:#f4e6c4;width:44px;height:44px;border-radius:6px;display:grid;place-items:center;flex:none}
+.ic{width:54px;height:54px;background:center/contain no-repeat;filter:grayscale(1);opacity:.45;flex:none}
+.strip{display:grid;gap:8px 10px}.strip>i{font-style:normal;width:72px;display:grid;justify-items:center;gap:4px;padding:4px}.strip kbd{width:38px;height:38px;font-size:24px;opacity:.4}.strip .now{outline:4px solid #e2a83a;background:#fff6d8;border-radius:4px}.strip .now kbd{opacity:1}
+#fly{position:absolute;width:256px;height:256px;margin:-128px;background:url(data:image/png;base64,%%FLY%%);transition:left .55s ease-in-out,top .55s cubic-bezier(.3,-.6,.6,1);z-index:5;transform:scale(.5)}
+#fly.up{animation:flap .12s steps(1) infinite}@keyframes flap{0%{background-position:0 -768px}50%{background-position:-256px -768px}}
+#draw{position:absolute;left:0;top:0;overflow:visible}
+section{background:#f4e6c4;color:#3d2814;border-radius:6px;padding:12px 16px;margin-top:10px}
+</style></head><body><main>
+<h1>손님이 주문하는 화면</h1><p class="soft">손님은 자리와 느낌을 보려고 간단히 그린 <b>임시 그림</b>입니다. 진짜 그림은 따로 고릅니다. 배경은 지금 게임 화면입니다.</p>
+<div class="bar"><div class="seg" data-k="lay"><span>자리</span></div><div class="seg" data-k="ord"><span>주문</span></div></div>
+<div id="wrap"><div id="stage"><div id="behind"><div id="guest"></div></div><svg id="draw" width="1" height="1"></svg><div id="bub"></div><div id="fly"></div></div></div>
+<div class="bar"><button id="next">다음 손님 (Enter)</button><button id="blow">벌레 내쫓기 (Space)</button></div>
+<section><p id="about"></p></section>
+</main><script>
+const ICON=%%ICONS%%,$=s=>document.querySelector(s),K='stroke="#1d1412" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${K} ${x}/>`,E=(x,y,a,b,f,s=1)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${s?K:''}/>`,SKIN='#fde0cf';
+const arm=(d,c)=>`<path d="${d}" fill="none" stroke="#1d1412" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>`;
+const face=c=>[-1,1].map(s=>P(`M${210+s*36-17} 210q17 -18 34 0`,'none')+E(210+s*36,226,12,17,c,0)+E(210+s*36,228,6,9,'#1d1412',0)+E(206+s*36,219,4,5,'#fff',0)+E(210+s*58,262,15,8,'#f7a58f',0)).join('')+P('M190 272q20 18 40 0','none');
+const head=P('M190 300h40v50h-40z',SKIN)+P('M120 200q0 -92 90 -92t90 92q0 104 -90 122q-90 -18 -90 -122z',SKIN),body=c=>P('M96 540q-10 -170 62 -204q52 -20 104 0q72 34 62 204z',c);
+const palette=P('M178 430c-66 -12 -92 26 -78 60c12 30 60 40 104 22c26 -11 18 -30 4 -34c-16 -5 -2 -40 -30 -48z','#c98a4b')+[['#d8402f',130,452],['#f2c230',118,478],['#3f8fd0',144,494],['#5aa845',172,492]].map(([c,x,y])=>E(x,y,11,9,c)).join('');
+const brush=`<g transform="translate(318 398) rotate(12)">${P('M-5 0h10v-96h-10z','#b9783c')+P('M-8 -96h16v-20h-16z','#c9c9c9')+P('M-8 -116q-6 -26 8 -42q14 16 8 42z','#f2c230')}</g>`;
+const net=`<g transform="translate(92 380) rotate(-12)">${P('M-5 60h10v-250h-10z','#b9783c')+P('M-52 -230q0 110 52 128q52 -18 52 -128z','#eef6ee','fill-opacity=".85"')}<path d="M-44 -190h88M-34 -150h68M-20 -228v112M20 -228v112" stroke="#8aa58c" stroke-width="3"/>${E(0,-232,54,18,'none')}</g>`;
+const jar=P('M256 430h68v70q0 12 -12 12h-44q-12 0 -12 -12z','#d5efe9')+P('M252 414h76v18h-76z','#c98a4b')+E(292,478,13,10,'#d8402f');
+const GUEST={
+ paint:brush+body('#f4efe0')+P('M150 540v-150h120v150z','#4f7fb5')+E(180,440,9,7,'#d8402f',0)+E(236,470,11,8,'#f2c230',0)+P('M112 210q-10 120 34 118q-8 -40 -2 -90zM308 210q10 120 -34 118q8 -40 2 -90z','#6b3d24')+head
+  +P('M114 212q-4 -100 96 -104q100 4 96 104q-20 -24 -38 -52q-50 22 -112 14q-26 14 -42 38z','#6b3d24')+P('M96 124q8 -62 104 -72q120 -6 126 50q2 26 -44 26q-120 -6 -186 -4z','#c93f35')+P('M206 54l6 -20','none')+face('#5b3420')+arm('M112 400q-36 60 24 92','#f4efe0')+palette+arm('M306 400q30 40 14 20','#f4efe0')+E(322,408,22,20,SKIN),
+ bug:net+body('#e08a34')+P('M140 470h50v44h-50zM230 470h50v44h-50z','#c9742a')+head+P('M116 216q-6 -96 94 -100q100 4 94 100q-10 -14 -18 -36l-24 16l-20 -22l-32 22l-30 -22l-24 22l-20 -16q-10 24 -20 36z','#2f2a2a')
+  +P('M58 150q152 -56 304 0q-10 28 -152 22q-142 6 -152 -22z','#e6bf6a')+P('M124 138q4 -90 86 -90t86 90q-86 -24 -172 0z','#e6bf6a')+P('M122 142q88 -30 176 0l-2 -22q-86 -26 -172 0z','#4a8a2c')+face('#3c6b2f')+arm('M112 400q-30 30 -18 10','#e08a34')+E(92,404,22,20,SKIN)+arm('M306 400q40 60 -6 90','#e08a34')+jar+E(290,506,24,15,SKIN)};
+// 자리: 손님의 왼쪽 끝, 말풍선의 왼쪽 끝, 말풍선이 쓸 수 있는 너비
+const LAY={A:{gx:750,bx:1186,max:714},B:{gx:530,bx:968,max:930}};
+const OPT={lay:[['A','A. 손님이 한가운데'],['B','B. 손님이 가운데 왼쪽']],ord:[['pic','화가: 그림 주문'],['bug','채집가: 벌레 주문'],['wide','가장 넓은 주문서']]};
+const set={lay:'A',ord:'pic'};location.hash.slice(1).split(',').forEach((v,i)=>v&&(set[['lay','ord'][i]]=v));
+const ic=n=>`<div class="ic" style="background-image:url(data:image/png;base64,${ICON[n]})"></div>`,line=(t,k,n,c)=>`<div class="line"><span>${t}</span><kbd id="k${k}">${k}</kbd>${ic(n).repeat(c)}</div>`;
+const KEYS={Q:'Ham',W:'Turkey',E:'Tuna',R:'Chicken',A:'American',S:'Cheddar',D:'EggMayo',F:'Mozzarella',Z:'Bacon',X:'Pepperoni',C:'Salami',V:'RoastBeef'},ROW=['QWER','ASDF','ZXCV'],C=k=>{const y=ROW.findIndex(r=>r.includes(k));return[[422,440,484][y]+98.5*ROW[y].indexOf(k),[798,902,1008][y]]},CUP=[...'QAZXCVFR'];
+let bugOn=false,busy=false;
+function html(){
+ if(set.ord==='pic'){const m=k=>{const[x,y]=C(k);return`${(x-422)/3+8},${(y-798)/3.1+10}`};return`<h3>컵</h3><div style="display:flex;align-items:center;gap:28px;height:96px"><svg width="136" height="90" style="overflow:visible"><polyline points="${CUP.map(m).join(' ')}" fill="none" stroke="#b08a50" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><circle cx="8" cy="10" r="9" fill="#ffc21a" stroke="#3d2814" stroke-width="4"/></svg><span style="font-size:29px">그림을 따라 치세요</span></div>`}
+ if(set.ord==='bug')return`<h3>스파이시 이탈리안</h3>`+line('페퍼로니','X','Pepperoni',4)+line('살라미','C','Salami',4)+line('모차렐라','F','Mozzarella',2);
+ return`<h3>섞인 순서</h3><div class="strip" style="grid-template-columns:repeat(${set.lay==='A'?8:10},72px)">${[...'QQWWRFFSSADDXXCV'].map((k,i)=>`<i class="${i?'':'now'}"><kbd>${k}</kbd>${ic(KEYS[k])}</i>`).join('')}</div>`}
+// 말풍선: 찢긴 양피지의 왼쪽 끝을 뾰족하게 빼서 손님의 입 쪽을 가리킨다
+function bubble(){const b=$('#bub'),L=LAY[set.lay],top=136;b.innerHTML=`<div id="in">${html()}</div>`;b.style.width='max-content';const w=b.firstChild.offsetWidth,h=b.firstChild.offsetHeight,ty=Math.min(h-54,240);b.style.left=L.bx+'px';b.style.top=top+'px';b.style.width=w+'px';
+ let z='';const n=Math.max(4,Math.round(w/66));for(let i=1;i<n;i++)z+=`L${w-w*i/n} ${h-(i%2?20:4)}`;const d=`M0 4L${w*.5} 0L${w} 6L${w-2} ${h-14}${z}L2 ${h-16}L4 ${ty}L-84 ${372-top}L2 ${ty-52}Z`;
+ b.insertAdjacentHTML('afterbegin',`<svg class="sh" width="${w}" height="${h}"><path d="${d}" transform="translate(10 14)" fill="#0004"/><path d="${d}" fill="#f5e6c4" stroke="#1d1412" stroke-width="6" stroke-linejoin="round"/></svg>`);return w}
+function show(anim){const L=LAY[set.lay],g=$('#guest'),bug=set.ord==='bug';g.style.left=L.gx+'px';g.innerHTML=`<svg viewBox="0 0 420 520">${GUEST[bug?'bug':'paint']}</svg>`;const w=bubble();
+ for(const e of[g,$('#bub')]){e.className='';if(anim){void e.offsetWidth;e.className='in'}}
+ const p=CUP.map(k=>C(k).join()).join(' '),pl=(c,s)=>`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${s}" stroke-linejoin="round" stroke-linecap="round"/>`;$('#draw').innerHTML=set.ord==='pic'?pl('#24140a',24)+pl('#fffbe8',12)+`<circle cx="${C('R')[0]}" cy="${C('R')[1]}" r="18" fill="#fffbe8" stroke="#24140a" stroke-width="6"/>`:'';
+ const f=$('#fly');f.style.display=bug?'':'none';bugOn=bug;
+ if(bug){const k=$('#kC'),x=$('#bub').offsetLeft+k.offsetLeft+22,y=$('#bub').offsetTop+k.offsetTop+24;f.style.transition='none';f.style.left=(anim?L.gx+90:x)+'px';f.style.top=(anim?160:y)+'px';f.className=anim?'up':'';void f.offsetWidth;f.style.transition='';
+  if(anim)setTimeout(()=>{if(!bugOn)return;f.style.left=x+'px';f.style.top=y+'px';setTimeout(()=>{if(bugOn)f.className=''},560)},420)}
+ $('#blow').style.display=bug?'':'none';for(const s of document.querySelectorAll('.seg'))s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===set[s.dataset.k]));
+ $('#about').textContent=set.lay==='A'?'손님이 화면 한가운데에 섭니다. 말풍선의 너비가 714까지라, 섞인 순서는 한 줄에 10칸에서 8칸으로 줄여야 합니다. 주문서가 지금보다 오른쪽으로 멀어집니다.':'손님이 마녀 옆, 게이지 바로 오른쪽에 섭니다. 말풍선의 너비가 930까지라 지금 주문서가 그대로 들어가고, 주문서가 왼손 재료 통에 더 가깝습니다.';
+ document.title=`손님 ${w}/${L.max}`}
+for(const s of document.querySelectorAll('.seg'))for(const[v,t]of OPT[s.dataset.k]){const b=document.createElement('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>{set[s.dataset.k]=v;show(true)};s.append(b)}
+const next=()=>{if(busy)return;busy=true;$('#guest').className='out';$('#bub').style.opacity=0;$('#fly').style.display='none';setTimeout(()=>{busy=false;$('#bub').style.opacity='';set.ord=set.ord==='pic'?'bug':'pic';show(true)},200)};
+const blow=()=>{if(!bugOn)return;bugOn=false;const f=$('#fly');f.className='up';f.style.left='2050px';f.style.top='-120px'};
+$('#next').onclick=next;$('#blow').onclick=blow;addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Enter'){e.preventDefault();next()}if(e.code==='Space'){e.preventDefault();blow()}});
+const fit=()=>$('#stage').style.transform=`scale(${$('#wrap').clientWidth/1920})`;addEventListener('resize',fit);fit();document.fonts.ready.then(()=>show(!location.hash));
+</script></body></html>
