@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>대화창의 이웃 초상화 고르기</title>
+<style>
+@font-face{font-family:Jua;src:url(../../../../Assets/_Project/Art/Fonts/Jua-Regular.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#2b2019;color:#f7ead0;font:18px/1.6 Jua,sans-serif}
+main{max-width:1280px;margin:auto;padding:28px 20px 60px}h1{font-size:30px;margin:0 0 6px;font-weight:400}h2{font-size:23px;margin:34px 0 4px;font-weight:400}h2 b{color:#ffd566;font-weight:400}p{margin:0 0 12px;color:#dccbaa}
+nav{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:#2b2019;padding:12px 0;z-index:5}
+button{font:18px Jua;padding:8px 18px;border:0;border-radius:8px;background:#4b392b;color:#f7ead0;cursor:pointer}button.on{background:#ffd566;color:#3d2814}button:focus-visible{outline:3px solid #fff}
+.view{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;position:relative;cursor:pointer}
+.s{width:1920px;height:1080px;position:absolute;left:0;top:0;transform-origin:0 0;background:url(대화창/광장.jpg) center/cover;color:#3d2814}
+.box{position:absolute;left:135px;right:135px;bottom:33px;height:280px;border-style:solid;border-width:25px 45px 40px 38px;border-image:url(대화창/종이.png) 50 90 80 76 fill}
+.tx{position:absolute;font-size:48px;line-height:1.2;left:46px;top:37px;right:39px}.nx{position:absolute;right:15px;bottom:-2px;font-size:32px}
+.nm{position:absolute;left:22px;top:-83px;height:84px;min-width:180px;padding:0 13px 0 17px;display:grid;place-items:center;font-size:42px;border-style:solid;border-width:16px 22px 20px 18px;border-image:url(대화창/이름표.png) 32 44 40 36 fill}
+.nm span{margin:-20px 0}.pt{position:absolute;background-repeat:no-repeat}
+.A .pt{left:0;top:-10px;width:236px;height:236px;border:7px solid #8a5a34;border-radius:14px;background-color:#e6cf9f;background-size:150%;background-position:52% 22%}.A .tx{left:276px}.A .nm{left:262px}
+.B .pt{left:-20px;bottom:-14px;width:560px;height:560px;background-size:100%}.B .tx{left:500px}.B .nm{left:484px}
+.C .pt{left:-60px;top:-150px;width:300px;height:300px;border-radius:50%;border:9px solid #8a5a34;background-color:#e6cf9f;background-size:138%;background-position:52% 20%}.C .tx{left:250px;top:42px}.C .nm{left:236px}
+.N .pt{display:none}
+</style><main><h1>마을 이웃의 대화창: 초상화를 어떻게 보여 줄까요?</h1>
+<p>글과 종이, 글자 크기는 지금 게임의 것입니다. 이웃을 고르고, 화면을 누르거나 E 키를 누르면 다음 말로 넘어갑니다.</p><nav id="who"></nav><div id="all"></div></main>
+<script>
+const W={Bruno:['브루노','무슨 일이지? 쇠가 식기 전에 말하게.','...아, 샌드위치 가게였나. 망치질을 하면 배가 금방 꺼져서 말이야.'],Lily:['릴리','어머, 안녕! 이 꽃은 이름이 버터야. 노랗고 부드럽거든.','샌드위치에 넣으면 안 돼. 알았지?'],Pip:['피프','헉, 헉... 안녕하세요! 편지를... 어디 뒀더라?','아, 모자 속에 있었네요!'],Marta:['마르타','어서 와. 구경은 공짜야.','바다 건너에는 빵 대신 잎사귀로 싸 먹는 마을도 있지.']};
+const K=[['B','<b>A. 큰 상반신</b> (확정)','이웃이 종이 앞으로 나와 섭니다. 모습과 표정이 가장 잘 보입니다. 글이 들어갈 폭은 가장 좁습니다.'],['A','<b>B. 네모 액자</b>','종이 안에 얼굴 사진을 붙인 모양입니다. 화면을 가장 덜 가리고 글자리도 넉넉합니다. 옷과 소품은 거의 안 보입니다.'],['C','<b>C. 동그란 얼굴</b>','종이의 모서리에 동그란 얼굴을 답니다. 얼굴이 크고 화면도 적게 가립니다. 피프의 모자처럼 큰 것은 잘립니다.'],['N','지금 게임','비교용입니다. 이름과 글만 있습니다.']];
+let who=new URLSearchParams(location.search).get('w')||'Bruno',line=0,n=99,t;const $=(s,e=document)=>[...e.querySelectorAll(s)];
+document.getElementById('who').innerHTML=Object.keys(W).map(k=>`<button data-w=${k}>${W[k][0]}</button>`).join('');
+all.innerHTML=K.map(([k,h,p])=>`<h2>${h}</h2><p>${p}</p><div class=view><div class="s ${k}"><div class=box><div class=pt></div><div class=nm><span></span></div><div class=tx></div><div class=nx>E ▼</div></div></div></div>`).join('');
+function draw(){const s=W[who][line+1];$('.pt').forEach(e=>e.style.backgroundImage=`url(대화창/초상_${who}_${line?'Happy':'Normal'}.png)`);$('.nm span').forEach(e=>e.textContent=W[who][0]);$('.tx').forEach(e=>e.textContent=s.slice(0,n));$('.nx').forEach(e=>e.hidden=n<s.length);$('button').forEach(b=>b.classList.toggle('on',b.dataset.w==who))}
+function say(){clearInterval(t);n=0;draw();t=setInterval(()=>{n++;draw();if(n>=W[who][line+1].length)clearInterval(t)},35)}
+function next(){if(n<W[who][line+1].length){n=99;clearInterval(t);draw()}else{line=1-line;say()}}
+function fit(){$('.view').forEach(v=>v.firstChild.style.transform=`scale(${v.clientWidth/1920})`)}
+$('button').forEach(b=>b.onclick=()=>{who=b.dataset.w;line=0;say()});$('.view').forEach(v=>v.onclick=next);onkeydown=e=>{if(e.code=='KeyE')next()};onresize=fit;fit();draw();
+</script></html>
