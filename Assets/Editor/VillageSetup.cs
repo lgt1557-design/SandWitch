@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 // 우물 광장 마을을 씬 Lunch에 넣고(메뉴 Sandwich > 마을을 씬에 넣기), 시간표와 대사가 맞는지 확인한다(메뉴 Sandwich > 마을 검사). 게임 중에는 쓰이지 않는다.
-// 우물, 진열대, 가게 앞면, 바닥, 이웃은 확정한 모델이고, 나머지는 자리를 보려는 임시 도형이다. 배치는 시안 Docs/UI/마을_시안.html의 1번.
+// 모루, 꽃수레, 마르타의 짐, 나무, 덤불, 팁 항아리는 자리를 보려는 임시 도형이고, 나머지는 확정한 모델이다. 배치는 시안 Docs/UI/마을_시안.html의 1번.
 public static class VillageSetup
 {
     private const string MaterialFolder = "Assets/_Project/Art/Env/Village_Temp";
@@ -34,13 +34,14 @@ public static class VillageSetup
         public DaySchedule[] Days;
     }
 
+    // 아래 대화창에 가리지 않게 z는 -2.2까지만 앞으로 둔다
     private static readonly PlaceSpec[] Places =
     {
         Place("왼쪽 집", -12.8f, 5.5f, true), Place("오른쪽 집", 14f, 5.5f, true),
         Place("왼쪽 길 끝", -19f, -0.9f, true), Place("오른쪽 길 끝", 19f, -0.9f, true),
-        Place("모루 옆", -9.6f, -3f), Place("꽃수레 옆", 7f, -3f), Place("꽃수레 앞", 5.2f, -3.4f),
+        Place("모루 옆", -7.6f, -2f), Place("꽃수레 옆", 9f, -1.9f), Place("꽃수레 앞", 5.2f, -2.1f),
         Place("장터 자리", 9.9f, 0.3f), Place("벤치", -7.4f, 3.2f),
-        Place("우물 왼쪽", -1.8f, -1.9f), Place("우물 오른쪽", 2.6f, -1.6f),
+        Place("우물 왼쪽", -1.8f, -2.2f), Place("우물 오른쪽", 2.6f, -1.6f),
         Place("가게 앞", -1.4f, 2.8f), Place("물건 가게 앞", 4.4f, 2.4f)
     };
 
@@ -229,31 +230,28 @@ public static class VillageSetup
         floor.center = new Vector3(0f, -0.5f, 4f);
         floor.size = new Vector3(70f, 1f, 50f);
 
-        House("House_Left", -12.8f, 5.6f, 6f, new Color(0.94f, 0.86f, 0.68f), new Color(0.36f, 0.45f, 0.53f));
-        House("House_Right", 14f, 6f, 6f, new Color(0.87f, 0.9f, 0.9f), new Color(0.7f, 0.33f, 0.23f));
-
         // 막는 크기는 모델을 잰 값이다 (Docs/이어하기/마을아트_넘겨주기.md)
         var well = Model("Prop_Well", 0.4f, -0.6f).AddComponent<CapsuleCollider>();
         well.center = Vector3.up;
         well.radius = 1.21f;
         well.height = 5f;
-        var front = Model("Prop_ShopFront", -4.2f, 5f).AddComponent<BoxCollider>();
-        front.center = new Vector3(0f, 2f, 2.18f);
-        front.size = new Vector3(8.9f, 4f, 5.24f);
-        var stall = Model("Prop_Stall", 5.6f, 4.2f).AddComponent<BoxCollider>();   // 오른쪽 앞에 서면 재료를(IngredientMarket), 왼쪽 앞에 서면 물건을 산다(ItemShop)
-        stall.center = new Vector3(0f, 1f, 0.4f);
-        stall.size = new Vector3(5.52f, 2f, 1.94f);
+        Solid("Prop_ShopFront", -4.2f, 5f, 8.9f, 4f, -0.44f, 4.8f);
+        Solid("Prop_HouseL", -12.8f, 6f, 5.68f, 4f, -0.44f, 4.8f);
+        Solid("Prop_HouseR", 14f, 6f, 6.08f, 4f, -0.44f, 4.8f);
+        Solid("Prop_Bench", -6.9f, 4.2f, 2.2f, 1f, -0.26f, 0.26f);
+        Solid("Prop_LampPost", -11.6f, 2.6f, 0.38f, 3.2f, -0.19f, 0.19f);
+        Solid("Prop_LampPost", 9.2f, 3.4f, 0.38f, 3.2f, -0.19f, 0.19f);
+        Solid("Prop_Barrel", 2f, 4.7f, 0.82f, 1f, -0.41f, 0.41f);
+        Solid("Prop_Crate", 9f, 4.7f, 0.8f, 1f, -0.4f, 0.4f);
+        Solid("Prop_Stall", 5.6f, 4.2f, 5.52f, 2f, -0.57f, 1.37f);   // 오른쪽 앞에 서면 재료를(IngredientMarket), 왼쪽 앞에 서면 물건을 산다(ItemShop)
 
-        Box("Bench", -7.4f, 4.4f, 2.2f, 0.5f, 0f, 0.5f, wood, true);
-        Box("AnvilBase", -11f, -3f, 0.7f, 0.7f, 0f, 0.5f, darkWood, true);
-        Box("Anvil", -11f, -3f, 1.1f, 0.5f, 0.5f, 0.85f, iron, false);
-        Box("FlowerCart", 9f, -3.8f, 2.4f, 1.1f, 0f, 0.8f, wood, true);
+        Box("AnvilBase", -9f, -2f, 0.7f, 0.7f, 0f, 0.5f, darkWood, true);
+        Box("Anvil", -9f, -2f, 1.1f, 0.5f, 0.5f, 0.85f, iron, false);
+        Box("FlowerCart", 7f, -2.8f, 2.4f, 1.1f, 0f, 0.8f, wood, true);
         for (int i = 0; i < 6; i++)
-            Shape(parent, PrimitiveType.Sphere, "Flowers", new Vector3(8.1f + i * 0.36f, 1f, i % 2 == 0 ? -4f : -3.6f), Vector3.one * 0.5f,
+            Shape(parent, PrimitiveType.Sphere, "Flowers", new Vector3(6.1f + i * 0.36f, 1f, i % 2 == 0 ? -3f : -2.6f), Vector3.one * 0.5f,
                   i % 3 == 0 ? new Color(0.95f, 0.8f, 0.3f) : i % 3 == 1 ? new Color(0.9f, 0.45f, 0.5f) : Color.white, false);
         Box("MarketBundle", 9.3f, 1.4f, 0.9f, 0.9f, 0f, 0.8f, new Color(0.52f, 0.34f, 0.6f), true);
-        Box("Lamp", -12.2f, -4.4f, 0.2f, 0.2f, 0f, 2.8f, darkWood, true);
-        Box("Lamp", 9.8f, 3.6f, 0.2f, 0.2f, 0f, 2.8f, darkWood, true);
         foreach (Vector2 at in new[] { new Vector2(-14f, 2.6f), new Vector2(14.4f, 1.8f), new Vector2(2.6f, 8.6f), new Vector2(8.4f, 8.8f) })
         {
             Box("Trunk", at.x, at.y, 0.45f, 0.45f, 0f, 1.8f, darkWood, true);
@@ -275,17 +273,16 @@ public static class VillageSetup
             return model;
         }
 
+        // 지나갈 수 없는 모델. near와 far는 원점에서 앞(카메라 쪽)과 뒤까지
+        void Solid(string name, float x, float z, float wide, float tall, float near, float far)
+        {
+            var box = Model(name, x, z).AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, tall / 2f, (near + far) / 2f);
+            box.size = new Vector3(wide, tall, far - near);
+        }
+
         void Box(string name, float x, float z, float wide, float deep, float bottom, float top, Color color, bool solid) =>
             Shape(parent, PrimitiveType.Cube, name, new Vector3(x, (bottom + top) / 2f, z), new Vector3(wide, top - bottom, deep), color, solid);
-
-        void House(string name, float x, float wide, float front, Color wall, Color roof)
-        {
-            Box(name, x, front + 2.5f, wide, 5f, 0f, 3.1f, wall, true);
-            Box(name + "_Roof", x, front + 2.5f, wide + 0.6f, 5.6f, 3.1f, 4f, roof, false);
-            Box(name + "_Door", x, front, 1.4f, 0.15f, 0f, 2.3f, wood, false);
-            foreach (float side in new[] { -0.33f, 0.33f })
-                Box(name + "_Window", x + wide * side, front, 1.2f, 0.15f, 1f, 2.1f, new Color(0.3f, 0.42f, 0.49f), false);
-        }
 
         void Wall(string name, float x, float z, float wide, float deep)
         {
