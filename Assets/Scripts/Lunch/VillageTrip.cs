@@ -1,0 +1,121 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// 가게와 마을을 오가는 길. 문 앞에서 E를 누르면 화면이 잠깐 검어졌다가 반대쪽 문 앞에 선다. 문을 연 채로도 나갈 수 있다. (Docs/가게_초안.md 8장)
+// 둘은 한 씬의 멀리 떨어진 자리에 있어서, 나가 있는 동안에도 가게의 손님은 그대로 움직인다. 마을은 나가 있을 때만 켠다.
+[DefaultExecutionOrder(30)]   // ShopDay가 날을 넘긴 뒤에 본다
+public class VillageTrip : MonoBehaviour
+{
+    [SerializeField] private LunchRun run;
+    [SerializeField] private ShopDay day;
+    [SerializeField] private PlayerMover player;
+    [SerializeField] private Village village;
+    [SerializeField] private VillageTalk talk;
+    [SerializeField] private Camera shopCamera;
+    [SerializeField] private Camera villageCamera;
+    [Tooltip("가게 안에서 나가는 자리. 돌아오면 나갔던 문 앞에 선다. 파란 축이 돌아왔을 때 보는 쪽이다")]
+    [SerializeField] private Transform[] shopDoors = new Transform[0];
+    [Tooltip("마을에서 가게로 들어가는 자리")]
+    [SerializeField] private Transform villageDoor;
+    [Tooltip("새 날을 시작하는 자리 (조리대 앞)")]
+    [SerializeField] private Transform morningSpot;
+    [Tooltip("나가 있는 동안 끄는 가게의 화면 (손님 머리 위 표시, 재료 판, 여는 버튼, 팁 항아리)")]
+    [SerializeField] private GameObject[] shopScreens = new GameObject[0];
+    [Tooltip("문에 이만큼 다가오면 드나들 수 있다(m)")]
+    [SerializeField, Min(0.1f)] private float radius = 1.3f;          // TODO(임시)
+    [Tooltip("검어지는 시간과 밝아지는 시간(초). 각각")]
+    [SerializeField, Min(0.01f)] private float fadeSeconds = 0.15f;   // TODO(임시)
+
+    private int lastDay;
+    private bool leaving;         // 문을 나서서 화면이 검어지는 중
+    private Transform usedDoor;   // 가게에서 나갔던 문
+
+    public bool IsOut { get; private set; }           // 마을에 있다
+    public Transform DoorHere { get; private set; }   // 지금 드나들 수 있는 문. 없으면 null
+    public float Darkness { get; private set; }       // 화면이 검은 정도(0~1)
+    public Camera View => IsOut ? villageCamera : shopCamera;
+
+    private void Start()
+    {
+        village.UseClock(day);
+        lastDay = day.Progress.Day;
+        usedDoor = shopDoors[0];
+        Show(false);
+    }
+
+    private void Update()
+    {
+        if (day.Progress.Day != lastDay)
+        {
+            lastDay = day.Progress.Day;
+            WakeAtHome();
+        }
+        talk.enabled = run.IsWorking;   // 나가 있는 동안 정산이 시작되면 하던 대화를 끝낸다
+        if (leaving)
+        {
+            Darkness = Mathf.MoveTowards(Darkness, 1f, Time.deltaTime / fadeSeconds);
+            if (Darkness >= 1f)
+                Arrive();
+            return;
+        }
+        Darkness = Mathf.MoveTowards(Darkness, 0f, Time.deltaTime / fadeSeconds);
+        DoorHere = FindDoor();
+        if (DoorHere != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+            Leave();
+    }
+
+    private Transform FindDoor()
+    {
+        if (!run.IsWorking || run.HandsBusy || talk.Now != null || talk.Near != null)   // E는 이웃에게 말 거는 것이 먼저다
+            return null;
+        if (IsOut)
+            return IsNear(villageDoor) ? villageDoor : null;
+        foreach (Transform door in shopDoors)
+            if (IsNear(door))
+                return door;
+        return null;
+    }
+
+    private bool IsNear(Transform door) =>
+        Vector3.ProjectOnPlane(door.position - player.transform.position, Vector3.up).magnitude <= radius;
+
+    private void Leave()
+    {
+        if (!IsOut)
+            usedDoor = DoorHere;
+        DoorHere = null;
+        leaving = true;
+        player.Held = true;
+    }
+
+    private void Arrive()
+    {
+        leaving = false;
+        player.Held = false;
+        Show(!IsOut);
+        player.StandAt(IsOut ? villageDoor : usedDoor);
+    }
+
+    // 마을에서 새벽 3시를 넘겼다: 늦잠을 자고 가게에서 깬다
+    private void WakeAtHome()
+    {
+        if (!IsOut && !leaving)
+            return;
+        leaving = false;
+        DoorHere = null;
+        Show(false);   // 마을이 꺼지면서 하던 대화도 끝난다
+        player.Held = false;
+        player.StandAt(morningSpot);
+        Darkness = 1f;
+    }
+
+    private void Show(bool outside)
+    {
+        IsOut = outside;
+        village.gameObject.SetActive(outside);
+        villageCamera.enabled = outside;
+        shopCamera.enabled = !outside;
+        foreach (GameObject screen in shopScreens)
+            screen.SetActive(!outside);
+    }
+}

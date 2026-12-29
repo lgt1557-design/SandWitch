@@ -13,6 +13,7 @@ public class Villager : MonoBehaviour
     private VillagePlace target;
     private VillagePlace inside;   // 입구 안쪽에 있는 장소. 나갈 때 그 입구를 거친다
     private Facing facing;
+    private bool listening;   // 말을 듣는 동안은 걷지 않고, 시간표가 불러도 몸을 돌리지 않는다
 
     public VillagerData Data => data;
     public bool IsWalking => path.Count > 0;   // 걷는 동작을 붙일 때 읽는다
@@ -42,6 +43,22 @@ public class Villager : MonoBehaviour
             Face();
     }
 
+    // 멈춰서 말을 건 사람을 본다. 걷는 중이었으면 다 들은 뒤에 가던 길을 이어 간다.
+    public void Listen(Vector3 speaker)
+    {
+        listening = true;
+        Vector3 way = Vector3.ProjectOnPlane(speaker - transform.position, Vector3.up);
+        if (way != Vector3.zero)
+            transform.forward = way;
+    }
+
+    public void StopListening()
+    {
+        listening = false;
+        if (!IsWalking)
+            Face();
+    }
+
     private void PlanPath()
     {
         path.Clear();
@@ -57,7 +74,7 @@ public class Villager : MonoBehaviour
 
     private void Update()
     {
-        if (!IsWalking)
+        if (!IsWalking || listening)
             return;
 
         Vector3 next = path.Peek();
@@ -86,5 +103,9 @@ public class Villager : MonoBehaviour
         gameObject.SetActive(!target.IsOutside);
     }
 
-    private void Face() => transform.rotation = Quaternion.Euler(0f, (int)facing * 45f, 0f);
+    private void Face()
+    {
+        if (!listening)
+            transform.rotation = Quaternion.Euler(0f, (int)facing * 45f, 0f);
+    }
 }
