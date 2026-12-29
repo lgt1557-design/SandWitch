@@ -4,7 +4,7 @@
 import os,sys
 D=os.path.dirname(os.path.abspath(__file__)); base=os.path.join(D,'..','model.py'); text=open(base,encoding='utf-8').read(); animal=open(os.path.join(D,'..','동물','model.py'),encoding='utf-8').read(); __file__=os.path.abspath(base)
 HEAD,REST=text.split('sleeve,hem=dict(',1); ENDING='bpy.data.objects.remove(src)'+REST.split('bpy.data.objects.remove(src)',1)[1]
-exec(compile(HEAD,'기본손님_앞','exec')); wear=who[-1] if who[-1].isdigit() else ''; ver='A' if wear else who[-1]
+exec(compile(HEAD,'기본손님_앞','exec')); wear='1' if who=='Witch' else who[-1] if who[-1].isdigit() else ''; ver='A' if wear else who[-1]     # Witch: 주인공으로 확정한 것(A 모양에 1번 앞치마 옷, 2026-12-30)
 exec(compile('def curve('+animal.split('def curve(',1)[1].split('def rim(',1)[0],'동물손님_도구','exec'))     # curve, tube, ring
 # 색 8칸: 살, 금발, 검정, 치마, 신발, 금색, 빨강, 크림 (숲 스테이지 마녀의 색)
 PAL[who]=[('FDE0CF','F8DA9E','2C2B2D','38363B','4A2A22','E8B53C','CB3E3C','FCECD8')]
