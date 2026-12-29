@@ -68,9 +68,40 @@ public class UiArt : ScriptableObject
     public Sprite CloudBubble => cloudBubble;
     public Sprite CoinOf(Coin coin) => coin == Coin.Gold ? coinGold : coin == Coin.Silver ? coinSilver : coinBronze;
 
+    private static readonly Color CordColor = new Color(0.39f, 0.26f, 0.12f);
     public static readonly Vector2 ClipSize = new Vector2(32f, 46f);
 
     public Image NewClip(Transform parent, Vector2 position) => NewPicture(parent, "Clip", position, ClipSize, clip);
+
+    // 끈 두 개로 위에서 매단 큰 종이. 안에 넣은 것을 위에서부터 쌓고 그 크기에 맞춰 커지고 작아진다. (숲의 판, 가게의 설정)
+    public Image NewHangingPaper(Transform parent, string name, Vector2Int padding)
+    {
+        Image paper = TempUi.CreateImage(parent, name, Vector2.zero, Vector2.zero, Color.white);
+        Slice(paper, widePaper);
+        AddHanger(paper.transform, 0.22f);
+        AddHanger(paper.transform, 0.78f);
+        var layout = paper.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(padding.x, padding.x + 6, padding.y + 10, padding.y + 24);   // 아래는 찢긴 자리와 그늘
+        layout.spacing = 34f;
+        layout.childAlignment = TextAnchor.MiddleCenter;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+        var fit = paper.gameObject.AddComponent<ContentSizeFitter>();
+        fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        return paper;
+    }
+
+    // 종이를 매단 끈과 집게. 종이의 크기가 바뀌어도 위쪽 끝에 붙어 있다.
+    private void AddHanger(Transform paper, float across)
+    {
+        Image cord = TempUi.CreateImage(paper, "Cord", Vector2.zero, new Vector2(5f, 900f), CordColor);
+        cord.rectTransform.pivot = new Vector2(0.5f, 0f);
+        foreach (Image part in new[] { cord, NewClip(paper, new Vector2(0f, -4f)) })
+        {
+            part.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            part.rectTransform.anchorMin = part.rectTransform.anchorMax = new Vector2(across, 1f);
+        }
+    }
 
     public static Image NewPicture(Transform parent, string name, Vector2 position, Vector2 size, Sprite sprite)
     {

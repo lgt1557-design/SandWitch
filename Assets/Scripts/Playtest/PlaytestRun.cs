@@ -399,6 +399,12 @@ public class PlaytestRun : MonoBehaviour
             LeaveGame(PlaytestState.Title);
             return;
         }
+        CloseGame();
+    }
+
+    // 프로그램을 끝낸다. 가게의 일시정지(ShopPause)도 쓴다.
+    public static void CloseGame()
+    {
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else

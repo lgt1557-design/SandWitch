@@ -378,6 +378,7 @@ shop.next,<b>Enter</b>를 눌러 계속,Press <b>Enter</b> to go on
 shop.sleep,<b>E</b>를 눌러 잠자기,Press <b>E</b> to sleep
 shop.sleep.skip,<b>E</b>를 눌러 오늘은 쉬고 잠자기,Press <b>E</b> to skip today and sleep
 shop.go_bed,오늘 영업은 끝났어요. 잠자리에서 쉬어요,The shop is done for today. Head to bed
+shop.quit.ask,지금 나가면 오늘 번 돈이 사라져요. 그만할까요?,Quit now and today's earnings are lost. Quit anyway?
 shop.overslept,새벽까지 안 자서 늦잠을 잤어요,You stayed up too late and overslept
 shop.save.restored,저장 파일에 문제가 있어서 바로 앞의 저장을 불러왔어요.,"The save file had a problem, so the one before it was loaded."
 shop.save.broken,저장 파일을 읽을 수 없어서 처음부터 시작해요. 원래 파일은 지우지 않고 남겨 뒀어요.,"The save file could not be read, so the shop starts over. The old file was kept."
