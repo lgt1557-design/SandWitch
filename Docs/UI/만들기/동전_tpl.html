@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>동전 시안</title><style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,%%FONT%%)}
+*{box-sizing:border-box}body{margin:0;background:#2b2320;color:#f4e9d2;font-family:Jua,sans-serif;padding:24px;min-width:1330px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:24px;margin:44px 0 4px}p{margin:0 0 10px;color:#d5c6aa;font-size:17px;max-width:1280px;line-height:1.5}b{font-weight:400;color:#ffd566}
+.m{display:inline-flex;align-items:center;gap:.26em;white-space:nowrap}.u{display:inline-flex;align-items:center;gap:.06em}.u svg{width:1.05em;height:1.05em;flex:none}.u.z{opacity:.42}
+.strip{display:flex;flex-wrap:wrap;gap:16px;width:1280px;margin:0 0 12px}.box{background:#fff1cf;color:#3d2814;border-radius:8px;padding:10px 16px;display:flex;align-items:center;gap:13px;flex:1 1 auto}.box small{font-size:15px;color:#8a6f4d;white-space:nowrap}.gray{filter:grayscale(1)}
+.w{width:1280px;height:720px;overflow:hidden;border-radius:8px}.s{position:relative;width:1920px;height:1080px;transform:scale(.66667);transform-origin:0 0;background:url(data:image/jpeg;base64,%%SHOP%%) 0 0/1920px 1080px;color:#3d2814}
+.pair{display:flex;gap:16px}.hud{position:absolute;right:44px;top:42px;background:#fff1cf;border:6px solid #3d2814;height:86px;padding:0 24px;font-size:42px;display:flex;align-items:center;gap:30px}
+.gold{color:#8f5c06}.red{color:#c23b22}.mute{color:#8a6f4d}
+.pay{position:absolute;color:#8f5c06;-webkit-text-stroke:9px #fff1cf;paint-order:stroke fill;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;line-height:1.1}.pay svg{filter:drop-shadow(0 0 2px #fff1cf) drop-shadow(0 0 2px #fff1cf)}
+.panel{position:absolute;left:0;top:0;width:495px;height:1080px;background:#784226}.note{position:absolute;left:27px;top:30px;width:440px;height:520px;background:#fff1cf;text-align:center;padding-top:20px}
+.cell{position:absolute;width:104px;height:116px;background:#4a2413;border:4px solid #3d2814;color:#fff;font-size:24px}.cell img{position:absolute;left:19px;top:16px;width:58px}.cell i{font-style:normal;position:absolute}.cell .p{position:absolute;left:0;right:0;bottom:0;height:30px;background:#fff1cf;color:#3d2814;display:flex;align-items:center;justify-content:center;font-size:23px}
+.dim{position:absolute;inset:0;background:rgba(30,18,8,.5)}.paper{position:absolute;left:590px;top:100px;width:740px;height:880px;background:url(data:image/png;base64,%%PAPER%%) center/100% 100%;padding:68px 90px 0}.row{display:flex;justify-content:space-between;align-items:center;height:66px;font-size:38px}
+.key{display:inline-block;background:#3d2814;color:#fff4dc;border-radius:7px;padding:1px 12px}
+button{font:18px Jua;color:#3d2814;background:#fff1cf;border:3px solid #3d2814;border-radius:9px;padding:7px 16px;cursor:pointer;margin-right:8px}button.on{background:#ffd566}
+.bar{position:sticky;top:0;background:#2b2320;padding:10px 0;z-index:5}
+</style></head><body>
+<h1>골드 · 실버 · 브론즈 동전 그림</h1>
+<p>지금은 <b>1G 35S 40B</b>처럼 글자로 적는 자리에 넣을 그림입니다. 고를 것은 두 가지, <b>동전 모양(1~3)</b>과 <b>값이 0인 단위를 적는 법(가·나)</b>입니다. 돈의 숫자는 가짜이고, 화면은 게임 크기를 3분의 2로 줄인 것입니다.</p>
+<div class="bar"><button data-z="0" class="on">가. 0인 단위는 빼기 (확정 2026-12-30)</button><button data-z="1">나. 0도 흐리게 적기</button><span style="color:#d5c6aa">누르면 아래 모든 화면이 바뀝니다</span></div>
+<div id="all"></div>
+<script>
+const INK='#1C130E',C={g:['#E8B53C','#B27F28','#FFF0B8'],s:['#CBD3DA','#8E9AA8','#FFFFFF'],b:['#C97C48','#8F4F2B','#F6C9A0']},NAME={g:'골드',s:'실버',b:'브론즈'};
+let uid=0;
+// 몸: 검은 바깥 모양 위에 조금 작고 왼쪽 위로 밀린 바탕을 얹어, 외곽선이 오른쪽 아래에서 굵어지게 한다. 그늘은 한 단, 하이라이트는 끝이 뾰족한 흰 모양 하나.
+function body(d,k,s=.87,extra=''){const c=C[k],i='c'+uid++;return `<path d="${d}" fill="${INK}"/><clipPath id="${i}"><path d="${d}" transform="translate(${32-32*s-.7} ${32-32*s-.9}) scale(${s})"/></clipPath><g clip-path="url(#${i})"><rect width="64" height="64" fill="${c[1]}"/><path d="${d}" transform="translate(-5 -6)" fill="${c[0]}"/>${extra}</g>`}
+const shine=(k,t='')=>`<path d="M11 31C11 20 18 12 28 10.500C20 15 15.500 21 14.500 30C13.500 33 11.500 33 11 31Z" fill="${C[k][2]}" transform="${t}"/>`;
+const circle=(r,x=32,y=32)=>`M${x-r} ${y}A${r} ${r} 0 1 1 ${x+r} ${y}A${r} ${r} 0 1 1 ${x-r} ${y}Z`;
+const poly=(n,r,a=0,r2)=>{let p=[];const m=r2?n*2:n;for(let i=0;i<m;i++){const q=a+i*2*Math.PI/m,R=r2&&i%2?r2:r;p.push((32+R*Math.sin(q)).toFixed(1)+' '+(32-R*Math.cos(q)).toFixed(1))}return 'M'+p.join('L')+'Z'};
+const wavy=(n,r,h)=>{let s='';for(let i=0;i<=120;i++){const q=i*Math.PI/60,R=r+h*Math.abs(Math.cos(n*q/2));s+=(i?'L':'M')+(32+R*Math.sin(q)).toFixed(1)+' '+(32-R*Math.cos(q)).toFixed(1)}return s+'Z'};
+const mark=(d,t='')=>`<path d="${d}" fill="${INK}" transform="${t}"/>`;
+const svg=x=>`<svg viewBox="0 0 64 64">${x}</svg>`;
+// 납작하게 누운 동전 하나 (3번)
+const flat=(k,y,w=27)=>{const c=C[k];return `<path d="M${32-w-3} ${y}A${w+3} 13 0 0 1 ${32+w+3} ${y}V${y+11}A${w+3} 13.500 0 0 1 ${32-w-3} ${y+11}Z" fill="${INK}"/><path d="M${32-w} ${y+2}V${y+10}A${w} 11 0 0 0 ${32+w-1} ${y+10}V${y+2}Z" fill="${c[1]}"/><ellipse cx="32" cy="${y}" rx="${w}" ry="10.500" fill="${INK}"/><ellipse cx="31.500" cy="${y-.6}" rx="${w-.6}" ry="9" fill="${c[0]}"/>`};
+const top3=(k,y)=>`<path d="M13 ${y}C15 ${y-5} 22 ${y-7.500} 31 ${y-7.500}C23 ${y-5} 18 ${y-3} 15.500 ${y+.5}Z" fill="${C[k][2]}"/>`;
+const SETS=[
+ {name:'1. 별 · 달 · 네모 구멍 (확정 2026-12-30)',text:'골드는 큰 동그라미에 별, 실버는 팔각형에 초승달, 브론즈는 작은 동그라미에 네모 구멍입니다. 장점: 바깥 모양과 무늬가 모두 달라 가장 작은 칸에서도 바로 구분되고, 모래마녀의 가게와도 어울림. 단점: 가게만의 특징은 2번보다 약함',
+  g:()=>svg(body(circle(31),'g',.88)+shine('g','translate(-3 -2)')+mark(poly(5,20,0,8.500),'translate(0 1)')),
+  s:()=>svg(body(poly(8,31.500,Math.PI/8),'s',.87)+shine('s','translate(-1 0)')+mark('M39 14A19 19 0 1 0 50 41A16 16 0 0 1 39 14Z','translate(1 0)')),
+  b:()=>svg(body(circle(27),'b',.85)+shine('b','translate(4 4) scale(.88)')+mark('M22.500 23L42 22L42.500 42L22 42.500Z')+`<path d="M26 26.500L39 26L39 39L26 39Z" fill="#fff1cf"/>`)},
+ {name:'2. 샌드위치 가게 동전',text:'골드는 물결 테두리에 식빵, 실버는 구멍 난 치즈 조각, 브론즈는 한 입 베어 문 동그라미입니다. 장점: 우리 게임에만 있는 돈이라 가장 귀여움. 단점: 재료 칸에서 치즈나 음식으로 잘못 볼 수 있고, 실버는 동전보다 치즈로 먼저 보임',
+  g:()=>svg(body(wavy(10,27,4.500),'g',.87)+shine('g','translate(0 0)')+mark('M19 48V31C12 26 15 15 25 15H39C49 15 52 26 45 31V48Z')+`<path d="M23 44V28.500C18 26 20 19 26 19H38C44 19 46 26 41 28.500V44Z" fill="${C.g[2]}"/>`),
+  s:()=>svg(body('M2 37L40 7Q43 5 47 7Q61 14 62 32V54Q62 58 58 58H6Q2 58 2 54Z','s',.88)+mark('M5 36L59 33V36L5 39.500Z')+`<path d="M16 32L38 14.500C41 13 44 14 46 15.500C39 17 30 23.500 24 31Z" fill="#fff"/>`+mark(circle(6,20,48))+mark(circle(4.500,36,45))+mark(circle(5.500,50,50))),
+  b:()=>svg(body('M43 5A29 29 0 1 0 60 33A10 10 0 0 1 48 25A10 10 0 0 1 43 5Z','b',.85)+shine('b','translate(2 2) scale(.94)')+mark('M20 36C26 33 32 34 37 39C31 37.500 26 37.500 20 36Z')+mark('M22 45C27 43.500 33 45 38 47C32 48 27 47.500 22 45Z'))},
+ {name:'3. 쌓인 개수',text:'브론즈는 한 닢, 실버는 두 닢, 골드는 세 닢을 쌓은 모습입니다. 장점: 어느 것이 더 큰 돈인지 처음 봐도 앎. 단점: 모양이 서로 비슷해 작은 칸에서 실버와 골드를 세어 봐야 하고, "세 개"로 잘못 읽을 수 있음',
+  g:()=>svg(flat('g',43)+flat('g',30)+flat('g',17)+top3('g',17)),
+  s:()=>svg(flat('s',38)+flat('s',24)+top3('s',24)),
+  b:()=>svg(flat('b',30)+top3('b',30))}];
+let zero=0;
+// n: 브론즈로 센 돈. 가: 0인 단위는 뺀다(모두 0이면 브론즈 0). 나: 가장 큰 단위 아래의 0은 흐리게 남긴다.
+function money(S,n,sign=''){const a=[['g',n/10000|0],['s',(n%10000)/100|0],['b',n%100]];const first=a.findIndex(x=>x[1]>0);
+ const l=first<0?[a[2]]:zero?a.slice(first):a.filter(x=>x[1]);
+ return `<span class="m">${sign?`<span>${sign}</span>`:''}${l.map(([k,v])=>`<span class="u${v||first<0?'':' z'}">${v}${S[k]()}</span>`).join('')}</span>`}
+const ITEMS=[['Ham',60,12],['Turkey',90,44],['Tuna',90,38],['Chicken',90,9],['American',45,42],['Cheddar',75,46],['EggMayo',60,41],['Mozzarella',60,18],['Bacon',90,45],['Pepperoni',45,16],['Salami',45,40],['RoastBeef',150,33]],ICON={%%ICONS%%};
+function draw(){uid=0;document.getElementById('all').innerHTML=SETS.map(S=>{const M=(n,s)=>money(S,n,s);
+ const sizes=[72,42,24].map(z=>`<span class="u" style="font-size:${z}px;gap:.15em">${S.g()}${S.s()}${S.b()}</span>`).join('');
+ return `<h2>${S.name}</h2><p>${S.text}</p>
+<div class="strip"><div class="box"><small>크기</small>${sizes}</div><div class="box gray"><small>색을 빼도</small><span class="u" style="font-size:42px;gap:.15em">${S.g()}${S.s()}${S.b()}</span><span class="u" style="font-size:24px;gap:.15em">${S.g()}${S.s()}${S.b()}</span></div>
+<div class="box" style="font-size:26px"><small>0이 낀 돈</small>${M(10040)}${M(200)}${M(20000)}${M(0)}</div></div>
+<div class="w"><div class="s"><div class="hud"><span>오후 2:10</span><span class="gold">${M(13540)}</span></div>
+<div class="pay" style="left:1100px;top:225px;font-size:66px">${M(65,'+')}<span style="font-size:42px">팁 ${M(18,'+')}</span></div><div class="pay" style="left:1490px;top:330px;font-size:66px">${M(105,'+')}</div>
+<div class="panel"><div class="note"><div style="font-size:44px">재료 상점</div><div class="mute" style="font-size:28px;margin:4px 0 22px">고기와 치즈</div><div style="font-size:26px" class="mute">가진 돈</div><div class="gold" style="font-size:46px">${M(13540)}</div><div style="font-size:26px;margin-top:44px">재료 키를 눌러 하나 사기</div><div style="font-size:26px;margin-top:18px"><span class="key">Enter</span> 야채와 소스</div></div>
+${ITEMS.map(([n,p,have],i)=>`<div class="cell" style="left:${12+i%4*110+(i/4|0)*18}px;top:${687+(i/4|0)*126}px"><img src="${ICON[n]}"><i style="left:6px;top:0">${'QWERASDFZXCV'[i]}</i><i style="right:6px;top:0;${have<=20?'color:#ff9c84':''}">${have}</i><div class="p">${M(p)}</div></div>`).join('')}</div></div></div>
+<div class="w" style="margin-top:14px"><div class="s"><div class="dim"></div><div class="paper"><div style="text-align:center;font-size:54px;margin-bottom:36px">2일째 영업 끝</div>
+<div class="row"><span>들어온 주문 20개</span>${M(1420)}</div><div class="row red"><span>놓친 손님 2명</span>${M(135,'-')}</div><div class="row red"><span>잘못 만든 값</span>${M(45,'-')}</div><div class="row gold"><span>빨리 준 팁</span>${M(510,'+')}</div><div style="border-top:4px solid #8a6f4d;margin:14px 0 18px"></div><div class="row" style="font-size:52px"><span>오늘 번 돈</span>${M(1750)}</div><div class="row mute" style="font-size:34px"><span>가진 돈</span>${M(13540)}</div><div style="text-align:center;font-size:32px;margin-top:84px"><span class="key">Enter</span> 다음으로</div></div></div></div>`}).join('')}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{zero=+b.dataset.z;document.querySelectorAll('button').forEach(o=>o.classList.toggle('on',o==b));const y=scrollY;draw();scrollTo(0,y)});draw();
+</script></body></html>
