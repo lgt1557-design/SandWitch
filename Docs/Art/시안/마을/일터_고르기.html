@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>모루와 꽃수레 시안</title>
+<style>body{margin:0;background:#f3ede1;color:#2b211a;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1280px;margin:auto;padding:24px}h1{margin:0 0 4px;font-size:27px}h2{margin:36px 0 8px;font-size:22px}h3{margin:18px 0 6px;font-size:17px}.t{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.t b{display:block;margin-top:4px}.p{border-radius:8px;background-repeat:no-repeat}.f{height:300px;background-size:920px}.모루.f{background-size:800px;background-position:-150px -50px}.꽃수레.f{background-size:760px;background-position:-200px -5px}.v{height:220px;background-size:1920px}.모루.v{background-position:0 -660px}.꽃수레.v{background-position:-1390px -690px}button{font:inherit;font-weight:700;padding:9px 18px;border:2px solid #4a3425;border-radius:8px;background:#fff;color:inherit;cursor:pointer;margin:0 8px 10px 0}button[aria-pressed=true]{background:#4a3425;color:#fff}#g{display:block;width:100%;border-radius:8px}table{border-collapse:collapse;width:100%;background:#fff;margin-top:14px}td,th{border:1px solid #d9ccb6;padding:8px 12px;text-align:left;vertical-align:top}td:first-child{white-space:nowrap}</style>
+<main><h1>브루노의 모루, 릴리의 꽃수레 고르기</h1><p>둘은 <b>따로</b> 고릅니다. 예를 들어 모루 C와 꽃수레 A처럼 섞어도 됩니다.</p>
+<h2>모루</h2><div id="모루"></div><table><tr><th>후보<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A 모루만</b><td>가장 단순하고 자리를 적게 차지함<td>멀리서는 작아서 대장장이의 자리라는 것이 약함</tr>
+<tr><td><b>B 모루와 물통</b><td>식히는 물통과 집게가 있어 일하는 자리로 보임<td>멀리서는 물통이 우물 물통과 비슷해 보임</tr>
+<tr><td><b>C 모루와 화덕 (추천)</b><td>빨간 숯이 멀리서도 눈에 띄어 대장장이의 자리임을 바로 알아봄<td>왼쪽으로 1m쯤 더 차지해 광장 가장자리 밖으로 조금 나감</tr></table>
+<h2>꽃수레</h2><div id="꽃수레"></div><table><tr><th>후보<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A 꽃밭 수레 (추천)</b><td>수레 가득 핀 꽃이 색 세 덩어리로 보여 멀리서도 가장 시원함. 진열대와 헷갈리지 않음<td>꽃이 한 덩어리라 종류별로 파는 느낌은 약함</tr>
+<tr><td><b>B 천막 꽃수레</b><td>가게다운 느낌이 가장 큼<td>옆의 줄무늬 진열대와 비슷해 물건을 사는 곳으로 헷갈릴 수 있음. 천막 뒤로 지나가는 사람이 가림</tr>
+<tr><td><b>C 양동이 두 단</b><td>종류별로 담겨 꽃집답고 아기자기함<td>멀리서는 꽃이 작게 나뉘어 조금 복잡함</tr></table>
+<h2>마을 전체</h2><button data-k="A">1 A와 A</button><button data-k="B">2 B와 B</button><button data-k="C">3 C와 C</button><img id="g" alt="마을 카메라에서 본 모습">
+<p>자리는 게임의 임시 도형과 같고, 카메라도 게임과 같은 55도, 27m입니다. Blender로 그린 예상 모습이고 Unity에서는 아직 보지 않았습니다.</p></main>
+<script>const N={모루:{A:'A 모루만',B:'B 모루와 물통',C:'C 모루와 화덕 (추천)'},꽃수레:{A:'A 꽃밭 수레 (추천)',B:'B 천막 꽃수레',C:'C 양동이 두 단'}};for(const w in N)document.getElementById(w).innerHTML=[['f',w+'_가까이','가까이'],['v','일터_마을','마을 화면에서 실제로 보이는 크기']].map(([c,p,h])=>`<h3>${h}</h3><div class="t">`+Object.keys(N[w]).map(k=>`<div><div class="p ${w} ${c}" style="background-image:url(일터/${p}_${k}.jpg)"></div><b>${N[w][k]}</b></div>`).join('')+'</div>').join('');const B=[...document.querySelectorAll('button')];B.forEach(b=>b.onclick=()=>{g.src='일터/일터_마을_'+b.dataset.k+'.jpg';B.forEach(x=>x.setAttribute('aria-pressed',x==b))});onkeydown=e=>{const b=B[e.key-1];b&&b.click()};B[0].click()</script></html>
