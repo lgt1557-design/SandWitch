@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>동물 손님 3D 고르기</title><style>
+body{margin:0;background:#f6efe2;color:#33261b;font:17px/1.65 "Malgun Gothic",sans-serif;word-break:keep-all}main{max-width:1360px;margin:auto;padding:32px 24px 70px}h1{font-size:30px;margin:0 0 6px}h2{font-size:26px;margin:52px 0 8px;border-top:3px solid #33261b;padding-top:16px}h3{font-size:18px;margin:24px 0 6px}p{margin:0 0 10px}
+img{display:block;width:100%}.sheet{background:#e6d6bb;border-radius:8px}.top{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:end}.top img{border-radius:8px}.crop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.crop div{aspect-ratio:1.45;background-size:640% auto;border-radius:8px}
+.names{display:grid;text-align:center;font-weight:700}table{border-collapse:collapse;width:100%;background:#fffaf0}td,th{border:1px solid #b9a88c;padding:9px 12px;text-align:left;vertical-align:top}th{background:#ead9b8}.pick{background:#fff0b3}</style><main>
+<h1>동물 손님 3D 모양 고르기</h1><p>다람쥐 화가와 두더지 채집가의 모양 후보입니다. 확정한 기본 손님 3명과 <b>같은 몸, 같은 뼈대, 같은 동작, 같은 색칠 방법</b>으로 만들어서 키와 머리 크기가 같습니다. Blender로 만든 고르기용 모형이라 옷이 접히는 곳 등은 다듬기 전입니다. 포인트는 쓰지 않았습니다.</p><div id="o"></div>
+<h2>고를 것</h2><table><tr><th>정할 것<th>고를 수 있는 것<th>추천과 이유<tr><td>다람쥐 모양<td>A / B / C<td class="pick"><b>A</b>. 확정한 그림과 가장 같고, 꼬리가 붓처럼 보인다<tr><td>두더지 모양<td>A / B / C<td class="pick"><b>A</b>. 확정한 그림과 가장 같다<tr><td>붓과 잠자리채를 두는 곳<td>손에 든다 / 몸에 지닌다(붓은 귀 뒤, 잠자리채는 등)<td class="pick"><b>몸에 지닌다</b>. 먹을 때 두 손으로 샌드위치를 들기 때문에, 손에 들면 앉을 때마다 소품을 치워야 한다. 어느 모양과도 섞을 수 있다</table></main><script>
+const D=[['다람쥐','다람쥐 화가','확정_다람쥐화가.png',[
+['A','그림 그대로 (추천)','긴 귀, 위로 곧게 선 붓 모양 꼬리. 붓은 손에.','확정한 그림과 가장 같다. 위에서 봐도 파란 꼬리 끝이 바로 보인다.','그림처럼 여우 느낌이 조금 난다.'],
+['B','다람쥐답게','귀 끝의 털 뭉치, 굵고 옆으로 말린 꼬리. 붓은 귀 뒤에.','다람쥐라는 것이 가장 분명하다. 꼬리가 크고 눈에 띈다.','확정한 그림과 다르다. 앉으면 꼬리가 옆으로 0.53m 나가서 옆자리 손님과 겹칠 수 있다.'],
+['C','작고 단정하게','짧은 귀, 어깨까지 오는 짧은 꼬리. 붓은 손에.','옆자리와 뒤를 가장 덜 가린다.','꼬리가 작아 붓 느낌이 약하고, 조금 곰처럼 보인다.']]],
+['두더지','두더지 채집가','확정_두더지채집가.png',[
+['A','그림 그대로 (추천)','동그란 얼굴에 분홍 공 코, 넓은 탐험 모자. 잠자리채는 손에.','확정한 그림과 가장 같다. 잠자리채가 커서 벌레 손님인 것이 바로 보인다.','손에 들면 앉을 때 잠자리채를 둘 곳이 필요하다.'],
+['B','두더지답게','앞으로 나온 주둥이, 발톱이 있는 큰 앞발, 작은 모자. 잠자리채는 등에.','옆모습이 가장 두더지답다.','확정한 그림과 다르다. 발톱은 가게 화면에서 거의 안 보인다.'],
+['C','얼굴이 잘 보이게','모자를 뒤로 젖혀 이마까지 보인다. 짧은 잠자리채는 등에.','안경과 표정이 가장 잘 보인다.','가게 화면에서는 A와 차이가 작다.']]]];
+const X=[[41.7,8.3],[59.9,8.3],[75.6,8.3]],Y=[[17.8,33],[29.6,32],[42.5,30]];
+o.innerHTML=D.map(([f,t,d,L])=>`<h2>${t}</h2><div class="top"><div><img src="../${d}"><div class="names">확정한 그림</div></div><div><img class="sheet" src="${f}_나란히.png"><div class="names" style="grid-template-columns:repeat(6,1fr)"><span>농부</span><span>아주머니</span><span>할아버지</span><span>A</span><span>B</span><span>C</span></div></div></div>
+<h3>가게에서 앉았을 때 (게임과 같은 카메라, 확대)</h3><div class="crop">${X.map(([x,y])=>`<div style="background-image:url(${f}_가게.jpg);background-position:${(x-7.8)/.84375}% ${y>9?y:4}%"></div>`).join('')}</div><div class="names" style="grid-template-columns:repeat(3,1fr)"><span>A 와 농부</span><span>B 와 아주머니 (먹는 중)</span><span>C 와 할아버지</span></div>
+<h3>가게 전체 (실제로 보이는 크기)</h3><p>위는 앉은 모습, 아래 왼쪽은 서 있는 모습, 오른쪽은 걷는 모습이고 모두 A, B, C 차례입니다.</p><img src="${f}_가게.jpg">
+<h3>돌려 보기</h3><img class="sheet" src="${f}_돌려보기.png"><div class="names" style="grid-template-columns:repeat(3,1fr)"><span>A</span><span>B</span><span>C</span></div>
+<h3>의자에 앉기 (옆, 뒤, 먹을 때)</h3><img class="sheet" src="${f}_앉기.png"><div class="names" style="grid-template-columns:repeat(3,1fr)"><span>A</span><span>B</span><span>C</span></div>
+<h3>비교</h3><table><tr><th>후보<th>모양<th>좋은 점<th>아쉬운 점${L.map(([k,n,s,g,b],i)=>`<tr class="${i?'':'pick'}"><td><b>${k}. ${n}</b><td>${s}<td>${g}<td>${b}`).join('')}</table>`).join('')</script></html>

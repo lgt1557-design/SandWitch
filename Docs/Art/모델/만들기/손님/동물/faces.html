@@ -1,0 +1,12 @@
+<!DOCTYPE html><meta charset="utf-8"><style>*{margin:0}body{width:2048px;font-size:0}svg{display:inline-block}</style><script>
+// 동물 손님의 표정 그림(2048x1024): 윗줄 다람쥐, 아랫줄 두더지. 칸은 보통, 기쁨, 화남, 먹기. 눈의 자리와 크기는 기본 손님(../faces.html)에 맞춤
+const K='#1C130E',L=(d,w,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+const both=f=>f+`<g transform="matrix(-1 0 0 1 512 0)">${f}</g>`,spark=both('')+[150,346].map(x=>`<circle cx="${x}" cy="256" r="11" fill="#fff"/>`).join('')
+const eye=lid=>both(`<ellipse cx="154" cy="276" rx="42" ry="48" fill="#FFFDF8"/><ellipse cx="159" cy="278" rx="30" ry="40" fill="#4A2F1E"/><ellipse cx="159" cy="280" rx="18" ry="28" fill="${K}"/>`+lid)+spark
+function face(mole,k){const skin=mole?'#8A8096':'#DC7F2E',B=d=>mole?'':both(L(d,11));let s=''
+ if(k==0)s=eye(mole?L('M114 250Q130 226 156 226Q182 227 194 248',9):`<path d="M100 262L104 214L210 214L206 262Q184 246 156 245Q126 246 100 262Z" fill="${skin}"/>`+L('M108 258Q130 243 156 243Q184 244 200 258',13))+B('M118 184Q156 184 192 212')+(mole?L('M236 392Q256 376 276 392',9):L('M218 372Q238 390 256 374Q274 390 294 372',9))
+ if(k==1)s=both(L('M114 288Q154 226 194 288',13))+B('M120 190Q152 164 190 186')+`<path d="M216 372Q256 378 296 372Q290 422 256 422Q222 422 216 372Z" fill="#8E2F2A" stroke="${K}" stroke-width="8" stroke-linejoin="round"/>`
+ if(k==2)s=both(`<path d="M112 258L198 286Q198 326 156 326Q116 326 112 258Z" fill="#FFFDF8"/><ellipse cx="162" cy="294" rx="22" ry="27" fill="${K}"/><path d="M100 240L208 276L208 256L110 220Z" fill="${skin}"/>`+L('M108 254L200 284',13))+both(L('M112 200L204 240',12))+L('M220 406Q256 372 292 406',11)
+ if(k==3)s=both(L('M114 266Q154 308 194 266',13))+B('M120 186Q152 164 188 184')+L('M234 382Q245 394 256 384Q267 394 278 382',9)
+ return `<svg width="512" height="512" viewBox="0 0 512 512" style="background:${skin}">${s}</svg>`}
+document.write([0,1].map(m=>[0,1,2,3].map(k=>face(m,k)).join('')).join(''))</script>
