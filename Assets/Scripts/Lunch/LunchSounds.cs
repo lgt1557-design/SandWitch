@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 가게의 소리: 돈을 받음, 영수증, 상점, 손님이 들어올 때의 문 종. 읽고 들려주기만 한다. (듣고 고른 후보 Docs/Sound/가게/듣기_가게.html)
+// 가게의 소리: 돈을 받음, 샌드위치를 내려놓음, 조리대 판, 영수증, 상점, 손님이 들어올 때의 문 종. 읽고 들려주기만 한다. (듣고 고른 후보 Docs/Sound/가게/듣기_가게.html)
 public class LunchSounds : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -15,6 +15,15 @@ public class LunchSounds : MonoBehaviour
     [SerializeField, Min(0.01f)] private float coinGap = 0.07f;                 // TODO(임시)
     [Tooltip("겹칠 때마다 이만큼씩 높아진다")]
     [SerializeField, Range(0f, 0.5f)] private float coinRise = 0.035f;          // TODO(임시)
+
+    [Header("손님 앞에 샌드위치를 내려놓음: 동전 소리와 함께 난다")]
+    [SerializeField] private AudioClip putDown;
+    [SerializeField, Range(0f, 1f)] private float putDownVolume = 0.8f;        // TODO(임시)
+
+    [Header("조리대의 왼쪽 판이 나오고 들어감")]
+    [SerializeField] private AudioClip panelOpen;
+    [SerializeField] private AudioClip panelClose;
+    [SerializeField, Range(0f, 1f)] private float panelVolume = 0.7f;          // TODO(임시)
 
     [Header("영수증")]
     [SerializeField] private AudioClip receiptLine;
@@ -36,16 +45,19 @@ public class LunchSounds : MonoBehaviour
 
     private AudioSource source;
     private AudioSource registerSource;
+    private AudioSource panelSource;     // 판이 금방 다시 들어가면 나오던 소리를 끊는다
     private AudioSource[] coinSources;   // 높이가 서로 달라서 하나씩 따로 낸다
     private LunchLedger ledger;          // 날마다 새것이다
     private int heardTips;
     private int heardGuests;
+    private bool heardPanel;
     private float bellAt = float.NegativeInfinity;
 
     private void Awake()
     {
         source = NewSource();
         registerSource = NewSource();
+        panelSource = NewSource();
         coinSources = new AudioSource[moreCoinsFrom.Length + 1];
         for (int i = 0; i < coinSources.Length; i++)
             coinSources[i] = NewSource();
@@ -78,6 +90,24 @@ public class LunchSounds : MonoBehaviour
 
     private void Update()
     {
+        HearPanel();
+        HearDoor();
+    }
+
+    // 판이 나와 있는 때는 CounterPanel과 같다
+    private void HearPanel()
+    {
+        bool isOut = run.IsWorking && run.AtCounter;
+        if (isOut == heardPanel)
+            return;
+        heardPanel = isOut;
+        panelSource.clip = isOut ? panelOpen : panelClose;
+        panelSource.volume = panelVolume;
+        panelSource.Play();
+    }
+
+    private void HearDoor()
+    {
         int came = run.Guests.CameCount;   // 새 날에는 0으로 돌아간다
         bool isNew = came > heardGuests;
         heardGuests = came;
@@ -90,6 +120,7 @@ public class LunchSounds : MonoBehaviour
     // paid: 팁까지 받은 돈. 장부에는 이미 적혀 있다.
     private void OnPaid(LunchGuest guest, int paid)
     {
+        source.PlayOneShot(putDown, putDownVolume);   // 돈은 샌드위치를 내려놓을 때 받는다
         if (ledger != run.Ledger)
         {
             ledger = run.Ledger;
