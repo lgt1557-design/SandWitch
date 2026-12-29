@@ -17,6 +17,7 @@ public class Village : MonoBehaviour
 
     public IReadOnlyList<Villager> Villagers => villagers;
     public Weekday Today => clock.Today;
+    public int MinuteOfDay => clock.MinuteOfDay;
 
     public void UseClock(IVillageClock clock)
     {

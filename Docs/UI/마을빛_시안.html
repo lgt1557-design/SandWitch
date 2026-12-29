@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>저녁과 밤의 빛 시안</title><style>
+@font-face{font-family:Jua;src:url(../../Assets/_Project/Art/Fonts/Jua-Regular.ttf),url(../../Assets/_Project/Art/Fonts/Jua.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#2b2320;color:#f4e9d2;font:18px/1.55 Jua,"Malgun Gothic",sans-serif}main{width:1280px;margin:auto;padding:20px 0 60px}
+h1{font-size:28px;font-weight:400;margin:0}h2{font-size:23px;font-weight:400;margin:30px 0 6px}p{margin:4px 0 10px;color:#d5c6aa}b{font-weight:400;color:#ffd566}
+.bar{position:sticky;top:0;z-index:9;background:#2b2320;padding:12px 0;display:flex;gap:8px;align-items:center}button{font:18px Jua,"Malgun Gothic";padding:8px 16px;border:3px solid #6b5746;border-radius:10px;background:#3d302a;color:#f4e9d2;cursor:pointer;white-space:nowrap}button.on{background:#ffd566;color:#3d2814;border-color:#ffd566}
+input{flex:1;accent-color:#ffd566}#t{width:76px;font-size:24px;color:#ffd566;text-align:right}
+.v{position:relative;width:1280px;height:720px;border-radius:8px;overflow:hidden;isolation:isolate}.v>*{position:absolute;inset:0;width:100%;height:100%}.v .l{mix-blend-mode:multiply}.v .g{mix-blend-mode:screen}
+.v .c{left:auto;right:30px;top:28px;bottom:auto;width:228px;height:58px;background:#fff1cf;border:4px solid #3d2814;color:#3d2814;font-size:26px;line-height:50px;padding-left:24px}
+.r{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.r .v{width:420px;height:236px}.r .c{display:none}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #6b5746;padding:8px 12px;text-align:left;font-weight:400;vertical-align:top}th{background:#3d302a;color:#ffd566}</style></head><body><main>
+<h1>마을의 저녁과 밤</h1><p>고를 것은 <b>밤이 얼마나 어두운지</b>입니다. 막대를 밀면 시간이 흐르고, 숫자 키 1~3으로 시안을 바꿉니다. 게임 화면에 빛만 입혔습니다.</p>
+<div class="bar"><button data-k="A">1 은은한 색</button><button data-k="B">2 등불 마을 (추천)</button><button data-k="C">3 깊은 밤</button><input id="s" type="range" min="960" max="1500" step="5" value="1320" aria-label="시각"><span id="t"></span></div>
+<div id="big"></div>
+<h2>나란히 보기: 해 질 녘 (18:30)</h2><div class="r" id="r0"></div>
+<h2>나란히 보기: 저녁 (19:30)</h2><div class="r" id="r1"></div>
+<h2>나란히 보기: 밤 (22:00)</h2><div class="r" id="r2"></div>
+<h2>차이</h2><table><tr><th>시안<th>모습<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>1 은은한 색</b><td>노을빛, 그다음 옅은 푸른빛. 등불은 켜지지 않는다<td>언제나 잘 보인다. 가장 간단하다<td>밤이라기보다 흐린 날 같다. 등불이 장식으로만 남는다</tr>
+<tr><td><b>2 등불 마을</b><td>19시 무렵부터 등불과 창문이 켜지고, 둘레만 따뜻하게 밝다<td>밤인 것이 한눈에 보이면서 이웃과 물건도 알아볼 수 있다<td>광장 가운데 아래쪽은 조금 어둡다</tr>
+<tr><td><b>3 깊은 밤</b><td>등불 밖은 아주 어둡고, 마녀 둘레에 작은 빛이 따라다닌다<td>분위기가 가장 강하다<td>꽃수레와 우물, 그 옆의 이웃을 알아보기 어렵다. 따라다니는 빛을 더 만들어야 한다</tr></table>
+</main><script>
+// 시각별 바탕 빛(화면에 곱하는 색). lamp: 등불의 세기, win: 창문, me: 마녀 둘레의 빛
+const K={A:{k:[[1020,255,255,255],[1110,255,214,172],[1200,205,190,225],[1290,160,176,232]],lamp:0,win:0,me:0},
+B:{k:[[1020,255,255,255],[1110,255,196,146],[1200,158,142,196],[1290,92,106,176]],lamp:1,win:1,me:0},
+C:{k:[[1020,255,255,255],[1110,255,172,118],[1200,98,86,146],[1290,40,48,98]],lamp:1,win:1,me:1}};
+// 1920x1080 화면에서의 자리: 바닥에 퍼지는 빛 [x,y,가로,세로,세기]
+const POOL=[[245,455,400,290,1],[1520,425,420,290,1],[698,370,400,250,.95],[232,722,210,170,.8]],BULB=[[178,364,60],[1570,324,60],[620,298,42],[775,298,42],[232,724,60]];
+const WIN=[[[493,283],[580,283],[584,325],[498,325]],[[819,283],[905,283],[908,325],[820,325]],[[62,240],[136,238],[150,278],[72,280]],[[1862,240],[1920,240],[1920,279],[1848,279]]];
+const ME={600:[770,470],1100:[655,640],1170:[1308,650],1320:[556,560]};
+const mix=(a,b,t)=>a+(b-a)*t,ramp=(m,a,b)=>Math.max(0,Math.min(1,(m-a)/(b-a)));
+function amb(k,m){if(m<=k[0][0])return k[0].slice(1);for(let i=1;i<k.length;i++)if(m<=k[i][0]){const t=ramp(m,k[i-1][0],k[i][0]);return[1,2,3].map(j=>mix(k[i-1][j],k[i][j],t))}return k.at(-1).slice(1)}
+function make(){const v=document.createElement('div');v.className='v';v.innerHTML='<img alt="마을"><canvas class="l" width="960" height="540"></canvas><canvas class="g" width="960" height="540"></canvas><div class="c"></div>';return v}
+function draw(v,key,m){const o=K[key],shot=m<1095?600:m<1140?1100:m<1200?1170:1320,img=v.children[0],src='마을빛/화면_'+shot+'.jpg';if(img.dataset.s!==src){img.src=src;img.dataset.s=src}
+const L=v.children[1].getContext('2d'),G=v.children[2].getContext('2d'),on=ramp(m,1110,1185),a=amb(o.k,m);
+L.setTransform(1,0,0,1,0,0);L.globalCompositeOperation='source-over';L.fillStyle=`rgb(${a.map(Math.round)})`;L.fillRect(0,0,960,540);L.globalCompositeOperation='lighter';
+const spot=(c,x,y,rx,ry,col,s)=>{c.save();c.setTransform(.5,0,0,.5,0,0);c.translate(x,y);c.scale(1,ry/rx);const g=c.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,`rgba(${col},${s})`);g.addColorStop(.45,`rgba(${col},${s*.55})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(-rx,-rx,rx*2,rx*2);c.restore()};
+if(o.lamp)for(const p of POOL)spot(L,p[0],p[1],p[2],p[3],'255,186,104',p[4]*on);
+if(o.me)spot(L,...ME[shot],230,190,'210,190,190',.6*on);
+G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,960,540);if(o.lamp)for(const b of BULB)spot(G,b[0],b[1],b[2],b[2],'255,190,90',.75*on);
+if(o.win){G.setTransform(.5,0,0,.5,0,0);G.fillStyle=`rgba(255,184,84,${.72*on})`;for(const w of WIN){G.beginPath();w.forEach((p,i)=>i?G.lineTo(...p):G.moveTo(...p));G.fill()}}
+v.children[3].textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+let key='B';const big=make(),s=document.getElementById('s');document.getElementById('big').append(big);
+function show(){draw(big,key,+s.value);const h=Math.floor(s.value/60);document.getElementById('t').textContent=String(h%24).padStart(2,'0')+':'+String(s.value%60).padStart(2,'0');big.children[3].textContent=document.getElementById('t').textContent;document.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===key))}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{key=b.dataset.k;show()});s.oninput=show;addEventListener('keydown',e=>{const k={1:'A',2:'B',3:'C'}[e.key];if(k){key=k;show()}});
+[1110,1170,1320].forEach((m,i)=>['A','B','C'].forEach(k=>{const v=make();document.getElementById('r'+i).append(v);draw(v,k,m)}));show();
+</script></body></html>

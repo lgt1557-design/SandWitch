@@ -103,6 +103,7 @@ public static class VillageSetup
         var villageCamera = village.GetComponentInChildren<Camera>(true);
         var talk = village.GetComponent<VillageTalk>();
         Link(talk, ("village", village), ("player", player));
+        Link(village.GetComponent<VillageNightView>(), ("player", player.transform));
 
         // 물건을 파는 자리와 진열대 위의 팁 항아리
         var itemShop = Object.FindFirstObjectByType<ItemShop>();
@@ -151,6 +152,7 @@ public static class VillageSetup
 
         BuildCamera(root.transform, shopCamera);
         BuildScenery(Group(root.transform, "Scenery"));
+        BuildNight(root);
 
         Transform places = Group(root.transform, "Places");
         foreach (PlaceSpec spec in Places)
@@ -184,6 +186,86 @@ public static class VillageSetup
         camera.enabled = false;
         camera.transform.rotation = shopCamera.transform.rotation;
         camera.transform.localPosition = CameraTarget - camera.transform.forward * CameraDistance;
+    }
+
+    // 저녁과 밤의 빛. 자리는 등불과 창문 모델을 잰 값이다 (Docs/Art/모델/만들기/마을/front.py)
+    private static void BuildNight(GameObject root)
+    {
+        var camera = root.GetComponentInChildren<Camera>(true);
+        // 카메라에 잡히기만 하면 셰이더가 화면을 채운다. 발밑 자국(0)까지 어둡게 하고, 빛(11)은 그 위에 그린다
+        MeshRenderer shade = Panel("NightShade", camera.transform, NightMaterial("M_Village_Night", "Sandwich/Village Night"), 10);
+        shade.transform.localPosition = Vector3.forward * 5f;
+
+        Transform glows = Group(root.transform, "NightGlows");
+        Material bulb = NightMaterial("M_Village_GlowBulb", "Sandwich/Village Glow"), window = NightMaterial("M_Village_GlowWindow", "Sandwich/Village Glow");
+        window.SetFloat("_Round", 0f);
+        Bulb(-11.6f, 2.72f, 2.6f, 2.6f);
+        Bulb(9.2f, 2.72f, 3.4f, 2.6f);
+        Bulb(-5.44f, 2.05f, 4.8f, 1.8f);    // 가게 문 양옆
+        Bulb(-2.96f, 2.05f, 4.8f, 1.8f);
+        Bulb(-10.4f, 0.6f, -2.5f, 2.4f);    // 화덕
+        Window(-6.82f, 4.8f);
+        Window(-1.58f, 4.8f);
+        Window(-14.15f, 5.8f);
+        Window(15.35f, 5.8f);
+
+        var night = root.AddComponent<VillageNightView>();
+        Link(night, ("village", root.GetComponent<Village>()), ("view", camera), ("shade", shade), ("glows", glows.gameObject));
+        using var edit = new SerializedObject(night);
+        SerializedProperty lamps = edit.FindProperty("lamps");
+        Pool(-11.5f, 2.85f, 6.5f, 1f);
+        Pool(9.2f, 3.55f, 6.8f, 1f);
+        Pool(-4.2f, 4.4f, 6.5f, 0.95f);
+        Pool(-10.4f, -2.3f, 3f, 0.8f);
+        edit.ApplyModifiedProperties();
+
+        // 등불의 불빛. 카메라를 마주 보게 세우고, 벽에 파묻히지 않게 카메라 쪽으로 당긴다
+        void Bulb(float x, float y, float z, float wide)
+        {
+            Transform glow = Panel("Bulb", glows, bulb, 11).transform;
+            glow.localPosition = new Vector3(x, y, z);
+            glow.position = Vector3.MoveTowards(glow.position, camera.transform.position, 1.2f);
+            glow.rotation = camera.transform.rotation;
+            glow.localScale = Vector3.one * wide;
+        }
+
+        void Window(float x, float z)
+        {
+            Transform glow = Panel("Window", glows, window, 11).transform;
+            glow.localPosition = new Vector3(x, 1.53f, z);
+            glow.localScale = new Vector3(1.5f, 1.05f, 1f);
+        }
+
+        MeshRenderer Panel(string name, Transform parent, Material material, int order)
+        {
+            GameObject panel = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            panel.name = name;
+            Object.DestroyImmediate(panel.GetComponent<Collider>());
+            panel.transform.SetParent(parent, false);
+            var renderer = panel.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.sortingOrder = order;
+            return renderer;
+        }
+
+        void Pool(float x, float z, float radius, float strength)
+        {
+            lamps.arraySize++;
+            SerializedProperty lamp = lamps.GetArrayElementAtIndex(lamps.arraySize - 1);
+            lamp.FindPropertyRelative("at").vector3Value = new Vector3(x, 0f, z);
+            lamp.FindPropertyRelative("radius").floatValue = radius;
+            lamp.FindPropertyRelative("strength").floatValue = strength;
+        }
+    }
+
+    private static Material NightMaterial(string name, string shader)
+    {
+        string path = $"{ArtFolder}/Materials/{name}.mat";
+        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material == null)
+            AssetDatabase.CreateAsset(material = new Material(Shader.Find(shader)), path);
+        return material;
     }
 
     private static void BuildVillager(Transform parent, VillagerSpec spec, FootShadowsView shadows)
