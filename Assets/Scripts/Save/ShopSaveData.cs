@@ -1,0 +1,20 @@
+using System;
+using System.Collections.Generic;
+
+// 저장 파일에 적히는 모양. 칸 이름이 그대로 파일에 들어가므로 이름을 바꾸면 옛 저장을 못 읽는다.
+// 칸을 더할 때: 여기에 기본값과 함께 더하고(옛 저장에는 그 칸이 없어 기본값이 남는다) CurrentVersion을 1 올린다.
+[Serializable]
+public class ShopSaveData
+{
+    public const int CurrentVersion = 1;
+
+    // version과 day에는 기본값을 주지 않는다. 0이면 칸이 빠진 파일이라는 뜻이다.
+    public int version;
+    public int day;
+    public int money;
+    public List<string> ownedItems = new List<string>();
+
+    // 더 새 버전의 저장도 읽지 않는다. 모르는 칸을 버린 채 덮어쓰게 되기 때문이다.
+    public bool IsReadable =>
+        version >= 1 && version <= CurrentVersion && day >= 1 && money >= 0 && ownedItems != null;
+}
