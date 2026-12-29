@@ -20,7 +20,7 @@ public class TipJarView : MonoBehaviour
     [SerializeField] private Vector2 position = new Vector2(-825f, -108f);   // TODO(임시)
     [SerializeField] private Vector2 size = new Vector2(150f, 180f);         // TODO(임시)
     [Tooltip("이만큼 팁을 받으면 가득 찬다")]
-    [SerializeField, Min(1)] private int fullTips = 6000;                    // TODO(임시)
+    [SerializeField, Min(1)] private int fullTips = 600;                     // TODO(임시)
     [Tooltip("비었을 때 동전 그림을 내려 두는 거리: 항아리 키에 대한 비율")]
     [SerializeField, Range(0f, 1f)] private float emptyDrop = 0.62f;         // TODO(임시)
     [SerializeField, Min(0.01f)] private float fillSeconds = 0.35f;          // TODO(임시)

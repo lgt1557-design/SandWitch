@@ -28,34 +28,22 @@ public static class StockDeskSetup
         var player = Object.FindFirstObjectByType<PlayerMover>();
         Transform shop = counter.transform.parent;
 
-        // 화면의 왼쪽이 x가 커지는 쪽이다. 도마는 조리대 왼쪽의 탁자 앞, 상점은 조리대의 오른쪽
+        // 화면의 오른쪽이 x가 커지는 쪽이다. 도마는 조리대 오른쪽의 탁자 뒤, 상점은 조리대의 왼쪽
         var board = Place<CuttingBoard>(shop, "CuttingBoard", new Vector3(-11.6f, 0.05f, -15.1f));
         var market = Place<IngredientMarket>(shop, "IngredientMarket", new Vector3(-16.6f, 0.05f, -15.1f));
-        var door = Place<ShopDoor>(shop, "ShopDoor", new Vector3(-19.4f, 0.05f, -21.6f));
-        var bed = Place<ShopBed>(shop, "ShopBed", new Vector3(-8.8f, 0.05f, -15.1f));   // TODO(임시): 도마의 왼쪽
+        var bed = Place<ShopBed>(shop, "ShopBed", new Vector3(-8.8f, 0.05f, -15.1f));   // TODO(임시): 도마의 오른쪽
         foreach (StockDesk desk in new StockDesk[] { board, market })
             Link(desk, ("run", run), ("day", day), ("typingInput", input), ("player", player));
-        Link(door, ("run", run), ("player", player));
         Link(bed, ("run", run), ("player", player), ("day", day));
 
-        var view = Object.FindFirstObjectByType<StockDeskView>();
-        if (view == null)
-        {
-            // 화면 전체를 덮는 빈 자리. 남은 시간 화면(LunchHudView)의 바로 뒤에 그린다
-            var go = new GameObject("StockDeskView", typeof(RectTransform));
-            Undo.RegisterCreatedObjectUndo(go, "재료 준비");
-            go.transform.SetParent(hud.transform.parent, false);
-            go.transform.SetSiblingIndex(hud.transform.GetSiblingIndex());
-            var rect = (RectTransform)go.transform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            view = go.AddComponent<StockDeskView>();
-        }
+        // 남은 시간 화면(LunchHudView)의 바로 뒤에 그린다
+        var view = PlaceView<StockDeskView>(hud.transform, "StockDeskView");
+        var door = PlaceView<ShopDoorButton>(hud.transform, "ShopDoorButton");
         using var from = new SerializedObject(hud);
-        Link(view, ("run", run), ("day", day), ("board", board), ("market", market), ("door", door), ("bed", bed), ("player", player.transform),
+        Link(view, ("run", run), ("day", day), ("board", board), ("market", market), ("bed", bed), ("player", player.transform),
              ("foodLook", AssetDatabase.LoadAssetAtPath<BinFoodLook>(LookPath)),
              ("font", from.FindProperty("font").objectReferenceValue), ("view", from.FindProperty("view").objectReferenceValue));
+        Link(door, ("run", run), ("board", board), ("market", market), ("font", from.FindProperty("font").objectReferenceValue));
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[재료 준비] 씬에 넣었습니다. 씬을 저장하세요.");
     }
@@ -69,6 +57,23 @@ public static class StockDeskSetup
         Undo.RegisterCreatedObjectUndo(go, "재료 준비");
         go.transform.SetParent(parent, false);
         go.transform.position = position;
+        return go.AddComponent<T>();
+    }
+
+    // 화면 전체를 덮는 빈 자리. front의 바로 뒤에 그린다
+    private static T PlaceView<T>(Transform front, string objectName) where T : Component
+    {
+        var found = Object.FindFirstObjectByType<T>();
+        if (found != null)
+            return found;
+        var go = new GameObject(objectName, typeof(RectTransform));
+        Undo.RegisterCreatedObjectUndo(go, "재료 준비");
+        go.transform.SetParent(front.parent, false);
+        go.transform.SetSiblingIndex(front.GetSiblingIndex());
+        var rect = (RectTransform)go.transform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
         return go.AddComponent<T>();
     }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// 도마와 재료 상점 앞에 서면 왼쪽에서 밀려 나오는 재료 판, 써는 동안 주인공 머리 위에 차오르는 초록 게이지, 문을 여닫는 안내.
+// 도마와 재료 상점 앞에 서면 왼쪽에서 밀려 나오는 재료 판, 써는 동안 주인공 머리 위에 차오르는 초록 게이지, 잠자리의 안내.
 // 보여 주기만 한다. (시안 Docs/UI/아침준비_시안.html 1번)
 public class StockDeskView : MonoBehaviour
 {
@@ -13,7 +13,6 @@ public class StockDeskView : MonoBehaviour
     [SerializeField] private ShopDay day;
     [SerializeField] private CuttingBoard board;
     [SerializeField] private IngredientMarket market;
-    [SerializeField] private ShopDoor door;
     [SerializeField] private ShopBed bed;
     [SerializeField] private BinFoodLook foodLook;
     [SerializeField] private Transform player;
@@ -59,7 +58,7 @@ public class StockDeskView : MonoBehaviour
 
     private readonly List<Cell> cells = new List<Cell>();
     private RectTransform panel;
-    private Text title, zoneName, money, state, message, howTo, howToAll, flip, doorHint;
+    private Text title, zoneName, money, state, message, howTo, howToAll, flip, hint;
     private RectTransform gauge;
     private Image gaugeFill;
     private StockDesk shown;   // 판에 보이는 자리. 들어가는 동안에도 남는다
@@ -80,8 +79,8 @@ public class StockDeskView : MonoBehaviour
         gaugeFill = TempUi.CreateImage(gauge, "Fill", new Vector2(-gaugeSize.x / 2f, 0f), gaugeSize, gaugeColor);
         gaugeFill.rectTransform.pivot = new Vector2(0f, 0.5f);
 
-        doorHint = NewText(transform, "DoorHint", new Vector2(0f, -470f), new Vector2(1200f, 60f), 38, paperColor, TextAnchor.MiddleCenter);
-        var rim = doorHint.gameObject.AddComponent<Outline>();
+        hint = NewText(transform, "Hint", new Vector2(0f, -470f), new Vector2(1200f, 60f), 38, paperColor, TextAnchor.MiddleCenter);
+        var rim = hint.gameObject.AddComponent<Outline>();
         rim.effectColor = inkColor;
         rim.effectDistance = new Vector2(3f, 3f);
         panel.gameObject.SetActive(false);
@@ -126,9 +125,7 @@ public class StockDeskView : MonoBehaviour
             gauge.position = (Vector2)view.WorldToScreenPoint(player.position + Vector3.up * gaugeHeight);
             gaugeFill.rectTransform.sizeDelta = new Vector2(gaugeSize.x * board.Progress, gaugeSize.y);
         }
-        doorHint.text = door.IsHere ? GameText.Get(door.Hint)
-            : bed.IsHere ? GameText.Get(bed.Hint)
-            : run.IsPreparing ? GameText.Get("prep.go_door")
+        hint.text = bed.IsHere ? GameText.Get(bed.Hint)
             : run.IsEvening ? GameText.Get("shop.go_bed") : "";
     }
 

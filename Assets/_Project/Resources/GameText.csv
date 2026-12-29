@@ -340,9 +340,9 @@ prep.next,다음 차례 {0}개,{0} more to go
 prep.no_chunk,썰 덩어리가 없어요,Nothing left to slice
 prep.enough,재료가 넉넉해요,Plenty of everything
 prep.no_money,돈이 모자라요,Not enough money
-prep.open,<b>E</b>를 눌러 가게 열기,Press <b>E</b> to open the shop
-prep.close,<b>E</b>를 눌러 오늘은 그만 받기,Press <b>E</b> to close for today
-prep.go_door,준비가 끝나면 문으로 가서 가게를 열어요,"When you are ready, open up at the door"
+shop.door.open,가게 열기,Open shop
+shop.door.close,마감하기,Close shop
+shop.door.closing,마감 중,Closing
 shop.receipt.title,{0}일째 영업 끝,Day {0} is over
 shop.receipt.orders,들어온 주문 {0}개,Orders in: {0}
 shop.receipt.lost,놓친 손님 {0}명,Guests lost: {0}

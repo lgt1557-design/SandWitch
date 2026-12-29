@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 다가가서 E를 누르는 자리(가게 문, 잠자리)의 공통 부분. 무엇을 하는지는 ShopDoor와 ShopBed가 정하고, 안내는 StockDeskView가 보여 준다.
+// 다가가서 E를 누르는 자리(지금은 잠자리)의 공통 부분. 무엇을 하는지는 ShopBed가 정하고, 안내는 StockDeskView가 보여 준다.
 public abstract class ShopSpot : MonoBehaviour
 {
     [SerializeField] protected LunchRun run;

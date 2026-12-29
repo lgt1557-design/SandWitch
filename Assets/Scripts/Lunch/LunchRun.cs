@@ -102,7 +102,7 @@ public class LunchRun : MonoBehaviour
         ExtraTip = extraTip;
     }
 
-    // 다음 날 아침. 씬은 그대로 쓴다. 문은 플레이어가 연다 (ShopDoor).
+    // 다음 날 아침. 씬은 그대로 쓴다. 문은 플레이어가 연다 (ShopDoorButton).
     public void StartMorning()
     {
         ResetDay();
