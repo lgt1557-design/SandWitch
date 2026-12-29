@@ -26,8 +26,10 @@ for s in(1,-1) if wear!='2' else(): patch(T,[[(s*(3+20*t),.476-.050*t-.012*(1-t)
 if wear!='2': dot(T,0,.432,.020,GO)
 def bow(c):
     back=T[0].ray_cast(Vector((0,.6,.262)),Vector((0,-1,0)))[0].y; ell((0,back+.018,.262),(.036,.022,.03),c,'Hips',False); [ell((d*.040,back+.020,.235),(.030,.016,.052),c,'Hips',False,(0,d*-24,0),12,8) for d in(1,-1)]
+def firm(o):     # 허리띠는 허리뼈에만 붙인다(다리를 따라 비스듬히 당겨지지 않게)
+    k=range(len(o.data.vertices)); [g.remove(k) for g in o.vertex_groups]; o.vertex_groups['Hips'].add(k,1,'REPLACE')
 if wear=='1':     # 검은 원피스에 크림색 앞치마
-    patch(T,rect(-32,32,.255,.392,9,8),CR,.012); patch(T,rect(-56,56,.100,.262,23,12),CR,.018); patch(T,rect(-179,179,.246,.274,41,3),RD,.021); bow(RD)
+    patch(T,rect(-32,32,.255,.392,9,8),CR,.012); patch(T,rect(-56,56,.100,.262,23,12),CR,.018); firm(patch(T,rect(-179,179,.246,.274,41,3),RD,.024)); bow(RD)
     for s in(1,-1): patch(T,[[(s*(24+6*k+k2),.385+.075*k) for k2 in(-6,0,6)] for k in[i/6 for i in range(7)]],CR,.013,.008)
 if wear=='2':     # 크림색 블라우스, 검은 조끼, 빨간 앞치마와 목수건
     patch(T,[[(-58+7.25*j,z) for j in range(17)] for z in(.255,.285,.315,.345,.375)][::-1],BK,.012); patch(T,rect(-50,50,.105,.262,21,12),RD,.018); patch(T,rect(-179,179,.244,.276,41,3),BK,.022); bow(BK)
