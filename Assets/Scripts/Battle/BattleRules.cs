@@ -79,6 +79,9 @@ public class BattleRules : ScriptableObject
     [Min(0)] public int emergencyRecoveryAmount = 50;
     [Min(0)] public int emergencyRecoveryUses = 3;
 
+    [Header("스킬 트리")]
+    public SkillTreeRules skillTree = new SkillTreeRules();
+
     [Header("연출")]
     [Tooltip("피격 연출. 이 시간 동안 모든 게이지가 멈춘다")]
     [Min(0f)] public float hitPauseSeconds = 0.4f;

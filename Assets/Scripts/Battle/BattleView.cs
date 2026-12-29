@@ -62,6 +62,7 @@ public class BattleView : MonoBehaviour
     private void Awake()
     {
         BuildStaticParts();
+        SkillTreeView.Create(GetComponentInParent<Canvas>().rootCanvas.transform, controller);
         controller.BattleStarted += OnBattleStarted;
         controller.EnterRejected += ShakeCommand;
     }
