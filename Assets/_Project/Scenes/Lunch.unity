@@ -9023,6 +9023,70 @@ Transform:
   m_Children: []
   m_Father: {fileID: 939918767}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1702934411
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1702934412}
+  - component: {fileID: 1702934413}
+  m_Layer: 0
+  m_Name: LunchSounds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1702934412
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1702934411}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1702934413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1702934411}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e63d2f431956404d8efda150b0f2571e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LunchSounds
+  run: {fileID: 1868614933}
+  day: {fileID: 1868614934}
+  receipt: {fileID: 139483323}
+  coin: {fileID: 8300000, guid: 4930522d4dbf4e24bf2dbd2044218745, type: 3}
+  coinVolume: 0.75
+  moreCoinsFrom:
+  - 0.15
+  - 0.35
+  coinGap: 0.07
+  coinRise: 0.035
+  receiptLine: {fileID: 8300000, guid: 7fad815500ea4917971efcda68d16ae7, type: 3}
+  register: {fileID: 8300000, guid: d06ca24bd56b48aaa4676b95322e5709, type: 3}
+  registerLead: 0.25
+  receiptVolume: 1
+  bought: {fileID: 8300000, guid: 3dba9418008a4725b2074a2d004ba8a2, type: 3}
+  refused: {fileID: 8300000, guid: ee665b9405c8479f95612aa33ad7695d, type: 3}
+  shopVolume: 1
+  doorBell: {fileID: 8300000, guid: d634c64ac6ce41b8852fe74f60e00c5a, type: 3}
+  bellVolume: 1
+  bellGap: 3
 --- !u!137 &1776051673 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 8694279895558198539, guid: f27ddbd7bc98dd24997fc20ad0af6dd0, type: 3}
@@ -9634,6 +9698,7 @@ SceneRoots:
   - {fileID: 440263951}
   - {fileID: 53869445}
   - {fileID: 1868614931}
+  - {fileID: 1702934412}
   - {fileID: 808290260}
   - {fileID: 1344928848}
   - {fileID: 920190795}
