@@ -55,7 +55,7 @@ public class LunchHudView : MonoBehaviour
 
     private void LateUpdate()
     {
-        box.gameObject.SetActive(!day.IsSettling);
+        box.gameObject.SetActive(run.IsOpen);
         int seconds = Mathf.CeilToInt(run.SecondsLeft);
         clock.text = seconds > 0 ? $"{seconds / 60}:{seconds % 60:00}" : GameText.Get("shop.closed");
         clock.color = run.SecondsLeft <= lateSeconds ? lateColor : inkColor;

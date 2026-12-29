@@ -2103,8 +2103,10 @@ RectTransform:
   - {fileID: 1802178783}
   - {fileID: 442756708}
   - {fileID: 281218406}
+  - {fileID: 1235445547}
   - {fileID: 1045651766}
   - {fileID: 139483322}
+  - {fileID: 879295435}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -3782,6 +3784,70 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
+--- !u!1 &879295434
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 879295435}
+  - component: {fileID: 879295436}
+  m_Layer: 0
+  m_Name: UpgradeShopView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &879295435
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 879295434}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &879295436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 879295434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6641d821384f20c4ca3164a72af3958c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeShopView
+  day: {fileID: 1868614934}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  slots: 3
+  slotGap: 500
+  cardSize: {x: 440, y: 610}
+  edge: 7
+  pictureSize: {x: 195, y: 234}
+  emptyAlpha: 0.4
+  shadeColor: {r: 0.12, g: 0.07, b: 0.03, a: 0.78}
+  paperColor: {r: 1, g: 0.945, b: 0.81, a: 1}
+  inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
+  dimColor: {r: 0.5, g: 0.4, b: 0.27, a: 1}
+  priceColor: {r: 0.72, g: 0.48, b: 0.06, a: 1}
+  moneyColor: {r: 1, g: 0.835, b: 0.4, a: 1}
+  shortColor: {r: 0.76, g: 0.23, b: 0.13, a: 1}
+  boughtColor: {r: 0.25, g: 0.48, b: 0.11, a: 1}
 --- !u!1001 &920190795
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8042,6 +8108,66 @@ MonoBehaviour:
   packTarget: {fileID: 1109359827}
   handOverInPlace: 0
   handOverSeconds: 0.5
+--- !u!1 &1235445546
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1235445547}
+  - component: {fileID: 1235445548}
+  m_Layer: 0
+  m_Name: TipJarView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1235445547
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1235445546}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1235445548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1235445546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8575d9b4626bfa45978e9d5ece2d370, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TipJarView
+  run: {fileID: 1868614933}
+  day: {fileID: 1868614934}
+  item: {fileID: 11400000, guid: 9a24fb65fa4eee74ea35c325119e7443, type: 2}
+  back: {fileID: 21300000, guid: a259fc8d0f484c8498c89386a91a6a43, type: 3}
+  inside: {fileID: 21300000, guid: 0e6e70136ffd6fc4198d8f93b1188c22, type: 3}
+  coins: {fileID: 21300000, guid: b0f992eea24b7ed4cab11b0e63d86a7c, type: 3}
+  front: {fileID: 21300000, guid: ea1349e4c9cf3e14d9da341f2ce7477e, type: 3}
+  position: {x: -825, y: -108}
+  size: {x: 150, y: 180}
+  fullTips: 6000
+  emptyDrop: 0.62
+  fillSeconds: 0.35
 --- !u!1 &1288669639
 GameObject:
   m_ObjectHideFlags: 0
@@ -9159,6 +9285,9 @@ MonoBehaviour:
   typingInput: {fileID: 838285173}
   startingMoney: 0
   settleSeconds: 3.6
+  items:
+  - {fileID: 11400000, guid: 9a24fb65fa4eee74ea35c325119e7443, type: 2}
+  shopSeconds: 0.5
 --- !u!1 &1891894409
 GameObject:
   m_ObjectHideFlags: 0

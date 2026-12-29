@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
-// 가게의 하루: 영업이 끝나면 번 돈을 가게의 돈에 더해 저장하고, Enter를 누르면 다음 날을 연다.
+// 가게의 하루: 영업이 끝나면 번 돈을 가게의 돈에 더해 저장하고, 상점을 열고, 다음 날을 연다. Enter로 넘어가고 Space로 산다.
 // 영업 안의 일은 LunchRun이, 돈과 날짜는 ShopProgress가, 파일은 ShopSaveFile이 맡는다.
 [DefaultExecutionOrder(20)]   // LunchRun이 첫날을 연 뒤에 듣는다
 public class ShopDay : MonoBehaviour
@@ -13,19 +16,37 @@ public class ShopDay : MonoBehaviour
     [Tooltip("영업이 끝난 뒤 이만큼은 Enter를 듣지 않는다. 마지막 샌드위치를 내던 손이 정산을 넘기지 않게")]
     [SerializeField, Min(0f)] private float settleSeconds = 3.6f;   // TODO(임시)
 
+    [Header("상점")]
+    [Tooltip("파는 물건. 앞에 있는 것부터 산다")]
+    [SerializeField] private List<ShopItem> items = new List<ShopItem>();
+    [Tooltip("상점이 열린 뒤 이만큼은 Enter를 듣지 않는다. 두 번 누른 Enter로 상점을 지나치지 않게")]
+    [SerializeField, Min(0f)] private float shopSeconds = 0.5f;   // TODO(임시)
+
     private ShopSaveFile file;
+    private InputAction buyAction;
     private bool canSave = true;
     private float readyAt;
+    private List<ShopItem> inUse = new List<ShopItem>();   // 아침에 가지고 있던 물건. 저녁에 산 것은 다음 날부터 쓴다
 
     public ShopProgress Progress { get; private set; }
     public int ShownDay { get; private set; }       // 지금 영업 중이거나 정산 중인 날
     public bool IsSettling { get; private set; }
-    public bool CanGoOn => IsSettling && Time.time >= readyAt;
+    public bool IsShopping { get; private set; }
+    public bool CanGoOn => (IsSettling || IsShopping) && Time.time >= readyAt;
+    public IReadOnlyList<ShopItem> Items => items;
+    public ShopItem NextToBuy => items.Find(item => !Progress.Owns(item.Id));
+    public bool HasShop => NextToBuy != null;   // 다 샀으면 상점을 열지 않는다
+    public bool IsInUse(ShopItem item) => inUse.Contains(item);
     public bool SaveFailed { get; private set; }
     public string LoadNotice { get; private set; } = "";   // 저장을 읽다가 알릴 일의 번역표 이름. 없으면 빈 글
 
+    public event Action<ShopItem> Bought;
+    public event Action<ShopItem> BuyRefused;   // 돈이 모자란다
+
     private void Awake()
     {
+        buyAction = new InputAction("ShopBuy", InputActionType.Button, "<Keyboard>/space");
+        buyAction.performed += _ => OnBuy();
         file = new ShopSaveFile(Path.Combine(Application.persistentDataPath, "Shop"));
         try
         {
@@ -41,7 +62,17 @@ public class ShopDay : MonoBehaviour
             LoadNotice = "shop.save.locked";
         }
         Progress ??= new ShopProgress(startingMoney);
+        StartDay();
+    }
+
+    private void OnEnable() => buyAction.Enable();
+    private void OnDisable() => buyAction.Disable();
+
+    private void StartDay()
+    {
         ShownDay = Progress.Day;
+        inUse = items.Where(item => Progress.Owns(item.Id)).ToList();
+        run.ExtraTip = inUse.Sum(item => item.ExtraTip);
     }
 
     private void Start()
@@ -52,6 +83,7 @@ public class ShopDay : MonoBehaviour
 
     private void OnDestroy()
     {
+        buyAction.Dispose();
         if (run != null)
             run.Closed -= Settle;
         if (typingInput != null)
@@ -70,10 +102,31 @@ public class ShopDay : MonoBehaviour
     {
         if (!CanGoOn)
             return;
-        IsSettling = false;
+        if (IsSettling && HasShop)
+        {
+            IsSettling = false;
+            IsShopping = true;
+            readyAt = Time.time + shopSeconds;
+            return;
+        }
+        IsSettling = IsShopping = false;
         LoadNotice = "";
-        ShownDay = Progress.Day;
+        StartDay();
         run.OpenShop();
+    }
+
+    private void OnBuy()
+    {
+        ShopItem item = NextToBuy;
+        if (!IsShopping || item == null)
+            return;
+        if (!Progress.TryBuy(item.Id, item.Price))
+        {
+            BuyRefused?.Invoke(item);
+            return;
+        }
+        Save();
+        Bought?.Invoke(item);
     }
 
     private void Save()

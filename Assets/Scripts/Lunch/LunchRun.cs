@@ -29,6 +29,7 @@ public class LunchRun : MonoBehaviour
     public LunchLedger Ledger { get; private set; }
     public bool IsOpen { get; private set; }          // 영업 중. 문을 닫고 줄 선 손님을 마저 받는 동안도 참
     public float SecondsLeft { get; private set; }    // 문을 닫을 때까지
+    public float ExtraTip { get; set; }               // 산 물건이 팁의 최대 비율에 더하는 만큼. ShopDay가 정한다
     public float UrgentPatience => rules.UrgentPatience;
 
     public event Action<LunchGuest> Served;   // 샌드위치가 완성되어 이 손님에게 간다
@@ -154,7 +155,7 @@ public class LunchRun : MonoBehaviour
     private void OnSandwichCompleted(SandwichResult result)
     {
         float right = requiredKeys > 0 ? (float)rightKeys / requiredKeys : 1f;
-        int paid = Ledger.Serve(ordered.Price, right, rules.MaxTip * ordered.Patience);
+        int paid = Ledger.Serve(ordered.Price, right, (rules.MaxTip + ExtraTip) * ordered.Patience);
         ordered = null;
         Served?.Invoke(Guests.ReleaseFront());
         Paid?.Invoke(paid);

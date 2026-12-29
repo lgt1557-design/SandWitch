@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>물건 사기 시안</title><style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,%%FONT%%)}
+*{box-sizing:border-box}body{margin:0;background:#2b2320;color:#f4e9d2;font-family:Jua,sans-serif;padding:24px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:22px;margin:28px 0 4px}p{margin:0 0 10px;color:#d5c6aa;font-size:16px}
+.s{position:relative;width:1280px;height:720px;background:url(data:image/jpeg;base64,%%BG%%);overflow:hidden;border-radius:8px;color:#3d2814}
+.dim{position:absolute;inset:0;background:rgba(30,18,8,.5)}.a{position:absolute}
+.paper{position:absolute;background:url(data:image/png;base64,%%PAPER%%) center/100% 100%}
+.row{display:flex;justify-content:space-between;align-items:baseline}.red{color:#c23b22}.gold{color:#b87a10}.mute{color:#8a6f4d}
+.key{display:inline-block;background:#3d2814;color:#fff4dc;border-radius:7px;padding:2px 12px;margin-right:8px}
+.card{position:absolute;background:#fff1cf;border:5px solid #3d2814;border-radius:18px;text-align:center;padding:18px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><symbol id="jar" viewBox="0 0 100 120"><g stroke="#3d2814" stroke-width="5" stroke-linejoin="round"><path d="M22 30h56q12 12 12 28v42q0 14-14 14H24q-14 0-14-14V58q0-16 12-28z" fill="#cfe6e4"/><path d="M13 72h74v28q0 12-13 12H26q-13 0-13-12z" fill="#eab33c" stroke-width="3"/><g fill="#ffd566" stroke-width="3"><circle cx="30" cy="74" r="10"/><circle cx="52" cy="70" r="11"/><circle cx="72" cy="75" r="10"/></g><rect x="18" y="16" width="64" height="16" rx="6" fill="#a9713a"/><rect x="36" y="82" width="28" height="18" rx="3" fill="#fff1cf" stroke-width="3"/></g></symbol></svg>
+<h1>가게의 넷째 조각: 물건 사기</h1><p>숫자는 가짜이고, 물건은 예로 팁 항아리를 그렸습니다. 어느 화면이든 키 하나로 사고, 사지 않으면 Enter로 그냥 넘어갑니다.</p>
+
+<h2>1. 영수증 옆의 쪽지 (추천)</h2><p>정산이 끝나면 옆에 물건이 걸립니다. 장점: 번 돈을 보는 순간 "저걸 사려면 얼마 남았네"가 바로 보임, 화면이 늘지 않음. 단점: 물건이 많아지면 자리가 좁음</p>
+<div class="s"><div class="dim"></div><div class="paper" style="left:180px;top:64px;width:480px;height:590px;padding:44px 56px 0"><div style="text-align:center;font-size:36px;margin-bottom:22px">1일째 영업 끝</div>
+<div style="font-size:24px;line-height:1.75"><div class="row"><span>들어온 주문 31개</span><span>24,410</span></div><div class="row red"><span>놓친 손님 4명</span><span>-2,950</span></div><div class="row gold"><span>빨리 준 팁</span><span>+2,970</span></div><div style="border-top:3px solid #8a6f4d;margin:10px 0"></div><div class="row" style="font-size:36px"><span>오늘 번 돈</span><span>24,430</span></div><div class="row mute"><span>가진 돈</span><span>24,430</span></div></div>
+<div style="text-align:center;font-size:21px;margin-top:40px"><span class="key">Enter</span>다음 날로</div></div>
+<div class="card" style="left:730px;top:130px;width:340px;height:440px"><svg width="150" height="180"><use href="#jar"/></svg><div style="font-size:34px">팁 항아리</div><div class="mute" style="font-size:20px;margin:6px 0 12px">빨리 준 팁이 두 배</div><div class="gold" style="font-size:38px">20,000</div><div style="font-size:22px;margin-top:8px"><span class="key">Space</span>사기</div></div></div>
+
+<h2>2. 따로 여는 상점</h2><p>영수증 다음에 상점 화면이 나옵니다. 장점: 나중에 물건을 많이 늘어놓기 좋음, 가게 꾸미는 맛. 단점: 하루마다 화면이 하나 더 늘어 흐름이 느려짐, 지금은 물건이 하나라 썰렁함</p>
+<div class="s"><div class="dim" style="background:rgba(30,18,8,.72)"></div><div class="a" style="left:0;right:0;top:46px;text-align:center;color:#fff1cf;font-size:46px">상점</div><div class="a" style="right:50px;top:50px;color:#ffd566;font-size:34px">24,430</div>
+<div class="card" style="left:160px;top:170px;width:290px;height:360px;opacity:.45"><div style="font-size:90px;margin-top:60px">?</div></div><div class="card" style="left:495px;top:150px;width:290px;height:400px"><svg width="130" height="156"><use href="#jar"/></svg><div style="font-size:32px">팁 항아리</div><div class="mute" style="font-size:19px;margin:6px 0 10px">빨리 준 팁이 두 배</div><div class="gold" style="font-size:36px">20,000</div><div style="font-size:21px;margin-top:6px"><span class="key">Space</span>사기</div></div><div class="card" style="left:830px;top:170px;width:290px;height:360px;opacity:.45"><div style="font-size:90px;margin-top:60px">?</div></div>
+<div class="a" style="left:0;right:0;bottom:50px;text-align:center;color:#fff1cf;font-size:24px"><span class="key">Enter</span>다음 날로</div></div>
+
+<h2>산 다음 날 (1번과 2번 모두)</h2><p>산 물건이 조리대 왼쪽에 놓입니다. 팁을 받을 때마다 동전이 차오릅니다.</p>
+<div class="s"><svg class="a" style="left:40px;top:372px" width="100" height="120"><use href="#jar"/></svg></div>
+</body></html>

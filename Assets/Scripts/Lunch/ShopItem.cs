@@ -1,0 +1,22 @@
+using UnityEngine;
+
+// 상점에서 파는 물건 하나. 게임 중에 안 바뀐다. 이름과 설명은 번역표의 shop.item.{id}.name / .text 에 있다.
+[CreateAssetMenu(menuName = "SandWitch/Shop Item")]
+public class ShopItem : ScriptableObject
+{
+    [Tooltip("저장 파일에 적히는 이름. 한번 정하면 바꾸지 않는다")]
+    [SerializeField] private string id;
+    [SerializeField, Min(0)] private int price;
+    [SerializeField] private Sprite picture;
+
+    [Header("가지고 있으면")]
+    [Tooltip("팁의 최대 비율에 더한다 (LunchRules의 maxTip 0.5에 0.5를 더하면 팁이 두 배)")]
+    [SerializeField, Range(0f, 1f)] private float extraTip;
+
+    public string Id => id;
+    public int Price => price;
+    public Sprite Picture => picture;
+    public float ExtraTip => extraTip;
+    public string Name => GameText.Get($"shop.item.{id}.name");
+    public string Description => GameText.Get($"shop.item.{id}.text");
+}
