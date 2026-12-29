@@ -20,10 +20,10 @@ public class GuestFigure : MonoBehaviour
     [SerializeField] private Texture angry;
     [SerializeField] private Texture eat;
     [Header("동작")]
-    [Tooltip("앉는 동작을 시작할 때 서 있을 곳. 앉는 자리(GuestSeats의 sit)에서 잰다. 앞으로 나와 서야 엉덩이가 의자 가운데에 닿는다")]
-    [SerializeField] private Vector3 sitFrom = new Vector3(0f, -0.05f, 0.22f);
+    [Tooltip("앉아 있는 동안 모델을 둘 곳. 앉는 자리(GuestSeats의 sit)에서 잰다. 앞으로 나와 있어야 엉덩이가 의자 가운데에 닿는다")]
+    [SerializeField] private Vector3 sitFrom = new Vector3(0f, -0.05f, 0.24f);
     [Tooltip("발이 미끄러지지 않는 걷기 빠르기(m/초)")]
-    [SerializeField, Min(0.1f)] private float strideSpeed = 1.33f;
+    [SerializeField, Min(0.1f)] private float strideSpeed = 2f;
     [Tooltip("걷는 동작은 이 배까지만 빨라진다. 더 빨리 걸으면 발이 조금 미끄러지지만 다리가 떨려 보이지 않는다")]
     [SerializeField, Min(1f)] private float maxStride = 1.8f;   // TODO(임시)
 

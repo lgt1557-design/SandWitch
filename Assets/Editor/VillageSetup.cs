@@ -6,10 +6,11 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 // 우물 광장 마을을 씬 Lunch에 넣고(메뉴 Sandwich > 마을을 씬에 넣기), 시간표와 대사가 맞는지 확인한다(메뉴 Sandwich > 마을 검사). 게임 중에는 쓰이지 않는다.
-// 건물과 이웃은 자리를 보려는 임시 도형이다. 배치는 시안 Docs/UI/마을_시안.html의 1번.
+// 우물과 진열대는 확정한 모델이고, 나머지 건물과 이웃은 자리를 보려는 임시 도형이다. 배치는 시안 Docs/UI/마을_시안.html의 1번.
 public static class VillageSetup
 {
     private const string MaterialFolder = "Assets/_Project/Art/Env/Village_Temp";
+    private const string ArtFolder = "Assets/_Project/Art/Env/Village";
     private const string DataFolder = "Assets/_Project/Data/Village";
     private const string UndoName = "마을";
     private const float CameraDistance = 27f;                                   // 광장 폭 약 30m가 한 화면에 들어온다
@@ -167,16 +168,17 @@ public static class VillageSetup
         var villager = NewObject(spec.Id, parent).AddComponent<Villager>();
         Link(villager, ("data", DataOf(spec)));
         var body = villager.gameObject.AddComponent<CapsuleCollider>();
-        body.center = Vector3.up;
-        body.height = 2f;
+        body.center = Vector3.up * 0.8f;
+        body.height = 1.6f;
         body.radius = 0.35f;
 
+        // 키는 가게의 캐릭터와 같은 약 1.56m
         Transform t = villager.transform;
-        Shape(t, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.65f, 0f), new Vector3(0.65f, 0.65f, 0.65f), spec.Clothes, false);
-        Shape(t, PrimitiveType.Sphere, "Hair", new Vector3(0f, 1.6f, -0.06f), Vector3.one * 0.76f, spec.Hair, false);
-        Shape(t, PrimitiveType.Sphere, "Head", new Vector3(0f, 1.5f, 0.06f), Vector3.one * 0.7f, new Color(0.96f, 0.82f, 0.68f), false);
+        Shape(t, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.5f, 0f), new Vector3(0.6f, 0.5f, 0.6f), spec.Clothes, false);
+        Shape(t, PrimitiveType.Sphere, "Hair", new Vector3(0f, 1.2f, -0.06f), Vector3.one * 0.72f, spec.Hair, false);
+        Shape(t, PrimitiveType.Sphere, "Head", new Vector3(0f, 1.1f, 0.06f), Vector3.one * 0.67f, new Color(0.96f, 0.82f, 0.68f), false);
         foreach (float side in new[] { -0.14f, 0.14f })   // 어느 쪽을 보는지 알아보게
-            Shape(t, PrimitiveType.Sphere, "Eye", new Vector3(side, 1.55f, 0.39f), Vector3.one * 0.09f, new Color(0.17f, 0.1f, 0.06f), false);
+            Shape(t, PrimitiveType.Sphere, "Eye", new Vector3(side, 1.15f, 0.375f), Vector3.one * 0.09f, new Color(0.17f, 0.1f, 0.06f), false);
 
         // 발밑 자국은 가게의 것과 같은 그림과 색. 이웃과 함께 움직이고 함께 사라진다
         using var look = new SerializedObject(shadows);
@@ -208,8 +210,8 @@ public static class VillageSetup
     private static void BuildScenery(Transform parent)
     {
         Color grass = new Color(0.55f, 0.73f, 0.32f), dirt = new Color(0.86f, 0.72f, 0.48f), stone = new Color(0.79f, 0.74f, 0.66f),
-              grey = new Color(0.6f, 0.58f, 0.54f), wood = new Color(0.66f, 0.4f, 0.18f), darkWood = new Color(0.42f, 0.25f, 0.13f),
-              leaf = new Color(0.36f, 0.6f, 0.26f), water = new Color(0.18f, 0.44f, 0.53f), iron = new Color(0.3f, 0.3f, 0.33f);
+              wood = new Color(0.66f, 0.4f, 0.18f), darkWood = new Color(0.42f, 0.25f, 0.13f),
+              leaf = new Color(0.36f, 0.6f, 0.26f), iron = new Color(0.3f, 0.3f, 0.33f);
 
         // 바닥. 발밑 자국(5cm)보다 낮게 겹친다
         Box("Ground", 0f, 4f, 70f, 50f, -1f, 0f, grass, true);
@@ -221,14 +223,15 @@ public static class VillageSetup
         House("House_Right", 14f, 6f, 6f, new Color(0.87f, 0.9f, 0.9f), new Color(0.7f, 0.33f, 0.23f));
         Box("ShopSign", -4.2f, 4.7f, 5f, 0.2f, 2.8f, 3.9f, new Color(0.76f, 0.23f, 0.17f), false);
 
-        Shape(parent, PrimitiveType.Cylinder, "Well", new Vector3(0.4f, 0.42f, -0.6f), new Vector3(2.3f, 0.42f, 2.3f), grey, true);
-        Shape(parent, PrimitiveType.Cylinder, "WellWater", new Vector3(0.4f, 0.43f, -0.6f), new Vector3(1.6f, 0.42f, 1.6f), water, false);
-        Box("WellPost", -0.6f, -0.6f, 0.2f, 0.2f, 0.8f, 2.6f, darkWood, false);
-        Box("WellPost", 1.4f, -0.6f, 0.2f, 0.2f, 0.8f, 2.6f, darkWood, false);
-        Box("WellRoof", 0.4f, -0.6f, 2.7f, 1.1f, 2.6f, 2.8f, new Color(0.72f, 0.42f, 0.25f), false);
+        // 막는 크기는 모델을 잰 값이다 (Docs/이어하기/마을아트_넘겨주기.md)
+        var well = Model("Prop_Well", 0.4f, -0.6f).AddComponent<CapsuleCollider>();
+        well.center = Vector3.up;
+        well.radius = 1.21f;
+        well.height = 5f;
+        var stall = Model("Prop_Stall", 5.6f, 4.2f).AddComponent<BoxCollider>();   // 물건 사기는 다음 조각이라 비어 있다
+        stall.center = new Vector3(0f, 1f, 0.4f);
+        stall.size = new Vector3(5.52f, 2f, 1.94f);
 
-        Box("Stall", 5.6f, 4.3f, 5.2f, 1f, 0f, 0.9f, wood, true);   // 물건 사기는 다음 조각이라 비어 있다
-        Box("StallRoof", 5.6f, 5.4f, 5.5f, 1.4f, 2.4f, 2.6f, new Color(0.82f, 0.28f, 0.23f), false);
         Box("Bench", -7.4f, 4.4f, 2.2f, 0.5f, 0f, 0.5f, wood, true);
         Box("AnvilBase", -11f, -3f, 0.7f, 0.7f, 0f, 0.5f, darkWood, true);
         Box("Anvil", -11f, -3f, 1.1f, 0.5f, 0.5f, 0.85f, iron, false);
@@ -252,6 +255,13 @@ public static class VillageSetup
         Wall("Wall_Right", 13.3f, 0f, 1f, 16f);
         Wall("Wall_Front", 0f, -6.8f, 32f, 1f);
         Wall("Wall_Back", 0f, 5.5f, 32f, 1f);
+
+        GameObject Model(string name, float x, float z)
+        {
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{ArtFolder}/{name}.fbx"), parent);
+            model.transform.localPosition = new Vector3(x, 0f, z);
+            return model;
+        }
 
         void Box(string name, float x, float z, float wide, float deep, float bottom, float top, Color color, bool solid) =>
             Shape(parent, PrimitiveType.Cube, name, new Vector3(x, (bottom + top) / 2f, z), new Vector3(wide, top - bottom, deep), color, solid);

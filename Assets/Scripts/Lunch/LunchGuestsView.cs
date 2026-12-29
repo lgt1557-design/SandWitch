@@ -17,7 +17,7 @@ public class LunchGuestsView : MonoBehaviour
         public GuestFigure[] prefabs = Array.Empty<GuestFigure>();
         [Min(0.01f)] public float scale = 1f;
         [Tooltip("발에서 머리 위 표시까지(m)")]
-        [Min(0f)] public float height = 2f;
+        [Min(0f)] public float height = 2.6f;
         [NonSerialized] internal int Entered;   // 지금까지 이 겉모습으로 들어온 수. 모델과 옷을 돌아가며 고른다
     }
 
@@ -30,6 +30,10 @@ public class LunchGuestsView : MonoBehaviour
         internal readonly Queue<string> Acts = new Queue<string>();   // 제자리에서 차례로 할 동작
         internal float ActUntil;       // 하고 있는 동작이 끝나는 때
         internal Quaternion Facing;    // 앉았을 때 보는 쪽
+        internal Vector3 Beside;       // 앉기 전과 일어난 뒤에 서는 의자 옆
+        internal Vector3 OnSeat;       // 앉아 있는 동안의 자리
+        internal Vector3 HopFrom, HopTo;
+        internal float HopStart = float.MaxValue, HopEnd = float.MaxValue;   // 뛰고 있지 않으면 MaxValue
         internal bool Walking;
         internal bool Seated;
         internal bool Eating;
@@ -58,6 +62,12 @@ public class LunchGuestsView : MonoBehaviour
     [Tooltip("지쳐서 떠날 때")]
     [SerializeField, Min(0.1f)] private float angrySpeed = 6f;      // TODO(임시)
     [SerializeField, Min(1f)] private float turnSpeed = 600f;       // TODO(임시)
+
+    [Header("앉고 일어서기. 의자와 탁자 사이가 좁아서 의자 옆에서 뛰어 앉고 옆으로 뛰어내린다")]
+    [Tooltip("의자 가운데에서 옆에 서는 곳까지(m)")]
+    [SerializeField, Min(0f)] private float besideSeat = 1.15f;                 // TODO(임시)
+    [Tooltip("앉는 동작과 일어서는 동작에서 몸이 떠 있는 동안 (동작 길이의 몇 배부터 몇 배까지)")]
+    [SerializeField] private Vector2 hopTime = new Vector2(0.3f, 0.68f);
 
     private readonly List<Walker> walkers = new List<Walker>();
 
@@ -93,10 +103,15 @@ public class LunchGuestsView : MonoBehaviour
         GuestFigure figure = Instantiate(look.prefabs[look.Entered % look.prefabs.Length], wayIn[0].position, wayIn[0].rotation, transform);
         figure.transform.localScale *= look.scale;
         figure.Wear(look.Entered++ / look.prefabs.Length);   // 모델이 한 바퀴 돌 때마다 옷을 바꾼다
-        var walker = new Walker { Guest = guest, Look = look, Figure = figure, Facing = seat.sit.rotation };
+        var walker = new Walker
+        {
+            Guest = guest, Look = look, Figure = figure, Facing = seat.sit.rotation,
+            Beside = Vector3.MoveTowards(seat.sit.position, seat.way[seat.way.Length - 1].position, besideSeat),
+            OnSeat = seat.sit.TransformPoint(figure.SitFrom)
+        };
         foreach (Transform point in wayIn.Skip(1).Concat(seat.way))
             walker.Path.Enqueue(point.position);
-        walker.Path.Enqueue(seat.sit.TransformPoint(figure.SitFrom));
+        walker.Path.Enqueue(walker.Beside);
         walkers.Add(walker);
     }
 
@@ -114,6 +129,7 @@ public class LunchGuestsView : MonoBehaviour
     // 제자리에서 하는 동작과 앉아 있기. 하는 동안은 참이고 걷지 않는다
     private bool Act(Walker walker)
     {
+        Hop(walker);
         if (Time.time < walker.ActUntil)
         {
             walker.Body.rotation = Quaternion.RotateTowards(walker.Body.rotation, walker.Facing, turnSpeed * Time.deltaTime);
@@ -121,7 +137,16 @@ public class LunchGuestsView : MonoBehaviour
         }
         if (walker.Acts.Count > 0)
         {
-            walker.ActUntil = Time.time + walker.Figure.Play(walker.Acts.Dequeue());
+            string act = walker.Acts.Dequeue();
+            float length = walker.Figure.Play(act);
+            walker.ActUntil = Time.time + length;
+            if (act == GuestFigure.SitDown || act == GuestFigure.StandUp)
+            {
+                walker.HopFrom = walker.Body.position;
+                walker.HopTo = act == GuestFigure.SitDown ? walker.OnSeat : walker.Beside;
+                walker.HopStart = Time.time + length * hopTime.x;
+                walker.HopEnd = Time.time + length * hopTime.y;
+            }
             return true;
         }
         if (!walker.Seated || walker.IsLeaving)
@@ -132,6 +157,16 @@ public class LunchGuestsView : MonoBehaviour
             walker.Figure.Play(GuestFigure.SitEat);
         }
         return true;
+    }
+
+    // 의자 옆과 앉는 자리 사이를 옮겨 간다. 위로 뜨는 것은 동작에 들어 있다
+    private void Hop(Walker walker)
+    {
+        if (Time.time < walker.HopStart)
+            return;
+        walker.Body.position = Vector3.Lerp(walker.HopFrom, walker.HopTo, Mathf.InverseLerp(walker.HopStart, walker.HopEnd, Time.time));
+        if (Time.time >= walker.HopEnd)
+            walker.HopStart = walker.HopEnd = float.MaxValue;
     }
 
     // 길을 따라 한 걸음. 나가는 길의 끝에 닿았으면 거짓
@@ -153,7 +188,7 @@ public class LunchGuestsView : MonoBehaviour
             walker.Path.Dequeue();
             if (!walker.IsLeaving || walker.IsHappy || walker.Vented)
                 continue;
-            // 의자 옆으로 나온 다음에 화를 낸다. 앉았던 자리에서는 몸이 테이블에 가린다
+            // 통로로 나온 다음에 화를 낸다. 앉았던 자리에서는 몸이 테이블에 가린다
             walker.Vented = true;
             walker.Walking = false;
             walker.Acts.Enqueue(GuestFigure.Angry);

@@ -12,7 +12,7 @@ public class VillageTripView : MonoBehaviour
 
     [Header("모양 (화면 가운데가 0)")]
     [Tooltip("문 자리에서 안내까지의 높이(m)")]
-    [SerializeField, Min(0f)] private float hintHeight = 2.5f;                   // TODO(임시)
+    [SerializeField, Min(0f)] private float hintHeight = 3.1f;                   // TODO(임시)
     [Tooltip("기다리는 손님 수가 뜨는 자리. 가게에서는 여는 버튼이 있는 곳이다")]
     [SerializeField] private Vector2 waitingAt = new Vector2(-770f, 455f);       // TODO(임시)
     [SerializeField] private Vector2 waitingSize = new Vector2(290f, 74f);       // TODO(임시)

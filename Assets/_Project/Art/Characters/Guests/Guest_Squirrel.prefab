@@ -9,6 +9,18 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: d2376a16cc04d1c48bc5dcaa1c42a0f0, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: d2376a16cc04d1c48bc5dcaa1c42a0f0, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: d2376a16cc04d1c48bc5dcaa1c42a0f0, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: d2376a16cc04d1c48bc5dcaa1c42a0f0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -109,8 +121,8 @@ MonoBehaviour:
   happy: {fileID: 2800000, guid: b32c08398aadddf45a0cc4e67344205a, type: 3}
   angry: {fileID: 2800000, guid: dff3f59b292b93144830926086213a97, type: 3}
   eat: {fileID: 2800000, guid: 89924bc8a2830b342a7631e7c33d1c03, type: 3}
-  sitFrom: {x: 0, y: -0.05, z: 0.22}
-  strideSpeed: 1.33
+  sitFrom: {x: 0, y: -0.05, z: 0.24}
+  strideSpeed: 2
   maxStride: 1.8
 --- !u!137 &530325449714855781 stripped
 SkinnedMeshRenderer:

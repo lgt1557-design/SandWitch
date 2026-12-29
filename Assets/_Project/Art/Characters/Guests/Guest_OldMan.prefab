@@ -9,6 +9,18 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 628acb4683bfadd48a555b87e38cb9be, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 628acb4683bfadd48a555b87e38cb9be, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 628acb4683bfadd48a555b87e38cb9be, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 628acb4683bfadd48a555b87e38cb9be, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -117,6 +129,6 @@ MonoBehaviour:
   happy: {fileID: 2800000, guid: b0a7d51d0c1b490469cf8b1739c7512d, type: 3}
   angry: {fileID: 2800000, guid: b7a186a68cf4de144956cfeb051584f9, type: 3}
   eat: {fileID: 2800000, guid: fb3ff4810ffb4a5419504edd8088ec32, type: 3}
-  sitFrom: {x: 0, y: -0.05, z: 0.22}
-  strideSpeed: 1.33
+  sitFrom: {x: 0, y: -0.05, z: 0.24}
+  strideSpeed: 2
   maxStride: 1.8

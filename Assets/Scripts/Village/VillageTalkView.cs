@@ -19,7 +19,7 @@ public class VillageTalkView : MonoBehaviour
     [SerializeField] private Color textColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color hintColor = new Color(1f, 0.945f, 0.81f);
     [Tooltip("이웃의 발에서 안내까지(m)")]
-    [SerializeField, Min(0f)] private float hintHeight = 2.5f;            // TODO(임시)
+    [SerializeField, Min(0f)] private float hintHeight = 2.2f;            // TODO(임시)
 
     private GameObject box;
     private RectTransform nameTag;
