@@ -9,6 +9,7 @@ public static class StockDeskSetup
 {
     private const string RulesPath = "Assets/_Project/Data/Lunch/LunchRules.asset";
     private const string LookPath = "Assets/_Project/Data/BinFoodLook.asset";
+    private const string BedPath = "Assets/_Project/Art/Env/Shop/Prop_Bed.fbx";
     private const int Orders = 400;
 
     // Lunch 씬을 열고 한 번 누른다. 이미 있는 것은 다시 만들지 않고 연결만 고친다. 자리는 임시라 씬에서 옮기면 된다.
@@ -31,7 +32,8 @@ public static class StockDeskSetup
         // 화면의 오른쪽이 x가 커지는 쪽이다. 도마는 조리대 오른쪽의 탁자 뒤, 상점은 마을의 진열대 앞(VillageSetup의 Prop_Stall)
         var board = Place<CuttingBoard>(shop, "CuttingBoard", new Vector3(-11.6f, 0.05f, -15.1f));
         var market = Place<IngredientMarket>(shop, "IngredientMarket", new Vector3(6.4f, 0.05f, -197f));
-        var bed = Place<ShopBed>(shop, "ShopBed", new Vector3(-8.8f, 0.05f, -15.1f));   // TODO(임시): 도마의 오른쪽
+        var bed = Place<ShopBed>(shop, "ShopBed", new Vector3(-7.5f, 0.05f, -15.6f));   // 침대(Prop_Bed)의 왼쪽과 발치에서 닿는다
+        PlaceBed(shop);
         foreach (StockDesk desk in new StockDesk[] { board, market })
             Link(desk, ("run", run), ("day", day), ("typingInput", input), ("player", player));
         Link(bed, ("run", run), ("player", player), ("day", day));
@@ -46,6 +48,25 @@ public static class StockDeskSetup
         Link(door, ("run", run), ("board", board), ("font", from.FindProperty("font").objectReferenceValue));
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[재료 준비] 씬에 넣었습니다. 씬을 저장하세요.");
+    }
+
+    // 막는 크기는 모델을 잰 값이다 (Docs/이어하기/잠자리_넘겨주기.md)
+    private static void PlaceBed(Transform shop)
+    {
+        if (shop.Find("Prop_Bed") != null)
+            return;
+        var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(BedPath), shop);
+        Undo.RegisterCreatedObjectUndo(model, "재료 준비");
+        model.transform.position = new Vector3(-6.8f, 0f, -15.35f);
+        Block(new Vector3(0f, 0.5f, 0f), new Vector3(1.3f, 1f, 2.2f));
+        Block(new Vector3(-0.88f, 0.5f, 0.88f), new Vector3(0.46f, 1f, 0.46f));   // 협탁
+
+        void Block(Vector3 center, Vector3 size)
+        {
+            var box = model.AddComponent<BoxCollider>();
+            box.center = center;
+            box.size = size;
+        }
     }
 
     private static T Place<T>(Transform parent, string objectName, Vector3 position) where T : Component

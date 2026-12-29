@@ -41,3 +41,5 @@ MonoBehaviour:
       minute: 0
       place: "\uC624\uB978\uCABD \uC9D1"
       facing: 4
+  portrait: {fileID: 21300000, guid: 012ba54049c33d862944f1cba5046323, type: 3}
+  happyPortrait: {fileID: 21300000, guid: 8762abd376c278bb3748d498d0cce77e, type: 3}

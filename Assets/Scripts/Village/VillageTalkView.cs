@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 이웃 머리 위의 "E" 안내와, 화면 아래의 대화창. 보여 주기만 한다. (시안 Docs/UI/마을_시안.html 1번의 아래 대화창)
+// 이웃 머리 위의 "E" 안내와, 화면 아래의 대화창. 보여 주기만 한다. (시안 Docs/UI/마을_시안.html 1번의 아래 대화창, 초상화는 Docs/Art/시안/이웃/대화창_고르기.html의 A)
 [RequireComponent(typeof(RectTransform))]
 public class VillageTalkView : MonoBehaviour
 {
@@ -21,7 +21,16 @@ public class VillageTalkView : MonoBehaviour
     [Tooltip("이웃의 발에서 안내까지(m)")]
     [SerializeField, Min(0f)] private float hintHeight = 2.2f;            // TODO(임시)
 
+    [Header("초상화")]
+    [Tooltip("종이의 왼쪽 아래에서 잰 자리")]
+    [SerializeField] private Vector2 portraitAt = new Vector2(18f, 26f);
+    [SerializeField, Min(1f)] private float portraitSize = 560f;
+    [Tooltip("종이의 왼쪽에서 글과 이름표까지. 초상화를 비켜난다")]
+    [SerializeField, Min(0f)] private float textLeft = 538f;
+    [SerializeField, Min(0f)] private float tagLeft = 522f;
+
     private GameObject box;
+    private Image portrait;
     private RectTransform nameTag;
     private Text tagText;
     private Text body;
@@ -42,16 +51,21 @@ public class VillageTalkView : MonoBehaviour
         box = paper.gameObject;
         body = NewText(paper.transform, "Text", textSize, textColor, TextAnchor.UpperLeft);
         body.lineSpacing = 1.15f;
-        Stretch(body.rectTransform, Vector2.zero, Vector2.one, new Vector2(84f, 40f), new Vector2(-84f, -62f));
+        Stretch(body.rectTransform, Vector2.zero, Vector2.one, new Vector2(textLeft, 40f), new Vector2(-84f, -62f));
         next = NewText(paper.transform, "Next", 32, textColor, TextAnchor.LowerRight);
         next.text = "E ▼";
         Stretch(next.rectTransform, Vector2.zero, Vector2.one, new Vector2(84f, 38f), new Vector2(-60f, 0f));
+
+        portrait = TempUi.CreateImage(paper.transform, "Portrait", Vector2.zero, Vector2.one * portraitSize, Color.white);
+        RectTransform face = portrait.rectTransform;
+        face.anchorMin = face.anchorMax = face.pivot = Vector2.zero;
+        face.anchoredPosition = portraitAt;
 
         Image tagImage = TempUi.CreateImage(paper.transform, "NameTag", Vector2.zero, new Vector2(240f, 84f), Color.white);
         UiArt.Slice(tagImage, art.Tag);
         nameTag = tagImage.rectTransform;
         nameTag.anchorMin = nameTag.anchorMax = nameTag.pivot = new Vector2(0f, 1f);
-        nameTag.anchoredPosition = new Vector2(60f, 58f);
+        nameTag.anchoredPosition = new Vector2(tagLeft, 58f);
         tagText = NewText(nameTag, "Name", 42, textColor, TextAnchor.MiddleCenter);
         Stretch(tagText.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-6f, 0f));
         box.SetActive(false);
@@ -69,6 +83,8 @@ public class VillageTalkView : MonoBehaviour
         box.SetActive(now != null);
         if (now == null)
             return;
+        VillagerData who = now.Villager.Data;
+        portrait.sprite = now.IsFirstLine ? who.portrait : who.happyPortrait;
         tagText.text = now.Name;
         nameTag.sizeDelta = new Vector2(Mathf.Max(180f, tagText.preferredWidth + 70f), nameTag.sizeDelta.y);
         body.text = now.Line.Substring(0, now.Letters);

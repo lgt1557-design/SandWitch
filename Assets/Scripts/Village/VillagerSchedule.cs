@@ -67,9 +67,22 @@ public static class VillagerSchedule
     // 맞는 시간표가 없으면 null.
     public static ScheduleStop StopAt(IReadOnlyList<DaySchedule> schedules, Weekday today, int minuteOfDay)
     {
+        DaySchedule schedule = Of(schedules, today);
+        return schedule == null ? null : StopAt(schedule.stops, minuteOfDay);
+    }
+
+    // 이 요일에 이 장소에 한 번이라도 들르나
+    public static bool Visits(IReadOnlyList<DaySchedule> schedules, Weekday today, string place)
+    {
+        DaySchedule schedule = Of(schedules, today);
+        return schedule != null && schedule.stops.Exists(stop => stop.place == place);
+    }
+
+    private static DaySchedule Of(IReadOnlyList<DaySchedule> schedules, Weekday today)
+    {
         foreach (DaySchedule schedule in schedules)
             if (schedule.Fits(today))
-                return StopAt(schedule.stops, minuteOfDay);
+                return schedule;
         return null;
     }
 

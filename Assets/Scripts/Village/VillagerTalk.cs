@@ -20,6 +20,7 @@ public class VillagerTalk
     public string Name => GameText.Get($"town.name.{Villager.Data.id}");
     public bool IsEmpty => lines.Count == 0;
     public string Line => lines[index];
+    public bool IsFirstLine => index == 0;
     public int Letters => Mathf.Min((int)letters, Line.Length);   // 지금 줄에서 나온 글자 수
     public bool LineShown => Letters >= Line.Length;
 

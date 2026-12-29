@@ -6,12 +6,14 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 // 우물 광장 마을을 씬 Lunch에 넣고(메뉴 Sandwich > 마을을 씬에 넣기), 시간표와 대사가 맞는지 확인한다(메뉴 Sandwich > 마을 검사). 게임 중에는 쓰이지 않는다.
-// 모루, 꽃수레, 마르타의 짐, 나무, 덤불, 팁 항아리는 자리를 보려는 임시 도형이고, 나머지는 확정한 모델이다. 배치는 시안 Docs/UI/마을_시안.html의 1번.
+// 나무와 덤불은 자리를 보려는 임시 도형이고, 나머지는 확정한 모델이다. 배치는 시안 Docs/UI/마을_시안.html의 1번.
 public static class VillageSetup
 {
     private const string MaterialFolder = "Assets/_Project/Art/Env/Village_Temp";
     private const string ArtFolder = "Assets/_Project/Art/Env/Village";
     private const string PeopleFolder = "Assets/_Project/Art/Characters/Villagers";
+    private const string PortraitFolder = "Assets/_Project/Art/UI/Portraits";
+    private const string RugPlace = "장터 자리";
     private const string DataFolder = "Assets/_Project/Data/Village";
     private const string UndoName = "마을";
     private const float CameraDistance = 27f;                                   // 광장 폭 약 30m가 한 화면에 들어온다
@@ -40,7 +42,7 @@ public static class VillageSetup
         Place("왼쪽 집", -12.8f, 5.5f, true), Place("오른쪽 집", 14f, 5.5f, true),
         Place("왼쪽 길 끝", -19f, -0.9f, true), Place("오른쪽 길 끝", 19f, -0.9f, true),
         Place("모루 옆", -7.6f, -2f), Place("꽃수레 옆", 9f, -1.9f), Place("꽃수레 앞", 5.2f, -2.1f),
-        Place("장터 자리", 9.9f, 0.3f), Place("벤치", -7.4f, 3.2f),
+        Place("장터 자리", 10.2f, -0.3f), Place("벤치", -7.4f, 3.2f),
         Place("우물 왼쪽", -1.8f, -2.2f), Place("우물 오른쪽", 2.6f, -1.6f),
         Place("가게 앞", -1.4f, 2.8f), Place("물건 가게 앞", 4.4f, 2.4f)
     };
@@ -164,6 +166,11 @@ public static class VillageSetup
         Transform people = Group(root.transform, "Villagers");
         foreach (VillagerSpec spec in Neighbors)
             BuildVillager(people, spec, shadows);
+
+        // 마르타가 오는 날에는 하루 종일 양탄자를 편다
+        var wares = root.AddComponent<VillagerWares>();
+        Link(wares, ("village", village), ("owner", people.Find("marta").GetComponent<Villager>()), ("place", places.Find(RugPlace).GetComponent<VillagePlace>()),
+             ("wares", root.transform.Find("Scenery_Temp/Prop_MarketRug").gameObject));
         return village;
     }
 
@@ -204,26 +211,28 @@ public static class VillageSetup
         mark.transform.localScale = new Vector3(size.y, size.y, 1f);   // 몸이 돌아도 모양이 같게 둥글게
     }
 
-    // 이미 있는 시간표는 고치지 않는다. 손으로 바꾼 것이 사라지지 않게
+    // 이미 있는 시간표는 고치지 않고 초상화만 잇는다. 손으로 바꾼 것이 사라지지 않게
     private static VillagerData DataOf(VillagerSpec spec)
     {
         string path = $"{DataFolder}/Villager_{spec.Id}.asset";
         var data = AssetDatabase.LoadAssetAtPath<VillagerData>(path);
-        if (data != null)
-            return data;
-        MakeFolder(DataFolder);
-        data = ScriptableObject.CreateInstance<VillagerData>();
-        data.id = spec.Id;
-        data.schedules = spec.Days.ToList();
-        AssetDatabase.CreateAsset(data, path);
+        if (data == null)
+        {
+            MakeFolder(DataFolder);
+            data = ScriptableObject.CreateInstance<VillagerData>();
+            data.id = spec.Id;
+            data.schedules = spec.Days.ToList();
+            AssetDatabase.CreateAsset(data, path);
+        }
+        string face = $"{PortraitFolder}/UI_Portrait_{spec.Figure.Replace("Villager_", "")}";
+        Link(data, ("portrait", AssetDatabase.LoadAssetAtPath<Sprite>(face + "_Normal.png")), ("happyPortrait", AssetDatabase.LoadAssetAtPath<Sprite>(face + "_Happy.png")));
         return data;
     }
 
     // TODO(임시): 아트가 정해지면 통째로 바꾼다
     private static void BuildScenery(Transform parent)
     {
-        Color wood = new Color(0.66f, 0.4f, 0.18f), darkWood = new Color(0.42f, 0.25f, 0.13f),
-              leaf = new Color(0.36f, 0.6f, 0.26f), iron = new Color(0.3f, 0.3f, 0.33f);
+        Color darkWood = new Color(0.42f, 0.25f, 0.13f), leaf = new Color(0.36f, 0.6f, 0.26f);
 
         // 바닥. 모델에는 충돌체가 없어서 밟는 판을 따로 둔다. 광장 돌의 높이가 0이다
         var floor = Model("Env_VillageGround", 0f, 0f).AddComponent<BoxCollider>();
@@ -245,13 +254,11 @@ public static class VillageSetup
         Solid("Prop_Crate", 9f, 4.7f, 0.8f, 1f, -0.4f, 0.4f);
         Solid("Prop_Stall", 5.6f, 4.2f, 5.52f, 2f, -0.57f, 1.37f);   // 오른쪽 앞에 서면 재료를(IngredientMarket), 왼쪽 앞에 서면 물건을 산다(ItemShop)
 
-        Box("AnvilBase", -9f, -2f, 0.7f, 0.7f, 0f, 0.5f, darkWood, true);
-        Box("Anvil", -9f, -2f, 1.1f, 0.5f, 0.5f, 0.85f, iron, false);
-        Box("FlowerCart", 7f, -2.8f, 2.4f, 1.1f, 0f, 0.8f, wood, true);
-        for (int i = 0; i < 6; i++)
-            Shape(parent, PrimitiveType.Sphere, "Flowers", new Vector3(6.1f + i * 0.36f, 1f, i % 2 == 0 ? -3f : -2.6f), Vector3.one * 0.5f,
-                  i % 3 == 0 ? new Color(0.95f, 0.8f, 0.3f) : i % 3 == 1 ? new Color(0.9f, 0.45f, 0.5f) : Color.white, false);
-        Box("MarketBundle", 9.3f, 1.4f, 0.9f, 0.9f, 0f, 0.8f, new Color(0.52f, 0.34f, 0.6f), true);
+        Solid("Prop_Forge", -9.75f, -2.3f, 2.61f, 1f, -0.48f, 0.55f, 0.085f);
+        Solid("Prop_FlowerCart", 7.4f, -2.9f, 2.6f, 1f, -0.63f, 0.63f, -0.26f);
+        Solid("Prop_MarketRug", 8.7f, 0.55f, 2.04f, 0.5f, -0.57f, 0.57f);   // VillagerWares가 켜고 끈다
+        Model("Prop_StallGoods", 5.6f, 4.2f);   // 진열대와 원점이 같다. 왼쪽은 팁 항아리의 자리
+
         foreach (Vector2 at in new[] { new Vector2(-14f, 2.6f), new Vector2(14.4f, 1.8f), new Vector2(2.6f, 8.6f), new Vector2(8.4f, 8.8f) })
         {
             Box("Trunk", at.x, at.y, 0.45f, 0.45f, 0f, 1.8f, darkWood, true);
@@ -273,11 +280,11 @@ public static class VillageSetup
             return model;
         }
 
-        // 지나갈 수 없는 모델. near와 far는 원점에서 앞(카메라 쪽)과 뒤까지
-        void Solid(string name, float x, float z, float wide, float tall, float near, float far)
+        // 지나갈 수 없는 모델. near와 far는 원점에서 앞(카메라 쪽)과 뒤까지, side는 가운데가 옆으로 치우친 만큼
+        void Solid(string name, float x, float z, float wide, float tall, float near, float far, float side = 0f)
         {
             var box = Model(name, x, z).AddComponent<BoxCollider>();
-            box.center = new Vector3(0f, tall / 2f, (near + far) / 2f);
+            box.center = new Vector3(side, tall / 2f, (near + far) / 2f);
             box.size = new Vector3(wide, tall, far - near);
         }
 
@@ -292,15 +299,13 @@ public static class VillageSetup
         }
     }
 
-    // TODO(임시): 팁 항아리 모형이 생기면 바꾼다
+    // 팔리면 ItemShopView가 숨긴다
     private static Transform BuildTipJar(Transform scenery)
     {
-        Transform jar = Group(scenery, "Shelf_TipJar");
-        jar.localPosition = new Vector3(3.75f, 0.95f, 4.15f);
-        Shape(jar, PrimitiveType.Cylinder, "Coins", new Vector3(0f, 0.17f, 0f), new Vector3(0.46f, 0.17f, 0.46f), new Color(1f, 0.83f, 0.4f), false);
-        Shape(jar, PrimitiveType.Cylinder, "Glass", new Vector3(0f, 0.41f, 0f), new Vector3(0.46f, 0.07f, 0.46f), new Color(0.82f, 0.9f, 0.89f), false);
-        Shape(jar, PrimitiveType.Cylinder, "Lid", new Vector3(0f, 0.53f, 0f), new Vector3(0.38f, 0.05f, 0.38f), new Color(0.67f, 0.45f, 0.23f), false);
-        return jar;
+        var jar = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{ArtFolder}/Prop_TipJar.fbx"), scenery);
+        jar.name = "Shelf_TipJar";
+        jar.transform.localPosition = new Vector3(3.75f, 0.91f, 4.15f);
+        return jar.transform;
     }
 
     // solid: 지나갈 수 없다
