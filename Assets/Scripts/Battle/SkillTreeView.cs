@@ -3,20 +3,25 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 스킬 트리 화면 (시안 1번 "키 칸 그대로", Docs/UI/스킬트리_시안.html). 보여 주기만 한다.
+// 스킬 트리 화면 (시안 Docs/UI/스킬트리_시안.html). 보여 주기만 한다.
 // 키는 BattleController가 받고, 찍은 스킬은 SkillTree가 가진다. 씬에 놓지 않고 시작할 때 BattleView가 만든다.
-// 줄기의 자리는 전투의 키 칸과 같다: 윗줄 체력·가드·기력, 아랫줄 스킬1·이동·스킬2.
+// 가운데 원 하나에서 네 가지가 대각선으로 뻗는다: 왼쪽 위 공격(Q), 오른쪽 위 이동(E), 왼쪽 아래 회복(Z), 오른쪽 아래 제어(C).
+// 다음에 찍을 수 있는 마디에 그 키가 적혀 있다.
 public class SkillTreeView : MonoBehaviour
 {
-    private static readonly Vector2 CardSize = new Vector2(574f, 386f);
-    private static readonly Vector2 CardStep = new Vector2(600f, 412f);
+    // 가지의 배치 (1920x1080). 왼쪽 위 가지 기준이고 나머지는 뒤집는다.
+    private static readonly Vector2 Direction = new Vector2(0.898f, 0.44f);
+    private const float FirstNode = 150f;
+    private const float LastNode = 858f;
+    private const float TwigLength = 100f;
+    private static readonly Vector2 InfoPosition = new Vector2(690f, 95f);
+    private static readonly Vector2 InfoSize = new Vector2(430f, 170f);
 
     private static readonly Color BackColor = new Color32(0x1A, 0x19, 0x24, 0xFA);
-    private static readonly Color CardColor = new Color32(0x28, 0x28, 0x3A, 0xFF);
-    private static readonly Color BranchColor = new Color32(0x1D, 0x1D, 0x2B, 0xFF);
-    private static readonly Color OwnedColor = new Color32(0x5A, 0x44, 0x24, 0xFF);
-    private static readonly Color EmptyDotColor = new Color32(0x47, 0x45, 0x56, 0xFF);
-    private static readonly Color DotColor = new Color32(0xF2, 0xC0, 0x63, 0xFF);
+    private static readonly Color EmptyColor = new Color32(0x2B, 0x2B, 0x3D, 0xFF);
+    private static readonly Color RimColor = new Color32(0x59, 0x57, 0x70, 0xFF);
+    private static readonly Color LineColor = new Color32(0x47, 0x45, 0x56, 0xFF);
+    private static readonly Color OwnedColor = new Color32(0xD9, 0xA3, 0x49, 0xFF);
     private static readonly Color GoldColor = new Color32(0xFF, 0xD5, 0x7A, 0xFF);
     private static readonly Color KeyColor = new Color32(0xEF, 0xE0, 0xBD, 0xFF);
     private static readonly Color KeyTextColor = new Color32(0x3A, 0x2C, 0x1A, 0xFF);
@@ -25,80 +30,77 @@ public class SkillTreeView : MonoBehaviour
     private const string Gold = "#FFD57A";
     private const string Dim = "#9D97A8";
 
-    private readonly struct StemInfo
+    private readonly struct BranchInfo
     {
-        public readonly SkillStem Stem;
-        public readonly string Key, Name, Role, Branch, Later;
-        public readonly Vector2 Position;
+        public readonly SkillBranch Branch;
+        public readonly string Key, Name;
+        public readonly string[] Twigs, Later;   // Later: 이야기를 나아가야 열리는 끝의 두 마디
+        public readonly Vector2 Side;            // 어느 구석으로 뻗나
 
-        public StemInfo(SkillStem stem, string key, string name, string role, string branch, string later, int column, int row)
+        public BranchInfo(SkillBranch branch, string key, string name, Vector2 side, string[] twigs, string[] later)
         {
-            Stem = stem;
+            Branch = branch;
             Key = key;
             Name = name;
-            Role = role;
-            Branch = branch;
+            Side = side;
+            Twigs = twigs;
             Later = later;
-            Position = new Vector2((column - 1) * CardStep.x, (0.5f - row) * CardStep.y);
         }
     }
 
-    private static readonly StemInfo[] Stems =
+    private static readonly BranchInfo[] Infos =
     {
-        new StemInfo(SkillStem.Breath, "Q", "모래 숨결", "체력", "재생", "모래 감싸기 · 되살아남", 0, 0),
-        new StemInfo(SkillStem.Wall, "W", "모래 벽", "가드", "되받기", "모래 감옥 · 모래 갑옷", 1, 0),
-        new StemInfo(SkillStem.Heart, "E", "모래 심장", "기력", "긴급 회복", "모래 그릇 · 모래 흡수", 2, 0),
-        new StemInfo(SkillStem.Blade, "A", "모래 칼날", "스킬1", "방패 깨기", "모래 창 · 모래 처형", 0, 1),
-        new StemInfo(SkillStem.Step, "S", "모래 걸음", "이동", "빈자리의 모래", "모래 사슬 · 신기루", 1, 1),
-        new StemInfo(SkillStem.Hammer, "D", "모래 망치", "스킬2", "잇는 망치", "모래 파도 · 모래 폭풍", 2, 1),
+        new BranchInfo(SkillBranch.Attack, "Q", "공격", new Vector2(-1f, 1f), new[] { "방패 깨기", "잇는 망치" }, new[] { "모래 창", "모래 폭풍" }),
+        new BranchInfo(SkillBranch.Move, "E", "이동", new Vector2(1f, 1f), new[] { "빈자리의 모래", "달려들기" }, new[] { "모래 사슬", "신기루" }),
+        new BranchInfo(SkillBranch.Heal, "Z", "회복", new Vector2(-1f, -1f), new[] { "재생", "긴급 회복" }, new[] { "모래 감싸기", "되살아남" }),
+        new BranchInfo(SkillBranch.Control, "C", "제어", new Vector2(1f, -1f), new[] { "되받기", "무거운 모래" }, new[] { "모래 파도", "모래 감옥" }),
     };
 
-    private class Card
+    // 원 하나와, 안쪽에서 이 원까지 오는 선
+    private class Node
     {
-        public StemInfo Info;
-        public RectTransform Key;
-        public Image KeyFrame;     // 지금 뿌리를 올릴 수 있으면 켜지는 금빛 테두리
-        public Image[] Dots;
-        public Text Root;
-        public RectTransform Branch;
-        public Image BranchBack;
-        public Text BranchText;
-        public int ShownLevel;
-        public bool ShownBranch;
+        public Image Line, Rim, Fill;
+        public Text Letter;
+        public bool WasOwned;
     }
 
-    private readonly List<Card> cards = new List<Card>();
+    private class Branch
+    {
+        public BranchInfo Info;
+        public Node[] Nodes;
+        public Node[] Twigs;
+        public Text Text;
+    }
+
+    private readonly List<Branch> branches = new List<Branch>();
     private BattleController controller;
     private Font font;
-    private Sprite round;
-    private BattleRules rules;
+    private SkillTreeRules growth;
     private GameObject window;
-    private Text pointsText;
+    private Text centerText;
     private Text messageText;
     private Text helpText;
 
     // font가 비어 있으면 Unity 기본 글꼴로 나온다.
-    public static void Create(Transform canvas, BattleController controller, SkillTreeRules growth, Font font)
+    public static void Create(Transform canvas, BattleController controller, Font font)
     {
         var go = new GameObject("SkillTreeView", typeof(RectTransform));
         go.transform.SetParent(canvas, false);
         var view = go.AddComponent<SkillTreeView>();
         view.controller = controller;
-        view.font = font;
-        view.Build(growth.MaxLevel);
+        view.growth = controller.Rules.skillTree;
+        view.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        view.Build();
     }
 
     private void OnDestroy()
     {
-        foreach (Card card in cards)
+        foreach (Branch branch in branches)
         {
-            card.Key.DOKill();
-            card.Branch.DOKill();
-        }
-        if (round != null)
-        {
-            Destroy(round.texture);
-            Destroy(round);
+            foreach (Node node in branch.Nodes)
+                node.Rim.rectTransform.DOKill();
+            foreach (Node node in branch.Twigs)
+                node.Rim.rectTransform.DOKill();
         }
     }
 
@@ -106,181 +108,176 @@ public class SkillTreeView : MonoBehaviour
 
     private void Update()
     {
+        bool opened = controller.IsTreeOpen && !window.activeSelf;
         if (window.activeSelf != controller.IsTreeOpen)
         {
             window.SetActive(controller.IsTreeOpen);
             transform.SetAsLastSibling();
-            foreach (Card card in cards)
-                Remember(card);   // 열 때는 이미 가진 것이 튀지 않게
         }
         if (!window.activeSelf)
             return;
 
-        rules = controller.Battle.Rules;
-        pointsText.text = $"남은 포인트 <size=52><color={Gold}>{controller.Tree.Points}</color></size>";
+        centerText.text = $"모래의 힘\n<size=60><color={Gold}>{controller.Tree.Points}</color></size>\n<size=20>남은 포인트</size>";
         messageText.text = controller.Message;
         string enter = controller.Battle.Outcome == BattleOutcome.Win ? "계속" : "출격";
-        helpText.text = $"키: 뿌리 올리기     Shift + 키: 가지 찍기     Backspace: 되돌리기     Enter: {enter}";
-        foreach (Card card in cards)
-            Refresh(card);
+        helpText.text = $"키: 가지 뻗기     Shift + 키: 곁가지 찍기     Backspace: 되돌리기     Enter: {enter}";
+        foreach (Branch branch in branches)
+            Refresh(branch, !opened);   // 열리는 순간에는 이미 가진 것이 튀지 않게
     }
 
-    private void Refresh(Card card)
+    private void Refresh(Branch branch, bool animate)
     {
-        SkillTreeRules growth = rules.skillTree;
         SkillTree tree = controller.Tree;
-        StemInfo info = card.Info;
-        int level = tree.LevelOf(info.Stem);
-        bool owned = tree.HasBranch(info.Stem);
-        bool maxed = level >= growth.MaxLevel;
+        BranchInfo info = branch.Info;
+        int nodes = tree.NodesOf(info.Branch);
+        int twigs = tree.TwigsOf(info.Branch);
+        SkillPickResult nextNode = tree.CheckNode(info.Branch);
+        SkillPickResult nextTwig = tree.CheckTwig(info.Branch);
 
-        card.KeyFrame.enabled = !maxed && tree.Points >= growth.rootCosts[level];
-        for (int i = 0; i < card.Dots.Length; i++)
-            card.Dots[i].color = i < level ? DotColor : EmptyDotColor;
-        card.Root.text = maxed ? $"<color={Gold}>다 키움</color>" : $"{growth.rootCosts[level]}점 · {RootEffect(info.Stem, level + 1)}";
+        for (int i = 0; i < branch.Nodes.Length; i++)
+            Paint(branch.Nodes[i], i < nodes, i == nodes, nextNode == SkillPickResult.Picked, info.Key, animate);
+        for (int i = 0; i < branch.Twigs.Length; i++)
+            Paint(branch.Twigs[i], i < twigs, i == twigs && nextTwig != SkillPickResult.NeedsMoreNodes,
+                  nextTwig == SkillPickResult.Picked, $"<size=15>Shift</size>\n{info.Key}", animate);
 
-        bool reachable = level >= growth.branchRootLevel;
-        string state = owned ? $"<color={Gold}>가짐</color>"
-            : reachable ? $"Shift + {info.Key} · {growth.branchCost}점"
-            : $"<color={Dim}>레벨 {growth.branchRootLevel}부터</color>";
-        string name = !owned && reachable && tree.Points >= growth.branchCost ? $"<color={Gold}>{info.Branch}</color>" : info.Branch;
-        card.BranchBack.color = owned ? OwnedColor : BranchColor;
-        card.BranchText.text = $"<size=27>{name}</size>   {state}\n{BranchEffect(info.Stem)}";
-
-        // 찍은 순간 그 자리만 살짝 커졌다 돌아온다. 입력은 막지 않는다.
-        if (level > card.ShownLevel)
-            Pop(card.Key, 0.18f);
-        if (owned && !card.ShownBranch)
-            Pop(card.Branch, 0.05f);
-        Remember(card);
+        string nodeLine = nextNode == SkillPickResult.Finished
+            ? $"<color={Gold}>끝까지 뻗음</color>"
+            : $"{growth.nodeCosts[nodes]}점 · {NodeEffect(info.Branch, nodes + 1)}";
+        string twigLines = nextTwig == SkillPickResult.Finished ? $"<color={Gold}>곁가지를 모두 찍음</color>"
+            : (nextTwig == SkillPickResult.NeedsMoreNodes
+                  ? $"<color={Dim}>{growth.twigNodes[twigs]}마디부터</color>"
+                  : $"Shift · {growth.twigCosts[twigs]}점")
+              + $"  <color={Gold}>{info.Twigs[twigs]}</color>\n<size=21>{TwigEffect(info.Branch, twigs)}</size>";
+        branch.Text.text = $"<size=34>{info.Name}</size>  <color={Dim}>{nodes}/{growth.NodeCount}</color>\n{nodeLine}\n{twigLines}";
     }
 
-    private void Remember(Card card)
+    // 찍은 마디는 금빛, 다음 마디에는 키 글자, 지금 찍을 수 있으면 밝게.
+    private static void Paint(Node node, bool owned, bool next, bool canPick, string letter, bool animate)
     {
-        card.ShownLevel = controller.Tree.LevelOf(card.Info.Stem);
-        card.ShownBranch = controller.Tree.HasBranch(card.Info.Stem);
-    }
+        bool ready = next && canPick;
+        node.Fill.color = owned ? OwnedColor : ready ? KeyColor : EmptyColor;
+        node.Rim.color = owned || ready ? GoldColor : RimColor;
+        node.Line.color = owned ? OwnedColor : LineColor;
+        node.Letter.text = next ? letter : "";
+        node.Letter.color = ready ? KeyTextColor : TextColor;
 
-    private static void Pop(RectTransform target, float amount)
-    {
-        target.DOKill(true);
-        target.DOPunchScale(Vector3.one * amount, 0.22f, 1, 0f);
+        // 찍은 순간 그 원만 살짝 커졌다 돌아온다. 입력은 막지 않는다.
+        if (animate && owned && !node.WasOwned)
+        {
+            node.Rim.rectTransform.DOKill(true);
+            node.Rim.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.25f, 1, 0f);
+        }
+        node.WasOwned = owned;
     }
 
     // ---------- 만들기 ----------
 
-    private void Build(int maxLevel)
+    private void Build()
     {
-        if (font == null)
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        round = CreateRoundSprite();
-
         // 어두운 배경이 뒤쪽(디버그 버튼 등)의 클릭을 막는다.
         Image shade = TempUi.CreateImage(transform, "Window", Vector2.zero, new Vector2(4000f, 4000f), BackColor);
         shade.raycastTarget = true;
         window = shade.gameObject;
 
-        Label(window.transform, "Title", new Vector2(-537f, 457f), new Vector2(700f, 70f), 46, TextAnchor.MiddleLeft).text = "스킬 트리";
-        pointsText = Label(window.transform, "Points", new Vector2(537f, 457f), new Vector2(700f, 70f), 34, TextAnchor.MiddleRight);
-        messageText = Label(window.transform, "Message", new Vector2(0f, -434f), new Vector2(1700f, 40f), 29, TextAnchor.MiddleCenter);
-        messageText.color = MessageColor;
-        helpText = Label(window.transform, "Help", new Vector2(0f, -488f), new Vector2(1700f, 40f), 27, TextAnchor.MiddleCenter);
+        foreach (BranchInfo info in Infos)
+            branches.Add(BuildBranch(info));
 
-        foreach (StemInfo info in Stems)
-            cards.Add(BuildCard(info, maxLevel));
+        Circle(window.transform, "CenterRim", Vector2.zero, 200f, GoldColor);
+        Circle(window.transform, "Center", Vector2.zero, 188f, new Color32(0x4A, 0x38, 0x23, 0xFF));
+        centerText = Label("CenterText", Vector2.zero, new Vector2(188f, 188f), 25, TextAnchor.MiddleCenter);
+
+        Label("Title", new Vector2(0f, 475f), new Vector2(600f, 60f), 44, TextAnchor.MiddleCenter).text = "스킬 트리";
+        messageText = Label("Message", new Vector2(0f, -440f), new Vector2(1000f, 40f), 28, TextAnchor.MiddleCenter);
+        messageText.color = MessageColor;
+        helpText = Label("Help", new Vector2(0f, -500f), new Vector2(1700f, 40f), 26, TextAnchor.MiddleCenter);
         window.SetActive(false);
     }
 
-    private Card BuildCard(StemInfo info, int maxLevel)
+    private Branch BuildBranch(BranchInfo info)
     {
-        Transform back = Box(window.transform, info.Stem.ToString(), info.Position, CardSize, CardColor).transform;
-        var card = new Card { Info = info, Dots = new Image[maxLevel] };
+        var along = new Vector2(Direction.x * info.Side.x, Direction.y * info.Side.y);
+        // 곁가지는 위아래 가운데 쪽으로 돋는다. 좌우 바깥은 설명이 쓴다.
+        var across = new Vector2(-Direction.y * info.Side.x, Direction.x * info.Side.y);
+        var labelUp = new Vector2(0f, 48f * info.Side.y);
+        float gap = (LastNode - FirstNode) / (growth.NodeCount + info.Later.Length - 1);
+        Vector2 NodeAt(int index) => along * (FirstNode + gap * index);
 
-        card.KeyFrame = Box(back, "KeyFrame", new Vector2(-223f, 134f), new Vector2(80f, 80f), GoldColor);
-        Image key = Box(back, "Key", new Vector2(-223f, 134f), new Vector2(70f, 70f), KeyColor);
-        card.Key = key.rectTransform;
-        Text keyText = Label(key.transform, "Text", Vector2.zero, new Vector2(70f, 70f), 38, TextAnchor.MiddleCenter);
-        keyText.text = info.Key;
-        keyText.color = KeyTextColor;
+        var branch = new Branch { Info = info, Nodes = new Node[growth.NodeCount], Twigs = new Node[SkillTreeRules.TwigCount] };
 
-        Label(back, "Name", new Vector2(50f, 151f), new Vector2(440f, 44f), 34, TextAnchor.MiddleLeft).text =
-            $"{info.Name}  <size=23><color={Dim}>{info.Role}</color></size>";
-        for (int i = 0; i < card.Dots.Length; i++)
-            card.Dots[i] = Box(back, $"Dot{i + 1}", new Vector2(-152f + i * 43f, 111f), new Vector2(36f, 14f), EmptyDotColor);
-        card.Root = Label(back, "Root", new Vector2(0f, 56f), new Vector2(516f, 40f), 27, TextAnchor.MiddleLeft);
+        // 끝의 잠긴 마디부터 만들어 선이 안쪽 원 밑에 깔리게 한다.
+        for (int i = info.Later.Length - 1; i >= 0; i--)
+        {
+            int index = growth.NodeCount + i;
+            CreateNode($"{info.Name}Later{i + 1}", NodeAt(index - 1), NodeAt(index), 46f);
+            LabelDim(info.Later[i], NodeAt(index) + labelUp);
+        }
+        for (int i = 0; i < branch.Twigs.Length; i++)
+        {
+            Vector2 from = NodeAt(growth.twigNodes[i] - 1);
+            Vector2 to = from + across * TwigLength;
+            branch.Twigs[i] = CreateNode($"{info.Name}Twig{i + 1}", from, to, 60f);
+            Label(info.Twigs[i], to + labelUp, new Vector2(200f, 30f), 21, TextAnchor.MiddleCenter).text = info.Twigs[i];
+        }
+        for (int i = branch.Nodes.Length - 1; i >= 0; i--)
+            branch.Nodes[i] = CreateNode($"{info.Name}{i + 1}", i == 0 ? Vector2.zero : NodeAt(i - 1), NodeAt(i), 64f);
 
-        card.BranchBack = Box(back, "Branch", new Vector2(0f, -58f), new Vector2(516f, 112f), BranchColor);
-        card.Branch = card.BranchBack.rectTransform;
-        card.BranchText = Label(card.Branch, "Text", Vector2.zero, new Vector2(482f, 96f), 23, TextAnchor.MiddleLeft);
-        Label(back, "Later", new Vector2(0f, -152f), new Vector2(516f, 36f), 22, TextAnchor.MiddleLeft).text =
-            $"<color={Dim}>이야기를 더 나아가면: {info.Later}</color>";
-        return card;
+        branch.Text = Label($"{info.Name}Text", new Vector2(InfoPosition.x * info.Side.x, InfoPosition.y * info.Side.y), InfoSize, 24, TextAnchor.MiddleLeft);
+        return branch;
     }
 
-    private Image Box(Transform parent, string name, Vector2 position, Vector2 size, Color color)
+    private Node CreateNode(string name, Vector2 from, Vector2 to, float size)
     {
-        Image image = TempUi.CreateImage(parent, name, position, size, color);
-        image.sprite = round;
-        image.type = Image.Type.Sliced;
+        Vector2 span = to - from;
+        Image line = TempUi.CreateImage(window.transform, name + "Line", (from + to) / 2f, new Vector2(span.magnitude, 10f), LineColor);
+        line.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(span.y, span.x) * Mathf.Rad2Deg);
+
+        Image rim = Circle(window.transform, name, to, size, RimColor);
+        Image fill = Circle(rim.transform, "Fill", Vector2.zero, size - 8f, EmptyColor);
+        Text letter = TempUi.CreateText(fill.transform, "Letter", Vector2.zero, new Vector2(size, size), size > 60f ? 32 : 22, TextAnchor.MiddleCenter);
+        letter.font = font;
+        letter.lineSpacing = 0.8f;
+        return new Node { Line = line, Rim = rim, Fill = fill, Letter = letter };
+    }
+
+    private static Image Circle(Transform parent, string name, Vector2 position, float size, Color color)
+    {
+        Image image = TempUi.CreateImage(parent, name, position, new Vector2(size, size), color);
+        image.sprite = TempUi.Circle;
         return image;
     }
 
-    private Text Label(Transform parent, string name, Vector2 position, Vector2 size, int fontSize, TextAnchor alignment)
+    private void LabelDim(string text, Vector2 position) =>
+        Label(text, position, new Vector2(160f, 30f), 20, TextAnchor.MiddleCenter).text = $"<color={Dim}>{text}</color>";
+
+    private Text Label(string name, Vector2 position, Vector2 size, int fontSize, TextAnchor alignment)
     {
-        Text text = TempUi.CreateText(parent, name, position, size, fontSize, alignment);
+        Text text = TempUi.CreateText(window.transform, name, position, size, fontSize, alignment);
         text.font = font;
         text.color = TextColor;
         return text;
     }
 
-    // 모서리가 둥근 흰 네모. 9조각으로 늘여 카드와 칸에 함께 쓴다.
-    private static Sprite CreateRoundSprite()
-    {
-        const int size = 48;
-        const float radius = 16f;
-        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-        var pixels = new Color[size * size];
-        for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                var point = new Vector2(x + 0.5f, y + 0.5f);
-                var inner = new Vector2(Mathf.Clamp(point.x, radius, size - radius), Mathf.Clamp(point.y, radius, size - radius));
-                pixels[y * size + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(radius + 0.5f - Vector2.Distance(point, inner)));
-            }
-        texture.SetPixels(pixels);
-        texture.Apply();
-        return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, Vector4.one * radius);
-    }
-
     // ---------- 설명 ----------
 
-    // 이 레벨이 될 때 좋아지는 것
-    private string RootEffect(SkillStem stem, int level)
+    // node번째 마디(1부터)를 찍으면 좋아지는 것
+    private string NodeEffect(SkillBranch branch, int node) => branch switch
     {
-        SkillTreeRules g = rules.skillTree;
-        return stem switch
-        {
-            SkillStem.Blade => $"피해 +{g.bladeDamagePerLevel}" + (level == g.MaxLevel && g.bladeMaxLevelDiscount > 0 ? $", 기력 -{g.bladeMaxLevelDiscount}" : ""),
-            SkillStem.Hammer => $"피해 +{g.hammerDamagePerLevel}",
-            SkillStem.Step => $"기력 -{g.moveDiscountPerLevel}" +
-                (System.Array.IndexOf(g.fasterMoveLevels, level) >= 0 ? $", {g.fasterMoveSeconds:0.##}초 빨라짐" : ""),
-            SkillStem.Wall => $"막는 양 +{g.guardAbsorbPerLevel}",
-            SkillStem.Breath => $"회복량 +{g.healPerLevel}",
-            _ => $"기력 회복 초당 +{g.staminaPerSecondPerLevel:0.##}"
-        };
-    }
+        SkillBranch.Attack => $"스킬1 피해 +{growth.skill1DamagePerNode}, 스킬2 피해 +{growth.skill2DamagePerNode}",
+        SkillBranch.Heal => $"회복량 +{growth.healPerNode}, 기력 회복 초당 +{growth.staminaPerSecondPerNode:0.##}",
+        SkillBranch.Move => $"이동 기력 -{growth.moveDiscountPerNode}" +
+            (System.Array.IndexOf(growth.fasterMoveNodes, node) >= 0 ? $", {growth.fasterMoveSeconds:0.##}초 빨라짐" : ""),
+        _ => $"가드가 막는 양 +{growth.guardAbsorbPerNode}"
+    };
 
-    private string BranchEffect(SkillStem stem)
+    private string TwigEffect(SkillBranch branch, int index) => (branch, index) switch
     {
-        SkillTreeRules g = rules.skillTree;
-        return stem switch
-        {
-            SkillStem.Blade => $"막는 적에게도 피해 {g.shieldBreakRatio:P0}, 방어를 끝냄",
-            SkillStem.Hammer => $"망치를 이어 넣으면 두 번째부터 기력 -{g.hammerChainDiscount}",
-            SkillStem.Step => $"적의 공격을 피하면 기력 +{g.dodgeStamina}",
-            SkillStem.Wall => $"가드로 막은 피해의 {g.reflectRatio:P0}를 앞의 적에게",
-            SkillStem.Breath => $"초당 HP +{g.regenPerSecond:0.##}",
-            _ => $"기력 칸을 누르면 기력 +{rules.emergencyRecoveryAmount} (전투마다 {rules.emergencyRecoveryUses}번)"
-        };
-    }
+        (SkillBranch.Attack, 0) => $"막는 적에게도 스킬1 피해 {growth.shieldBreakRatio * 100f:0}%, 방어를 끝냄",
+        (SkillBranch.Attack, _) => $"스킬2를 이어 넣으면 두 번째부터 기력 -{growth.hammerChainDiscount}",
+        (SkillBranch.Heal, 0) => $"초당 HP +{growth.regenPerSecond:0.##}",
+        (SkillBranch.Heal, _) => $"기력 칸을 누르면 기력 +{controller.Rules.emergencyRecoveryAmount} (전투마다 {controller.Rules.emergencyRecoveryUses}번)",
+        (SkillBranch.Move, 0) => $"적의 공격을 피하면 기력 +{growth.dodgeStamina}",
+        (SkillBranch.Move, _) => $"이동 바로 뒤의 공격 스킬은 기력 -{growth.chargeDiscount}",
+        (_, 0) => $"가드로 막은 피해의 {growth.reflectRatio * 100f:0}%를 앞의 적에게",
+        _ => $"스킬2에 맞은 적의 게이지가 {growth.gaugePushSeconds:0.##}초 밀림"
+    };
 }

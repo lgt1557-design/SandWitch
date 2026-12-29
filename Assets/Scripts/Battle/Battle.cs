@@ -160,7 +160,7 @@ public class Battle
         CheckOutcome();
     }
 
-    // 재생 (모래 숨결의 가지). 이미 쓰러졌으면 되살리지 않는다.
+    // 재생 (회복의 곁가지). 이미 쓰러졌으면 되살리지 않는다.
     private void Regenerate(float dt)
     {
         if (Hp <= 0 || Hp >= Rules.maxHp)
@@ -249,7 +249,7 @@ public class Battle
             // 방어는 바로 앞(거리 1)에서 오는 공격만 막는다. 옆에서 맞는 광역은 못 막는다. (6장)
             if (enemy.IsDefending && DistanceTo(enemy) == 1)
             {
-                // 방패 깨기 (모래 칼날의 가지): 피해 일부가 들어가고 방어가 끝난다.
+                // 방패 깨기 (공격의 곁가지): 피해 일부가 들어가고 방어가 끝난다.
                 if (action == BattleAction.Skill1 && Stats.ShieldBreakRatio > 0f)
                 {
                     enemy.BreakDefend();
@@ -264,6 +264,8 @@ public class Battle
             }
 
             DamageEnemy(enemy, damage, skill.name);
+            if (action == BattleAction.Skill2 && enemy.IsAlive)
+                enemy.PushBackCharge(Stats.GaugePushSeconds);   // 무거운 모래 (제어의 곁가지)
         }
 
         if (!hitAny)
@@ -381,7 +383,7 @@ public class Battle
         if (!hit)
         {
             Log($"{enemy.Data.DisplayName} 공격 빗나감");
-            Stamina = Mathf.Min(Rules.maxStamina, Stamina + Stats.DodgeStamina);   // 빈자리의 모래 (모래 걸음의 가지)
+            Stamina = Mathf.Min(Rules.maxStamina, Stamina + Stats.DodgeStamina);   // 빈자리의 모래 (이동의 곁가지)
             return;
         }
 
@@ -405,7 +407,7 @@ public class Battle
         PlayerDamaged?.Invoke(damage);
     }
 
-    // 되받기 (모래 벽의 가지): 막은 피해의 일부를 바로 앞의 적에게 돌려준다. 때린 적이 아니라 앞자리다.
+    // 되받기 (제어의 곁가지): 막은 피해의 일부를 바로 앞의 적에게 돌려준다. 때린 적이 아니라 앞자리다.
     private void Reflect(int blocked)
     {
         int damage = Mathf.RoundToInt(blocked * Stats.ReflectRatio);

@@ -40,6 +40,9 @@ public class BattleEnemy
             Charge = Mathf.Min(Charge + seconds, ChargeSeconds);
     }
 
+    // 무거운 모래: 차던 장비 게이지가 뒤로 밀린다. 이미 시작한 공격 모션은 막지 못한다.
+    public void PushBackCharge(float seconds) => Charge = Mathf.Max(0f, Charge - seconds);
+
     // 움직일 필요가 있을 때만 찬다. 좋은 자리에 있게 되면 이동 준비를 그만둔다(0부터 다시).
     public void AddMoveCharge(float seconds, bool needsToMove) =>
         MoveCharge = needsToMove ? Mathf.Min(MoveCharge + seconds, Data.MoveChargeSeconds) : 0f;
