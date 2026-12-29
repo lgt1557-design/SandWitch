@@ -5,7 +5,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 가게의 하루: 영업이 끝나면 번 돈을 가게의 돈에 더해 저장하고, 상점을 열고, 다음 날을 연다. Enter로 넘어가고 Space로 산다.
+// 가게의 하루: 받은 돈을 가게의 돈에 더하고, 영업이 끝나면 저장하고, 상점을 열고, 다음 날 아침으로 넘어간다. Enter로 넘어가고 Space로 산다.
 // 영업 안의 일은 LunchRun이, 돈과 날짜는 ShopProgress가, 파일은 ShopSaveFile이 맡는다.
 [DefaultExecutionOrder(20)]   // LunchRun이 첫날을 연 뒤에 듣는다
 public class ShopDay : MonoBehaviour
@@ -62,6 +62,10 @@ public class ShopDay : MonoBehaviour
             LoadNotice = "shop.save.locked";
         }
         Progress ??= new ShopProgress(startingMoney);
+        if (Progress.Stock.IsEmpty)   // 첫날이거나, 재료 준비가 생기기 전의 저장
+            foreach (IngredientData item in run.Rules.Level.MeatBins.Concat(run.Rules.Level.VegetableBins))
+                Progress.Stock.Add(item, run.Rules.FirstChunks, run.Rules.FirstSlices);
+        Progress.Stock.Changed += SaveMorning;
         StartDay();
     }
 
@@ -72,11 +76,12 @@ public class ShopDay : MonoBehaviour
     {
         ShownDay = Progress.Day;
         inUse = items.Where(item => Progress.Owns(item.Id)).ToList();
-        run.ExtraTip = inUse.Sum(item => item.ExtraTip);
+        run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip));
     }
 
     private void Start()
     {
+        run.Paid += Earn;
         run.Closed += Settle;
         typingInput.EnterPressed += OnEnter;
     }
@@ -84,15 +89,38 @@ public class ShopDay : MonoBehaviour
     private void OnDestroy()
     {
         buyAction.Dispose();
+        Progress.Stock.Changed -= SaveMorning;
         if (run != null)
+        {
+            run.Paid -= Earn;
             run.Closed -= Settle;
+        }
         if (typingInput != null)
             typingInput.EnterPressed -= OnEnter;
     }
 
+    // 받은 돈은 바로 가게의 돈이 된다. 영업 중에도 그 돈으로 재료를 살 수 있게.
+    private void Earn(LunchGuest guest, int paid) => Progress.Earn(paid);
+
+    // 재료 덩어리 하나를 산다. 돈이 모자라면 아무것도 바꾸지 않고 false.
+    public bool TryBuyChunk(IngredientData item)
+    {
+        if (!Progress.TrySpend(run.Rules.ChunkPriceOf(item)))
+            return false;
+        Progress.Stock.Add(item, 1, 0);
+        return true;
+    }
+
+    // 문을 열기 전에 사고 썬 것은 바로 저장한다. 영업 중의 것은 정산 때 저장한다: 하다가 끄면 문을 열기 전으로 돌아간다.
+    private void SaveMorning()
+    {
+        if (run.IsPreparing)
+            Save();
+    }
+
     private void Settle()
     {
-        Progress.FinishDay(run.Ledger.Earned);
+        Progress.FinishDay(0);   // 번 돈은 받을 때마다 더했다
         IsSettling = true;
         readyAt = Time.time + settleSeconds;
         Save();
@@ -112,7 +140,7 @@ public class ShopDay : MonoBehaviour
         IsSettling = IsShopping = false;
         LoadNotice = "";
         StartDay();
-        run.OpenShop();
+        run.StartMorning();
     }
 
     private void OnBuy()

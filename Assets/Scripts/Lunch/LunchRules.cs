@@ -36,6 +36,21 @@ public class LunchRules : ScriptableObject
     [SerializeField] private List<OrderGuest> guests = new List<OrderGuest>();
     [SerializeField] private OrderGuest regular = new OrderGuest("regular", 0f);
 
+    [Header("재료 준비")]
+    [Tooltip("덩어리 하나를 써는 시간(초). 그동안 주인공은 다른 일을 못 한다")]
+    [SerializeField, Min(0.1f)] private float sliceSeconds = 4f;    // TODO(임시)
+    [Tooltip("덩어리 하나에서 나오는 장 수")]
+    [SerializeField, Min(1)] private int slicesPerChunk = 30;       // TODO(임시)
+    [Tooltip("썬 것이 이만큼 이하이면 모자라다고 보여 주고, Space가 함께 썬다")]
+    [SerializeField, Min(0)] private int lowSlices = 20;            // TODO(임시)
+    [Tooltip("덩어리의 값: 거기서 나온 재료를 모두 팔았을 때의 값에 대한 비율")]
+    [SerializeField, Range(0f, 1f)] private float chunkPriceRate = 1f / 3f;   // TODO(임시)
+    [Tooltip("첫날 재료마다 가지고 있는 덩어리와 썬 것. 합쳐서 하루치가 되게")]
+    [SerializeField, Min(0)] private int firstChunks = 1;           // TODO(임시)
+    [SerializeField, Min(0)] private int firstSlices = 30;          // TODO(임시)
+    [Tooltip("만들 수 있는 주문이 하나도 없을 때 나가는 물과 빵의 값")]
+    [SerializeField, Min(0)] private int breadPrice = 100;          // TODO(임시)
+
     public PlaytestRules Kitchen => kitchen;
     public EndlessRound Orders => orders;
     public PlaytestLevel Level => kitchen.Levels[orders.Bins];
@@ -48,5 +63,13 @@ public class LunchRules : ScriptableObject
     public float EatSeconds => eatSeconds;
     public float UrgentPatience => urgentPatience;
     public float ForgiveSeconds => forgiveSeconds;
+    public float SliceSeconds => sliceSeconds;
+    public int SlicesPerChunk => slicesPerChunk;
+    public int LowSlices => lowSlices;
+    public int FirstChunks => firstChunks;
+    public int FirstSlices => firstSlices;
+    public int BreadPrice => breadPrice;
+    public int ChunkPriceOf(IngredientData item) => LunchLedger.Tidy((float)item.Price * slicesPerChunk * chunkPriceRate / priceUnit);
+    public OrderGuest Regular => regular;
     public OrderGuest GuestFor(int stage) => guests.Find(guest => guest.Orders(stage)) ?? regular;
 }

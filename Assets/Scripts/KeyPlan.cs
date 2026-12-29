@@ -78,14 +78,19 @@ public class KeyPlan
     public bool IsNew(IngredientData item) => newItems.Contains(item);
 
     // 이 주문에 들어간 만큼 센다.
-    public void Count(IReadOnlyDictionary<IngredientData, int> amounts)
+    public void Count(IReadOnlyDictionary<IngredientData, int> amounts) => Count(amounts, 1);
+
+    // 만들어 보았지만 내지 않은 주문: 센 것을 되돌린다.
+    public void TakeBack(IReadOnlyDictionary<IngredientData, int> amounts) => Count(amounts, -1);
+
+    private void Count(IReadOnlyDictionary<IngredientData, int> amounts, int sign)
     {
         foreach (KeyValuePair<IngredientData, int> pair in amounts)
         {
             if (!counts.ContainsKey(pair.Key))
                 continue;
-            counts[pair.Key] += pair.Value;
-            totals[pair.Key.Zone] += pair.Value;
+            counts[pair.Key] += sign * pair.Value;
+            totals[pair.Key.Zone] += sign * pair.Value;
         }
     }
 

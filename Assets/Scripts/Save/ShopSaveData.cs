@@ -6,7 +6,7 @@ using System.Collections.Generic;
 [Serializable]
 public class ShopSaveData
 {
-    public const int CurrentVersion = 2;   // 2: 이웃 손님
+    public const int CurrentVersion = 3;   // 2: 이웃 손님, 3: 재료
 
     // version과 day에는 기본값을 주지 않는다. 0이면 칸이 빠진 파일이라는 뜻이다.
     public int version;
@@ -16,6 +16,16 @@ public class ShopSaveData
     public List<string> promisedNeighbors = new List<string>();   // 말을 걸어 다음 날 오기로 한 이웃
     public List<string> visitingNeighbors = new List<string>();   // visitDay에 오는 이웃
     public int visitDay;                                          // 0이면 아직 정한 적이 없다
+
+    public List<Ingredient> stock = new List<Ingredient>();       // 비었으면 아직 재료를 가진 적이 없다
+
+    [Serializable]
+    public class Ingredient
+    {
+        public string id;    // IngredientData의 id
+        public int chunks;   // 아직 안 썬 덩어리
+        public int slices;   // 썰어서 조리대에 있는 것
+    }
 
     // 더 새 버전의 저장도 읽지 않는다. 모르는 칸을 버린 채 덮어쓰게 되기 때문이다.
     public bool IsReadable =>

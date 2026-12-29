@@ -6,25 +6,31 @@ using UnityEngine;
 public class GuestQueue
 {
     private readonly LunchRules rules;
-    private readonly LunchOrders orders;
     private readonly int seatCount;
     private readonly List<LunchGuest> here = new List<LunchGuest>();
     private readonly List<LunchGuest> waiting = new List<LunchGuest>();
     private readonly List<LunchGuest> ready = new List<LunchGuest>();
+    private LunchOrders orders;
     private float untilNext;
-    private bool doorClosed;
+    private bool doorOpen;
 
     public IReadOnlyList<LunchGuest> Here => here;         // 앉아 있는 모두. 먹고 있는 손님까지
     public IReadOnlyList<LunchGuest> Waiting => waiting;   // 샌드위치가 아직 만들어지지 않은 손님
     public IReadOnlyList<LunchGuest> Ready => ready;       // 만들었지만 아직 가져다주지 않은 손님
+    public int CameCount { get; private set; }             // 지금까지 들어온 손님 수
     public LunchGuest Front => waiting.Count > 0 ? waiting[0] : null;
 
-    // 문을 열 때 첫 손님은 이미 와 있다.
     public GuestQueue(LunchRules rules, int seatCount)
     {
         this.rules = rules;
         this.seatCount = Mathf.Min(seatCount, rules.MaxGuests);
-        orders = new LunchOrders(rules);
+    }
+
+    // 문을 연다. 첫 손님은 바로 온다. stock: 손님은 여기 있는 재료로만 시킨다
+    public void OpenDoor(LunchStock stock)
+    {
+        orders = new LunchOrders(rules, stock);
+        doorOpen = true;
         Welcome(0f);
     }
 
@@ -34,7 +40,7 @@ public class GuestQueue
         foreach (LunchGuest guest in here)
             guest.Tick(deltaTime);
         here.RemoveAll(guest => guest.IsFull);
-        if (doorClosed || here.Count >= seatCount)
+        if (!doorOpen || here.Count >= seatCount)
             return;
         untilNext -= deltaTime;
         if (untilNext <= 0f)
@@ -42,7 +48,7 @@ public class GuestQueue
     }
 
     // 문을 닫는다. 새 손님은 안 오고, 이미 앉은 손님은 그대로 기다린다.
-    public void CloseDoor() => doorClosed = true;
+    public void CloseDoor() => doorOpen = false;
 
     // 맨 앞 손님이 기다리다 지쳐 나간다.
     public LunchGuest ReleaseFront()
@@ -73,7 +79,14 @@ public class GuestQueue
         List<int> free = Enumerable.Range(0, seatCount).Where(seat => here.All(guest => guest.Seat != seat)).ToList();
         LunchGuest guest = orders.Next(free[Random.Range(0, free.Count)]);
         here.Add(guest);
-        waiting.Add(guest);
+        CameCount++;
+        if (guest.IsBread)   // 만들 것이 없으니 바로 가져다줄 수 있다
+        {
+            guest.Finish(1f);
+            ready.Add(guest);
+        }
+        else
+            waiting.Add(guest);
         untilNext = rules.ArriveSecondsAt(dayPart);
     }
 }
