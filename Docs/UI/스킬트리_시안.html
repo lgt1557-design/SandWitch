@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>스킬 트리 화면 시안</title>
+<style>
+@font-face{font-family:Jua;src:local("Jua"),local("BM Jua"),url("../../Assets/_Project/Art/Fonts/Jua-Regular.ttf")}
+*{box-sizing:border-box}
+body{margin:0;background:#101119;color:#efe6d2;font:17px/1.5 Jua,"Malgun Gothic",sans-serif;padding:28px 20px 60px}
+main{max-width:1280px;margin:auto}h1{font-size:28px;margin:0 0 6px;font-weight:400}h2{font-size:22px;font-weight:400;margin:44px 0 4px}
+p{margin:4px 0 12px;color:#bdb4a2}kbd{font:inherit;background:#efe0bd;color:#3a2c1a;border-radius:5px;padding:0 8px}
+button{font:inherit;color:inherit;background:#2b2c3d;border:1px solid #55556e;border-radius:8px;padding:5px 14px;cursor:pointer}
+.fit{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px}
+.s{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;font-size:22px;line-height:1.35;background:radial-gradient(ellipse at 50% 115%,#4a3823 0,#1f1d2b 48%,#14151f 100%)}
+.top{position:absolute;left:60px;right:60px;top:34px;display:flex;justify-content:space-between;align-items:center;font-size:38px}
+.pt{font-size:28px}.pt b{color:#ffd57a;font-size:42px;font-weight:400}
+.foot{position:absolute;left:0;right:0;bottom:26px;text-align:center;color:#c9bfa9;font-size:22px}
+.msg{position:absolute;left:0;right:0;bottom:68px;text-align:center;color:#ff9d8c;font-size:24px}
+.key{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:11px;background:#efe0bd;color:#3a2c1a;font-size:32px;box-shadow:0 5px 0 #a98d5c;flex:none}
+.dots i{display:inline-block;width:30px;height:12px;border-radius:6px;background:#474556;margin-right:6px}.dots i.on{background:#f2c063}
+.dim{color:#8d8798}.gold{color:#ffd57a}.can{outline:3px solid #ffd57a}
+/* 1 */
+.g{position:absolute;left:60px;right:60px;top:115px;bottom:118px;display:grid;grid-template:1fr 1fr/repeat(3,1fr);gap:22px}
+.card{background:#28283a;border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:9px}
+.card .h{display:flex;gap:16px;align-items:center;font-size:28px}.card small{font-size:19px;color:#aaa3b3}
+.br{margin-top:auto;background:#1d1d2b;border-radius:11px;padding:10px 14px}.br.own{background:#5a4424}
+/* 2 */
+svg{position:absolute;inset:0}svg text{font-family:Jua,"Malgun Gothic",sans-serif;fill:#efe6d2;text-anchor:middle;paint-order:stroke;stroke:#1c1b28;stroke-width:9px;stroke-linejoin:round}
+/* 3 */
+.l{position:absolute;left:60px;top:150px;display:grid;grid-template-columns:repeat(3,150px);gap:16px}
+.l div{background:#28283a;border-radius:14px;height:190px;padding:18px 8px;text-align:center;font-size:21px}.l .key{margin-bottom:14px}.l .sel{background:#5a4424}
+.r{position:absolute;left:620px;right:60px;top:130px;bottom:120px;background:#28283a;border-radius:18px;padding:32px 40px}
+.st{display:flex;gap:20px;align-items:center;padding:15px 0;border-top:1px solid #434256}.st:first-of-type{border:0}
+.st>span:first-child{width:135px;flex:none}
+</style>
+<main><h1>스킬 트리 화면 시안 3개</h1>
+<p>키보드로 눌러 볼 수 있어요. <kbd>Q W E A S D</kbd> 뿌리 올리기, <kbd>Shift</kbd>+키 가지 찍기, <kbd>Backspace</kbd> 되돌리기. 세 시안이 함께 움직여요. <button id="add">포인트 +5</button></p>
+<h2>1. 키 칸 그대로 (확정 2026-12-29)</h2><p>좋은 점: 전투에서 누를 키와 자리가 같고, 여섯 줄기를 한눈에 비교해요. 아쉬운 점: 나무처럼 자라는 느낌이 약해요.</p><div class="fit"><div class="s" id="a"></div></div>
+<h2>2. 모래에서 자라는 나무</h2><p>좋은 점: 자라는 모습이 보이고, 잠긴 스킬까지의 길이 분명해요. 아쉬운 점: 여섯 줄기가 한 줄로 서서 전투의 키 자리와 달라요. 설명이 짧아져요.</p><div class="fit"><div class="s" id="b"></div></div>
+<h2>3. 한 줄기씩 크게</h2><p>좋은 점: 글자가 크고 설명이 넉넉해서 처음 보는 사람에게 쉬워요. 아쉬운 점: 줄기끼리 비교하려면 키를 옮겨 가며 봐야 해요. 여기서는 마지막에 누른 키의 줄기가 보여요.</p><div class="fit"><div class="s" id="c"></div></div></main>
+<script>
+const S=[["Q","모래 숨결","체력","회복량 +5","재생","초당 HP +1","모래 감싸기","되살아남"],["W","모래 벽","가드","막는 양 +10","되받기","막은 피해의 절반을 앞의 적에게","모래 감옥","모래 갑옷"],["E","모래 심장","기력","기력 회복 초당 +0.5","긴급 회복","기력 칸을 누르면 기력 +50","모래 그릇","모래 흡수"],["A","모래 칼날","스킬1","피해 +3","방패 깨기","막는 적에게도 피해 절반, 방어를 끝냄","모래 창","모래 처형"],["S","모래 걸음","이동","기력 -1","빈자리의 모래","공격을 피하면 기력 +8","모래 사슬","신기루"],["D","모래 망치","스킬2","피해 +6","잇는 망치","이어 치면 두 번째부터 기력 -3","모래 파도","모래 폭풍"]];
+const C=[1,1,2,2,3];let P=[[3,0],[3,0],[3,1],[5,0],[5,0],[4,0]],earned=11,sel=3,msg="";
+const L=i=>P.filter(p=>p[0]==i&&!p[1]).length,B=i=>P.some(p=>p[0]==i&&p[1]);
+const left=()=>earned-P.reduce((s,p,n)=>s+(p[1]?2:C[P.slice(0,n).filter(q=>q[0]==p[0]&&!q[1]).length]),0);
+const dots=i=>'<span class="dots">'+C.map((_,n)=>`<i class="${n<L(i)?'on':''}"></i>`).join('')+'</span>';
+const eff=i=>S[i][3]+(i==4&&(L(i)==2||L(i)==4)?", 0.05초 빨라짐":"");
+const root=i=>L(i)>4?'<span class="gold">다 키움</span>':`${C[L(i)]}점 · ${eff(i)}`;
+const st=i=>B(i)?'<span class="gold">가짐</span>':L(i)<2?'<span class="dim">레벨 2부터</span>':'Shift + '+S[i][0]+' · 2점';
+const canR=i=>L(i)<5&&left()>=C[L(i)],canB=i=>!B(i)&&L(i)>=2&&left()>=2;
+const frame=x=>`<div class="top"><span>스킬 트리</span><span class="pt">남은 포인트 <b>${left()}</b></span></div>${x}<div class="msg">${msg}</div><div class="foot">키: 뿌리 올리기 &nbsp; Shift + 키: 가지 찍기 &nbsp; Backspace: 되돌리기 &nbsp; Enter: 출격</div>`;
+function draw(){
+a.innerHTML=frame('<div class="g">'+S.map((s,i)=>`<div class="card"><div class="h"><span class="key ${canR(i)?'can':''}">${s[0]}</span><span>${s[1]} <small>${s[2]}</small><br>${dots(i)}</span></div><div>${root(i)}</div><div class="br ${B(i)?'own':''}"><b style="font-weight:400" class="${canB(i)?'gold':''}">${s[4]}</b> &nbsp;<small>${st(i)}</small><br><small>${s[5]}</small></div><small class="dim">이야기를 더 나아가면: ${s[6]}, ${s[7]}</small></div>`).join('')+'</div>');
+let g='';S.forEach((s,i)=>{const x=175+i*250,l=L(i),n=(y,r,t,on,can)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${on?'#d9a349':'#2b2b3d'}" stroke="${can?'#ffd57a':'#595770'}" stroke-width="${can?6:3}"/><text x="${x}" y="${y+r+29}" font-size="22" opacity="${on||can?1:.65}">${t}</text>`,ln=(y1,y2,on)=>`<path d="M${x} ${y1}C${x+16} ${(y1+y2)/2+12} ${x-16} ${(y1+y2)/2-12} ${x} ${y2}" stroke="${on?'#d9a349':'#474556'}" stroke-width="${on?14:7}" fill="none"/>`;
+g+=ln(640,455,B(i))+ln(455,300,0)+ln(300,165,0)+n(165,22,s[7])+n(300,27,s[6])+n(455,37,s[4],B(i),canB(i))+`<circle cx="${x}" cy="640" r="60" fill="#efe0bd"/>`+C.map((_,k)=>{const q=(k*72-90)*Math.PI/180;return`<circle cx="${x+77*Math.cos(q)}" cy="${640+77*Math.sin(q)}" r="10" fill="${k<l?'#f2c063':'#474556'}"/>`}).join('')+`<text x="${x}" y="655" font-size="46" style="fill:#3a2c1a;stroke:none">${s[0]}</text><text x="${x}" y="762" font-size="26">${s[1]}</text><text x="${x}" y="793" font-size="20" opacity=".8">${l>4?'다 키움':C[l]+'점 · '+eff(i)}</text>`});
+b.innerHTML=frame(`<svg viewBox="0 0 1600 900">${g}</svg>`);
+const i=sel,s=S[i],row=(t,n,d,x)=>`<div class="st"><span class="dim">${t}</span><span style="flex:1"><span style="font-size:27px">${n}</span><br><span class="dim">${d}</span></span><span>${x}</span></div>`;
+c.innerHTML=frame('<div class="l">'+S.map((s,k)=>`<div class="${k==sel?'sel':''}"><span class="key">${s[0]}</span><br>${s[1]}<br><span class="gold">${L(k)}/5</span></div>`).join('')+`</div><div class="r"><div style="font-size:36px">${s[1]} <span class="dim" style="font-size:24px">${s[2]}</span></div><div style="margin:12px 0 16px">${dots(i)}</div>`+row('뿌리',`레벨 ${L(i)}`,L(i)>4?'끝까지 키웠어요':'다음: '+eff(i),L(i)>4?'<span class="gold">다 키움</span>':`${s[0]} · ${C[L(i)]}점`)+row('첫 가지',s[4],s[5],st(i))+row('둘째 가지',s[6],'2장을 끝내면 열려요','<span class="dim">잠김</span>')+row('궁극기',s[7],'3장을 끝내면 열려요','<span class="dim">잠김</span>')+'</div>');}
+const fit=()=>document.querySelectorAll('.fit').forEach(f=>f.firstChild.style.transform=`scale(${f.clientWidth/1600})`);
+onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const i=S.findIndex(s=>e.code=='Key'+s[0]);if(e.key=='Backspace'){P.pop();msg='';e.preventDefault();return draw()}if(i<0||e.repeat)return;sel=i;
+if(e.shiftKey){msg=B(i)?'이미 가진 가지입니다.':L(i)<2?'뿌리를 레벨 2까지 먼저 키워야 합니다.':left()<2?'포인트가 부족합니다.':(P.push([i,1]),'')}else msg=L(i)>4?'뿌리를 다 키웠습니다.':left()<C[L(i)]?'포인트가 부족합니다.':(P.push([i,0]),'');draw()};
+add.onclick=()=>{earned+=5;msg='';add.blur();draw()};onresize=fit;draw();fit();
+</script></html>

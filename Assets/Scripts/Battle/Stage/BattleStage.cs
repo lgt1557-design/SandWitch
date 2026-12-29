@@ -154,7 +154,7 @@ public class BattleStage : MonoBehaviour
 
     private void OnStepStarted(BattleStep step)
     {
-        float seconds = SecondsOf(step.Action) / Mathf.Max(0.01f, controller.Speed);
+        float seconds = battle.Stats.SecondsOf(step.Action) / Mathf.Max(0.01f, controller.Speed);
         switch (step.Action)
         {
             case BattleAction.Move:
@@ -178,15 +178,6 @@ public class BattleStage : MonoBehaviour
                 break;
         }
     }
-
-    private float SecondsOf(BattleAction action) => action switch
-    {
-        BattleAction.Move => battle.Rules.moveSeconds,
-        BattleAction.Skill1 => battle.Rules.skill1.seconds,
-        BattleAction.Skill2 => battle.Rules.skill2.seconds,
-        BattleAction.Heal => battle.Rules.healSeconds,
-        _ => 0f
-    };
 
     private void PlacePlayer(float angle)
     {

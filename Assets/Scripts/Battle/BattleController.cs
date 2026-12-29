@@ -27,6 +27,29 @@ public class BattleController : MonoBehaviour
         [Key.D] = BattleAction.Skill2,
     };
 
+    // 스킬 트리 화면에서 키가 올리는 줄기. 전투의 칸과 같은 자리다.
+    private static readonly Dictionary<Key, SkillStem> KeyStems = new Dictionary<Key, SkillStem>
+    {
+        [Key.Q] = SkillStem.Breath,
+        [Key.W] = SkillStem.Wall,
+        [Key.E] = SkillStem.Heart,
+        [Key.A] = SkillStem.Blade,
+        [Key.S] = SkillStem.Step,
+        [Key.D] = SkillStem.Hammer,
+    };
+
+    // TODO(임시): 게임을 켠 동안만 남는다. 밤마다 전투 씬이 새로 열려도 이어지게 여기 둔다. 하루 저장이 합쳐지면 저장에 넣는다.
+    private static SkillTree sharedTree;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetTree() => sharedTree = null;
+
+    public BattleRules Rules => rules;
+    public SkillTree Tree => sharedTree;
+    public bool IsTreeOpen { get; private set; }   // 스킬 트리 화면. 열려 있는 동안 전투의 시간이 흐르지 않는다
+    private bool winHandled;       // 이긴 포인트를 이미 줬다
+    private bool treeShownAfterWin;
+
     public Battle Battle { get; private set; }
     private const string ExecutingMessage = "아직 실행 중입니다.";
 
@@ -45,6 +68,7 @@ public class BattleController : MonoBehaviour
 
     private void Awake()
     {
+        sharedTree ??= new SkillTree(rules.skillTree);
         escapeAction = new InputAction("BattleEscape", InputActionType.Button, "<Keyboard>/escape");
         escapeAction.performed += _ => TogglePause();
     }
@@ -88,8 +112,13 @@ public class BattleController : MonoBehaviour
 
     private void Update()
     {
-        if (!IsPaused)
+        if (!IsPaused && !IsTreeOpen)
             Battle.Tick(Time.deltaTime * Speed);
+        if (Battle.Outcome == BattleOutcome.Win && !winHandled)
+        {
+            winHandled = true;
+            Tree.Earn(rules.skillTree.pointsPerWin);
+        }
         if (!Battle.IsExecuting && Message == ExecutingMessage)
             Message = "";
         RefreshGauges();
@@ -98,6 +127,8 @@ public class BattleController : MonoBehaviour
     // 설정창이 열린 동안 전투는 완전히 멈춘다: 게이지, 명령 실행, 연출, 타이핑. (9장)
     public void TogglePause()
     {
+        if (IsTreeOpen)
+            return;
         if (!IsPaused && Battle.Outcome != BattleOutcome.Fighting)
         {
             if (Battle.Outcome == BattleOutcome.Lose && CanGiveUp)
@@ -125,11 +156,15 @@ public class BattleController : MonoBehaviour
         Battle.Retreat();
     }
 
-    public void StartBattle(IReadOnlyList<EnemyPlacement> enemies)
+    // prepare: 출격 전에 스킬 트리를 먼저 연다. 아직 얻은 포인트가 없으면 볼 것이 없어 열지 않는다.
+    public void StartBattle(IReadOnlyList<EnemyPlacement> enemies, bool prepare = true)
     {
         SetPaused(false);
         placements = enemies;
-        Battle = new Battle(rules, placements);
+        Battle = new Battle(rules, Tree, placements);
+        winHandled = false;
+        treeShownAfterWin = false;
+        IsTreeOpen = prepare && Tree.EarnedPoints > 0;
         Battle.Logged += line => Debug.Log($"[전투] {line}");
         Message = "";
 
@@ -140,8 +175,51 @@ public class BattleController : MonoBehaviour
         BattleStarted?.Invoke();
     }
 
+    private void OnTreeKey(Key key)
+    {
+        if (!KeyStems.TryGetValue(key, out SkillStem stem))
+        {
+            grid.Flash(key, false);
+            return;
+        }
+
+        SkillPickResult result = TypingInput.ShiftHeld ? Tree.TryTakeBranch(stem) : Tree.TryRaiseRoot(stem);
+        Message = result switch
+        {
+            SkillPickResult.NotEnoughPoints => "포인트가 부족합니다.",
+            SkillPickResult.MaxLevel => "뿌리를 다 키웠습니다.",
+            SkillPickResult.NeedsRootLevel => $"뿌리를 레벨 {rules.skillTree.branchRootLevel}까지 먼저 키워야 합니다.",
+            SkillPickResult.AlreadyOwned => "이미 가진 가지입니다.",
+            _ => ""
+        };
+        grid.Flash(key, result == SkillPickResult.Picked);
+    }
+
+    private void CloseTree()
+    {
+        IsTreeOpen = false;
+        Message = "";
+        if (Battle.Outcome == BattleOutcome.Win)
+            Leave();
+    }
+
+    // 끝난 전투를 떠난다. 받아 줄 하루가 없으면(BattleTest 씬만 실행) 다시 시작한다.
+    private void Leave()
+    {
+        if (Closed == null)
+            StartBattle(placements, prepare: !treeShownAfterWin);   // 이긴 뒤에 이미 봤으면 또 열지 않는다
+        else
+            Closed.Invoke(Battle.Outcome);
+    }
+
     private void OnKey(Key key)
     {
+        if (IsTreeOpen)
+        {
+            OnTreeKey(key);
+            return;
+        }
+
         if (Battle.Outcome != BattleOutcome.Fighting || !KeyActions.TryGetValue(key, out BattleAction action))
         {
             grid.Flash(key, false);
@@ -149,7 +227,7 @@ public class BattleController : MonoBehaviour
         }
 
         // 패시브 기력 스킬: 눌러도 아무 일도 없다 (2장). 깜빡이면 기력 부족으로 보인다.
-        if (action == BattleAction.StaminaSkill && !rules.emergencyRecoveryEquipped)
+        if (action == BattleAction.StaminaSkill && !Battle.Stats.HasEmergencyRecovery)
             return;
 
         CommandAddResult result = Battle.Command.TryAdd(key, action, Battle.Stamina, Battle.RecoveryUsesLeft);
@@ -168,12 +246,23 @@ public class BattleController : MonoBehaviour
 
     // 전투가 끝난 화면에 보여 줄 키 안내.
     public string OutcomeHint =>
+        Battle.Outcome == BattleOutcome.Win ? $"스킬 포인트 +{rules.skillTree.pointsPerWin}    Enter: 스킬 트리" :
         Closed == null ? "Enter: 다시 시작"
         : Battle.Outcome == BattleOutcome.Lose ? (CanGiveUp ? "Enter: 다시 싸우기    Esc: 하루 마치기" : "Enter: 다시 싸우기")
         : "Enter: 계속";
 
     private void OnBackspace()
     {
+        if (IsTreeOpen)
+        {
+            if (Tree.UndoLast())
+            {
+                Message = "";
+                grid.Undo();
+            }
+            return;
+        }
+
         if (Battle.Command.RemoveLast())
         {
             Message = "";
@@ -183,13 +272,23 @@ public class BattleController : MonoBehaviour
 
     private void OnEnter()
     {
+        if (IsTreeOpen)
+        {
+            CloseTree();
+            return;
+        }
+
         if (Battle.Outcome != BattleOutcome.Fighting)
         {
-            // 패배는 그날 밤부터 다시. 받아 줄 하루가 없으면(BattleTest 씬만 실행) 언제나 다시 시작한다.
-            if (Closed == null || Battle.Outcome == BattleOutcome.Lose)
-                StartBattle(placements);
+            if (Battle.Outcome == BattleOutcome.Win && !treeShownAfterWin)
+            {
+                treeShownAfterWin = true;
+                IsTreeOpen = true;
+            }
+            else if (Battle.Outcome == BattleOutcome.Lose)
+                StartBattle(placements);   // 패배는 그날 밤부터 다시
             else
-                Closed.Invoke(Battle.Outcome);
+                Leave();
             return;
         }
 
@@ -207,7 +306,7 @@ public class BattleController : MonoBehaviour
         }
     }
 
-    // 체력 칸과 기력 칸은 상태를 보여 주는 UI이기도 하다 (2장).
+    // 체력 칸과 기력 칸은 상태를 보여 주는 UI이기도 하다 (2장). 스킬 칸은 치는 자리를 함께 보여 준다.
     private void RefreshGauges()
     {
         float hp = (float)Battle.Hp / rules.maxHp;
@@ -217,6 +316,9 @@ public class BattleController : MonoBehaviour
         float free = Mathf.Max(0f, Battle.Stamina + Battle.Command.Recovery - Battle.Command.Cost);
         grid.SetFill(Key.E, free / rules.maxStamina, Battle.Stamina / rules.maxStamina, staminaColor);
         grid.SetLabel(Key.E, $"기력\n{Mathf.FloorToInt(free)}");
+
+        grid.SetLabel(Key.A, $"{rules.skill1.name}\n{rules.skill1.TargetLabel}");
+        grid.SetLabel(Key.D, $"{rules.skill2.name}\n{rules.skill2.TargetLabel}");
     }
 
     public string NameOf(BattleAction action) => action switch

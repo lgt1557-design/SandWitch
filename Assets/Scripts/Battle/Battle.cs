@@ -22,8 +22,10 @@ public class Battle
     private readonly List<BattleEnemy> enemies = new List<BattleEnemy>();
     private float stepLeft;
     private float hitPauseLeft;
+    private float regenStored;   // 재생으로 쌓이는 1 미만의 HP
 
     public BattleRules Rules { get; }
+    public BattleStats Stats { get; }   // 스킬 트리까지 더한 플레이어의 수치
     public IReadOnlyList<BattleEnemy> Enemies => enemies;
     public BattleCommand Command { get; }
     public int Hp { get; private set; }
@@ -55,10 +57,11 @@ public class Battle
     public event Action<BattleEnemy> EnemyBlocked;
     public event Action<BattleStep> StepStarted;   // 시간이 걸리는 플레이어 행동(이동·스킬·회복)이 시작될 때. 3D 무대가 동작을 튼다
 
-    public Battle(BattleRules rules, IEnumerable<EnemyPlacement> placements)
+    public Battle(BattleRules rules, SkillTree tree, IEnumerable<EnemyPlacement> placements)
     {
         Rules = rules;
-        Command = new BattleCommand(rules);
+        Stats = new BattleStats(rules, tree);
+        Command = new BattleCommand(rules, Stats);
         Hp = rules.maxHp;
         Stamina = rules.maxStamina;
         RecoveryUsesLeft = rules.emergencyRecoveryUses;
@@ -70,11 +73,40 @@ public class Battle
     public int DistanceTo(BattleEnemy enemy) => Rules.spots[Spot].enemySeatDistances[enemy.Seat];
 
     // 이동 키를 presses번 눌렀을 때의 목적지: 1 좌, 2 뒤, 3 우, 4 다시 좌.
-    public int MoveDestination(int presses)
+    public int MoveDestination(int presses) => MoveDestination(Spot, presses);
+
+    private int MoveDestination(int from, int presses)
     {
-        int[] targets = Rules.spots[Spot].moveTargets;
+        int[] targets = Rules.spots[from].moveTargets;
         return targets[(presses - 1) % targets.Length];
     }
+
+    // 지금 조합 중인 명령이 칠 적 자리들 (Enter 전에 보여 줌).
+    // 스킬마다 그 스킬이 나갈 때 플레이어가 서 있을 자리에서 센다. 실행 중인 명령에 이동이 남아 있으면 그것부터 따라간다.
+    public HashSet<int> PlannedHitSeats()
+    {
+        int spot = Spot;
+        if (CurrentStep is { Action: BattleAction.Move } moving)
+            spot = MoveDestination(spot, moving.MovePresses);
+        foreach (BattleStep step in steps)
+            if (step.Action == BattleAction.Move)
+                spot = MoveDestination(spot, step.MovePresses);
+
+        var seats = new HashSet<int>();
+        foreach (BattleStep step in Command.BuildSteps())
+        {
+            if (step.Action == BattleAction.Move)
+                spot = MoveDestination(spot, step.MovePresses);
+            else if (Stats.SkillOf(step.Action) is { } skill)
+                for (int seat = 0; seat < Rules.enemySeats.Length; seat++)
+                    if (HitsSeat(skill, spot, seat))
+                        seats.Add(seat);
+        }
+        return seats;
+    }
+
+    private bool HitsSeat(AttackSkill skill, int spot, int seat) =>
+        skill.hitDistances.Contains(Rules.spots[spot].enemySeatDistances[seat]);
 
     // Enter. 실행 중이거나 넣은 것이 없으면 false.
     // 명령 전체의 기력을 이 순간 한 번에 처리한다. 쓴 기력은 돌려받지 않는다. (5.1)
@@ -121,9 +153,25 @@ public class Battle
         if (InfiniteStamina)
             Stamina = Rules.maxStamina;
         else if (!paused)
-            Stamina = Mathf.Min(Rules.maxStamina, Stamina + Rules.staminaPerSecond * dt);
+            Stamina = Mathf.Min(Rules.maxStamina, Stamina + Stats.StaminaPerSecond * dt);
+        if (!paused)
+            Regenerate(dt);
 
         CheckOutcome();
+    }
+
+    // 재생 (모래 숨결의 가지). 이미 쓰러졌으면 되살리지 않는다.
+    private void Regenerate(float dt)
+    {
+        if (Hp <= 0 || Hp >= Rules.maxHp)
+        {
+            regenStored = 0f;
+            return;
+        }
+        regenStored += Stats.RegenPerSecond * dt;
+        int whole = Mathf.FloorToInt(regenStored);
+        regenStored -= whole;
+        Hp = Mathf.Min(Rules.maxHp, Hp + whole);
     }
 
     // ---------- 플레이어 ----------
@@ -147,7 +195,7 @@ public class Battle
         while (steps.Count > 0)
         {
             BattleStep step = steps.Dequeue();
-            stepLeft = SecondsOf(step.Action);
+            stepLeft = Stats.SecondsOf(step.Action);
             if (stepLeft > 0f)
             {
                 CurrentStep = step;
@@ -167,18 +215,16 @@ public class Battle
                 Log($"플레이어 이동 완료 → {Rules.spots[Spot].name}");
                 break;
             case BattleAction.Skill1:
-                Attack(Rules.skill1);
-                break;
             case BattleAction.Skill2:
-                Attack(Rules.skill2);
+                Attack(step.Action);
                 break;
             case BattleAction.Guard:
                 GuardLeft = Rules.guardSeconds;
-                GuardAbsorbLeft = Rules.guardAbsorb;
+                GuardAbsorbLeft = Stats.GuardAbsorb;
                 Log("플레이어 가드 시작");
                 break;
             case BattleAction.Heal:
-                Hp = Mathf.Min(Rules.maxHp, Hp + Rules.healAmount);
+                Hp = Mathf.Min(Rules.maxHp, Hp + Stats.HealAmount);
                 Log($"플레이어 회복 (HP {Hp})");
                 break;
             case BattleAction.StaminaSkill:
@@ -188,45 +234,53 @@ public class Battle
     }
 
     // 사람이 아니라 자리를 친다. 실행 순간 그 자리에 있는 적이 맞고, 비어 있으면 아무 일도 없다. (4장)
-    private void Attack(AttackSkill skill)
+    private void Attack(BattleAction action)
     {
+        AttackSkill skill = Stats.SkillOf(action);
         bool hitAny = false;
         foreach (BattleEnemy enemy in enemies)
         {
-            if (!enemy.IsAlive || !skill.hitDistances.Contains(DistanceTo(enemy)))
+            if (!enemy.IsAlive || !HitsSeat(skill, Spot, enemy.Seat))
                 continue;
 
             hitAny = true;
+            int damage = Stats.DamageOf(action);
 
             // 방어는 바로 앞(거리 1)에서 오는 공격만 막는다. 옆에서 맞는 광역은 못 막는다. (6장)
             if (enemy.IsDefending && DistanceTo(enemy) == 1)
             {
+                // 방패 깨기 (모래 칼날의 가지): 피해 일부가 들어가고 방어가 끝난다.
+                if (action == BattleAction.Skill1 && Stats.ShieldBreakRatio > 0f)
+                {
+                    enemy.BreakDefend();
+                    Log($"{enemy.Data.DisplayName}의 방패를 깸");
+                    DamageEnemy(enemy, Mathf.RoundToInt(damage * Stats.ShieldBreakRatio), skill.name);
+                    continue;
+                }
+
                 Log($"플레이어 {skill.name} → {enemy.Data.DisplayName}가 막음");
                 EnemyBlocked?.Invoke(enemy);
                 continue;
             }
 
-            int damage = OneHitKill ? enemy.Hp : skill.damage;
-            enemy.TakeDamage(damage);
-            hitPauseLeft = Rules.hitPauseSeconds;
-            Log($"플레이어 {skill.name} → {enemy.Data.DisplayName} 피해 {damage} (HP {enemy.Hp})");
-            if (!enemy.IsAlive)
-                Log($"{enemy.Data.DisplayName} 쓰러짐");
-            EnemyDamaged?.Invoke(enemy, damage);
+            DamageEnemy(enemy, damage, skill.name);
         }
 
         if (!hitAny)
             Log($"플레이어 {skill.name} → 빈자리");
     }
 
-    private float SecondsOf(BattleAction action) => action switch
+    private void DamageEnemy(BattleEnemy enemy, int damage, string source)
     {
-        BattleAction.Move => Rules.moveSeconds,
-        BattleAction.Skill1 => Rules.skill1.seconds,
-        BattleAction.Skill2 => Rules.skill2.seconds,
-        BattleAction.Heal => Rules.healSeconds,
-        _ => 0f
-    };
+        if (OneHitKill)
+            damage = enemy.Hp;
+        enemy.TakeDamage(damage);
+        hitPauseLeft = Rules.hitPauseSeconds;
+        Log($"플레이어 {source} → {enemy.Data.DisplayName} 피해 {damage} (HP {enemy.Hp})");
+        if (!enemy.IsAlive)
+            Log($"{enemy.Data.DisplayName} 쓰러짐");
+        EnemyDamaged?.Invoke(enemy, damage);
+    }
 
     // ---------- 적 ----------
 
@@ -327,6 +381,7 @@ public class Battle
         if (!hit)
         {
             Log($"{enemy.Data.DisplayName} 공격 빗나감");
+            Stamina = Mathf.Min(Rules.maxStamina, Stamina + Stats.DodgeStamina);   // 빈자리의 모래 (모래 걸음의 가지)
             return;
         }
 
@@ -337,6 +392,7 @@ public class Battle
         }
 
         int damage = AbsorbByGuard(enemy.Data.AttackDamage);
+        Reflect(enemy.Data.AttackDamage - damage);
         if (damage <= 0)
         {
             Log($"{enemy.Data.DisplayName} 공격을 가드로 막음 (남은 흡수량 {GuardAbsorbLeft})");
@@ -347,6 +403,15 @@ public class Battle
         hitPauseLeft = Rules.hitPauseSeconds;
         Log($"{enemy.Data.DisplayName} 공격 명중, 피해 {damage} (HP {Hp})");
         PlayerDamaged?.Invoke(damage);
+    }
+
+    // 되받기 (모래 벽의 가지): 막은 피해의 일부를 바로 앞의 적에게 돌려준다. 때린 적이 아니라 앞자리다.
+    private void Reflect(int blocked)
+    {
+        int damage = Mathf.RoundToInt(blocked * Stats.ReflectRatio);
+        BattleEnemy front = EnemyAt(SeatAtDistance(1));
+        if (damage > 0 && front != null)
+            DamageEnemy(front, damage, "되받기");
     }
 
     // 받은 피해의 합이 흡수량 이상이면 가드가 깨지고, 넘은 만큼은 맞는다.

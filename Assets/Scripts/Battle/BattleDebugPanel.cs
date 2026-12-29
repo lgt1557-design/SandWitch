@@ -49,7 +49,7 @@ public class BattleDebugPanel : MonoBehaviour
 
     private void Build()
     {
-        TempUi.CreateImage(transform, "Back", new Vector2(0f, -227f), new Vector2(300f, 494f), new Color(0.15f, 0.15f, 0.2f, 0.9f));
+        TempUi.CreateImage(transform, "Back", new Vector2(0f, -248f), new Vector2(300f, 536f), new Color(0.15f, 0.15f, 0.2f, 0.9f));
         AddTitle("디버그 (출시 빌드에는 없음)");
 
         AddButton(() => $"속도 {Speeds[speedIndex]}배", () =>
@@ -61,6 +61,8 @@ public class BattleDebugPanel : MonoBehaviour
         AddButton(() => $"무적: {OnOff(invincible)}", () => invincible = !invincible);
         AddButton(() => $"기력 무한: {OnOff(infiniteStamina)}", () => infiniteStamina = !infiniteStamina);
         AddButton(() => $"한 방에 처치: {OnOff(oneHitKill)}", () => oneHitKill = !oneHitKill);
+
+        AddButton(() => $"스킬 포인트 +5 (남음 {controller.Tree?.Points ?? 0})", () => controller.Tree.Earn(5));
 
         AddTitle("적 구성 (시작 자리)");
         for (int i = 0; i < SeatNames.Length; i++)

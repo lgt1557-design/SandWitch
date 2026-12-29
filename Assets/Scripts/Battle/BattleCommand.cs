@@ -37,14 +37,16 @@ public enum CommandAddResult
 public class BattleCommand
 {
     private readonly BattleRules rules;
+    private readonly BattleStats stats;
     private readonly TypingBuffer buffer = new TypingBuffer();
     private readonly List<BattleAction> actions = new List<BattleAction>();   // buffer의 키와 같은 순서
 
     public IReadOnlyList<BattleAction> Actions => actions;
 
-    public BattleCommand(BattleRules rules)
+    public BattleCommand(BattleRules rules, BattleStats stats)
     {
         this.rules = rules;
+        this.stats = stats;
     }
 
     public int RecoveryCount => actions.FindAll(a => a == BattleAction.StaminaSkill).Count;
@@ -57,15 +59,16 @@ public class BattleCommand
         {
             int cost = 0;
             bool moveCounted = false;
-            foreach (BattleAction action in actions)
+            for (int i = 0; i < actions.Count; i++)
             {
+                BattleAction action = actions[i];
                 if (action == BattleAction.Move)
                 {
                     if (moveCounted)
                         continue;
                     moveCounted = true;
                 }
-                cost += CostOf(action);
+                cost += stats.CostOf(action, i > 0 ? actions[i - 1] : null);
             }
             return cost;
         }
@@ -83,10 +86,10 @@ public class BattleCommand
         }
 
         if (action == BattleAction.StaminaSkill &&
-            (!rules.emergencyRecoveryEquipped || RecoveryCount >= recoveryUsesLeft))
+            (!stats.HasEmergencyRecovery || RecoveryCount >= recoveryUsesLeft))
             return CommandAddResult.NoEffect;
 
-        int added = repeatedMove ? 0 : CostOf(action);
+        int added = repeatedMove ? 0 : stats.CostOf(action, actions.Count > 0 ? actions[actions.Count - 1] : null);
         if (added > 0 && Cost + added > stamina + Recovery)
             return CommandAddResult.NotEnoughStamina;
 
@@ -123,14 +126,4 @@ public class BattleCommand
         buffer.Clear();
         actions.Clear();
     }
-
-    private int CostOf(BattleAction action) => action switch
-    {
-        BattleAction.Move => rules.moveCost,
-        BattleAction.Skill1 => rules.skill1.staminaCost,
-        BattleAction.Skill2 => rules.skill2.staminaCost,
-        BattleAction.Guard => rules.guardCost,
-        BattleAction.Heal => rules.healCost,
-        _ => 0
-    };
 }

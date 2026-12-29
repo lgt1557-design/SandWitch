@@ -74,6 +74,9 @@ public class BattleEnemy
         Charge = 0f;
     }
 
+    // 방패 깨기: 방어가 바로 끝난다.
+    public void BreakDefend() => DefendLeft = 0f;
+
     public void UseFollow() => FollowsLeft--;
 
     // 방어가 끝난 순간 true.
