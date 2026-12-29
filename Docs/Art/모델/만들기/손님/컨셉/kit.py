@@ -1,6 +1,6 @@
 # 손님 컨셉용 부품: 토끼(또는 주인공)의 몸과 뼈대를 그대로 쓰고 머리·옷·소품만 바꿔 끼운다. 시안 전용이라 게임 모델은 아니다
 import os,sys,math,bmesh
-HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HERE,'..','토끼거북이_앉기'))
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HERE,'..','..','토끼거북이_앉기'))
 from stage import *
 from poser import Body
 INK=.006
