@@ -84,7 +84,7 @@ public class ReceiptView : MonoBehaviour
 
         LunchLedger ledger = run.Ledger;
         Text title = NewText(lines, "Title", new Vector2(0f, nextY), 54, inkColor, TextAnchor.MiddleCenter);
-        title.text = GameText.Get("shop.receipt.title", day.ShownDay);
+        title.text = GameText.Get("shop.receipt.title", day.Progress.Day);
         nextY -= 115f;
 
         Line(GameText.Get("shop.receipt.orders", ledger.OrderCount), Money(ledger.OrderValue), 38, inkColor);
@@ -98,7 +98,7 @@ public class ReceiptView : MonoBehaviour
         rule.gameObject.SetActive(false);
         printing.AppendCallback(() => rule.gameObject.SetActive(true));
         nextY -= 42f;
-        Text earned = Line(GameText.Get("shop.receipt.earned"), "0", 54, inkColor);
+        Text earned = Line(GameText.Get("shop.receipt.earned"), Coins.Text(0), 54, inkColor);
         printing.AppendCallback(() => CountStarted?.Invoke(countSeconds))
                 .Append(DOVirtual.Int(0, ledger.Earned, countSeconds, value => earned.text = Money(value)).SetEase(Ease.OutCubic))
                 .Append(earned.transform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 1, 0f));
@@ -136,5 +136,5 @@ public class ReceiptView : MonoBehaviour
         return text;
     }
 
-    private static string Money(int amount) => amount.ToString("N0");
+    private static string Money(int amount) => Coins.Text(amount);
 }

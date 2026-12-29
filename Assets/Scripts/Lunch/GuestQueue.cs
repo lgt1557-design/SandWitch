@@ -31,11 +31,10 @@ public class GuestQueue
     {
         orders = new LunchOrders(rules, stock);
         doorOpen = true;
-        Welcome(0f);
+        Welcome();
     }
 
-    // dayPart: 영업 시간이 지난 만큼 (0 문 연 직후, 1 닫을 때)
-    public void Tick(float deltaTime, float dayPart)
+    public void Tick(float deltaTime)
     {
         foreach (LunchGuest guest in here)
             guest.Tick(deltaTime);
@@ -44,7 +43,7 @@ public class GuestQueue
             return;
         untilNext -= deltaTime;
         if (untilNext <= 0f)
-            Welcome(dayPart);
+            Welcome();
     }
 
     // 문을 닫는다. 새 손님은 안 오고, 이미 앉은 손님은 그대로 기다린다.
@@ -74,7 +73,7 @@ public class GuestQueue
         guest.Serve();
     }
 
-    private void Welcome(float dayPart)
+    private void Welcome()
     {
         List<int> free = Enumerable.Range(0, seatCount).Where(seat => here.All(guest => guest.Seat != seat)).ToList();
         LunchGuest guest = orders.Next(free[Random.Range(0, free.Count)]);
@@ -87,6 +86,6 @@ public class GuestQueue
         }
         else
             waiting.Add(guest);
-        untilNext = rules.ArriveSecondsAt(dayPart);
+        untilNext = rules.ArriveSeconds;
     }
 }

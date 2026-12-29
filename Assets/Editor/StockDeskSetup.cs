@@ -32,9 +32,11 @@ public static class StockDeskSetup
         var board = Place<CuttingBoard>(shop, "CuttingBoard", new Vector3(-11.6f, 0.05f, -15.1f));
         var market = Place<IngredientMarket>(shop, "IngredientMarket", new Vector3(-16.6f, 0.05f, -15.1f));
         var door = Place<ShopDoor>(shop, "ShopDoor", new Vector3(-19.4f, 0.05f, -21.6f));
+        var bed = Place<ShopBed>(shop, "ShopBed", new Vector3(-8.8f, 0.05f, -15.1f));   // TODO(임시): 도마의 왼쪽
         foreach (StockDesk desk in new StockDesk[] { board, market })
             Link(desk, ("run", run), ("day", day), ("typingInput", input), ("player", player));
         Link(door, ("run", run), ("player", player));
+        Link(bed, ("run", run), ("player", player), ("day", day));
 
         var view = Object.FindFirstObjectByType<StockDeskView>();
         if (view == null)
@@ -51,7 +53,7 @@ public static class StockDeskSetup
             view = go.AddComponent<StockDeskView>();
         }
         using var from = new SerializedObject(hud);
-        Link(view, ("run", run), ("day", day), ("board", board), ("market", market), ("door", door), ("player", player.transform),
+        Link(view, ("run", run), ("day", day), ("board", board), ("market", market), ("door", door), ("bed", bed), ("player", player.transform),
              ("foodLook", AssetDatabase.LoadAssetAtPath<BinFoodLook>(LookPath)),
              ("font", from.FindProperty("font").objectReferenceValue), ("view", from.FindProperty("view").objectReferenceValue));
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);

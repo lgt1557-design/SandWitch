@@ -65,14 +65,14 @@ MonoBehaviour:
     burstAmount: {x: 6, y: 9}
     smallAmount: {x: 1, y: 2}
     noThickKeys: 1f0000000f00000028000000
-  openSeconds: 180
-  priceUnit: 10
+  minutesPerSecond: 1
+  lateWakeMinute: 600
+  priceUnit: 100
   maxTip: 0.5
   maxGuests: 6
-  arriveSeconds: 6
-  arriveSecondsLate: 3
+  arriveSeconds: 5
   patienceSeconds: 40
-  eatSeconds: 8
+  eatSeconds: 30
   urgentPatience: 0.35
   forgiveSeconds: 0.6
   guests:

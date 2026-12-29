@@ -340,8 +340,8 @@ prep.next,다음 차례 {0}개,{0} more to go
 prep.no_chunk,썰 덩어리가 없어요,Nothing left to slice
 prep.enough,재료가 넉넉해요,Plenty of everything
 prep.no_money,돈이 모자라요,Not enough money
-prep.open,<b>Space</b>를 눌러 가게 열기,Press <b>Space</b> to open the shop
-prep.close,<b>Space</b>를 눌러 오늘은 그만 받기,Press <b>Space</b> to close for today
+prep.open,<b>E</b>를 눌러 가게 열기,Press <b>E</b> to open the shop
+prep.close,<b>E</b>를 눌러 오늘은 그만 받기,Press <b>E</b> to close for today
 prep.go_door,준비가 끝나면 문으로 가서 가게를 열어요,"When you are ready, open up at the door"
 shop.receipt.title,{0}일째 영업 끝,Day {0} is over
 shop.receipt.orders,들어온 주문 {0}개,Orders in: {0}
@@ -350,7 +350,11 @@ shop.receipt.mistakes,잘못 만든 값,Mistakes
 shop.receipt.tips,빨리 준 팁,Tips for speed
 shop.receipt.earned,오늘 번 돈,Earned today
 shop.receipt.money,가진 돈,Money
-shop.next,<b>Enter</b>를 눌러 다음 날로,Press <b>Enter</b> for the next day
+shop.next,<b>Enter</b>를 눌러 계속,Press <b>Enter</b> to go on
+shop.sleep,<b>E</b>를 눌러 잠자기,Press <b>E</b> to sleep
+shop.sleep.skip,<b>E</b>를 눌러 오늘은 쉬고 잠자기,Press <b>E</b> to skip today and sleep
+shop.go_bed,오늘 영업은 끝났어요. 잠자리에서 쉬어요,The shop is done for today. Head to bed
+shop.overslept,새벽까지 안 자서 늦잠을 잤어요,You stayed up too late and overslept
 shop.save.restored,저장 파일에 문제가 있어서 바로 앞의 저장을 불러왔어요.,"The save file had a problem, so the one before it was loaded."
 shop.save.broken,저장 파일을 읽을 수 없어서 처음부터 시작해요. 원래 파일은 지우지 않고 남겨 뒀어요.,"The save file could not be read, so the shop starts over. The old file was kept."
 shop.save.locked,저장 파일을 지금 열 수 없어요. 이번에는 저장하지 않아요.,The save file is in use. This time nothing will be saved.

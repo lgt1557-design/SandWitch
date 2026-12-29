@@ -1,0 +1,58 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+// 하루, 돈, 저장의 규칙이 기획대로인지 확인한다 (메뉴 Sandwich > 가게 하루 검사). 게임 중에는 쓰이지 않고 진짜 저장은 건드리지 않는다.
+public static class ShopDayCheck
+{
+    [MenuItem("Sandwich/가게 하루 검사")]
+    private static void Check()
+    {
+        int failed = 0;
+        void Expect(bool right, string rule)
+        {
+            if (right)
+                return;
+            failed++;
+            Debug.LogError($"[하루 검사] 틀림: {rule}");
+        }
+
+        Expect(Coins.Text(0) == "0B" && Coins.Text(90) == "90B" && Coins.Text(20000) == "2G", "0인 단위는 적지 않는다");
+        Expect(Coins.Text(13540) == "1G 35S 40B" && Coins.Text(-120) == "-1S 20B", "골드, 실버, 브론즈로 나눠 적는다");
+
+        var progress = new ShopProgress(0);
+        Expect(progress.Minute == VillageDay.Start && progress.Today == Weekday.Monday, "첫날은 월요일 아침 6시다");
+        progress.Pass(100000f);
+        Expect(progress.Minute == VillageDay.End, "시계는 새벽 3시에서 멈춘다");
+        progress.FinishTrading();
+        progress.StartNextDay(600);
+        Expect(progress.Day == 2 && progress.Today == Weekday.Tuesday && progress.Minute == 600 && !progress.HasTraded, "자고 나면 다음 날이고 다시 열 수 있다");
+        for (int i = 0; i < 6; i++)
+            progress.StartNextDay(VillageDay.Start);
+        Expect(progress.Day == 8 && progress.Today == Weekday.Monday, "일주일 뒤는 같은 요일이다");
+
+        string folder = Path.Combine(Path.GetTempPath(), "ShopDayCheck-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(folder);
+            string old = "{\"version\":3,\"day\":7,\"money\":43210,\"ownedItems\":[\"tip_jar\"],\"promisedNeighbors\":[\"sally\"]}";
+            File.WriteAllText(Path.Combine(folder, "shop-save.json"), old);
+            var file = new ShopSaveFile(folder);
+            ShopProgress loaded = file.Load(out bool damaged);
+            Expect(loaded != null && !damaged, "옛 저장을 깨진 것으로 보지 않는다");
+            Expect(loaded.Day == 7 && loaded.Money == 4321 && loaded.Owns("tip_jar"), "옛 저장의 돈은 10분의 1이 되고 날짜와 물건은 그대로다");
+            Expect(loaded.Minute == VillageDay.Start && !loaded.HasTraded, "옛 저장은 문을 열기 전 아침에서 시작한다");
+            loaded.Pass(300f);
+            loaded.FinishTrading();
+            Expect(file.TrySave(loaded, out _), "저장한다");
+            ShopProgress again = file.Load(out _);
+            Expect(again.Money == 4321 && again.Minute == VillageDay.Start + 300 && again.HasTraded, "다시 읽어도 돈과 시각이 같고, 그날은 또 열 수 없다");
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+        Debug.Log($"[하루 검사] 틀림 {failed}개");
+    }
+}

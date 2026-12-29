@@ -79,7 +79,7 @@ public class UpgradeShopView : MonoBehaviour
         }
         if (!day.IsShopping)
             return;
-        money.text = shownMoney.ToString("N0");
+        money.text = Coins.Text(shownMoney);
         warning.text = day.SaveFailed ? GameText.Get("shop.save.failed") : "";
         foreach (Card card in cards)
             Refresh(card);
@@ -122,7 +122,7 @@ public class UpgradeShopView : MonoBehaviour
         UiArt.NewPicture(card.Body, "Picture", new Vector2(0f, 155f), pictureSize, item.Picture);
         NewText(card.Body, "Name", new Vector2(0f, -10f), new Vector2(cardSize.x, 60f), 50, inkColor).text = item.Name;
         NewText(card.Body, "Description", new Vector2(0f, -70f), new Vector2(cardSize.x - 30f, 50f), 30, dimColor).text = item.Description;
-        NewText(card.Body, "Price", new Vector2(0f, -145f), new Vector2(cardSize.x, 70f), 56, priceColor).text = item.Price.ToString("N0");
+        NewText(card.Body, "Price", new Vector2(0f, -145f), new Vector2(cardSize.x, 70f), 56, priceColor).text = Coins.Text(item.Price);
         return card;
     }
 
@@ -133,7 +133,7 @@ public class UpgradeShopView : MonoBehaviour
         int missing = card.Item.Price - day.Progress.Money;
         bool owned = day.Progress.Owns(card.Item.Id);
         card.State.text = owned ? GameText.Get("shop.bought")
-            : missing > 0 ? GameText.Get("shop.short", missing.ToString("N0"))
+            : missing > 0 ? GameText.Get("shop.short", Coins.Text(missing))
             : card.Item == day.NextToBuy ? GameText.Get("shop.buy") : "";
         card.State.color = owned ? boughtColor : missing > 0 ? shortColor : inkColor;
     }

@@ -27,14 +27,14 @@ public class LunchRun : MonoBehaviour
     public bool AtCounter { get; private set; }   // 조리대 앞에 서 있나. 떨어져 있어도 손님은 오고 인내심은 닳는다
     public LunchRules Rules => rules;
     public LunchStock Stock { get; private set; }     // 가게의 재료. ShopDay가 아침마다 준다
-    public bool IsPreparing { get; private set; }     // 문을 열기 전. 시간이 흐르지 않고, 걸어 다니며 재료를 준비한다
-    public bool IsWorking => IsPreparing || IsOpen;   // 가게에서 걸어 다닐 수 있는 동안. 정산과 상점이 아니다
-    public bool IsDoorOpen => IsOpen && SecondsLeft > 0f;
+    public bool IsPreparing { get; private set; }     // 오늘 문을 열기 전. 걸어 다니며 재료를 준비한다
+    public bool IsEvening { get; private set; }       // 정산까지 마친 뒤. 하루에 한 번만 열므로 준비하거나 잘 수 있을 뿐이다
+    public bool IsWorking => IsPreparing || IsOpen || IsEvening;   // 걸어 다닐 수 있는 동안. 정산과 상점이 아니다
+    public bool IsDoorOpen { get; private set; }      // 새 손님이 온다
     public bool HandsBusy { get; set; }               // 재료를 썰고 있어서 걷지 못한다. 도마가 정한다
     public GuestQueue Guests { get; private set; }
     public LunchLedger Ledger { get; private set; }
     public bool IsOpen { get; private set; }          // 영업 중. 문을 닫고 앉은 손님을 마저 받는 동안도 참
-    public float SecondsLeft { get; private set; }    // 문을 닫을 때까지
     public float ExtraTip { get; private set; }       // 산 물건이 팁의 최대 비율에 더하는 만큼
     public float UrgentPatience => rules.UrgentPatience;
 
@@ -47,7 +47,6 @@ public class LunchRun : MonoBehaviour
     {
         Guests = new GuestQueue(rules, seats.Count);
         Ledger = new LunchLedger();
-        SecondsLeft = rules.OpenSeconds;
         ordered = null;
         forgiveUntil = 0f;
     }
@@ -111,19 +110,33 @@ public class LunchRun : MonoBehaviour
         controller.StartNewDay();
         controller.HandsOff = true;
         StartFromMeat();
+        IsEvening = false;
         IsPreparing = true;
+    }
+
+    // 정산을 마쳤다. 오늘은 더 열지 않고, 잘 때까지 걸어 다닌다.
+    public void StartEvening()
+    {
+        controller.HandsOff = true;
+        StartFromMeat();
+        IsPreparing = false;
+        IsEvening = true;
     }
 
     public void OpenShop()
     {
         IsPreparing = false;
-        IsOpen = true;
+        IsOpen = IsDoorOpen = true;
         controller.HandsOff = false;
         Guests.OpenDoor(Stock);
     }
 
-    // 시간이 남았어도 문을 닫는다. 앉은 손님까지는 받는다.
-    public void CloseDoor() => SecondsLeft = 0f;
+    // 새 손님을 그만 받는다. 앉은 손님까지는 받는다.
+    public void CloseDoor()
+    {
+        IsDoorOpen = false;
+        Guests.CloseDoor();
+    }
 
     private void OnDestroy()
     {
@@ -141,10 +154,7 @@ public class LunchRun : MonoBehaviour
             counterFlip.Show(AtCounter ? controller.CurrentZone : stopped);
         if (!IsOpen)
             return;
-        SecondsLeft = Mathf.Max(0f, SecondsLeft - Time.deltaTime);
-        if (SecondsLeft <= 0f)
-            Guests.CloseDoor();
-        Guests.Tick(Time.deltaTime, 1f - SecondsLeft / rules.OpenSeconds);
+        Guests.Tick(Time.deltaTime);
         if (Guests.Front != null && Guests.Front.IsFedUp)
             LoseFront();
         TakeOrder();
@@ -153,7 +163,7 @@ public class LunchRun : MonoBehaviour
 
     private void CloseIfDone()
     {
-        if (!IsOpen || SecondsLeft > 0f || Guests.Front != null || Guests.Ready.Count > 0)
+        if (!IsOpen || IsDoorOpen || Guests.Front != null || Guests.Ready.Count > 0)
             return;
         IsOpen = false;
         controller.LeaveZone();
