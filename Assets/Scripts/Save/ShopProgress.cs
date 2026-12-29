@@ -1,17 +1,21 @@
 using System;
 using System.Collections.Generic;
 
-// 가게의 진행 상태: 며칠째인가, 가진 돈, 산 물건, 오기로 한 이웃. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
+// 가게의 진행 상태: 며칠째 몇 시인가, 오늘 영업을 마쳤나, 가진 돈, 산 물건, 재료. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
 // 파일은 모른다. 저장과 불러오기는 ShopSaveFile이 한다.
 public class ShopProgress
 {
+    private const int OldMoneyPerBronze = 10;   // 저장 버전 3까지의 돈
+
     private readonly List<string> ownedItems = new List<string>();
 
-    public int Day { get; private set; } = 1;   // 지금 며칠째. 하루를 마치면 곧바로 다음 날이 된다
-    public int Money { get; private set; }
+    public int Day { get; private set; } = 1;   // 지금 며칠째. 자고 일어나면 다음 날이 된다
+    public Weekday Today => (Weekday)(1 << (Day - 1) % 7);   // 첫날은 월요일
+    public float Minute { get; private set; } = VillageDay.Start;   // 0시부터 지난 분. 새벽 1시는 25시로 센다
+    public bool HasTraded { get; private set; }   // 오늘 영업을 마쳤다. 하루에 한 번만 연다
+    public int Money { get; private set; }        // 브론즈 (Coins)
     public IReadOnlyList<string> OwnedItems => ownedItems;   // 산 물건의 id. 산 순서대로
     public LunchStock Stock { get; }           // 재료 덩어리와 썬 재료
-    public NeighborVisits Neighbors { get; }   // 마을에서 말을 건 이웃과 오늘 올 이웃
 
     public ShopProgress(int startingMoney)
     {
@@ -19,41 +23,45 @@ public class ShopProgress
             throw new ArgumentOutOfRangeException(nameof(startingMoney));
         Money = startingMoney;
         Stock = new LunchStock();
-        Neighbors = new NeighborVisits();
     }
 
     public ShopProgress(ShopSaveData data)
     {
         Day = data.day;
-        Money = data.money;
+        Minute = Math.Clamp(data.minute, VillageDay.Start, VillageDay.End);
+        HasTraded = data.traded;
+        Money = data.version < 4 ? data.money / OldMoneyPerBronze : data.money;
         ownedItems.AddRange(data.ownedItems);
         Stock = new LunchStock(data.stock);
-        Neighbors = new NeighborVisits(data);
     }
 
     public ShopSaveData ToSaveData()
     {
-        var data = new ShopSaveData
+        return new ShopSaveData
         {
             version = ShopSaveData.CurrentVersion,
             day = Day,
+            minute = Minute,
+            traded = HasTraded,
             money = Money,
             ownedItems = new List<string>(ownedItems),
             stock = Stock.ToSaveData(),
         };
-        Neighbors.WriteTo(data);
-        return data;
     }
 
     public bool Owns(string itemId) => ownedItems.Contains(itemId);
 
-    // 하루를 마친다: 번 돈을 더하고 다음 날로 넘어간다.
-    public void FinishDay(int earned)
+    // 시계가 간다. 하루의 끝(새벽 3시)에서 멈춘다.
+    public void Pass(float minutes) => Minute = Math.Min(VillageDay.End, Minute + minutes);
+
+    public void FinishTrading() => HasTraded = true;
+
+    // 자고 일어난다. wakeMinute: 일어나는 시각
+    public void StartNextDay(int wakeMinute)
     {
-        if (earned < 0)
-            throw new ArgumentOutOfRangeException(nameof(earned));
-        Money += earned;
         Day++;
+        Minute = wakeMinute;
+        HasTraded = false;
     }
 
     // 영업 중에 받은 돈

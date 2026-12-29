@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 영업 중의 남은 시간과 오늘 번 돈(오른쪽 위), 돈을 받을 때 손님 위로 떠오르는 "+920". 보여 주기만 한다. (시안 Docs/UI/정산_시안.html)
+// 지금 시각과 오늘 번 돈(오른쪽 위), 돈을 받을 때 손님 위로 떠오르는 "+92B". 보여 주기만 한다. (시안 Docs/UI/정산_시안.html)
 public class LunchHudView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -19,8 +19,9 @@ public class LunchHudView : MonoBehaviour
     [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color moneyColor = new Color(0.72f, 0.48f, 0.06f);
     [SerializeField] private Color lateColor = new Color(0.76f, 0.23f, 0.13f);
-    [Tooltip("남은 시간이 이만큼이면 붉어진다(초)")]
-    [SerializeField, Min(0f)] private float lateSeconds = 20f;                // TODO(임시)
+    [Tooltip("이 시부터 시각이 붉어진다. 자정은 24. 새벽 3시(27)까지 안 자면 늦잠을 잔다")]
+    [SerializeField, Range(6, 27)] private int lateHour = 24;                 // TODO(임시)
+    [SerializeField, Min(1)] private int moneyFontSize = 28;                  // TODO(임시)
 
     [Header("받은 돈")]
     [Tooltip("손님 머리에서 이만큼 위에서 떠오른다")]
@@ -40,7 +41,8 @@ public class LunchHudView : MonoBehaviour
         box = TempUi.CreateImage(transform, "LunchHud", position, size + Vector2.one * edge * 2f, inkColor).rectTransform;
         TempUi.CreateImage(box, "Paper", Vector2.zero, size, paperColor);
         clock = NewText(box, "Clock", new Vector2(-size.x / 4f, 0f), new Vector2(size.x / 2f, size.y), 42, inkColor);
-        money = NewText(box, "Money", new Vector2(size.x / 4f - 8f, 0f), new Vector2(size.x / 2f, size.y), 42, moneyColor);
+        money = NewText(box, "Money", new Vector2(size.x / 4f - 8f, 0f), new Vector2(size.x / 2f, size.y), moneyFontSize, moneyColor);
+        money.horizontalOverflow = HorizontalWrapMode.Overflow;
         notice = NewText(transform, "Notice", new Vector2(0f, 500f), new Vector2(1500f, 60f), 32, paperColor);
         Rim(notice, inkColor);
     }
@@ -58,19 +60,21 @@ public class LunchHudView : MonoBehaviour
 
     private void LateUpdate()
     {
-        box.gameObject.SetActive(run.IsOpen);
-        int seconds = Mathf.CeilToInt(run.SecondsLeft);
-        clock.text = seconds > 0 ? $"{seconds / 60}:{seconds % 60:00}" : GameText.Get("shop.closed");
-        clock.color = run.SecondsLeft <= lateSeconds ? lateColor : inkColor;
-        money.text = run.Ledger.Earned.ToString("N0");
+        box.gameObject.SetActive(run.IsWorking);
+        int minute = day.MinuteOfDay;
+        bool closing = run.IsOpen && !run.IsDoorOpen;   // 앉은 손님을 마저 받는 중
+        clock.text = closing ? GameText.Get("shop.closed") : $"{minute / 60 % 24}:{minute % 60:00}";
+        clock.color = closing || minute >= lateHour * 60 ? lateColor : inkColor;
+        money.text = Coins.Text(run.Ledger.Earned);
         bool showNotice = day.LoadNotice != "" && Time.timeSinceLevelLoad < noticeSeconds;
-        notice.text = showNotice ? GameText.Get(day.LoadNotice) : "";
+        notice.text = showNotice ? GameText.Get(day.LoadNotice)
+            : Time.time < day.OversleptAt + noticeSeconds ? GameText.Get("shop.overslept") : "";
     }
 
     private void OnPaid(LunchGuest guest, int amount)
     {
         Text pay = NewText(transform, "Pay", Vector2.zero, new Vector2(400f, 90f), 66, moneyColor);
-        pay.text = $"+{amount:N0}";
+        pay.text = $"+{Coins.Text(amount)}";
         Rim(pay, paperColor);
         RectTransform rect = pay.rectTransform;
         Vector2 at = view.WorldToScreenPoint(guests.HeadOf(guest));

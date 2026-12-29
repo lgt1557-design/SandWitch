@@ -5,10 +5,11 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 가게의 하루: 받은 돈을 가게의 돈에 더하고, 영업이 끝나면 저장하고, 상점을 열고, 다음 날 아침으로 넘어간다. Enter로 넘어가고 Space로 산다.
+// 가게의 하루: 시계를 흘리고, 받은 돈을 가게의 돈에 더하고, 영업이 끝나면 저장하고 상점을 연다. 자면 다음 날 아침이 된다. Enter로 넘어가고 Space로 산다.
+// 시계는 걸어 다닐 수 있는 동안만 간다. 정산과 상점에서는 멈춘다. (Docs/가게_초안.md 8장)
 // 영업 안의 일은 LunchRun이, 돈과 날짜는 ShopProgress가, 파일은 ShopSaveFile이 맡는다.
 [DefaultExecutionOrder(20)]   // LunchRun이 첫날을 연 뒤에 듣는다
-public class ShopDay : MonoBehaviour
+public class ShopDay : MonoBehaviour, IVillageClock
 {
     [SerializeField] private LunchRun run;
     [SerializeField] private TypingInput typingInput;
@@ -29,7 +30,9 @@ public class ShopDay : MonoBehaviour
     private List<ShopItem> inUse = new List<ShopItem>();   // 아침에 가지고 있던 물건. 저녁에 산 것은 다음 날부터 쓴다
 
     public ShopProgress Progress { get; private set; }
-    public int ShownDay { get; private set; }       // 지금 영업 중이거나 정산 중인 날
+    public Weekday Today => Progress.Today;
+    public int MinuteOfDay => (int)Progress.Minute;
+    public float OversleptAt { get; private set; } = float.NegativeInfinity;   // 늦잠에서 깬 때(Time.time). 화면이 알린다
     public bool IsSettling { get; private set; }
     public bool IsShopping { get; private set; }
     public bool CanGoOn => (IsSettling || IsShopping) && Time.time >= readyAt;
@@ -65,7 +68,7 @@ public class ShopDay : MonoBehaviour
         if (Progress.Stock.IsEmpty)   // 첫날이거나, 재료 준비가 생기기 전의 저장
             foreach (IngredientData item in run.Rules.Level.MeatBins.Concat(run.Rules.Level.VegetableBins))
                 Progress.Stock.Add(item, run.Rules.FirstChunks, run.Rules.FirstSlices);
-        Progress.Stock.Changed += SaveMorning;
+        Progress.Stock.Changed += SaveStock;
         StartDay();
     }
 
@@ -74,7 +77,6 @@ public class ShopDay : MonoBehaviour
 
     private void StartDay()
     {
-        ShownDay = Progress.Day;
         inUse = items.Where(item => Progress.Owns(item.Id)).ToList();
         run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip));
     }
@@ -84,12 +86,27 @@ public class ShopDay : MonoBehaviour
         run.Paid += Earn;
         run.Closed += Settle;
         typingInput.EnterPressed += OnEnter;
+        if (Progress.HasTraded)   // 정산까지 마치고 껐던 날. 다시 켜도 또 열 수 없다
+            run.StartEvening();
+    }
+
+    private void Update()
+    {
+        if (!run.IsWorking)
+            return;
+        Progress.Pass(Time.deltaTime * run.Rules.MinutesPerSecond);
+        if (Progress.Minute < VillageDay.End)
+            return;
+        if (run.IsOpen)
+            run.CloseDoor();   // 앉은 손님까지 받고 정산한 뒤에 잠든다
+        else if (!run.HandsBusy)
+            StartNextDay(true);
     }
 
     private void OnDestroy()
     {
         buyAction.Dispose();
-        Progress.Stock.Changed -= SaveMorning;
+        Progress.Stock.Changed -= SaveStock;
         if (run != null)
         {
             run.Paid -= Earn;
@@ -111,16 +128,16 @@ public class ShopDay : MonoBehaviour
         return true;
     }
 
-    // 문을 열기 전에 사고 썬 것은 바로 저장한다. 영업 중의 것은 정산 때 저장한다: 하다가 끄면 문을 열기 전으로 돌아간다.
-    private void SaveMorning()
+    // 영업 전후에 사고 썬 것은 바로 저장한다. 영업 중의 것은 정산 때 저장한다: 하다가 끄면 문을 열기 전으로 돌아간다.
+    private void SaveStock()
     {
-        if (run.IsPreparing)
+        if (!run.IsOpen)
             Save();
     }
 
     private void Settle()
     {
-        Progress.FinishDay(0);   // 번 돈은 받을 때마다 더했다
+        Progress.FinishTrading();   // 번 돈은 받을 때마다 더했다
         IsSettling = true;
         readyAt = Time.time + settleSeconds;
         Save();
@@ -139,8 +156,25 @@ public class ShopDay : MonoBehaviour
         }
         IsSettling = IsShopping = false;
         LoadNotice = "";
+        if (Progress.Minute >= VillageDay.End)
+            StartNextDay(true);
+        else
+            run.StartEvening();
+    }
+
+    // 잠자리에 들었다 (ShopBed).
+    public void Sleep() => StartNextDay(false);
+
+    // late: 새벽 3시까지 자지 않아서 늦게 일어난다
+    private void StartNextDay(bool late)
+    {
+        Progress.StartNextDay(late ? run.Rules.LateWakeMinute : VillageDay.Start);
+        if (late)
+            OversleptAt = Time.time;
+        LoadNotice = "";
         StartDay();
         run.StartMorning();
+        Save();
     }
 
     private void OnBuy()

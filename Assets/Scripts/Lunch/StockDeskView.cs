@@ -14,6 +14,7 @@ public class StockDeskView : MonoBehaviour
     [SerializeField] private CuttingBoard board;
     [SerializeField] private IngredientMarket market;
     [SerializeField] private ShopDoor door;
+    [SerializeField] private ShopBed bed;
     [SerializeField] private BinFoodLook foodLook;
     [SerializeField] private Transform player;
     [SerializeField] private Camera view;
@@ -125,8 +126,10 @@ public class StockDeskView : MonoBehaviour
             gauge.position = (Vector2)view.WorldToScreenPoint(player.position + Vector3.up * gaugeHeight);
             gaugeFill.rectTransform.sizeDelta = new Vector2(gaugeSize.x * board.Progress, gaugeSize.y);
         }
-        doorHint.text = door.IsHere ? GameText.Get(run.IsPreparing ? "prep.open" : "prep.close")
-            : run.IsPreparing ? GameText.Get("prep.go_door") : "";
+        doorHint.text = door.IsHere ? GameText.Get(door.Hint)
+            : bed.IsHere ? GameText.Get(bed.Hint)
+            : run.IsPreparing ? GameText.Get("prep.go_door")
+            : run.IsEvening ? GameText.Get("shop.go_bed") : "";
     }
 
     private void Refresh()
@@ -134,7 +137,7 @@ public class StockDeskView : MonoBehaviour
         bool cutting = shown == board;
         title.text = GameText.Get(cutting ? "prep.title" : "prep.market");
         zoneName.text = ZoneName(shown.Zone);
-        money.text = $"{GameText.Get("shop.receipt.money")}  {day.Progress.Money:N0}";
+        money.text = $"{GameText.Get("shop.receipt.money")}  {Coins.Text(day.Progress.Money)}";
         state.text = !cutting || board.Current == null ? ""
             : GameText.Get("prep.slicing", GameText.Name(board.Current.DisplayName))
               + (board.Waiting.Count > 0 ? "\n" + GameText.Get("prep.next", board.Waiting.Count) : "");
@@ -158,7 +161,7 @@ public class StockDeskView : MonoBehaviour
             cell.Chunks.text = chunks > 0 ? $"+{chunks}" : "";   // 아직 안 썬 덩어리
             cell.Slices.text = shown.Stock.SlicesOf(item).ToString();
             cell.Slices.color = board.IsLow(item) ? lowColor : Color.white;
-            cell.Price.text = cutting ? "" : market.PriceOf(item).ToString("N0");
+            cell.Price.text = cutting ? "" : Coins.Text(market.PriceOf(item));
             cell.Edge.color = item == board.Current ? nowColor : board.IsLow(item) ? lowColor : inkColor;
         }
     }

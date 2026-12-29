@@ -24,8 +24,8 @@ public class LunchLedger
         return paid + tip;
     }
 
-    // 돈은 10 단위로만 오간다
-    public static int Tidy(float amount) => Mathf.RoundToInt(amount / 10f) * 10;
+    // 돈은 브론즈 하나까지만 센다 (Coins)
+    public static int Tidy(float amount) => Mathf.RoundToInt(amount);
 
     public void Lose(int price)
     {
