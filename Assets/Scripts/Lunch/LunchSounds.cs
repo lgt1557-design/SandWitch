@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// 가게의 소리: 돈을 받음, 샌드위치를 내려놓음, 조리대 판, 영수증, 상점, 손님이 들어올 때의 문 종. 읽고 들려주기만 한다. (듣고 고른 후보 Docs/Sound/가게/듣기_가게.html)
+// 가게의 소리: 돈을 받음, 샌드위치를 내려놓음, 조리대 판, 영수증, 물건 사기, 손님이 들어올 때의 문 종. 읽고 들려주기만 한다. (듣고 고른 후보 Docs/Sound/가게/듣기_가게.html)
 public class LunchSounds : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
-    [SerializeField] private ShopDay day;
+    [SerializeField] private ItemShop itemShop;
     [SerializeField] private ReceiptView receipt;
 
     [Header("돈을 받음: 팁이 클수록 동전이 겹친다 (최대 3번, 사용자가 정함 2026-12-29)")]
@@ -32,7 +32,7 @@ public class LunchSounds : MonoBehaviour
     [SerializeField, Min(0f)] private float registerLead = 0.25f;
     [SerializeField, Range(0f, 1f)] private float receiptVolume = 1f;           // TODO(임시)
 
-    [Header("상점")]
+    [Header("물건 사기")]
     [SerializeField] private AudioClip bought;
     [SerializeField] private AudioClip refused;
     [SerializeField, Range(0f, 1f)] private float shopVolume = 1f;              // TODO(임시)
@@ -68,8 +68,8 @@ public class LunchSounds : MonoBehaviour
         run.Paid += OnPaid;
         receipt.LinePrinted += OnLine;
         receipt.CountStarted += OnCount;
-        day.Bought += OnBought;
-        day.BuyRefused += OnRefused;
+        itemShop.Bought += OnBought;
+        itemShop.Refused += OnRefused;
     }
 
     private void OnDestroy()
@@ -81,10 +81,10 @@ public class LunchSounds : MonoBehaviour
             receipt.LinePrinted -= OnLine;
             receipt.CountStarted -= OnCount;
         }
-        if (day != null)
+        if (itemShop != null)
         {
-            day.Bought -= OnBought;
-            day.BuyRefused -= OnRefused;
+            itemShop.Bought -= OnBought;
+            itemShop.Refused -= OnRefused;
         }
     }
 
@@ -151,8 +151,8 @@ public class LunchSounds : MonoBehaviour
         registerSource.PlayDelayed(Mathf.Max(0f, seconds - registerLead));
     }
 
-    private void OnBought(ShopItem item) => source.PlayOneShot(bought, shopVolume);
-    private void OnRefused(ShopItem item) => source.PlayOneShot(refused, shopVolume);
+    private void OnBought() => source.PlayOneShot(bought, shopVolume);
+    private void OnRefused() => source.PlayOneShot(refused, shopVolume);
 
     private AudioSource NewSource()
     {

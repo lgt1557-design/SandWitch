@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>팁 항아리를 마을에서 사기 시안</title><style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,%%FONT%%)}
+*{box-sizing:border-box}body{margin:0;background:#2b2320;color:#f4e9d2;font-family:Jua,sans-serif;padding:24px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:24px;margin:36px 0 4px}p,li{margin:0 0 8px;color:#d5c6aa;font-size:17px;max-width:1280px;line-height:1.5}b{font-weight:400;color:#ffd566}
+.pick{background:#ffd566;color:#3d2814;border-radius:8px;padding:2px 10px;font-size:17px;margin-left:8px}
+.bar{position:sticky;top:0;z-index:9;background:#2b2320;padding:10px 0;display:flex;gap:8px}.bar button{font:18px Jua;padding:8px 18px;border:3px solid #6b5746;border-radius:10px;background:#3d302a;color:#f4e9d2;cursor:pointer}.bar button.on{background:#ffd566;color:#3d2814;border-color:#ffd566}
+table{border-collapse:collapse;width:1280px;font-size:17px;line-height:1.45;margin:8px 0}th,td{border:1px solid #6b5746;padding:8px 12px;text-align:left;font-weight:400}th{background:#3d302a;color:#ffd566}
+.f{width:1280px;height:720px;overflow:hidden;border-radius:8px}.s{position:relative;width:1920px;height:1080px;transform:scale(.66667);transform-origin:0 0;color:#3d2814;background-size:1920px 1080px}
+.s>*{position:absolute}.box{background:#fff1cf;border:6px solid #3d2814;height:86px;top:42px;font-size:32px;display:flex;align-items:center;justify-content:center;gap:50px}
+.panel{left:0;top:0;width:495px;height:1080px;background:#784228;text-align:center}.panel>*{position:absolute}
+.paper{left:27px;top:30px;width:440px;background:#fff1cf;padding:18px 10px;font-size:26px;line-height:1.3}.paper h3{margin:0;font-size:42px;font-weight:400}.paper .sub{color:#8a6f4d}.paper .m{color:#b87a10;font-size:34px;margin-top:8px}
+.big{height:210px;margin:14px auto 6px;display:block}.nm{font-size:42px}.pr{font-size:44px;color:#b87a10;margin-top:4px}.st{font-size:28px;margin-top:8px;min-height:38px}.red{color:#c23b22}.grn{color:#407a1c}
+.co{display:inline-block;width:.95em;height:.95em;background-size:contain;vertical-align:-.12em;margin-left:2px}
+.k{width:104px;height:116px;background:#472014;border:4px solid #3a180d;color:#fff;text-align:left;font-size:26px;padding:4px 8px}.k.off{opacity:.45}.k img{position:absolute;left:32px;top:14px;height:58px}.k i{position:absolute;left:0;right:0;bottom:0;height:34px;background:#fff1cf;color:#3d2814;font-style:normal;font-size:21px;text-align:center;line-height:34px;white-space:nowrap}
+.q{width:134px;height:134px;border:4px dashed #b07a55;border-radius:10px;color:#b07a55;font-size:64px;line-height:126px}.cap{color:#e9c9a2;font-size:26px;left:0;width:495px}
+.jar{height:52px}
+</style></head><body>
+<h1>팁 항아리를 마을에서 사기</h1>
+<p>정산 뒤에 뜨던 상점 화면은 없애고, 마을에서 걸어가 삽니다. 정하신 대로 <b>왼쪽 판</b>에서 사는 것은 셋이 같고, <b>어디서 파는지</b>가 다릅니다. 마을 그림은 지금 게임의 임시 모습입니다.</p>
+<div class="bar"><button data-s="short">돈이 모자랄 때</button><button data-s="can">살 수 있을 때</button><button data-s="own">사고 난 뒤</button></div>
+<h2>A. 재료 판의 세 번째 장</h2>
+<p>재료를 사던 진열대에서 Enter를 두 번 누르면 물건이 나옵니다. <b>좋은 점</b>: 한자리에서 다 삽니다. <b>아쉬운 점</b>: 넘겨 보기 전에는 파는 줄 모르고, 큰맘 먹고 사는 물건이 햄 한 덩어리처럼 보입니다.</p>
+<div class="f"><div class="s" id="A"></div></div>
+<h2>B. 진열대에 항아리가 놓여 있다<span class="pick">추천</span></h2>
+<p>진열대의 오른쪽은 재료, 왼쪽은 물건입니다. 왼쪽 앞에 서면 물건 판이 나옵니다. <b>좋은 점</b>: 재료를 사러 갈 때마다 항아리가 보여서 돈을 모을 목표가 됩니다. 언제든 살 수 있습니다. <b>아쉬운 점</b>: 진열대가 좁아 물건은 두세 개까지만 놓입니다. 항아리 3D 모델이 하나 필요합니다.</p>
+<div class="f"><div class="s" id="B"></div></div>
+<h2>C. 행상인 마르타가 판다</h2>
+<p>월요일과 목요일에만 오는 마르타의 짐 앞에서 삽니다. 물건을 여기서만 팝니다. <b>좋은 점</b>: 마르타가 오는 날이 기다려지고, 이웃과 엮입니다. <b>아쉬운 점</b>: 돈을 다 모아도 나흘까지 기다릴 수 있고, 마르타가 있는 9시부터 18시 사이에 가야 합니다.</p>
+<div class="f"><div class="s" id="C"></div></div>
+<h2>한눈에 보기</h2>
+<table><tr><th></th><th>A. 세 번째 장</th><th>B. 진열대에 놓기</th><th>C. 마르타</th></tr>
+<tr><td>살 수 있는 때</td><td>언제나</td><td>언제나</td><td>월, 목 9시~18시</td></tr>
+<tr><td>파는 줄 아는 방법</td><td>판을 넘겨 봐야</td><td>지나가다 보인다</td><td>마르타를 만나야</td></tr>
+<tr><td>사는 키</td><td>Q (첫 칸)</td><td>Space (지금 상점과 같음)</td><td>Space (E는 말 걸기)</td></tr>
+<tr><td>물건이 늘면</td><td>12개까지</td><td>두세 개, 그 뒤로는 바꿔 놓기</td><td>올 때마다 다른 물건을 들고 올 수 있다</td></tr></table>
+<p>셋 다 그대로인 것: 값 1골드 50실버(임시), 산 물건은 <b>다음 날부터</b> 씁니다.</p>
+<script>
+const C={g:'%%GOLD%%',s:'%%SILVER%%',b:'%%BRONZE%%'},JAR='%%JAR%%',BG={A:'%%BGA%%',B:'%%BGB%%',C:'%%BGC%%'};
+const coin=t=>t.replace(/(\d+)([gsb])/g,(_,n,c)=>`${n}<span class="co" style="background-image:url(${C[c]})"></span>`);
+const S={short:{m:'62s 88b',t:`<span class="red">${coin('87s 12b')} 더 모으면 살 수 있어요</span>`},can:{m:'1g 62s 10b',t:0},own:{m:'12s 10b',t:'<span class="grn">샀어요! 내일부터 써요</span>'}};
+const rows=['QWER','ASDF','ZXCV'];
+function item(s,key){return `<img class="big" src="${JAR}"><div class="nm">팁 항아리</div><div class="sub">빨리 준 팁이 두 배</div><div class="pr">${coin('1g 50s')}</div><div class="st">${S[s].t||key+'를 눌러 사기'}</div>`}
+function panel(id,s){
+ const head=(t,u)=>`<h3>${t}</h3><div class="sub">${u}</div><div class="m">가진 돈 ${coin(S[s].m)}</div>`;
+ if(id=='A'){let g='';rows.forEach((r,y)=>[...r].forEach((c,x)=>{const on=!x&&!y;g+=`<div class="k ${on?'':'off'}" style="left:${12+y*18+x*110}px;top:${687+y*126}px">${c}${on?`<img src="${JAR}"><i>${s=='own'?'샀어요':coin('1g 50s')}</i>`:''}</div>`}));
+  return `<div class="paper" style="height:630px">${head('재료 상점','물건')}${item(s,'Q')}<div style="margin-top:4px">Enter를 눌러 고기와 치즈</div></div>${g}`}
+ return `<div class="paper" style="height:650px">${head(id=='B'?'물건':'마르타의 짐',id=='B'?'가게에 두는 물건':'월요일과 목요일에만 와요')}${item(s,'Space')}</div><div class="cap" style="top:730px">다음 물건</div>`+[0,1,2].map(i=>`<div class="q" style="left:${32+i*149}px;top:785px">?</div>`).join('')}
+function draw(s){for(const id of 'ABC'){const el=document.getElementById(id);el.style.backgroundImage=`url(${BG[id]})`;
+ el.innerHTML=(id=='B'&&s!='own'?`<img class="jar" src="${JAR}" style="left:1160px;top:322px">`:'')+`<div class="box" style="left:534px;width:302px">기다리는 손님 1명</div><div class="box" style="left:1494px;width:382px;gap:30px">13:22<span style="color:#b87a10;font-size:26px">${coin(S[s].m)}</span></div><div class="panel">${panel(id,s)}</div>`}
+ document.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s==s))}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>draw(b.dataset.s));draw(location.hash.slice(1)||'can');
+</script></body></html>

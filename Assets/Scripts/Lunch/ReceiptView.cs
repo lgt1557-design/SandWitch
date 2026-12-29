@@ -64,7 +64,7 @@ public class ReceiptView : MonoBehaviour
         }
         if (!day.IsSettling)
             return;
-        hint.text = day.CanGoOn ? GameText.Get(day.HasShop ? "shop.enter" : "shop.next") : "";
+        hint.text = day.CanGoOn ? GameText.Get("shop.next") : "";
         warning.text = day.CanGoOn && day.SaveFailed ? GameText.Get("shop.save.failed") : "";
     }
 

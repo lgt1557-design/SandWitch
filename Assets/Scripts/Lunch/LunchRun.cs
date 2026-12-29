@@ -31,7 +31,7 @@ public class LunchRun : MonoBehaviour
     public IReadOnlyList<OrderUnlock> OpenOrders { get; private set; }   // 오늘 들어오는 주문. ShopDay가 아침마다 준다
     public bool IsPreparing { get; private set; }     // 오늘 문을 열기 전. 걸어 다니며 재료를 준비한다
     public bool IsEvening { get; private set; }       // 정산까지 마친 뒤. 하루에 한 번만 열므로 준비하거나 잘 수 있을 뿐이다
-    public bool IsWorking => IsPreparing || IsOpen || IsEvening;   // 걸어 다닐 수 있는 동안. 정산과 상점이 아니다
+    public bool IsWorking => IsPreparing || IsOpen || IsEvening;   // 걸어 다닐 수 있는 동안. 정산이 아니다
     public bool IsDoorOpen { get; private set; }      // 새 손님이 온다
     public bool HandsBusy { get; set; }               // 재료를 썰고 있어서 걷지 못한다. 도마가 정한다
     public GuestQueue Guests { get; private set; }

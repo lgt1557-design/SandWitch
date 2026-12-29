@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 상점에서 파는 물건 하나. 게임 중에 안 바뀐다. 이름과 설명은 번역표의 shop.item.{id}.name / .text 에 있다.
+// 마을에서 파는 물건 하나(ItemShop). 게임 중에 안 바뀐다. 이름과 설명은 번역표의 shop.item.{id}.name / .text 에 있다.
 [CreateAssetMenu(menuName = "SandWitch/Shop Item")]
 public class ShopItem : ScriptableObject
 {

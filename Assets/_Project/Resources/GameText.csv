@@ -384,8 +384,9 @@ shop.save.restored,저장 파일에 문제가 있어서 바로 앞의 저장을 
 shop.save.broken,저장 파일을 읽을 수 없어서 처음부터 시작해요. 원래 파일은 지우지 않고 남겨 뒀어요.,"The save file could not be read, so the shop starts over. The old file was kept."
 shop.save.locked,저장 파일을 지금 열 수 없어요. 이번에는 저장하지 않아요.,The save file is in use. This time nothing will be saved.
 shop.save.failed,저장하지 못했어요.,Could not save.
-shop.title,상점,Shop
-shop.enter,<b>Enter</b>를 눌러 상점으로,Press <b>Enter</b> to visit the shop
+shop.title,물건,Goods
+shop.subtitle,가게에 두는 물건,For your shop
+shop.later,다음 물건,Coming later
 shop.buy,<b>Space</b>를 눌러 사기,Press <b>Space</b> to buy
 shop.short,{0} 더 모으면 살 수 있어요,{0} more to go
 shop.bought,샀어요! 내일부터 써요,Yours! Ready tomorrow

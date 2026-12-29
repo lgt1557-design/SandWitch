@@ -23,7 +23,7 @@ public class CounterSpot : MonoBehaviour
     {
         bool newDay = run.IsPreparing && !wasMorning;
         wasMorning = run.IsPreparing;
-        player.enabled = run.IsWorking && !run.HandsBusy;   // 정산과 상점에서, 그리고 재료를 써는 동안에는 걷지 않는다
+        player.enabled = run.IsWorking && !run.HandsBusy;   // 정산에서, 그리고 재료를 써는 동안에는 걷지 않는다
         if (!run.IsWorking)
             return;
         if (newDay)

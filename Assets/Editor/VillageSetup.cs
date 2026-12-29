@@ -101,6 +101,19 @@ public static class VillageSetup
         var talk = village.GetComponent<VillageTalk>();
         Link(talk, ("village", village), ("player", player));
 
+        // 물건을 파는 자리와 진열대 위의 팁 항아리
+        var itemShop = Object.FindFirstObjectByType<ItemShop>();
+        if (itemShop == null)
+            itemShop = NewObject("ItemShop", market.transform.parent).AddComponent<ItemShop>();
+        itemShop.transform.position = VillageAt + new Vector3(3.9f, 0.05f, 3f);
+        Link(itemShop, ("run", run), ("day", day), ("player", player));
+        Transform scenery = village.transform.Find("Scenery_Temp");
+        Transform jar = scenery.Find("Shelf_TipJar");
+        if (jar == null)
+            jar = BuildTipJar(scenery);
+        var itemPanel = Object.FindFirstObjectByType<ItemShopView>();
+        Link(itemPanel, ("shop", itemShop), ("day", day), ("onShelf", jar.gameObject));
+
         // 가게의 문은 손님이 드나드는 두 곳. 벽에 닿기 전에 누를 수 있게 문에서 안쪽으로 들어온 자리다
         Transform shop = counter.transform.parent;
         Transform right = Spot(shop, "VillageDoor_Right", new Vector3(-8.3f, 0.05f, -24.2f), 0f);
@@ -117,7 +130,7 @@ public static class VillageSetup
         string art = AssetDatabase.FindAssets("t:UiArt").Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault();
         Link(talkView, ("talk", talk), ("view", villageCamera), ("font", font), ("art", AssetDatabase.LoadAssetAtPath<UiArt>(art)));
         var tripView = View<VillageTripView>(hud.transform, true);
-        Link(tripView, ("trip", trip), ("run", run), ("stockPanel", stockPanel), ("font", font));
+        Link(tripView, ("trip", trip), ("run", run), ("stockPanel", stockPanel), ("itemPanel", itemPanel), ("font", font));
 
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[마을] 씬에 넣었습니다. 씬을 저장하세요.");
@@ -230,7 +243,7 @@ public static class VillageSetup
         well.center = Vector3.up;
         well.radius = 1.21f;
         well.height = 5f;
-        var stall = Model("Prop_Stall", 5.6f, 4.2f).AddComponent<BoxCollider>();   // 앞에 서면 재료를 산다 (IngredientMarket)
+        var stall = Model("Prop_Stall", 5.6f, 4.2f).AddComponent<BoxCollider>();   // 오른쪽 앞에 서면 재료를(IngredientMarket), 왼쪽 앞에 서면 물건을 산다(ItemShop)
         stall.center = new Vector3(0f, 1f, 0.4f);
         stall.size = new Vector3(5.52f, 2f, 1.94f);
 
@@ -290,6 +303,17 @@ public static class VillageSetup
             box.transform.localPosition = new Vector3(x, 2f, z);
             box.size = new Vector3(wide, 4f, deep);
         }
+    }
+
+    // TODO(임시): 팁 항아리 모형이 생기면 바꾼다
+    private static Transform BuildTipJar(Transform scenery)
+    {
+        Transform jar = Group(scenery, "Shelf_TipJar");
+        jar.localPosition = new Vector3(3.75f, 0.95f, 4.15f);
+        Shape(jar, PrimitiveType.Cylinder, "Coins", new Vector3(0f, 0.17f, 0f), new Vector3(0.46f, 0.17f, 0.46f), new Color(1f, 0.83f, 0.4f), false);
+        Shape(jar, PrimitiveType.Cylinder, "Glass", new Vector3(0f, 0.41f, 0f), new Vector3(0.46f, 0.07f, 0.46f), new Color(0.82f, 0.9f, 0.89f), false);
+        Shape(jar, PrimitiveType.Cylinder, "Lid", new Vector3(0f, 0.53f, 0f), new Vector3(0.38f, 0.05f, 0.38f), new Color(0.67f, 0.45f, 0.23f), false);
+        return jar;
     }
 
     // solid: 지나갈 수 없다

@@ -9,12 +9,13 @@ public class VillageTripView : MonoBehaviour
     [SerializeField] private VillageTrip trip;
     [SerializeField] private LunchRun run;
     [SerializeField] private StockDeskView stockPanel;
+    [SerializeField] private ItemShopView itemPanel;
     [SerializeField] private Font font;
 
     [Header("모양 (화면 가운데가 0)")]
     [Tooltip("문 자리에서 안내까지의 높이(m)")]
     [SerializeField, Min(0f)] private float hintHeight = 3.1f;                   // TODO(임시)
-    [Tooltip("기다리는 손님 수가 뜨는 자리. 가게에서는 여는 버튼이 있는 곳이다. 재료 판이 나오면 그만큼 비켜난다")]
+    [Tooltip("기다리는 손님 수가 뜨는 자리. 가게에서는 여는 버튼이 있는 곳이다. 재료 판이나 물건 판이 나오면 그만큼 비켜난다")]
     [SerializeField] private Vector2 waitingAt = new Vector2(-770f, 455f);       // TODO(임시)
     [SerializeField] private Vector2 waitingSize = new Vector2(290f, 74f);       // TODO(임시)
     [SerializeField, Min(0f)] private float edge = 6f;                           // TODO(임시)
@@ -58,7 +59,7 @@ public class VillageTripView : MonoBehaviour
         waitingBox.gameObject.SetActive(trip.IsOut && run.IsOpen);
         if (!waitingBox.gameObject.activeSelf)
             return;
-        waitingBox.anchoredPosition = waitingAt + Vector2.right * stockPanel.Reach;
+        waitingBox.anchoredPosition = waitingAt + Vector2.right * Mathf.Max(stockPanel.Reach, itemPanel.Reach);
         waiting.text = GameText.Get("town.waiting", run.Guests.Waiting.Count + run.Guests.Ready.Count);
         waiting.color = run.Guests.Waiting.Any(guest => guest.Patience < run.UrgentPatience) ? urgentColor : inkColor;
     }
