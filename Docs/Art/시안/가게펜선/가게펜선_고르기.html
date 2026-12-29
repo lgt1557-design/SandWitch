@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>가게 펜 선 시안</title>
+<style>body{margin:0;background:#f3ede1;color:#2b211a;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1280px;margin:auto;padding:24px}h1{margin:0 0 4px;font-size:27px}h2{margin:34px 0 8px;font-size:20px}
+.b{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}button{font:inherit;font-weight:700;padding:9px 18px;border:2px solid #4a3425;border-radius:8px;background:#fff;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#4a3425;color:#fff}
+img{display:block;width:100%;border-radius:8px}.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.c{height:340px;border-radius:8px;background-size:1920px;background-position:-960px -240px}p{margin:6px 0}table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #d9ccb6;padding:8px 12px;text-align:left;vertical-align:top}</style>
+<main><h1>가게를 펜 선 그림체로: 세 가지 시안</h1><p>모양과 배치는 지금과 같고, 색 그림과 명암만 바꿨습니다. 버튼이나 숫자 키 1~4로 바꿔 보세요.</p>
+<div class="b"><button data-n="지금">1 지금</button><button data-n="A">2 A 차분하게 (추천)</button><button data-n="B">3 B 숲처럼 진하게</button><button data-n="C">4 C 어두운 바닥</button></div>
+<img id="v" alt="게임 카메라에서 본 가게"><p id="t"></p>
+<h2>게임에서 보이는 크기 그대로</h2><div class="g"><div><b>지금</b><div class="c" style="background-image:url(가게_지금.jpg)"></div></div><div><b>A</b><div class="c" style="background-image:url(가게_A.jpg)"></div></div><div><b>B</b><div class="c" style="background-image:url(가게_B.jpg)"></div></div><div><b>C</b><div class="c" style="background-image:url(가게_C.jpg)"></div></div></div>
+<h2>세 가지의 차이</h2><table><tr><th><th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A 차분하게</b><br>선이 적고 이음새는 갈색<td>손님과 음식이 먼저 보임. 지금 가게의 밝은 느낌이 남음<td>숲보다 선이 옅어 보임</tr>
+<tr><td><b>B 숲처럼 진하게</b><br>선이 많고 이음새도 검정<td>펜 선 느낌이 가장 강함<td>바닥이 손님만큼 눈에 띔. 멀리서는 줄무늬처럼 보임</tr>
+<tr><td><b>C 어두운 바닥</b><br>선은 A와 같고 바닥만 진하게<td>손님이 가장 또렷함. 아늑한 느낌<td>탁자가 바닥에 묻힘. 가게가 어두워짐</tr></table>
+<h2>그림체 기준 화면 (숲)</h2><img src="../숲배경/환한숲_적용_4라운드.png" alt="숲 스테이지">
+<p>Blender로 그린 예상 모습이라 Unity에서는 색이 조금 다를 수 있습니다. 주인공과 등불은 넣지 않았습니다.</p></main>
+<script>const T={지금:'얼룩진 바닥, 부드러운 그늘. 가게에는 외곽선이 없어 손님만 다른 그림처럼 보입니다.',A:'판자마다 짧은 선 한둘. 바닥은 뒤로 물러나고 손님이 앞에 보입니다.',B:'숲의 나무와 비슷한 양의 선. 이음새까지 검은색입니다.',C:'선은 A와 같고 마루와 돌바닥의 색만 어둡습니다.'},b=[...document.querySelectorAll('button')];function s(n){v.src='가게_'+n+'.jpg';t.textContent=T[n];b.forEach(x=>x.setAttribute('aria-pressed',x.dataset.n==n))}b.forEach(x=>x.onclick=()=>s(x.dataset.n));onkeydown=e=>b[e.key-1]&&s(b[e.key-1].dataset.n);s('A')</script></html>
