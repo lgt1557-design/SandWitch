@@ -68,6 +68,11 @@ def shop_C(b, c, r):      # 박공이 앞을 보는 지붕
         for x in (1.95, 3.0): b.box(s*x, f/2, H-.05, .17, .1, max(.1, top-H-.1-k*x), TIM2)
     b.box(0, f/2, 4.2, 2.9, .1, .15, TIM2); b.box(0, f/2, 4.3, .17, .1, 1.3, TIM2); c.box(0, .4-D/2, top+.1, .2, D+.04, .12, ROOF, .85); chimney(c, -2.5, -3.2, 4.2, 5.5)
     return dict(sign=(0, .2, 3.58, 8), lamps=((-1.24, 1.95), (1.24, 1.95)))
+def house(b, c, r, w, roof, pl, cur, door, wins, a=37, depth=4.8):      # 이웃집. 마을 카메라에서 옆벽이 보이므로 옆에도 나무 뼈대를 댄다
+    wall(b, w, door, wins, pl, cur); roof_side(b, c, r, w, roof, pl); chimney(c, w*.25, -1.4, 3.4, 5.0); m, k = -depth/2, math.tan(math.radians(a))
+    for s in (-1, 1):
+        x = s*(w/2-.02); b.box(x, -depth+.17, 0, .12, .34, H, TIM, 1.06); b.box(x, m, .98, .09, depth, .15, TIM2, 1.04); b.box(x, m, .2, .1, .19, H+1.35, TIM2)
+HOUSES = {'HouseL': (5.6, 'SLATE', 'BFB396', '8A4B3A', -.9, (1.35,)), 'HouseR': (6, '8F4A38', 'A9B0AA', 'C09A4A', .9, (-1.35,))}      # 마을 왼쪽(푸른 지붕)과 오른쪽(붉은 지붕)
 FRONT = {'A': shop_A, 'B': shop_B, 'C': shop_C}
 
 # ---------------- 바닥 셋. 돌 하나하나를 낮은 판으로 만든다. 옆면이 이음새(갈색)로 칠해진다 ----------------
