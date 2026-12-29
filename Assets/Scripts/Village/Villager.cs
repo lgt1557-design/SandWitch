@@ -6,7 +6,7 @@ using UnityEngine;
 public class Villager : MonoBehaviour
 {
     [SerializeField] private VillagerData data;
-    [Tooltip("1초에 걷는 거리(m). TODO(임시): 마을 크기가 정해지면 조정")]
+    [Tooltip("1초에 걷는 거리(m). 2면 30m 광장을 15초(게임 속 15분)에 건너, 다음 줄 전에 넉넉히 도착하면서 서두르지 않아 보인다")]
     [SerializeField, Min(0.1f)] private float walkSpeed = 2f;
 
     private readonly Queue<Vector3> path = new Queue<Vector3>();

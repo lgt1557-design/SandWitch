@@ -5,7 +5,7 @@ using UnityEngine;
 // 시계는 밖에서 받는다. 돈, 날짜, 이야기는 모른다.
 public class Village : MonoBehaviour
 {
-    [Tooltip("시계가 한 번에 이보다 많이(게임 속 분) 가면 건너뛴 것으로 보고, 걷지 않고 그 자리에 바로 선다. TODO(임시)")]
+    [Tooltip("시계가 한 번에 이보다 많이(게임 속 분) 가면 건너뛴 것으로 보고, 걷지 않고 그 자리에 바로 선다. 10이면 시계가 10분씩 넘어가도 걷고, 가게를 마치고 나온 때는 바로 선다")]
     [SerializeField, Min(1)] private int skipMinutes = 10;
 
     private readonly Dictionary<string, VillagePlace> places = new Dictionary<string, VillagePlace>();
