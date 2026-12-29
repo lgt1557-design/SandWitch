@@ -1,0 +1,134 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+// 재료 준비를 씬에 넣고(메뉴 Sandwich > 재료 준비를 씬에 넣기), 규칙이 기획대로인지 확인한다(메뉴 Sandwich > 재료 준비 검사). 게임 중에는 쓰이지 않는다.
+public static class StockDeskSetup
+{
+    private const string RulesPath = "Assets/_Project/Data/Lunch/LunchRules.asset";
+    private const string LookPath = "Assets/_Project/Data/BinFoodLook.asset";
+    private const int Orders = 400;
+
+    // Lunch 씬을 열고 한 번 누른다. 이미 있는 것은 다시 만들지 않고 연결만 고친다. 자리는 임시라 씬에서 옮기면 된다.
+    [MenuItem("Sandwich/재료 준비를 씬에 넣기")]
+    private static void AddToScene()
+    {
+        var run = Object.FindFirstObjectByType<LunchRun>();
+        var hud = Object.FindFirstObjectByType<LunchHudView>();
+        var counter = Object.FindFirstObjectByType<CounterSpot>();
+        if (run == null || hud == null || counter == null)
+        {
+            Debug.LogError("[재료 준비] Lunch 씬을 먼저 열어 주세요.");
+            return;
+        }
+        var day = Object.FindFirstObjectByType<ShopDay>();
+        var input = Object.FindFirstObjectByType<TypingInput>();
+        var player = Object.FindFirstObjectByType<PlayerMover>();
+        Transform shop = counter.transform.parent;
+
+        // 화면의 왼쪽이 x가 커지는 쪽이다. 도마는 조리대 왼쪽의 탁자 앞, 상점은 조리대의 오른쪽
+        var board = Place<CuttingBoard>(shop, "CuttingBoard", new Vector3(-11.6f, 0.05f, -15.1f));
+        var market = Place<IngredientMarket>(shop, "IngredientMarket", new Vector3(-16.6f, 0.05f, -15.1f));
+        var door = Place<ShopDoor>(shop, "ShopDoor", new Vector3(-19.4f, 0.05f, -21.6f));
+        foreach (StockDesk desk in new StockDesk[] { board, market })
+            Link(desk, ("run", run), ("day", day), ("typingInput", input), ("player", player));
+        Link(door, ("run", run), ("player", player));
+
+        var view = Object.FindFirstObjectByType<StockDeskView>();
+        if (view == null)
+        {
+            // 화면 전체를 덮는 빈 자리. 남은 시간 화면(LunchHudView)의 바로 뒤에 그린다
+            var go = new GameObject("StockDeskView", typeof(RectTransform));
+            Undo.RegisterCreatedObjectUndo(go, "재료 준비");
+            go.transform.SetParent(hud.transform.parent, false);
+            go.transform.SetSiblingIndex(hud.transform.GetSiblingIndex());
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            view = go.AddComponent<StockDeskView>();
+        }
+        using var from = new SerializedObject(hud);
+        Link(view, ("run", run), ("day", day), ("board", board), ("market", market), ("door", door), ("player", player.transform),
+             ("foodLook", AssetDatabase.LoadAssetAtPath<BinFoodLook>(LookPath)),
+             ("font", from.FindProperty("font").objectReferenceValue), ("view", from.FindProperty("view").objectReferenceValue));
+        EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
+        Debug.Log("[재료 준비] 씬에 넣었습니다. 씬을 저장하세요.");
+    }
+
+    private static T Place<T>(Transform parent, string objectName, Vector3 position) where T : Component
+    {
+        var found = Object.FindFirstObjectByType<T>();
+        if (found != null)
+            return found;
+        var go = new GameObject(objectName);
+        Undo.RegisterCreatedObjectUndo(go, "재료 준비");
+        go.transform.SetParent(parent, false);
+        go.transform.position = position;
+        return go.AddComponent<T>();
+    }
+
+    private static void Link(Object target, params (string field, Object value)[] links)
+    {
+        using var edit = new SerializedObject(target);
+        foreach ((string field, Object value) in links)
+        {
+            if (value == null)
+                Debug.LogError($"[재료 준비] {target.name}의 {field}에 넣을 것을 찾지 못했습니다.");
+            edit.FindProperty(field).objectReferenceValue = value;
+        }
+        edit.ApplyModifiedProperties();
+    }
+
+    [MenuItem("Sandwich/재료 준비 검사")]
+    private static void Check()
+    {
+        var rules = AssetDatabase.LoadAssetAtPath<LunchRules>(RulesPath);
+        List<IngredientData> items = rules.Level.MeatBins.Concat(rules.Level.VegetableBins).ToList();
+        int failed = 0;
+        void Expect(bool right, string rule)
+        {
+            if (right)
+                return;
+            failed++;
+            Debug.LogError($"[재료 검사] 틀림: {rule}");
+        }
+        LunchStock StockOf(System.Func<IngredientData, int> slices)
+        {
+            var stock = new LunchStock();
+            foreach (IngredientData item in items)
+                stock.Add(item, 1, slices(item));
+            return stock;
+        }
+
+        Expect(items.Select(item => item.Id).Distinct().Count() == items.Count, "재료마다 id가 다르다");
+
+        LunchStock some = StockOf(_ => 5);
+        Expect(some.TrySlice(items[0], 30) && some.SlicesOf(items[0]) == 35 && some.ChunksOf(items[0]) == 0, "덩어리 하나가 30장이 된다");
+        Expect(!some.TrySlice(items[0], 30) && some.SlicesOf(items[0]) == 35, "덩어리가 없으면 썰 수 없다");
+        var saved = new ShopProgress(new ShopSaveData { version = 3, day = 1, stock = some.ToSaveData() });
+        Expect(saved.Stock.SlicesOf(items[0]) == 35 && saved.Stock.ChunksOf(items[1]) == 1, "저장했다 읽어도 재료가 그대로다");
+
+        // 재료가 넉넉하면 물과 빵이 나오지 않고, 다 쓸 때까지 시켜도 있는 것보다 많이 시키지 않는다
+        LunchStock plenty = StockOf(_ => 100000);
+        var orders = new LunchOrders(rules, plenty);
+        Expect(Enumerable.Range(0, Orders).All(_ => !orders.Next(0).IsBread), "재료가 넉넉하면 물과 빵을 시키지 않는다");
+
+        LunchStock day = StockOf(_ => rules.FirstSlices);
+        orders = new LunchOrders(rules, day);
+        List<LunchGuest> guests = Enumerable.Range(0, Orders).Select(_ => orders.Next(0)).ToList();
+        int made = guests.TakeWhile(guest => !guest.IsBread).Count();
+        Expect(items.All(item => day.FreeOf(item) >= 0), "있는 재료보다 많이 시키지 않는다");
+        Expect(guests.Last().IsBread, "재료가 다 떨어지면 물과 빵을 시킨다");
+        LunchGuest first = guests[0];
+        int before = day.FreeOf(first.Order.Amounts.Keys.First());
+        day.Release(first.Order.Amounts);
+        Expect(day.FreeOf(first.Order.Amounts.Keys.First()) > before, "떠난 손님의 재료는 돌아온다");
+
+        orders = new LunchOrders(rules, StockOf(_ => 0));
+        Expect(orders.Next(0).IsBread, "썬 것이 없으면 물과 빵이다");
+        Debug.Log($"[재료 검사] 틀림 {failed}개. 썬 것 {rules.FirstSlices}장씩이면 첫 물과 빵까지 주문 {made}개");
+    }
+}

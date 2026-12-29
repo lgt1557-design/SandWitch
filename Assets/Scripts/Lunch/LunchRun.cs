@@ -25,11 +25,17 @@ public class LunchRun : MonoBehaviour
     private ZoneType stopped = ZoneType.Meat;   // 조리대에서 떨어져 있는 동안, 돌아오면 이어서 할 조리대
 
     public bool AtCounter { get; private set; }   // 조리대 앞에 서 있나. 떨어져 있어도 손님은 오고 인내심은 닳는다
+    public LunchRules Rules => rules;
+    public LunchStock Stock { get; private set; }     // 가게의 재료. ShopDay가 아침마다 준다
+    public bool IsPreparing { get; private set; }     // 문을 열기 전. 시간이 흐르지 않고, 걸어 다니며 재료를 준비한다
+    public bool IsWorking => IsPreparing || IsOpen;   // 가게에서 걸어 다닐 수 있는 동안. 정산과 상점이 아니다
+    public bool IsDoorOpen => IsOpen && SecondsLeft > 0f;
+    public bool HandsBusy { get; set; }               // 재료를 썰고 있어서 걷지 못한다. 도마가 정한다
     public GuestQueue Guests { get; private set; }
     public LunchLedger Ledger { get; private set; }
     public bool IsOpen { get; private set; }          // 영업 중. 문을 닫고 앉은 손님을 마저 받는 동안도 참
     public float SecondsLeft { get; private set; }    // 문을 닫을 때까지
-    public float ExtraTip { get; set; }               // 산 물건이 팁의 최대 비율에 더하는 만큼. ShopDay가 정한다
+    public float ExtraTip { get; private set; }       // 산 물건이 팁의 최대 비율에 더하는 만큼
     public float UrgentPatience => rules.UrgentPatience;
 
     public event Action<LunchGuest, int> Paid;   // 샌드위치를 받은 손님이 낸 돈 (팁까지)
@@ -57,8 +63,10 @@ public class LunchRun : MonoBehaviour
         controller.ZoneSubmitted += CountKeys;
         line.SandwichCompleted += OnSandwichCompleted;
         typingInput.enabled = true;
+        controller.AmountText = item => Stock.SlicesOf(item).ToString();
+        controller.HandsOff = true;   // 문을 열기 전에는 만들 것이 없다
         music.StartWith(startTrack);
-        IsOpen = true;
+        IsPreparing = true;
     }
 
     // 조리대 앞에 섰다: 하던 데서 이어 만든다. 자리는 CounterSpot이 본다.
@@ -85,15 +93,37 @@ public class LunchRun : MonoBehaviour
             controller.EnterZone(ZoneType.Meat);
     }
 
-    // 다음 날의 문을 연다. 씬은 그대로 쓴다.
-    public void OpenShop()
+    // 오늘 쓸 재료와 산 물건의 효과. 하루를 시작할 때마다 ShopDay가 알려 준다.
+    public void SetDay(LunchStock stock, float extraTip)
+    {
+        if (Stock != null)
+            Stock.Changed -= controller.RedrawGrid;
+        Stock = stock;
+        Stock.Changed += controller.RedrawGrid;
+        ExtraTip = extraTip;
+    }
+
+    // 다음 날 아침. 씬은 그대로 쓴다. 문은 플레이어가 연다 (ShopDoor).
+    public void StartMorning()
     {
         ResetDay();
         line.StartNewDay();
         controller.StartNewDay();
+        controller.HandsOff = true;
         StartFromMeat();
-        IsOpen = true;
+        IsPreparing = true;
     }
+
+    public void OpenShop()
+    {
+        IsPreparing = false;
+        IsOpen = true;
+        controller.HandsOff = false;
+        Guests.OpenDoor(Stock);
+    }
+
+    // 시간이 남았어도 문을 닫는다. 앉은 손님까지는 받는다.
+    public void CloseDoor() => SecondsLeft = 0f;
 
     private void OnDestroy()
     {
@@ -101,10 +131,14 @@ public class LunchRun : MonoBehaviour
             line.SandwichCompleted -= OnSandwichCompleted;
         if (controller != null)
             controller.ZoneSubmitted -= CountKeys;
+        if (Stock != null)
+            Stock.Changed -= controller.RedrawGrid;
     }
 
     private void Update()
     {
+        if (IsWorking)
+            counterFlip.Show(AtCounter ? controller.CurrentZone : stopped);
         if (!IsOpen)
             return;
         SecondsLeft = Mathf.Max(0f, SecondsLeft - Time.deltaTime);
@@ -114,7 +148,6 @@ public class LunchRun : MonoBehaviour
         if (Guests.Front != null && Guests.Front.IsFedUp)
             LoseFront();
         TakeOrder();
-        counterFlip.Show(AtCounter ? controller.CurrentZone : stopped);
         CloseIfDone();
     }
 
@@ -148,6 +181,7 @@ public class LunchRun : MonoBehaviour
         StartFromMeat();
         controller.WaitsForFirstKey = true;   // 떠난 손님의 것을 확정하려던 Enter로 빈 샌드위치가 나가지 않게
         forgiveUntil = Time.time + rules.ForgiveSeconds;
+        Stock.Release(ordered.Order.Amounts);
         Ledger.Lose(ordered.Price);
         ordered = null;
         Guests.ReleaseFront();
@@ -173,6 +207,7 @@ public class LunchRun : MonoBehaviour
 
     private void OnSandwichCompleted(SandwichResult result)
     {
+        Stock.Use(ordered.Order.Amounts);
         Guests.FinishFront(requiredKeys > 0 ? (float)rightKeys / requiredKeys : 1f);
         ordered = null;
         TakeOrder();   // 다음 Update를 기다리면 Enter 바로 뒤에 친 재료 키가 사라진다
@@ -181,7 +216,7 @@ public class LunchRun : MonoBehaviour
     // 만들어 둔 샌드위치를 손님 앞에 내려놓았다. 들고 가는 일은 Waiter가 한다.
     public void Serve(LunchGuest guest)
     {
-        int paid = Ledger.Serve(guest.Price, guest.Right, (rules.MaxTip + ExtraTip) * guest.Patience);
+        int paid = Ledger.Serve(guest.Price, guest.Right, guest.IsBread ? 0f : (rules.MaxTip + ExtraTip) * guest.Patience);
         Guests.Serve(guest);
         Paid?.Invoke(guest, paid);
         CloseIfDone();

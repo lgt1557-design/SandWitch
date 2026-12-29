@@ -43,7 +43,7 @@ public class CounterPanel : MonoBehaviour
     // 통의 글자(LateUpdate)보다 먼저 움직인다
     private void Update()
     {
-        slid = Mathf.MoveTowards(slid, run.IsOpen && run.AtCounter ? 1f : 0f, Time.deltaTime / slideSeconds);
+        slid = Mathf.MoveTowards(slid, run.IsWorking && run.AtCounter ? 1f : 0f, Time.deltaTime / slideSeconds);
         Place();
     }
 

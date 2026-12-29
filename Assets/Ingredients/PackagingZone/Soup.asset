@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abb1f3400a0a0f94dada021a5a92a4d1, type: 3}
   m_Name: Soup
   m_EditorClassIdentifier: Assembly-CSharp::IngredientData
+  id: soup
   displayName: "\uC218\uD504"
   category: 5
   icon: {fileID: 0}

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 // 가게의 소리: 돈을 받음, 영수증, 상점, 손님이 들어올 때의 문 종. 읽고 들려주기만 한다. (듣고 고른 후보 Docs/Sound/가게/듣기_가게.html)
@@ -40,7 +39,7 @@ public class LunchSounds : MonoBehaviour
     private AudioSource[] coinSources;   // 높이가 서로 달라서 하나씩 따로 낸다
     private LunchLedger ledger;          // 날마다 새것이다
     private int heardTips;
-    private LunchGuest newest;
+    private int heardGuests;
     private float bellAt = float.NegativeInfinity;
 
     private void Awake()
@@ -77,14 +76,12 @@ public class LunchSounds : MonoBehaviour
         }
     }
 
-    // 줄의 맨 끝은 새 손님이 와야만 바뀐다
     private void Update()
     {
-        IReadOnlyList<LunchGuest> waiting = run.Guests.Waiting;
-        if (waiting.Count == 0 || waiting[waiting.Count - 1] == newest)
-            return;
-        newest = waiting[waiting.Count - 1];
-        if (Time.time < bellAt + bellGap)
+        int came = run.Guests.CameCount;   // 새 날에는 0으로 돌아간다
+        bool isNew = came > heardGuests;
+        heardGuests = came;
+        if (!isNew || Time.time < bellAt + bellGap)
             return;
         bellAt = Time.time;
         source.PlayOneShot(doorBell, bellVolume);

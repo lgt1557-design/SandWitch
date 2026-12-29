@@ -1,0 +1,244 @@
+using System.Collections.Generic;
+using System.Linq;
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+// 도마와 재료 상점 앞에 서면 왼쪽에서 밀려 나오는 재료 판, 써는 동안 주인공 머리 위에 차오르는 초록 게이지, 문을 여닫는 안내.
+// 보여 주기만 한다. (시안 Docs/UI/아침준비_시안.html 1번)
+public class StockDeskView : MonoBehaviour
+{
+    [SerializeField] private LunchRun run;
+    [SerializeField] private ShopDay day;
+    [SerializeField] private CuttingBoard board;
+    [SerializeField] private IngredientMarket market;
+    [SerializeField] private ShopDoor door;
+    [SerializeField] private BinFoodLook foodLook;
+    [SerializeField] private Transform player;
+    [SerializeField] private Camera view;
+    [SerializeField] private Font font;
+
+    [Header("판")]
+    [SerializeField] private Vector2 panelSize = new Vector2(495f, 1080f);     // TODO(임시)
+    [SerializeField, Min(0.01f)] private float slideSeconds = 0.22f;           // TODO(임시)
+    [SerializeField] private Vector2 noteSize = new Vector2(440f, 520f);       // TODO(임시)
+    [Tooltip("재료 칸의 크기, 칸 사이, 줄마다 오른쪽으로 밀리는 만큼 (키보드 모양)")]
+    [SerializeField] private Vector2 cellSize = new Vector2(104f, 116f);       // TODO(임시)
+    [SerializeField] private Vector2 cellStep = new Vector2(110f, 126f);       // TODO(임시)
+    [SerializeField] private float rowShift = 18f;                             // TODO(임시)
+    [SerializeField, Min(0f)] private float messageSeconds = 1.4f;             // TODO(임시)
+    [SerializeField] private Color woodColor = new Color(0.47f, 0.26f, 0.15f);
+    [SerializeField] private Color cellColor = new Color(0.29f, 0.14f, 0.075f);
+    [SerializeField] private Color paperColor = new Color(1f, 0.945f, 0.81f);
+    [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
+    [SerializeField] private Color dimColor = new Color(0.5f, 0.4f, 0.27f);
+    [SerializeField] private Color moneyColor = new Color(0.72f, 0.48f, 0.06f);
+    [SerializeField] private Color lowColor = new Color(0.91f, 0.33f, 0.23f);
+    [SerializeField] private Color nowColor = new Color(1f, 0.835f, 0.4f);
+
+    [Header("써는 게이지")]
+    [SerializeField] private Vector2 gaugeSize = new Vector2(170f, 22f);       // TODO(임시)
+    [SerializeField, Min(0f)] private float gaugeEdge = 4f;                    // TODO(임시)
+    [Tooltip("발에서 게이지까지(m)")]
+    [SerializeField, Min(0f)] private float gaugeHeight = 2.5f;                // TODO(임시)
+    [SerializeField] private Color gaugeColor = new Color(0.3f, 0.75f, 0.25f); // 초록은 사용자가 정함(2026-12-29)
+    [SerializeField] private Color gaugeEmptyColor = new Color(0.55f, 0.47f, 0.36f);
+
+    private class Cell
+    {
+        public RectTransform Root;
+        public Image Edge;
+        public Image Icon;
+        public Text KeyText;
+        public Text Chunks;
+        public Text Slices;
+        public Text Price;
+    }
+
+    private readonly List<Cell> cells = new List<Cell>();
+    private RectTransform panel;
+    private Text title, zoneName, money, state, message, howTo, howToAll, flip, doorHint;
+    private RectTransform gauge;
+    private Image gaugeFill;
+    private StockDesk shown;   // 판에 보이는 자리. 들어가는 동안에도 남는다
+    private float slid;
+    private float messageUntil;
+
+    private void Awake()
+    {
+        panel = TempUi.CreateImage(transform, "StockPanel", Vector2.zero, panelSize, woodColor).rectTransform;
+        panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0f, 0.5f);   // 화면 왼쪽 끝에 붙는다
+        BuildNote();
+        foreach (Key[] row in new[] { new[] { Key.Q, Key.W, Key.E, Key.R }, new[] { Key.A, Key.S, Key.D, Key.F }, new[] { Key.Z, Key.X, Key.C, Key.V } })
+            foreach (Key key in row)
+                cells.Add(NewCell(key, cells.Count % 4, cells.Count / 4));
+
+        gauge = TempUi.CreateImage(transform, "SliceGauge", Vector2.zero, gaugeSize + Vector2.one * gaugeEdge * 2f, inkColor).rectTransform;
+        TempUi.CreateImage(gauge, "Empty", Vector2.zero, gaugeSize, gaugeEmptyColor);
+        gaugeFill = TempUi.CreateImage(gauge, "Fill", new Vector2(-gaugeSize.x / 2f, 0f), gaugeSize, gaugeColor);
+        gaugeFill.rectTransform.pivot = new Vector2(0f, 0.5f);
+
+        doorHint = NewText(transform, "DoorHint", new Vector2(0f, -470f), new Vector2(1200f, 60f), 38, paperColor, TextAnchor.MiddleCenter);
+        var rim = doorHint.gameObject.AddComponent<Outline>();
+        rim.effectColor = inkColor;
+        rim.effectDistance = new Vector2(3f, 3f);
+        panel.gameObject.SetActive(false);
+    }
+
+    private void Start()
+    {
+        foreach (StockDesk desk in new StockDesk[] { board, market })
+        {
+            desk.Accepted += OnAccepted;
+            desk.Refused += OnRefused;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        foreach (StockDesk desk in new StockDesk[] { board, market })
+        {
+            if (desk == null)
+                continue;
+            desk.Accepted -= OnAccepted;
+            desk.Refused -= OnRefused;
+        }
+        foreach (Cell cell in cells)
+            cell.Root.DOKill();
+    }
+
+    private void LateUpdate()
+    {
+        StockDesk here = board.IsHere ? board : market.IsHere ? market : (StockDesk)null;
+        if (here != null)
+            shown = here;
+        slid = Mathf.MoveTowards(slid, here != null ? 1f : 0f, Time.deltaTime / slideSeconds);
+        panel.gameObject.SetActive(slid > 0f);
+        panel.anchoredPosition = new Vector2(-(1f - slid) * (1f - slid) * panelSize.x, 0f);
+        if (slid > 0f)
+            Refresh();
+
+        gauge.gameObject.SetActive(board.Current != null);
+        if (board.Current != null)
+        {
+            gauge.position = (Vector2)view.WorldToScreenPoint(player.position + Vector3.up * gaugeHeight);
+            gaugeFill.rectTransform.sizeDelta = new Vector2(gaugeSize.x * board.Progress, gaugeSize.y);
+        }
+        doorHint.text = door.IsHere ? GameText.Get(run.IsPreparing ? "prep.open" : "prep.close")
+            : run.IsPreparing ? GameText.Get("prep.go_door") : "";
+    }
+
+    private void Refresh()
+    {
+        bool cutting = shown == board;
+        title.text = GameText.Get(cutting ? "prep.title" : "prep.market");
+        zoneName.text = ZoneName(shown.Zone);
+        money.text = $"{GameText.Get("shop.receipt.money")}  {day.Progress.Money:N0}";
+        state.text = !cutting || board.Current == null ? ""
+            : GameText.Get("prep.slicing", GameText.Name(board.Current.DisplayName))
+              + (board.Waiting.Count > 0 ? "\n" + GameText.Get("prep.next", board.Waiting.Count) : "");
+        if (Time.time >= messageUntil)
+            message.text = "";
+        howTo.text = GameText.Get(cutting ? "prep.slice" : "prep.buy");
+        howToAll.text = cutting ? GameText.Get("prep.slice_all") : "";
+        flip.text = GameText.Get("prep.flip", ZoneName(shown.Zone == ZoneType.Meat ? ZoneType.Vegetable : ZoneType.Meat));
+
+        IReadOnlyList<IngredientData> items = shown.Items;
+        for (int i = 0; i < cells.Count; i++)
+        {
+            Cell cell = cells[i];
+            IngredientData item = ItemAt(cell, items);
+            cell.Root.gameObject.SetActive(item != null);
+            if (item == null)
+                continue;
+            int chunks = shown.Stock.ChunksOf(item);
+            cell.Icon.sprite = foodLook.Find(item)?.icon;
+            cell.Icon.enabled = cell.Icon.sprite != null;
+            cell.Chunks.text = chunks > 0 ? $"+{chunks}" : "";   // 아직 안 썬 덩어리
+            cell.Slices.text = shown.Stock.SlicesOf(item).ToString();
+            cell.Slices.color = board.IsLow(item) ? lowColor : Color.white;
+            cell.Price.text = cutting ? "" : market.PriceOf(item).ToString("N0");
+            cell.Edge.color = item == board.Current ? nowColor : board.IsLow(item) ? lowColor : inkColor;
+        }
+    }
+
+    // 칸은 키보드 자리대로 있고, 재료는 규칙표의 키 순서대로 있다
+    private IngredientData ItemAt(Cell cell, IReadOnlyList<IngredientData> items)
+    {
+        for (int i = 0; i < items.Count; i++)
+            if (TypingKeyLayout.Label(shown.Keys[i]) == cell.KeyText.text)
+                return items[i];
+        return null;
+    }
+
+    private Cell CellOf(IngredientData item) => cells.FirstOrDefault(cell => ItemAt(cell, shown.Items) == item);
+
+    private void OnAccepted(IngredientData item)
+    {
+        if (shown == null)
+            return;
+        RectTransform cell = CellOf(item)?.Root;   // 뒤집힌 쪽의 재료면 없다
+        if (cell == null)
+            return;
+        cell.DOKill(true);
+        cell.DOPunchScale(Vector3.one * 0.18f, 0.25f, 1, 0f);
+    }
+
+    private void OnRefused(IngredientData item, string reason)
+    {
+        message.text = GameText.Get(reason);
+        messageUntil = Time.time + messageSeconds;
+        RectTransform cell = shown != null && item != null ? CellOf(item)?.Root : null;
+        if (cell == null)
+            return;
+        cell.DOKill(true);
+        cell.DOShakeAnchorPos(0.25f, new Vector2(10f, 0f), 25, 0f);
+    }
+
+    private static string ZoneName(ZoneType zone) => GameText.Get(zone == ZoneType.Meat ? "prep.meat" : "prep.vegetable");
+
+    private void BuildNote()
+    {
+        RectTransform note = TempUi.CreateImage(panel, "Note", new Vector2(0f, panelSize.y / 2f - noteSize.y / 2f - 30f), noteSize, paperColor).rectTransform;
+        float top = noteSize.y / 2f, wide = noteSize.x - 40f;
+        title = Line("Title", 45f, 44, inkColor);
+        zoneName = Line("Zone", 95f, 28, dimColor);
+        money = Line("Money", 150f, 34, moneyColor);
+        state = Line("State", 225f, 32, inkColor);
+        message = Line("Message", 300f, 30, lowColor);
+        howTo = Line("HowTo", 365f, 25, inkColor);
+        howToAll = Line("HowToAll", 415f, 25, inkColor);
+        flip = Line("Flip", 465f, 25, inkColor);
+
+        Text Line(string lineName, float down, int fontSize, Color color) =>
+            NewText(note, lineName, new Vector2(0f, top - down), new Vector2(wide, 60f), fontSize, color, TextAnchor.MiddleCenter);
+    }
+
+    private Cell NewCell(Key key, int column, int row)
+    {
+        float left = -panelSize.x / 2f + 12f + cellSize.x / 2f;
+        float bottom = -panelSize.y / 2f + 25f + cellSize.y / 2f;
+        var at = new Vector2(left + column * cellStep.x + row * rowShift, bottom + (2 - row) * cellStep.y);
+        var cell = new Cell { Edge = TempUi.CreateImage(panel, $"Cell_{key}", at, cellSize, inkColor) };
+        cell.Root = cell.Edge.rectTransform;
+        TempUi.CreateImage(cell.Root, "Wood", Vector2.zero, cellSize - Vector2.one * 8f, cellColor);
+        cell.Icon = TempUi.CreateImage(cell.Root, "Icon", new Vector2(0f, 2f), Vector2.one * 66f, Color.white);
+        cell.Icon.preserveAspect = true;
+        Vector2 area = cellSize - new Vector2(16f, 12f);
+        cell.KeyText = NewText(cell.Root, "Key", Vector2.zero, area, 26, Color.white, TextAnchor.UpperLeft);
+        cell.KeyText.text = TypingKeyLayout.Label(key);
+        cell.Chunks = NewText(cell.Root, "Chunks", Vector2.zero, area, 24, nowColor, TextAnchor.UpperRight);
+        cell.Slices = NewText(cell.Root, "Slices", Vector2.zero, area, 24, Color.white, TextAnchor.LowerLeft);
+        cell.Price = NewText(cell.Root, "Price", Vector2.zero, area, 22, nowColor, TextAnchor.LowerRight);
+        return cell;
+    }
+
+    private Text NewText(Transform parent, string textName, Vector2 at, Vector2 area, int fontSize, Color color, TextAnchor alignment)
+    {
+        Text text = TempUi.CreateText(parent, textName, at, area, fontSize, alignment);
+        text.font = font;
+        text.color = color;
+        return text;
+    }
+}

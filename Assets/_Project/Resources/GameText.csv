@@ -327,6 +327,22 @@ finger.2,중지,Middle
 finger.3,약지,Ring
 finger.4,새끼,Pinky
 shop.closed,마감,Closed
+prep.title,재료 준비,Prep
+prep.market,재료 상점,Ingredients
+prep.meat,고기와 치즈,Meat & cheese
+prep.vegetable,야채와 소스,Veggies & sauces
+prep.slice,재료 키를 눌러 썰기,Press an ingredient key to slice
+prep.slice_all,<b>Space</b>를 눌러 모자란 것 모두,<b>Space</b>: everything running low
+prep.buy,재료 키를 눌러 하나 사기,Press an ingredient key to buy one
+prep.flip,<b>Enter</b>를 눌러 {0},<b>Enter</b>: {0}
+prep.slicing,{0} 써는 중,Slicing {0}
+prep.next,다음 차례 {0}개,{0} more to go
+prep.no_chunk,썰 덩어리가 없어요,Nothing left to slice
+prep.enough,재료가 넉넉해요,Plenty of everything
+prep.no_money,돈이 모자라요,Not enough money
+prep.open,<b>Space</b>를 눌러 가게 열기,Press <b>Space</b> to open the shop
+prep.close,<b>Space</b>를 눌러 오늘은 그만 받기,Press <b>Space</b> to close for today
+prep.go_door,준비가 끝나면 문으로 가서 가게를 열어요,"When you are ready, open up at the door"
 shop.receipt.title,{0}일째 영업 끝,Day {0} is over
 shop.receipt.orders,들어온 주문 {0}개,Orders in: {0}
 shop.receipt.lost,놓친 손님 {0}명,Guests lost: {0}
