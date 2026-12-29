@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>진열대 물건 시안</title>
+<style>body{margin:0;background:#f3ede1;color:#2b211a;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1280px;margin:auto;padding:24px}h1{margin:0 0 4px;font-size:27px}h2{margin:34px 0 8px;font-size:20px}.b{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}button{font:inherit;font-weight:700;padding:9px 18px;border:2px solid #4a3425;border-radius:8px;background:#fff;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#4a3425;color:#fff}img{display:block;width:100%;border-radius:8px}.t{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.c{height:380px;border-radius:8px;background-size:1920px 1080px;background-position:-1130px -170px}.t b{display:block;margin-top:4px}p{margin:8px 0}table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #d9ccb6;padding:8px 12px;text-align:left;vertical-align:top}.j{display:flex;gap:18px;align-items:center}.j img{width:150px;background:#fff}.j div{width:300px;height:300px;border-radius:8px;background:url(물건/물건_가까이_A.jpg) -365px -345px/1920px}</style>
+<main><h1>진열대에 올릴 물건 고르기</h1><p>고를 것은 <b>재료를 늘어놓는 방법</b>입니다. 버튼이나 숫자 키 1~3으로 바꿔 보세요.</p>
+<div class="b"><button data-k="A">1 A 상자와 도마 (추천)</button><button data-k="B">2 B 둥근 바구니</button><button data-k="C">3 C 두 단 상자</button></div>
+<img id="n" alt="진열대 가까이">
+<h2>마을 화면에서 실제로 보이는 크기</h2><div class="t"><div><div class="c" style="background-image:url(물건/물건_마을_A.jpg)"></div><b>A 상자와 도마</b></div><div><div class="c" style="background-image:url(물건/물건_마을_B.jpg)"></div><b>B 둥근 바구니</b></div><div><div class="c" style="background-image:url(물건/물건_마을_C.jpg)"></div><b>C 두 단 상자</b></div></div>
+<h2>마을 전체</h2><img id="v" alt="마을 카메라에서 본 모습">
+<h2>차이</h2><table><tr><th>후보<th>올라간 것<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A 상자와 도마</b><td>양상추, 토마토, 햄, 치즈<td>물건이 커서 멀리서도 가장 잘 알아봄. 상자가 가게의 나무 가구와 이어짐<td>종류가 적음</tr>
+<tr><td><b>B 둥근 바구니</b><td>양상추, 토마토, 햄, 치즈, 오이<td>모양이 둥글어 부드럽고 시골 장터 같음<td>바구니 색이 판과 비슷해 덜 도드라짐</tr>
+<tr><td><b>C 두 단 상자</b><td>햄, 치즈, 살라미, 양상추, 토마토, 오이<td>종류가 가장 많고 푸짐함<td>물건이 작아 마을 화면에서는 어수선함. 뒷줄이 천막 바로 밑에 닿음</tr></table>
+<h2>팁 항아리</h2><div class="j"><img src="물건/항아리_아이콘.png" alt="게임의 항아리 아이콘"><div></div><p>왼쪽이 이미 게임에 있는 아이콘, 오른쪽이 3D입니다. 모양은 정해져 있어 후보를 나누지 않았습니다.<br>지금 게임에서는 정산 뒤의 상점 화면에서 팝니다. 진열대로 옮길지는 아직 정하지 않았고, 항아리는 따로 떼어 넣거나 뺄 수 있게 만듭니다.</p></div>
+<p>재료의 색은 게임의 재료 아이콘에 맞췄습니다. 사람은 새로 정한 1.5배 크기입니다. Blender로 그린 예상 모습이고, Unity에서는 아직 보지 않았습니다.</p></main>
+<script>const B=[...document.querySelectorAll('[data-k]')],g=i=>document.getElementById(i);function r(k){g('n').src='물건/물건_가까이_'+k+'.jpg';g('v').src='물건/물건_마을_'+k+'.jpg';B.forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k))}B.forEach(b=>b.onclick=()=>r(b.dataset.k));onkeydown=e=>{const b=B[e.key-1];b&&b.click()};r('A')</script></html>
