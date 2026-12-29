@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>우물 광장: 가게 앞면과 바닥 시안</title>
+<style>body{margin:0;background:#f3ede1;color:#2b211a;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1280px;margin:auto;padding:24px}h1{margin:0 0 4px;font-size:27px}h2{margin:34px 0 8px;font-size:20px}.b{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}.b b{width:70px}button{font:inherit;font-weight:700;padding:9px 18px;border:2px solid #4a3425;border-radius:8px;background:#fff;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#4a3425;color:#fff}img{display:block;width:100%;border-radius:8px;margin-bottom:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}p{margin:6px 0}table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #d9ccb6;padding:8px 12px;text-align:left;vertical-align:top}</style>
+<main><h1>우물 광장: 가게 앞면과 바닥 고르기</h1><p>버튼이나 숫자 키(앞면 1~3, 바닥 4~6)로 바꿔 보세요. 어떤 앞면과 바닥도 섞을 수 있습니다.</p>
+<div class="b"><b>앞면</b><button data-w="A">1 A 처마 위 간판</button><button data-w="B">2 B 현관 지붕</button><button data-w="C">3 C 세모 앞면 (추천)</button></div>
+<div class="b"><b>바닥</b><button data-s="A">4 A 줄 맞춘 돌 (추천)</button><button data-s="B">5 B 막돌</button><button data-s="C">6 C 흙 마당과 돌길</button></div>
+<h2>마을 화면에서 보이는 모습</h2><img id="g" alt="마을 카메라에서 본 우물 광장">
+<p>고를 것은 가운데 왼쪽의 Sandwich 가게와 광장 바닥입니다. 우물과 진열대는 확정한 것입니다. 이웃집, 벤치, 등불은 임시 모형이고, 서 있는 사람들은 지금 있는 가게 손님입니다.</p>
+<h2>가까이</h2><div class="two"><img id="w" alt="앞면 가까이"><img id="s" alt="바닥 가까이"></div>
+<h2>지금 게임에 있는 가게와 나란히</h2><img id="x" alt="왼쪽은 게임의 가게 앞벽, 오른쪽은 후보"><p>왼쪽이 지금 게임의 가게 앞벽, 오른쪽이 고른 후보입니다.</p>
+<img id="y" alt="위는 광장 바닥 후보, 아래는 게임의 가게 주방 바닥"><p>아래쪽 긴 띠가 지금 게임의 가게 주방 바닥, 위쪽이 고른 광장 바닥입니다.</p>
+<h2>그림체를 맞춘 방법</h2><table><tr><th>부분<th>어디에 맞췄나</tr>
+<tr><td>간판, 벽 등불<td>게임의 가게에 달린 모형을 그대로 가져옴</tr>
+<tr><td>기둥, 비스듬한 버팀대, 초록 커튼 창, 쇠띠 문<td>게임의 가게 앞벽과 같은 모양, 그 그림에서 잰 색</tr>
+<tr><td>광장의 돌<td>가게 주방 바닥과 같은 돌색과 갈색 이음새, 같은 칠하기</tr>
+<tr><td>흙길, 풀밭<td>숲의 흙 그림을 그대로 쓰고 색만 바꿈</tr></table>
+<h2>차이</h2><table><tr><th>앞면<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A 처마 위 간판</b><td>문과 창이 다 보임. 가장 단순함<td>지붕이 넓어 벽이 적게 보임. 간판 테와 지붕이 둘 다 붉어 덜 도드라짐</tr>
+<tr><td><b>B 현관 지붕</b><td>들어가는 곳이 도드라짐<td>위에서 보면 간판이 문을 거의 가림. 문 앞에 서면 주인공도 가려짐</tr>
+<tr><td><b>C 세모 앞면</b><td>벽과 나무 뼈대가 가장 많이 보여 지금 가게와 제일 닮음. 간판이 밝은 벽에 있어 잘 읽힘. 이웃집과 지붕 방향이 달라 우리 가게가 구별됨<td>지붕 뒤쪽과 굴뚝 위가 화면 위로 조금 잘림</tr></table><br>
+<table><tr><th>바닥<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A 줄 맞춘 돌</b><td>가게 안 돌바닥과 바로 이어져 보임. 차분해서 사람이 잘 보임<td>막돌보다 시골 느낌이 덜함</tr>
+<tr><td><b>B 막돌</b><td>자연스럽고 옛 마을 느낌<td>선이 많아 조금 어수선함</tr>
+<tr><td><b>C 흙 마당과 돌길</b><td>돌길이 가게, 우물, 진열대로 길을 안내함. 흙길과 이어짐<td>광장보다 농가 마당 같음. 갈색이 넓어 나무 물건이 덜 도드라짐</tr></table>
+<p>Blender로 그린 예상 모습이고, Unity에서는 아직 보지 않았습니다.</p></main>
+<script>let W='C',T='A';const $=q=>[...document.querySelectorAll(q)],g=id=>document.getElementById(id),P='앞면바닥/';function r(){g('g').src=P+'마을_'+W+T+'.jpg';g('w').src=P+'앞면_'+W+'.jpg';g('s').src=P+'바닥_'+T+'.jpg';g('x').src=P+'나란히_앞면_'+W+'.jpg';g('y').src=P+'나란히_바닥_'+T+'.jpg';$('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==W));$('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==T))}$('[data-w]').forEach(b=>b.onclick=()=>{W=b.dataset.w;r()});$('[data-s]').forEach(b=>b.onclick=()=>{T=b.dataset.s;r()});onkeydown=e=>{const b=$('button')[e.key-1];b&&b.click()};r()</script></html>

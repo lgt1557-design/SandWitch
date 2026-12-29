@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>우물 광장: 우물과 진열대 시안</title>
+<style>body{margin:0;background:#f3ede1;color:#2b211a;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1280px;margin:auto;padding:24px}h1{margin:0 0 4px;font-size:27px}h2{margin:34px 0 8px;font-size:20px}.b{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}.b b{width:70px}button{font:inherit;font-weight:700;padding:9px 18px;border:2px solid #4a3425;border-radius:8px;background:#fff;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#4a3425;color:#fff}img{display:block;width:100%;border-radius:8px;margin-bottom:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}p{margin:6px 0}table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #d9ccb6;padding:8px 12px;text-align:left;vertical-align:top}</style>
+<main><h1>우물 광장: 우물과 진열대 고르기</h1><p>버튼이나 숫자 키(우물 1~3, 진열대 4~6)로 바꿔 보세요. 어떤 우물과 진열대도 섞을 수 있습니다.</p><p><b>정함(2026-12-30): 우물 B, 진열대 A.</b> 진열대 A는 천막 안에 진열대가 들어가게 고친 모습입니다.</p>
+<div class="b"><b>우물</b><button data-w="A">1 A 지붕</button><button data-w="B">2 B 들보 (확정)</button><button data-w="C">3 C 지렛대</button></div>
+<div class="b"><b>진열대</b><button data-s="A">4 A 줄무늬 천막 (확정)</button><button data-s="B">5 B 손수레</button><button data-s="C">6 C 나무 오두막</button></div>
+<h2>마을 화면에서 보이는 모습</h2><img id="g" alt="마을 카메라에서 본 우물 광장">
+<p>고를 것은 가운데 우물과 오른쪽 위 진열대입니다. 집, 돌바닥, 벤치, 등불, 울타리와 진열대 위 물건은 자리만 잡은 임시 모형이고, 서 있는 사람들은 지금 있는 가게 손님입니다. 나무, 덤불, 돌은 숲 스테이지에 있는 것을 그대로 썼습니다.</p>
+<h2>가까이</h2><div class="two"><img id="w" alt="우물 가까이"><img id="s" alt="진열대 가까이"></div>
+<h2>차이</h2><table><tr><th>우물<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A 지붕</b><td>가장 우물답고 눈에 잘 띔<td>위에서 보면 지붕이 물과 두레박을 가림. 뒤에 선 사람도 가려짐. 가게 지붕과 색이 겹침</tr>
+<tr><td><b>B 들보</b><td>물과 두레박이 다 보여 위에서도 우물인 줄 바로 앎. 뒤에 선 사람도 잘 보임<td>A보다 덜 화려함</tr>
+<tr><td><b>C 지렛대</b><td>모양이 가장 남다름. 물이 다 보임<td>장대가 왼쪽으로 길게 나와 걸어 다닐 자리가 줄어듦. 처음 보면 낯설 수 있음</tr></table><br>
+<table><tr><th>진열대<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A 줄무늬 천막</b><td>멀리서도 물건 파는 곳으로 바로 보임. 물건이 잘 보임<td>빨강이 가게 간판과 같은 색이라 시선이 나뉠 수 있음. 색은 바꿀 수 있음</tr>
+<tr><td><b>B 손수레</b><td>가볍고 떠돌이 장사 느낌. 가게 간판과 색이 겹치지 않음<td>늘 있는 물건 가게보다는 행상인의 수레처럼 보임. 초록 천막이 나무에 조금 묻힘</tr>
+<tr><td><b>C 나무 오두막</b><td>튼튼한 진짜 가게 같음<td>마을 화면에서는 뒤 선반이 지붕에 가려 안 보임. 색이 어두워 눈에 덜 띔</tr></table>
+<h2>지금 게임에 있는 것과 나란히: 우물</h2><img src="나란히_우물.jpg" alt="가게 탁자, 빵 선반, 숲의 나무와 돌, 손님, 주인공 옆에 놓은 우물 세 가지"><p>손님 탁자, 빵 선반, 나무, 돌, 손님, 주인공은 게임에 있는 것입니다.</p>
+<h2>지금 게임에 있는 것과 나란히: 진열대</h2><img src="나란히_진열대.jpg" alt="가게 가구와 나란히 놓은 진열대 세 가지"><p>앞줄이 게임에 있는 가게 가구와 사람입니다.</p>
+<p>Blender로 그린 예상 모습입니다. 빛의 방향과 그림자를 끈 것은 지금 가게 씬에 맞췄고, Unity에서는 아직 보지 않았습니다.</p></main>
+<script>let W='B',T='A';const $=q=>[...document.querySelectorAll(q)],g=id=>document.getElementById(id);function r(){g('g').src='광장_'+W+T+'.jpg';g('w').src='우물_'+W+'.jpg';g('s').src='진열대_'+T+'.jpg';$('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==W));$('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==T))}$('[data-w]').forEach(b=>b.onclick=()=>{W=b.dataset.w;r()});$('[data-s]').forEach(b=>b.onclick=()=>{T=b.dataset.s;r()});onkeydown=e=>{const b=$('button')[e.key-1];b&&b.click()};r()</script></html>
