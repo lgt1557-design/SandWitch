@@ -1,5 +1,5 @@
-# 확정한 우리 가게 앞면(C 세모 앞면)과 광장 바닥(B 막돌), 이웃집 둘, 작은 소품, 팁 항아리(A)를 게임용 파일로 저장한다. blender -b --factory-startup -P front_export.py [-- 앞면|바닥|집|소품|항아리]
-import sys, os, math; ME_ = os.path.dirname(os.path.abspath(__file__)); WHAT = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['앞면', '바닥', '집', '소품', '항아리']; __file__ = os.path.join(ME_, 'village_export.py')
+# 확정한 우리 가게 앞면(C 세모 앞면)과 광장 바닥(B 막돌), 이웃집 둘, 작은 소품, 팁 항아리(A), 진열대의 재료(A)를 게임용 파일로 저장한다. blender -b --factory-startup -P front_export.py [-- 앞면|바닥|집|소품|항아리|재료]
+import sys, os, math; ME_ = os.path.dirname(os.path.abspath(__file__)); WHAT = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['앞면', '바닥', '집', '소품', '항아리', '재료']; __file__ = os.path.join(ME_, 'village_export.py')
 exec(compile(open(__file__, encoding='utf-8').read().split('bpy.ops.wm.read_factory')[0], '저장', 'exec'))
 import front as fr, bmesh, numpy as np
 from mathutils import Matrix, Vector
@@ -67,3 +67,7 @@ if '소품' in WHAT:      # 한꺼번에 칠해서 그림과 재질 하나를 �
 if '항아리' in WHAT:
     import jar, goods
     o, im = vg.bake(jar.make('A'), '항아리A', 1024, goods.FOOD); o.name = o.data.name = 'Prop_TipJar'; texture('TipJar', im); material('TipJar'); dress(o, 'M_Village_TipJar'); fbx('Prop_TipJar', [o], [('M_Village_TipJar', gid('M_Village_TipJar'))]); print('RESULT 항아리', [round(v, 3) for v in o.dimensions])
+if '재료' in WHAT:      # 원점은 진열대와 같다: 진열대와 같은 자리에 놓으면 판 위에 올라간다
+    import goods; L = []
+    for q, n, st in zip(goods.final(), ('StallBoxes', 'StallFood'), (vg.WOOD, goods.FOOD)): o, im = vg.bake(q, n, 2048, st); o.name = o.data.name = n; texture(n, im); material(n); L.append(dress(o, 'M_Village_' + n))
+    fbx('Prop_StallGoods', L, [(m, gid(m)) for m in ('M_Village_StallBoxes', 'M_Village_StallFood')])
