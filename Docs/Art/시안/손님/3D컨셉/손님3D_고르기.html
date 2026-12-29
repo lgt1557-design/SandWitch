@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>가게 손님 3D 고르기</title><style>
+body{margin:0;background:#cfc6b4;color:#2b1c12;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1440px;margin:auto;padding:28px 24px 60px}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:24px;margin:46px 0 6px;border-top:3px solid #2b1c12;padding-top:16px}h3{font-size:18px;margin:20px 0 6px}p{margin:0 0 10px;max-width:900px}
+img{max-width:100%;display:block}.x{overflow-x:auto}.shop{width:100%}.crop{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:10px;margin-top:10px}.crop div{height:330px;background-size:2880px auto}
+table{border-collapse:collapse;width:100%;background:#f3ead6}td,th{border:1px solid #9d8f78;padding:8px 12px;text-align:left;vertical-align:top}th{background:#e3d5b8}.pick{background:#fff3b8}
+.lab{display:flex;font-size:14px}.lab span{text-align:center}.pair{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}.pair img{height:250px}
+</style></head><body><main>
+<h1>가게 손님 3D 고르기</h1>
+<p>아래 손님은 모두 Blender로 간단히 만든 <b>컨셉용 모형</b>입니다. 포인트는 쓰지 않았습니다. 모양과 비율을 고르는 그림이라 다듬기 전이고, 고르신 뒤에 제대로 만듭니다.</p>
+<p>작은 손님은 지금 토끼의 1.25배로 그렸습니다(모자와 귀를 빼고 약 1.05m, 주인공은 약 1.7m). 의자에 앉았을 때 얼굴이 식탁 위로 나오는 크기입니다. 고개를 16도쯤 들게 하면 위에서 봐도 얼굴이 더 보여서 그렇게 했습니다.</p>
+<p>가게 그림은 쿼터뷰 시안의 1920×1080 화면에 같은 카메라로 손님을 얹은 것입니다. 가운데의 토끼, 거북이, 마녀와 아래쪽 주인공은 지금 게임의 모델입니다.</p>
+<div id="dirs"></div>
+<h2>동작은 한 벌이면 됩니다</h2><p>몸이 같으면 동작 하나를 모두가 씁니다. 왼쪽부터 네 명씩 걷기, 앉기, 먹기, 화내기입니다. 네 명에게 똑같은 자세를 넣었고 한 명씩 고치지 않았습니다.</p><div class="x"><img src="동작.png" style="min-width:1300px"></div>
+<h2>제작 방법</h2><div class="x"><table>
+<tr><th></th><th>포인트 (9명)</th><th>걷기·앉기·먹기·화내기</th><th>장점</th><th>단점</th></tr>
+<tr class="pick"><td><b>몸 하나 + 머리·옷 바꾸기</b><br>추천. 토끼 몸을 고쳐 씀</td><td>0</td><td>한 벌을 모두가 씀. 토끼의 걷기·먹기를 바탕으로 의자에 앉는 자세와 화내기만 새로</td><td>손님을 늘리기 쉽고 그림체가 저절로 맞음. 위 시안이 이미 이 방법</td><td>체형이 모두 비슷함. 모자, 머리 모양, 색으로 구별해야 함</td></tr>
+<tr><td><b>VARCO 3D로 하나씩</b></td><td>약 1,040<br>색까지 뽑으면 약 1,940</td><td>몸마다 비율이 달라 앉는 높이와 손 위치를 따로 맞춰야 함</td><td>한 명 한 명이 자세하고 체형도 다름</td><td>토끼와 거북이처럼 받은 뒤 다듬기, 면 줄이기, 색칠을 9번 해야 함. 작게 보여 자세함이 잘 안 보임</td></tr>
+<tr><td><b>있는 사람 모델 고쳐 쓰기</b><br>주인공 몸</td><td>0</td><td>대기와 걷기는 있음. 나머지는 Mixamo에서 받거나 새로 만듦</td><td>주인공과 비율이 같음</td><td>떡 벌어진 남자 몸이라 샐리, 엠마, 루시는 몸을 새로 만들어야 함</td></tr>
+</table></div><p style="margin-top:8px;font-size:15px">VARCO 계산: T자세 그림 20 + 모양 100 = 한 명 120. 다람쥐와 두더지는 그림이 있어 100. 색까지 뽑으면 한 명에 100씩 더. 뼈대는 0, 동작을 VARCO에서 받으면 하나에 10. 그림이 실패하거나 다시 뽑는 것은 뺀 값입니다.</p>
+<h2>만드는 순서 (추천)</h2><div class="x"><table>
+<tr><th>순서</th><th>손님</th><th>왜</th></tr>
+<tr><td>1</td><td>기본 손님 3명 (농부, 아주머니, 할아버지)</td><td>가장 자주 오고, 지금 임시 그림이다. 여기서 공용 몸과 동작 네 개가 완성된다. 옷 색만 바꿔 더 늘린다</td></tr>
+<tr><td>2</td><td>다람쥐 화가, 두더지 채집가</td><td>그림이 확정되어 있고 같은 몸에 머리, 꼬리, 도구만 더하면 된다</td></tr>
+<tr><td>3</td><td>샐리, 엠마</td><td>외형이 확정되어 있다. "이웃이 손님으로 온다" 조각 때 필요하다</td></tr>
+<tr><td>4</td><td>루시, 행상인</td><td><b>외형이 아직 없다.</b> 루시는 치안부 제복과 짧은 망토만 정해져 있고, 시안의 머리색과 모자, 행상인의 모습 전체는 임시다</td></tr>
+</table></div>
+<h3>본 만들기 때 맞출 확정 그림</h3><div class="pair"><img src="../확정_다람쥐화가_배경투명.png" alt="다람쥐 화가 확정 그림"><img src="../확정_두더지채집가_배경투명.png" alt="두더지 채집가 확정 그림"><img src="../../샐리_확정.png" alt="샐리 확정 그림"><img src="../../엠마_확정.png" alt="엠마 확정 그림"></div>
+<h2>고를 것</h2><ol><li><b>방향</b>: A 동물 / <b>B 작은 사람 (추천)</b> / C 큰 사람. A와 B는 몸이 같아 섞어도 됩니다.</li><li><b>제작 방법</b>: <b>몸 하나로 바꿔 끼우기 (추천)</b> / VARCO로 하나씩</li><li><b>첫 묶음</b>: <b>기본 손님 3명부터 (추천)</b> / 다람쥐와 두더지부터</li></ol>
+<script>
+const D=[['A','기본 손님도 숲 동물','곰, 고양이, 양. 이웃 넷은 작은 사람입니다.','귀와 털 모양 덕분에 멀리서도 가장 잘 구별되고 귀엽다.','다람쥐와 두더지가 특별한 주문을 하는 손님이라는 것이 덜 눈에 띈다. 마을 사람은 사람인데 가게에는 동물이 많다.'],
+['B','작은 사람 (추천)','농부, 아주머니, 할아버지. 토끼와 같은 몸이라 머리가 크고 키가 작습니다.','기본 주문은 사람, 특별한 주문은 동물이라 누가 특별한지 한눈에 보인다. 머리가 커서 위에서 봐도 얼굴이 보인다. 이웃과도 같은 모양이다.','주인공만 키가 크고 머리가 작아 비율이 다르다. 스타일 가이드의 "손님도 4.5등신"을 바꿔야 한다.'],
+['C','주인공과 같은 비율의 사람','주인공 몸에 옷 색과 머리를 바꾼 것입니다. 다람쥐와 두더지는 그대로 작습니다.','스타일 가이드대로이고 주인공과 잘 어울린다. 앉았을 때 손에 든 샌드위치가 식탁 위로 잘 보인다.','얼굴이 작아 표정이 거의 안 보인다. 여자와 아이 몸을 새로 만들어야 하고, 동물 손님과 동작을 따로 만들어야 한다.']];
+dirs.innerHTML=D.map(([k,t,d,g,b])=>`<h2>${k}. ${t}</h2><p>${d}</p><p><b>좋은 점</b> ${g}<br><b>아쉬운 점</b> ${b}</p><img class="shop" src="${k}_가게.jpg" alt="${t} 가게 화면"><div class="crop"><div style="background-image:url(${k}_가게.jpg);background-position:-1030px -90px"></div><div style="background-image:url(${k}_가게.jpg);background-position:-440px -420px"></div><div style="background-image:url(${k}_가게.jpg);background-position:-2050px -400px"></div></div><h3>나란히: 주인공, 토끼, 거북이 | 다람쥐, 두더지, 기본 손님 셋 | 샐리, 엠마, 루시, 행상인</h3><div class="x"><img src="${k}_앞.png" style="min-width:1200px"><img src="${k}_위.png" style="min-width:1200px"></div>`).join('')
+</script></main></body></html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><style>*{margin:0}body{width:2048px;font-size:0}svg{display:inline-block}</style><script>
+// 표정 그림: 줄마다 손님, 칸마다 표정(보통, 기쁨, 화남, 먹기). faces.sh가 512씩 잘라 저장한다
+const WHO=[['E9B187','4A2C1C','5B3822'],['F7CFAE','6B3D1C','4C6B3A'],['F7CFAE','F1EDE6','3E5E86']],K='#1C130E'
+const L=(d,w,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+const both=f=>f+`<g transform="matrix(-1 0 0 1 512 0)">${f}</g>`
+const spark=x=>`<circle cx="${x}" cy="258" r="9" fill="#fff"/>`
+function face([skin,brow,iris],k,old){let s=''
+ const bw=old?17:13, B=d=>both(L(d,bw+7)+L(d,bw,'#'+brow))
+ const cheek=(o,r=30)=>both(`<ellipse cx="112" cy="336" rx="${r}" ry="${r*.62}" fill="#E8705A" opacity="${o}"/>`)
+ if(k==0){s+=cheek(.28)+both(`<ellipse cx="154" cy="276" rx="37" ry="46" fill="#FFFDF8"/><ellipse cx="158" cy="278" rx="27" ry="38" fill="#${iris}"/><ellipse cx="158" cy="280" rx="16" ry="26" fill="${K}"/>`+L('M114 252Q130 226 158 227Q184 229 194 250',11))+spark(150)+spark(346)+B('M122 188Q152 170 186 184');if(!old)s+=L('M226 358Q256 380 286 358',9)}
+ if(k==1){s+=cheek(.5,34)+both(L('M116 286Q154 226 192 286',13))+B('M120 176Q152 154 188 172');s+=old?'<path d="M232 384Q256 412 280 384Z" fill="#8E2F2A"/>':`<path d="M216 346Q256 352 296 346Q290 402 256 402Q222 402 216 346Z" fill="#8E2F2A" stroke="${K}" stroke-width="8" stroke-linejoin="round"/><path d="M234 386Q256 372 278 386Q268 397 256 397Q244 397 234 386Z" fill="#E98A7E"/>`}
+ if(k==2){s+=cheek(.75,36)+both(`<path d="M116 262L194 286Q194 322 156 322Q120 322 116 262Z" fill="#FFFDF8"/><ellipse cx="162" cy="292" rx="22" ry="27" fill="#${iris}"/><ellipse cx="162" cy="292" rx="13" ry="19" fill="${K}"/><path d="M104 246L206 278L206 262L110 226Z" fill="#${skin}"/>`+L('M112 256L198 284',12))+B('M112 200L204 244');s+=old?L('M238 396Q256 382 274 396',8):L('M220 382Q256 346 292 382',11)}
+ if(k==3){s+=cheek(.5,40)+both(L('M116 266Q154 306 192 266',13))+B('M122 184Q152 166 186 180');if(!old)s+=L('M236 362Q246 374 256 364Q266 374 276 362',9)}
+ return `<svg width="512" height="512" viewBox="0 0 512 512" style="background:#${skin}">${s}</svg>`}
+document.write(WHO.map((w,i)=>[0,1,2,3].map(k=>face(w,k,i==2)).join('')).join(''))</script>
