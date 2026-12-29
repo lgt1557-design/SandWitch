@@ -2,12 +2,13 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 지금 시각과 오늘 번 돈(오른쪽 위), 돈을 받을 때 손님 위로 떠오르는 "+92B". 보여 주기만 한다. (시안 Docs/UI/정산_시안.html)
+// 지금 시각과 오늘 번 돈(오른쪽 위), 돈을 받을 때 손님 위로 떠오르는 "+92". 보여 주기만 한다. (시안 Docs/UI/정산_시안.html)
 public class LunchHudView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
     [SerializeField] private ShopDay day;
     [SerializeField] private Font font;
+    [SerializeField] private UiArt art;
     [SerializeField] private LunchGuestsView guests;
     [SerializeField] private Camera view;
 
@@ -33,7 +34,7 @@ public class LunchHudView : MonoBehaviour
 
     private RectTransform box;
     private Text clock;
-    private Text money;
+    private CoinText money;
     private Text notice;
 
     private void Awake()
@@ -41,8 +42,7 @@ public class LunchHudView : MonoBehaviour
         box = TempUi.CreateImage(transform, "LunchHud", position, size + Vector2.one * edge * 2f, inkColor).rectTransform;
         TempUi.CreateImage(box, "Paper", Vector2.zero, size, paperColor);
         clock = NewText(box, "Clock", new Vector2(-size.x / 4f, 0f), new Vector2(size.x / 2f, size.y), 42, inkColor);
-        money = NewText(box, "Money", new Vector2(size.x / 4f - 8f, 0f), new Vector2(size.x / 2f, size.y), moneyFontSize, moneyColor);
-        money.horizontalOverflow = HorizontalWrapMode.Overflow;
+        money = CoinText.Create(box, "Money", new Vector2(size.x / 4f - 8f, 0f), new Vector2(size.x / 2f, size.y), moneyFontSize, 0.5f, font, moneyColor, art);
         notice = NewText(transform, "Notice", new Vector2(0f, 500f), new Vector2(1500f, 60f), 32, paperColor);
         Rim(notice, inkColor);
     }
@@ -65,7 +65,7 @@ public class LunchHudView : MonoBehaviour
         bool closing = run.IsOpen && !run.IsDoorOpen;   // 앉은 손님을 마저 받는 중
         clock.text = closing ? GameText.Get("shop.closed") : $"{minute / 60 % 24}:{minute % 60:00}";
         clock.color = closing || minute >= lateHour * 60 ? lateColor : inkColor;
-        money.text = Coins.Text(run.Ledger.Earned);
+        money.Show(run.Ledger.Earned);
         bool showNotice = day.LoadNotice != "" && Time.timeSinceLevelLoad < noticeSeconds;
         notice.text = showNotice ? GameText.Get(day.LoadNotice)
             : Time.time < day.OversleptAt + noticeSeconds ? GameText.Get("shop.overslept") : "";
@@ -73,16 +73,18 @@ public class LunchHudView : MonoBehaviour
 
     private void OnPaid(LunchGuest guest, int amount)
     {
-        Text pay = NewText(transform, "Pay", Vector2.zero, new Vector2(400f, 90f), 66, moneyColor);
-        pay.text = $"+{Coins.Text(amount)}";
-        Rim(pay, paperColor);
-        RectTransform rect = pay.rectTransform;
+        CoinText pay = CoinText.Create(transform, "Pay", Vector2.zero, new Vector2(400f, 90f), 66, 0.5f, font, moneyColor, art);
+        pay.Show(amount, "+{0}");
+        foreach (Text text in pay.GetComponentsInChildren<Text>())
+            Rim(text, paperColor);
+        var fade = pay.gameObject.AddComponent<CanvasGroup>();
+        var rect = (RectTransform)pay.transform;
         Vector2 at = view.WorldToScreenPoint(guests.HeadOf(guest));
         rect.position = at;
         rect.anchoredPosition += Vector2.up * payAbove;
         DOTween.Sequence().SetTarget(rect)
                .Append(rect.DOAnchorPosY(rect.anchoredPosition.y + payRise, paySeconds).SetEase(Ease.OutCubic))
-               .Insert(paySeconds * 0.6f, pay.DOFade(0f, paySeconds * 0.4f))
+               .Insert(paySeconds * 0.6f, fade.DOFade(0f, paySeconds * 0.4f))
                .OnComplete(() => Destroy(rect.gameObject));
 
         money.transform.DOKill(true);

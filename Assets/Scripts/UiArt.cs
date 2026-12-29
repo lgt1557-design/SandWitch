@@ -37,6 +37,11 @@ public class UiArt : ScriptableObject
     [SerializeField] private Sprite faceHungry;
     [SerializeField] private Sprite chevron;
 
+    [Header("동전 (Docs/UI/동전_시안.html 1번)")]
+    [SerializeField] private Sprite coinGold;
+    [SerializeField] private Sprite coinSilver;
+    [SerializeField] private Sprite coinBronze;
+
     public Sprite TornPaper => tornPaper;
     public Sprite WidePaper => widePaper;
     public Sprite Tag => tag;
@@ -56,6 +61,7 @@ public class UiArt : ScriptableObject
     public Sprite FaceHappy => faceHappy;
     public Sprite FaceHungry => faceHungry;
     public Sprite Chevron => chevron;
+    public Sprite CoinOf(Coin coin) => coin == Coin.Gold ? coinGold : coin == Coin.Silver ? coinSilver : coinBronze;
 
     public static readonly Vector2 ClipSize = new Vector2(32f, 46f);
 

@@ -18,6 +18,7 @@ public class StockDeskView : MonoBehaviour
     [SerializeField] private Transform player;
     [SerializeField] private Camera view;
     [SerializeField] private Font font;
+    [SerializeField] private UiArt art;
 
     [Header("판")]
     [SerializeField] private Vector2 panelSize = new Vector2(495f, 1080f);     // TODO(임시)
@@ -27,6 +28,13 @@ public class StockDeskView : MonoBehaviour
     [SerializeField] private Vector2 cellSize = new Vector2(104f, 116f);       // TODO(임시)
     [SerializeField] private Vector2 cellStep = new Vector2(110f, 126f);       // TODO(임시)
     [SerializeField] private float rowShift = 18f;                             // TODO(임시)
+    [Tooltip("상점에서 칸 아래에 깔리는 값 띠의 높이")]
+    [SerializeField, Min(0f)] private float priceHeight = 30f;                 // TODO(임시)
+    [SerializeField] private Vector2 iconAt = new Vector2(0f, 2f);             // TODO(임시)
+    [SerializeField, Min(1f)] private float iconSize = 66f;                    // TODO(임시)
+    [Tooltip("상점에서는 값 띠 때문에 썬 개수가 올라온다. 겹치지 않게 그림을 오른쪽으로 옮기고 줄인다")]
+    [SerializeField] private Vector2 buyIconAt = new Vector2(19f, 6f);         // TODO(임시)
+    [SerializeField, Min(1f)] private float buyIconSize = 50f;                 // TODO(임시)
     [SerializeField, Min(0f)] private float messageSeconds = 1.4f;             // TODO(임시)
     [SerializeField] private Color woodColor = new Color(0.47f, 0.26f, 0.15f);
     [SerializeField] private Color cellColor = new Color(0.29f, 0.14f, 0.075f);
@@ -53,12 +61,14 @@ public class StockDeskView : MonoBehaviour
         public Text KeyText;
         public Text Chunks;
         public Text Slices;
-        public Text Price;
+        public Image PriceTag;   // 상점에서만 보인다
+        public CoinText Price;
     }
 
     private readonly List<Cell> cells = new List<Cell>();
     private RectTransform panel;
-    private Text title, zoneName, money, state, message, howTo, howToAll, flip, hint;
+    private CoinText money;
+    private Text title, zoneName, state, message, howTo, howToAll, flip, hint;
     private RectTransform gauge;
     private Image gaugeFill;
     private StockDesk shown;   // 판에 보이는 자리. 들어가는 동안에도 남는다
@@ -134,7 +144,7 @@ public class StockDeskView : MonoBehaviour
         bool cutting = shown == board;
         title.text = GameText.Get(cutting ? "prep.title" : "prep.market");
         zoneName.text = ZoneName(shown.Zone);
-        money.text = $"{GameText.Get("shop.receipt.money")}  {Coins.Text(day.Progress.Money)}";
+        money.Show(day.Progress.Money, GameText.Get("shop.receipt.money") + "  {0}");
         state.text = !cutting || board.Current == null ? ""
             : GameText.Get("prep.slicing", GameText.Name(board.Current.DisplayName))
               + (board.Waiting.Count > 0 ? "\n" + GameText.Get("prep.next", board.Waiting.Count) : "");
@@ -158,7 +168,11 @@ public class StockDeskView : MonoBehaviour
             cell.Chunks.text = chunks > 0 ? $"+{chunks}" : "";   // 아직 안 썬 덩어리
             cell.Slices.text = shown.Stock.SlicesOf(item).ToString();
             cell.Slices.color = board.IsLow(item) ? lowColor : Color.white;
-            cell.Price.text = cutting ? "" : Coins.Text(market.PriceOf(item));
+            cell.Icon.rectTransform.anchoredPosition = cutting ? iconAt : buyIconAt;
+            cell.Icon.rectTransform.sizeDelta = Vector2.one * (cutting ? iconSize : buyIconSize);
+            cell.Slices.rectTransform.anchoredPosition = cutting ? Vector2.zero : Vector2.up * priceHeight;
+            cell.PriceTag.gameObject.SetActive(!cutting);
+            cell.Price.Show(market.PriceOf(item));
             cell.Edge.color = item == board.Current ? nowColor : board.IsLow(item) ? lowColor : inkColor;
         }
     }
@@ -204,7 +218,7 @@ public class StockDeskView : MonoBehaviour
         float top = noteSize.y / 2f, wide = noteSize.x - 40f;
         title = Line("Title", 45f, 44, inkColor);
         zoneName = Line("Zone", 95f, 28, dimColor);
-        money = Line("Money", 150f, 34, moneyColor);
+        money = CoinText.Create(note, "Money", new Vector2(0f, top - 150f), new Vector2(wide, 60f), 34, 0.5f, font, moneyColor, art);
         state = Line("State", 225f, 32, inkColor);
         message = Line("Message", 300f, 30, lowColor);
         howTo = Line("HowTo", 365f, 25, inkColor);
@@ -223,14 +237,16 @@ public class StockDeskView : MonoBehaviour
         var cell = new Cell { Edge = TempUi.CreateImage(panel, $"Cell_{key}", at, cellSize, inkColor) };
         cell.Root = cell.Edge.rectTransform;
         TempUi.CreateImage(cell.Root, "Wood", Vector2.zero, cellSize - Vector2.one * 8f, cellColor);
-        cell.Icon = TempUi.CreateImage(cell.Root, "Icon", new Vector2(0f, 2f), Vector2.one * 66f, Color.white);
+        cell.Icon = TempUi.CreateImage(cell.Root, "Icon", iconAt, Vector2.one * iconSize, Color.white);
         cell.Icon.preserveAspect = true;
         Vector2 area = cellSize - new Vector2(16f, 12f);
         cell.KeyText = NewText(cell.Root, "Key", Vector2.zero, area, 26, Color.white, TextAnchor.UpperLeft);
         cell.KeyText.text = TypingKeyLayout.Label(key);
         cell.Chunks = NewText(cell.Root, "Chunks", Vector2.zero, area, 24, nowColor, TextAnchor.UpperRight);
         cell.Slices = NewText(cell.Root, "Slices", Vector2.zero, area, 24, Color.white, TextAnchor.LowerLeft);
-        cell.Price = NewText(cell.Root, "Price", Vector2.zero, area, 22, nowColor, TextAnchor.LowerRight);
+        var tag = new Vector2(cellSize.x - 8f, priceHeight);
+        cell.PriceTag = TempUi.CreateImage(cell.Root, "PriceTag", new Vector2(0f, (priceHeight - cellSize.y) / 2f + 4f), tag, paperColor);
+        cell.Price = CoinText.Create(cell.PriceTag.transform, "Price", Vector2.zero, tag, 23, 0.5f, font, inkColor, art);
         return cell;
     }
 

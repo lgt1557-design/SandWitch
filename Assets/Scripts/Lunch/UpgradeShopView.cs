@@ -9,6 +9,7 @@ public class UpgradeShopView : MonoBehaviour
 {
     [SerializeField] private ShopDay day;
     [SerializeField] private Font font;
+    [SerializeField] private UiArt art;
 
     [Header("모양")]
     [SerializeField, Min(1)] private int slots = 3;
@@ -31,12 +32,13 @@ public class UpgradeShopView : MonoBehaviour
         public ShopItem Item;
         public RectTransform Body;
         public Text State;
+        public CoinText Missing;   // "~ 더 모으면 살 수 있어요"
     }
 
     private readonly List<Card> cards = new List<Card>();
     private Image shade;
     private Text title;
-    private Text money;
+    private CoinText money;
     private Text hint;
     private Text warning;
     private int shownMoney;
@@ -45,7 +47,7 @@ public class UpgradeShopView : MonoBehaviour
     {
         shade = TempUi.CreateImage(transform, "ShopShade", Vector2.zero, new Vector2(4000f, 4000f), shadeColor);
         title = NewText(shade.transform, "Title", new Vector2(0f, 435f), new Vector2(800f, 100f), 72, paperColor);
-        money = NewText(shade.transform, "Money", new Vector2(740f, 435f), new Vector2(400f, 80f), 54, moneyColor);
+        money = CoinText.Create(shade.transform, "Money", new Vector2(740f, 435f), new Vector2(400f, 80f), 54, 0.5f, font, moneyColor, art);
         hint = NewText(shade.transform, "Hint", new Vector2(0f, -430f), new Vector2(1200f, 60f), 38, paperColor);
         warning = NewText(shade.transform, "Warning", new Vector2(0f, -490f), new Vector2(1200f, 50f), 30, moneyColor);
         shade.gameObject.SetActive(false);
@@ -79,7 +81,7 @@ public class UpgradeShopView : MonoBehaviour
         }
         if (!day.IsShopping)
             return;
-        money.text = Coins.Text(shownMoney);
+        money.Show(shownMoney);
         warning.text = day.SaveFailed ? GameText.Get("shop.save.failed") : "";
         foreach (Card card in cards)
             Refresh(card);
@@ -122,7 +124,8 @@ public class UpgradeShopView : MonoBehaviour
         UiArt.NewPicture(card.Body, "Picture", new Vector2(0f, 155f), pictureSize, item.Picture);
         NewText(card.Body, "Name", new Vector2(0f, -10f), new Vector2(cardSize.x, 60f), 50, inkColor).text = item.Name;
         NewText(card.Body, "Description", new Vector2(0f, -70f), new Vector2(cardSize.x - 30f, 50f), 30, dimColor).text = item.Description;
-        NewText(card.Body, "Price", new Vector2(0f, -145f), new Vector2(cardSize.x, 70f), 56, priceColor).text = Coins.Text(item.Price);
+        CoinText.Create(card.Body, "Price", new Vector2(0f, -145f), new Vector2(cardSize.x, 70f), 56, 0.5f, font, priceColor, art).Show(item.Price);
+        card.Missing = CoinText.Create(card.Body, "Missing", card.State.rectTransform.anchoredPosition, card.State.rectTransform.sizeDelta, 32, 0.5f, font, shortColor, art);
         return card;
     }
 
@@ -133,9 +136,11 @@ public class UpgradeShopView : MonoBehaviour
         int missing = card.Item.Price - day.Progress.Money;
         bool owned = day.Progress.Owns(card.Item.Id);
         card.State.text = owned ? GameText.Get("shop.bought")
-            : missing > 0 ? GameText.Get("shop.short", Coins.Text(missing))
-            : card.Item == day.NextToBuy ? GameText.Get("shop.buy") : "";
-        card.State.color = owned ? boughtColor : missing > 0 ? shortColor : inkColor;
+            : missing <= 0 && card.Item == day.NextToBuy ? GameText.Get("shop.buy") : "";
+        card.State.color = owned ? boughtColor : inkColor;
+        card.Missing.gameObject.SetActive(!owned && missing > 0);
+        if (missing > 0)
+            card.Missing.Show(missing, GameText.Get("shop.short"));
     }
 
     private void OnBought(ShopItem item)

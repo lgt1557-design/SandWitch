@@ -87,34 +87,35 @@ public class ReceiptView : MonoBehaviour
         title.text = GameText.Get("shop.receipt.title", day.Progress.Day);
         nextY -= 115f;
 
-        Line(GameText.Get("shop.receipt.orders", ledger.OrderCount), Money(ledger.OrderValue), 38, inkColor);
-        Line(GameText.Get("shop.receipt.lost", ledger.LostCount), Money(-ledger.LostValue), 38, ledger.LostCount > 0 ? lossColor : dimColor);
+        Line(GameText.Get("shop.receipt.orders", ledger.OrderCount), ledger.OrderValue, 38, inkColor);
+        Line(GameText.Get("shop.receipt.lost", ledger.LostCount), -ledger.LostValue, 38, ledger.LostCount > 0 ? lossColor : dimColor);
         if (ledger.MistakeValue > 0)
-            Line(GameText.Get("shop.receipt.mistakes"), Money(-ledger.MistakeValue), 38, lossColor);
-        Line(GameText.Get("shop.receipt.tips"), $"+{Money(ledger.Tips)}", 38, tipColor);
+            Line(GameText.Get("shop.receipt.mistakes"), -ledger.MistakeValue, 38, lossColor);
+        Line(GameText.Get("shop.receipt.tips"), ledger.Tips, 38, tipColor, "+{0}");
 
         nextY -= 8f;
         Image rule = TempUi.CreateImage(lines, "Rule", new Vector2(0f, nextY + 20f), new Vector2(lineWidth, 4f), dimColor);
         rule.gameObject.SetActive(false);
         printing.AppendCallback(() => rule.gameObject.SetActive(true));
         nextY -= 42f;
-        Text earned = Line(GameText.Get("shop.receipt.earned"), Coins.Text(0), 54, inkColor);
+        CoinText earned = Line(GameText.Get("shop.receipt.earned"), 0, 54, inkColor);
         printing.AppendCallback(() => CountStarted?.Invoke(countSeconds))
-                .Append(DOVirtual.Int(0, ledger.Earned, countSeconds, value => earned.text = Money(value)).SetEase(Ease.OutCubic))
+                .Append(DOVirtual.Int(0, ledger.Earned, countSeconds, value => earned.Show(value)).SetEase(Ease.OutCubic))
                 .Append(earned.transform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 1, 0f));
         nextY -= 10f;
-        Line(GameText.Get("shop.receipt.money"), Money(day.Progress.Money), 34, dimColor);
+        Line(GameText.Get("shop.receipt.money"), day.Progress.Money, 34, dimColor);
     }
 
-    // 한 줄을 찍는다. 오른쪽 숫자를 돌려준다.
-    private Text Line(string label, string amount, int fontSize, Color color)
+    // 한 줄을 찍는다. 오른쪽의 돈을 돌려준다. format: 돈의 앞뒤에 붙는 말 (CoinText)
+    private CoinText Line(string label, int amount, int fontSize, Color color, string format = "{0}")
     {
         Text left = NewText(lines, "Label", new Vector2(0f, nextY), fontSize, color, TextAnchor.MiddleLeft);
-        Text right = NewText(lines, "Amount", new Vector2(0f, nextY), fontSize, color, TextAnchor.MiddleRight);
+        CoinText right = CoinText.Create(lines, "Amount", Vector2.zero, new Vector2(lineWidth, lineHeight), fontSize, 1f, font, color, art);
         left.text = label;
-        right.text = amount;
-        right.rectTransform.pivot = new Vector2(1f, 0.5f);   // 커질 때 오른쪽 끝은 그대로
-        right.rectTransform.anchoredPosition = new Vector2(lineWidth / 2f, nextY);
+        right.Show(amount, format);
+        var rect = (RectTransform)right.transform;
+        rect.pivot = new Vector2(1f, 0.5f);   // 커질 때 오른쪽 끝은 그대로
+        rect.anchoredPosition = new Vector2(lineWidth / 2f, nextY);
         nextY -= lineHeight;
 
         left.gameObject.SetActive(false);
@@ -135,6 +136,4 @@ public class ReceiptView : MonoBehaviour
         text.color = color;
         return text;
     }
-
-    private static string Money(int amount) => Coins.Text(amount);
 }

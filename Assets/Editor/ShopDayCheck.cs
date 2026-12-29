@@ -19,8 +19,9 @@ public static class ShopDayCheck
             Debug.LogError($"[하루 검사] 틀림: {rule}");
         }
 
-        Expect(Coins.Text(0) == "0B" && Coins.Text(90) == "90B" && Coins.Text(20000) == "2G", "0인 단위는 적지 않는다");
-        Expect(Coins.Text(13540) == "1G 35S 40B" && Coins.Text(-120) == "-1S 20B", "골드, 실버, 브론즈로 나눠 적는다");
+        string Money(int bronze) => string.Join(" ", Coins.Split(bronze).Select(part => $"{part.count}{part.coin}"));
+        Expect(Money(0) == "0Bronze" && Money(90) == "90Bronze" && Money(20000) == "2Gold" && Money(10040) == "1Gold 40Bronze", "0인 단위는 적지 않는다");
+        Expect(Money(13540) == "1Gold 35Silver 40Bronze" && Money(-120) == "1Silver 20Bronze", "골드, 실버, 브론즈로 나눠 적는다");
 
         var progress = new ShopProgress(0);
         Expect(progress.Minute == VillageDay.Start && progress.Today == Weekday.Monday, "첫날은 월요일 아침 6시다");

@@ -4643,6 +4643,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeShopView
   day: {fileID: 1868614934}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   slots: 3
   slotGap: 500
   cardSize: {x: 440, y: 610}
@@ -4974,6 +4975,7 @@ MonoBehaviour:
   run: {fileID: 1868614933}
   day: {fileID: 1868614934}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   guests: {fileID: 939918768}
   view: {fileID: 123578148}
   position: {x: 745, y: 455}
@@ -5922,12 +5924,18 @@ MonoBehaviour:
   player: {fileID: 1891894410}
   view: {fileID: 123578148}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   panelSize: {x: 495, y: 1080}
   slideSeconds: 0.22
   noteSize: {x: 440, y: 520}
   cellSize: {x: 104, y: 116}
   cellStep: {x: 110, y: 126}
   rowShift: 18
+  priceHeight: 30
+  iconAt: {x: 0, y: 2}
+  iconSize: 66
+  buyIconAt: {x: 19, y: 6}
+  buyIconSize: 50
   messageSeconds: 1.4
   woodColor: {r: 0.47, g: 0.26, b: 0.15, a: 1}
   cellColor: {r: 0.29, g: 0.14, b: 0.075, a: 1}
