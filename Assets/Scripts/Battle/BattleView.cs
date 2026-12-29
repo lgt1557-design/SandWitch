@@ -152,12 +152,12 @@ public class BattleView : MonoBehaviour
                 spotImages[RelativeSide(enemy.TargetSpot.Value)].color = dangerColor;
     }
 
-    // 조합 중인 명령이 칠 자리. 빈자리여도 켠다: 치는 것은 적이 아니라 자리다. (4장)
+    // 조합 중인 명령이 칠 자리. 빈자리여도 켠다: 치는 것은 적이 아니라 자리다. (4장) 끝난 전투에서는 끈다: 승리 글자를 가린다.
     private void RefreshTargets()
     {
         HashSet<int> seats = battle.PlannedHitSeats();
         for (int seat = 0; seat < targetImages.Length; seat++)
-            targetImages[RelativeSide(seat)].enabled = seats.Contains(seat);
+            targetImages[RelativeSide(seat)].enabled = battle.Outcome == BattleOutcome.Fighting && seats.Contains(seat);
     }
 
     private void RefreshTexts()

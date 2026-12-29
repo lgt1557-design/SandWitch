@@ -264,6 +264,7 @@ MonoBehaviour:
   lungeMeters: 0.5
   hitShake: 0.12
   turnSpeed: 720
+  nightAmbient: {r: 0.1, g: 0.11, b: 0.16, a: 1}
 --- !u!4 &195510076
 Transform:
   m_ObjectHideFlags: 0
@@ -615,6 +616,7 @@ MonoBehaviour:
   openColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
   acceptedFlashColor: {r: 1, g: 1, b: 1, a: 1}
   rejectedFlashColor: {r: 0.9, g: 0.25, b: 0.25, a: 1}
+  blockedFlashColor: {r: 0.35, g: 0.75, b: 1, a: 1}
   flashSeconds: 0.15
   zoneSkin: {fileID: 0}
 --- !u!224 &468955314
@@ -782,6 +784,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleView
   controller: {fileID: 1322424199}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   enemyRadius: {x: 210, y: 105}
   spotRadius: {x: 480, y: 235}
   logLines: 8
@@ -793,6 +796,7 @@ MonoBehaviour:
   spotColor: {r: 0.45, g: 0.35, b: 0.6, a: 0.5}
   dangerColor: {r: 1, g: 0.25, b: 0.2, a: 0.9}
   guardColor: {r: 0.3, g: 0.6, b: 1, a: 1}
+  targetColor: {r: 1, g: 0.85, b: 0.3, a: 0.75}
   turnSeconds: 0.2
   shakeSeconds: 0.25
   shakePixels: 14

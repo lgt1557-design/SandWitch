@@ -28,7 +28,7 @@ MonoBehaviour:
     staminaCost: 25
     damage: 30
     seconds: 0.8
-    hitDistances: 01000000
+    hitDistances: 02000000
   guardCost: 15
   guardSeconds: 2
   guardAbsorb: 50
@@ -38,6 +38,27 @@ MonoBehaviour:
   emergencyRecoveryEquipped: 0
   emergencyRecoveryAmount: 50
   emergencyRecoveryUses: 3
+  skillTree:
+    pointsPerWin: 1
+    nodeCosts: 0100000002000000020000000300000004000000
+    twigCosts: 0200000003000000
+    twigNodes: 0200000004000000
+    skill1DamagePerNode: 3
+    skill2DamagePerNode: 6
+    shieldBreakRatio: 0.5
+    hammerChainDiscount: 3
+    minAttackCost: 5
+    healPerNode: 5
+    staminaPerSecondPerNode: 0.5
+    regenPerSecond: 1
+    moveDiscountPerNode: 1
+    fasterMoveNodes: 0300000005000000
+    fasterMoveSeconds: 0.05
+    dodgeStamina: 8
+    chargeDiscount: 5
+    guardAbsorbPerNode: 10
+    reflectRatio: 0.5
+    gaugePushSeconds: 1
   hitPauseSeconds: 0.4
   spots:
   - name: "\uC2DC\uC791"
