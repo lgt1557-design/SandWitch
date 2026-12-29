@@ -22,16 +22,30 @@ public class LunchRun : MonoBehaviour
 
     private LunchGuest ordered;   // 조리대에 주문이 올라간 손님
     private float forgiveUntil;   // 이때까지 주문에 없는 키는 떠난 손님의 주문을 치던 것으로 본다
+    private int requiredKeys;     // 지금 샌드위치의 주문에 적힌 재료 수와, 그 가운데 맞게 넣은 수(더 넣은 것은 뺀다)
+    private int rightKeys;
 
     public GuestQueue Guests { get; private set; }
-    public int ServedCount { get; private set; }
-    public int LostCount { get; private set; }
+    public LunchLedger Ledger { get; private set; }
+    public bool IsOpen { get; private set; }          // 영업 중. 문을 닫고 줄 선 손님을 마저 받는 동안도 참
+    public float SecondsLeft { get; private set; }    // 문을 닫을 때까지
     public float UrgentPatience => rules.UrgentPatience;
 
     public event Action<LunchGuest> Served;   // 샌드위치가 완성되어 이 손님에게 간다
+    public event Action<int> Paid;            // 손님이 낸 돈 (팁까지)
     public event Action<LunchGuest> GaveUp;   // 기다리다 지쳐 떠난다
+    public event Action Closed;               // 문을 닫고 마지막 손님까지 나갔다
 
-    private void Awake() => Guests = new GuestQueue(rules);
+    private void Awake() => ResetDay();
+
+    private void ResetDay()
+    {
+        Guests = new GuestQueue(rules);
+        Ledger = new LunchLedger();
+        SecondsLeft = rules.OpenSeconds;
+        ordered = null;
+        forgiveUntil = 0f;
+    }
 
     private void Start()
     {
@@ -41,26 +55,55 @@ public class LunchRun : MonoBehaviour
         controller.ThickOpen = rules.Orders.HasThick;
         controller.EraseWrongOnly = true;
         controller.ClaimKey = IsMeantForLost;
+        controller.ZoneSubmitted += CountKeys;
         line.SandwichCompleted += OnSandwichCompleted;
         typingInput.enabled = true;
         shopCamera.StandAt(counter);
         music.StartWith(startTrack);
         controller.EnterZone(ZoneType.Meat);
+        IsOpen = true;
+    }
+
+    // 다음 날의 문을 연다. 씬은 그대로 쓴다.
+    public void OpenShop()
+    {
+        ResetDay();
+        line.StartNewDay();
+        controller.StartNewDay();
+        controller.EnterZone(ZoneType.Meat);
+        IsOpen = true;
     }
 
     private void OnDestroy()
     {
         if (line != null)
             line.SandwichCompleted -= OnSandwichCompleted;
+        if (controller != null)
+            controller.ZoneSubmitted -= CountKeys;
     }
 
     private void Update()
     {
+        if (!IsOpen)
+            return;
+        SecondsLeft = Mathf.Max(0f, SecondsLeft - Time.deltaTime);
+        if (SecondsLeft <= 0f)
+            Guests.CloseDoor();
         Guests.Tick(Time.deltaTime);
         if (Guests.Front != null && Guests.Front.IsFedUp)
             LoseFront();
         TakeOrder();
         counterFlip.Show(controller.CurrentZone);
+        CloseIfDone();
+    }
+
+    private void CloseIfDone()
+    {
+        if (!IsOpen || SecondsLeft > 0f || Guests.Front != null)
+            return;
+        IsOpen = false;
+        controller.LeaveZone();
+        Closed?.Invoke();
     }
 
     private void TakeOrder()
@@ -68,6 +111,7 @@ public class LunchRun : MonoBehaviour
         if (ordered != null || Guests.Front == null)
             return;
         ordered = Guests.Front;
+        requiredKeys = rightKeys = 0;
         line.TryAddOrder(ordered.Recipe, Array.Empty<IngredientData>(), null, out _, ordered.Order);
     }
 
@@ -84,7 +128,7 @@ public class LunchRun : MonoBehaviour
         controller.EnterZone(ZoneType.Meat);
         controller.WaitsForFirstKey = true;   // 떠난 손님의 것을 확정하려던 Enter로 빈 샌드위치가 나가지 않게
         forgiveUntil = Time.time + rules.ForgiveSeconds;
-        LostCount++;
+        Ledger.Lose(ordered.Price);
         ordered = null;
         GaveUp?.Invoke(Guests.ReleaseFront());
         TakeOrder();
@@ -101,11 +145,20 @@ public class LunchRun : MonoBehaviour
         return station.Session.Order.InOrder ? bin.Ingredient != station.Session.ExpectedNext() : station.Session.Order.RequiredOf(bin.Ingredient) == 0;
     }
 
+    private void CountKeys(ZoneWork work)
+    {
+        requiredKeys += work.RequiredKeys;
+        rightKeys += Mathf.Max(0, work.RightKeys - (work.PressedKeys - work.RightKeys));
+    }
+
     private void OnSandwichCompleted(SandwichResult result)
     {
-        ServedCount++;
+        float right = requiredKeys > 0 ? (float)rightKeys / requiredKeys : 1f;
+        int paid = Ledger.Serve(ordered.Price, right, rules.MaxTip * ordered.Patience);
         ordered = null;
         Served?.Invoke(Guests.ReleaseFront());
+        Paid?.Invoke(paid);
         TakeOrder();   // 다음 Update를 기다리면 Enter 바로 뒤에 친 재료 키가 사라진다
+        CloseIfDone();   // 마지막 손님이었으면 다음 조리대로 넘어가지 않는다
     }
 }

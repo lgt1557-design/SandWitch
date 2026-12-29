@@ -23,7 +23,7 @@ public class SandwichOrder
         Sides = sides;
         OrderTime = orderTime;
         Shape = shape ?? OrderShape.Recipe(recipe);
-        Price = SandwichPrice() + sides.Sum(side => side.Price);
+        Price = PriceOf(recipe, Shape) + sides.Sum(side => side.Price);
         SoldOutWishes = soldOutWishes ?? new List<string>();
         required = BuildRequiredAmounts();
     }
@@ -39,12 +39,9 @@ public class SandwichOrder
 
     // 샌드위치 값 (게임데이터 3.5): 0~2단계는 메뉴 가격, 3단계는 더해진 재료의 매장가를 더하고, 4단계는 재료 매장가의 합.
     // TODO(임시): 4단계의 빵 값. 빵 데이터에 가격이 아직 없다.
-    private int SandwichPrice()
-    {
-        if (Shape.IsSpecial)
-            return Shape.Amounts.Sum(pair => pair.Key.Price * pair.Value);
-        return Recipe.Price + Shape.Extras.Sum(item => item.Price * Shape.Amounts[item]);
-    }
+    public static int PriceOf(SandwichRecipe recipe, OrderShape shape) => shape.IsSpecial
+        ? shape.Amounts.Sum(pair => pair.Key.Price * pair.Value)
+        : recipe.Price + shape.Extras.Sum(item => item.Price * shape.Amounts[item]);
 
     // 주문 전체에 필요한 것 → 양. 예약(Sandwich)과 판정(SandwichJudge)이 둘 다 이 표를 쓴다.
     public Dictionary<IngredientData, int> BuildRequiredAmounts()

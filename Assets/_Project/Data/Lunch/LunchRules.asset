@@ -65,6 +65,9 @@ MonoBehaviour:
     burstAmount: {x: 6, y: 9}
     smallAmount: {x: 1, y: 2}
     noThickKeys: 1f0000000f00000028000000
+  openSeconds: 180
+  priceUnit: 10
+  maxTip: 0.5
   maxGuests: 3
   arriveSeconds: 1.5
   patienceSeconds: 22

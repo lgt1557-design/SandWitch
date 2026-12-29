@@ -35,6 +35,7 @@ public class LunchOrders
         OrderShape order = stage > OrderShape.SpecialStage
             ? special.Make(stage, rules.Orders, keyOf, keyPlan)
             : OrderShape.Make(stage, recipe, zone => zone == ZoneType.Meat ? level.MeatBins : level.VegetableBins, rules.Kitchen.StageNumbers, keyPlan);
-        return new LunchGuest(rules.GuestFor(stage), recipe, order, rules.PatienceSeconds);
+        int price = LunchLedger.Tidy((float)SandwichOrder.PriceOf(recipe, order) / rules.PriceUnit);
+        return new LunchGuest(rules.GuestFor(stage), recipe, order, price, rules.PatienceSeconds);
     }
 }

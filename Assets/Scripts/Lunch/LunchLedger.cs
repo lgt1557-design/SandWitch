@@ -1,0 +1,37 @@
+using UnityEngine;
+
+// 오늘의 장부. 주문이 끝날 때마다(받았거나 놓쳤거나) 한 줄씩 더한다. 정산의 영수증이 이것을 그대로 읽는다.
+// 들어온 주문의 값 - 놓친 값 - 잘못 만든 값 + 팁 = 오늘 번 돈
+public class LunchLedger
+{
+    public int OrderCount { get; private set; }     // 들어온 주문. 받은 것과 놓친 것 모두
+    public int OrderValue { get; private set; }
+    public int LostCount { get; private set; }
+    public int LostValue { get; private set; }
+    public int MistakeValue { get; private set; }   // 틀리거나 덜 만들어서 못 받은 값
+    public int Tips { get; private set; }
+    public int Earned => OrderValue - LostValue - MistakeValue + Tips;
+
+    // right: 주문대로 만든 비율(0~1), tipRate: 받은 값에 붙는 팁의 비율. 손님이 낸 돈을 돌려준다.
+    public int Serve(int price, float right, float tipRate)
+    {
+        int paid = Tidy(price * right);
+        int tip = Tidy(paid * tipRate);
+        OrderCount++;
+        OrderValue += price;
+        MistakeValue += price - paid;
+        Tips += tip;
+        return paid + tip;
+    }
+
+    // 돈은 10 단위로만 오간다
+    public static int Tidy(float amount) => Mathf.RoundToInt(amount / 10f) * 10;
+
+    public void Lose(int price)
+    {
+        OrderCount++;
+        OrderValue += price;
+        LostCount++;
+        LostValue += price;
+    }
+}

@@ -7,6 +7,7 @@ public class GuestQueue
     private readonly LunchOrders orders;
     private readonly List<LunchGuest> waiting = new List<LunchGuest>();
     private float untilNext;
+    private bool doorClosed;
 
     public IReadOnlyList<LunchGuest> Waiting => waiting;
     public LunchGuest Front => waiting.Count > 0 ? waiting[0] : null;
@@ -23,12 +24,15 @@ public class GuestQueue
     {
         foreach (LunchGuest guest in waiting)
             guest.Wait(deltaTime);
-        if (waiting.Count >= rules.MaxGuests)
+        if (doorClosed || waiting.Count >= rules.MaxGuests)
             return;
         untilNext -= deltaTime;
         if (untilNext <= 0f)
             Welcome();
     }
+
+    // 문을 닫는다. 새 손님은 안 오고, 이미 선 손님은 그대로 기다린다.
+    public void CloseDoor() => doorClosed = true;
 
     // 맨 앞 손님이 줄에서 나간다: 샌드위치를 받았거나, 기다리다 지쳤거나.
     public LunchGuest ReleaseFront()

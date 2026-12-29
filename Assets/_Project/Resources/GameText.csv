@@ -326,3 +326,16 @@ finger.1,검지,Index
 finger.2,중지,Middle
 finger.3,약지,Ring
 finger.4,새끼,Pinky
+shop.closed,마감,Closed
+shop.receipt.title,{0}일째 영업 끝,Day {0} is over
+shop.receipt.orders,들어온 주문 {0}개,Orders in: {0}
+shop.receipt.lost,놓친 손님 {0}명,Guests lost: {0}
+shop.receipt.mistakes,잘못 만든 값,Mistakes
+shop.receipt.tips,빨리 준 팁,Tips for speed
+shop.receipt.earned,오늘 번 돈,Earned today
+shop.receipt.money,가진 돈,Money
+shop.next,<b>Enter</b>를 눌러 다음 날로,Press <b>Enter</b> for the next day
+shop.save.restored,저장 파일에 문제가 있어서 바로 앞의 저장을 불러왔어요.,"The save file had a problem, so the one before it was loaded."
+shop.save.broken,저장 파일을 읽을 수 없어서 처음부터 시작해요. 원래 파일은 지우지 않고 남겨 뒀어요.,"The save file could not be read, so the shop starts over. The old file was kept."
+shop.save.locked,저장 파일을 지금 열 수 없어요. 이번에는 저장하지 않아요.,The save file is in use. This time nothing will be saved.
+shop.save.failed,저장하지 못했어요.,Could not save.

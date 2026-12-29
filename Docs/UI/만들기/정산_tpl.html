@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>정산 시안</title><style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,%%FONT%%)}
+*{box-sizing:border-box}body{margin:0;background:#2b2320;color:#f4e9d2;font-family:Jua,sans-serif;padding:24px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:22px;margin:28px 0 4px}p{margin:0 0 10px;color:#d5c6aa;font-size:16px}
+.s{position:relative;width:1280px;height:720px;max-width:none;background:url(data:image/jpeg;base64,%%BG%%);overflow:hidden;border-radius:8px;color:#3d2814}
+.dim{position:absolute;inset:0;background:rgba(30,18,8,.45)}
+.paper{position:absolute;background:url(data:image/png;base64,%%PAPER%%) center/100% 100%}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+.red{color:#c23b22}.gold{color:#b87a10}.mute{color:#8a6f4d}
+.key{display:inline-block;background:#3d2814;color:#fff4dc;border-radius:7px;padding:2px 12px;margin-right:8px}
+.hud{position:absolute;left:26px;top:20px;background:#fff1cf;border:4px solid #3d2814;border-radius:14px;padding:6px 18px;font-size:30px}
+</style></head><body>
+<h1>가게의 셋째 조각: 정산 화면</h1><p>숫자는 모두 가짜입니다. 영업 중에는 왼쪽 위에 남은 시간과 오늘 번 돈이 작게 보입니다.</p>
+
+<h2>1. 영수증</h2><p>세로로 긴 영수증에 줄이 하나씩 찍히고, 마지막에 합계가 나옵니다. 장점: 어디서 벌었는지가 가장 잘 보임. 단점: 읽을 글이 많음</p>
+<div class="s"><div class="dim"></div><div class="paper" style="left:410px;top:28px;width:460px;height:664px;padding:52px 52px 0">
+<div style="text-align:center;font-size:40px">1일째 영업 끝</div><div class="mute" style="text-align:center;font-size:19px;margin-bottom:22px">샌드위치 가게</div>
+<div style="font-size:25px;line-height:1.75"><div class="row"><span>샌드위치 24개</span><span>18,600</span></div><div class="row gold"><span>빨리 준 팁</span><span>+2,140</span></div><div class="row red"><span>놓친 손님 3명</span><span>0</span></div>
+<div style="border-top:3px dashed #8a6f4d;margin:14px 0"></div><div class="row" style="font-size:36px"><span>오늘 번 돈</span><span>20,740</span></div><div class="row mute"><span>가진 돈</span><span>20,740</span></div></div>
+<div style="text-align:center;font-size:23px;margin-top:62px"><span class="key">Enter</span>다음 날</div></div></div>
+
+<h2>2. 큰 숫자 하나 (추천)</h2><p>번 돈이 가운데에서 빠르게 차오르고, 아래에 세 가지만 작게 나옵니다. 장점: 한눈에 "얼마 벌었다"가 옴, 다음 조각의 물건 사기를 아래에 붙이기 쉬움. 단점: 자세한 내역은 적음</p>
+<div class="s"><div class="dim"></div><div class="paper" style="left:240px;top:110px;width:800px;height:500px;padding:46px 70px 0;text-align:center">
+<div style="font-size:30px" class="mute">1일째 영업 끝</div><div style="font-size:26px;margin-top:20px">오늘 번 돈</div><div class="gold" style="font-size:112px;line-height:1.05">20,740</div>
+<div style="display:flex;justify-content:space-around;margin-top:26px;font-size:21px"><div>받은 손님<div style="font-size:40px">24</div></div><div>받은 팁<div class="gold" style="font-size:40px">2,140</div></div><div>놓친 손님<div class="red" style="font-size:40px">3</div></div></div>
+<div class="row" style="font-size:23px;margin-top:38px"><span class="mute">가진 돈 20,740</span><span><span class="key">Enter</span>다음 날</span></div></div></div>
+
+<h2>3. 가게 화면 위에 띠</h2><p>가게를 가리지 않고 가운데에 띠만 지나갑니다. 장점: 끝난 가게가 그대로 보이고 다음 날로 가장 빨리 넘어감. 단점: 하루가 끝났다는 느낌이 약하고, 물건 살 자리가 없음</p>
+<div class="s"><div style="position:absolute;left:0;right:0;top:230px;height:230px;background:#fff1cf;border-top:6px solid #3d2814;border-bottom:6px solid #3d2814;display:flex;align-items:center;justify-content:space-around;padding:0 60px">
+<div style="font-size:40px">1일째<br>영업 끝</div><div style="text-align:center"><div style="font-size:24px">오늘 번 돈</div><div class="gold" style="font-size:88px;line-height:1">20,740</div></div>
+<div style="font-size:25px;line-height:1.6">받은 손님 24<br><span class="gold">팁 2,140</span><br><span class="red">놓친 손님 3</span></div><div style="font-size:24px"><span class="key">Enter</span>다음 날</div></div></div>
+
+<h2>영업 중에는</h2><p>눈은 주문서에 있으므로 작게 둡니다. 돈은 손님에게 줄 때 그 손님 위로 "+920"이 떠오릅니다.</p>
+<div class="s"><div class="hud">2:14 &nbsp; <span class="gold">8,420</span></div><div class="gold" style="position:absolute;left:470px;top:62px;font-size:46px;-webkit-text-stroke:7px #fff1cf;paint-order:stroke fill">+920</div></div>
+</body></html>
