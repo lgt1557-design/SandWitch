@@ -18,6 +18,8 @@ public class PlayerMover : MonoBehaviour
     private InputAction moveAction;
     private bool walking;
 
+    public bool IsWalking => walking;
+
     private void Awake()
     {
         body = GetComponent<CharacterController>();

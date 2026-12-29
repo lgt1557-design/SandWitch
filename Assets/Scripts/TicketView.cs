@@ -61,6 +61,8 @@ public class TicketView : MonoBehaviour
     [SerializeField] private float leftX = -420f;       // TODO(임시)
     [Tooltip("종이의 오른쪽 끝이 넘지 않을 자리(화면 가운데가 0). 잘못 넣은 재료로 더 길어지면 종이가 왼쪽으로 밀린다")]
     [SerializeField] private float rightLimit = 495f;   // TODO(임시)
+    [Tooltip("종이가 이 크기를 넘으면 그만큼 작게 그린다. 0이면 줄이지 않는다 (가게의 왼쪽 판)")]
+    [SerializeField] private Vector2 fitInto;
     [SerializeField] private float iconSize = 56f;
     [SerializeField] private float nameWidth = 150f;
     [SerializeField] private float titleSize = 38f;
@@ -282,6 +284,12 @@ public class TicketView : MonoBehaviour
         else
             BuildGroups(station, session, shape);
         LayoutRebuilder.ForceRebuildLayoutImmediate(paper);
+        float scale = 1f;
+        if (fitInto.x > 0f)
+            scale = Mathf.Min(scale, fitInto.x / paper.rect.width);
+        if (fitInto.y > 0f)
+            scale = Mathf.Min(scale, fitInto.y / paper.rect.height);
+        paper.localScale = Vector3.one * scale;
         Place();
     }
 
@@ -343,7 +351,7 @@ public class TicketView : MonoBehaviour
     private void Place()
     {
         Vector2 at = speaks ? bubbleAt : new Vector2(leftX, -topMargin - PaperDrop);
-        at.x = Mathf.Min(at.x, (speaks ? bubbleRightLimit : rightLimit) - paper.rect.width);
+        at.x = Mathf.Min(at.x, (speaks ? bubbleRightLimit : rightLimit) - paper.rect.width * paper.localScale.x);
         paper.anchoredPosition = at + Nudge;
         tail.anchoredPosition = new Vector2(TailOverlap, -Mathf.Min(tailDrop, paper.rect.height - TailSize.y - TailBottom));
     }

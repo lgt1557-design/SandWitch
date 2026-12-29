@@ -245,7 +245,7 @@ public class ComboView : MonoBehaviour
         paper.GetWorldCorners(corners);
         tag.anchoredPosition = (Vector2)transform.InverseTransformPoint(corners[0]) + tagOffset + Vector2.down * fallen;
         glow.transform.SetPositionAndRotation(paper.TransformPoint(paper.rect.center), paper.rotation);
-        glow.rectTransform.sizeDelta = paper.rect.size + Vector2.one * glowWidth * 2f;
+        glow.rectTransform.sizeDelta = paper.rect.size * paper.localScale.x + Vector2.one * glowWidth * 2f;
     }
 
     // 가장자리로 갈수록 옅어지는 네모. 테두리는 그대로 두고 가운데만 늘려 쓴다. 테두리(edge)가 그림의 절반이면 동그라미가 된다.

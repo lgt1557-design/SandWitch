@@ -13,9 +13,6 @@ public class LunchRun : MonoBehaviour
     [SerializeField] private MakingLine line;
     [SerializeField] private MakingController controller;
     [SerializeField] private TypingInput typingInput;
-    [SerializeField] private ShopCamera shopCamera;
-    [Tooltip("카메라가 볼 조리대. 고기와 야채가 같은 자리에 겹쳐 있다")]
-    [SerializeField] private ShopZone counter;
     [SerializeField] private CounterFlip counterFlip;
     [SerializeField] private TypingMusic music;
     [SerializeField] private MusicTrack startTrack;
@@ -24,7 +21,9 @@ public class LunchRun : MonoBehaviour
     private float forgiveUntil;   // 이때까지 주문에 없는 키는 떠난 손님의 주문을 치던 것으로 본다
     private int requiredKeys;     // 지금 샌드위치의 주문에 적힌 재료 수와, 그 가운데 맞게 넣은 수(더 넣은 것은 뺀다)
     private int rightKeys;
+    private ZoneType stopped = ZoneType.Meat;   // 조리대에서 떨어져 있는 동안, 돌아오면 이어서 할 조리대
 
+    public bool AtCounter { get; private set; }   // 조리대 앞에 서 있나. 떨어져 있어도 손님은 오고 인내심은 닳는다
     public GuestQueue Guests { get; private set; }
     public LunchLedger Ledger { get; private set; }
     public bool IsOpen { get; private set; }          // 영업 중. 문을 닫고 줄 선 손님을 마저 받는 동안도 참
@@ -59,10 +58,32 @@ public class LunchRun : MonoBehaviour
         controller.ZoneSubmitted += CountKeys;
         line.SandwichCompleted += OnSandwichCompleted;
         typingInput.enabled = true;
-        shopCamera.StandAt(counter);
         music.StartWith(startTrack);
-        controller.EnterZone(ZoneType.Meat);
         IsOpen = true;
+    }
+
+    // 조리대 앞에 섰다: 하던 데서 이어 만든다. 자리는 CounterSpot이 본다.
+    public void StepUp()
+    {
+        AtCounter = true;
+        controller.EnterZone(stopped);
+    }
+
+    // 조리대에서 걸어 나갔다. 만들던 것은 도마에 남는다.
+    public void StepAway()
+    {
+        AtCounter = false;
+        stopped = controller.CurrentZone;
+        controller.LeaveZone();
+    }
+
+    // 고기 조리대부터 새로 시작한다. 떨어져 있으면 돌아왔을 때.
+    private void StartFromMeat()
+    {
+        stopped = ZoneType.Meat;
+        controller.LeaveZone();
+        if (AtCounter)
+            controller.EnterZone(ZoneType.Meat);
     }
 
     // 다음 날의 문을 연다. 씬은 그대로 쓴다.
@@ -71,7 +92,7 @@ public class LunchRun : MonoBehaviour
         ResetDay();
         line.StartNewDay();
         controller.StartNewDay();
-        controller.EnterZone(ZoneType.Meat);
+        StartFromMeat();
         IsOpen = true;
     }
 
@@ -94,7 +115,7 @@ public class LunchRun : MonoBehaviour
         if (Guests.Front != null && Guests.Front.IsFedUp)
             LoseFront();
         TakeOrder();
-        counterFlip.Show(controller.CurrentZone);
+        counterFlip.Show(AtCounter ? controller.CurrentZone : stopped);
         CloseIfDone();
     }
 
@@ -125,8 +146,7 @@ public class LunchRun : MonoBehaviour
             foreach (Sandwich sandwich in line.QueueOf(zone).Items.ToArray())
                 line.CancelOrder(sandwich);
         }
-        controller.LeaveZone();
-        controller.EnterZone(ZoneType.Meat);
+        StartFromMeat();
         controller.WaitsForFirstKey = true;   // 떠난 손님의 것을 확정하려던 Enter로 빈 샌드위치가 나가지 않게
         forgiveUntil = Time.time + rules.ForgiveSeconds;
         Ledger.Lose(ordered.Price);

@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 영업 중의 남은 시간과 오늘 번 돈(왼쪽 위), 돈을 받을 때 손님 위로 떠오르는 "+920". 보여 주기만 한다. (시안 Docs/UI/정산_시안.html)
+// 영업 중의 남은 시간과 오늘 번 돈(오른쪽 위), 돈을 받을 때 손님 위로 떠오르는 "+920". 보여 주기만 한다. (시안 Docs/UI/정산_시안.html)
 public class LunchHudView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;

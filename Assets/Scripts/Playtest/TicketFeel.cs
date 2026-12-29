@@ -226,7 +226,7 @@ public class TicketFeel : MonoBehaviour
     private void Burst(Color color)
     {
         Image paper = ticket.Paper.GetComponent<Image>();
-        Image light = TempUi.CreateImage(ticket.transform, "Burst", Vector2.zero, ticket.Paper.rect.size, color);
+        Image light = TempUi.CreateImage(ticket.transform, "Burst", Vector2.zero, ticket.Paper.rect.size * ticket.Paper.localScale.x, color);
         UiArt.Slice(light, paper.sprite);
         light.color = color;
         light.transform.SetPositionAndRotation(ticket.Paper.TransformPoint(ticket.Paper.rect.center), ticket.Paper.rotation);

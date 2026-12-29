@@ -55,7 +55,7 @@ public class CounterPictureView : MonoBehaviour
     private KeyPicture picture;
     private WorkSession shown;
     private int shownVersion;
-    private Vector2Int screen;       // 창 크기가 바뀌면 처음부터 다시 그린다
+    private Vector2 drawnAt;         // 그릴 때 첫 통이 있던 자리. 창 크기가 바뀌거나 조리대가 밀려 나오는 동안에는 처음부터 다시 그린다
 
     private void Awake()
     {
@@ -90,14 +90,15 @@ public class CounterPictureView : MonoBehaviour
         }
 
         WorkSession session = station.Session;
-        var size = new Vector2Int(Screen.width, Screen.height);
-        if (session != shown || size != screen || session.MatchedCount < sauces.Count)
+        CounterKeyGrid counter = Array.Find(counters, each => each.Zone == station.Zone.Type);
+        Vector2 at = counter.RestOnScreen(wanted.Keys[0]);
+        if (session != shown || at != drawnAt || session.MatchedCount < sauces.Count)
         {
             Clear();
             shown = session;
-            screen = size;
+            drawnAt = at;
             picture = wanted;
-            lit = Array.Find(counters, counter => counter.Zone == station.Zone.Type);
+            lit = counter;
             DrawPath();
         }
         else if (session.Version == shownVersion)
