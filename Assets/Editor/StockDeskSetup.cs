@@ -28,9 +28,9 @@ public static class StockDeskSetup
         var player = Object.FindFirstObjectByType<PlayerMover>();
         Transform shop = counter.transform.parent;
 
-        // 화면의 오른쪽이 x가 커지는 쪽이다. 도마는 조리대 오른쪽의 탁자 뒤, 상점은 조리대의 왼쪽
+        // 화면의 오른쪽이 x가 커지는 쪽이다. 도마는 조리대 오른쪽의 탁자 뒤, 상점은 마을의 진열대 앞(VillageSetup의 Prop_Stall)
         var board = Place<CuttingBoard>(shop, "CuttingBoard", new Vector3(-11.6f, 0.05f, -15.1f));
-        var market = Place<IngredientMarket>(shop, "IngredientMarket", new Vector3(-16.6f, 0.05f, -15.1f));
+        var market = Place<IngredientMarket>(shop, "IngredientMarket", new Vector3(6.4f, 0.05f, -197f));
         var bed = Place<ShopBed>(shop, "ShopBed", new Vector3(-8.8f, 0.05f, -15.1f));   // TODO(임시): 도마의 오른쪽
         foreach (StockDesk desk in new StockDesk[] { board, market })
             Link(desk, ("run", run), ("day", day), ("typingInput", input), ("player", player));
@@ -43,7 +43,7 @@ public static class StockDeskSetup
         Link(view, ("run", run), ("day", day), ("board", board), ("market", market), ("bed", bed), ("player", player.transform),
              ("foodLook", AssetDatabase.LoadAssetAtPath<BinFoodLook>(LookPath)),
              ("font", from.FindProperty("font").objectReferenceValue), ("view", from.FindProperty("view").objectReferenceValue));
-        Link(door, ("run", run), ("board", board), ("market", market), ("font", from.FindProperty("font").objectReferenceValue));
+        Link(door, ("run", run), ("board", board), ("font", from.FindProperty("font").objectReferenceValue));
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[재료 준비] 씬에 넣었습니다. 씬을 저장하세요.");
     }

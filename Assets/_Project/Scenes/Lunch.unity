@@ -539,7 +539,7 @@ Transform:
   m_GameObject: {fileID: 76506894}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -16.6, y: 0.05, z: -15.1}
+  m_LocalPosition: {x: 6.4, y: 0.05, z: -197}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -561,8 +561,8 @@ MonoBehaviour:
   day: {fileID: 1868614934}
   typingInput: {fileID: 838285173}
   player: {fileID: 1891894412}
-  enterRadius: 0.8
-  leaveRadius: 1.1
+  enterRadius: 1.2
+  leaveRadius: 1.5
 --- !u!1 &77026367
 GameObject:
   m_ObjectHideFlags: 0
@@ -1652,7 +1652,6 @@ MonoBehaviour:
   run: {fileID: 1868614933}
   day: {fileID: 1868614934}
   board: {fileID: 1962811438}
-  market: {fileID: 76506896}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   position: {x: -790, y: 455}
   size: {x: 250, y: 74}
@@ -9374,6 +9373,7 @@ MonoBehaviour:
   player: {fileID: 1891894412}
   village: {fileID: 1997177974}
   talk: {fileID: 1997177973}
+  market: {fileID: 76506896}
   shopCamera: {fileID: 123578148}
   villageCamera: {fileID: 544681243}
   shopDoors:
@@ -9383,7 +9383,6 @@ MonoBehaviour:
   morningSpot: {fileID: 1825104978}
   shopScreens:
   - {fileID: 750170003}
-  - {fileID: 1369908216}
   - {fileID: 211126097}
   - {fileID: 1235445546}
   radius: 1.3
@@ -13671,6 +13670,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VillageTripView
   trip: {fileID: 1073354205}
   run: {fileID: 1868614933}
+  stockPanel: {fileID: 1369908218}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   hintHeight: 3.1
   waitingAt: {x: -770, y: 455}

@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// 도마와 재료 상점 앞에 서면 왼쪽에서 밀려 나오는 재료 판, 써는 동안 주인공 머리 위에 차오르는 초록 게이지, 잠자리의 안내.
+// 도마와 마을의 재료 상점 앞에 서면 왼쪽에서 밀려 나오는 재료 판, 써는 동안 주인공 머리 위에 차오르는 초록 게이지, 잠자리의 안내.
 // 보여 주기만 한다. (시안 Docs/UI/아침준비_시안.html 1번)
 public class StockDeskView : MonoBehaviour
 {
@@ -75,6 +75,8 @@ public class StockDeskView : MonoBehaviour
     private float slid;
     private float messageUntil;
 
+    public float Reach { get; private set; }   // 판이 화면 왼쪽을 덮은 폭
+
     private void Awake()
     {
         panel = TempUi.CreateImage(transform, "StockPanel", Vector2.zero, panelSize, woodColor).rectTransform;
@@ -125,7 +127,8 @@ public class StockDeskView : MonoBehaviour
             shown = here;
         slid = Mathf.MoveTowards(slid, here != null ? 1f : 0f, Time.deltaTime / slideSeconds);
         panel.gameObject.SetActive(slid > 0f);
-        panel.anchoredPosition = new Vector2(-(1f - slid) * (1f - slid) * panelSize.x, 0f);
+        Reach = (1f - (1f - slid) * (1f - slid)) * panelSize.x;
+        panel.anchoredPosition = new Vector2(Reach - panelSize.x, 0f);
         if (slid > 0f)
             Refresh();
 
@@ -135,7 +138,8 @@ public class StockDeskView : MonoBehaviour
             gauge.position = (Vector2)view.WorldToScreenPoint(player.position + Vector3.up * gaugeHeight);
             gaugeFill.rectTransform.sizeDelta = new Vector2(gaugeSize.x * board.Progress, gaugeSize.y);
         }
-        hint.text = bed.IsHere ? GameText.Get(bed.Hint)
+        hint.text = !view.enabled ? ""   // 마을에 나가 있다. 아래쪽은 대화창이 쓴다
+            : bed.IsHere ? GameText.Get(bed.Hint)
             : run.IsEvening ? GameText.Get("shop.go_bed") : "";
     }
 

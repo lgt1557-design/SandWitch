@@ -83,7 +83,9 @@ public static class VillageSetup
         var hud = Object.FindFirstObjectByType<LunchHudView>();
         var counter = Object.FindFirstObjectByType<CounterSpot>();
         var shadows = Object.FindFirstObjectByType<FootShadowsView>();
-        if (run == null || day == null || player == null || hud == null || counter == null || shadows == null)
+        var market = Object.FindFirstObjectByType<IngredientMarket>();
+        var stockPanel = Object.FindFirstObjectByType<StockDeskView>();
+        if (run == null || day == null || player == null || hud == null || counter == null || shadows == null || market == null || stockPanel == null)
         {
             Debug.LogError("[마을] Lunch 씬을 먼저 열어 주세요.");
             return;
@@ -106,16 +108,16 @@ public static class VillageSetup
         var trip = Object.FindFirstObjectByType<VillageTrip>();
         if (trip == null)
             trip = NewObject("VillageTrip", null).AddComponent<VillageTrip>();
-        Link(trip, ("run", run), ("day", day), ("player", player), ("village", village), ("talk", talk), ("shopCamera", shopCamera),
+        Link(trip, ("run", run), ("day", day), ("player", player), ("village", village), ("talk", talk), ("market", market), ("shopCamera", shopCamera),
              ("villageCamera", villageCamera), ("villageDoor", village.transform.Find("ShopDoor")), ("morningSpot", counter.transform));
         LinkAll(trip, "shopDoors", right, left);
-        LinkAll(trip, "shopScreens", ScreenOf<GuestSignView>(), ScreenOf<StockDeskView>(), ScreenOf<ShopDoorButton>(), ScreenOf<TipJarView>());
+        LinkAll(trip, "shopScreens", ScreenOf<GuestSignView>(), ScreenOf<ShopDoorButton>(), ScreenOf<TipJarView>());
 
         var talkView = View<VillageTalkView>(hud.transform, false);
         string art = AssetDatabase.FindAssets("t:UiArt").Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault();
         Link(talkView, ("talk", talk), ("view", villageCamera), ("font", font), ("art", AssetDatabase.LoadAssetAtPath<UiArt>(art)));
         var tripView = View<VillageTripView>(hud.transform, true);
-        Link(tripView, ("trip", trip), ("run", run), ("font", font));
+        Link(tripView, ("trip", trip), ("run", run), ("stockPanel", stockPanel), ("font", font));
 
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[마을] 씬에 넣었습니다. 씬을 저장하세요.");
@@ -228,7 +230,7 @@ public static class VillageSetup
         well.center = Vector3.up;
         well.radius = 1.21f;
         well.height = 5f;
-        var stall = Model("Prop_Stall", 5.6f, 4.2f).AddComponent<BoxCollider>();   // 물건 사기는 다음 조각이라 비어 있다
+        var stall = Model("Prop_Stall", 5.6f, 4.2f).AddComponent<BoxCollider>();   // 앞에 서면 재료를 산다 (IngredientMarket)
         stall.center = new Vector3(0f, 1f, 0.4f);
         stall.size = new Vector3(5.52f, 2f, 1.94f);
 
