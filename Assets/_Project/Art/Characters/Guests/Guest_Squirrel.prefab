@@ -59,6 +59,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d2376a16cc04d1c48bc5dcaa1c42a0f0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3747591942105532666}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d2376a16cc04d1c48bc5dcaa1c42a0f0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7921708946638659276}
   m_SourcePrefab: {fileID: 100100000, guid: d2376a16cc04d1c48bc5dcaa1c42a0f0, type: 3}
 --- !u!1 &504782628409682321 stripped
 GameObject:
@@ -87,3 +90,30 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7921708946638659276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 504782628409682321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79cfc78243d622f4692036567b5750fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestFigure
+  moves: {fileID: 3747591942105532666}
+  body: {fileID: 530325449714855781}
+  clothes: []
+  normal: {fileID: 2800000, guid: 8be4be99fe6f1784bac26bab1032a87c, type: 3}
+  happy: {fileID: 2800000, guid: b32c08398aadddf45a0cc4e67344205a, type: 3}
+  angry: {fileID: 2800000, guid: dff3f59b292b93144830926086213a97, type: 3}
+  eat: {fileID: 2800000, guid: 89924bc8a2830b342a7631e7c33d1c03, type: 3}
+  sitFrom: {x: 0, y: -0.05, z: 0.22}
+  strideSpeed: 1.33
+  maxStride: 1.8
+--- !u!137 &530325449714855781 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 908646160627071909, guid: d2376a16cc04d1c48bc5dcaa1c42a0f0, type: 3}
+  m_PrefabInstance: {fileID: 846730544328250560}
+  m_PrefabAsset: {fileID: 0}

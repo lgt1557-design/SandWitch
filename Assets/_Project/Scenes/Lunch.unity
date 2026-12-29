@@ -4548,27 +4548,21 @@ MonoBehaviour:
   looks:
   - id: regular
     prefabs:
-    - {fileID: 1215640147225584666, guid: 045a8224a8dad094f822719997c87284, type: 3}
-    - {fileID: 2453509519943348084, guid: b3c735a6024300343b2a6727610514c5, type: 3}
-    - {fileID: 4688626691218741628, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+    - {fileID: 5103041181108297708, guid: 045a8224a8dad094f822719997c87284, type: 3}
+    - {fileID: 6152804921935449069, guid: b3c735a6024300343b2a6727610514c5, type: 3}
+    - {fileID: 38465627580598303, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
     scale: 1
     height: 1.35
-    walk: Walk
-    sitHeight: 0
   - id: squirrel
     prefabs:
-    - {fileID: 6385378943348433032, guid: 5d0919f5a20f77744a14c3fef1d897b2, type: 3}
-    scale: 1.6
-    height: 1.35
-    walk: Run
-    sitHeight: 0.4
+    - {fileID: 7921708946638659276, guid: 6e306ece19e113846bfe8b767e70d25b, type: 3}
+    scale: 1
+    height: 1.5
   - id: mole
     prefabs:
-    - {fileID: 1271470582682504443, guid: b58ef6307d1d1b54e8e809813283665a, type: 3}
-    scale: 1.6
+    - {fileID: 6960323319262782989, guid: 9137b52574d91fc4c8e9f97806625e6f, type: 3}
+    scale: 1
     height: 1.35
-    walk: Walk
-    sitHeight: 0.4
   wayIn:
   - {fileID: 1494306678}
   - {fileID: 456880308}

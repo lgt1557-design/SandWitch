@@ -13,24 +13,18 @@ public class LunchGuestsView : MonoBehaviour
     {
         [Tooltip("어느 손님인가 (LunchRules의 id)")]
         public string id = "";
-        [Tooltip("모델. 여러 개면 손님마다 돌아가며 나온다. GuestFigure가 붙어 있으면 앉고 먹는 동작을 한다")]
-        public GameObject[] prefabs = Array.Empty<GameObject>();
+        [Tooltip("모델. 여러 개면 이 손님이 올 때마다 돌아가며 나온다")]
+        public GuestFigure[] prefabs = Array.Empty<GuestFigure>();
         [Min(0.01f)] public float scale = 1f;
         [Tooltip("발에서 머리 위 표시까지(m)")]
         [Min(0f)] public float height = 2f;
-        [Header("GuestFigure가 없는 임시 모델(다람쥐, 두더지)만 쓴다")]   // TODO(임시): 두 손님의 모델이 생기면 지운다
-        [Tooltip("걷는 동작의 이름. 앉으면 그 자세로 멈춘다")]
-        public string walk = "Walk";
-        [Tooltip("앉은 자리에서 벤치 위로 올리는 높이(m)")]
-        public float sitHeight;
+        [NonSerialized] internal int Entered;   // 지금까지 이 겉모습으로 들어온 수. 모델과 옷을 돌아가며 고른다
     }
 
     // 걸어 다니는 손님 하나. 머리 위의 표시(GuestSignView)가 읽는다
     public class Walker
     {
-        internal Transform Body;
-        internal Animator Moves;
-        internal GuestFigure Figure;   // 임시 모델에는 없다
+        internal GuestFigure Figure;
         internal Look Look;
         internal readonly Queue<Vector3> Path = new Queue<Vector3>();
         internal readonly Queue<string> Acts = new Queue<string>();   // 제자리에서 차례로 할 동작
@@ -41,6 +35,7 @@ public class LunchGuestsView : MonoBehaviour
         internal bool Eating;
         internal bool Vented;          // 지쳐서 떠나며 화를 냈다
 
+        internal Transform Body => Figure.transform;
         public LunchGuest Guest { get; internal set; }
         public bool IsLeaving { get; internal set; }
         public bool IsHappy => Guest.IsServed;   // 먹고 떠나나, 지쳐서 떠나나
@@ -63,7 +58,6 @@ public class LunchGuestsView : MonoBehaviour
     [SerializeField, Min(1f)] private float turnSpeed = 600f;       // TODO(임시)
 
     private readonly List<Walker> walkers = new List<Walker>();
-    private int entered;   // 지금까지 들어온 손님 수(임시 모델은 빼고). 모델과 옷을 돌아가며 고른다
 
     public IReadOnlyList<Walker> Walkers => walkers;
 
@@ -94,29 +88,18 @@ public class LunchGuestsView : MonoBehaviour
     {
         Look look = looks.Find(each => each.id == guest.Who.Id) ?? looks[0];
         GuestSeats.Seat seat = seats.Of(guest);
-        GameObject body = Instantiate(look.prefabs[entered % look.prefabs.Length], wayIn[0].position, wayIn[0].rotation, transform);
-        body.transform.localScale *= look.scale;
-        var walker = new Walker
-        {
-            Guest = guest, Look = look, Facing = seat.sit.rotation, Body = body.transform,
-            Moves = body.GetComponentInChildren<Animator>(), Figure = body.GetComponent<GuestFigure>()
-        };
-        if (walker.Moves != null)
-            walker.Moves.applyRootMotion = false;
-        if (walker.Figure != null)
-            walker.Figure.Wear(entered++ / look.prefabs.Length);   // 모델이 한 바퀴 돌 때마다 옷을 바꾼다
+        GuestFigure figure = Instantiate(look.prefabs[look.Entered % look.prefabs.Length], wayIn[0].position, wayIn[0].rotation, transform);
+        figure.transform.localScale *= look.scale;
+        figure.Wear(look.Entered++ / look.prefabs.Length);   // 모델이 한 바퀴 돌 때마다 옷을 바꾼다
+        var walker = new Walker { Guest = guest, Look = look, Figure = figure, Facing = seat.sit.rotation };
         foreach (Transform point in wayIn.Skip(1).Concat(seat.way))
             walker.Path.Enqueue(point.position);
-        walker.Path.Enqueue(walker.Figure != null
-            ? seat.sit.TransformPoint(walker.Figure.SitFrom)
-            : seat.sit.position + Vector3.up * look.sitHeight);
+        walker.Path.Enqueue(seat.sit.TransformPoint(figure.SitFrom));
         walkers.Add(walker);
     }
 
     private void ShowMood(Walker walker)
     {
-        if (walker.Figure == null)
-            return;
         LunchGuest guest = walker.Guest;
         if (walker.IsLeaving)
             walker.Figure.Show(walker.IsHappy ? GuestFigure.Mood.Happy : GuestFigure.Mood.Angry);
@@ -166,7 +149,7 @@ public class LunchGuestsView : MonoBehaviour
             if (way.magnitude > step)
                 continue;
             walker.Path.Dequeue();
-            if (walker.Figure == null || !walker.IsLeaving || walker.IsHappy || walker.Vented)
+            if (!walker.IsLeaving || walker.IsHappy || walker.Vented)
                 continue;
             // 의자 옆으로 나온 다음에 화를 낸다. 앉았던 자리에서는 몸이 테이블에 가린다
             walker.Vented = true;
@@ -174,9 +157,13 @@ public class LunchGuestsView : MonoBehaviour
             walker.Acts.Enqueue(GuestFigure.Angry);
             return true;
         }
-        SetWalking(walker, walker.Path.Count > 0);
+        if (!walker.Walking && walker.Path.Count > 0)
+        {
+            walker.Walking = true;
+            walker.Figure.PlayWalk(SpeedOf(walker));
+        }
         walker.Body.rotation = Quaternion.RotateTowards(walker.Body.rotation, facing, turnSpeed * Time.deltaTime);
-        if (walker.Figure != null && !walker.IsLeaving && walker.Path.Count == 0 && Quaternion.Angle(walker.Body.rotation, walker.Facing) < 1f)
+        if (!walker.IsLeaving && walker.Path.Count == 0 && Quaternion.Angle(walker.Body.rotation, walker.Facing) < 1f)
         {
             walker.Seated = true;
             walker.Acts.Enqueue(GuestFigure.SitDown);   // 끝나면 저절로 앉아 있는 동작이 된다
@@ -185,21 +172,6 @@ public class LunchGuestsView : MonoBehaviour
     }
 
     private float SpeedOf(Walker walker) => walker.IsLeaving && !walker.IsHappy ? angrySpeed : walkSpeed;
-
-    private void SetWalking(Walker walker, bool on)
-    {
-        if (walker.Moves == null || walker.Walking == on)
-            return;
-        walker.Walking = on;
-        if (walker.Figure == null)
-        {
-            if (on)
-                walker.Moves.CrossFadeInFixedTime(walker.Look.walk, 0.15f);
-            walker.Moves.speed = on ? 1f : 0f;
-        }
-        else if (on)
-            walker.Figure.PlayWalk(SpeedOf(walker));
-    }
 
     private void Leave(Walker walker)
     {
