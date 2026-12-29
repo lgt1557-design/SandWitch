@@ -1,7 +1,7 @@
 # 작은 마녀 후보를 그린다: blender -b --factory-startup -P compare.py -- 모델폴더 배경.jpg 결과.png shop|turn|front|acts|faces
 import sys,os; UP=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); sys.path.insert(0,UP); sys.dont_write_bytecode=True
 A=sys.argv[sys.argv.index('--')+1:]; MODE=A[3]; __file__=UP+'/shop.py'; text=open(__file__,encoding='utf-8').read()
-if MODE=='shop': exec(compile(text.split('farmer,lady,old,lady2')[0].replace('-F*15','-F*20.5'),'가게','exec'))
+if MODE in('shop','wearshop'): exec(compile(text.split('farmer,lady,old,lady2')[0].replace('-F*15','-F*20.5'),'가게','exec'))
 else:
     from view import *
     from view import bpy
@@ -35,3 +35,18 @@ if MODE=='shop':     # 지금 가게 사진 위에 세 후보를 세운다. 왼�
     for i,v in enumerate('ABC'):
         p=at(840+i*270,800); G('Witch_'+v).set('Idle',1,p,8,'Normal'); G('Witch_'+v).set('Walk',4,at(1440+i*85,650-i*85),-50,'Normal')
     G('Farmer').set('Idle',1,at(400,800),8,'Normal'); shot(os.path.abspath(A[2]))
+# ---- 주인공 옷 후보 (Witch_1~3) ----
+if MODE=='wear':
+    for j,n in enumerate(['Witch_A','Witch_1','Witch_2','Witch_3']):
+        for i,a in enumerate((14,90,180)): guest(n,j*3.2+i*1.0,0,a,act='Idle')
+    snap(3000,1.75,(5.8,0,.74),12,12.9)
+if MODE=='wearacts':
+    k=0
+    for v in '123':
+        for n,f,i in(('Walk','Normal',4),('Walk','Normal',12),('Idle','Happy',1),('Idle','Eat',9)): guest('Witch_'+v,k,0,24,face=f,act=n,frame=i); k+=1.1
+        k+=.2
+    snap(3000,1.9,(k/2-.65,0,.74),30,k+.1)
+if MODE=='wearshop':     # 바 테이블 뒤에 서고, 매장을 앞과 뒤로 걷는다
+    for i,v in enumerate('123'):
+        G('Witch_'+v).set('Idle',1,at(1120+i*115,268),0,'Normal'); G('Witch_'+v).set('Walk',4,at(860+i*160,775),25,'Normal'); G('Witch_'+v).set('Walk',10,at(1420+i*105,640),180,'Normal')
+    shot(os.path.abspath(A[2]))
