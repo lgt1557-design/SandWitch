@@ -30,3 +30,8 @@ if kind=='확정':     # 위: 앞, 옆, 뒤, 걷기 둘. 두 사람씩 한 줄
     for i,n in enumerate(N4):
         for j,(a,act,k,e) in enumerate(((14,'Idle',1,'Normal'),(-90,'Idle',30,'Normal'),(180,'Idle',1,'Normal'),(30,'Walk',4,'Happy'),(-40,'Walk',10,'Normal'))): guest(n,(i%2)*5.9+j*1.1,0,a,e,act,k) if i//2==int(sys.argv[-1]) else None
     snap(3000,1.62,(5.05,0,.70),12,11.6)
+if kind=='초상':     # 대화창의 초상화: 가슴 위, 배경은 투명. 결과 이름의 {}에 이웃_표정이 들어간다. 마지막 인자는 이웃 이름
+    n=sys.argv[-1]; r.resolution_x=r.resolution_y=900
+    for f in ('Normal','Happy'):
+        guest(n,0,0,18,f); look(c,(0,0,.735),5,180,1.13); shot(os.path.abspath(out.replace('{}',f'{n}_{f}')))
+        for o in [o for o in bpy.data.objects if o.type in('MESH','ARMATURE')]: bpy.data.objects.remove(o)
