@@ -10,7 +10,12 @@ public class AttackSkill
     [Min(0)] public int staminaCost = 20;
     [Min(0)] public int damage = 20;
     [Min(0.05f)] public float seconds = 0.6f;
+    [Tooltip("치는 자리. 1 = 앞, 2 = 양옆(두 자리 모두), 3 = 반대편. 여러 개를 넣으면 모두 친다")]
     public int[] hitDistances = { 1 };
+
+    // 키 칸에 보여 줄 치는 자리. 데이터에서 만들어서 구성을 바꿔도 따라온다.
+    public string TargetLabel => string.Join("·", Array.ConvertAll(hitDistances,
+        d => d switch { 1 => "앞", 2 => "양옆", 3 => "반대편", _ => "?" }));
 }
 
 // 플레이어가 설 수 있는 자리 하나에서 본 전장. (밤전투 3장)
@@ -51,9 +56,11 @@ public class BattleRules : ScriptableObject
     [Min(0)] public int moveCost = 10;
     [Min(0f)] public float moveSeconds = 0.4f;
 
+    // 스킬1은 앞의 한 명을 싸게, 스킬2는 양옆 두 명을 함께. 스킬2는 둘을 맞혀야 스킬1보다 이득이다.
+    // (기력 1당 피해: 스킬2 한 명 < 스킬1 < 스킬2 두 명)
     [Header("공격 스킬")]
     public AttackSkill skill1 = new AttackSkill { name = "스킬1", staminaCost = 20, damage = 20, seconds = 0.6f };
-    public AttackSkill skill2 = new AttackSkill { name = "스킬2", staminaCost = 35, damage = 40, seconds = 0.8f };
+    public AttackSkill skill2 = new AttackSkill { name = "스킬2", staminaCost = 35, damage = 30, seconds = 0.8f, hitDistances = new[] { 2 } };   // TODO(임시): 치는 자리와 피해(40 → 30)
 
     [Header("가드")]
     [Min(0)] public int guardCost = 15;

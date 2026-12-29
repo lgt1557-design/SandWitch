@@ -70,11 +70,43 @@ public class Battle
     public int DistanceTo(BattleEnemy enemy) => Rules.spots[Spot].enemySeatDistances[enemy.Seat];
 
     // 이동 키를 presses번 눌렀을 때의 목적지: 1 좌, 2 뒤, 3 우, 4 다시 좌.
-    public int MoveDestination(int presses)
+    public int MoveDestination(int presses) => MoveDestination(Spot, presses);
+
+    private int MoveDestination(int from, int presses)
     {
-        int[] targets = Rules.spots[Spot].moveTargets;
+        int[] targets = Rules.spots[from].moveTargets;
         return targets[(presses - 1) % targets.Length];
     }
+
+    // 지금 조합 중인 명령이 칠 적 자리들 (Enter 전에 보여 줌).
+    // 스킬마다 그 스킬이 나갈 때 플레이어가 서 있을 자리에서 센다. 실행 중인 명령에 이동이 남아 있으면 그것부터 따라간다.
+    public HashSet<int> PlannedHitSeats()
+    {
+        int spot = Spot;
+        if (CurrentStep is { Action: BattleAction.Move } moving)
+            spot = MoveDestination(spot, moving.MovePresses);
+        foreach (BattleStep step in steps)
+            if (step.Action == BattleAction.Move)
+                spot = MoveDestination(spot, step.MovePresses);
+
+        var seats = new HashSet<int>();
+        foreach (BattleStep step in Command.BuildSteps())
+        {
+            if (step.Action == BattleAction.Move)
+                spot = MoveDestination(spot, step.MovePresses);
+            else if (step.Action is BattleAction.Skill1 or BattleAction.Skill2)
+            {
+                AttackSkill skill = step.Action == BattleAction.Skill1 ? Rules.skill1 : Rules.skill2;
+                for (int seat = 0; seat < Rules.enemySeats.Length; seat++)
+                    if (HitsSeat(skill, spot, seat))
+                        seats.Add(seat);
+            }
+        }
+        return seats;
+    }
+
+    private bool HitsSeat(AttackSkill skill, int spot, int seat) =>
+        skill.hitDistances.Contains(Rules.spots[spot].enemySeatDistances[seat]);
 
     // Enter. 실행 중이거나 넣은 것이 없으면 false.
     // 명령 전체의 기력을 이 순간 한 번에 처리한다. 쓴 기력은 돌려받지 않는다. (5.1)
@@ -193,7 +225,7 @@ public class Battle
         bool hitAny = false;
         foreach (BattleEnemy enemy in enemies)
         {
-            if (!enemy.IsAlive || !skill.hitDistances.Contains(DistanceTo(enemy)))
+            if (!enemy.IsAlive || !HitsSeat(skill, Spot, enemy.Seat))
                 continue;
 
             hitAny = true;

@@ -207,7 +207,7 @@ public class BattleController : MonoBehaviour
         }
     }
 
-    // 체력 칸과 기력 칸은 상태를 보여 주는 UI이기도 하다 (2장).
+    // 체력 칸과 기력 칸은 상태를 보여 주는 UI이기도 하다 (2장). 스킬 칸은 치는 자리를 함께 보여 준다.
     private void RefreshGauges()
     {
         float hp = (float)Battle.Hp / rules.maxHp;
@@ -217,6 +217,9 @@ public class BattleController : MonoBehaviour
         float free = Mathf.Max(0f, Battle.Stamina + Battle.Command.Recovery - Battle.Command.Cost);
         grid.SetFill(Key.E, free / rules.maxStamina, Battle.Stamina / rules.maxStamina, staminaColor);
         grid.SetLabel(Key.E, $"기력\n{Mathf.FloorToInt(free)}");
+
+        grid.SetLabel(Key.A, $"{rules.skill1.name}\n{rules.skill1.TargetLabel}");
+        grid.SetLabel(Key.D, $"{rules.skill2.name}\n{rules.skill2.TargetLabel}");
     }
 
     public string NameOf(BattleAction action) => action switch

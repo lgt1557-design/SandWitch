@@ -28,6 +28,8 @@ public class BattleView : MonoBehaviour
     [SerializeField] private Color spotColor = new Color(0.45f, 0.35f, 0.6f, 0.5f);
     [SerializeField] private Color dangerColor = new Color(1f, 0.25f, 0.2f, 0.9f);
     [SerializeField] private Color guardColor = new Color(0.3f, 0.6f, 1f);
+    [Tooltip("TODO(임시): 조합 중인 명령이 칠 자리. Enter 전에 적 뒤에 깔린다")]
+    [SerializeField] private Color targetColor = new Color(1f, 0.85f, 0.3f, 0.75f);
     [SerializeField, Min(0f)] private float turnSeconds = 0.2f;
     [SerializeField, Min(0f)] private float shakeSeconds = 0.25f;
     [SerializeField, Min(0f)] private float shakePixels = 14f;
@@ -47,6 +49,7 @@ public class BattleView : MonoBehaviour
     private readonly List<EnemyNode> enemyNodes = new List<EnemyNode>();
     private readonly List<string> log = new List<string>();
     private Image[] spotImages;   // 플레이어 기준: 0 지금 자리, 1 좌, 2 뒤, 3 우
+    private Image[] targetImages; // 플레이어 기준 적 자리: 0 앞, 1 좌, 2 반대편, 3 우. 명령이 칠 자리만 켠다
     private Text playerText;
     private Text commandText;
     private Text messageText;
@@ -101,6 +104,7 @@ public class BattleView : MonoBehaviour
             RefreshEnemy(node);
 
         RefreshSpots();
+        RefreshTargets();
         RefreshTexts();
     }
 
@@ -143,6 +147,14 @@ public class BattleView : MonoBehaviour
         foreach (BattleEnemy enemy in battle.Enemies)
             if (enemy.IsAttacking && !(enemy.TargetSpot == battle.Spot && battle.IsGuarding))
                 spotImages[RelativeSide(enemy.TargetSpot.Value)].color = dangerColor;
+    }
+
+    // 조합 중인 명령이 칠 자리. 빈자리여도 켠다: 치는 것은 적이 아니라 자리다. (4장)
+    private void RefreshTargets()
+    {
+        HashSet<int> seats = battle.PlannedHitSeats();
+        for (int seat = 0; seat < targetImages.Length; seat++)
+            targetImages[RelativeSide(seat)].enabled = seats.Contains(seat);
     }
 
     private void RefreshTexts()
@@ -230,6 +242,14 @@ public class BattleView : MonoBehaviour
             text.text = names[i];
             if (i == 0)
                 playerText = text;
+        }
+
+        // 적보다 먼저 만들어서 적 뒤에 깔린다. 적 상자와 게이지(폭 212)보다 조금 크게.
+        targetImages = new Image[names.Length];
+        for (int i = 0; i < names.Length; i++)
+        {
+            targetImages[i] = TempUi.CreateImage(transform, $"Target{i}", PositionAt(i, enemyRadius), new Vector2(228f, 108f), targetColor);
+            targetImages[i].enabled = false;
         }
 
         commandText = TempUi.CreateText(transform, "CommandText", new Vector2(0f, -305f), new Vector2(1300f, 40f), 28, TextAnchor.MiddleCenter);
