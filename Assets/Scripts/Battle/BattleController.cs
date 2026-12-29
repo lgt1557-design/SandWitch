@@ -27,15 +27,13 @@ public class BattleController : MonoBehaviour
         [Key.D] = BattleAction.Skill2,
     };
 
-    // 스킬 트리 화면에서 키가 올리는 줄기. 전투의 칸과 같은 자리다.
-    private static readonly Dictionary<Key, SkillStem> KeyStems = new Dictionary<Key, SkillStem>
+    // 스킬 트리 화면의 키. 가운데 원이 S 자리이고, 네 가지는 그 대각선(Q, E, Z, C)으로 뻗는다.
+    private static readonly Dictionary<Key, SkillBranch> KeyBranches = new Dictionary<Key, SkillBranch>
     {
-        [Key.Q] = SkillStem.Breath,
-        [Key.W] = SkillStem.Wall,
-        [Key.E] = SkillStem.Heart,
-        [Key.A] = SkillStem.Blade,
-        [Key.S] = SkillStem.Step,
-        [Key.D] = SkillStem.Hammer,
+        [Key.Q] = SkillBranch.Attack,
+        [Key.E] = SkillBranch.Move,
+        [Key.Z] = SkillBranch.Heal,
+        [Key.C] = SkillBranch.Control,
     };
 
     // TODO(임시): 게임을 켠 동안만 남는다. 밤마다 전투 씬이 새로 열려도 이어지게 여기 둔다. 하루 저장이 합쳐지면 저장에 넣는다.
@@ -177,22 +175,19 @@ public class BattleController : MonoBehaviour
 
     private void OnTreeKey(Key key)
     {
-        if (!KeyStems.TryGetValue(key, out SkillStem stem))
-        {
-            grid.Flash(key, false);
+        if (!KeyBranches.TryGetValue(key, out SkillBranch branch))
             return;
-        }
 
-        SkillPickResult result = TypingInput.ShiftHeld ? Tree.TryTakeBranch(stem) : Tree.TryRaiseRoot(stem);
+        SkillPickResult result = TypingInput.ShiftHeld ? Tree.TryTwig(branch) : Tree.TryNode(branch);
         Message = result switch
         {
             SkillPickResult.NotEnoughPoints => "포인트가 부족합니다.",
-            SkillPickResult.MaxLevel => "뿌리를 다 키웠습니다.",
-            SkillPickResult.NeedsRootLevel => $"뿌리를 레벨 {rules.skillTree.branchRootLevel}까지 먼저 키워야 합니다.",
-            SkillPickResult.AlreadyOwned => "이미 가진 가지입니다.",
+            SkillPickResult.Finished => "여기서는 더 찍을 것이 없습니다.",
+            SkillPickResult.NeedsMoreNodes => $"가지를 {rules.skillTree.twigNodes[Tree.TwigsOf(branch)]}마디까지 먼저 뻗어야 합니다.",
             _ => ""
         };
-        grid.Flash(key, result == SkillPickResult.Picked);
+        if (result == SkillPickResult.Picked)
+            grid.Confirm();   // Z와 C는 전투에서 닫힌 칸이라 누르는 소리가 안 난다. 확정 소리로 알린다
     }
 
     private void CloseTree()
