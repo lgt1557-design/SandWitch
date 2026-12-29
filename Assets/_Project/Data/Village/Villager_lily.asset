@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32d157ae2980e2f489dd865a13ec2922, type: 3}
+  m_Name: Villager_lily
+  m_EditorClassIdentifier: Assembly-CSharp::VillagerData
+  id: lily
+  schedules:
+  - name: "\uB0A0\uB9C8\uB2E4"
+    days: 0
+    stops:
+    - hour: 6
+      minute: 0
+      place: "\uC624\uB978\uCABD \uC9D1"
+      facing: 4
+    - hour: 7
+      minute: 0
+      place: "\uC6B0\uBB3C \uC624\uB978\uCABD"
+      facing: 4
+    - hour: 8
+      minute: 30
+      place: "\uAF43\uC218\uB808 \uC606"
+      facing: 4
+    - hour: 14
+      minute: 0
+      place: "\uBB3C\uAC74 \uAC00\uAC8C \uC55E"
+      facing: 4
+    - hour: 15
+      minute: 0
+      place: "\uAF43\uC218\uB808 \uC606"
+      facing: 4
+    - hour: 19
+      minute: 0
+      place: "\uC624\uB978\uCABD \uC9D1"
+      facing: 4

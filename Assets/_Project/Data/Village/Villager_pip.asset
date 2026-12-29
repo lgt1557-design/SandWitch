@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32d157ae2980e2f489dd865a13ec2922, type: 3}
+  m_Name: Villager_pip
+  m_EditorClassIdentifier: Assembly-CSharp::VillagerData
+  id: pip
+  schedules:
+  - name: "\uD3B8\uC9C0\uAC00 \uC5C6\uB294 \uB0A0"
+    days: 64
+    stops:
+    - hour: 6
+      minute: 0
+      place: "\uC67C\uCABD \uAE38 \uB05D"
+      facing: 4
+    - hour: 13
+      minute: 0
+      place: "\uAC00\uAC8C \uC55E"
+      facing: 4
+    - hour: 17
+      minute: 0
+      place: "\uC67C\uCABD \uAE38 \uB05D"
+      facing: 4
+  - name: "\uD3B8\uC9C0 \uB3C4\uB294 \uB0A0"
+    days: 0
+    stops:
+    - hour: 6
+      minute: 0
+      place: "\uC67C\uCABD \uAE38 \uB05D"
+      facing: 4
+    - hour: 8
+      minute: 0
+      place: "\uAC00\uAC8C \uC55E"
+      facing: 4
+    - hour: 9
+      minute: 30
+      place: "\uBB3C\uAC74 \uAC00\uAC8C \uC55E"
+      facing: 4
+    - hour: 11
+      minute: 0
+      place: "\uAF43\uC218\uB808 \uC55E"
+      facing: 4
+    - hour: 13
+      minute: 0
+      place: "\uC6B0\uBB3C \uC67C\uCABD"
+      facing: 4
+    - hour: 15
+      minute: 30
+      place: "\uBCA4\uCE58"
+      facing: 4
+    - hour: 17
+      minute: 0
+      place: "\uC67C\uCABD \uAE38 \uB05D"
+      facing: 4
