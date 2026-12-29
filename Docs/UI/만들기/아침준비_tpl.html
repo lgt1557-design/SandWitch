@@ -1,119 +1,78 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>아침 재료 준비 시안</title><style>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>재료 준비 시안</title><style>
 @font-face{font-family:Jua;src:url(data:font/ttf;base64,%%FONT%%)}
 *{box-sizing:border-box}body{margin:0;background:#2b2320;color:#f4e9d2;font-family:Jua,sans-serif;padding:24px}
-h1{font-size:28px;margin:0 0 4px}h2{font-size:22px;margin:34px 0 4px}p{margin:0 0 10px;color:#d5c6aa;font-size:16px;max-width:1280px;line-height:1.5}
-table{border-collapse:collapse;width:1280px;font-size:16px;line-height:1.45;margin:6px 0 12px}th,td{border:1px solid #6b5746;padding:8px 12px;text-align:left;vertical-align:top;font-weight:400}th{background:#3d302a;color:#ffd566}td:first-child{color:#ffd566;white-space:nowrap}.best{background:#46382a}
-.bar{padding:10px 0;width:1280px}
-button{font:18px Jua;background:#5a473c;color:#f4e9d2;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;margin-right:8px}button.on{background:#ffd566;color:#3d2814}
-.s{position:relative;width:1280px;height:720px;overflow:hidden;border-radius:8px;color:#3d2814;background:url(data:image/jpeg;base64,%%SHOP%%) 0 0/1280px 720px;outline:4px solid transparent}
-.s.now{outline-color:#ffd566}.a{position:absolute}
-/* 아침에는 손님이 없다: 같은 그림의 빈 마루를 덮어 두었다가, 문을 열면 걷는다 */
-.g{position:absolute;background:url(data:image/jpeg;base64,%%SHOP%%);background-size:1280px 720px;transition:opacity .35s}.gone{opacity:0}
-.sun{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,196,96,.42),rgba(255,170,90,.12) 45%,rgba(60,60,120,.2));transition:opacity .6s}.open .sun{opacity:0}
-.key{display:inline-block;background:#3d2814;color:#fff4dc;border-radius:7px;padding:2px 12px;margin-right:8px}
-.row{display:flex;justify-content:space-between;align-items:baseline}.red{color:#c23b22}.gold{color:#b87a10}.mute{color:#8a6f4d}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:22px;margin:34px 0 4px}p,li{margin:0 0 10px;color:#d5c6aa;font-size:16px;max-width:1280px;line-height:1.5}li{margin:0 0 4px}b{font-weight:400;color:#ffd566}
+table{border-collapse:collapse;width:1280px;font-size:16px;line-height:1.45;margin:6px 0 12px}th,td{border:1px solid #6b5746;padding:8px 12px;text-align:left;vertical-align:top;font-weight:400}th{background:#3d302a;color:#ffd566}td:first-child{color:#ffd566;white-space:nowrap}
+.s{position:relative;width:1280px;height:720px;overflow:hidden;border-radius:8px;color:#3d2814;background:url(data:image/jpeg;base64,%%SHOP%%) 0 0/1280px 720px;outline:4px solid transparent}.s.now{outline-color:#ffd566}
+.g{position:absolute;background:url(data:image/jpeg;base64,%%SHOP%%);background-size:1280px 720px}
+.sun{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,196,96,.42),rgba(255,170,90,.12) 45%,rgba(60,60,120,.2))}
+.key{display:inline-block;background:#3d2814;color:#fff4dc;border-radius:7px;padding:1px 10px;margin-right:8px}
+.row{display:flex;justify-content:space-between;align-items:center}.red{color:#c23b22}.gold{color:#b87a10}.mute{color:#8a6f4d}
 .hud{position:absolute;right:18px;top:18px;background:#fff1cf;border:4px solid #3d2814;padding:6px 18px;font-size:24px;display:flex;gap:26px}
-.stock{position:relative;height:26px;background:#8d7c5f;border:3px solid #3d2814}.stock i{position:absolute;left:0;top:0;bottom:0;background:#5b9d3a}.stock u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,#ffd566 0 8px,#eab33c 8px 16px)}
 .ic{background-size:contain;background-position:center;background-repeat:no-repeat}
-/* 1. 왼쪽 세로 판 */
 .p{position:absolute;left:0;bottom:0;width:330px;height:730px;background:repeating-linear-gradient(#7d4527 0 58px,#5a2c17 58px 61px);border:5px solid #3d2814;border-left:0;border-bottom:0}
-.keys{position:absolute;left:4px;bottom:0;width:318px;height:228px;background:url(data:image/jpeg;base64,%%BG%%) -243px -492px}
-.wood{position:absolute;left:4px;bottom:228px;width:318px;height:78px;background:url(data:image/jpeg;base64,%%BG%%) -900px -414px}
-.sand{position:absolute;left:4px;bottom:228px;width:318px;height:101px;background:url(data:image/jpeg;base64,%%BG%%) -481px -391px;opacity:0;clip-path:polygon(0 21px,62px 21px,70px 9px,95px 3px,232px 3px,250px 9px,258px 21px,100% 21px,100% 100%,0 100%)}.open .sand{opacity:1}
-.cell{position:absolute;width:59px;height:57px;overflow:hidden}.cell i{position:absolute;left:0;right:0;top:0;background:#4b2413;border-bottom:3px solid #2c1409;transition:height .28s cubic-bezier(.3,1.5,.5,1)}.cell b{position:absolute;left:2px;top:-3px;color:#fff;font-size:15px;font-weight:400;-webkit-text-stroke:3px #2c1409;paint-order:stroke fill}
-.note{position:absolute;left:6px;top:20px;width:312px;height:342px;background:#f6ebcf;border:3px solid #3d2814;box-shadow:0 5px 0 rgba(0,0,0,.25);padding:14px 18px}
-.open .note{display:none}.order{display:none;position:absolute;left:6px;top:24px;width:312px;height:204px;background:url(data:image/jpeg;base64,%%BG%%) -660px -97px;border:2px solid #3d2814}.open .order{display:block}
-.pat{display:none;position:absolute;left:6px;top:240px;width:312px;height:18px;background:#8d7c5f;border:3px solid #3d2814}.pat i{display:block;height:100%;background:#5b9d3a}.open .pat{display:block}
-.go{display:block;text-align:center;background:#ffd566;border:3px solid #3d2814;border-radius:10px;padding:9px;font-size:21px}
-/* 2. 가게 위의 작은 쪽지 */
-.tag{position:absolute;background:#fff1cf;border:4px solid #3d2814;border-radius:14px;padding:14px 18px}.open .tag,.open .paper,.open .dim{display:none}
-.mini{position:absolute;width:19px;height:16px;background:#4b2413;transition:transform .2s,opacity .2s}
-.fly{position:absolute;width:52px;height:52px;pointer-events:none}
-/* 3. 장부 */
-.dim{position:absolute;inset:0;background:rgba(30,18,8,.45)}.paper{position:absolute;left:190px;top:76px;width:900px;height:620px;padding:52px 84px 0;background:url(data:image/png;base64,%%PAPER%%) center/100% 100%}
-.kb{position:relative;height:216px;width:340px}.kc{position:absolute;width:70px;height:66px;background:#e4d3ab;border:2px solid #8a6f4d;border-radius:8px}.kc .ic{position:absolute;inset:6px;opacity:.25;filter:grayscale(1);transition:.2s}.kc.ok .ic{opacity:1;filter:none}.kc.ok{background:#fff6dc;border-color:#5b9d3a}
-.sign{position:absolute;left:380px;top:200px;width:520px;text-align:center;background:#7d4527;border:6px solid #3d2814;border-radius:12px;color:#fff1cf;padding:26px;font-size:40px;transform:translateY(-560px);transition:transform .45s cubic-bezier(.2,1.3,.4,1)}.sign.in{transform:none}
+.note{position:absolute;left:6px;top:20px;width:312px;height:424px;background:#f6ebcf;border:3px solid #3d2814;box-shadow:0 5px 0 rgba(0,0,0,.25);padding:14px 18px;font-size:19px}
+.c{position:absolute;width:70px;height:78px;background:#4b2413;border:3px solid #2c1409;border-radius:4px;overflow:hidden}.c.low{border-color:#e8553a}.c.cut{border-color:#ffd566}
+.c .ic{position:absolute;inset:8px 6px 14px}.c .lid{position:absolute;inset:0 0 auto;background:rgba(75,36,19,.72);transition:height .3s cubic-bezier(.3,1.5,.5,1)}.c em{position:absolute;left:4px;top:0;font-style:normal;color:#fff;font-size:16px}.c small{position:absolute;right:4px;bottom:0;color:#fff;font-size:15px;-webkit-text-stroke:3px #2c1409;paint-order:stroke fill}.c.low small{color:#ffb09e}
+.c .n{position:absolute;right:3px;top:3px;background:#ffd566;color:#3d2814;border-radius:9px;padding:0 6px;font-size:14px}.pb{height:12px;background:#8d7c5f;border:2px solid #3d2814}.pb i{display:block;height:100%;background:#e0a02a}.c .pb{position:absolute;left:3px;right:3px;bottom:20px}
+.wait{display:flex;gap:4px;height:40px;margin:6px 0}.wait .ic{width:38px;height:38px}
+.work{position:absolute;left:478px;top:292px;width:88px;text-align:center}.work .card{position:relative;background:#fff1cf;border:4px solid #3d2814;border-radius:12px;height:74px}.work .card .ic{position:absolute;inset:5px}.knife{position:absolute;right:-20px;top:-8px;width:12px;height:62px;background:linear-gradient(#5a2c17 0 20px,#dfe6e8 20px);border:3px solid #3d2814;border-radius:4px;animation:k .26s infinite alternate}@keyframes k{to{transform:translateY(16px)}}.work .pb{margin-top:4px}
+.fly{position:absolute;width:56px;height:56px;pointer-events:none;left:0;top:0}
+.tag{position:absolute;left:300px;top:470px;width:330px;background:#fff1cf;border:4px solid #3d2814;border-radius:14px;padding:12px 18px;font-size:20px}.go{display:block;text-align:center;background:#ffd566;border:3px solid #3d2814;border-radius:10px;padding:8px}
+.msg{position:absolute;left:640px;top:500px;background:#3d2814;color:#fff1cf;border-radius:10px;padding:6px 16px;font-size:20px;transition:opacity .3s;opacity:0}
 %%ICONS%%</style></head><body>
-<h1>아침에 재료를 한 번에 준비하기</h1>
-<p>먼저 규칙을 고르고, 그다음 화면을 고르면 됩니다. 숫자는 모두 임시이고 데이터에서 바꿀 수 있게 만듭니다. 규칙과 화면은 서로 섞을 수 있습니다.</p>
+<h1>썰어 두면 조리대에 저절로 들어오는 재료 준비</h1>
+<p>햄을 썰라고 시키면 도마에서 시간이 걸려 썰리고, 다 되면 <b>저절로 조리대에 들어갑니다.</b> 통을 나르거나 갈아 끼우는 일은 없습니다. 숫자는 모두 임시입니다.</p>
 
-<h2>재료를 왜 사나</h2>
-<p>아침에 한 번 채우면 <b>"오늘은 몇 명까지 받을 수 있다"</b>가 정해집니다. 돈을 쓰는 까닭이 "오늘 손님을 받으려고"로 바로 이어지고, 어제 번 돈이 오늘 가게를 여는 데 쓰입니다. 나중에는 "큰 냉장고"(더 많이 채우기) 같은 물건으로 키울 수 있습니다.</p>
+<h2>규칙</h2>
+<ul>
+<li><b>시키기</b>: 키 한 번이면 끝. 재료값은 시킬 때 나갑니다. 손으로 써는 동작은 없고, 기다리는 동안 다른 일을 합니다.</li>
+<li><b>시간</b>: 하나에 4초, 30장이 나옵니다. 도마가 하나라 한 번에 하나씩, 시킨 순서대로 됩니다.</li>
+<li><b>저절로</b>: 다 되면 조리대의 그 재료에 30장이 더해집니다. 조리대에 있어도, 샌드위치를 만드는 중이어도 됩니다. 하나에 60장까지 들어갑니다.</li>
+<li><b>떨어지면</b>: 손님은 <b>지금 조리대에 있는 재료로만</b> 시킵니다. 주문이 들어올 때 그만큼 맡아 두므로, 만들다가 재료가 떨어져 손이 멈추는 일은 없습니다. 대신 준비한 재료가 적으면 주문의 종류가 줄어듭니다.</li>
+<li><b>돈이 모자라면</b>: 외상으로 썰고 저녁 정산에서 뺍니다. 재료가 없어 가게를 못 여는 일은 없습니다.</li>
+<li><b>나중에 키울 것</b>: 둘째 도마(두 개씩 썰기), 잘 드는 칼(더 빨리), 대신 시켜 주는 직원.</li>
+</ul>
 
-<h2>규칙 안 세 가지</h2>
-<table>
-<tr><th></th><th>가. 인분으로 채운다 (추천)</th><th>나. 쓴 재료만큼 낸다</th><th>다. 오늘의 재료 하나만 산다</th></tr>
-<tr><td>값</td><td class="best">샌드위치 1인분에 200. 재료 종류는 따지지 않는다</td><td>재료마다 값이 다르다. 햄 한 장 20, 양상추 한 장 5 (파는 값의 1/3)</td><td>보통 재료는 공짜. 세 가지 중 하나를 1,000~2,000에 산다</td></tr>
-<tr><td>얼마나</td><td class="best">냉장고가 가득 찰 때까지(40인분). 남은 것은 내일로 넘어가고 모자란 만큼만 산다</td><td>어제 쓴 만큼 저절로 가득</td><td>하루에 하나. 안 사도 문을 연다</td></tr>
-<tr><td>영업 중에 떨어지면</td><td class="best">남은 인분보다 손님을 더 받지 않는다. 다 쓰면 "재료 소진"을 걸고 일찍 닫는다. <b>만드는 중에 떨어지는 일은 없다</b></td><td>통이 넉넉해서 안 떨어진다. 돈이 모자라면 외상으로 채우고 저녁에 뺀다</td><td>안 떨어진다. 그날 하루만 그 재료가 든 샌드위치를 30% 비싸게 판다</td></tr>
-<tr><td>좋은 점</td><td class="best">숫자 하나만 보면 된다. 돈과 손님 수가 바로 이어진다. 타이핑에 새 규칙이 없다</td><td>진짜 장사 같다. 잘못 넣은 재료도 돈이라 실수가 아깝다</td><td>매일 고르는 재미가 있고, 쓴 돈이 더 큰 돈으로 돌아온다</td></tr>
-<tr><td>아쉬운 점</td><td class="best">비싼 고기나 싼 야채나 값이 같다. 보통 날은 고를 것 없이 누르기만 한다</td><td>저절로 빠지는 세금처럼 느껴진다. 왜 그 값인지 보려면 24줄을 읽어야 한다</td><td>아침마다 읽고 골라야 해서 "딸깍 한 번"이 아니다. 재료를 채우는 느낌이 없다</td></tr>
-</table>
-<p>재료마다 통의 개수를 세는 방식은 뺐습니다. 지금 통은 재료에 따라 20~40개들이인데, 30개씩이라고 치고 지금의 주문 규칙으로 3,000일을 계산하니 <b>올리브와 할라피뇨는 거의 매일(97~99%), 아보카도는 열흘에 아흐레</b> 떨어졌습니다. 치던 손이 매일 끊깁니다. 가를 먼저 만들고, 심심하면 다를 그 위에 얹는 순서를 권합니다.</p>
+<h2>숫자로 보면</h2>
+<table><tr><th></th><th>하루에 (주문 31개)</th><th>뜻</th></tr>
+<tr><td>쓰는 재료</td><td>약 550장. 재료마다 16~38장</td><td>30장씩 18번쯤 썰면 됨. 도마가 일하는 시간은 모두 73초로, 영업 3분 안에 넉넉함</td></tr>
+<tr><td>재료값</td><td>30장에 햄 600, 양상추 150, 로스트비프 1,500</td><td>27명에게 팔면 약 7,500. 하루에 버는 24,430의 31%</td></tr>
+<tr><td>팁 항아리 40,000</td><td>2일째 저녁의 돈 약 41,400</td><td>재료값이 없을 때와 같은 날에 사지만 여유는 1,400뿐. 빠듯하면 재료값을 내림</td></tr></table>
 
-<h2>돈이 막히지 않나 (가 규칙)</h2>
-<table>
-<tr><th></th><th>보통 (하루 27명에게 팖)</th><th>느린 사람 (하루 20명, 짐작)</th><th>돈도 재료도 없음</th></tr>
-<tr><td>하루에 버는 돈</td><td>24,430 (자동 플레이 기록)</td><td>약 15,000</td><td>10인분은 늘 공짜로 채워 줌 → 약 9,000</td></tr>
-<tr><td>다음 날 재료값</td><td>27 × 200 = 5,400 (22%)</td><td>20 × 200 = 4,000 (27%)</td><td>40 × 200 = 8,000. 하루 만에 다시 가득</td></tr>
-<tr><td>팁 항아리 40,000</td><td>2일째 저녁에 43,460으로 산다. 재료값이 없을 때와 같은 날</td><td>4일째 저녁. 재료값이 없으면 3일째</td><td></td></tr>
-<tr><td>사고 난 다음 아침</td><td>남은 돈 3,460으로 17인분을 사서 30인분. 27명을 그대로 받는다</td><td>남은 돈 8,000으로 가득 채운다</td><td></td></tr>
-</table>
-<p>1인분에 250으로 올리면 2일째 저녁의 돈이 42,110이라 이틀 동안 세 명만 더 놓쳐도 항아리가 하루 밀립니다. 200이면 한 명쯤 더 여유가 있습니다. 첫날은 냉장고가 가득 찬 채로 시작합니다. 나 규칙이면 하루에 약 7,500(31%)이 나갑니다.</p>
-
-<div class="bar"><button data-m="0" class="on">1. 보통 아침</button><button data-m="1">2. 항아리를 산 다음 아침</button><button data-m="2">3. 돈도 재료도 없는 아침</button><span class="mute" style="color:#d5c6aa">노란 테두리의 화면에서 <span class="key">Space</span>를 누르면 채우고 문이 열립니다. 한 번 더 누르면 처음으로 돌아갑니다. 아침은 1, 2, 3 키로도 바꿉니다.</span></div>
-
-<h2>1. 왼쪽 세로 판이 아침에도 나와 있다 (추천)</h2><p>영업할 때 쓰는 판을 그대로 씁니다. 영수증 자리에 재료 쪽지가 있고, Space를 누르면 통이 차르륵 찬 뒤 그 자리에 첫 주문이 나옵니다. 장점: 통이 차는 것이 바로 눈앞에 크게 보임, 손이 이미 조리대에 있어 곧바로 칠 수 있음, 새 화면이 없음. 단점: 아침에 가게를 걸어 다니려면 판을 닫는 키가 따로 있어야 함</p>
+<h2>1. 재료를 골라 시키기 (추천)</h2><p>도마 앞에 서면 조리대와 같은 왼쪽 판이 나옵니다. <b>조리대에서 치는 그 키</b>로 시킵니다: Q를 누르면 햄. 장점: 무엇을 준비할지 내가 정함, 키 자리도 함께 익힘, 귀찮으면 Space로 모자란 것을 한 번에. 단점: 고기와 야채를 Enter로 뒤집어 봐야 함</p>
+<p><span class="key">Q</span>~<span class="key">V</span>하나 시키기 &nbsp; <span class="key">Space</span>모자란 것 모두 &nbsp; <span class="key">Enter</span>고기 ↔ 야채 &nbsp; <span class="key">Backspace</span>처음으로</p>
 <div class="s" id="s1"></div>
 
-<h2>2. 가게 위의 작은 쪽지</h2><p>판 없이 조리대 옆에 작은 쪽지만 뜹니다. Space를 누르면 선반의 재료가 조리대로 날아갑니다. 장점: 가게가 거의 안 가려져 아침 느낌이 가장 좋음, 걸어 다니는 게임과 잘 맞음. 단점: 매장의 통이 작아 차는 맛이 약함, 문이 열린 뒤 조리대로 들어가는 동작이 한 번 더 있음</p>
+<h2>2. 모자란 것을 한 번에 시키기</h2><p>판 없이 도마 옆에 쪽지만 뜹니다. Space 한 번이면 적은 것부터 알아서 썹니다. 그림은 영업 중에 잠깐 들른 모습입니다. 장점: 가장 빠르고 가게가 안 가려짐. 단점: 고르는 것이 없어 "내가 준비했다"는 느낌이 약함</p>
+<p><span class="key">Space</span>모자란 것 모두 &nbsp; <span class="key">Backspace</span>처음으로</p>
 <div class="s" id="s2"></div>
 
-<h2>3. 가운데 장부</h2><p>재료 24가지를 키보드 모양으로 모두 보여 줍니다. 장점: 어느 키에 어떤 재료가 있는지 아침마다 한 번 익힘, 나중에 "오늘의 재료"(다 규칙)를 붙이기 쉬움. 단점: 가게를 가림, 날마다 같은 그림이라 곧 안 보고 넘기게 됨, 정산과 상점 다음에 종이 화면이 또 나옴</p>
-<div class="s" id="s3"></div>
-
-<h2>영업 중에 재료가 떨어지면 (가 규칙, 화면 1~3 모두)</h2><p>오른쪽 위에 남은 인분이 보이고, 5인분부터 붉어집니다. 3인분이 남으면 손님도 세 명까지만 있습니다. Space를 누를 때마다 한 명에게 팝니다. 마지막 손님에게 주면 팻말이 내려오고 정산으로 갑니다. 지쳐서 떠난 손님의 몫은 다음 손님에게 갑니다.</p>
-<div class="s open" id="s4"></div>
-
 <script>
-const PRICE=200,FULL=40,FREE=10,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const MORNING=[{day:2,left:13,money:24430},{day:3,left:13,money:3460},{day:4,left:0,money:0}];
-const won=n=>n.toLocaleString('en-US');let mode=0,now=null;
-function plan(){const m=MORNING[mode];let buy=Math.min(FULL-m.left,Math.floor(m.money/PRICE)),free=0;if(m.left+buy<FREE){free=FREE-m.left-buy}return{...m,buy,free,cost:buy*PRICE,total:m.left+buy+free}}
+const SEC=4,ADD=30,MAX=60,LOW=20,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],KEY='QWERASDFZXCV',won=n=>n.toLocaleString('en-US');
+const ITEMS=[['Ham','햄',600,14],['Turkey','칠면조',900,44],['Tuna','참치',900,38],['Chicken','닭고기',900,9],['American','아메리칸 치즈',450,42],['Cheddar','체다 치즈',750,46],['EggMayo','에그마요',600,41],['Mozzarella','모차렐라',600,12],['Bacon','베이컨',900,45],['Pepperoni','페퍼로니',450,16],['Salami','살라미',450,40],['RoastBeef','로스트비프',1500,33],
+['Lettuce','양상추',150,18],['Tomato','토마토',300,35],['Onion','양파',150,36],['Olive','올리브',150,6],['Cucumber','오이',150,40],['Pickle','피클',150,39],['Mayo','마요네즈',150,43],['Jalapeno','할라피뇨',150,8],['GreenPepper','피망',150,38],['HoneyMustard','허니머스터드',150,41],['SweetChilli','스위트칠리',150,42],['Avocado','아보카도',600,11]];
 const FLOOR=[[665,250,95,81,880],[778,228,50,54,928],[832,168,52,60,1030]].map(([x,y,w,h,sx])=>`<div class="g" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-position:-${sx}px -${y}px"></div>`).join('');
-const why=p=>p.free?`돈이 모자라 ${p.free}인분은 그냥 채워 줘요`:p.total<FULL?`가진 돈으로 ${p.total}인분까지 채워요`:`냉장고가 가득 차요`;
-const stock=p=>`<div class="stock"><i style="width:${p.left/FULL*100}%"></i><u style="left:${p.left/FULL*100}%;width:${(p.total-p.left)/FULL*100}%"></u></div>`;
-const hud=p=>`<div class="hud"><span class="h1">${p.day}일째 아침</span><span class="gold h2">${won(p.money)}</span><span class="h3">${p.left}인분</span></div>`;
-const CELL=[[250,503],[316,503],[381,503],[447,503],[262,571],[328,571],[394,571],[460,571],[291,642],[357,642],[423,642],[490,642]],KEY='QWERASDFZXCV';
-const NAMES='Ham Turkey Tuna Chicken American Cheddar EggMayo Mozzarella Bacon Pepperoni Salami RoastBeef Lettuce Tomato Onion Olive Cucumber Pickle Mayo Jalapeno GreenPepper HoneyMustard SweetChilli Avocado'.split(' ');
-const lid=n=>Math.round(57*(1-n/FULL));
-const VIEW={
-s1:p=>FLOOR+`<div class="sun"></div><div class="p"><div class="note"><div class="row"><span style="font-size:27px">${p.day}일째 아침</span><span class="mute">재료 준비</span></div>
-<div class="row" style="font-size:44px;margin:10px 0 6px"><span class="mute">${p.left}</span><span class="mute" style="font-size:28px">→</span><span>${p.total}<small style="font-size:22px">인분</small></span></div>${stock(p)}
-<div style="font-size:18px;margin:8px 0 10px" class="mute">${why(p)}</div><div class="row" style="font-size:21px"><span>재료값</span><span class="red">${p.cost?'-'+won(p.cost):'0'}</span></div><div class="row" style="font-size:21px;margin-bottom:12px"><span>가진 돈</span><span class="gold cash">${won(p.money)}</span></div>
-<span class="go"><span class="key">Space</span>채우고 문 열기</span></div><div class="order"></div><div class="pat"><i style="width:92%"></i></div><div class="wood"></div><div class="sand"></div><div class="keys">${CELL.map(([x,y],i)=>`<div class="cell" style="left:${x-243+2}px;top:${y-492+1}px"><i style="height:${lid(p.left)}px"></i><b>${KEY[i]}</b></div>`).join('')}</div></div>`+hud(p),
-s2:p=>FLOOR+[...Array(9)].map((_,i)=>`<div class="mini" style="left:${[621,626,635][i/3|0]+i%3*18.5}px;top:${[377,395,413][i/3|0]}px;opacity:${1-p.left/FULL}"></div>`).join('')+`<div class="sun"></div><div class="tag" style="left:290px;top:478px;width:320px"><div class="row" style="font-size:24px"><span>재료 ${p.left} → ${p.total}인분</span><span class="red">${p.cost?'-'+won(p.cost):'공짜'}</span></div><div style="margin:8px 0 6px">${stock(p)}</div><div class="mute" style="font-size:17px;margin-bottom:10px">${why(p)}</div><span class="go"><span class="key">Space</span>채우고 문 열기</span></div>`+hud(p),
-s3:p=>FLOOR+`<div class="sun"></div><div class="dim"></div><div class="paper"><div class="row"><span style="font-size:36px">${p.day}일째 아침</span><span style="font-size:26px">재료 ${p.left} → ${p.total}인분</span></div><div style="margin:10px 0 14px">${stock(p)}</div>
-<div class="row">${[0,1].map(z=>`<div><div class="mute" style="font-size:19px;margin-bottom:6px">${z?'야채와 소스':'고기와 치즈'}</div><div class="kb">${[...Array(12)].map((_,i)=>`<div class="kc${p.left>=FULL?' ok':''}" style="left:${i%4*75+[0,14,32][i/4|0]}px;top:${(i/4|0)*71}px"><div class="ic i-${NAMES[z*12+i]}"></div><span class="a" style="left:5px;top:0;font-size:15px">${KEY[i]}</span></div>`).join('')}</div></div>`).join('')}</div>
-<div class="row" style="font-size:24px;margin-top:16px;border-top:3px solid #8a6f4d;padding-top:12px"><span class="mute" style="font-size:19px">${why(p)}</span><span>재료값 <span class="red">${p.cost?'-'+won(p.cost):'0'}</span></span><span>가진 돈 <span class="gold cash">${won(p.money)}</span></span></div><div style="text-align:center;margin-top:14px"><span class="go" style="display:inline-block;width:320px">
-<span class="key">Space</span>채우고 문 열기</span></div></div>`+hud(p)};
-const timers={};const later=(id,f,ms)=>(timers[id]=timers[id]||[]).push(setTimeout(f,ms));
-function reset(id){(timers[id]||[]).forEach(clearTimeout);timers[id]=[];const s=$('#'+id);
- if(id=='s4'){s.dataset.n=3;s.innerHTML=FLOOR+`<div class="hud"><span>1:42</span><span class="gold h2">18,300</span><span class="red h3">3인분</span></div><div class="sign">재료 소진<div style="font-size:22px;margin-top:8px">오늘은 일찍 문을 닫아요</div></div>`;$$('.g',s).forEach(g=>g.classList.add('gone'));return}
- s.className='s'+(s==now?' now':'');s.innerHTML=VIEW[id](plan());s.dataset.n=0}
-function press(id){const s=$('#'+id),p=plan(),n=+s.dataset.n;
- if(id=='s4'){if(n==0)return reset(id);s.dataset.n=n-1;$$('.g',s)[3-n].classList.remove('gone');$('.h3',s).textContent=(n-1)+'인분';$('.h2',s).textContent=won(18300+(4-n)*860);if(n==1)later(id,()=>$('.sign',s).classList.add('in'),350);return}
- if(n==1)return;   // 채우는 중에 또 눌러도 두 번 사지 않는다
- if(n==2)return reset(id);
- s.dataset.n=1;const T=720;
- const steps=18;for(let i=1;i<=steps;i++)later(id,()=>{const k=i/steps,m=won(Math.round((p.money-p.cost*k)/10)*10);$$('.cash,.h2',s).forEach(e=>e.textContent=m);$('.h3',s).textContent=Math.round(p.left+(p.total-p.left)*k)+'인분'},T*i/steps);
- $$('.cell i',s).forEach((c,i)=>later(id,()=>c.style.height=lid(p.total)+'px',i*50));
- $$('.kc',s).forEach((c,i)=>later(id,()=>c.classList.add('ok'),i*28));
- $$('.mini',s).forEach((c,i)=>later(id,()=>c.style.opacity=1-p.total/FULL,260+i*50));
- if(id=='s2')NAMES.filter((_,i)=>i%2==0).forEach((name,i)=>later(id,()=>{const f=document.createElement('div');f.className='fly ic i-'+name;s.append(f);const x=1000+i%4*32,y=555+(i%3)*22,tx=640+i%4*45;f.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${(x+tx)/2}px,300px)`,offset:.5},{transform:`translate(${tx}px,375px) scale(.45)`}],{duration:420,easing:'ease-in-out'}).onfinish=()=>f.remove()},i*32));
- later(id,()=>{s.dataset.n=2;s.classList.add('open');$$('.g',s).forEach(g=>g.classList.add('gone'));$('.h1',s).textContent='3:00';$('.h2',s).textContent='0'},T+330)}
-function pick(){const mid=innerHeight/2;now=$$('.s').sort((a,b)=>{const d=e=>{const r=e.getBoundingClientRect();return Math.abs((r.top+r.bottom)/2-mid)};return d(a)-d(b)})[0];$$('.s').forEach(s=>s.classList.toggle('now',s==now))}
-$$('.s').forEach(s=>reset(s.id));pick();addEventListener('scroll',pick);addEventListener('resize',pick);
-addEventListener('keydown',e=>{const n='123'.indexOf(e.key);if(n>=0)$$('button')[n].click();if(e.code!='Space')return;e.preventDefault();if(!e.repeat)press(now.id)});
-$$('button').forEach(b=>b.onclick=()=>{mode=+b.dataset.m;$$('button').forEach(x=>x.classList.toggle('on',x==b));b.blur();['s1','s2','s3'].forEach(reset)});
+const S={};let now;
+function reset(id){(S[id]?.t||[]).forEach(clearTimeout);S[id]={stock:ITEMS.map(i=>i[3]),queue:[],start:0,zone:0,money:id=='s1'?24430:3460,t:[]};build(id)}
+const low=s=>ITEMS.map((_,i)=>i).filter(i=>s.stock[i]<=LOW&&!s.queue.includes(i)).sort((a,b)=>s.stock[a]-s.stock[b]);
+const cost=l=>l.reduce((n,i)=>n+ITEMS[i][2],0),icon=i=>`<div class="ic i-${ITEMS[i][0]}"></div>`;
+function build(id){const s=S[id],e=$('#'+id);
+ e.innerHTML=(id=='s1'?FLOOR+'<div class="sun"></div><div class="p"><div class="note"></div>'+KEY.split('').map((k,i)=>`<div class="c" style="left:${4+i%4*73+[0,12,24][i/4|0]}px;top:${462+(i/4|0)*85}px"></div>`).join('')+'</div>':'<div class="tag"></div>')+`<div class="hud"><span>${id=='s1'?'2일째 아침':'1:42'}</span><span class="gold cash"></span></div><div class="work"></div><div class="msg"></div>`;draw(id)}
+function draw(id){const s=S[id],e=$('#'+id),q=s.queue,l=low(s);$('.cash',e).textContent=won(s.money);
+ $('.work',e).innerHTML=q.length?`<div class="card">${icon(q[0])}<div class="knife"></div></div><div class="pb"><i></i></div>`:'';
+ if(id=='s1'){$('.note',e).innerHTML=`<div class="row"><span style="font-size:27px">재료 준비</span><span class="mute">${s.zone?'야채와 소스':'고기와 치즈'}</span></div><div style="border-top:3px solid #8a6f4d;margin:10px 0"></div><div class="row"><span>${q.length?ITEMS[q[0]][1]+' 준비 중':'도마가 비어 있어요'}</span><span class="mute left"></span></div><div class="pb" style="margin:6px 0 12px"><i style="width:0"></i></div><div class="mute">다음 차례 ${Math.max(0,q.length-1)}개</div><div class="wait">${q.slice(1,7).map(icon).join('')}</div><div class="row" style="margin:10px 0"><span>가진 돈</span><span class="gold" style="font-size:24px">${won(s.money)}</span></div><span class="go" style="${l.length?'':'opacity:.4'}"><span class="key">Space</span>모자란 것 ${l.length}개 <span class="red">${l.length?'-'+won(cost(l)):''}</span></span><div style="margin-top:12px" class="mute"><span class="key">Enter</span>${s.zone?'고기와 치즈':'야채와 소스'}</div>`;
+  $$('.c',e).forEach((c,k)=>{const i=s.zone*12+k,n=q.indexOf(i);c.className='c'+(n==0?' cut':s.stock[i]<=LOW&&n<0?' low':'');c.innerHTML=icon(i)+`<div class="lid" style="height:${(1-s.stock[i]/MAX)*72}px"></div><em>${KEY[k]}</em><small>${s.stock[i]}</small>`+(n==0?'<div class="pb"><i></i></div>':n>0?`<span class="n">${n}</span>`:'')})}
+ else $('.tag',e).innerHTML=q.length?`${ITEMS[q[0]][1]} 준비 중 · 다음 ${q.length-1}개<div class="wait" style="margin-bottom:0">${q.slice(1,8).map(icon).join('')}</div>`:l.length?`<div class="row"><span>모자란 재료 ${l.length}개</span><span class="red">-${won(cost(l))}</span></div><div class="wait">${l.slice(0,7).map(icon).join('')}</div>${s.money<cost(l)?`<div class="mute" style="font-size:16px;margin-bottom:6px">모자란 ${won(cost(l)-s.money)}은 저녁에 빼요</div>`:''}<span class="go"><span class="key">Space</span>모두 썰기</span>`:'재료가 넉넉해요'}
+function order(id,list){const s=S[id];if(!list.length)return;if(!s.queue.length)s.start=performance.now();s.queue.push(...list);s.money=Math.max(0,s.money-cost(list));draw(id)}
+function say(id,t){const m=$('#'+id+' .msg');m.textContent=t;m.style.opacity=1;S[id].t.push(setTimeout(()=>m.style.opacity=0,1300))}
+function finish(id){const s=S[id],i=s.queue.shift(),e=$('#'+id);s.start+=SEC*1000;draw(id);
+ const f=document.createElement('div');f.className='fly ic i-'+ITEMS[i][0];e.append(f);f.animate([{transform:'translate(494px,300px)'},{transform:'translate(590px,235px) scale(1.15)',offset:.5},{transform:'translate(690px,370px) scale(.5)'}],{duration:450,easing:'ease-in-out'});
+ s.t.push(setTimeout(()=>{f.remove();s.stock[i]=Math.min(MAX,s.stock[i]+ADD);draw(id);say(id,ITEMS[i][1]+' +'+ADD)},440))}
+function tick(){for(const id in S){const s=S[id];if(!s.queue.length)continue;const k=(performance.now()-s.start)/SEC/1000;if(k>=1){finish(id);continue}$$('#'+id+' .work .pb i,#'+id+' .note .pb i,#'+id+' .c.cut .pb i').forEach(b=>b.style.width=k*100+'%');const l=$('#'+id+' .left');if(l)l.textContent=Math.ceil(SEC*(1-k))+'초'}}
+function pick(){const d=e=>{const r=e.getBoundingClientRect();return Math.abs((r.top+r.bottom-innerHeight)/2)};now=$$('.s').sort((a,b)=>d(a)-d(b))[0];$$('.s').forEach(s=>s.classList.toggle('now',s==now))}
+['s1','s2'].forEach(reset);pick();addEventListener('scroll',pick);addEventListener('resize',pick);setInterval(tick,40);
+addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const id=now.id,s=S[id],k=e.code.startsWith('Key')?KEY.indexOf(e.code[3]):-1;if(!['Space','Enter','Backspace'].includes(e.code)&&k<0)return;e.preventDefault();if(e.repeat)return;
+ if(e.code=='Backspace')return reset(id);if(e.code=='Space')return order(id,low(s));if(id!='s1')return;if(e.code=='Enter'){s.zone=1-s.zone;return draw(id)}
+ const i=s.zone*12+k;if(s.queue.includes(i))return say(id,ITEMS[i][1]+': 이미 시켰어요');if(s.stock[i]+ADD>MAX)return say(id,ITEMS[i][1]+': 아직 넉넉해요');order(id,[i])});
 </script></body></html>
