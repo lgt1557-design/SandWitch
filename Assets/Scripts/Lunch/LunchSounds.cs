@@ -91,7 +91,7 @@ public class LunchSounds : MonoBehaviour
     }
 
     // paid: 팁까지 받은 돈. 장부에는 이미 적혀 있다.
-    private void OnPaid(int paid)
+    private void OnPaid(LunchGuest guest, int paid)
     {
         if (ledger != run.Ledger)
         {

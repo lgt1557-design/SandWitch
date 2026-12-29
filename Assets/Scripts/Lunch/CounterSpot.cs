@@ -20,9 +20,12 @@ public class CounterSpot : MonoBehaviour
 
     private void Update()
     {
+        bool opened = run.IsOpen && !player.enabled;
         player.enabled = run.IsOpen;   // 정산과 상점에서는 걷지 않는다
         if (!run.IsOpen)
             return;
+        if (opened)
+            StandHere();
 
         Vector3 offset = Vector3.ProjectOnPlane(transform.position - player.transform.position, Vector3.up);
         bool near = offset.magnitude <= (run.AtCounter ? leaveRadius : enterRadius);
@@ -35,5 +38,13 @@ public class CounterSpot : MonoBehaviour
             return;
         body.Move(Vector3.ClampMagnitude(offset, settleSpeed * Time.deltaTime));
         player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation, transform.rotation, turnSpeed * Time.deltaTime);
+    }
+
+    // 새 날은 어디에 서 있었든 조리대에서 시작한다
+    private void StandHere()
+    {
+        body.enabled = false;   // 켜 둔 채로는 자리를 바로 옮길 수 없다
+        player.transform.SetPositionAndRotation(transform.position, transform.rotation);
+        body.enabled = true;
     }
 }

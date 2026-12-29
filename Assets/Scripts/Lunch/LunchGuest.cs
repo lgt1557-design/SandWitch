@@ -1,26 +1,50 @@
 using UnityEngine;
 
-// 가게에 온 손님 하나와 그 손님이 시킬 샌드위치. 주문은 줄을 설 때 정해지고, 인내심도 그때부터 닳는다.
+// 가게에 온 손님 하나와 그 손님이 시킬 샌드위치. 주문은 들어올 때 정해지고, 인내심도 그때부터 받을 때까지 닳는다.
 public class LunchGuest
 {
     private readonly float patienceSeconds;
+    private readonly float eatSeconds;
     private float waited;
+    private float ate;
 
     public OrderGuest Who { get; }
+    public int Seat { get; }    // 몇 번째 테이블에 앉나
     public SandwichRecipe Recipe { get; }
     public OrderShape Order { get; }
     public int Price { get; }   // 주문대로 만들었을 때 내는 돈. 팁은 따로
+    public bool IsMade { get; private set; }     // 샌드위치가 다 만들어졌다. 이때부터는 지쳐도 떠나지 않고 팁만 준다
+    public float Right { get; private set; }     // 주문대로 만든 비율(0~1)
+    public bool IsServed { get; private set; }   // 받아서 먹고 있다
     public float Patience => Mathf.Clamp01(1f - waited / patienceSeconds);   // 남은 인내심. 1에서 0으로
-    public bool IsFedUp => waited >= patienceSeconds;
+    public bool IsFedUp => !IsMade && waited >= patienceSeconds;
+    public float Eaten => Mathf.Clamp01(ate / eatSeconds);   // 먹은 만큼. 0에서 1로
+    public bool IsFull => IsServed && ate >= eatSeconds;     // 다 먹고 일어난다
 
-    public LunchGuest(OrderGuest who, SandwichRecipe recipe, OrderShape order, int price, float patienceSeconds)
+    public LunchGuest(OrderGuest who, int seat, SandwichRecipe recipe, OrderShape order, int price, float patienceSeconds, float eatSeconds)
     {
         Who = who;
+        Seat = seat;
         Recipe = recipe;
         Order = order;
         Price = price;
         this.patienceSeconds = patienceSeconds;
+        this.eatSeconds = eatSeconds;
     }
 
-    public void Wait(float seconds) => waited += seconds;
+    public void Tick(float seconds)
+    {
+        if (IsServed)
+            ate += seconds;
+        else
+            waited += seconds;
+    }
+
+    public void Finish(float right)
+    {
+        IsMade = true;
+        Right = right;
+    }
+
+    public void Serve() => IsServed = true;
 }

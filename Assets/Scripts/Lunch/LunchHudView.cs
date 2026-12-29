@@ -8,6 +8,8 @@ public class LunchHudView : MonoBehaviour
     [SerializeField] private LunchRun run;
     [SerializeField] private ShopDay day;
     [SerializeField] private Font font;
+    [SerializeField] private LunchGuestsView guests;
+    [SerializeField] private Camera view;
 
     [Header("모양 (화면 가운데가 0)")]
     [SerializeField] private Vector2 position = new Vector2(-745f, 455f);     // TODO(임시)
@@ -21,7 +23,8 @@ public class LunchHudView : MonoBehaviour
     [SerializeField, Min(0f)] private float lateSeconds = 20f;                // TODO(임시)
 
     [Header("받은 돈")]
-    [SerializeField] private Vector2 payPosition = new Vector2(-225f, 395f);  // TODO(임시)
+    [Tooltip("손님 머리에서 이만큼 위에서 떠오른다")]
+    [SerializeField, Min(0f)] private float payAbove = 30f;                   // TODO(임시)
     [SerializeField, Min(0f)] private float payRise = 70f;                    // TODO(임시)
     [SerializeField, Min(0.01f)] private float paySeconds = 0.9f;             // TODO(임시)
     [Tooltip("저장을 읽다가 생긴 일을 알리는 시간(초)")]
@@ -64,14 +67,17 @@ public class LunchHudView : MonoBehaviour
         notice.text = showNotice ? GameText.Get(day.LoadNotice) : "";
     }
 
-    private void OnPaid(int amount)
+    private void OnPaid(LunchGuest guest, int amount)
     {
-        Text pay = NewText(transform, "Pay", payPosition, new Vector2(400f, 90f), 66, moneyColor);
+        Text pay = NewText(transform, "Pay", Vector2.zero, new Vector2(400f, 90f), 66, moneyColor);
         pay.text = $"+{amount:N0}";
         Rim(pay, paperColor);
         RectTransform rect = pay.rectTransform;
+        Vector2 at = view.WorldToScreenPoint(guests.HeadOf(guest));
+        rect.position = at;
+        rect.anchoredPosition += Vector2.up * payAbove;
         DOTween.Sequence().SetTarget(rect)
-               .Append(rect.DOAnchorPosY(payPosition.y + payRise, paySeconds).SetEase(Ease.OutCubic))
+               .Append(rect.DOAnchorPosY(rect.anchoredPosition.y + payRise, paySeconds).SetEase(Ease.OutCubic))
                .Insert(paySeconds * 0.6f, pay.DOFade(0f, paySeconds * 0.4f))
                .OnComplete(() => Destroy(rect.gameObject));
 

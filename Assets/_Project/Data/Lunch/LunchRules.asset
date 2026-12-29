@@ -68,9 +68,11 @@ MonoBehaviour:
   openSeconds: 180
   priceUnit: 10
   maxTip: 0.5
-  maxGuests: 3
-  arriveSeconds: 1.5
-  patienceSeconds: 22
+  maxGuests: 6
+  arriveSeconds: 6
+  arriveSecondsLate: 3
+  patienceSeconds: 40
+  eatSeconds: 8
   urgentPatience: 0.35
   forgiveSeconds: 0.6
   guests:

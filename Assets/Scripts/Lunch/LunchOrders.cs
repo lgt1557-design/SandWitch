@@ -23,7 +23,8 @@ public class LunchOrders
             keyPlan = new KeyPlan(rules.Kitchen.KeyPlan, keyOf, level.NewItems);
     }
 
-    public LunchGuest Next()
+    // seat: 이 손님이 앉을 자리
+    public LunchGuest Next(int seat)
     {
         if (stages.Count == 0)
             foreach (int kind in rules.Orders.OrdersByStage.SelectMany((count, kind) => Enumerable.Repeat(kind, count)).OrderBy(_ => Random.value))
@@ -36,6 +37,6 @@ public class LunchOrders
             ? special.Make(stage, rules.Orders, keyOf, keyPlan)
             : OrderShape.Make(stage, recipe, zone => zone == ZoneType.Meat ? level.MeatBins : level.VegetableBins, rules.Kitchen.StageNumbers, keyPlan);
         int price = LunchLedger.Tidy((float)SandwichOrder.PriceOf(recipe, order) / rules.PriceUnit);
-        return new LunchGuest(rules.GuestFor(stage), recipe, order, price, rules.PatienceSeconds);
+        return new LunchGuest(rules.GuestFor(stage), seat, recipe, order, price, rules.PatienceSeconds, rules.EatSeconds);
     }
 }

@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
-// 매장의 손님들: 문으로 걸어 들어와 조리대 앞에 줄을 서고, 받거나 지치면 걸어 나간다.
+// 매장의 손님들: 문으로 걸어 들어와 테이블에 앉고, 다 먹거나 지치면 걸어 나간다.
 // 보여 주기만 한다. 주문과 인내심은 손님이 자리에 닿기를 기다리지 않는다.
 public class LunchGuestsView : MonoBehaviour
 {
@@ -14,9 +15,13 @@ public class LunchGuestsView : MonoBehaviour
         public string id = "";
         public GameObject prefab;
         [Min(0.01f)] public float scale = 1f;
+        [Tooltip("발에서 머리 위 표시까지(m)")]
+        [Min(0f)] public float height = 2f;
         [Tooltip("걷는 동작과 서 있는 동작의 이름. 서 있는 동작이 없으면 걷다가 그 자세로 멈춘다")]
         public string walk = "Walk";
         public string stand = "";
+        [Tooltip("앉은 자리에서 몸을 이만큼 올린다(m). 앉는 동작이 없어서, 큰 손님은 내려서 다리를 테이블에 가리고 작은 손님은 벤치 위로 올린다")]
+        public float sitHeight;   // TODO(임시): 앉는 동작이 생기면 지운다
         [Tooltip("옷의 색. 여러 개면 손님마다 돌아가며 입는다. 비우면 그대로")]
         public Color[] clothes = Array.Empty<Color>();
         [Tooltip("이 손님에게서는 감출 부품의 이름")]
@@ -30,26 +35,22 @@ public class LunchGuestsView : MonoBehaviour
         internal Animator Moves;
         internal Look Look;
         internal readonly Queue<Vector3> Path = new Queue<Vector3>();
-        internal int Spot;
+        internal Quaternion Facing;   // 앉았을 때 보는 쪽
         internal bool Walking;
 
         public LunchGuest Guest { get; internal set; }
         public bool IsLeaving { get; internal set; }
-        public bool IsHappy { get; internal set; }   // 받고 떠나나, 지쳐서 떠나나
-        public Vector3 Head => Body.position + Vector3.up * HeadHeight;
-        internal float HeadHeight;
+        public bool IsHappy => Guest.IsServed;   // 먹고 떠나나, 지쳐서 떠나나
+        public Vector3 Head => Body.position + Vector3.up * Look.height;
     }
 
     [SerializeField] private LunchRun run;
+    [SerializeField] private GuestSeats seats;
     [Tooltip("겉모습. 맞는 id가 없으면 맨 앞의 것")]
     [SerializeField] private List<Look> looks = new List<Look>();   // TODO(임시): 있는 캐릭터를 빌려 쓴다. 손님 모델이 정해지면 바꾼다
-    [Tooltip("머리 위 표시를 띄우는 높이(m)")]
-    [SerializeField, Min(0f)] private float headHeight = 2f;        // TODO(임시)
 
-    [Header("길 (앞에서부터 차례로 지난다)")]
+    [Header("문에서 통로까지, 통로에서 문까지 (앞에서부터 차례로 지난다). 통로에서 자리까지는 GuestSeats에 있다")]
     [SerializeField] private Transform[] wayIn = Array.Empty<Transform>();
-    [Tooltip("줄을 서는 자리. 맨 앞부터. 선 손님은 이 자리의 앞쪽을 본다")]
-    [SerializeField] private Transform[] spots = Array.Empty<Transform>();
     [SerializeField] private Transform[] wayOut = Array.Empty<Transform>();
 
     [Header("빠르기")]
@@ -67,65 +68,46 @@ public class LunchGuestsView : MonoBehaviour
 
     private void Awake() => paint = new MaterialPropertyBlock();
 
-    private void Start()
-    {
-        run.Served += OnServed;
-        run.GaveUp += OnGaveUp;
-    }
-
-    private void OnDestroy()
-    {
-        if (run == null)
-            return;
-        run.Served -= OnServed;
-        run.GaveUp -= OnGaveUp;
-    }
-
     private void Update()
     {
-        IReadOnlyList<LunchGuest> waiting = run.Guests.Waiting;
-        for (int i = 0; i < waiting.Count; i++)
-        {
-            Walker walker = Find(waiting[i]) ?? Enter(waiting[i], i);
-            if (walker.Spot == i)
-                continue;
-            walker.Spot = i;
-            if (walker.Path.Count <= 1)   // 아직 문에서 오는 중이면 마지막 자리만 바꾼다
-                walker.Path.Clear();
-            else
-                DropLast(walker.Path);
-            walker.Path.Enqueue(SpotAt(i).position);
-        }
+        if (run.IsOpen)
+            foreach (LunchGuest guest in run.Guests.Here)
+                if (Find(guest) == null)
+                    Enter(guest);
         for (int i = walkers.Count - 1; i >= 0; i--)
-            if (!Walk(walkers[i]))
-            {
-                Destroy(walkers[i].Body.gameObject);
-                walkers.RemoveAt(i);
-            }
+        {
+            Walker walker = walkers[i];
+            if (!walker.IsLeaving && (!run.IsOpen || !run.Guests.Here.Contains(walker.Guest)))
+                Leave(walker);
+            if (Walk(walker))
+                continue;
+            Destroy(walker.Body.gameObject);
+            walkers.RemoveAt(i);
+        }
     }
 
     private Walker Find(LunchGuest guest) => walkers.Find(walker => walker.Guest == guest);
 
-    private Transform SpotAt(int index) => spots[Mathf.Min(index, spots.Length - 1)];
+    public Vector3 HeadOf(LunchGuest guest) => Find(guest)?.Head ?? seats.Of(guest).sit.position;
 
-    private Walker Enter(LunchGuest guest, int spot)
+    private void Enter(LunchGuest guest)
     {
         Look look = looks.Find(each => each.id == guest.Who.Id) ?? looks[0];
+        GuestSeats.Seat seat = seats.Of(guest);
         GameObject body = Instantiate(look.prefab, wayIn[0].position, wayIn[0].rotation, transform);
         body.transform.localScale *= look.scale;
         var walker = new Walker
         {
-            Guest = guest, Look = look, Spot = spot, Body = body.transform,
-            Moves = body.GetComponentInChildren<Animator>(), HeadHeight = headHeight
+            Guest = guest, Look = look, Facing = seat.sit.rotation, Body = body.transform,
+            Moves = body.GetComponentInChildren<Animator>()
         };
         if (walker.Moves != null)
             walker.Moves.applyRootMotion = false;
         Dress(walker);
-        for (int i = 1; i < wayIn.Length; i++)
-            walker.Path.Enqueue(wayIn[i].position);
-        walker.Path.Enqueue(SpotAt(spot).position);
+        foreach (Transform point in wayIn.Skip(1).Concat(seat.way))
+            walker.Path.Enqueue(point.position);
+        walker.Path.Enqueue(seat.sit.position + Vector3.up * look.sitHeight);
         walkers.Add(walker);
-        return walker;
     }
 
     private void Dress(Walker walker)
@@ -146,12 +128,13 @@ public class LunchGuestsView : MonoBehaviour
     private bool Walk(Walker walker)
     {
         float left = (walker.IsLeaving && !walker.IsHappy ? angrySpeed : walkSpeed) * Time.deltaTime;
-        Quaternion facing = SpotAt(walker.Spot).rotation;
+        Quaternion facing = walker.Facing;
         while (left > 0f && walker.Path.Count > 0)
         {
             Vector3 way = walker.Path.Peek() - walker.Body.position;
-            if (way != Vector3.zero)
-                facing = Quaternion.LookRotation(way);
+            Vector3 ahead = Vector3.ProjectOnPlane(way, Vector3.up);
+            if (ahead != Vector3.zero)
+                facing = Quaternion.LookRotation(ahead);
             float step = Mathf.Min(left, way.magnitude);
             walker.Body.position = Vector3.MoveTowards(walker.Body.position, walker.Path.Peek(), step);
             left -= step;
@@ -173,27 +156,11 @@ public class LunchGuestsView : MonoBehaviour
         walker.Moves.speed = on || walker.Look.stand != "" ? 1f : 0f;
     }
 
-    private void OnServed(LunchGuest guest) => Leave(guest, true);
-    private void OnGaveUp(LunchGuest guest) => Leave(guest, false);
-
-    private void Leave(LunchGuest guest, bool happy)
+    private void Leave(Walker walker)
     {
-        Walker walker = Find(guest) ?? Enter(guest, 0);   // 방금 온 손님이라 아직 그리지 않았으면 여기서 세운다
         walker.IsLeaving = true;
-        walker.IsHappy = happy;
         walker.Path.Clear();
-        foreach (Transform point in wayOut)
+        foreach (Transform point in seats.Of(walker.Guest).way.Reverse().Concat(wayOut))
             walker.Path.Enqueue(point.position);
-    }
-
-    private static void DropLast(Queue<Vector3> path)
-    {
-        int keep = path.Count - 1;
-        for (int i = 0; i <= keep; i++)
-        {
-            Vector3 point = path.Dequeue();
-            if (i < keep)
-                path.Enqueue(point);
-        }
     }
 }

@@ -1,50 +1,79 @@
 using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
 
-// 손님 줄. 온 순서대로 서고, 맨 앞 손님만 주문을 말한다. 일반 C# 클래스(게임 중에 바뀌는 값).
+// 가게에 있는 손님들. 빈 테이블에 앉아 온 순서대로 주문이 만들어지고, 받으면 먹고 일어난다. 일반 C# 클래스(게임 중에 바뀌는 값).
 public class GuestQueue
 {
     private readonly LunchRules rules;
     private readonly LunchOrders orders;
+    private readonly int seatCount;
+    private readonly List<LunchGuest> here = new List<LunchGuest>();
     private readonly List<LunchGuest> waiting = new List<LunchGuest>();
+    private readonly List<LunchGuest> ready = new List<LunchGuest>();
     private float untilNext;
     private bool doorClosed;
 
-    public IReadOnlyList<LunchGuest> Waiting => waiting;
+    public IReadOnlyList<LunchGuest> Here => here;         // 앉아 있는 모두. 먹고 있는 손님까지
+    public IReadOnlyList<LunchGuest> Waiting => waiting;   // 샌드위치가 아직 만들어지지 않은 손님
+    public IReadOnlyList<LunchGuest> Ready => ready;       // 만들었지만 아직 가져다주지 않은 손님
     public LunchGuest Front => waiting.Count > 0 ? waiting[0] : null;
 
     // 문을 열 때 첫 손님은 이미 와 있다.
-    public GuestQueue(LunchRules rules)
+    public GuestQueue(LunchRules rules, int seatCount)
     {
         this.rules = rules;
+        this.seatCount = Mathf.Min(seatCount, rules.MaxGuests);
         orders = new LunchOrders(rules);
-        Welcome();
+        Welcome(0f);
     }
 
-    public void Tick(float deltaTime)
+    // dayPart: 영업 시간이 지난 만큼 (0 문 연 직후, 1 닫을 때)
+    public void Tick(float deltaTime, float dayPart)
     {
-        foreach (LunchGuest guest in waiting)
-            guest.Wait(deltaTime);
-        if (doorClosed || waiting.Count >= rules.MaxGuests)
+        foreach (LunchGuest guest in here)
+            guest.Tick(deltaTime);
+        here.RemoveAll(guest => guest.IsFull);
+        if (doorClosed || here.Count >= seatCount)
             return;
         untilNext -= deltaTime;
         if (untilNext <= 0f)
-            Welcome();
+            Welcome(dayPart);
     }
 
-    // 문을 닫는다. 새 손님은 안 오고, 이미 선 손님은 그대로 기다린다.
+    // 문을 닫는다. 새 손님은 안 오고, 이미 앉은 손님은 그대로 기다린다.
     public void CloseDoor() => doorClosed = true;
 
-    // 맨 앞 손님이 줄에서 나간다: 샌드위치를 받았거나, 기다리다 지쳤거나.
+    // 맨 앞 손님이 기다리다 지쳐 나간다.
     public LunchGuest ReleaseFront()
     {
         LunchGuest guest = Front;
         waiting.RemoveAt(0);
+        here.Remove(guest);
         return guest;
     }
 
-    private void Welcome()
+    // 맨 앞 손님의 샌드위치가 다 만들어졌다. right: 주문대로 만든 비율(0~1)
+    public void FinishFront(float right)
     {
-        waiting.Add(orders.Next());
-        untilNext = rules.ArriveSeconds;
+        LunchGuest guest = Front;
+        waiting.RemoveAt(0);
+        guest.Finish(right);
+        ready.Add(guest);
+    }
+
+    public void Serve(LunchGuest guest)
+    {
+        ready.Remove(guest);
+        guest.Serve();
+    }
+
+    private void Welcome(float dayPart)
+    {
+        List<int> free = Enumerable.Range(0, seatCount).Where(seat => here.All(guest => guest.Seat != seat)).ToList();
+        LunchGuest guest = orders.Next(free[Random.Range(0, free.Count)]);
+        here.Add(guest);
+        waiting.Add(guest);
+        untilNext = rules.ArriveSecondsAt(dayPart);
     }
 }

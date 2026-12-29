@@ -11,7 +11,7 @@ public class LunchRules : ScriptableObject
     [SerializeField] private EndlessRound orders;
 
     [Header("영업과 돈")]
-    [Tooltip("문을 열어 두는 시간(초). 끝나면 새 손님은 안 오고, 줄을 선 손님까지만 받는다")]
+    [Tooltip("문을 열어 두는 시간(초). 끝나면 새 손님은 안 오고, 앉은 손님까지만 받는다")]
     [SerializeField, Min(1f)] private float openSeconds = 180f;
     [Tooltip("메뉴와 재료에 적힌 값(원) 얼마가 게임의 돈 1인가 (게임데이터 8장 F1)")]
     [SerializeField, Min(1)] private int priceUnit = 10;
@@ -19,12 +19,15 @@ public class LunchRules : ScriptableObject
     [SerializeField, Range(0f, 1f)] private float maxTip = 0.5f;   // TODO(임시)
 
     [Header("손님")]
-    [Tooltip("가게에 한 번에 있을 수 있는 손님")]
-    [SerializeField, Min(1)] private int maxGuests = 3;            // TODO(임시)
-    [Tooltip("자리가 있을 때 다음 손님이 올 때까지(초)")]
-    [SerializeField, Min(0f)] private float arriveSeconds = 1.5f;  // TODO(임시)
-    [Tooltip("줄을 선 때부터 떠날 때까지(초). 모두 같아서 늘 맨 앞 손님이 가장 급하다")]
-    [SerializeField, Min(1f)] private float patienceSeconds = 22f; // 사용자가 해 보고 정함(2026-12-29). 샌드위치 하나에 6초인 사용자가 세 번째로 받을 때 1/4쯤 남는다
+    [Tooltip("가게에 한 번에 있을 수 있는 손님. 매장의 자리(GuestSeats)보다 많으면 자리만큼만 온다")]
+    [SerializeField, Min(1)] private int maxGuests = 6;            // TODO(임시)
+    [Tooltip("자리가 있을 때 다음 손님이 올 때까지(초). 문을 연 직후와 닫을 무렵. 그 사이는 고르게 빨라진다")]
+    [SerializeField, Min(0f)] private float arriveSeconds = 6f;    // TODO(임시): 사용자가 이대로 시작하자고 함(2026-12-29)
+    [SerializeField, Min(0f)] private float arriveSecondsLate = 3f; // TODO(임시): 위와 같음
+    [Tooltip("들어온 때부터 떠날 때까지(초). 모두 같아서 늘 먼저 온 손님이 가장 급하다. 샌드위치가 만들어지면 떠나지 않고 팁만 준다")]
+    [SerializeField, Min(1f)] private float patienceSeconds = 40f; // TODO(임시): 줄을 서던 때는 22초였다. 서빙이 들어가 늘림(2026-12-29)
+    [Tooltip("받은 뒤 먹고 일어날 때까지(초)")]
+    [SerializeField, Min(0.1f)] private float eatSeconds = 8f;     // TODO(임시): 위와 같음
     [Tooltip("인내심이 이만큼 아래로 남으면 급하다고 보여 준다")]
     [SerializeField, Range(0f, 1f)] private float urgentPatience = 0.35f;  // TODO(임시)
     [Tooltip("손님이 떠난 바로 뒤, 치던 손이 다음 주문에 없는 키를 눌러도 흘려보내는 시간(초)")]
@@ -40,8 +43,9 @@ public class LunchRules : ScriptableObject
     public int PriceUnit => priceUnit;
     public float MaxTip => maxTip;
     public int MaxGuests => maxGuests;
-    public float ArriveSeconds => arriveSeconds;
+    public float ArriveSecondsAt(float dayPart) => Mathf.Lerp(arriveSeconds, arriveSecondsLate, dayPart);
     public float PatienceSeconds => patienceSeconds;
+    public float EatSeconds => eatSeconds;
     public float UrgentPatience => urgentPatience;
     public float ForgiveSeconds => forgiveSeconds;
     public OrderGuest GuestFor(int stage) => guests.Find(guest => guest.Orders(stage)) ?? regular;

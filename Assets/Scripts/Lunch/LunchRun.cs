@@ -3,12 +3,13 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 점심 영업의 진행: 맨 앞 손님의 주문을 조리대에 올리고, 다 만들면 그 손님에게 준다. 인내심이 다 닳은 손님은 그냥 떠난다. (Docs/가게_초안.md)
+// 점심 영업의 진행: 먼저 온 손님의 주문부터 조리대에 올리고, 만든 샌드위치를 가져다주면 돈을 받는다. 만들기 전에 인내심이 다 닳은 손님은 그냥 떠난다. (Docs/가게_초안.md)
 // 만드는 일(조리하는 손, 제조 라인)은 스테이지 방식과 같은 부품이고, 이 씬에는 PlaytestRun이 없다.
 [DefaultExecutionOrder(10)]   // 조리하는 손의 Start 뒤에 조리대로 들어간다
 public class LunchRun : MonoBehaviour
 {
     [SerializeField] private LunchRules rules;
+    [SerializeField] private GuestSeats seats;
     [SerializeField] private PrepTable prepTable;
     [SerializeField] private MakingLine line;
     [SerializeField] private MakingController controller;
@@ -26,21 +27,19 @@ public class LunchRun : MonoBehaviour
     public bool AtCounter { get; private set; }   // 조리대 앞에 서 있나. 떨어져 있어도 손님은 오고 인내심은 닳는다
     public GuestQueue Guests { get; private set; }
     public LunchLedger Ledger { get; private set; }
-    public bool IsOpen { get; private set; }          // 영업 중. 문을 닫고 줄 선 손님을 마저 받는 동안도 참
+    public bool IsOpen { get; private set; }          // 영업 중. 문을 닫고 앉은 손님을 마저 받는 동안도 참
     public float SecondsLeft { get; private set; }    // 문을 닫을 때까지
     public float ExtraTip { get; set; }               // 산 물건이 팁의 최대 비율에 더하는 만큼. ShopDay가 정한다
     public float UrgentPatience => rules.UrgentPatience;
 
-    public event Action<LunchGuest> Served;   // 샌드위치가 완성되어 이 손님에게 간다
-    public event Action<int> Paid;            // 손님이 낸 돈 (팁까지)
-    public event Action<LunchGuest> GaveUp;   // 기다리다 지쳐 떠난다
-    public event Action Closed;               // 문을 닫고 마지막 손님까지 나갔다
+    public event Action<LunchGuest, int> Paid;   // 샌드위치를 받은 손님이 낸 돈 (팁까지)
+    public event Action Closed;                  // 문을 닫고 마지막 손님까지 받았다
 
     private void Awake() => ResetDay();
 
     private void ResetDay()
     {
-        Guests = new GuestQueue(rules);
+        Guests = new GuestQueue(rules, seats.Count);
         Ledger = new LunchLedger();
         SecondsLeft = rules.OpenSeconds;
         ordered = null;
@@ -111,7 +110,7 @@ public class LunchRun : MonoBehaviour
         SecondsLeft = Mathf.Max(0f, SecondsLeft - Time.deltaTime);
         if (SecondsLeft <= 0f)
             Guests.CloseDoor();
-        Guests.Tick(Time.deltaTime);
+        Guests.Tick(Time.deltaTime, 1f - SecondsLeft / rules.OpenSeconds);
         if (Guests.Front != null && Guests.Front.IsFedUp)
             LoseFront();
         TakeOrder();
@@ -121,7 +120,7 @@ public class LunchRun : MonoBehaviour
 
     private void CloseIfDone()
     {
-        if (!IsOpen || SecondsLeft > 0f || Guests.Front != null)
+        if (!IsOpen || SecondsLeft > 0f || Guests.Front != null || Guests.Ready.Count > 0)
             return;
         IsOpen = false;
         controller.LeaveZone();
@@ -151,7 +150,7 @@ public class LunchRun : MonoBehaviour
         forgiveUntil = Time.time + rules.ForgiveSeconds;
         Ledger.Lose(ordered.Price);
         ordered = null;
-        GaveUp?.Invoke(Guests.ReleaseFront());
+        Guests.ReleaseFront();
         TakeOrder();
     }
 
@@ -174,12 +173,17 @@ public class LunchRun : MonoBehaviour
 
     private void OnSandwichCompleted(SandwichResult result)
     {
-        float right = requiredKeys > 0 ? (float)rightKeys / requiredKeys : 1f;
-        int paid = Ledger.Serve(ordered.Price, right, (rules.MaxTip + ExtraTip) * ordered.Patience);
+        Guests.FinishFront(requiredKeys > 0 ? (float)rightKeys / requiredKeys : 1f);
         ordered = null;
-        Served?.Invoke(Guests.ReleaseFront());
-        Paid?.Invoke(paid);
         TakeOrder();   // 다음 Update를 기다리면 Enter 바로 뒤에 친 재료 키가 사라진다
-        CloseIfDone();   // 마지막 손님이었으면 다음 조리대로 넘어가지 않는다
+    }
+
+    // 만들어 둔 샌드위치를 손님 앞에 내려놓았다. 들고 가는 일은 Waiter가 한다.
+    public void Serve(LunchGuest guest)
+    {
+        int paid = Ledger.Serve(guest.Price, guest.Right, (rules.MaxTip + ExtraTip) * guest.Patience);
+        Guests.Serve(guest);
+        Paid?.Invoke(guest, paid);
+        CloseIfDone();
     }
 }
