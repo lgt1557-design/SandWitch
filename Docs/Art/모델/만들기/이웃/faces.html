@@ -1,0 +1,24 @@
+<!DOCTYPE html><meta charset="utf-8"><style>*{margin:0}body{width:2048px;font-size:0}svg{display:inline-block}</style><script>
+// 이웃의 표정 그림(2048x2048): 줄마다 브루노, 릴리, 피프, 마르타. 칸마다 보통, 기쁨, 화남, 먹기. 그리는 법은 손님/faces.html과 같다
+const WHO=[['DE9F78','4A2A1C','5A4632'],['F9D3B6','A8502A','4E8A4A'],['F6C9A4','7A4A22','6B4426'],['C98A5E','2F2320','8A5A9E']],K='#1C130E'
+const BROW=['8E4526','A5482F','9A5C28','3A2A24']
+const L=(d,w,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+const both=f=>f+`<g transform="matrix(-1 0 0 1 512 0)">${f}</g>`
+const spark=x=>`<circle cx="${x}" cy="258" r="9" fill="#fff"/>`
+function face([skin,,iris],k,i){let s='';const [bruno,lily,pip,marta]=[0,1,2,3].map(n=>n==i), bw=bruno?21:13, B=d=>both(L(d,bw+7)+L(d,bw,'#'+BROW[i])), blush=marta?'#B5503C':'#E8705A'
+ const cheek=(o,r=30)=>both(`<ellipse cx="112" cy="336" rx="${r}" ry="${r*.62}" fill="${blush}" opacity="${o}"/>`)
+ const open=`<path d="M216 346Q256 352 296 346Q290 402 256 402Q222 402 216 346Z" fill="#8E2F2A" stroke="${K}" stroke-width="8" stroke-linejoin="round"/><path d="M234 386Q256 372 278 386Q268 397 256 397Q244 397 234 386Z" fill="#E98A7E"/>`
+ const lash=lily||marta?both(L('M112 250L92 240M118 236L102 220',9)):''
+ if(pip) s+=both('<g fill="#C07A4A"><circle cx="118" cy="326" r="6"/><circle cx="140" cy="338" r="6"/><circle cx="98" cy="342" r="6"/></g>')
+ if(marta) s+=`<circle cx="330" cy="372" r="7" fill="${K}"/>`
+ if(k==0){s+=cheek(lily?.45:.28)
+  const eye=(ry,top)=>both(`<ellipse cx="154" cy="276" rx="37" ry="${ry}" fill="#FFFDF8"/><ellipse cx="158" cy="278" rx="27" ry="${ry-8}" fill="#${iris}"/><ellipse cx="158" cy="280" rx="16" ry="${ry-20}" fill="${K}"/>`+top)
+  if(bruno) s+=eye(42,`<path d="M104 262L206 272L206 226L104 220Z" fill="#${skin}"/>`+L('M112 256Q150 254 196 272',12))+spark(150)+spark(346)+B('M108 206Q150 204 196 234')
+  if(lily) s+=eye(48,L('M114 252Q130 226 158 227Q184 229 194 250',11))+lash+spark(150)+spark(346)+B('M120 182Q152 162 186 178')+open
+  if(pip) s+=eye(50,L('M114 248Q130 222 158 223Q184 225 194 246',11))+spark(148)+spark(344)+both(L('M120 172Q150 150 188 178',20)+L('M120 172Q150 150 188 178',13,'#'+BROW[i]))+`<ellipse cx="256" cy="372" rx="17" ry="20" fill="#8E2F2A" stroke="${K}" stroke-width="8"/>`
+  if(marta) s+=eye(44,`<path d="M104 264L206 264L206 218L104 218Z" fill="#${skin}"/>`+L('M110 262Q154 254 198 264',13))+lash+B('M118 210Q150 188 188 204')+L('M222 366Q262 388 296 350',9)}
+ if(k==1){s+=cheek(.5,34)+both(L('M116 286Q154 226 192 286',13))+lash+B(bruno?'M114 194Q152 180 192 200':'M120 176Q152 154 188 172')+(bruno?'':marta?L('M210 352Q256 400 302 346',10):open)}
+ if(k==2){s+=cheek(.75,36)+both(`<path d="M116 262L194 286Q194 322 156 322Q120 322 116 262Z" fill="#FFFDF8"/><ellipse cx="162" cy="292" rx="22" ry="27" fill="#${iris}"/><ellipse cx="162" cy="292" rx="13" ry="19" fill="${K}"/><path d="M104 246L206 278L206 262L110 226Z" fill="#${skin}"/>`+L('M112 256L198 284',12))+B('M112 200L204 244')+(bruno?'':L('M220 382Q256 346 292 382',11))}
+ if(k==3){s+=cheek(.5,40)+both(L('M116 266Q154 306 192 266',13))+B('M122 184Q152 166 186 180')+(bruno?'':L('M236 362Q246 374 256 364Q266 374 276 362',9))}
+ return `<svg width="512" height="512" viewBox="0 0 512 512" style="background:#${skin}">${s}</svg>`}
+document.write(WHO.map((w,i)=>[0,1,2,3].map(k=>face(w,k,i)).join('')).join(''))</script>
