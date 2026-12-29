@@ -133,7 +133,7 @@ def bench(b, r):
     for i in range(3): b.box(0, -.18+.18*i, .42, 2.2, .165, .07, FRAME, r.choice([.95, 1.05]))
     for s in (-1, 1): b.box(s*.85, 0, 0, .12, .46, .42, FRAME, .82)
 def lamp(b, r):
-    b.box(0, 0, 0, .34, .34, .16, STONE); b.box(0, 0, .1, .13, .13, 2.5, FRAME, .82); b.box(0, 0, 2.6, .34, .34, .05, IRON); b.box(0, 0, 2.65, .25, .25, .34, 'FFE09A')
+    b.box(0, 0, 0, .34, .34, .16, STONE); b.box(0, 0, .1, .13, .13, 2.5, FRAME, .82); b.box(0, 0, 2.6, .34, .34, .05, IRON); b.box(0, 0, 2.65, .25, .25, .34, 'DDB066')
     for x in (-.13, .13):
         for y in (-.13, .13): b.box(x, y, 2.63, .035, .035, .37, IRON)
     b.turn(0, 0, [(.27, 2.99), (.05, 3.2)], IRON, 1, 4, TAU/8, TAU/8+TAU-1e-3)
@@ -141,10 +141,13 @@ def fence(b, r, w=5.6):
     n = round(w/1.4)
     for h in (.35, .68): b.box(0, 0, h, w, .06, .13, FRAME, r.choice([.95, 1.05]))
     for i in range(n+1): b.box(-w/2+w*i/n, 0, 0, .15, .15, .98, FRAME, .85)
-def barrel(b, r):
-    for i in range(12): a = TAU*i/12; b.turn(0, 0, [(.33+.08*math.sin(math.pi*t), .95*t) for t in (0, .25, .5, .75, 1)], FRAME, r.choice([.92, 1, 1.07]), 2, a+.02, a+TAU/12-.02)
-    b.turn(0, 0, [(.32, 0), (.38, .5), (.32, .9)], DARK, .9, 16)
-    for t in (.16, .8): b.turn(0, 0, [(.33+.08*math.sin(math.pi*t)+.012, .95*t-.03), (.33+.08*math.sin(math.pi*t)+.012, .95*t+.03)], IRON, 1.1, 18)
+def barrel(b, r):      # 판자는 두께가 있는 닫힌 모양이어야 한다. 얇은 면으로 두면 게임에서 안팎이 뒤집혀 까맣게 나온다
+    R = lambda q: .33+.08*math.sin(math.pi*q); T = (0, .25, .5, .75, 1)
+    for i in range(12):
+        a0, a1 = TAU*i/12+.02, TAU*(i+1)/12-.02; v = [(q*math.cos(a), q*math.sin(a), .95*h) for h in T for q, a in ((R(h), a0), (R(h), a1), (R(h)-.05, a1), (R(h)-.05, a0))]
+        b.add(v, [(4*k+m, 4*k+(m+1) % 4, 4*k+4+(m+1) % 4, 4*k+4+m) for k in range(4) for m in range(4)] + [(3, 2, 1, 0), (16, 17, 18, 19)], FRAME, r.choice([.92, 1, 1.07]))
+    b.turn(0, 0, [(.27, .02), (.37, .47), (.3, .88)], DARK, .9, 16)
+    for h in (.16, .8): b.turn(0, 0, [(R(h)-.03, .95*h-.03), (R(h)+.014, .95*h-.03), (R(h)+.014, .95*h+.03), (R(h)-.03, .95*h+.03)], IRON, 1.1, 18)
 def crate(b, r, s=.8):
     b.box(0, 0, .03, s-.06, s-.06, s-.06, DARK, .9, 0)
     for z in range(4): [b.box(0, y*(s/2-.02), .02+z*s/4, s, .04, s/4-.02, FRAME, r.choice([.95, 1.05])) or b.box(y*(s/2-.02), 0, .02+z*s/4, .04, s-.08, s/4-.02, FRAME, .95) for y in (-1, 1)]
