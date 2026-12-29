@@ -3,17 +3,17 @@ import math, random
 from mathutils import Matrix, Vector
 from village import V, TAU
 from goods import FOOD, GLASS, GOLD, LID, PAPER, xt, ic
-EDGE = ic('E8A93A')
+EDGE, INK = ic('E8A93A'), '2A1A12'      # INK: 게임의 외곽선은 얕은 턱에 나오지 않아, 조금 큰 어두운 판을 뒤에 대어 펜 선을 낸다
 def coin(b, o, M, k, q=.066, h=.022, mark=False):      # M의 x축이 동전의 앞을 보는 방향. 안쪽 원은 이름표에만 (겹동그라미가 많으면 도넛처럼 보인다)
-    b.m = o @ M; xt(b, [(q, -h), (q, 0)], GOLD, k, 14); mark and xt(b, [(q*.58, -h), (q*.58, .004)], EDGE, 1, 10); b.m = o
+    b.m = o @ M; xt(b, [(q, -h), (q, 0)], GOLD, k, 14); xt(b, [(q+.007, -h), (q+.007, -.005)], INK, 1, 14); mark and xt(b, [(q*.58, -h), (q*.58, .004)], EDGE, 1, 10); b.m = o
 RZ, T = (lambda a: Matrix.Rotation(a, 4, 'Z')), Matrix.Translation
 def side(b, o, r, R, rows, n, skip=.62):      # 유리에 붙은 동전. 이름표 자리(앞)는 비운다
     for j, z in enumerate(rows):
         for i in range(n):
             a = TAU*(i+j*.5)/n; d = abs((a-math.pi/2+math.pi) % TAU-math.pi)
             if d > skip or z > .27: coin(b, o, RZ(a) @ T((R+.012-.009*((i+j) % 2), 0, z)), r.choice([.93, 1, 1.05]), .074)
-def label(b, o, y, z=.1, s=1.): b.m = o; b.box(0, y-.012, z, .2*s, .04, .16*s, PAPER, 1, .008); coin(b, o, RZ(math.pi/2) @ T((y+.018, 0, z+.08*s)), .96, .055*s, mark=True)
-def lid(b, o, M, R, h=.085): b.m = o @ M; b.turn(0, 0, [(R-.02, 0), (R, .015), (R, h-.015), (R-.02, h)], LID, 1, 22); b.m = o
+def label(b, o, y, z=.1, s=1.): b.m = o; b.box(0, y-.012, z, .2*s, .04, .16*s, PAPER, 1, .008); b.box(0, y-.017, z-.007, .2*s+.014, .04, .16*s+.014, INK, 1, .008); coin(b, o, RZ(math.pi/2) @ T((y+.018, 0, z+.08*s)), .96, .055*s, mark=True)
+def lid(b, o, M, R, h=.085): b.m = o @ M; b.turn(0, 0, [(R-.02, 0), (R, .015), (R, h-.015), (R-.02, h)], LID, 1, 22); b.turn(0, 0, [(R-.004, -.007), (R-.004, .003)], INK, 1, 22); b.m = o
 def heap(b, o, r):      # 위에서 보이는 동전 더미: 바깥 고리, 안쪽 셋, 맨 위 하나. 거의 눕혀야 동전으로 읽힌다
     flat = lambda x, y, z, a, k: coin(b, o, T((x, y, z)) @ RZ(a) @ Matrix.Rotation(-math.pi/2+.16, 4, 'Y'), k, .07, .024)
     for n, q, z, s in ((6, .105, .452, 0), (3, .055, .482, .5), (1, 0, .512, 0)): [flat(q*math.cos(TAU*i/n+s), q*math.sin(TAU*i/n+s), z+.007*(i % 2), TAU*i/n+s, r.choice([.94, 1, 1.05])) for i in range(n)]

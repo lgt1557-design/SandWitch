@@ -1,5 +1,5 @@
-# 확정한 우리 가게 앞면(C 세모 앞면)과 광장 바닥(B 막돌), 이웃집 둘, 작은 소품을 게임용 파일로 저장한다. blender -b --factory-startup -P front_export.py [-- 앞면|바닥|집|소품]
-import sys, os, math; ME_ = os.path.dirname(os.path.abspath(__file__)); WHAT = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['앞면', '바닥', '집', '소품']; __file__ = os.path.join(ME_, 'village_export.py')
+# 확정한 우리 가게 앞면(C 세모 앞면)과 광장 바닥(B 막돌), 이웃집 둘, 작은 소품, 팁 항아리(A)를 게임용 파일로 저장한다. blender -b --factory-startup -P front_export.py [-- 앞면|바닥|집|소품|항아리]
+import sys, os, math; ME_ = os.path.dirname(os.path.abspath(__file__)); WHAT = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['앞면', '바닥', '집', '소품', '항아리']; __file__ = os.path.join(ME_, 'village_export.py')
 exec(compile(open(__file__, encoding='utf-8').read().split('bpy.ops.wm.read_factory')[0], '저장', 'exec'))
 import front as fr, bmesh, numpy as np
 from mathutils import Matrix, Vector
@@ -64,3 +64,6 @@ if '소품' in WHAT:      # 한꺼번에 칠해서 그림과 재질 하나를 �
     for i, (n, f) in enumerate(P):
         m = bmesh.new(); m.from_mesh(o.data); bmesh.ops.delete(m, geom=[q for q in m.faces if abs(q.calc_center_median().x - i*GAP) > GAP/2], context='FACES'); m.transform(Matrix.Translation((-i*GAP, 0, 0))); me = bpy.data.meshes.new('Prop_' + n); m.to_mesh(me); q = bpy.data.objects.new('Prop_' + n, me); sc.collection.objects.link(q); dress(q, 'M_Village_Props')
         fbx('Prop_' + n, [q], [('M_Village_Props', gid('M_Village_Props'))]); me.calc_loop_triangles(); print('RESULT 소품', n, len(me.loop_triangles), [round(v, 2) for v in q.dimensions])
+if '항아리' in WHAT:
+    import jar, goods
+    o, im = vg.bake(jar.make('A'), '항아리A', 1024, goods.FOOD); o.name = o.data.name = 'Prop_TipJar'; texture('TipJar', im); material('TipJar'); dress(o, 'M_Village_TipJar'); fbx('Prop_TipJar', [o], [('M_Village_TipJar', gid('M_Village_TipJar'))]); print('RESULT 항아리', [round(v, 3) for v in o.dimensions])
