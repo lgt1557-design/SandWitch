@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>팁 항아리 시안</title>
+<style>body{margin:0;background:#f3ede1;color:#2b211a;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1280px;margin:auto;padding:24px}h1{margin:0 0 4px;font-size:27px}h2{margin:34px 0 8px;font-size:20px}.t{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.t b{display:block;margin-top:4px}.t div div{border-radius:8px;height:360px;background-repeat:no-repeat}.f{background-size:1920px;background-position:-640px -250px}.v{background-size:1920px;background-position:-1130px -170px}.z{background-size:5760px;background-position:-3400px -950px}.top{display:flex;gap:18px;align-items:center}.top img{width:120px;background:#fff;border-radius:8px}button{font:inherit;font-weight:700;padding:9px 18px;border:2px solid #4a3425;border-radius:8px;background:#fff;color:inherit;cursor:pointer;margin:0 8px 10px 0}button[aria-pressed=true]{background:#4a3425;color:#fff}#g{display:block;width:100%;border-radius:8px}table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #d9ccb6;padding:8px 12px;text-align:left;vertical-align:top}</style>
+<main><h1>팁 항아리 고르기</h1><div class="top"><img src="아이콘.png" alt="확정된 항아리 아이콘"><p>왼쪽이 이미 확정된 아이콘입니다. 색과 부품(갈색 뚜껑, 하늘색 유리, 노란 동전, 크림색 이름표)은 셋 다 여기에 맞췄고, <b>위에서 내려다볼 때 동전을 보여 주는 방법</b>이 다릅니다.</p></div>
+<h2>가까이</h2><div class="t" id="f"></div>
+<h2>마을 화면에서 실제로 보이는 크기</h2><div class="t" id="v"></div>
+<h2>그 자리를 세 배로 키운 모습</h2><div class="t" id="z"></div>
+<h2>마을 전체</h2><button data-k="A">1 A</button><button data-k="B">2 B</button><button data-k="C">3 C</button><img id="g" alt="마을 카메라에서 본 모습">
+<h2>차이</h2><table><tr><th>후보<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A 아이콘 그대로 (추천)</b><td>물건 판에 나오는 그림과 같은 항아리로 바로 알아봄. 뚜껑, 유리, 동전 세 색이 또렷이 나뉘어 멀리서도 가장 잘 읽힘<td>동전은 옆에서만 보임</tr>
+<tr><td><b>B 가득 찬 항아리</b><td>동전이 가장 많이 보여 욕심이 남<td>유리가 거의 안 보이고, 노란색이 나무판과 비슷해 멀리서는 덜 도드라짐</tr>
+<tr><td><b>C 뚜껑을 연 항아리</b><td>위에서도 동전이 보임. 기대 둔 뚜껑이 자연스러움<td>아이콘과 모습이 다름. 멀리서는 동전 더미가 무엇인지 덜 또렷함. 자리를 더 차지함</tr></table>
+<p>지름 0.46m, 높이 0.52~0.58m로 지금 임시 모형과 비슷합니다. 카메라는 게임과 같은 55도, 27m입니다. 셋 다 천막에 가리지 않습니다. Blender로 그린 예상 모습이고 Unity에서는 아직 보지 않았습니다.</p></main>
+<script>const N={A:'A 아이콘 그대로 (추천)',B:'B 가득 찬 항아리',C:'C 뚜껑을 연 항아리'};for(const[c,p]of[['f','가까이'],['v','마을'],['z','마을']])document.getElementById(c).innerHTML=Object.keys(N).map(k=>`<div><div class="${c}" style="background-image:url(항아리_${p}_${k}.jpg)"></div><b>${N[k]}</b></div>`).join('');const B=[...document.querySelectorAll('button')];B.forEach(b=>b.onclick=()=>{g.src='항아리_마을_'+b.dataset.k+'.jpg';B.forEach(x=>x.setAttribute('aria-pressed',x==b))});onkeydown=e=>{const b=B[e.key-1];b&&b.click()};B[0].click()</script></html>
