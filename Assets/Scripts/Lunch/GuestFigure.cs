@@ -1,11 +1,11 @@
 using UnityEngine;
 
-// 손님 모델 하나의 옷, 표정, 동작. 모델에 딸린 값만 가지고, 언제 무엇을 할지는 LunchGuestsView가 정한다.
+// 손님이나 이웃 모델 하나의 옷, 표정, 동작. 모델에 딸린 값만 가지고, 언제 무엇을 할지는 LunchGuestsView와 VillagerView가 정한다.
 public class GuestFigure : MonoBehaviour
 {
     public enum Mood { Normal, Happy, Angry, Eat }
 
-    public const string SitDown = "SitDown", SitEat = "SitEat", StandUp = "StandUp", Angry = "Angry";   // AC_Guest의 상태 이름
+    public const string Idle = "Idle", SitDown = "SitDown", SitEat = "SitEat", StandUp = "StandUp", Angry = "Angry";   // AC_Guest의 상태 이름
     private const string Walk = "Walk";
     private const int FaceSlot = 1;   // 재질 0번은 몸, 1번은 얼굴
     private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
