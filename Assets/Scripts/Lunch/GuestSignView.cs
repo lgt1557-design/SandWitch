@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 매장에 있는 손님의 머리 위에 뜨는 표시: 기다리는 손님은 남은 인내심, 떠나는 손님은 얼굴. 보여 주기만 한다.
-// 샌드위치가 만들어진 손님에게는 샌드위치 그림이 뜨고, 그것을 들고 있으면 그림이 통통 튀어 갈 곳을 알려 준다.
+// 샌드위치가 만들어진 손님에게는 구름 말풍선 안에 샌드위치 그림이 뜨고, 그것을 들고 있으면 말풍선이 통통 튀어 갈 곳을 알려 준다.
 public class GuestSignView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -19,7 +19,10 @@ public class GuestSignView : MonoBehaviour
     [SerializeField, Min(0f)] private float edge = 3f;                        // TODO(임시)
     [SerializeField, Min(1f)] private float faceSize = 52f;                   // TODO(임시)
     [SerializeField] private Vector2 sandwichSize = new Vector2(76f, 50f);    // TODO(임시)
-    [Tooltip("들고 있는 샌드위치의 그림이 튀는 높이와 1초에 튀는 횟수, 커지는 만큼")]
+    [SerializeField] private Vector2 bubbleSize = new Vector2(132f, 107f);    // TODO(임시)
+    [Tooltip("말풍선 가운데에서 샌드위치까지. 말풍선 아래에는 작은 구름이 있어서 몸통의 가운데는 조금 위다")]
+    [SerializeField] private Vector2 sandwichAt = new Vector2(0f, 8f);        // TODO(임시)
+    [Tooltip("들고 있는 샌드위치의 말풍선이 튀는 높이와 1초에 튀는 횟수, 커지는 만큼")]
     [SerializeField, Min(0f)] private float hop = 16f;                        // TODO(임시)
     [SerializeField, Min(0f)] private float hopsPerSecond = 2f;               // TODO(임시)
     [SerializeField, Min(1f)] private float carriedScale = 1.5f;              // TODO(임시)
@@ -34,7 +37,7 @@ public class GuestSignView : MonoBehaviour
         public GameObject Bar;
         public Image Fill;
         public Image Face;
-        public Image Sandwich;
+        public GameObject Bubble;   // 샌드위치 그림이 든 구름 말풍선
     }
 
     private readonly List<Sign> signs = new List<Sign>();   // 손님 수만큼 만들어 돌려 쓴다
@@ -55,16 +58,18 @@ public class GuestSignView : MonoBehaviour
     private void Show(Sign sign, LunchGuestsView.Walker walker)
     {
         Vector3 at = view.WorldToScreenPoint(walker.Head);
-        // 뒷줄 손님의 표시도 화면 위로 넘어가지 않게. 샌드위치 그림이 뜰 때만 그만큼 더 내린다
-        float room = (size.y + (walker.Guest.IsMade && !walker.Guest.IsServed ? sandwichSize.y * carriedScale + hop : 0f)) * sign.Root.lossyScale.y;
+        // 뒷줄 손님의 표시도 화면 위로 넘어가지 않게. 말풍선이 뜰 때만 그만큼 더 내린다
+        float room = (size.y + (walker.Guest.IsMade && !walker.Guest.IsServed ? bubbleSize.y * carriedScale + hop : 0f)) * sign.Root.lossyScale.y;
         sign.Root.position = new Vector3(at.x, Mathf.Min(at.y, Screen.height - room), 0f);
         bool hungry = !walker.IsLeaving && !walker.Guest.IsServed;
         sign.Bar.SetActive(hungry);
-        sign.Sandwich.enabled = hungry && walker.Guest.IsMade;
+        sign.Bubble.SetActive(hungry && walker.Guest.IsMade);
         bool carried = waiter.Carried.Contains(walker.Guest);
         float up = carried ? Mathf.Abs(Mathf.Sin(Time.time * Mathf.PI * hopsPerSecond)) * hop : 0f;
-        sign.Sandwich.rectTransform.anchoredPosition = new Vector2(0f, size.y + sandwichSize.y * (carried ? carriedScale : 1f) / 2f + up);
-        sign.Sandwich.rectTransform.localScale = Vector3.one * (carried ? carriedScale : 1f);
+        float scale = carried ? carriedScale : 1f;
+        var bubble = (RectTransform)sign.Bubble.transform;
+        bubble.anchoredPosition = new Vector2(0f, size.y + bubbleSize.y * scale / 2f + up);
+        bubble.localScale = Vector3.one * scale;
         sign.Face.enabled = walker.IsLeaving;
         sign.Face.sprite = walker.IsHappy ? art.FaceHappy : art.FaceHungry;
         float patience = walker.Guest.Patience;
@@ -82,7 +87,9 @@ public class GuestSignView : MonoBehaviour
         sign.Fill = TempUi.CreateImage(bar.transform, "Fill", new Vector2(-size.x / 2f, 0f), size, calmColor);
         sign.Fill.rectTransform.pivot = new Vector2(0f, 0.5f);
         sign.Face = UiArt.NewPicture(sign.Root, "Face", Vector2.zero, Vector2.one * faceSize, art.FaceHappy);
-        sign.Sandwich = UiArt.NewPicture(sign.Root, "Sandwich", Vector2.zero, sandwichSize, sandwich);
+        Image bubble = UiArt.NewPicture(sign.Root, "Bubble", Vector2.zero, bubbleSize, art.CloudBubble);
+        UiArt.NewPicture(bubble.transform, "Sandwich", sandwichAt, sandwichSize, sandwich);
+        sign.Bubble = bubble.gameObject;
         return sign;
     }
 }
