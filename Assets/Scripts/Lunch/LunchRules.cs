@@ -41,7 +41,7 @@ public class LunchRules : ScriptableObject
 
     [Header("재료 준비")]
     [Tooltip("덩어리 하나를 써는 시간(초). 그동안 주인공은 다른 일을 못 한다")]
-    [SerializeField, Min(0.1f)] private float sliceSeconds = 4f;    // TODO(임시)
+    [SerializeField, Min(0.1f)] private float sliceSeconds = 4f;    // 사용자가 정함(2026-12-29)
     [Tooltip("덩어리 하나에서 나오는 장 수")]
     [SerializeField, Min(1)] private int slicesPerChunk = 30;       // TODO(임시)
     [Tooltip("썬 것이 이만큼 이하이면 모자라다고 보여 주고, Space가 함께 썬다")]
