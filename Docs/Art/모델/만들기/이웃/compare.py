@@ -6,6 +6,8 @@ bpy.ops.wm.read_factory_settings(use_empty=True); c,sun=setup(2000,900); sun.rot
 def guest(who,x=0,y=0,turn=0,face='Normal',act='Idle',frame=1):
     '''동작은 농부 파일에만 있어서 거기서 가져온다'''
     rig,m=plain(who,x,y,turn,1,face)
+    with bpy.data.libraries.load(f'{src}/{who}.blend') as (a,b): b.objects=[n for n in a.objects if n.startswith('Prop_')]
+    for q in b.objects: bpy.context.scene.collection.objects.link(q); q.parent=rig; q.modifiers[0].object=rig; q.data.materials[0]=m.data.materials[0]; outline(q,.0065)
     with bpy.data.libraries.load(f'{src}/Farmer.blend') as (a,b): b.actions=[act]
     d=rig.animation_data_create(); d.action=b.actions[0]; d.action_slot=b.actions[0].slots[0]; bpy.context.scene.frame_set(frame); B={p.name:p.matrix_basis.copy() for p in rig.pose.bones}; rig.animation_data_clear()
     for p in rig.pose.bones: p.matrix_basis=B[p.name]
@@ -24,3 +26,7 @@ if kind=='마을':     # 마을 카메라처럼 58도 위에서. 한 줄에 한 
     for j,v in enumerate('ABC'):
         for i,n in enumerate(N4): guest(f'{n}_{v}',i*1.3+j*5.6,0,8 if i%2 else -8,act='Walk' if n=='Pip' else 'Idle',frame=4)
     guest('Witch',16.9,0,0); guest('Farmer',18.2,0,-8); snap(4000,2.0,(9.1,0,.55),58,20)
+if kind=='확정':     # 위: 앞, 옆, 뒤, 걷기 둘. 두 사람씩 한 줄
+    for i,n in enumerate(N4):
+        for j,(a,act,k,e) in enumerate(((14,'Idle',1,'Normal'),(-90,'Idle',30,'Normal'),(180,'Idle',1,'Normal'),(30,'Walk',4,'Happy'),(-40,'Walk',10,'Normal'))): guest(n,(i%2)*5.9+j*1.1,0,a,e,act,k) if i//2==int(sys.argv[-1]) else None
+    snap(3000,1.62,(5.05,0,.70),12,11.6)

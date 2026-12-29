@@ -1,9 +1,13 @@
 # 마을 이웃 네 명의 모습 후보. 기본 손님(../손님/model.py)의 몸, 뼈대, 색칠 방법을 그대로 가져다 쓴다
-# blender -b --factory-startup -P model.py -- Bruno_A..C|Lily_A..C|Pip_A..C|Marta_A..C 결과.blend 표정시트.png 질감폴더
+# 확정(2026-12-30 사용자): 브루노 A, 릴리 B, 피프 C, 마르타 A. 이름을 Bruno, Lily, Pip, Marta로 주면 확정한 것을 만들고, 소품(망치, 우편 가방, 등짐)은 Prop_이름으로 따로 둔다
+# blender -b --factory-startup -P model.py -- Bruno|Lily|Pip|Marta|Bruno_A..C|Lily_A..C|Pip_A..C|Marta_A..C 결과.blend 표정시트.png 질감폴더
 import os,sys
 G=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','손님'); base=os.path.join(G,'model.py'); text=open(base,encoding='utf-8').read(); animal=open(os.path.join(G,'동물','model.py'),encoding='utf-8').read(); __file__=os.path.abspath(base)
 HEAD,REST=text.split('sleeve,hem=dict(',1); ENDING='bpy.data.objects.remove(src)'+REST.split('bpy.data.objects.remove(src)',1)[1]
-exec(compile(HEAD,'기본손님_앞','exec')); kind,ver=who.split('_')
+exec(compile(HEAD,'기본손님_앞','exec')); kind,ver=(who+'_').split('_')[:2]; final=not ver; ver=ver or dict(Bruno='A',Lily='B',Pip='C',Marta='A')[kind]; PROPS=[]
+def prop(f):     # 이 함수가 만든 것은 소품으로 따로 모은다
+    def g(*a,**k): n=len(parts); f(*a,**k); PROPS.extend(parts[n:])
+    return g
 exec(compile('def curve('+animal.split('def curve(',1)[1].split('def rim(',1)[0],'동물손님_도구','exec'))     # curve, tube, ring
 # 색 8칸: 0 살, 1 머리, 2 윗옷, 3 아래옷, 4 가죽(신발과 가방), 5~7은 사람마다
 PAL[who]=[dict(
@@ -18,7 +22,7 @@ PAL[who]=[dict(
  Pip_C=('F6C9A4','D08A3C','3E5C94','D9C49A','7A4A28','3E5C94','F0C04A','FBF3E0'),
  Marta_A=('C98A5E','2F2320','D79A3E','5E4A6E','5A3A26','7A4E92','E9BE4C','3F8E8A'),  # 5 두건, 6 금, 7 말아 둔 천
  Marta_B=('C98A5E','4A2C20','EAD9B6','6E4A36','5A3A26','2F7F7C','8A5E38','E9BE4C'),  # 5 망토, 6 모자, 7 금
- Marta_C=('C98A5E','CFC8BE','8E3F52','5A4458','5A3A26','8E3F52','E9BE4C','EAD9B6'))[who]]
+ Marta_C=('C98A5E','CFC8BE','8E3F52','5A4458','5A3A26','8E3F52','E9BE4C','EAD9B6'))[f'{kind}_{ver}']]
 S0,HR,TP,BT,LE,X5,X6,X7=range(8)
 def block(c,size,cell,bone,rot=(0,0,0),bev=.006):
     bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); bm.transform(Matrix.Diagonal((*size,1))); bmesh.ops.bevel(bm,geom=bm.edges[:],offset=min(bev,min(size)*.45),segments=2,affect='EDGES')
@@ -37,6 +41,7 @@ def firm(o,bone='Hips'):     # 허리띠는 허리뼈에만 붙인다(다리를 
 def belt(T,cell,lift=.02,z=.258): firm(patch(T,rect(-179,179,z-.014,z+.014,41,3),cell,lift))
 def bow(T,c):
     b=T[0].ray_cast(Vector((0,.6,.262)),Vector((0,-1,0)))[0].y; ball((0,b+.018,.262),(.036,.022,.03),c,'Hips'); [ball((d*.040,b+.020,.235),(.030,.016,.052),c,'Hips',(0,d*-24,0)) for d in(1,-1)]
+@prop
 def strap(T,cell,s=1,lift=.012):     # 한쪽 어깨에서 반대쪽 허리로 가는 끈 (앞과 뒤)
     for back in(0,180): patch(T,[[((back+(s if back else -s)*(-34+68*t)),.452-.19*t+w) for w in(-.016,.016)] for t in[i/12 for i in range(13)]],cell,lift,.008)
 def lock(p,c=HR,n=12): tube([(*hp(q[:3]),q[3]*H[3]) for q in p],c,'Head',N=n,M=14)
@@ -52,13 +57,16 @@ def letter(c,rot,cell,seal,bone='Head',k=1):
     block(c,(.118*k,.010,.080*k),cell,bone,rot,.003); R=Matrix.Identity(3)
     for a,x in zip(rot,'XYZ'): R=Matrix.Rotation(math.radians(a),3,x)@R
     for s in(1,-1): ball(Vector(c)+R@Vector((0,s*.006,.006*k)),(.013*k,.005,.013*k),seal,bone,rot,10,6)
+@prop
 def hammer(cell,wood,bone='RightHand',s=1):     # 본체와 따로 뽑을 소품: 손에 쥐면 앞으로 뻗는다
     c=Vector((-.300,-.060,.420)); tube([(c.x,c.y+.060,c.z+.010,.014*s),(c.x,c.y-.165*s,c.z+.085,.014*s)],wood,bone,N=10,M=4); block(c+Vector((0,-.170*s,.087)),(.135*s,.066*s,.066*s),cell,bone,(-18,0,0),.010)     # 앞치마에 파묻히지 않게 바깥으로 벌린다
+@prop
 def basket(cell,petals,leaf,mid):     # 본체와 따로 뽑을 소품: 왼손에 걸면 팔을 따라 아래로 매달린다
     c=Vector((.385,-.075,.480)); B='LeftHand'; R=lambda x,r,a:c+Vector((x,r*math.cos(a),r*math.sin(a)))
     grid([[R(x,r,2*math.pi*i/20) for i in range(20)] for r,x in((.074,.0),(.082,-.004),(.084,.010),(.076,.045),(.062,.080),(.001,.082))],cell,B); grid([[R(x,r,2*math.pi*i/20) for i in range(20)] for r,x in((.074,.0),(.06,.012),(.001,.012))][::-1],leaf,B)
     tube([(*(c+Vector((-.09*math.sin(math.pi*k/8),.078*math.cos(math.pi*k/8),0))),.007) for k in range(9)],cell,B,N=8,M=20)
     for i,(y,z) in enumerate(((.035,.03),(-.035,.035),(0,-.04),(-.048,-.02),(.045,-.02),(0,.005))): flower(c+Vector((-.016-.012*(i%3),y,z)),(-1,y*6,z*6),.036,petals[i%len(petals)],mid,B)
+@prop
 def pack(cell,roll,trim,big=1):     # 본체와 따로 뽑을 소품: 등짐
     block((0,.160,.335),(.250*big,.130,.230*big),cell,'Spine1',bev=.026); block((0,.167,.415*big**.3),(.256*big,.136,.070),trim,'Spine1',bev=.02)
     tube([(-.255*big,.175,.465,.048),(.255*big,.175,.465,.048)],roll,'Spine1',N=16,M=4)
@@ -69,11 +77,12 @@ def neck(c): grid([[Vector((r*math.cos(2*math.pi*i/20),-.058+r*math.sin(2*math.p
 neck(S0)
 if kind=='Bruno':     # 어깨와 배가 넓은 몸
     for v in src.data.vertices:
+        if v.co.z<.33 and abs(v.co.x)>.15: v.co.x=math.copysign(.15+(abs(v.co.x)-.15)*.35,v.co.x)     # 소매를 자르는 선에 셔츠 옆이 함께 잘리지 않게
         k=min(1,abs(v.co.x)/.10); v.co.x+=math.copysign(.022*k,v.co.x) if abs(v.co.x)>1e-4 else 0; v.co.y=-.05+(v.co.y+.05)*(1+.16*max(0,1-abs(v.co.z-.28)/.18)*(abs(v.co.x)<.17))
     arm=dict(A=.215,B=.165,C=.235)[ver]; skin=from_body(S0,0,x0=arm-.012); drop(skin,lambda a,z:z<.10); from_body(LE,.015,z1=.080,soft=6)
     top=from_body(TP,.013,z0=.19,z1=.468,x1=arm,soft=2); low=from_body(BT,.010,z0=.055,z1=.250,soft=3); T=tree([top,low])
     if ver!='B': from_body(TP,.021,z0=.30,x0=arm-.024,x1=arm+.008,soft=1)     # 걷은 소매
-    patch(T,rect(-36,36,.255,.405,9,8),X5,.013); patch(T,rect(-58,58,.150,.265,23,10),X5,.018); [firm(patch(T,rect(m-42,m+42,.244,.272,17,3),LE,.026)) for m in(0,180)]     # 허리띠는 앞뒤만(옆에 두르면 늘어뜨린 손을 덮는다)
+    patch(T,rect(-36,36,.255,.405,9,8),X5,.013); patch(T,rect(-50,50,.150,.265,21,10),X5,.018); [firm(patch(T,rect(m-42,m+42,.244,.272,17,3),LE,.026)) for m in(0,180)]     # 허리띠는 앞뒤만(옆에 두르면 늘어뜨린 손을 덮는다)
    
     for s in(1,-1): patch(T,[[(s*(27+8*k+q),.395+.068*k) for q in(-5,0,5)] for k in[i/6 for i in range(7)]],X5,.013,.008)
     ears()
@@ -139,6 +148,7 @@ if kind=='Pip':
     arm=.215; skin=from_body(S0,0,x0=arm-.012); shorts=ver!='B'; drop(skin,lambda a,z:z<.06); from_body(S0,0,z0=.06,z1=.16); from_body(LE,.014,z1=.088 if ver!='B' else .075,soft=6)
     top=from_body(TP,.013,z0=.190,z1=.468,x1=arm,soft=2,flare=.10); low=from_body(BT,.011,z0=.112 if shorts else .06,z1=.250,soft=3); T=tree([top,low]); ears()
     if shorts: from_body(X7,.006,z0=.075,z1=.105,soft=2)     # 흰 양말
+    @prop
     def bag(s=1,open_=False):     # 본체와 따로 뽑을 소품: 우편 가방
         x=s*.205; block((x,-.045,.215),(.070,.170,.125),LE,'Hips',(0,s*-8,0),.016); block((x+s*.020,-.045,.245),(.050,.178,.075),LE,'Hips',(0,s*-8,0),.014); ball((x+s*.047,-.045,.222),(.010,.018,.018),X6,'Hips')
         for i,y in enumerate((-.09,-.045,.0)[:3 if open_ else 1]): letter((x-s*.012,y,.300+.012*(i%2)),(0,8-10*i,90),X7,X6 if ver!='B' else X5,'Hips',.85)
@@ -160,7 +170,9 @@ if kind=='Pip':
         ball(P(0,-1.16*k,.66),(.030,.012,.030),X6 if ver=='C' else X7,'Head'); letter(P(.72*k,-1.27*k,.90),(-14,24,31),X7,LE,k=1.05)
         if ver=='C': letter(P(-.98,-1.36,.94),(-14,-28,-40),X7,X6)
 if kind=='Marta':
-    arm=.225; skin=from_body(S0,0,x0=arm-.012); drop(skin,lambda a,z:z<.10); from_body(LE,.014,z1=.085,soft=6); from_body(BT,.005,z0=.05,z1=.22); top=from_body(X7 if ver=='C' else BT if ver=='A' else TP,.013,z0=.225,z1=.468,x1=arm,soft=2); low=skirt(BT,1.03); T=tree([top,low]); F=lambda a:max(0,min(1,(-math.sin(math.radians(a))-.25)/.40))
+    arm=.150 if ver=='A' else .225     # A는 두 팔을 판초 안에 넣고 있다(걸을 때 손이 천을 뚫고 나오지 않게)
+    if ver!='A': skin=from_body(S0,0,x0=arm-.012); drop(skin,lambda a,z:z<.10)
+    from_body(LE,.014,z1=.085,soft=6); from_body(BT,.005,z0=.05,z1=.22); top=from_body(X7 if ver=='C' else BT if ver=='A' else TP,.013,z0=.225,z1=.468,x1=arm,soft=2); low=skirt(BT,1.03); T=tree([top,low]); F=lambda a:max(0,min(1,(-math.sin(math.radians(a))-.25)/.40))
     def cloak(L,gap,c,edge,bone='Spine1'):     # 어깨 망토. gap은 앞이 벌어진 각도의 절반(0이면 판초)
         def rows(d): return [[Vector((math.sin(a)*(r-d),-.052-math.cos(a)*(r-d)*.88,z)) for j in range(49) for a in[math.radians(180+(j/24-1)*(180-gap*(.4+.6*i/(len(L)-1))))]] for i,(r,z) in enumerate(L)]
         grid(rows(0),c,bone,loop=False); grid(rows(.010)[::-1],c,bone,loop=False); a,b=rows(-.002)[-1],rows(.012)[-1]; grid([[p+Vector((0,0,.022)) for p in a],[p-Vector((0,0,.008)) for p in a],[p-Vector((0,0,.008)) for p in b]],edge,bone,loop=False)
@@ -187,4 +199,15 @@ if kind=='Marta':
         for z in(-.045,.045): ball(c+Vector((0,0,z)),(.032,.032,.008),LE,'Hips')
         for z in(-.021,.021): ball(c+Vector((0,0,z)),(.023,.023,.023),X6 if z<0 else X7,'Hips')
         pack(LE,X7,X6,.86)
+if final: parts[:]=[o for o in parts if o not in PROPS]
 exec(compile(ENDING.replace("r=['Farmer','Lady','OldMan'].index(who)","r=['Bruno','Lily','Pip','Marta'].index(kind)"),'기본손님_뒤','exec'))
+if final and PROPS:     # 소품도 같은 뼈대, 같은 색 그림을 쓴다. 게임에서 따로 켜고 끌 수 있다
+    bpy.ops.object.select_all(action='DESELECT')
+    for q in PROPS: q.select_set(True)
+    bpy.context.view_layer.objects.active=PROPS[0]; bpy.ops.object.join(); q=PROPS[0]; q.name=q.data.name=f'Prop_{who}'; m2=q.data; m2.materials.clear(); m2.materials.append(me.materials[0]); cell=np.empty(len(m2.polygons),'i'); m2.attributes['cell'].data.foreach_get('value',cell)
+    [m2.uv_layers.remove(l) for l in list(m2.uv_layers)]; uv=m2.uv_layers.new(name='UV').data
+    for p in m2.polygons:
+        p.material_index=0
+        for l in p.loop_indices: uv[l].uv=((cell[p.index]+.5)/8,.5)
+    m2.attributes.remove(m2.attributes['cell']); m2.transform(Matrix.Diagonal((SCALE,)*3+(1,))); q.parent=rig; q.modifiers.new('Armature','ARMATURE').object=rig
+    bpy.ops.object.vertex_group_normalize_all(lock_active=False); bpy.ops.object.vertex_group_limit_total(limit=4); m2.calc_loop_triangles(); print('RESULT 소품',who,'삼각형',len(m2.loop_triangles)); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out))
