@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// 가게의 일시정지: Esc로 멈추고 이어 한다. 시간이 멈춰서 시계, 손님, 써는 일이 함께 멈추고, 키를 듣는 것들은 잠시 끈다. (Docs/가게_초안.md 8장)
+// 음악은 숲처럼 계속 나온다. 화면은 ShopPauseView가 보여 준다.
+public class ShopPause : MonoBehaviour
+{
+    [SerializeField] private LunchRun run;
+    [Tooltip("멈춘 동안 끌 것: 키를 듣는 것들. 이웃과의 대화(VillageTalk)는 끄면 대화가 끝나므로 넣지 않는다. 시간이 멈추면 스스로 듣지 않는다")]
+    [SerializeField] private Behaviour[] stopped = new Behaviour[0];
+
+    private readonly List<Behaviour> wasOn = new List<Behaviour>();   // 이어 할 때 도로 켤 것
+    private InputAction escAction;
+
+    public bool IsPaused { get; private set; }
+    public bool IsAsking { get; private set; }   // 영업 중에 그만하려고 해서, 정말 나갈지 묻고 있다
+
+    public event Action Changed;
+
+    private void Awake()
+    {
+        escAction = new InputAction("ShopPause", InputActionType.Button, "<Keyboard>/escape");
+        escAction.performed += _ => OnEsc();
+    }
+
+    private void OnEnable() => escAction.Enable();
+    private void OnDisable() => escAction.Disable();
+
+    private void OnDestroy()
+    {
+        escAction.Dispose();
+        if (IsPaused)
+            Time.timeScale = 1f;
+    }
+
+    private void OnEsc()
+    {
+        if (IsAsking)
+            CancelQuit();
+        else if (IsPaused)
+            Resume();
+        else
+            Pause();
+    }
+
+    private void Pause()
+    {
+        IsPaused = true;
+        Time.timeScale = 0f;
+        foreach (Behaviour part in stopped)
+        {
+            if (!part.enabled)
+                continue;
+            part.enabled = false;
+            wasOn.Add(part);
+        }
+        Changed?.Invoke();
+    }
+
+    public void Resume()
+    {
+        if (!IsPaused)
+            return;
+        IsPaused = IsAsking = false;
+        Time.timeScale = 1f;
+        foreach (Behaviour part in wasOn)
+            part.enabled = true;
+        wasOn.Clear();
+        Changed?.Invoke();
+    }
+
+    // 영업 중의 돈은 정산 때 저장된다. 그 전에 나가면 문을 열기 전으로 돌아가므로 한 번 묻는다.
+    public void Quit()
+    {
+        if (!run.IsOpen || IsAsking)
+        {
+            PlaytestRun.CloseGame();
+            return;
+        }
+        IsAsking = true;
+        Changed?.Invoke();
+    }
+
+    public void CancelQuit()
+    {
+        IsAsking = false;
+        Changed?.Invoke();
+    }
+}

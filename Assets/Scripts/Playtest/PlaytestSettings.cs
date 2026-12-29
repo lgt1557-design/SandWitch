@@ -10,10 +10,10 @@ using UnityEngine.UI;
 //   Sound Volume  ==|====  40%
 //   Language < 한국어 >
 //               [Back]                   (제목 화면에서 열었을 때)
-//      [Resume]  [Retry]  [Quit]            (게임 중, Esc)
+//      [Resume]  [Retry]  [Quit]            (게임 중, Esc. 가게에는 Retry가 없다)
 // 고르기만 한다. 고른 값의 주인은 TypingMusic(음악), SoundVolume(소리 크기), GameText(언어)이고 저장도 거기서 한다.
 // 조리대 스킨 고르기는 공모전까지 뺐다. 장소가 이야기를 따라 바뀌므로 늘 기본 스킨이다 (사용자, 2026-12-25)
-// PlaytestView가 만들고, 제목 화면에서 연 설정창이나 게임 중 설정창일 때만 켠다.
+// 숲(PlaytestView)과 가게(ShopPauseView)가 만들고, 설정창이 떠 있을 때만 켠다. 어떤 버튼이 있고 무엇을 하는지는 만드는 쪽이 정한다.
 // TODO(임시): 임시 판 (구현 중 결정 2026-12-22)
 public class PlaytestSettings : MonoBehaviour
 {
@@ -41,13 +41,13 @@ public class PlaytestSettings : MonoBehaviour
     private readonly List<GameObject> trackArrows = new List<GameObject>();   // 고를 다른 곡이 있을 때만 보인다
     private Text languageText;
     private readonly List<(Text text, string key)> words = new List<(Text, string)>();   // 언어가 바뀌면 다시 쓸 글
-    private PlaytestRun run;
     private UiArt art;
     private GameObject titleButtons;    // 제목 화면에서 열었을 때: Back
     private GameObject inGameButtons;   // 게임 중: Resume, Retry, Quit
     private TypingMusic music;
 
-    public static PlaytestSettings Create(Transform parent, Font font, int fontSize, Color textColor, PlaytestRun run, UiArt art)
+    public static PlaytestSettings Create(Transform parent, Font font, int fontSize, Color textColor, UiArt art,
+        (string key, Color color, Action click)[] titleRow, (string key, Color color, Action click)[] inGameRow)
     {
         var go = new GameObject("PlaytestSettings", typeof(RectTransform), typeof(LayoutElement));
         go.transform.SetParent(parent, false);
@@ -59,9 +59,8 @@ public class PlaytestSettings : MonoBehaviour
         settings.font = font;
         settings.fontSize = fontSize;
         settings.textColor = textColor;
-        settings.run = run;
         settings.art = art;
-        settings.Build();
+        settings.Build(titleRow, inGameRow);
         return settings;
     }
 
@@ -71,7 +70,7 @@ public class PlaytestSettings : MonoBehaviour
         inGameButtons.SetActive(inGame);
     }
 
-    private void Build()
+    private void Build((string key, Color color, Action click)[] titleRow, (string key, Color color, Action click)[] inGameRow)
     {
         music = TypingMusic.Active;
         if (CounterSkins.Active != null)
@@ -96,13 +95,8 @@ public class PlaytestSettings : MonoBehaviour
         Label("settings.language", left, languageY);
         languageText = Stepper(first, languageY, GameText.Step);
 
-        var big = new Vector2(300f, 92f);
-        titleButtons = ButtonRow("TitleButtons");
-        Button(titleButtons, "button.back", Vector2.zero, StartColor, run.Continue);
-        inGameButtons = ButtonRow("InGameButtons");
-        Button(inGameButtons, "button.resume", new Vector2(-340f, 0f), StartColor, () => run.SetPaused(false));
-        Button(inGameButtons, "button.retry", Vector2.zero, ButtonColor, run.Retry);
-        Button(inGameButtons, "button.quit", new Vector2(340f, 0f), QuitColor, run.Quit);
+        titleButtons = Buttons("TitleButtons", titleRow);
+        inGameButtons = Buttons("InGameButtons", inGameRow);
 
         if (music != null)
             music.Changed += ShowNames;
@@ -116,10 +110,17 @@ public class PlaytestSettings : MonoBehaviour
             Bar(first, y, value, percent, set);
         }
 
-        void Button(GameObject row, string key, Vector2 position, Color color, Action click)
+        // 가운데를 중심으로 한 줄로 놓는다
+        GameObject Buttons(string rowName, (string key, Color color, Action click)[] row)
         {
-            Button button = CreateButton(row.transform, key, position, big, color, art.Button, font, fontSize, click);
-            words.Add((button.GetComponentInChildren<Text>(), key));
+            GameObject made = ButtonRow(rowName);
+            for (int i = 0; i < row.Length; i++)
+            {
+                var position = new Vector2((i - (row.Length - 1) / 2f) * 340f, 0f);
+                Button button = CreateButton(made.transform, row[i].key, position, new Vector2(300f, 92f), row[i].color, art.Button, font, fontSize, row[i].click);
+                words.Add((button.GetComponentInChildren<Text>(), row[i].key));
+            }
+            return made;
         }
     }
 

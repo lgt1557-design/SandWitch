@@ -17,6 +17,8 @@ public class VillageTalk : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f)   // 일시정지. 하던 대화는 그대로 두고 키만 듣지 않는다
+            return;
         Keyboard keyboard = Keyboard.current;
         bool e = keyboard != null && keyboard.eKey.wasPressedThisFrame;
         if (Now != null)

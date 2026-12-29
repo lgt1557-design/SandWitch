@@ -33,7 +33,6 @@ public class PlaytestView : MonoBehaviour
     private static readonly Vector2 TagSize = new Vector2(156f, 84f);
     private const float TagTop = -22f;    // 주문서가 걸린 밧줄 바로 아래
     private const float TagTextY = -5f;   // 집게를 피해 조금 아래
-    private static readonly Color CordColor = new Color(0.39f, 0.26f, 0.12f);
 
     private Image progressTag;   // 튜토리얼에서 몇 번째 샌드위치인지
     private Text progressText;
@@ -97,38 +96,21 @@ public class PlaytestView : MonoBehaviour
         dim.rectTransform.anchorMin = Vector2.zero;
         dim.rectTransform.anchorMax = Vector2.one;
 
-        panel = TempUi.CreateImage(transform, "PlaytestPanel", Vector2.zero, Vector2.zero, Color.white);
-        UiArt.Slice(panel, art.WidePaper);
-        AddHanger(0.22f);
-        AddHanger(0.78f);
-        var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(panelPadding.x, panelPadding.x + 6, panelPadding.y + 10, panelPadding.y + 24);   // 아래는 찢긴 자리와 그늘
-        layout.spacing = 34f;
-        layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.childControlWidth = layout.childControlHeight = true;
-        layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-        var fit = panel.gameObject.AddComponent<ContentSizeFitter>();
-        fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        panel = art.NewHangingPaper(transform, "PlaytestPanel", panelPadding);
 
         panelText = NewPanelText("Text", panelTextColor);
-        settings = PlaytestSettings.Create(panel.transform, font, 42, panelTextColor, run, art);
+        settings = PlaytestSettings.Create(panel.transform, font, 42, panelTextColor, art,
+            new (string, Color, System.Action)[] { ("button.back", PlaytestSettings.StartColor, run.Continue) },
+            new (string, Color, System.Action)[]
+            {
+                ("button.resume", PlaytestSettings.StartColor, () => run.SetPaused(false)),
+                ("button.retry", PlaytestSettings.ButtonColor, run.Retry),
+                ("button.quit", PlaytestSettings.QuitColor, run.Quit),
+            });
         nameField = PlaytestNameField.Create(panel.transform, font, 54, panelTextColor, run);
         nameField.gameObject.SetActive(false);
         BuildChoices();
         hintText = NewPanelText("Hint", hintColor);
-    }
-
-    // 판을 위에서 매단 끈과 집게. 판의 크기가 바뀌어도 위쪽 끝에 붙어 있다.
-    private void AddHanger(float across)
-    {
-        Image cord = TempUi.CreateImage(panel.transform, "Cord", Vector2.zero, new Vector2(5f, 900f), CordColor);
-        cord.rectTransform.pivot = new Vector2(0.5f, 0f);
-        Image clip = art.NewClip(panel.transform, new Vector2(0f, -4f));
-        foreach (Image part in new[] { cord, clip })
-        {
-            part.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            part.rectTransform.anchorMin = part.rectTransform.anchorMax = new Vector2(across, 1f);
-        }
     }
 
     // 고를 수 있는 칸 수와 라운드만큼 버튼을 한 줄씩. 칸 수를 누르면 라운드를 고르고, 라운드를 누르면 바로 시작한다.
