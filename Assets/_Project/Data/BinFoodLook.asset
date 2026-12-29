@@ -170,10 +170,10 @@ MonoBehaviour:
     icon: {fileID: -5506445479710590671, guid: fa5a3b867f1bbbe45b03155f27ef1283, type: 3}
     tint: {r: 0.75, g: 0.5, b: 0.35, a: 1}
   - ingredient: {fileID: 11400000, guid: 2dc8b069f08ab5449a05afc3064dbc23, type: 2}
-    mesh: {fileID: -464185639749481597, guid: 321f7b400879fe640a949ec8e1bcf97c, type: 3}
-    material: {fileID: 0}
-    icon: {fileID: -5506445479710590671, guid: fa5a3b867f1bbbe45b03155f27ef1283, type: 3}
-    tint: {r: 1, g: 0.7, b: 0.6, a: 1}
+    mesh: {fileID: 49150338674757856, guid: a56e10c685e333123f7fcab136813cd1, type: 3}
+    material: {fileID: 2100000, guid: 13942da22ef3582478a51f69d486291f, type: 2}
+    icon: {fileID: -5865295455424553586, guid: cb969e8b12a2285f6fc422c8eaa02eee, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
   - ingredient: {fileID: 11400000, guid: 617842c2948ad194095c8d3d4887d627, type: 2}
     mesh: {fileID: -2697301744037238963, guid: 321f7b400879fe640a949ec8e1bcf97c, type: 3}
     material: {fileID: 0}
@@ -240,10 +240,10 @@ MonoBehaviour:
     icon: {fileID: 1624562577838857637, guid: 4a06112a87c732746836438d87242840, type: 3}
     tint: {r: 0.8, g: 0.65, b: 0.6, a: 1}
   - ingredient: {fileID: 11400000, guid: 84c99e2422e3b874d9eba8f45ec21416, type: 2}
-    mesh: {fileID: -940684760787512392, guid: 321f7b400879fe640a949ec8e1bcf97c, type: 3}
-    material: {fileID: 0}
-    icon: {fileID: -8223737308102503726, guid: 32d66fbab5caf274d8172dcff80ff0ce, type: 3}
-    tint: {r: 1, g: 0.6, b: 0.5, a: 1}
+    mesh: {fileID: -4261425285310074688, guid: a56e10c685e333123f7fcab136813cd1, type: 3}
+    material: {fileID: 2100000, guid: 13942da22ef3582478a51f69d486291f, type: 2}
+    icon: {fileID: -5865295455424553586, guid: 4b0d0e489a343cd7810d8e5ee409ff78, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
   - ingredient: {fileID: 11400000, guid: f54a23877e991ae4ba0cb990b4dfd21a, type: 2}
     mesh: {fileID: -2277234259851827868, guid: 321f7b400879fe640a949ec8e1bcf97c, type: 3}
     material: {fileID: 0}

@@ -52,10 +52,13 @@ public class TitleView : MonoBehaviour
     private float homeClip;
     private Quaternion witchHome;
 
+    private const float HalfGap = 20f;
+
     private GameObject menu;
     private Button start;
     private Button newGame;
     private Button endless;
+    private Button sprint;
     private Button settings;
     private Button quit;
     private Image black;
@@ -75,6 +78,7 @@ public class TitleView : MonoBehaviour
         start = NewButton("Start", PlaytestSettings.StartColor, run.Continue);
         newGame = NewButton("NewGame", PlaytestSettings.ButtonColor, run.NewGame);
         endless = NewButton("Endless", PlaytestSettings.ButtonColor, run.StartEndless);
+        sprint = NewButton("Sprint", PlaytestSettings.ButtonColor, run.StartSprint);
         settings = NewButton("Settings", PlaytestSettings.ButtonColor, run.OpenSettings);
         quit = NewButton("Quit", PlaytestSettings.QuitColor, run.Quit);
 
@@ -115,8 +119,25 @@ public class TitleView : MonoBehaviour
         Place(start, saved ? "button.continue" : "button.start", true);
         Place(newGame, "button.new", saved);
         Place(endless, "button.endless", PlaytestRun.EndlessOpen);
+        Place(sprint, "button.sprint", PlaytestRun.EndlessOpen);
         Place(settings, "settings.title", true);
+        // 시험용 모드의 버튼까지 다 들어가지 않아서, 그때만 설정과 끄기를 한 줄에 둔다
+        bool share = PlaytestRun.EndlessOpen && PlaytestRun.CanClose;
+        if (share)
+            row--;
         Place(quit, "button.quit", PlaytestRun.CanClose);
+        Halve(settings, -1f);
+        Halve(quit, 1f);
+
+        void Halve(Button button, float side)
+        {
+            var rect = (RectTransform)button.transform;
+            float width = share ? (buttonSize.x - HalfGap) / 2f : buttonSize.x;
+            rect.sizeDelta = new Vector2(width, buttonSize.y);
+            button.GetComponentInChildren<Text>().fontSize = share ? buttonTextSize - 6 : buttonTextSize;
+            if (share)
+                rect.anchoredPosition += Vector2.right * (side * (width + HalfGap) / 2f);
+        }
 
         void Place(Button button, string key, bool on)
         {

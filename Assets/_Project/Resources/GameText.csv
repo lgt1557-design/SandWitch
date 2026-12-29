@@ -269,6 +269,7 @@ talk.win4.03.me,저기... 이제 만족하셨을까요?,Um... are you satisfied 
 talk.win4.04.witch.happy,응! 오늘은!,Yep! For today!
 talk.win4.05.me,오늘이요?,For today?
 button.endless,끝없는 배고픔,Endless Hunger
+button.sprint,아슬아슬 한 판,Close Call
 hint.endless,<b>Enter</b>를 눌러 다시 하기  ·  <b>Esc</b>를 눌러 제목으로,Press <b>Enter</b> to try again  ·  <b>Esc</b> for title
 endless.level,레벨 {0},Level {0}
 endless.choose,레벨 {0}! 마녀의 선물을 하나 골라요,Level {0}! Pick a gift from the witch
@@ -300,10 +301,28 @@ name.Snail,달팽이,Snail
 name.Zigzag,구불길,Zigzag
 name.Flag,깃발,Flag
 name.House,집,House
+name.Castle,성,Castle
+name.Key,열쇠,Key
+name.Boat,배,Boat
+name.Wave,파도,Wave
+name.Pyramid,피라미드,Pyramid
+name.Road,긴 길,Long Road
+name.Heart,하트,Heart
 picture.start,시작,Start
 ticket.picture.draw,조리대의 그림을\n따라 치세요,Trace the picture\non the counter
 ticket.picture.done,완성!\nEnter,Done!\nEnter
 ticket.burst,{0} 듬뿍,Loads of {0}
 ticket.pile.done,끝!,Done!
 ticket.thick,두툼한 샌드위치,Thick Sandwich
+ticket.duo,양손 샌드위치,Two-Hand Sandwich
 thick.hold,Shift: 두툼하게,Shift: thick
+round.left.name,왼손 연주,Left-Hand Solo
+round.left.text,"왼손을 QWER · ASDF · ZXCV에 올리세요.\n그림은 따라 치고, 두툼한 재료는 Shift를 누른 채 치세요.\n주문서에 벌레가 앉으면 Space로 내쫓으세요.","Rest your left hand on QWER · ASDF · ZXCV.\nTrace the pictures, and hold Shift for thick slices.\nIf a bug lands on the order, shoo it with Space."
+round.right.name,오른손 세 칸,Three on the Right
+round.right.text,"이번 라운드에는 오른쪽에 세 칸이 더 열립니다.\n새끼손가락을 Enter에 두고, 네 키를 한 번씩 누르면 시작해요.","Three more bins open on the right.\nRest your pinky on Enter and press all four keys to start."
+round.full.name,33칸 그림,The Whole Board
+round.full.text,"모든 칸이 열립니다. 두 손을 다 올리세요.\n조리대의 큰 그림을 따라 치고 Enter를 누르세요.","Every bin opens. Use both hands.\nTrace the big picture on the counter, then press Enter."
+finger.1,검지,Index
+finger.2,중지,Middle
+finger.3,약지,Ring
+finger.4,새끼,Pinky

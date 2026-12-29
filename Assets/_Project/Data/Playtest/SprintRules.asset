@@ -1,0 +1,165 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02319e2dcfe414646937c001c34935b3, type: 3}
+  m_Name: SprintRules
+  m_EditorClassIdentifier: Assembly-CSharp::EndlessRules
+  id: sprint
+  ownWitch: 1
+  witch:
+    fullPoints: 1125
+    startFullness: 0.5
+    timeLimit: 90
+    digestSteps:
+    - 0.4
+    - 0.5
+    digestPerSecond:
+    - 17
+    - 34
+    - 60
+    sleepSeconds: 30
+    wakeWarnSeconds: 5
+    sleepyDigest: 0.3
+    zippyDigest: 1.5
+  givesGifts: 0
+  firstLevelPoints: 600
+  morePerLevel: 500
+  roundSeconds: 60
+  announceSeconds: 3
+  readySeconds: 0.25
+  rounds:
+  - id: left
+    bins: 1
+    ordersByStage: 0200000000000000020000000000000000000000040000000200000002000000
+    scoreRate: 1
+    handKeys: 
+    leftRuns: []
+    rightRuns: []
+    pictures:
+    - displayName: Frame
+      path: QWERFVCXZAQ
+      filled: 1
+      art: {fileID: 21300000, guid: a46eb97792e3368489687dc52d9bc4df, type: 3}
+    - displayName: Snake
+      path: QWERFDSAZXCV
+      filled: 0
+      art: {fileID: 21300000, guid: f8f1bba0ef38d9d43bd3a58c2b9ce94f, type: 3}
+    - displayName: Door
+      path: ZAQWERFV
+      filled: 1
+      art: {fileID: 21300000, guid: 83f5465ed4f314a44bcaf9c0f12744a9, type: 3}
+    - displayName: Cup
+      path: QAZXCVFR
+      filled: 1
+      art: {fileID: 21300000, guid: 3227407e16128984386d73b399f2ea90, type: 3}
+    - displayName: Stairs
+      path: ZXSDER
+      filled: 0
+      art: {fileID: 21300000, guid: 2b2814a1a2670ac4b9c955a1edc18572, type: 3}
+    - displayName: Stairs
+      path: QWSDCV
+      filled: 0
+      art: {fileID: 21300000, guid: 2b2814a1a2670ac4b9c955a1edc18572, type: 3}
+    - displayName: Snail
+      path: SDEWQAZXCVFR
+      filled: 0
+      art: {fileID: 21300000, guid: ca3d1c1f362aaec468863a3fec02520a, type: 3}
+    - displayName: Zigzag
+      path: QAZXSWEDCVFR
+      filled: 0
+      art: {fileID: 21300000, guid: e43a34bab5fd9924a8d10bc9411ee6e0, type: 3}
+    - displayName: Flag
+      path: ZAQWERFDS
+      filled: 0
+      art: {fileID: 21300000, guid: a20ecc77a056dfe49b3a141ab43dc9b0, type: 3}
+    - displayName: House
+      path: ZAWEFVCXZ
+      filled: 1
+      art: {fileID: 21300000, guid: 6a0435d449e2a894c9d6ed20cb41114b, type: 3}
+    burstAmount: {x: 6, y: 9}
+    smallAmount: {x: 1, y: 2}
+    noThickKeys: 1f0000000f00000028000000
+  guests:
+  - id: painter
+    stages: 05000000
+    bugChance: 0
+    art: {fileID: 21300000, guid: 06b27aa7c8abfd3488c44c707f630385, type: 3}
+  - id: collector
+    stages: 0000000002000000
+    bugChance: 1
+    art: {fileID: 21300000, guid: 1083ab9a5a7668b45874f571659ebb3a, type: 3}
+  regular:
+    id: regular
+    stages: 
+    bugChance: 0
+    art: {fileID: 21300000, guid: 675ba868a03d5cc40ae61b8978580337, type: 3}
+  startDigest: 1
+  digestPerMinute: 0.45
+  stages:
+  - fromLevel: 1
+    rule:
+      backspacePenalty: 0
+      digestRate: 1
+      bugChance: 0
+      race: 0
+      guests: 0
+    note: 
+  maxKinds: 5
+  appetiteCombo: 4
+  gifts:
+  - kind: 0
+    levels:
+    - power: 0.5
+      need: 0.2
+    - power: 0.8
+      need: 0.3
+    - power: 1.2
+      need: 0.5
+  - kind: 1
+    levels:
+    - power: 1
+      need: 12
+    - power: 1.5
+      need: 11
+    - power: 2
+      need: 10
+  - kind: 2
+    levels:
+    - power: 2
+      need: 6
+    - power: 2
+      need: 5
+    - power: 3
+      need: 4
+  - kind: 3
+    levels:
+    - power: 120
+      need: 0
+    - power: 180
+      need: 0
+    - power: 250
+      need: 0
+  - kind: 4
+    levels:
+    - power: 0.5
+      need: 0.1
+    - power: 0.8
+      need: 0.14
+    - power: 1.2
+      need: 0.2
+  - kind: 5
+    levels:
+    - power: 1
+      need: 0.3
+    - power: 1.6
+      need: 0.25
+    - power: 2.5
+      need: 0.2

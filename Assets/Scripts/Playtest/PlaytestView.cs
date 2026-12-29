@@ -137,6 +137,8 @@ public class PlaytestView : MonoBehaviour
         binChoice = NewChoiceRow("BinChoice");
         for (int i = 0; i < run.Rules.Levels.Count; i++)
         {
+            if (run.Rules.Levels[i].HasOwnKeys)
+                continue;   // 끝없는 배고픔의 라운드에만 쓰는 칸
             int index = i;
             NewChoice(binChoice, run.Rules.Levels[i].BinCount.ToString(), binButtonTextSize, () => run.ChooseBins(index));
         }
@@ -245,7 +247,7 @@ public class PlaytestView : MonoBehaviour
     private string BuildEndlessResult()
     {
         int seconds = Mathf.FloorToInt(run.Witch.Elapsed);
-        var sb = new StringBuilder($"<b>{GameText.Get("result.starved")}</b>\n{GameText.Get("endless.level", run.Endless.Level)}  ·  {GameText.Get("result.bins", run.Level.BinCount)}\n\n");
+        var sb = new StringBuilder($"<b>{GameText.Get("result.starved")}</b>\n{(run.Endless.Rules.GivesGifts ? $"{GameText.Get("endless.level", run.Endless.Level)}  ·  {GameText.Get("result.bins", run.Level.BinCount)}" : GameText.Get($"button.{run.Endless.Rules.Id}"))}\n\n");
         sb.AppendLine(GameText.Get("endless.result.time", $"{seconds / 60}:{seconds % 60:00}"));
         sb.AppendLine(GameText.Get("result.sandwiches", run.SandwichesFed));
         sb.AppendLine(GameText.Get("result.score", run.RoundScore));

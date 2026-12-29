@@ -20,6 +20,8 @@ public class CounterLidOpener : MonoBehaviour
     [SerializeField, Min(0.01f)] private float flySeconds = 0.8f;       // TODO(임시)
     [Tooltip("여러 칸이 열릴 때 뚜껑 사이의 간격")]
     [SerializeField, Min(0f)] private float stagger = 0.12f;            // TODO(임시)
+    [Tooltip("한꺼번에 많이 열릴 때 첫 뚜껑과 마지막 뚜껑 사이의 최대 시간. 33칸 라운드는 스물한 칸이 라운드를 알리는 3초 안에 다 열려야 한다")]
+    [SerializeField, Min(0f)] private float maxSpread = 1.3f;           // TODO(임시)
 
     [Tooltip("통이 늘었다는 안내가 뜬 뒤 뚜껑이 덜컹거리기 시작할 때까지")]
     [SerializeField, Min(0f)] private float lessonDelay = 0.5f;         // TODO(임시)
@@ -45,12 +47,13 @@ public class CounterLidOpener : MonoBehaviour
     public event Action Popped;    // 뚜껑 하나가 튀어 올랐다
 
     private readonly HashSet<(CounterKeyGrid, Key)> opening = new HashSet<(CounterKeyGrid, Key)>();
+    private readonly List<(CounterKeyGrid counter, Key key, Transform lid)> toOpen = new List<(CounterKeyGrid, Key, Transform)>();   // 이번 프레임에 열기 시작할 뚜껑
     private bool holding;
 
-    // 통이 늘었다고 알려 주는 때이거나, 첫 주문이 나와 칠 수 있게 된 때
+    // 통이 늘었다고 알려 주는 때이거나, 첫 주문이 나와 칠 수 있게 된 때. 끝없는 배고픔에서는 라운드를 알리는 때
     private bool Ready => run.Guide is PlaytestGuide.NewBins or PlaytestGuide.HerbBins ? run.LessonSeconds >= lessonDelay
                           : run.State == PlaytestState.Playing && !run.IsPaused && run.Guide == PlaytestGuide.None
-                          && run.OrderNumber > 0 && !run.Choosing && (run.Race == null || run.Race.Phase == RacePhase.Running);
+                          && (run.OrderNumber > 0 || run.Announcing) && !run.Choosing && (run.Race == null || run.Race.Phase == RacePhase.Running);
 
     private void Update()
     {
@@ -65,7 +68,7 @@ public class CounterLidOpener : MonoBehaviour
         if (!Ready)
             return;
 
-        int count = 0;
+        toOpen.Clear();
         foreach (CounterKeyGrid counter in counters)
             foreach (Key key in TypingKeyLayout.AllKeys)
             {
@@ -73,10 +76,14 @@ public class CounterLidOpener : MonoBehaviour
                 if (lid == null || opening.Contains((counter, key)))
                     continue;
                 if (counter.IsShown)
-                    Open(counter, key, lid, count++);
+                    toOpen.Add((counter, key, lid));
                 else
                     counter.ReleaseLid(key);
             }
+
+        float gap = Mathf.Min(stagger, maxSpread / Mathf.Max(1, toOpen.Count - 1));
+        for (int i = 0; i < toOpen.Count; i++)
+            Open(toOpen[i].counter, toOpen[i].key, toOpen[i].lid, i, i * gap);
     }
 
     // 재료 칸이 새로 열리는 것은 1라운드와 끝없는 배고픔뿐이다. 게임을 켜고 뒤 라운드부터 시작하면(이어 하기, 라운드 고르기) 이미 열려 있던 것처럼 바로 치운다.
@@ -92,7 +99,7 @@ public class CounterLidOpener : MonoBehaviour
 
     private void OnDestroy() => DOTween.Kill(this);
 
-    private void Open(CounterKeyGrid counter, Key key, Transform lid, int order)
+    private void Open(CounterKeyGrid counter, Key key, Transform lid, int order, float delay)
     {
         opening.Add((counter, key));
         Vector3 position = lid.localPosition;
@@ -100,7 +107,7 @@ public class CounterLidOpener : MonoBehaviour
         float side = order % 2 == 0 ? -1f : 1f;
 
         // 덜컹거리는 동안은 통에 붙은 뚜껑 그대로다. 도중에 칸이 다시 닫혀도 제자리로 돌아간다.
-        DOVirtual.Float(0f, 1f, rattleSeconds, Rattle).SetEase(Ease.Linear).SetDelay(order * stagger).SetTarget(this)
+        DOVirtual.Float(0f, 1f, rattleSeconds, Rattle).SetEase(Ease.Linear).SetDelay(delay).SetTarget(this)
                  .OnStart(() => Rattled?.Invoke())
                  .OnComplete(() =>
                  {

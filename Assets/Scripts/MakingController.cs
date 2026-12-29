@@ -65,6 +65,8 @@ public class MakingController : MonoBehaviour
 
     // 손을 뗀다: 주문서와 조리대는 그대로 보이고, 키·Backspace·Enter만 받지 않는다. 플레이테스트의 안내가 떠 있는 동안 쓴다.
     public bool HandsOff { get; set; }
+    // 켜 두면 첫 재료를 누르기 전의 Enter를 듣지 않는다. 손을 올리며 한 번 더 친 Enter로 빈 샌드위치가 나가지 않게 (끝없는 배고픔의 라운드 시작)
+    public bool WaitsForFirstKey { get; set; }
 
     // 켜면 Backspace가 틀린 재료만 하나씩 뺀다. 맞게 넣은 것은 그대로이고, 틀린 것이 없으면 아무 일도 없다. (끝없는 배고픔)
     public bool EraseWrongOnly { get; set; }
@@ -190,6 +192,7 @@ public class MakingController : MonoBehaviour
     {
         if (!IsInZone || HandsOff || (ClaimKey != null && ClaimKey(key)))
             return;
+        WaitsForFirstKey = false;
 
         MakingStation station = CurrentStation;
         if (station.Current == null || !station.Zone.TryGetBin(key, out IngredientBin bin))
@@ -240,6 +243,15 @@ public class MakingController : MonoBehaviour
             justBlocked = false;
         else
             BreakCombo();
+    }
+
+    // 재료를 넣지 않고 조리대만 울린다. 라운드 전에 손을 올릴 때 (Enter는 확정 소리)
+    public void Knock(Key key)
+    {
+        if (key == Key.Enter)
+            currentGrid.Confirm();
+        else
+            currentGrid.Flash(key, true);
     }
 
     // 틀린 키를 방패가 막았으면 참. 막았다는 반응까지 여기서 보인다.
@@ -306,7 +318,7 @@ public class MakingController : MonoBehaviour
     private void OnEnter()
     {
         MakingStation station = CurrentStation;
-        if (!IsInZone || HandsOff || station.Current == null)
+        if (!IsInZone || HandsOff || WaitsForFirstKey || station.Current == null)
             return;
 
         if (!line.CanSendOn(CurrentZone, station.Current, out string blockedReason))

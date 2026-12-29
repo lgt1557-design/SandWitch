@@ -66,7 +66,18 @@ public class TicketView : MonoBehaviour
     [SerializeField] private float titleSize = 38f;
     [SerializeField] private float nameSize = 29f;
 
+    [Header("손님의 말풍선 (시안 Docs/UI/손님주문_시안.html B)")]
+    [Tooltip("종이의 왼쪽 끝에 붙는 말풍선 꼬리")]
+    [SerializeField] private Sprite tailArt;
+    [Tooltip("말풍선일 때 종이의 왼쪽 위 (화면 위쪽 가운데가 0)")]
+    [SerializeField] private Vector2 bubbleAt = new Vector2(8f, -136f);      // TODO(임시)
+    [Tooltip("말풍선일 때 오른쪽 끝이 넘지 않을 자리")]
+    [SerializeField] private float bubbleRightLimit = 938f;                  // TODO(임시)
+    [Tooltip("종이 위에서 꼬리까지. 종이가 짧으면 꼬리가 올라간다")]
+    [SerializeField, Min(0f)] private float tailDrop = 150f;                 // TODO(임시)
+
     private RectTransform paper;
+    private RectTransform tail;
     private RectTransform body;      // 제목 아래 줄들
     private TMP_Text titleText;
     private TMP_Text numberText;
@@ -82,6 +93,10 @@ public class TicketView : MonoBehaviour
     public const int TailSlots = 2;
     private const float PaperDrop = 6f;    // 밧줄에서 종이 위까지
     private const float NameKeyGap = 8f;   // 긴 이름과 키 사이에 적어도 이만큼
+    private const float HangAngle = 0.6f;  // 밧줄에 걸린 종이의 기울기
+    private static readonly Vector2 TailSize = new Vector2(104f, 88f);
+    private const float TailOverlap = 22f;   // 꼬리가 종이의 왼쪽 테두리를 덮는 너비
+    private const float TailBottom = 52f;    // 꼬리 아래에 남길 종이
     private int tailLine = -1;
     private int tailUnder;
     private bool tailChanged;
@@ -99,11 +114,32 @@ public class TicketView : MonoBehaviour
             if (hidden == value)
                 return;
             hidden = value;
-            clip.SetActive(!hidden);
+            HangPaper();
             tailChanged = true;   // 다시 그린다
         }
     }
     private bool hidden;
+
+    // 켜면 밧줄에 걸지 않고 손님의 말풍선으로 띄운다 (GuestView)
+    public bool Speaks
+    {
+        get => speaks;
+        set
+        {
+            if (speaks == value)
+                return;
+            speaks = value;
+            HangPaper();
+        }
+    }
+    private bool speaks;
+
+    private void HangPaper()
+    {
+        clip.SetActive(!hidden && !speaks);
+        tail.gameObject.SetActive(speaks);
+        paper.localRotation = Quaternion.Euler(0f, 0f, speaks ? 0f : HangAngle);
+    }
 
     // 지금 이 작업의 주문서를 보여 주고 있나
     public bool Shows(WorkSession session) => session != null && session == shownSession;
@@ -156,7 +192,7 @@ public class TicketView : MonoBehaviour
         paper.anchorMin = paper.anchorMax = new Vector2(0.5f, 1f);
         paper.pivot = new Vector2(0f, 1f);
         paper.anchoredPosition = new Vector2(leftX, -topMargin - PaperDrop);
-        paper.localRotation = Quaternion.Euler(0f, 0f, 0.6f);
+        paper.localRotation = Quaternion.Euler(0f, 0f, HangAngle);
         var layout = paper.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(24, 30, 32, 38)   /* 오른쪽과 아래에는 그림의 그늘이 있다 */;
         layout.spacing = 4f;
@@ -187,6 +223,12 @@ public class TicketView : MonoBehaviour
         clipRect.anchorMin = clipRect.anchorMax = new Vector2(0.5f, 1f);
         clipRect.pivot = new Vector2(0.5f, 1f);
         clipRect.anchoredPosition = new Vector2(leftX + paperWidth / 2f, -topMargin + 10f);
+
+        tail = UiArt.NewPicture(paper, "Tail", Vector2.zero, TailSize, tailArt).rectTransform;
+        tail.anchorMin = tail.anchorMax = new Vector2(0f, 1f);
+        tail.pivot = new Vector2(1f, 1f);
+        tail.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        tail.gameObject.SetActive(false);
 
         paper.gameObject.SetActive(false);
         GameText.Changed += RedrawTicket;
@@ -233,7 +275,7 @@ public class TicketView : MonoBehaviour
 
         if (picture != null)
             BuildPicture(session, picture);
-        else if (session.Order.InOrder && shape != null && shape.Stage == 2)
+        else if (session.Order.InOrder && shape != null && shape.Stage is 2 or OrderShape.DuoStage)
             BuildStrip(station, session);
         else if (session.Order.InOrder)
             BuildSteps(station, session);
@@ -254,6 +296,8 @@ public class TicketView : MonoBehaviour
                 return GameText.Get("ticket.burst", GameText.Name(most.Label));
             case OrderShape.ThickStage:
                 return GameText.Get("ticket.thick");
+            case OrderShape.DuoStage:
+                return GameText.Get("ticket.duo");
             default:
                 return Spaced(GameText.Name(sandwich.MenuName));
         }
@@ -296,7 +340,13 @@ public class TicketView : MonoBehaviour
             NewText("Backspace", wrongs, nameSize, wrongColor, TextAlignmentOptions.Left).text = " Backspace";
     }
 
-    private void Place() => paper.anchoredPosition = new Vector2(Mathf.Min(leftX, rightLimit - paper.rect.width), -topMargin - PaperDrop) + Nudge;
+    private void Place()
+    {
+        Vector2 at = speaks ? bubbleAt : new Vector2(leftX, -topMargin - PaperDrop);
+        at.x = Mathf.Min(at.x, (speaks ? bubbleRightLimit : rightLimit) - paper.rect.width);
+        paper.anchoredPosition = at + Nudge;
+        tail.anchoredPosition = new Vector2(TailOverlap, -Mathf.Min(tailDrop, paper.rect.height - TailSize.y - TailBottom));
+    }
 
     // 0·3·4단계 (순서 자유): 종류별 머리글 아래 줄들. 3단계에서 더해진 재료는 +Extra.
     private void BuildGroups(MakingStation station, WorkSession session, OrderShape shape)
@@ -389,9 +439,16 @@ public class TicketView : MonoBehaviour
     {
         RectTransform row = null;
         int cells = 0;
-        RectTransform NextRow()
+        bool duo = station.Current.Order.Shape.Stage == OrderShape.DuoStage, rightHand = false;
+        RectTransform NextRow(IngredientData item, bool wrong = false)
         {
-            if (row == null || cells % stripPerRow == 0)
+            // 8 양손: 왼손 묶음과 오른손 묶음 사이를 띄우고, 다시 왼손이 되면 줄을 바꾼다. 잘못 넣은 재료는 묶음을 나누지 않는다.
+            bool nowRight = duo && (wrong ? rightHand : KeyOf(station, item) is Key key && TypingKeyLayout.IsRightHand(key));
+            if (nowRight && !rightHand && row != null)
+                NewHandGap(row);
+            bool nextTurn = rightHand && !nowRight;
+            rightHand = nowRight;
+            if (row == null || nextTurn || !duo && cells % stripPerRow == 0)
             {
                 row = NewRow("Strip", body, iconSize * 1.6f);
                 var layout = row.GetComponent<HorizontalLayoutGroup>();
@@ -403,7 +460,10 @@ public class TicketView : MonoBehaviour
         }
 
         for (int i = 0; i < session.Entries.Count; i++)
-            NewCell(NextRow(), station, session.Entries[i].Item as IngredientData, LineState.Free, session.IsWrong(i), last: i == session.Entries.Count - 1);
+        {
+            var entered = session.Entries[i].Item as IngredientData;
+            NewCell(NextRow(entered, session.IsWrong(i)), station, entered, LineState.Free, session.IsWrong(i), last: i == session.Entries.Count - 1);
+        }
 
         var sequence = new List<int>();   // 칸마다 몇 번째 줄의 재료인가
         for (int i = 0; i < session.Order.Lines.Count; i++)
@@ -412,8 +472,15 @@ public class TicketView : MonoBehaviour
         for (int i = session.MatchedCount; i < sequence.Count; i++)
         {
             var item = session.Order.Lines[sequence[i]].Item as IngredientData;
-            AddSpot(keySpots, sequence[i], NewCell(NextRow(), station, item, i == session.MatchedCount ? LineState.Now : LineState.Later, false));
+            AddSpot(keySpots, sequence[i], NewCell(NextRow(item), station, item, i == session.MatchedCount ? LineState.Now : LineState.Later, false));
         }
+    }
+
+    private static void NewHandGap(RectTransform row)
+    {
+        var gap = new GameObject("HandGap", typeof(RectTransform), typeof(LayoutElement));
+        gap.transform.SetParent(row, false);
+        gap.GetComponent<LayoutElement>().preferredWidth = 6f;   // 양옆의 칸 사이와 더해진다
     }
 
     // 칸의 키 자리를 돌려준다.

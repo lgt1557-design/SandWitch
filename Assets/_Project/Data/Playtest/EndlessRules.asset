@@ -14,9 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EndlessRules
   firstLevelPoints: 600
   morePerLevel: 500
+  roundSeconds: 60
+  announceSeconds: 3
+  readySeconds: 0.25
   rounds:
-  - bins: 1
+  - id: left
+    bins: 1
     ordersByStage: 0200000000000000020000000000000000000000040000000200000002000000
+    scoreRate: 1
+    handKeys: 
+    leftRuns: []
+    rightRuns: []
     pictures:
     - displayName: Frame
       path: QWERFVCXZAQ
@@ -61,6 +69,93 @@ MonoBehaviour:
     burstAmount: {x: 6, y: 9}
     smallAmount: {x: 1, y: 2}
     noThickKeys: 1f0000000f00000028000000
+  - id: right
+    bins: 7
+    ordersByStage: 010000000000000000000000000000000000000000000000010000000100000004000000
+    scoreRate: 1
+    handKeys: 1a000000060000000500000002000000
+    leftRuns:
+    - QWE
+    - ASD
+    - ZXC
+    - WER
+    - SDF
+    - XCV
+    - RFV
+    - EDC
+    - WSX
+    rightRuns:
+    - L;'
+    - ''';L'
+    - L;
+    - ''';'
+    - ;;
+    - ;'
+    pictures: []
+    burstAmount: {x: 6, y: 9}
+    smallAmount: {x: 1, y: 2}
+    noThickKeys: 1f0000000f00000028000000
+  - id: full
+    bins: 8
+    ordersByStage: 000000000000000000000000000000000000000001000000
+    scoreRate: 1.2
+    handKeys: 
+    leftRuns: []
+    rightRuns: []
+    pictures:
+    - displayName: Castle
+      path: CDERFGTYHJUIK<MNBVC
+      filled: 1
+      art: {fileID: 21300000, guid: 9e968c895c8371884f3058454afefa88, type: 3}
+    - displayName: Key
+      path: VCXSWERFGHJKL>
+      filled: 0
+      art: {fileID: 21300000, guid: 2b35d38af8d2fb1c8bb39ef0bbb86609, type: 3}
+    - displayName: Boat
+      path: DCVBNMJHYTGFD
+      filled: 1
+      art: {fileID: 21300000, guid: 87b610efd5561b3d169fb68c9d49dcec, type: 3}
+    - displayName: Wave
+      path: QAZXCDERTGBNMJU
+      filled: 0
+      art: {fileID: 21300000, guid: e2c691f0ad871518b62c3a6014339a47, type: 3}
+    - displayName: Pyramid
+      path: ZXSDERTGHNM
+      filled: 1
+      art: {fileID: 21300000, guid: d2b12f4ec21f4110b54372df0a1218c5, type: 3}
+    - displayName: Snail
+      path: GHJUYTREDCVBNM<
+      filled: 0
+      art: {fileID: 21300000, guid: ca3d1c1f362aaec468863a3fec02520a, type: 3}
+    - displayName: Frame
+      path: ERTYUIOL><MNBVCDE
+      filled: 1
+      art: {fileID: 21300000, guid: a46eb97792e3368489687dc52d9bc4df, type: 3}
+    - displayName: Heart
+      path: GREDVBNJUYG
+      filled: 1
+      art: {fileID: 21300000, guid: 7995ed345154c9f52810f0bab85d7a37, type: 3}
+    - displayName: House
+      path: CDRTYJMNBVC
+      filled: 1
+      art: {fileID: 21300000, guid: 6a0435d449e2a894c9d6ed20cb41114b, type: 3}
+    burstAmount: {x: 6, y: 9}
+    smallAmount: {x: 1, y: 2}
+    noThickKeys: 1f0000000f00000028000000
+  guests:
+  - id: painter
+    stages: 05000000
+    bugChance: 0
+    art: {fileID: 21300000, guid: 06b27aa7c8abfd3488c44c707f630385, type: 3}
+  - id: collector
+    stages: 0000000002000000
+    bugChance: 1
+    art: {fileID: 21300000, guid: 1083ab9a5a7668b45874f571659ebb3a, type: 3}
+  regular:
+    id: regular
+    stages: 
+    bugChance: 0
+    art: {fileID: 21300000, guid: 675ba868a03d5cc40ae61b8978580337, type: 3}
   startDigest: 0.85
   digestPerMinute: 0.35
   stages:

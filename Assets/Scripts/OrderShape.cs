@@ -28,6 +28,7 @@ public class OrderStageNumbers
 //  3 종류가 뒤섞임(레시피에 없는 재료가 더해짐, 순서 자유) · 4 스페셜(종류와 개수가 자유, 순서 자유)
 // 끝없는 배고픔의 라운드에만 나오는 것 (스테이지 기획서 4장, 만드는 일은 RoundOrders):
 //  5 그림(조리대의 그림을 따라 친다, 순서 있음) · 6 연타(재료 하나가 아주 많다) · 7 Shift(두툼한 재료가 섞인다)
+//  8 양손(왼손 세 키와 오른손 두세 키가 번갈아 나온다, 순서 있음)
 // 고기·야채 구역에 똑같이 적용한다. 게임 중에 바뀌지 않는다.
 public class OrderShape
 {
@@ -35,6 +36,7 @@ public class OrderShape
     public const int PictureStage = 5;
     public const int BurstStage = 6;
     public const int ThickStage = 7;
+    public const int DuoStage = 8;
 
     private readonly Dictionary<IngredientData, int> amounts;
     private readonly HashSet<IngredientData> extras;
@@ -64,7 +66,7 @@ public class OrderShape
     public static OrderShape Recipe(SandwichRecipe recipe) =>
         new OrderShape(0, recipe.BuildRequiredAmounts(), new HashSet<IngredientData>(), null);
 
-    // 5~7단계: 끝없는 배고픔의 라운드 주문. 무엇을 넣을지는 RoundOrders가 정해서 준다.
+    // 5~8단계: 끝없는 배고픔의 라운드 주문. 무엇을 넣을지는 RoundOrders가 정해서 준다.
     public static OrderShape OfRound(int stage, Dictionary<IngredientData, int> amounts, List<IngredientData> sequence,
                                      IReadOnlyDictionary<ZoneType, KeyPicture> pictures, HashSet<IngredientData> thick) =>
         new OrderShape(stage, amounts, new HashSet<IngredientData>(), sequence) { pictures = pictures, thick = thick };

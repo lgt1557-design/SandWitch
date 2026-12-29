@@ -233,6 +233,8 @@ public class CounterPictureView : MonoBehaviour
             sauce.DOColor(sauceColor, flashSeconds).SetLink(sauce.gameObject);
         }
         var middle = new Vector2((points.Min(p => p.x) + points.Max(p => p.x)) / 2f, (points.Min(p => p.y) + points.Max(p => p.y)) / 2f);
+        if (picture.Art != null)   // 맨 아랫줄만 쓰는 그림은 화면 밑으로 잘린다
+            middle.y = Mathf.Max(middle.y, transform.InverseTransformPoint(Vector3.zero).y + artSize / 2f);
         done = picture.Art != null ? UiArt.NewPicture(front, "Art", middle, Vector2.one * artSize, picture.Art) : NewName(middle);
         done.transform.localScale = Vector3.one * 0.3f;
         done.transform.DOScale(1f, popSeconds).SetEase(Ease.OutBack).SetLink(done.gameObject);

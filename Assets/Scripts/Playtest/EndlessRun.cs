@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// 끝없는 배고픔 한 판에서 자라는 것: 경험치와 레벨, 가진 선물, 방패. 일반 C# 클래스(게임 중에 바뀌는 값).
+// 끝없는 배고픔 한 판에서 바뀌는 것: 경험치와 레벨, 가진 선물, 방패, 지금 라운드와 그 시간. 일반 C# 클래스(게임 중에 바뀌는 값).
 // 목숨(배고픔 게이지)은 WitchHunger가, 주문과 진행은 PlaytestRun이 맡는다. 여기서는 "이 샌드위치가 몇 점인가"와 "무슨 선물을 내밀까"만 정한다.
 // 점수 배수는 곱하지 않고 더한다: 여러 선물이 겹쳐도 갑자기 터무니없이 커지지 않게.
 public class EndlessRun
@@ -10,17 +10,23 @@ public class EndlessRun
     public const int OfferCount = 3;
 
     private readonly EndlessRules rules;
+    public EndlessRules Rules => rules;
     private readonly Dictionary<GiftKind, int> gifts = new Dictionary<GiftKind, int>();   // 가진 선물과 레벨
     private readonly List<GiftKind> order = new List<GiftKind>();                         // 받은 순서 (화면에 보이는 순서)
     private readonly List<(GiftKind gift, float rate)> bonuses = new List<(GiftKind, float)>();
     private readonly List<GiftKind> offer = new List<GiftKind>();
     private float sandwichSeconds;   // 지금 샌드위치를 만들고 있는 시간
     private bool erased;             // 지금 샌드위치에서 한 번이라도 지웠다
+    private List<int> lap;           // 이번 바퀴에 나올 라운드의 번호
+    private int inLap;
+    private float roundSeconds;      // 지금 라운드를 한 시간
 
     public int Level { get; private set; } = 1;
     public float Experience { get; private set; }
     public float Needed => rules.PointsAt(Level);
-    public EndlessRound Round => rules.Rounds[0];   // TODO(임시): 라운드가 둘이 되면 일정 시간마다 바뀐다
+    public EndlessRound Round => rules.Rounds[lap[inLap]];
+    public int RoundCount { get; private set; } = 1;   // 지금이 몇 번째 라운드인가
+    public bool RoundOver => rules.Rounds.Count > 1 && roundSeconds >= rules.RoundSeconds;   // 시간이 다 됐다. 만들던 샌드위치를 보낸 뒤에 바꾼다
     public EndlessStage Stage => rules.StageAt(Level);
     public int Shields { get; private set; }
     public int ShieldsBroken { get; private set; }   // 지금까지 깨진 수. 화면이 새로 깨진 것을 안다
@@ -30,7 +36,25 @@ public class EndlessRun
     public IReadOnlyList<(GiftKind gift, float rate)> LastBonuses => bonuses;   // 마지막 샌드위치의 점수를 바꾼 선물과 더해진 배수
     public float LastRate { get; private set; } = 1f;
 
-    public EndlessRun(EndlessRules rules) => this.rules = rules;
+    public EndlessRun(EndlessRules rules)
+    {
+        this.rules = rules;
+        lap = Enumerable.Range(0, rules.Rounds.Count).ToList();
+    }
+
+    // 다음 라운드로. 첫 바퀴는 정해진 순서대로, 둘째 바퀴부터 섞는다. 같은 라운드가 이어지지 않게 한다.
+    public void NextRound()
+    {
+        roundSeconds = 0f;
+        RoundCount++;
+        if (++inLap < lap.Count)
+            return;
+        int last = lap[^1];
+        lap = lap.OrderBy(_ => Random.value).ToList();
+        inLap = 0;
+        if (lap[0] == last)
+            (lap[0], lap[^1]) = (lap[^1], lap[0]);
+    }
 
     public int LevelOf(GiftKind kind) => gifts.TryGetValue(kind, out int level) ? level : 0;
     public float DigestRate(float seconds) => rules.DigestAt(seconds) * Stage.Rule.DigestRate;
@@ -50,7 +74,12 @@ public class EndlessRun
         erased = false;
     }
 
-    public void Tick(float deltaTime) => sandwichSeconds += deltaTime;
+    public void Tick(float deltaTime)
+    {
+        sandwichSeconds += deltaTime;
+        roundSeconds += deltaTime;
+    }
+
     public void Erase() => erased = true;
 
     // 식기 전에: 지금 남은 온기 (0~1). 선물이 없으면 0
@@ -76,7 +105,7 @@ public class EndlessRun
         return true;
     }
 
-    // 선물을 더한 점수. fullness는 먹기 직전의 게이지(0~1)
+    // 라운드의 배수를 곱하고 선물을 더한 점수. fullness는 먹기 직전의 게이지(0~1)
     public int ScoreOf(int score, int stars, int combo, float fullness)
     {
         bonuses.Clear();
@@ -95,7 +124,7 @@ public class EndlessRun
         if (Has(GiftKind.CliffEdge, out GiftLevel cliff) && fullness < cliff.need)
             bonuses.Add((GiftKind.CliffEdge, cliff.power));
         LastRate = Mathf.Max(0f, 1f + bonuses.Sum(b => b.rate));
-        return Mathf.RoundToInt(score * LastRate);
+        return Mathf.RoundToInt(score * Round.ScoreRate * LastRate);
     }
 
     // ---------- 경험치와 선물 ----------
@@ -105,7 +134,7 @@ public class EndlessRun
     // 경험치가 찼으면 레벨을 올리고 선물을 내민다. 더 줄 선물이 없으면 레벨만 오른다. 올랐으면 참.
     public bool TryLevelUp()
     {
-        if (Experience < Needed)
+        if (!rules.GivesGifts || Experience < Needed)
             return false;
         Experience -= Needed;
         Level++;

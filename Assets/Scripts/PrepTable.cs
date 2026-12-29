@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using System.Linq;
 
 public class PrepTable : MonoBehaviour
 {
@@ -46,11 +47,11 @@ public class PrepTable : MonoBehaviour
                 bin.Assign(bin.Ingredient);
     }
 
-    // 플레이테스트(기획서 3.3): 구역의 칸을 재료 수만큼만 열고, 여는 순서(TypingKeyLayout.OpenOrder)대로 재료를 담는다.
-    public void ApplyLayout(ZoneType zoneType, IReadOnlyList<IngredientData> ingredients)
+    // 플레이테스트(기획서 3.3): 구역의 칸을 재료 수만큼만 열고, openKeys의 순서대로 재료를 담는다.
+    public void ApplyLayout(ZoneType zoneType, IReadOnlyList<IngredientData> ingredients, IReadOnlyList<Key> openKeys)
     {
         IngredientZone zone = GetZone(zoneType);
-        List<Key> keys = TypingKeyLayout.OpenOrder(ingredients.Count);
+        List<Key> keys = openKeys.Take(ingredients.Count).ToList();
         zone.SetKeys(keys);
         foreach (IngredientBin bin in zone.Bins)
             bin.Assign(null);   // 같은 재료를 두 통에 못 넣으므로 먼저 비운다

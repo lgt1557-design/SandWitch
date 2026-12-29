@@ -2,9 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // 고를 수 있는 칸 수 하나(통 9개, 12개 …): 구역마다 몇 개의 통에 무엇을 담는지, 무슨 메뉴가 나오는지. (기획서 3.3)
-// 통은 칸이 열리는 순서(Q W E A S D Z X C R F V T G B)대로 담긴다.
+// 통은 칸이 열리는 순서(Q W E A S D Z X C R F V T G B)대로 담긴다. Last Keys를 적으면 마지막 통들만 그 키에 놓인다.
 [Serializable]
 public class PlaytestLevel
 {
@@ -13,6 +14,8 @@ public class PlaytestLevel
     [SerializeField] private List<IngredientData> vegetableBins = new List<IngredientData>();
     [Tooltip("통 목록의 뒤에서부터 이만큼이 이번에 새로 열린 칸. 연습하도록 더 자주 나온다. 튜토리얼(9칸)은 0")]
     [SerializeField, Min(0)] private int newBins = 3;
+    [Tooltip("마지막 통들을 놓을 키. 비우면 열리는 순서대로. 끝없는 배고픔의 오른손 라운드는 L ; '. 채운 칸 묶음은 끝없는 배고픔에서만 쓰고, 칸 수 고르기에는 나오지 않는다")]
+    [SerializeField] private Key[] lastKeys = Array.Empty<Key>();
     [Tooltip("마녀 소화력의 배수. 칸이 많을수록 치는 속도가 느려지므로 낮춘다")]
     [SerializeField, Min(0.01f)] private float digestRate = 1f;   // TODO(임시): 12칸을 1로 두고, 기록의 키당 시간 비율로 정한 값
     [Tooltip("이 칸 수에서 나오는 메뉴. 열린 통의 재료로만 만든다")]
@@ -26,6 +29,9 @@ public class PlaytestLevel
     public IEnumerable<IngredientData> NewItems =>
         meatBins.Skip(meatBins.Count - newBins).Concat(vegetableBins.Skip(vegetableBins.Count - newBins));
     public int BinCount => Mathf.Max(meatBins.Count, vegetableBins.Count);
+    public bool HasOwnKeys => lastKeys.Length > 0;
+    // 통 목록의 순서대로, 통마다의 키
+    public IReadOnlyList<Key> Keys => TypingKeyLayout.OpenOrder(BinCount - lastKeys.Length).Concat(lastKeys).ToList();
 }
 
 // 라운드 하나의 규칙. 목표(마녀의 게이지 채우기)는 모든 라운드가 같고, 라운드마다 더해지는 어려움만 다르다. (스테이지 기획서 3장)
@@ -111,6 +117,8 @@ public class PlaytestRules : ScriptableObject
 
     [Header("끝없는 배고픔 (시험용 모드)")]
     [SerializeField] private EndlessRules endless;
+    [Tooltip("아슬아슬 한 판: 익숙한 칸에서 게이지가 낮은 채로 빠르게 치는 짧은 판. 같은 규칙표를 수치만 다르게 쓴다")]
+    [SerializeField] private EndlessRules sprint;
 
     [Header("마녀와의 대화")]
     [Tooltip("튜토리얼 뒤에 어지러워하다 쓰러지는 시간(초)")]
@@ -126,8 +134,8 @@ public class PlaytestRules : ScriptableObject
 
     [Header("샌드위치 점수: 맞게 넣은 키 수 × 키 점수 × 난이도 배수 × 별(4개 중 남은 것)")]
     [SerializeField, Min(0)] private int pointsPerKey = 10;
-    [Tooltip("주문 난이도 0~7단계마다의 배수 (5 그림 · 6 연타 · 7 Shift). 플레이 기록에서 키 하나에 걸린 시간의 비율")]
-    [SerializeField] private float[] difficultyRates = { 1f, 1f, 1.4f, 1.1f, 1f, 1f, 1f, 1.5f };   // TODO(임시): 6·7은 2026-12-29 기록으로 초당 점수를 다른 주문과 맞췄다. 1은 기록이 없다
+    [Tooltip("주문 난이도 0~8단계마다의 배수 (5 그림 · 6 연타 · 7 Shift · 8 양손). 플레이 기록에서 키 하나에 걸린 시간의 비율")]
+    [SerializeField] private float[] difficultyRates = { 1f, 1f, 1.4f, 1.1f, 1f, 1f, 1f, 1.5f, 1.4f };   // TODO(임시): 6·7은 2026-12-29 기록으로 초당 점수를 다른 주문과 맞췄다. 1과 8은 기록이 없다(8은 섞인 순서와 같게)
 
     [Header("초당 점수: 음악 빠르기와 스킨 풍경의 단계를 정한다")]
     [Tooltip("단계 기준(점/초)과 단계마다의 음악 빠르기")]
@@ -145,6 +153,7 @@ public class PlaytestRules : ScriptableObject
     public int WarmupOrders => warmupOrders;
     public WitchHungerNumbers Witch => witch;
     public EndlessRules Endless => endless;
+    public EndlessRules Sprint => sprint;
     public TicketBugNumbers Bug => bug;
     public TurtleRaceNumbers Race => race;
     public float ResultHoldSeconds => resultHoldSeconds;

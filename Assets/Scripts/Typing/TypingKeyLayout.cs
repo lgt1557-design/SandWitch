@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -52,6 +53,12 @@ public static class TypingKeyLayout
                     yield return key;
         }
     }
+
+    // "QWE"나 "L;'"처럼 붙여 적은 글자를 키로
+    public static List<Key> Parse(string labels) => labels.Select(letter => AllKeys.First(key => Label(key)[0] == letter)).ToList();
+
+    // 오른손이 치는 쪽인가 (Y·H·N부터 오른쪽)
+    public static bool IsRightHand(Key key) => Rows.Any(row => System.Array.IndexOf(row, key) >= 5);
 
     // 화면에 보여 줄 글자. 예: Key.Semicolon → ";"
     public static string Label(Key key) => key switch

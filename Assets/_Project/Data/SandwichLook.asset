@@ -176,13 +176,13 @@ MonoBehaviour:
     spacing: 0.18
     meltSpread: 1
   - ingredient: {fileID: 11400000, guid: 69648921bbeea6a42a70a3f34da9eeca, type: 2}
-    mesh: {fileID: 8839085539569566293, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
+    mesh: {fileID: -25635512730376800, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
-    tint: {r: 0.85, g: 0.90000004, b: 3, a: 1}
-    height: 0.022
+    tint: {r: 0.87434554, g: 0.84836066, b: 1.1156249, a: 1}
+    height: 0.001
     depth: 0
-    spacing: 0.21
-    meltSpread: 1.05
+    spacing: 0.188
+    meltSpread: 1
   - ingredient: {fileID: 11400000, guid: 7f9b3e6888553fd4e9b638db1fc51206, type: 2}
     mesh: {fileID: -5961846532792152955, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
@@ -210,7 +210,7 @@ MonoBehaviour:
   - ingredient: {fileID: 11400000, guid: 45cab46016bb5e341912c423dc972d31, type: 2}
     mesh: {fileID: -5961846532792152955, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
-    tint: {r: 1, g: 1.2, b: 0.86249995, a: 1}
+    tint: {r: 0.8090909, g: 1.0896226, b: 0.84868425, a: 1}
     height: 0.001
     depth: 0
     spacing: 0.188
@@ -232,13 +232,13 @@ MonoBehaviour:
     spacing: 0.188
     meltSpread: 1
   - ingredient: {fileID: 11400000, guid: 84c99e2422e3b874d9eba8f45ec21416, type: 2}
-    mesh: {fileID: 8839085539569566293, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
-    material: {fileID: 0}
-    tint: {r: 1, g: 0.84000003, b: 2.5, a: 1}
-    height: 0.022
+    mesh: {fileID: -666605753061216853, guid: a56e10c685e333123f7fcab136813cd1, type: 3}
+    material: {fileID: 2100000, guid: 13942da22ef3582478a51f69d486291f, type: 2}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    height: 0.002
     depth: 0
-    spacing: 0.21
-    meltSpread: 1.05
+    spacing: 0.188
+    meltSpread: 1
   - ingredient: {fileID: 11400000, guid: a1e5ed0626bd8f548a594a946572482f, type: 2}
     mesh: {fileID: -443886197551472878, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
@@ -360,13 +360,13 @@ MonoBehaviour:
     spacing: 0.188
     meltSpread: 1
   - ingredient: {fileID: 11400000, guid: 4299c72bf2521504fb379b44a23777d0, type: 2}
-    mesh: {fileID: 8839085539569566293, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
+    mesh: {fileID: -273776550174782070, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
-    tint: {r: 0.51000005, g: 0.48000002, b: 1.5, a: 1}
-    height: 0.022
+    tint: {r: 0.62, g: 0.8, b: 0.7, a: 1}
+    height: 0.01
     depth: 0
-    spacing: 0.21
-    meltSpread: 1.05
+    spacing: 0.135
+    meltSpread: 1
   - ingredient: {fileID: 11400000, guid: c8fb85a88fcf21c46b4d5243d5ec608d, type: 2}
     mesh: {fileID: 5326232308120524592, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 2100000, guid: a73a8b85d4484ea40b154c20465b323f, type: 2}
@@ -378,7 +378,7 @@ MonoBehaviour:
   - ingredient: {fileID: 11400000, guid: 5fd79fba0c33c5548acf18f3897cae82, type: 2}
     mesh: {fileID: 8839085539569566293, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
-    tint: {r: 0.96, g: 0.638, b: 0.32400003, a: 1}
+    tint: {r: 0.96, g: 1.04, b: 1.9, a: 1}
     height: 0.022
     depth: 0
     spacing: 0.21
@@ -386,7 +386,7 @@ MonoBehaviour:
   - ingredient: {fileID: 11400000, guid: 020c9c7f04bf8a848aece1ba7202c1af, type: 2}
     mesh: {fileID: 8839085539569566293, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
-    tint: {r: 1, g: 1.1, b: 1.3, a: 1}
+    tint: {r: 0.97, g: 1.03, b: 1.75, a: 1}
     height: 0.022
     depth: 0
     spacing: 0.21
@@ -418,7 +418,7 @@ MonoBehaviour:
   - ingredient: {fileID: 11400000, guid: 94d984bbcf32afd41b2addd4efd9ed48, type: 2}
     mesh: {fileID: 2668323534343490480, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
-    tint: {r: 0.8, g: 0.7, b: 0.6, a: 1}
+    tint: {r: 0.7250996, g: 0.71074384, b: 0.628, a: 1}
     height: 0.095
     depth: 0
     spacing: 0.18
@@ -434,7 +434,7 @@ MonoBehaviour:
   - ingredient: {fileID: 11400000, guid: a839daf3d313ef443a98f8285807d726, type: 2}
     mesh: {fileID: 2941483621156725904, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
-    tint: {r: 1, g: 0.18, b: 0.075, a: 1}
+    tint: {r: 0.53333336, g: 0.18623482, b: 0.15486726, a: 1}
     height: 0.129
     depth: 0
     spacing: 0.03
@@ -448,10 +448,10 @@ MonoBehaviour:
     spacing: 0.188
     meltSpread: 1
   - ingredient: {fileID: 11400000, guid: 2dc8b069f08ab5449a05afc3064dbc23, type: 2}
-    mesh: {fileID: -5961846532792152955, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
-    material: {fileID: 0}
-    tint: {r: 1, g: 1.064, b: 0.58650005, a: 1}
-    height: 0.001
+    mesh: {fileID: -1467353776399584123, guid: a56e10c685e333123f7fcab136813cd1, type: 3}
+    material: {fileID: 2100000, guid: 13942da22ef3582478a51f69d486291f, type: 2}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    height: 0.002
     depth: 0
     spacing: 0.188
     meltSpread: 1
@@ -466,7 +466,7 @@ MonoBehaviour:
   - ingredient: {fileID: 11400000, guid: f1ff8ae24c453bf46904dd225d4d024e, type: 2}
     mesh: {fileID: 8839085539569566293, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
-    tint: {r: 1.1, g: 1.14, b: 1.2, a: 1}
+    tint: {r: 1, g: 1.1, b: 2.2, a: 1}
     height: 0.022
     depth: 0
     spacing: 0.21
@@ -490,7 +490,7 @@ MonoBehaviour:
   - ingredient: {fileID: 11400000, guid: 58cf3167f0860c5489359393f7a4cc6e, type: 2}
     mesh: {fileID: 8839085539569566293, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
-    tint: {r: 0.93500006, g: 1.14, b: 1.6, a: 1}
+    tint: {r: 0.96, g: 1.12, b: 2.6, a: 1}
     height: 0.022
     depth: 0
     spacing: 0.21
@@ -498,7 +498,7 @@ MonoBehaviour:
   - ingredient: {fileID: 11400000, guid: f54a23877e991ae4ba0cb990b4dfd21a, type: 2}
     mesh: {fileID: 8839085539569566293, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
-    tint: {r: 0.62399995, g: 0.4785, b: 0.32400003, a: 1}
+    tint: {r: 0.82, g: 0.98, b: 2.3, a: 1}
     height: 0.022
     depth: 0
     spacing: 0.21
@@ -506,7 +506,7 @@ MonoBehaviour:
   - ingredient: {fileID: 11400000, guid: e69309e750a42d543bd29ecfc988e8f5, type: 2}
     mesh: {fileID: 8839085539569566293, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
-    tint: {r: 1, g: 0.99, b: 0.90999997, a: 1}
+    tint: {r: 0.97, g: 1, b: 1.55, a: 1}
     height: 0.022
     depth: 0
     spacing: 0.21

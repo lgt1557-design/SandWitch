@@ -76,6 +76,8 @@ public class TypingMeter : MonoBehaviour
     // 열린 칸을 눌렀다. right: 맞는 키인가.
     public void Record(bool right)
     {
+        if (Paused)
+            return;   // 라운드 전에 손을 올리는 키는 세지 않는다
         if (firstPressTime < 0f)
             firstPressTime = clock;
         presses.Enqueue(new Press { Time = clock, Right = right });

@@ -11,7 +11,7 @@ public class KeyPicture
 {
     [Tooltip("그림의 영어 이름. 번역표(GameText)의 name.으로 바꿔 보인다")]
     [SerializeField] private string displayName = "";
-    [Tooltip("치는 순서대로 적은 키 글자. 이웃한 키로만 잇는다. 한 바퀴 돌아 닫히는 그림은 처음 키를 끝에 한 번 더 적는다")]
+    [Tooltip("치는 순서대로 적은 키 글자 (통에 보이는 글자대로: 쉼표 키는 <, 마침표 키는 >). 이웃한 키로만 잇는다. 한 바퀴 돌아 닫히는 그림은 처음 키를 끝에 한 번 더 적는다")]
     [SerializeField] private string path = "";
     [Tooltip("다 치면 안이 칠해지는 그림")]
     [SerializeField] private bool filled;
@@ -23,7 +23,7 @@ public class KeyPicture
     public string DisplayName => displayName;
     public bool Filled => filled;
     public Sprite Art => art;
-    public IReadOnlyList<Key> Keys => keys ??= path.Select(letter => TypingKeyLayout.AllKeys.First(key => TypingKeyLayout.Label(key)[0] == letter)).ToList();
+    public IReadOnlyList<Key> Keys => keys ??= TypingKeyLayout.Parse(path);
 
     public KeyPicture(string displayName, string path, bool filled = false)
     {

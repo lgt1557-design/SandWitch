@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // 끝없는 배고픔의 선물 (Docs/끝없는_배고픔_초안.md 3장). 지금은 시험용 6개
 public enum GiftKind
@@ -70,16 +71,31 @@ public class EndlessStage
 [CreateAssetMenu(fileName = "EndlessRules", menuName = "Sandwich/Endless Rules")]
 public class EndlessRules : ScriptableObject
 {
+    [Header("모드")]
+    [Tooltip("번역표와 기록에 쓰는 이름 (endless 끝없는 배고픔 · sprint 아슬아슬 한 판)")]
+    [SerializeField] private string id = "endless";
+    [Tooltip("켜면 마녀의 게이지 수치를 스토리와 같이 쓰지 않고 아래의 것을 쓴다")]
+    [SerializeField] private bool ownWitch;
+    [SerializeField] private WitchHungerNumbers witch = new WitchHungerNumbers();
+    [Tooltip("끄면 레벨과 선물이 없다. 고르느라 손이 멈추지 않는다")]
+    [SerializeField] private bool givesGifts = true;
+
     [Header("경험치")]
     [Tooltip("첫 레벨 업에 드는 점수")]
     [SerializeField, Min(1f)] private float firstLevelPoints = 600f;
     [Tooltip("레벨이 오를 때마다 다음 레벨 업에 더 드는 점수")]
     [SerializeField, Min(0f)] private float morePerLevel = 500f;
 
-    [Header("번갈아 나오는 라운드 (지금은 왼손 연주 하나)")]
+    [Header("번갈아 나오는 라운드 (첫 바퀴는 이 순서대로, 둘째 바퀴부터 섞는다)")]
+    [Tooltip("한 라운드의 시간(초). 다 되면 만들던 샌드위치를 보낸 뒤에 바뀐다. 선물을 고르거나 알림이 뜬 동안은 세지 않는다")]
+    [SerializeField, Min(1f)] private float roundSeconds = 60f;      // TODO(임시)
+    [Tooltip("라운드의 이름과 쓸 키를 알리는 시간(초). 그동안 게이지가 멈춘다")]
+    [SerializeField, Min(0f)] private float announceSeconds = 3f;    // TODO(임시)
+    [Tooltip("손을 올리는 라운드: 마지막 키를 누른 뒤 시작할 때까지(초)")]
+    [SerializeField, Min(0f)] private float readySeconds = 0.25f;    // TODO(임시)
     [SerializeField] private List<EndlessRound> rounds = new List<EndlessRound>
     {
-        new EndlessRound(1,
+        new EndlessRound("left", 1, new[] { 2, 0, 2, 0, 0, 4, 2, 2 }, 1f,
             new KeyPicture("Frame", "QWERFVCXZAQ", filled: true),
             new KeyPicture("Snake", "QWERFDSAZXCV"),
             new KeyPicture("Door", "ZAQWERFV", filled: true),
@@ -89,8 +105,32 @@ public class EndlessRules : ScriptableObject
             new KeyPicture("Snail", "SDEWQAZXCVFR"),
             new KeyPicture("Zigzag", "QAZXSWEDCVFR"),
             new KeyPicture("Flag", "ZAQWERFDS"),
-            new KeyPicture("House", "ZAWEFVCXZ", filled: true))
+            new KeyPicture("House", "ZAWEFVCXZ", filled: true)),
+        new EndlessRound("right", 7, new[] { 1, 0, 0, 0, 0, 0, 1, 1, 4 },
+            new[] { Key.L, Key.Semicolon, Key.Quote, Key.Enter },
+            new[] { "QWE", "ASD", "ZXC", "WER", "SDF", "XCV", "RFV", "EDC", "WSX" },
+            new[] { "L;'", "';L", "L;", "';", ";;", ";'" }),
+        new EndlessRound("full", 8, new[] { 0, 0, 0, 0, 0, 1 }, 1.2f,
+            new KeyPicture("Castle", "CDERFGTYHJUIK<MNBVC", filled: true),
+            new KeyPicture("Key", "VCXSWERFGHJKL>"),
+            new KeyPicture("Boat", "DCVBNMJHYTGFD", filled: true),
+            new KeyPicture("Wave", "QAZXCDERTGBNMJU"),
+            new KeyPicture("Pyramid", "ZXSDERTGHNM", filled: true),
+            new KeyPicture("Snail", "GHJUYTREDCVBNM<"),
+            new KeyPicture("Frame", "ERTYUIOL><MNBVCDE", filled: true),
+            new KeyPicture("Heart", "GREDVBNJUYG", filled: true),
+            new KeyPicture("House", "CDRTYJMNBVC", filled: true))
     };
+
+    [Header("손님")]
+    [Tooltip("주문의 종류마다 찾아오는 손님. 맡은 손님이 없는 종류는 아래의 기본 손님이 온다")]
+    [SerializeField] private List<OrderGuest> guests = new List<OrderGuest>   // TODO(임시)
+    {
+        new OrderGuest("painter", 0f, OrderShape.PictureStage),
+        new OrderGuest("collector", 1f, 0, 2)
+    };
+    [Tooltip("위의 손님이 맡지 않은 주문에 오는 손님 (주문의 종류는 비워 둔다)")]
+    [SerializeField] private OrderGuest regular = new OrderGuest("regular", 0f);
 
     [Header("소화력")]
     [Tooltip("시작할 때의 소화력 배수")]
@@ -99,7 +139,7 @@ public class EndlessRules : ScriptableObject
     [SerializeField, Min(0f)] private float digestPerMinute = 0.35f;
 
     [Header("레벨마다의 어려움 (레벨이 낮은 것부터)")]
-    [Tooltip("새 라운드가 재미있는지 먼저 보려고 벌칙과 벌레를 꺼 두었다. 전에는 3레벨부터 벌칙 20, 5레벨에 벌레 떼(확률 1), 7레벨부터 벌레 0.3이었다")]
+    [Tooltip("새 라운드가 재미있는지 먼저 보려고 벌칙을 꺼 두었다. 벌레는 손님이 데려온다(위의 손님). 전에는 3레벨부터 벌칙 20, 5레벨에 벌레 떼(확률 1), 7레벨부터 벌레 0.3이었다")]
     [SerializeField] private List<EndlessStage> stages = new List<EndlessStage>
     {
         new EndlessStage(1, new PlaytestRound(0, 1f))
@@ -126,13 +166,20 @@ public class EndlessRules : ScriptableObject
         new GiftNumbers(GiftKind.CliffEdge, new GiftLevel(1f, 0.3f), new GiftLevel(1.6f, 0.25f), new GiftLevel(2.5f, 0.2f))
     };
 
+    public string Id => id;
+    public WitchHungerNumbers OwnWitch => ownWitch ? witch : null;
+    public bool GivesGifts => givesGifts;
     public IReadOnlyList<EndlessRound> Rounds => rounds;
+    public float RoundSeconds => roundSeconds;
+    public float AnnounceSeconds => announceSeconds;
+    public float ReadySeconds => readySeconds;
     public int MaxKinds => maxKinds;
     public int AppetiteCombo => appetiteCombo;
     public IReadOnlyList<GiftNumbers> Gifts => gifts;
 
     public float PointsAt(int level) => firstLevelPoints + morePerLevel * (level - 1);
     public float DigestAt(float seconds) => startDigest * (1f + digestPerMinute * seconds / 60f);
+    public OrderGuest GuestFor(int stage) => guests.Find(guest => guest.Orders(stage)) ?? regular;
     public GiftNumbers Gift(GiftKind kind) => gifts.Find(g => g.Kind == kind);
 
     public EndlessStage StageAt(int level)

@@ -23,6 +23,8 @@ public class TurtleRaceView : MonoBehaviour
     [SerializeField] private WitchView witch;
     [Tooltip("마녀가 두 손에 든 샌드위치 (마녀 모델)")]
     [SerializeField] private WitchMeal meal;
+    [Tooltip("끝없는 배고픔의 손님. 샌드위치를 마녀와 나눠 먹는다")]
+    [SerializeField] private GuestView guest;
     [Tooltip("약초 쪽지가 오른쪽에 붙는 주문서")]
     [SerializeField] private TicketView ticket;
     [SerializeField] private UiArt art;
@@ -218,10 +220,13 @@ public class TurtleRaceView : MonoBehaviour
         if (naps)
             witch.HoldNap();
         bool Here() => run.Witch == eater && isActiveAndEnabled;   // 날아오는 동안 라운드가 끝나지 않았으면
-        board.TookOff = () =>
+        board.TookOff = sandwich =>
         {
-            if (Here())
-                meal.Reach();
+            if (!Here())
+                return;
+            meal.Reach();
+            if (guest.Expects)
+                Share(sandwich);
         };
         board.Delivered = sandwich =>
         {
@@ -266,6 +271,13 @@ public class TurtleRaceView : MonoBehaviour
         Transform cam = Camera.main.transform;
         screen.z = Vector3.Dot(board.transform.position - cam.position, cam.forward);
         return Camera.main.ScreenToWorldPoint(screen);
+    }
+
+    // 끝없는 배고픔: 주문한 손님과 마녀가 하나씩 나눠 갖는다. 보여 주기만 한다: 점수와 게이지는 그대로다. (구현 중 결정 2026-12-29)
+    private void Share(SandwichModel sandwich)
+    {
+        Toss(sandwich.CopyLook(), guest.HandsPosition, guest.Eat);
+        sandwich.transform.DOScale(sandwich.transform.localScale * halfSize, tossSeconds * 0.3f);
     }
 
     // 마녀가 별의 비율만큼 먹고, 나머지는 토끼와 거북이가 반씩 먹는다. 둘이 없는 라운드에는 조리대 아래로 떨어뜨린다. 별이 모자라면 어느 라운드든 질색한다.

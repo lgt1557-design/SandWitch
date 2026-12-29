@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// 끝없는 배고픔의 화면: 경험치 막대, 가진 선물과 방패, 선물 고르기. 스토리 모드에서는 꺼져 있다.
+// 끝없는 배고픔의 화면: 경험치 막대, 가진 선물과 방패, 선물 고르기, 새 라운드 알림. 스토리 모드에서는 꺼져 있다.
 // TODO(임시): 시험용이라 있는 그림(UiArt)으로만 그린다. 모드를 만들기로 하면 HTML 시안부터 다시 정한다.
 // 보여 주기만 한다. 규칙은 EndlessRun이, 고른 뒤의 일은 PlaytestRun이 맡는다.
 public class EndlessView : MonoBehaviour
@@ -17,11 +17,19 @@ public class EndlessView : MonoBehaviour
     private static readonly Color EmptyColor = new Color(0.12f, 0.08f, 0.04f, 0.75f);
     private const float PaperWidth = 440f;
     private const float Margin = 28f;
-    private const float GiftsTop = 114f;
+    private const float StatusHeight = 106f;
+    private static readonly Vector2 GiftsAt = new Vector2(-20f, -86f);   // 조리대 오른쪽의 빈자리 (화면 오른쪽 가운데가 0). 오른쪽 위는 손님의 말풍선이 쓴다
+    private const float GiftsPadding = 18f;
+    private const int GiftColumns = 2;
     private static readonly Vector2 CardSize = new Vector2(430f, 400f);
     private const float CardStep = 460f;
     private const int MostShields = 3;
     private const float NoticeSeconds = 1.6f;
+    private const float CapSize = 128f;      // 손을 올리는 키 하나. Enter는 넓다
+    private const float EnterWidth = 210f;
+    private const float CapGap = 26f;
+    private const float QuoteDrop = -46f;    // 줄의 맨 위에 붙는 글자라 키캡 가운데로 내린다
+    private static readonly Color ReadyColor = new Color(0.56f, 0.82f, 0.42f);
 
     private PlaytestRun run;
     private Font font;
@@ -32,7 +40,8 @@ public class EndlessView : MonoBehaviour
     private RectTransform warmth;
     private GameObject warmthBar;
     private Text levelText;
-    private Text giftsText;
+    private RectTransform giftsPaper;
+    private readonly Text[] giftTexts = new Text[GiftColumns];
     private RectTransform paper;
     private readonly List<Image> shields = new List<Image>();
     private Text noticeText;
@@ -41,6 +50,12 @@ public class EndlessView : MonoBehaviour
     private int shownBroken;
     private EndlessRun shown;
 
+    private GameObject announce;
+    private Text roundName;
+    private Text roundText;
+    private RectTransform hand;
+    private EndlessRound handRound;   // 지금 놓아 둔 키들이 어느 라운드의 것인가
+    private readonly List<(Key key, Image cap, Text finger)> caps = new List<(Key, Image, Text)>();
     private GameObject chooser;
     private Text title;
     private Text note;
@@ -56,6 +71,7 @@ public class EndlessView : MonoBehaviour
         view.font = font;
         view.art = art;
         view.BuildStatus();
+        view.BuildAnnounce();
         view.BuildChooser();
         return view;
     }
@@ -107,12 +123,22 @@ public class EndlessView : MonoBehaviour
         experience = NewBar("Experience", -62f, 24f, ExperienceColor, out _);
         warmth = NewBar("Warmth", -92f, 14f, WarmColor, out warmthBar);
 
-        giftsText = NewText(paper.transform, "Gifts", Vector2.zero, new Vector2(PaperWidth - Margin * 2f, 40f), 27, Ink, TextAnchor.UpperLeft);
-        Pin(giftsText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Margin, -GiftsTop));
-        giftsText.lineSpacing = 1.1f;
+        this.paper.sizeDelta = new Vector2(PaperWidth, StatusHeight);
 
-        noticeText = NewText(status.transform, "Notice", Vector2.zero, new Vector2(PaperWidth, 120f), 29, Color.white, TextAnchor.UpperCenter);
+        Image gifts = UiArt.NewPicture(status.transform, "Gifts", Vector2.zero, new Vector2(PaperWidth, 100f), art.Tag);
+        gifts.type = Image.Type.Sliced;
+        giftsPaper = gifts.rectTransform;
+        Pin(giftsPaper, new Vector2(1f, 0.5f), Vector2.one, GiftsAt);
+        float column = (PaperWidth - Margin * 2f) / GiftColumns;
+        for (int i = 0; i < GiftColumns; i++)
+        {
+            giftTexts[i] = NewText(gifts.transform, "Column", Vector2.zero, new Vector2(column, 40f), 27, Ink, TextAnchor.UpperLeft);
+            Pin(giftTexts[i].rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Margin + column * i, -GiftsPadding));
+        }
+
+        noticeText = NewText(status.transform, "Notice", Vector2.zero, new Vector2(PaperWidth, 120f), 29, Color.white, TextAnchor.LowerCenter);
         noticeText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        Pin(noticeText.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0f), GiftsAt + Vector2.up * 12f);
         Outline(noticeText);
     }
 
@@ -126,6 +152,56 @@ public class EndlessView : MonoBehaviour
         fill.rectTransform.offsetMin = Vector2.one * 3f;
         fill.rectTransform.offsetMax = Vector2.one * -3f;
         return fill.rectTransform;
+    }
+
+    // 새 라운드의 이름과 쓸 키 (시안 Docs/UI/라운드주문_시안.html)
+    private void BuildAnnounce()
+    {
+        Image dim = TempUi.CreateImage(transform, "Announce", Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.6f));
+        Stretch(dim.rectTransform);
+        announce = dim.gameObject;
+        roundName = NewText(dim.transform, "Name", new Vector2(0f, 230f), new Vector2(1500f, 110f), 88, new Color(1f, 0.86f, 0.5f), TextAnchor.MiddleCenter);
+        roundText = NewText(dim.transform, "Text", new Vector2(0f, 60f), new Vector2(1600f, 200f), 46, Color.white, TextAnchor.MiddleCenter);
+        roundText.lineSpacing = 1.2f;
+        Outline(roundName);
+        Outline(roundText);
+        hand = (RectTransform)new GameObject("Hand", typeof(RectTransform)).transform;
+        hand.SetParent(dim.transform, false);
+        hand.anchoredPosition = new Vector2(0f, -95f);
+    }
+
+    // 손을 올리는 라운드: 누를 키를 검지부터 한 줄로 놓고, 누른 키는 초록으로 칠한다.
+    private void DrawHand(EndlessRound round)
+    {
+        if (round != handRound)
+        {
+            handRound = round;
+            foreach (var old in caps)
+                Destroy(old.cap.gameObject);
+            caps.Clear();
+            float width(Key key) => key == Key.Enter ? EnterWidth : CapSize;
+            float x = -(round.HandKeys.Sum(width) + CapGap * (round.HandKeys.Count - 1)) / 2f;
+            foreach (Key key in round.HandKeys)
+            {
+                Image cap = TempUi.CreateImage(hand, "Cap", new Vector2(x + width(key) / 2f, 0f), new Vector2(width(key), CapSize), Color.white);
+                UiArt.Slice(cap, art.Key);
+                x += width(key) + CapGap;
+                bool enter = key == Key.Enter;
+                Text label = NewText(cap.transform, "Key", new Vector2(0f, key == Key.Quote ? QuoteDrop : 6f), cap.rectTransform.sizeDelta, enter ? 46 : 64, Ink, TextAnchor.MiddleCenter);
+                label.text = enter ? "Enter" : TypingKeyLayout.Label(key);
+                label.alignByGeometry = true;
+                if (!enter)
+                    label.fontSize = Mathf.RoundToInt(64 * TypingKeyLayout.LabelScale(key));
+                Text finger = NewText(cap.transform, "Finger", new Vector2(0f, -CapSize / 2f - 34f), new Vector2(EnterWidth, 44f), 34, Color.white, TextAnchor.MiddleCenter);
+                Outline(finger);
+                caps.Add((key, cap, finger));
+            }
+        }
+        for (int i = 0; i < caps.Count; i++)
+        {
+            caps[i].cap.color = run.IsReady(caps[i].key) ? ReadyColor : Color.white;
+            caps[i].finger.text = GameText.Get($"finger.{i + 1}");
+        }
     }
 
     private void BuildChooser()
@@ -186,8 +262,9 @@ public class EndlessView : MonoBehaviour
     {
         EndlessRun endless = run.Endless;
         bool playing = endless != null && run.State == PlaytestState.Playing && !run.IsPaused;
-        status.SetActive(playing);
+        status.SetActive(playing && endless.Rules.GivesGifts);
         chooser.SetActive(playing && endless.Choosing);
+        announce.SetActive(playing && run.Announcing);
         if (!playing)
             return;
 
@@ -198,6 +275,9 @@ public class EndlessView : MonoBehaviour
             shownBroken = endless.ShieldsBroken;
             noticeUntil = 0f;
         }
+        roundName.text = GameText.Get(endless.Rules.GivesGifts ? $"round.{endless.Round.Id}.name" : $"button.{endless.Rules.Id}");
+        roundText.text = GameText.Get($"round.{endless.Round.Id}.text");
+        DrawHand(endless.Round);
         levelText.text = GameText.Get("endless.level", endless.Level);
         DrawGifts(endless);
         if (endless.ShieldsBroken > shownBroken)
@@ -212,13 +292,11 @@ public class EndlessView : MonoBehaviour
 
     private void DrawGifts(EndlessRun endless)
     {
-        var lines = new StringBuilder();
-        foreach (GiftKind kind in endless.Owned)
-            lines.Append(lines.Length > 0 ? "\n" : "").Append(EndlessRun.NameOf(kind)).Append("  <b>").Append(endless.LevelOf(kind)).Append("</b>");
-        giftsText.text = lines.ToString();
-        float height = endless.Owned.Count > 0 ? GiftsTop + giftsText.preferredHeight + 24f : 106f;
-        paper.sizeDelta = new Vector2(PaperWidth, height);
-        Pin(noticeText.rectTransform, Vector2.one, Vector2.one, new Vector2(-20f, -26f - height - 12f));
+        giftsPaper.gameObject.SetActive(endless.Owned.Count > 0);
+        for (int i = 0; i < GiftColumns; i++)
+            giftTexts[i].text = string.Join("\n", endless.Owned.Where((_, index) => index % GiftColumns == i)
+                                                               .Select(kind => $"{EndlessRun.NameOf(kind)}  <b>{endless.LevelOf(kind)}</b>"));
+        giftsPaper.sizeDelta = new Vector2(PaperWidth, giftTexts[0].preferredHeight + GiftsPadding * 2f);
     }
 
     private void DrawOffer(EndlessRun endless)
@@ -256,13 +334,13 @@ public class EndlessView : MonoBehaviour
         warmthBar.SetActive(endless.LevelOf(GiftKind.WhileWarm) > 0);
         Fill(warmth, endless.Warmth);
         int shieldLevel = endless.LevelOf(GiftKind.ComboShield);
-        float most = shieldLevel > 0 ? run.Rules.Endless.Gift(GiftKind.ComboShield).At(shieldLevel).power : 0f;
+        float most = shieldLevel > 0 ? endless.Rules.Gift(GiftKind.ComboShield).At(shieldLevel).power : 0f;
         for (int i = 0; i < shields.Count; i++)
         {
             shields[i].enabled = i < most;
             shields[i].color = i < endless.Shields ? ShieldColor : EmptyColor;
         }
-        noticeText.enabled = Time.time < noticeUntil && !endless.Choosing;
+        noticeText.enabled = Time.time < noticeUntil && !endless.Choosing && !run.Announcing;
     }
 
     private static void Fill(RectTransform bar, float amount) => bar.anchorMax = new Vector2(amount, 1f);

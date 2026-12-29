@@ -39,7 +39,7 @@ public class SandwichBoard : MonoBehaviour
     // 플레이어 도마: 다음에 보낼 샌드위치 하나에만 쓰고 비운다.
     public Vector3? SendTo { get; set; }        // packTarget 대신 날아갈 곳 (4라운드: 경주하는 동물, 튜토리얼: 화면 밖)
     public bool SlideOut { get; set; }         // 날리지 않고 조리대 위를 미끄러뜨려 보낸다 (튜토리얼)
-    public System.Action TookOff { get; set; }     // 날아가기 시작할 때 부른다
+    public System.Action<SandwichModel> TookOff { get; set; }     // 날아가기 시작할 때 부른다
     public System.Action<SandwichModel> Delivered { get; set; }   // 다 날아갔을 때 부른다. 받은 쪽이 맡지 않으면(Holder) 모형은 사라진다
     public HerbSauceLook.Sauce Sauce { get; set; } // 덮기 전에 뿌릴 약초 소스 (4라운드)
 
@@ -158,7 +158,7 @@ public class SandwichBoard : MonoBehaviour
         Vector3 slide = transform.TransformVector(sendOffset);
         target = SendTo ?? target;
         System.Action<SandwichModel> delivered = Delivered;
-        System.Action tookOff = TookOff;
+        System.Action<SandwichModel> tookOff = TookOff;
         bool slideOut = SlideOut;
         SendTo = null;
         SlideOut = false;

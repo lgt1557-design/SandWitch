@@ -29,11 +29,13 @@ public class PlaytestRecord
     public float Fullness { get; }        // 그때의 만족 게이지 0~1 (이 샌드위치를 먹이기 전)
     public BugCase Bug { get; }           // 이 조리대에서 뽑힌 벌레. 없는 라운드면 None
     public bool Chased { get; }           // 내쫓았나
+    public string EndlessRound { get; }   // 끝없는 배고픔의 어느 라운드인가. 스토리면 빈칸
 
     public PlaytestRecord(int round, int binCount, int attempt, bool practice, int stage, int orderInRound,
                           ZoneWork work, TypingGrade grade, int streak, float keysPerMinute, float accuracy, int score, float pace, int paceStage, float fullness,
-                          BugCase bug, bool chased)
+                          BugCase bug, bool chased, string endlessRound)
     {
+        EndlessRound = endlessRound;
         Round = round;
         BinCount = binCount;
         Attempt = attempt;
@@ -41,7 +43,7 @@ public class PlaytestRecord
         Stage = stage;
         OrderInRound = orderInRound;
         Zone = work.Zone;
-        Recipe = work.Sandwich.Recipe.DisplayName;
+        Recipe = NameOf(work.Sandwich.Order, work.Zone);
         RequiredKeys = work.RequiredKeys;
         PressedKeys = work.PressedKeys;
         WrongKeys = work.WrongKeys;
@@ -61,8 +63,18 @@ public class PlaytestRecord
         Chased = chased;
     }
 
+    // 라운드 주문(그림·연타·Shift·양손)은 레시피와 상관없이 만들어지므로 그 주문의 이름을 적는다
+    private static string NameOf(SandwichOrder order, ZoneType zone) => order.Shape.Stage switch
+    {
+        OrderShape.PictureStage => $"Picture {order.Shape.PictureIn(zone).DisplayName}",
+        OrderShape.BurstStage => "Burst",
+        OrderShape.ThickStage => "Thick",
+        OrderShape.DuoStage => "Duo",
+        _ => order.Recipe.DisplayName
+    };
+
     public const string CsvHeader =
-        "round,bins,attempt,practice,stage,order,zone,recipe,required,pressed,wrong,backspace,lostStars,verdict,seconds,kpm,accuracy,score,pace,paceStage,grade,streak,fullness,bug,chased";
+        "round,bins,attempt,practice,stage,order,zone,recipe,required,pressed,wrong,backspace,lostStars,verdict,seconds,kpm,accuracy,score,pace,paceStage,grade,streak,fullness,bug,chased,endlessRound";
 
     public string ToCsv() => string.Join(",",
         Round, BinCount, Attempt, Practice ? 1 : 0, Stage, OrderInRound, Zone, Recipe, RequiredKeys, PressedKeys, WrongKeys, Backspaces,
@@ -70,5 +82,5 @@ public class PlaytestRecord
         KeysPerMinute.ToString("F0", CultureInfo.InvariantCulture),
         Accuracy.ToString("F2", CultureInfo.InvariantCulture), Score,
         Pace.ToString("F1", CultureInfo.InvariantCulture), PaceStage, Grade, Streak,
-        Fullness.ToString("F2", CultureInfo.InvariantCulture), Bug, Chased ? 1 : 0);
+        Fullness.ToString("F2", CultureInfo.InvariantCulture), Bug, Chased ? 1 : 0, EndlessRound);
 }

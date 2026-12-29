@@ -251,11 +251,11 @@ public class WitchView : MonoBehaviour
         foam.color = new Color(1f, 1f, 1f, 0.75f);
 
         // 소화가 빨라지는 자리의 눈금
-        foreach (float step in run.Rules.Witch.DigestSteps)
+        for (int i = 0; i < run.Rules.Witch.DigestSteps.Length; i++)
         {
-            float y = LiquidBottom + LiquidHeight * step;
-            TempUi.CreateImage(bottle, "Step", new Vector2(24f, y), new Vector2(20f, 6f), inkColor);
-            TempUi.CreateImage(bottle, "Step", new Vector2(24f, y), new Vector2(16f, 2.5f), markColor);
+            Image mark = TempUi.CreateImage(bottle, "Step", Vector2.zero, new Vector2(20f, 6f), inkColor);
+            TempUi.CreateImage(mark.transform, "Face", Vector2.zero, new Vector2(16f, 2.5f), markColor);
+            stepMarks.Add(mark.rectTransform);
         }
         UiArt.NewPicture(bottle, "Front", middle, BottleSize, art.BottleFront);
         UiArt.NewPicture(bottle, "Full", new Vector2(SideX, LiquidBottom + LiquidHeight), Vector2.one * SideWidth, art.FaceHappy);
@@ -263,6 +263,8 @@ public class WitchView : MonoBehaviour
         for (int i = 0; i < chevrons.Length; i++)
             chevrons[i] = UiArt.NewPicture(bottle, "Digest", new Vector2(SideX, 0f), new Vector2(32f, 24f), art.Chevron);
     }
+
+    private readonly List<RectTransform> stepMarks = new List<RectTransform>();
 
     // 주문서만 보고 있어도 게이지가 보이게 병과 시간을 주문서 왼쪽에 둔다. 주문서처럼 화면 맨 위에 맞춘다. (구현 중 결정 2026-12-28)
     private void PlaceGauge()
@@ -305,7 +307,9 @@ public class WitchView : MonoBehaviour
         float drift = Mathf.Repeat(Time.time * 22f, WaveLength);
         wave.rectTransform.anchoredPosition = foam.rectTransform.anchoredPosition = new Vector2(drift, 0f);
 
-        WitchHungerNumbers numbers = run.Rules.Witch;
+        WitchHungerNumbers numbers = run.WitchNumbers;
+        for (int i = 0; i < stepMarks.Count && i < numbers.DigestSteps.Length; i++)
+            stepMarks[i].anchoredPosition = new Vector2(24f, LiquidBottom + LiquidHeight * numbers.DigestSteps[i]);   // 모드마다 다르다
         int speed = asleep || effect == Herb.Sleepy ? 1 : numbers.StepOf(fullness) + (effect == Herb.Zippy ? 2 : 1);
         speed = Mathf.Min(speed, MaxChevrons);
         for (int i = 0; i < bubbles.Length; i++)

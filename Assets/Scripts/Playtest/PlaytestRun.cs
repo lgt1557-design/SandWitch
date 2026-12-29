@@ -164,7 +164,15 @@ public class PlaytestRun : MonoBehaviour
     public TicketBug Bug { get; private set; }   // 지금 조리대의 주문서에 붙은 벌레. 벌레가 없는 라운드면 null
     public WitchTalk Talk { get; private set; }   // 지금 하는 대화. 대화하는 화면(Talking)이 아니면 null
     public EndlessRun Endless { get; private set; }   // 끝없는 배고픔의 경험치와 선물. 스토리 모드와 제목 화면이면 null
+    public OrderGuest Guest { get; private set; }       // 끝없는 배고픔: 지금 주문을 한 손님. 주문이 없는 사이에는 null
+    public OrderGuest LastGuest { get; private set; }   // 마지막에 완성한 샌드위치를 주문한 손님
+    public WitchHungerNumbers WitchNumbers => Endless?.Rules.OwnWitch ?? rules.Witch;   // 지금 모드의 게이지 수치
     public bool Choosing => Endless != null && Endless.Choosing;   // 선물을 고르는 중. 시간과 타이핑이 멈춘다
+    public bool Announcing { get; private set; }     // 끝없는 배고픔: 새 라운드의 이름과 쓸 키를 알리는 중. 시간과 타이핑이 멈춘다
+    private float announceUntil;
+    private int announceFrame;
+    private readonly HashSet<Key> readyKeys = new HashSet<Key>();   // 손을 올리는 라운드: 알리는 동안 누른 키
+    public bool IsReady(Key key) => readyKeys.Contains(key);
     public bool StartsInForest => Endless != null || RoundIndex > 0;   // 방이 숲으로 바뀌는 것은 스토리의 1라운드뿐이다
     public static bool EndlessOpen => Application.isEditor || Debug.isDebugBuild;   // TODO(임시): 시험용이라 공모전 빌드에는 보이지 않는다
     public PlaytestRound Round => Endless != null ? Endless.Stage.Rule : rules.Rounds[RoundIndex];
@@ -188,7 +196,7 @@ public class PlaytestRun : MonoBehaviour
         zoneFile = new PlaytestFile("zones", PlaytestRecord.CsvHeader);
         keyFile = new PlaytestFile("keys", PlaytestKeyLog.CsvHeader);
         roundFile = new PlaytestFile("rounds", "round,bins,attempt,result,seconds,fullness,sandwiches,score,keysPerSecond,keys,wrong,backspace,lostStars,digest,penalty,bugs,chased,toTurtle,toHare,naps,plain,sleepy,zippy");
-        endlessFile = new PlaytestFile("endless", "try,result,seconds,level,bins,sandwiches,score,keysPerSecond,keys,wrong,backspace,lostStars,shieldsBroken,gifts");
+        endlessFile = new PlaytestFile("endless", "try,result,seconds,level,bins,sandwiches,score,keysPerSecond,keys,wrong,backspace,lostStars,shieldsBroken,gifts,rounds,mode");
         controller.ClaimKey = PickHerb;
         controller.BlockMistake = BlockMistake;
         controller.KeyJudged += OnKeyJudged;
@@ -197,12 +205,12 @@ public class PlaytestRun : MonoBehaviour
         controller.ZoneSubmitted += OnZoneSubmitted;
         line.SandwichCompleted += OnSandwichCompleted;
         typingInput.EnterPressed += OnEnter;
+        typingInput.KeyPressed += OnKeyPressed;
         openingSeen = PlayerPrefs.GetInt(OpeningKey, 0) > 0;
         typingInput.enabled = true;   // 매장이 없으므로 처음부터 켠다. 화면이 떠 있는 동안 재료 키는 조리하는 손이 무시한다
 
         // 시작하자마자 조리대 작업 화면 (구현 중 결정 2026-12-21). 첫 번째 칸 수의 통을 미리 놓아 둔다.
-        prepTable.ApplyLayout(ZoneType.Meat, rules.Levels[0].MeatBins);
-        prepTable.ApplyLayout(ZoneType.Vegetable, rules.Levels[0].VegetableBins);
+        FillBins();
         ShowCounter(ZoneType.Meat);
         if (music != null && startTrack != null)
             music.StartWith(startTrack);
@@ -281,6 +289,7 @@ public class PlaytestRun : MonoBehaviour
         {
             typingInput.BackspacePressed -= OnBackspace;
             typingInput.EnterPressed -= OnEnter;
+            typingInput.KeyPressed -= OnKeyPressed;
         }
     }
 
@@ -291,6 +300,8 @@ public class PlaytestRun : MonoBehaviour
             ShowCounter(controller.CurrentZone);
         if (lessonRead)
             FinishLesson();
+        if (Announcing && Time.time >= announceUntil)
+            FinishAnnounce();
         if (State == PlaytestState.Playing && Race != null && lessons.Count == 0)
             FollowRace();
         if (State == PlaytestState.Fainting && StateSeconds >= rules.FaintSeconds)
@@ -363,7 +374,7 @@ public class PlaytestRun : MonoBehaviour
         RecordQuit();
         if (Endless != null)
         {
-            StartEndless();
+            StartMode(Endless.Rules);
             return;
         }
         if (FreeChoice)
@@ -494,7 +505,7 @@ public class PlaytestRun : MonoBehaviour
     {
         keyOf.Clear();
         newKeys.Clear();
-        List<Key> open = TypingKeyLayout.OpenOrder(Level.BinCount);
+        IReadOnlyList<Key> open = Level.Keys;
         foreach (IReadOnlyList<IngredientData> bins in new[] { Level.MeatBins, Level.VegetableBins })
             for (int i = 0; i < bins.Count; i++)
                 keyOf[bins[i]] = open[i];
@@ -528,6 +539,9 @@ public class PlaytestRun : MonoBehaviour
                 // 앞 주문을 끝낸 Enter나 치던 손으로 안내를 못 보고 넘어가지 않게 잠깐 기다린다
                 lessonRead = !IsPaused && LessonSeconds >= rules.ResultHoldSeconds;
                 break;
+            case PlaytestState.Playing when Announcing:
+                PlaceFinger(Key.Enter);
+                break;
             case PlaytestState.Playing when InScene && !IsPaused:
                 Race.SkipScene();   // 다음 Update가 이어서 한다
                 break;
@@ -540,7 +554,7 @@ public class PlaytestRun : MonoBehaviour
                 break;
             case PlaytestState.Finished when ResultShown:
                 if (Endless != null)
-                    StartEndless();
+                    StartMode(Endless.Rules);
                 else if (Cleared)
                     StartTalk($"win{RoundNumber}", FreeChoice ? () => SetState(PlaytestState.ChooseBins) : () => LeaveGame(PlaytestState.Thanks));
                 else
@@ -635,7 +649,7 @@ public class PlaytestRun : MonoBehaviour
         Array.Clear(roundHerbs, 0, roundHerbs.Length);
         roundNaps = 0;
         Witch = null;   // DigestRate가 앞 판의 지난 시간을 읽지 않게
-        Witch = tutorial ? null : new WitchHunger(rules.Witch, DigestRate, endless: Round.Race || Endless != null, sleeps: Round.Race);
+        Witch = tutorial ? null : new WitchHunger(WitchNumbers, DigestRate, endless: Round.Race || Endless != null, sleeps: Round.Race);
         pace.StartRound();
         if (TypingMeter.Active != null)
             TypingMeter.Active.Clear();   // 앞 라운드의 타수가 섞이지 않게
@@ -653,7 +667,10 @@ public class PlaytestRun : MonoBehaviour
     {
         SetState(PlaytestState.Playing);
         controller.EnterZone(ZoneType.Meat);
-        BeginOrders();
+        if (Endless != null)
+            EnterRound(rules.WarmupOrders);
+        else
+            BeginOrders();
     }
 
     // 라운드 안내가 있으면 첫 주문은 안내가 끝난 뒤에 나온다. 벌레는 주문서가 있어야 보여 줄 수 있어 첫 주문 뒤에 알려 준다.
@@ -729,7 +746,10 @@ public class PlaytestRun : MonoBehaviour
     {
         lessons.Clear();
         lessonRead = false;
+        Announcing = false;
         controller.HandsOff = false;
+        controller.WaitsForFirstKey = false;
+        controller.ThickOpen = false;
     }
 
     private static PlaytestGuide LessonOf(int stage) => stage switch
@@ -767,14 +787,17 @@ public class PlaytestRun : MonoBehaviour
     // ---------- 끝없는 배고픔 (시험용) ----------
 
     // 제목 화면의 버튼, 지고 난 뒤의 Enter, 설정창의 다시 하기. 언제나 처음부터다. 스토리의 이어 하기는 건드리지 않는다.
-    public void StartEndless()
+    public void StartEndless() => StartMode(rules.Endless);
+    public void StartSprint() => StartMode(rules.Sprint);
+
+    private void StartMode(EndlessRules mode)
     {
         if (State != PlaytestState.Title && Endless == null)
             return;
         // 안내는 띄우지 않는다: 스토리를 해 본 사람이 하고, 새 어려움은 선물 화면에 적힌다. 스토리로 돌아가면 StartGame이 다시 정한다
         learned.UnionWith((PlaytestGuide[])Enum.GetValues(typeof(PlaytestGuide)));
         pace.Reset();
-        Endless = new EndlessRun(rules.Endless);
+        Endless = new EndlessRun(mode);
         endlessTries++;
         LevelIndex = Endless.Round.Bins;
         PlanKeys();
@@ -797,8 +820,63 @@ public class PlaytestRun : MonoBehaviour
             Changed?.Invoke();
             return true;
         }
-        OpenBins();
         return false;
+    }
+
+    // 샌드위치 하나를 끝냈다(선물까지 골랐다). 라운드의 시간이 다 됐으면 라운드를 바꾸고, 아니면 다음 주문.
+    private void Proceed()
+    {
+        if (Endless == null || !Endless.RoundOver)
+        {
+            NextOrder();
+            return;
+        }
+        Endless.NextRound();
+        EnterRound(0);
+    }
+
+    // 끝없는 배고픔의 새 라운드: 라운드가 정하는 것(칸, 주문의 종류, Shift)을 여기서 한 번에 바꾸고, 이름과 쓸 키를 알린다. 첫 주문은 알림이 끝나면 나온다.
+    // 만들던 샌드위치가 없을 때만 부른다. 게이지·콤보·레벨·선물은 이어진다.
+    private void EnterRound(int warmupOrders)
+    {
+        OpenBins();
+        controller.ThickOpen = Endless.Round.HasThick;
+        stageOrder.Clear();   // 앞 라운드의 주문이 남으면 이 라운드에 없는 그림을 찾게 된다
+        AddStages(warmupOrders);
+        stageIndex = -1;
+        Announcing = true;
+        announceFrame = Time.frameCount;
+        readyKeys.Clear();
+        announceUntil = Endless.Round.HandKeys.Count > 0 ? float.PositiveInfinity : Time.time + Endless.Rules.AnnounceSeconds;
+        controller.HandsOff = true;
+        PauseMeter();
+        Changed?.Invoke();
+    }
+
+    private void OnKeyPressed(Key key)
+    {
+        if (Announcing)
+            PlaceFinger(key);
+    }
+
+    // 손을 올리는 라운드: 정해진 키를 한 번씩 다 눌러야 시작한다. 앞 샌드위치를 보낸 Enter는 세지 않는다.
+    private void PlaceFinger(Key key)
+    {
+        if (IsPaused || Time.frameCount == announceFrame || !Endless.Round.HandKeys.Contains(key) || !readyKeys.Add(key))
+            return;
+        controller.Knock(key);
+        if (readyKeys.Count == Endless.Round.HandKeys.Count)
+            announceUntil = Time.time + Endless.Rules.ReadySeconds;
+        Changed?.Invoke();
+    }
+
+    private void FinishAnnounce()
+    {
+        Announcing = false;
+        controller.HandsOff = false;
+        controller.WaitsForFirstKey = true;
+        PauseMeter();
+        NextOrder();
     }
 
     private const float GiftHoldSeconds = 0.5f;   // 치던 손이 잘못 고르지 않게
@@ -811,7 +889,7 @@ public class PlaytestRun : MonoBehaviour
         if (OfferGift())
             return;   // 한 번에 두 레벨이 올랐다
         controller.EnterZone(ZoneType.Meat);
-        NextOrder();
+        Proceed();
         PauseMeter();
     }
 
@@ -822,8 +900,13 @@ public class PlaytestRun : MonoBehaviour
             return;
         LevelIndex = Endless.Round.Bins;
         PlanKeys();
-        prepTable.ApplyLayout(ZoneType.Meat, Level.MeatBins);
-        prepTable.ApplyLayout(ZoneType.Vegetable, Level.VegetableBins);
+        FillBins();
+    }
+
+    private void FillBins()
+    {
+        prepTable.ApplyLayout(ZoneType.Meat, Level.MeatBins, Level.Keys);
+        prepTable.ApplyLayout(ZoneType.Vegetable, Level.VegetableBins, Level.Keys);
     }
 
     private bool BlockMistake(Key key)
@@ -925,12 +1008,12 @@ public class PlaytestRun : MonoBehaviour
     private void ClearCounter(int index)
     {
         LevelIndex = index;
+        Guest = LastGuest = null;
         ClearLessons();
         controller.LeaveZone();   // 하는 중에 다시 시작할 수도 있다(Retry)
         controller.StartNewDay();
         line.StartNewDay();
-        prepTable.ApplyLayout(ZoneType.Meat, Level.MeatBins);
-        prepTable.ApplyLayout(ZoneType.Vegetable, Level.VegetableBins);
+        FillBins();
         ShowCounter(ZoneType.Meat);
     }
 
@@ -952,9 +1035,9 @@ public class PlaytestRun : MonoBehaviour
                                                 : Level.Menu[UnityEngine.Random.Range(0, Level.Menu.Count)];
         OrderShape shape = Stage > OrderShape.SpecialStage ? roundOrders.Make(Stage, Endless.Round, keyOf, keyPlan)
                                                            : OrderShape.Make(Stage, recipe, OpenIngredients, rules.StageNumbers, keyPlan);
-        controller.ThickOpen = Endless != null && Endless.Round.HasThick;
         keyLog.StartZone(Time.time);
         Endless?.StartSandwich();
+        Guest = Endless != null ? Endless.Rules.GuestFor(shape.Stage) : null;
         OrderNumber++;
         line.TryAddOrder(recipe, Array.Empty<IngredientData>(), null, out _, shape);
         Teach(LessonOf(shape.Stage));
@@ -1019,7 +1102,7 @@ public class PlaytestRun : MonoBehaviour
         roundKeys += work.RightKeys;
         roundSeconds += work.Seconds;
         roundLostStars += work.LostGroups;
-        int points = rules.ZonePointsOf(work);
+        int points = Mathf.RoundToInt(rules.ZonePointsOf(work) * (Endless != null ? Endless.Round.ScoreRate : 1f));
         pace.Add(points);
         if (Endless != null && work.Verdict == TypingVerdict.Great)
             Endless.CountCombo(controller.Combo.Combo);
@@ -1029,7 +1112,8 @@ public class PlaytestRun : MonoBehaviour
                                         work, controller.LastGrade, controller.Combo.Combo,
                                         meter != null ? meter.KeysPerMinute : -1f, meter != null ? meter.Accuracy : -1f,
                                         points, pace.Average, pace.Stage, Witch != null ? Witch.Fullness : 0f,
-                                        Bug == null ? BugCase.None : Bug.Case, Bug != null && Bug.Chased);
+                                        Bug == null ? BugCase.None : Bug.Case, Bug != null && Bug.Chased,
+                                        Endless != null ? Endless.Round.Id : "");
         records.Add(record);
         Debug.Log($"[플레이테스트] {record.ToCsv()}");
         zoneFile.Append(new[] { record.ToCsv() });
@@ -1052,6 +1136,8 @@ public class PlaytestRun : MonoBehaviour
             Endless.Earn(LastScore + Mathf.Max(0f, LastScore - Witch.Room));   // 게이지에서 넘친 점수도 버리지 않는다
         }
         RoundScore += LastScore;
+        LastGuest = Guest;
+        Guest = null;
         Serve();
         if (LastBite)
         {
@@ -1068,7 +1154,7 @@ public class PlaytestRun : MonoBehaviour
             return;
         }
         if (!OfferGift())
-            NextOrder();
+            Proceed();
     }
 
     private void NextOrder()
@@ -1084,7 +1170,9 @@ public class PlaytestRun : MonoBehaviour
     // 조리대를 새로 맡을 때마다 벌레를 새로 뽑는다.
     private void UpdateBug()
     {
-        WorkSession session = !InTutorial && Round.Bugs && controller.IsInZone ? controller.CurrentStation.Session : null;
+        // 끝없는 배고픔에서는 벌레를 데려오는 손님이 왔을 때만 온다
+        float chance = Endless != null ? Guest?.BugChance ?? 0f : Round.BugChance;
+        WorkSession session = !InTutorial && chance > 0f && controller.IsInZone ? controller.CurrentStation.Session : null;
         if (session == null)
         {
             Bug = null;
@@ -1092,7 +1180,8 @@ public class PlaytestRun : MonoBehaviour
         }
         if (Bug == null || Bug.Session != session)
         {
-            Bug = new TicketBug(rules.Bug, session, Round.BugChance, keyOnly: session.Order.InOrder && Stage == 2);
+            // 끝없는 배고픔에서는 키만 가린다. 개수를 가리면 답을 알 수 없어 추측하게 된다 (끝없는_배고픔_초안)
+            Bug = new TicketBug(rules.Bug, session, chance, keyOnly: Endless != null || (session.Order.InOrder && Stage == 2));
             if (Bug.Appeared)
                 roundBugs++;
             return;
@@ -1121,7 +1210,7 @@ public class PlaytestRun : MonoBehaviour
             // 스토리의 승률과 섞이지 않게 파일을 따로 쓴다
             string line = string.Join(",", Attempt, result, F(Elapsed, "F1"), Endless.Level, Level.BinCount, SandwichesFed, RoundScore,
                                       F(roundSeconds > 0f ? roundKeys / roundSeconds : 0f, "F2"), roundPressed, roundWrong, roundBackspaces, roundLostStars,
-                                      Endless.ShieldsBroken, Endless);
+                                      Endless.ShieldsBroken, Endless, Endless.RoundCount, Endless.Rules.Id);
             endlessFile.Append(new[] { line });
             Debug.Log($"[플레이테스트] 끝없는 배고픔 끝: {line}");
             return;
@@ -1196,7 +1285,7 @@ public class PlaytestRun : MonoBehaviour
     private bool MusicOn => State is not (PlaytestState.Thanks or PlaytestState.Naming or PlaytestState.Fainting or PlaytestState.Talking);
 
     // 지금 만들고 있나. 화면이나 안내를 읽거나 장면을 보는 동안은 아니다. 시간·소화·벌레와 타수 재기는 이때만 흐른다.
-    private bool Working => State == PlaytestState.Playing && !InScene && !LastBite && !Choosing && lessons.Count == 0;
+    private bool Working => State == PlaytestState.Playing && !InScene && !LastBite && !Choosing && !Announcing && lessons.Count == 0;
 
     private void PauseMeter()
     {
