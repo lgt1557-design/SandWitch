@@ -343,6 +343,30 @@ prep.no_money,돈이 모자라요,Not enough money
 shop.door.open,가게 열기,Open shop
 shop.door.close,마감하기,Close shop
 shop.door.closing,마감 중,Closing
+shop.order.new,새 주문이 들어와요!,A new kind of order!
+shop.order.go,<b>Enter</b>를 눌러 가게 열기,Press <b>Enter</b> to open the shop
+shop.order.next,<b>Enter</b>를 눌러 다음,Press <b>Enter</b> for the next one
+shop.order.basic.title,기본 주문,Basic order
+shop.order.basic.text,그림 하나에 키를 한 번씩 누르세요,Press the key once for each picture
+shop.order.basic.detail,순서는 상관없어요. 다 넣으면 Enter,Any order is fine. Press Enter when done
+shop.order.mixed.title,뒤섞인 순서,Mixed order
+shop.order.mixed.text,왼쪽에서 오른쪽으로 하나씩 넣으세요,"Go from left to right, one by one"
+shop.order.mixed.detail,화살표가 다음에 넣을 재료를 알려 줘요,The arrow shows what comes next
+shop.order.picture.title,그림 주문,Picture order
+shop.order.picture.text,조리대에 그려진 선을 따라 차례대로 치세요,Follow the line on the counter from key to key
+shop.order.picture.detail,그림을 좋아하는 다람쥐 화가가 시켜요,The squirrel painter loves these
+shop.order.extra.title,추가 재료,Extra ingredients
+shop.order.extra.text,<color=#9fd86b>+추가</color>는 원래 메뉴에 더 넣는 재료예요,<color=#9fd86b>+Extra</color> is added to the usual recipe
+shop.order.extra.detail,Enter를 누르기 전에 한 줄씩 확인하세요,Check every line before you press Enter
+shop.order.burst.title,연타 주문,Loads of one thing
+shop.order.burst.text,한 재료를 듬뿍 넣으세요. 같은 키를 빠르게!,Pile up one ingredient. Tap the same key fast!
+shop.order.burst.detail,주문서의 숫자가 남은 개수예요,The number on the order is how many are left
+shop.order.thick.title,두툼한 샌드위치,Thick sandwich
+shop.order.thick.text,노란 <b>Shift</b>가 붙은 재료는 Shift를 누른 채 치세요,Hold <b>Shift</b> for the ones marked with a yellow Shift
+shop.order.thick.detail,나머지 재료는 Shift를 떼고 치세요,Let go of Shift for the rest
+shop.order.special.title,스페셜,Special
+shop.order.special.text,메뉴에 없는 깜짝 샌드위치예요,A surprise sandwich that is not on the menu
+shop.order.special.detail,매번 다르니 잘 읽어 보세요,Read it well. Every one is different
 shop.receipt.title,{0}일째 영업 끝,Day {0} is over
 shop.receipt.orders,들어온 주문 {0}개,Orders in: {0}
 shop.receipt.lost,놓친 손님 {0}명,Guests lost: {0}

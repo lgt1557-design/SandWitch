@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // 점심 영업의 규칙표. 게임 중에 안 바뀐다. (Docs/가게_초안.md)
@@ -35,9 +36,22 @@ public class LunchRules : ScriptableObject
     [SerializeField, Range(0f, 1f)] private float urgentPatience = 0.35f;  // TODO(임시)
     [Tooltip("손님이 떠난 바로 뒤, 치던 손이 다음 주문에 없는 키를 눌러도 흘려보내는 시간(초)")]
     [SerializeField, Min(0f)] private float forgiveSeconds = 0.6f; // TODO(임시)
-    [Tooltip("주문의 종류마다 찾아오는 손님. 맡은 손님이 없는 종류는 아래의 기본 손님이 온다")]
+    [Tooltip("주문의 종류마다 찾아오는 손님. 맡은 손님이 없는 종류는 아래의 기본 손님이 온다. 기본 손님에도 적힌 종류는 돌아가며 온다")]
     [SerializeField] private List<OrderGuest> guests = new List<OrderGuest>();
-    [SerializeField] private OrderGuest regular = new OrderGuest("regular", 0f);
+    [SerializeField] private OrderGuest regular = new OrderGuest("regular", 0f, 0);
+
+    [Header("새 주문")]
+    [Tooltip("번 돈에 따라 늘어나는 주문. 금액이 작은 것부터 적는다. 섞이는 비율은 위의 orders를 따른다")]
+    [SerializeField] private List<OrderUnlock> unlocks = new List<OrderUnlock>   // TODO(임시): 금액. 보통 손이 하루 60실버쯤 번다는 모의 계산으로 이틀에 하나쯤
+    {
+        new OrderUnlock("basic", 0, 0, "QWE"),
+        new OrderUnlock("mixed", 2, 12000, "QEQWE"),
+        new OrderUnlock("picture", 5, 24000, "ZAWEFVCXZ"),
+        new OrderUnlock("extra", 3, 36000, "QWER"),
+        new OrderUnlock("burst", 6, 48000, "WWWWWWWW"),
+        new OrderUnlock("thick", 7, 60000, "WE"),
+        new OrderUnlock("special", 4, 72000, "RADFW"),
+    };
 
     [Header("재료 준비")]
     [Tooltip("덩어리 하나를 써는 시간(초). 그동안 주인공은 다른 일을 못 한다")]
@@ -75,5 +89,12 @@ public class LunchRules : ScriptableObject
     public int BreadPrice => breadPrice;
     public int ChunkPriceOf(IngredientData item) => LunchLedger.Tidy((float)item.Price * slicesPerChunk * chunkPriceRate / priceUnit);
     public OrderGuest Regular => regular;
-    public OrderGuest GuestFor(int stage) => guests.Find(guest => guest.Orders(stage)) ?? regular;
+    // 지금까지 이만큼 벌었으면 들어오는 주문. 열린 차례대로
+    public IEnumerable<OrderUnlock> UnlockedBy(int totalEarned) => unlocks.Where(unlock => unlock.Earned <= totalEarned).OrderBy(unlock => unlock.Earned);
+
+    public OrderGuest GuestFor(int stage)
+    {
+        List<OrderGuest> who = guests.Append(regular).Where(guest => guest.Orders(stage)).ToList();
+        return who.Count > 0 ? who[Random.Range(0, who.Count)] : regular;
+    }
 }

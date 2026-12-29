@@ -26,10 +26,10 @@ public class GuestQueue
         this.seatCount = Mathf.Min(seatCount, rules.MaxGuests);
     }
 
-    // 문을 연다. 첫 손님은 바로 온다. stock: 손님은 여기 있는 재료로만 시킨다
-    public void OpenDoor(LunchStock stock)
+    // 문을 연다. 첫 손님은 바로 온다. stock: 손님은 여기 있는 재료로만 시킨다. open: 들어오는 주문
+    public void OpenDoor(LunchStock stock, IEnumerable<OrderUnlock> open)
     {
-        orders = new LunchOrders(rules, stock);
+        orders = new LunchOrders(rules, stock, open);
         doorOpen = true;
         Welcome();
     }

@@ -823,6 +823,71 @@ MonoBehaviour:
   m_EffectColor: {r: 0.1, g: 0.05, b: 0.03, a: 0.95}
   m_EffectDistance: {x: 2, y: -2}
   m_UseGraphicAlpha: 1
+--- !u!1 &192582626
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 192582627}
+  - component: {fileID: 192582628}
+  m_Layer: 0
+  m_Name: OrderGuideView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &192582627
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 192582626}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &192582628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 192582626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f145bc6cf86b80f42b5a026212f3f187, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrderGuideView
+  day: {fileID: 1868614934}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
+  shadeColor: {r: 0.063, g: 0.039, b: 0.016, a: 0.9}
+  titleColor: {r: 1, g: 0.878, b: 0.541, a: 1}
+  textColor: {r: 1, g: 1, b: 1, a: 1}
+  detailColor: {r: 0.945, g: 0.894, b: 0.784, a: 1}
+  keyColor: {r: 0.957, g: 0.902, b: 0.769, a: 1}
+  doneColor: {r: 0.94, g: 0.75, b: 0.42, a: 1}
+  pressColor: {r: 1, g: 0.85, b: 0.3, a: 1}
+  keyInkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
+  keySize: 88
+  keyGap: 12
+  rowShift: 24
+  pressScale: 0.88
+  stepSeconds: 0.38
+  restSeconds: 0.9
 --- !u!1 &209629660
 GameObject:
   m_ObjectHideFlags: 0
@@ -1018,6 +1083,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopDoorButton
   run: {fileID: 1868614933}
+  day: {fileID: 1868614934}
   board: {fileID: 1962811438}
   market: {fileID: 76506896}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
@@ -2460,6 +2526,7 @@ RectTransform:
   - {fileID: 1045651766}
   - {fileID: 139483322}
   - {fileID: 879295435}
+  - {fileID: 192582627}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -7245,6 +7312,7 @@ MonoBehaviour:
   items:
   - {fileID: 11400000, guid: 9a24fb65fa4eee74ea35c325119e7443, type: 2}
   shopSeconds: 0.5
+  guideSeconds: 0.8
 --- !u!1 &1869895377
 GameObject:
   m_ObjectHideFlags: 0

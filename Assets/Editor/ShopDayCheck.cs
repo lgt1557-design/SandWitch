@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -32,6 +33,21 @@ public static class ShopDayCheck
             progress.StartNextDay(VillageDay.Start);
         Expect(progress.Day == 8 && progress.Today == Weekday.Monday, "일주일 뒤는 같은 요일이다");
 
+        var rules = AssetDatabase.LoadAssetAtPath<LunchRules>("Assets/_Project/Data/Lunch/LunchRules.asset");
+        string Opened(int earned) => string.Join(" ", rules.UnlockedBy(earned).Select(unlock => unlock.Id));
+        Expect(Opened(0) == "basic", "처음에는 기본 주문만 들어온다");
+        Expect(rules.UnlockedBy(int.MaxValue).Select(unlock => unlock.Stage).OrderBy(stage => stage)
+                    .SequenceEqual(Enumerable.Range(0, rules.Orders.OrdersByStage.Count).Where(kind => rules.Orders.OrdersByStage[kind] > 0)), "끝에는 모든 종류가 들어온다");
+        foreach (OrderUnlock unlock in rules.UnlockedBy(int.MaxValue).Skip(1))
+            Expect(!Opened(unlock.Earned - 1).Contains(unlock.Id) && Opened(unlock.Earned).Contains(unlock.Id), $"{unlock.Id}은 정한 금액에 닿을 때 열린다");
+        foreach (OrderUnlock unlock in rules.UnlockedBy(int.MaxValue))
+            foreach (string part in new[] { "title", "text", "detail" })
+                Expect(GameText.Get($"shop.order.{unlock.Id}.{part}") != $"shop.order.{unlock.Id}.{part}", $"{unlock.Id}의 안내 글이 있다");
+        var earner = new ShopProgress(0);
+        earner.Earn(500);
+        earner.TrySpend(300);
+        Expect(earner.Money == 200 && earner.TotalEarned == 500, "돈을 써도 번 돈의 합은 줄지 않는다");
+
         string folder = Path.Combine(Path.GetTempPath(), "ShopDayCheck-" + Guid.NewGuid().ToString("N"));
         try
         {
@@ -45,9 +61,11 @@ public static class ShopDayCheck
             Expect(loaded.Minute == VillageDay.Start && !loaded.HasTraded, "옛 저장은 문을 열기 전 아침에서 시작한다");
             loaded.Pass(300f);
             loaded.FinishTrading();
+            loaded.Earn(100);
+            loaded.Learn("basic");
             Expect(file.TrySave(loaded, out _), "저장한다");
             ShopProgress again = file.Load(out _);
-            Expect(again.Money == 4321 && again.Minute == VillageDay.Start + 300 && again.HasTraded, "다시 읽어도 돈과 시각이 같고, 그날은 또 열 수 없다");
+            Expect(again.Money == 4421 && again.TotalEarned == 4421 && again.Knows("basic") && !again.Knows("mixed") && again.Minute == VillageDay.Start + 300 && again.HasTraded, "다시 읽어도 돈과 시각이 같고, 그날은 또 열 수 없다");
         }
         finally
         {

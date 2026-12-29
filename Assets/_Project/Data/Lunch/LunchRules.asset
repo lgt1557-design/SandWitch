@@ -86,6 +86,42 @@ MonoBehaviour:
     art: {fileID: 21300000, guid: 6321e903064bcc341b7e9f5485791ad5, type: 3}
   regular:
     id: regular
-    stages: 
+    stages: 00000000
     bugChance: 0
     art: {fileID: 21300000, guid: 675ba868a03d5cc40ae61b8978580337, type: 3}
+  unlocks:
+  - id: basic
+    stage: 0
+    earned: 0
+    demo: QWE
+  - id: mixed
+    stage: 2
+    earned: 12000
+    demo: QEQWE
+  - id: picture
+    stage: 5
+    earned: 24000
+    demo: ZAWEFVCXZ
+  - id: extra
+    stage: 3
+    earned: 36000
+    demo: QWER
+  - id: burst
+    stage: 6
+    earned: 48000
+    demo: WWWWWWWW
+  - id: thick
+    stage: 7
+    earned: 60000
+    demo: WE
+  - id: special
+    stage: 4
+    earned: 72000
+    demo: RADFW
+  sliceSeconds: 4
+  slicesPerChunk: 30
+  lowSlices: 20
+  chunkPriceRate: 0.33333334
+  firstChunks: 1
+  firstSlices: 30
+  breadPrice: 10

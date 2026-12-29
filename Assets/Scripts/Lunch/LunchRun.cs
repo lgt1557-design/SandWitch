@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -27,6 +28,7 @@ public class LunchRun : MonoBehaviour
     public bool AtCounter { get; private set; }   // 조리대 앞에 서 있나. 떨어져 있어도 손님은 오고 인내심은 닳는다
     public LunchRules Rules => rules;
     public LunchStock Stock { get; private set; }     // 가게의 재료. ShopDay가 아침마다 준다
+    public IReadOnlyList<OrderUnlock> OpenOrders { get; private set; }   // 오늘 들어오는 주문. ShopDay가 아침마다 준다
     public bool IsPreparing { get; private set; }     // 오늘 문을 열기 전. 걸어 다니며 재료를 준비한다
     public bool IsEvening { get; private set; }       // 정산까지 마친 뒤. 하루에 한 번만 열므로 준비하거나 잘 수 있을 뿐이다
     public bool IsWorking => IsPreparing || IsOpen || IsEvening;   // 걸어 다닐 수 있는 동안. 정산과 상점이 아니다
@@ -56,7 +58,6 @@ public class LunchRun : MonoBehaviour
         PlaytestLevel level = rules.Level;
         prepTable.ApplyLayout(ZoneType.Meat, level.MeatBins, level.Keys);
         prepTable.ApplyLayout(ZoneType.Vegetable, level.VegetableBins, level.Keys);
-        controller.ThickOpen = rules.Orders.HasThick;
         controller.EraseWrongOnly = true;
         controller.ClaimKey = IsMeantForLost;
         controller.ZoneSubmitted += CountKeys;
@@ -92,17 +93,19 @@ public class LunchRun : MonoBehaviour
             controller.EnterZone(ZoneType.Meat);
     }
 
-    // 오늘 쓸 재료와 산 물건의 효과. 하루를 시작할 때마다 ShopDay가 알려 준다.
-    public void SetDay(LunchStock stock, float extraTip)
+    // 오늘 쓸 재료, 산 물건의 효과, 들어오는 주문. 하루를 시작할 때마다 ShopDay가 알려 준다.
+    public void SetDay(LunchStock stock, float extraTip, IReadOnlyList<OrderUnlock> openOrders)
     {
         if (Stock != null)
             Stock.Changed -= controller.RedrawGrid;
         Stock = stock;
         Stock.Changed += controller.RedrawGrid;
         ExtraTip = extraTip;
+        OpenOrders = openOrders;
+        controller.ThickOpen = openOrders.Any(unlock => unlock.Stage == OrderShape.ThickStage);
     }
 
-    // 다음 날 아침. 씬은 그대로 쓴다. 문은 플레이어가 연다 (ShopDoorButton).
+    // 다음 날 아침. 씬은 그대로 쓴다. 문은 플레이어가 연다 (ShopDay.OpenShop).
     public void StartMorning()
     {
         ResetDay();
@@ -123,12 +126,15 @@ public class LunchRun : MonoBehaviour
         IsEvening = true;
     }
 
+    // 문을 열기 전에 새 주문의 안내를 읽는다. 그동안 걷지 못하고 시계도 멈춘다.
+    public void StopPreparing() => IsPreparing = false;
+
     public void OpenShop()
     {
         IsPreparing = false;
         IsOpen = IsDoorOpen = true;
         controller.HandsOff = false;
-        Guests.OpenDoor(Stock);
+        Guests.OpenDoor(Stock, OpenOrders);
     }
 
     // 새 손님을 그만 받는다. 앉은 손님까지는 받는다.

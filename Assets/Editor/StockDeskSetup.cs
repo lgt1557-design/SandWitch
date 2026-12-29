@@ -120,11 +120,11 @@ public static class StockDeskSetup
 
         // 재료가 넉넉하면 물과 빵이 나오지 않고, 다 쓸 때까지 시켜도 있는 것보다 많이 시키지 않는다
         LunchStock plenty = StockOf(_ => 100000);
-        var orders = new LunchOrders(rules, plenty);
+        var orders = new LunchOrders(rules, plenty, rules.UnlockedBy(int.MaxValue));
         Expect(Enumerable.Range(0, Orders).All(_ => !orders.Next(0).IsBread), "재료가 넉넉하면 물과 빵을 시키지 않는다");
 
         LunchStock day = StockOf(_ => rules.FirstSlices);
-        orders = new LunchOrders(rules, day);
+        orders = new LunchOrders(rules, day, rules.UnlockedBy(int.MaxValue));
         List<LunchGuest> guests = Enumerable.Range(0, Orders).Select(_ => orders.Next(0)).ToList();
         int made = guests.TakeWhile(guest => !guest.IsBread).Count();
         Expect(items.All(item => day.FreeOf(item) >= 0), "있는 재료보다 많이 시키지 않는다");
@@ -134,7 +134,7 @@ public static class StockDeskSetup
         day.Release(first.Order.Amounts);
         Expect(day.FreeOf(first.Order.Amounts.Keys.First()) > before, "떠난 손님의 재료는 돌아온다");
 
-        orders = new LunchOrders(rules, StockOf(_ => 0));
+        orders = new LunchOrders(rules, StockOf(_ => 0), rules.UnlockedBy(int.MaxValue));
         Expect(orders.Next(0).IsBread, "썬 것이 없으면 물과 빵이다");
         Debug.Log($"[재료 검사] 틀림 {failed}개. 썬 것 {rules.FirstSlices}장씩이면 첫 물과 빵까지 주문 {made}개");
     }

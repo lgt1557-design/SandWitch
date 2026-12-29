@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 
 // 가게의 하루: 시계를 흘리고, 받은 돈을 가게의 돈에 더하고, 영업이 끝나면 저장하고 상점을 연다. 자면 다음 날 아침이 된다. Enter로 넘어가고 Space로 산다.
 // 시계는 걸어 다닐 수 있는 동안만 간다. 정산과 상점에서는 멈춘다. (Docs/가게_초안.md 8장)
+// 번 돈으로 새 주문이 열리면, 다음 날 문을 열 때 먼저 방법을 알려 준다.
 // 영업 안의 일은 LunchRun이, 돈과 날짜는 ShopProgress가, 파일은 ShopSaveFile이 맡는다.
 [DefaultExecutionOrder(20)]   // LunchRun이 첫날을 연 뒤에 듣는다
 public class ShopDay : MonoBehaviour, IVillageClock
@@ -23,6 +24,11 @@ public class ShopDay : MonoBehaviour, IVillageClock
     [Tooltip("상점이 열린 뒤 이만큼은 Enter를 듣지 않는다. 두 번 누른 Enter로 상점을 지나치지 않게")]
     [SerializeField, Min(0f)] private float shopSeconds = 0.5f;   // TODO(임시)
 
+    [Header("새 주문의 안내")]
+    [Tooltip("안내가 나온 뒤 이만큼은 Enter를 듣지 않는다. 읽기 전에 넘기지 않게")]
+    [SerializeField, Min(0f)] private float guideSeconds = 0.8f;   // TODO(임시)
+
+    private readonly Queue<OrderUnlock> guides = new Queue<OrderUnlock>();   // 문을 열기 전에 알려 줄 주문
     private ShopSaveFile file;
     private InputAction buyAction;
     private bool canSave = true;
@@ -35,7 +41,9 @@ public class ShopDay : MonoBehaviour, IVillageClock
     public float OversleptAt { get; private set; } = float.NegativeInfinity;   // 늦잠에서 깬 때(Time.time). 화면이 알린다
     public bool IsSettling { get; private set; }
     public bool IsShopping { get; private set; }
-    public bool CanGoOn => (IsSettling || IsShopping) && Time.time >= readyAt;
+    public OrderUnlock Guiding => guides.Count > 0 ? guides.Peek() : null;   // 지금 방법을 알려 주는 주문
+    public int GuidesLeft => guides.Count;
+    public bool CanGoOn => (IsSettling || IsShopping || Guiding != null) && Time.time >= readyAt;
     public IReadOnlyList<ShopItem> Items => items;
     public ShopItem NextToBuy => items.Find(item => !Progress.Owns(item.Id));
     public bool HasShop => NextToBuy != null;   // 다 샀으면 상점을 열지 않는다
@@ -78,7 +86,30 @@ public class ShopDay : MonoBehaviour, IVillageClock
     private void StartDay()
     {
         inUse = items.Where(item => Progress.Owns(item.Id)).ToList();
-        run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip));
+        run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip), run.Rules.UnlockedBy(Progress.TotalEarned).ToList());
+    }
+
+    // 가게를 연다. 처음 들어오는 주문이 있으면 방법부터 알려 준다.
+    public void OpenShop()
+    {
+        foreach (OrderUnlock unlock in run.OpenOrders.Where(unlock => !Progress.Knows(unlock.Id)))
+            guides.Enqueue(unlock);
+        if (Guiding == null)
+        {
+            run.OpenShop();
+            return;
+        }
+        run.StopPreparing();
+        readyAt = Time.time + guideSeconds;
+    }
+
+    // 안내 한 장을 읽었다. 알게 된 것은 정산 때 함께 저장된다: 영업하다가 끄면 다시 알려 준다.
+    private void FinishGuide()
+    {
+        Progress.Learn(guides.Dequeue().Id);
+        readyAt = Time.time + guideSeconds;
+        if (Guiding == null)
+            run.OpenShop();
     }
 
     private void Start()
@@ -147,6 +178,11 @@ public class ShopDay : MonoBehaviour, IVillageClock
     {
         if (!CanGoOn)
             return;
+        if (Guiding != null)
+        {
+            FinishGuide();
+            return;
+        }
         if (IsSettling && HasShop)
         {
             IsSettling = false;

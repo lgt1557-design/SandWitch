@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 다음 손님이 누구이고 무엇을 시킬지 정한다. 종류마다 정해진 개수를 섞어 한 묶음으로 내고, 다 쓰면 다시 섞는다.
+// 번 돈으로 열린 종류만 낸다 (OrderUnlock).
 // 손님은 가게에 있는 재료로만 시키고, 주문이 들어올 때 그만큼 맡아 둔다. 그래서 만들다가 재료가 떨어지는 일은 없다.
 // 뽑은 종류를 만들 수 없으면 다른 종류로, 아무것도 만들 수 없으면 물과 빵으로 바꾼다.
 public class LunchOrders
@@ -12,13 +13,15 @@ public class LunchOrders
 
     private readonly LunchRules rules;
     private readonly LunchStock stock;
+    private readonly List<int> kinds;   // 지금 들어오는 종류
     private readonly RoundOrders special = new RoundOrders();
     private readonly Dictionary<IngredientData, Key> keyOf = new Dictionary<IngredientData, Key>();
     private readonly KeyPlan keyPlan;   // 모든 키가 골고루 나오게 고른다. 꺼 두었으면 null
     private readonly Queue<int> stages = new Queue<int>();
 
-    public LunchOrders(LunchRules rules, LunchStock stock)
+    public LunchOrders(LunchRules rules, LunchStock stock, IEnumerable<OrderUnlock> open)
     {
+        kinds = open.Select(unlock => unlock.Stage).Where(kind => rules.Orders.OrdersByStage[kind] > 0).ToList();
         this.rules = rules;
         this.stock = stock;
         PlaytestLevel level = rules.Level;
@@ -33,11 +36,10 @@ public class LunchOrders
     public LunchGuest Next(int seat)
     {
         if (stages.Count == 0)
-            foreach (int kind in rules.Orders.OrdersByStage.SelectMany((count, kind) => Enumerable.Repeat(kind, count)).OrderBy(_ => Random.value))
+            foreach (int kind in kinds.SelectMany(kind => Enumerable.Repeat(kind, rules.Orders.OrdersByStage[kind])).OrderBy(_ => Random.value))
                 stages.Enqueue(kind);
         int wanted = stages.Dequeue();
-        IEnumerable<int> others = Enumerable.Range(0, rules.Orders.OrdersByStage.Count)
-                                            .Where(kind => kind != wanted && rules.Orders.OrdersByStage[kind] > 0).OrderBy(_ => Random.value);
+        IEnumerable<int> others = kinds.Where(kind => kind != wanted).OrderBy(_ => Random.value);
 
         foreach (int stage in others.Prepend(wanted))
         {

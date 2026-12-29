@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public class ShopDoorButton : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
+    [SerializeField] private ShopDay day;
     [SerializeField] private CuttingBoard board;
     [SerializeField] private IngredientMarket market;
     [SerializeField] private Font font;
@@ -49,6 +50,8 @@ public class ShopDoorButton : MonoBehaviour
 
     private void Update()
     {
+        if (!run.IsDoorOpen)
+            closableAt = Time.time + closeDelay;   // 안내를 읽고 나서 열릴 때도 있어서, 열린 때부터 센다
         Keyboard keyboard = Keyboard.current;
         if (HearsTab && keyboard != null && keyboard.tabKey.wasPressedThisFrame && !keyboard.altKey.isPressed)   // Alt+Tab은 창을 바꾸는 키다
             Press();
@@ -59,10 +62,7 @@ public class ShopDoorButton : MonoBehaviour
         if (!CanPress)
             return;
         if (run.IsPreparing)
-        {
-            run.OpenShop();
-            closableAt = Time.time + closeDelay;
-        }
+            day.OpenShop();
         else
             run.CloseDoor();
     }

@@ -8,12 +8,14 @@ public class ShopProgress
     private const int OldMoneyPerBronze = 10;   // 저장 버전 3까지의 돈
 
     private readonly List<string> ownedItems = new List<string>();
+    private readonly List<string> knownOrders = new List<string>();
 
     public int Day { get; private set; } = 1;   // 지금 며칠째. 자고 일어나면 다음 날이 된다
     public Weekday Today => (Weekday)(1 << (Day - 1) % 7);   // 첫날은 월요일
     public float Minute { get; private set; } = VillageDay.Start;   // 0시부터 지난 분. 새벽 1시는 25시로 센다
     public bool HasTraded { get; private set; }   // 오늘 영업을 마쳤다. 하루에 한 번만 연다
     public int Money { get; private set; }        // 브론즈 (Coins)
+    public int TotalEarned { get; private set; }  // 지금까지 번 돈. 써도 줄지 않는다. 새 주문이 이것으로 열린다
     public IReadOnlyList<string> OwnedItems => ownedItems;   // 산 물건의 id. 산 순서대로
     public LunchStock Stock { get; }           // 재료 덩어리와 썬 재료
 
@@ -31,7 +33,9 @@ public class ShopProgress
         Minute = Math.Clamp(data.minute, VillageDay.Start, VillageDay.End);
         HasTraded = data.traded;
         Money = data.version < 4 ? data.money / OldMoneyPerBronze : data.money;
+        TotalEarned = data.version < 5 ? Money : data.totalEarned;   // 옛 저장에는 적혀 있지 않아 가진 돈으로 어림한다
         ownedItems.AddRange(data.ownedItems);
+        knownOrders.AddRange(data.knownOrders);
         Stock = new LunchStock(data.stock);
     }
 
@@ -44,12 +48,23 @@ public class ShopProgress
             minute = Minute,
             traded = HasTraded,
             money = Money,
+            totalEarned = TotalEarned,
+            knownOrders = new List<string>(knownOrders),
             ownedItems = new List<string>(ownedItems),
             stock = Stock.ToSaveData(),
         };
     }
 
     public bool Owns(string itemId) => ownedItems.Contains(itemId);
+
+    // 만드는 방법을 이미 알려 준 주문인가 (OrderUnlock의 id)
+    public bool Knows(string orderId) => knownOrders.Contains(orderId);
+
+    public void Learn(string orderId)
+    {
+        if (!Knows(orderId))
+            knownOrders.Add(orderId);
+    }
 
     // 시계가 간다. 하루의 끝(새벽 3시)에서 멈춘다.
     public void Pass(float minutes) => Minute = Math.Min(VillageDay.End, Minute + minutes);
@@ -70,6 +85,7 @@ public class ShopProgress
         if (amount < 0)
             throw new ArgumentOutOfRangeException(nameof(amount));
         Money += amount;
+        TotalEarned += amount;
     }
 
     // 재료처럼 여러 번 사는 것에 쓴다. 모자라면 아무것도 바꾸지 않고 false.
