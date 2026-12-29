@@ -31,6 +31,7 @@ MonoBehaviour:
   faceHappy: {fileID: 21300000, guid: 10f2eaf5829aac244b7473a5efdb0835, type: 3}
   faceHungry: {fileID: 21300000, guid: 559d032b7b4b74f49846bd9875706a4e, type: 3}
   chevron: {fileID: 21300000, guid: 140ccf69ac0bdd64688983dc8400b77d, type: 3}
+  cloudBubble: {fileID: 21300000, guid: 40635a77551698ac948c5acd3266d71c, type: 3}
   coinGold: {fileID: 21300000, guid: 2a4687bc7f5911b46bc50e20f17b2a16, type: 3}
   coinSilver: {fileID: 21300000, guid: 9bc493cd3731e9c49b7624c443b349d2, type: 3}
   coinBronze: {fileID: 21300000, guid: 72e30b95d48fd9e428b20e31d05be94e, type: 3}

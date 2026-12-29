@@ -37,6 +37,10 @@ public class UiArt : ScriptableObject
     [SerializeField] private Sprite faceHungry;
     [SerializeField] private Sprite chevron;
 
+    [Header("말풍선 (Docs/UI/만들기/구름말풍선_build.js)")]
+    [Tooltip("구름 모양. 아래로 작은 구름 두 개가 이어진다")]
+    [SerializeField] private Sprite cloudBubble;
+
     [Header("동전 (Docs/UI/동전_시안.html 1번)")]
     [SerializeField] private Sprite coinGold;
     [SerializeField] private Sprite coinSilver;
@@ -61,6 +65,7 @@ public class UiArt : ScriptableObject
     public Sprite FaceHappy => faceHappy;
     public Sprite FaceHungry => faceHungry;
     public Sprite Chevron => chevron;
+    public Sprite CloudBubble => cloudBubble;
     public Sprite CoinOf(Coin coin) => coin == Coin.Gold ? coinGold : coin == Coin.Silver ? coinSilver : coinBronze;
 
     public static readonly Vector2 ClipSize = new Vector2(32f, 46f);
