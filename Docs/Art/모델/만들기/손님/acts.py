@@ -5,12 +5,15 @@ HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(
 from mathutils import Matrix, Vector
 from poser import Body, BASE
 A=sys.argv[sys.argv.index('--')+1:]; out,fbx=A[:2]; still=len(A)>2
-BENCH,BACK=.455,.26      # 긴 의자의 앉는 높이, 발 디딘 자리에서 의자 가운데까지 (m)
+SIZE=1.5                 # 게임에서 캐릭터를 키우는 배율(2026-12-30 사용자가 정함: 가구는 옛 주인공 1.7m에 맞아서 캐릭터를 키운다)
+BENCH,BACK=.42/SIZE,.16  # 모델에서 잰 의자의 앉는 높이(키우면 0.42m), 발 디딘 자리에서 의자 가운데까지(키우면 0.24m. 더 앞에 서면 몸이 탁자에 파묻힌다)
 bpy.context.preferences.filepaths.save_version=0
 rig=bpy.data.objects['Rig_Guest']; mesh=next(o for o in bpy.data.objects if o.type=='MESH'); body=Body(rig,mesh); pb=rig.pose.bones; sc=bpy.context.scene; sc.render.fps=30; up=bpy.context.view_layer.update; rig.animation_data_create()
 if still:
     with bpy.data.libraries.load(os.path.join(os.path.dirname(os.path.abspath(out)),'Farmer.blend')) as (a,b): b.actions=list(a.actions)
     for x in b.actions: x.use_fake_user=True
+else:
+    for x in list(bpy.data.actions): bpy.data.actions.remove(x)     # 이미 동작이 있는 파일에서 다시 만들 때 이름이 겹치지 않게
 ease=lambda t:(lambda t:t*t*(3-2*t))(min(1,max(0,t))); wave=lambda t,c=1,p=0: math.sin(2*math.pi*(t*c+p))
 def add(p,**d):
     q=dict(p)
