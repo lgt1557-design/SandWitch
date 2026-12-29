@@ -24,7 +24,8 @@ public enum SkillPickResult
 }
 
 // 스킬 트리의 값과 효과의 크기. BattleRules 안에 들어 있어 Inspector에서 바꾼다.
-// TODO(임시): 모두 게임데이터 4장의 초안 값. 플레이 테스트로 정한다.
+// 뿌리를 끝까지 키우면 공격 스킬이 처음의 두 배쯤 되게 맞췄다. 이유는 게임데이터 4.2.
+// TODO(임시): 플레이 테스트로 정한다.
 [Serializable]
 public class SkillTreeRules
 {
@@ -37,16 +38,16 @@ public class SkillTreeRules
     [Min(0)] public int branchRootLevel = 2;
 
     [Header("모래 칼날 (스킬1)")]
-    [Min(0)] public int bladeDamagePerLevel = 4;
-    [Tooltip("최고 레벨에서 줄어드는 기력")]
-    [Min(0)] public int bladeMaxLevelDiscount = 5;
+    [Min(0)] public int bladeDamagePerLevel = 3;
+    [Tooltip("최고 레벨에서 줄어드는 기력. 스킬1은 기력이 10뿐이라 5만 줄여도 두 배로 세진다")]
+    [Min(0)] public int bladeMaxLevelDiscount = 0;
     [Tooltip("방패 깨기: 막는 적에게도 들어가는 피해의 비율")]
     [Range(0f, 1f)] public float shieldBreakRatio = 0.5f;
 
     [Header("모래 망치 (스킬2)")]
     [Min(0)] public int hammerDamagePerLevel = 6;
-    [Tooltip("잇는 망치: 바로 이어 넣은 망치가 덜 쓰는 기력")]
-    [Min(0)] public int hammerChainDiscount = 5;
+    [Tooltip("잇는 망치: 바로 이어 넣은 망치가 덜 쓰는 기력. 5면 한 명만 맞혀도 스킬1과 같아져 고를 이유가 없어진다")]
+    [Min(0)] public int hammerChainDiscount = 3;
 
     [Tooltip("할인을 모두 받아도 공격 스킬은 이만큼은 쓴다. 0이 되면 적이 멈춘 채 끝없이 때릴 수 있다")]
     [Min(1)] public int minAttackCost = 5;

@@ -44,6 +44,7 @@ public class BattleController : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetTree() => sharedTree = null;
 
+    public BattleRules Rules => rules;
     public SkillTree Tree => sharedTree;
     public bool IsTreeOpen { get; private set; }   // 스킬 트리 화면. 열려 있는 동안 전투의 시간이 흐르지 않는다
     private bool winHandled;       // 이긴 포인트를 이미 줬다

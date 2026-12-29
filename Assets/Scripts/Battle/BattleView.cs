@@ -11,6 +11,8 @@ using UnityEngine.UI;
 public class BattleView : MonoBehaviour
 {
     [SerializeField] private BattleController controller;
+    [Tooltip("스킬 트리 화면의 글꼴 (Jua-Regular). 비우면 Unity 기본 글꼴")]
+    [SerializeField] private Font font;
 
     [Header("배치")]
     [Tooltip("전장 중심에서 적 자리까지")]
@@ -62,7 +64,7 @@ public class BattleView : MonoBehaviour
     private void Awake()
     {
         BuildStaticParts();
-        SkillTreeView.Create(GetComponentInParent<Canvas>().rootCanvas.transform, controller);
+        SkillTreeView.Create(GetComponentInParent<Canvas>().rootCanvas.transform, controller, controller.Rules.skillTree, font);
         controller.BattleStarted += OnBattleStarted;
         controller.EnterRejected += ShakeCommand;
     }
