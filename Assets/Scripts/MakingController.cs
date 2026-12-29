@@ -73,6 +73,8 @@ public class MakingController : MonoBehaviour
 
     // 켜면 Shift를 누른 채 친 재료가 두툼하게 들어간다. 끄면 Shift는 아무 일도 하지 않는다. (끝없는 배고픔의 왼손 연주)
     public bool ThickOpen { get; set; }
+    // 줄지 않는 통(무한)에 적을 글. 비우면 아무것도 적지 않는다. (가게의 남은 재료)
+    public Func<IngredientData, string> AmountText { get; set; }
     public bool HoldingThick => ThickOpen && TypingInput.ShiftHeld;   // 지금 치면 두툼하게 들어가나
 
     private bool justBlocked;   // 방패가 막은 바로 뒤. 버릇대로 친 Backspace가 멀쩡한 재료를 지우지 않게 한 번 넘긴다
@@ -130,7 +132,7 @@ public class MakingController : MonoBehaviour
         refillAction.Disable();
     }
 
-    private void RedrawGrid() => gridIsOld = true;   // 언어가 바뀌면 통의 재료 이름을 다시 쓴다
+    public void RedrawGrid() => gridIsOld = true;   // 언어나 남은 재료가 바뀌면 통의 글을 다시 쓴다
 
     private void OnDestroy()
     {
@@ -412,7 +414,7 @@ public class MakingController : MonoBehaviour
         foreach (Key key in TypingKeyLayout.AllKeys)
         {
             if (zone.TryGetBin(key, out IngredientBin bin) && bin.HasIngredient)
-                currentGrid.SetCell(key, GameText.Name(bin.Ingredient.DisplayName), true, bin.IsInfinite ? "" : bin.Remaining.ToString());
+                currentGrid.SetCell(key, GameText.Name(bin.Ingredient.DisplayName), true, bin.IsInfinite ? AmountText?.Invoke(bin.Ingredient) ?? "" : bin.Remaining.ToString());
             else
                 currentGrid.SetCell(key, "", zone.TryGetBin(key, out _));
         }

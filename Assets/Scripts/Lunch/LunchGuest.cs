@@ -10,8 +10,9 @@ public class LunchGuest
 
     public OrderGuest Who { get; }
     public int Seat { get; }    // 몇 번째 테이블에 앉나
-    public SandwichRecipe Recipe { get; }
-    public OrderShape Order { get; }
+    public SandwichRecipe Recipe { get; }   // 물과 빵이면 비어 있다
+    public OrderShape Order { get; }        // 위와 같음
+    public bool IsBread => Order == null;   // 재료가 없어서 물과 빵을 받는다. 만들 것이 없고 팁도 없다
     public int Price { get; }   // 주문대로 만들었을 때 내는 돈. 팁은 따로
     public bool IsMade { get; private set; }     // 샌드위치가 다 만들어졌다. 이때부터는 지쳐도 떠나지 않고 팁만 준다
     public float Right { get; private set; }     // 주문대로 만든 비율(0~1)

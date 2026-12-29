@@ -19,12 +19,15 @@ public enum ZoneType
 [CreateAssetMenu(fileName = "NewIngredient", menuName = "Sandwich/Ingredient")]
 public class IngredientData : ScriptableObject
 {
+    [Tooltip("저장에 적는 이름. 한번 정하면 바꾸지 않는다. 비우면 에셋 이름")]
+    [SerializeField] private string id = "";
     [SerializeField] private string displayName;
     [SerializeField] private IngredientCategory category; 
     [SerializeField] private Sprite icon;
     [SerializeField] private int price;
     [SerializeField] private int unitsPerbin = 30;
 
+    public string Id => string.IsNullOrEmpty(id) ? name : id;
     public string DisplayName => displayName;
     public IngredientCategory Category => category;
     public Sprite Icon => icon;
