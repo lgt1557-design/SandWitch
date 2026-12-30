@@ -48,4 +48,15 @@ elif JOB[0] == '손질대':      # 여섯을 한 줄에. 가게 바와 손님 �
     shopprop('GuestTable', -5.6, -1.7); shopprop('Bar', 2.6, -1.5); person('Witch', -3.1, -2.0)
     cam((.2, 11.6, -11.6), 45, 0, 32); shot(f'{OUTD}/손질대_나란히.png')
     for i, k in enumerate(K): cam((-4.6+4.6*i, 3.7, -3.0), 38, 0, 34); shot(f'{OUTD}/손질대_{k}.png')
+elif JOB[0] == '확정':      # 저장한 게임용 파일을 다시 읽어 자리 1과 바 옆에 놓는다
+    def game(f, x, z, area):
+        L = [o for o in bring_in(f'Env/{area}/Prop_{f}.fbx') if o.type == 'MESH']; bpy.context.view_layer.update(); P = [o.matrix_world @ v.co for o in L for v in o.data.vertices]
+        print('RESULT 크기', f, [o.name for o in L], 'x %.2f~%.2f 높이 %.2f~%.2f 앞뒤(z) %.2f~%.2f' % (-max(p.x for p in P), -min(p.x for p in P), min(p.z for p in P), max(p.z for p in P), -max(p.y for p in P), -min(p.y for p in P)))
+        for o in L:
+            n = o.data.materials[0].name.split('.')[0][2:]; o.data.materials[0] = toonmat(n, tex(f'Env/{area}/T_{n}_Color.png'), 0); outline(o, LINE); o.matrix_world = Matrix.Translation(U(x, 0, z)) @ o.matrix_world
+    if JOB[1] == '마을':
+        for a in (('Env_VillageGround',), ('Prop_ShopFront', -4.2, 5), ('Prop_Well', .4, -.6), ('Prop_HouseL', -12.8, 6), ('Prop_HouseR', 14, 6), ('Prop_Bench', -6.9, 4.2), ('Prop_LampPost', -11.6, 2.6), ('Prop_LampPost', 10.5, 4.5), ('Prop_Forge', -9.75, -2.3), ('Prop_FlowerCart', 7.4, -2.9), ('Prop_TipJar', 4.3, 4.15)): place(*a)
+        lift('TipJar', .91); game('VegShop', 2.8, 4.2, 'Village'); game('MeatShop', 7.5, 4.2, 'Village'); person('Witch', 3.0, 1.4); ph = math.radians(55); cam((0, 27*math.sin(ph), 1.3-27*math.cos(ph)), 55, 0)
+    else: ground('B48A5A'); game('MeatPrep', -1.1, 1.2, 'Shop'); game('VegPrep', 1.1, 1.2, 'Shop'); shopprop('Bar', 0, -1.7); person('Witch', -2.8, .2); cam((0, 8.0, -7.0), 45, 0, 30)
+    shot(f'{OUTD}/확정_{JOB[1]}.png')
 print('RESULT 끝', ':'.join(JOB))
