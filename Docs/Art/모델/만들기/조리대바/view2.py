@@ -6,7 +6,11 @@ sys.path.insert(0, HB); import bar2, lamps as lp, split as sp
 from bpy_extras.object_utils import world_to_camera_view
 game('Env_Shop', -14, -18.3, skip=('Wall_Front', 'Signs', 'Wall_Mid', 'Pickup', 'Lamps')); game('Prop_ShopEntry', -14, -18.3)
 for x in (-17.2, -14.2, -11.2): game('Prop_GuestTable', x, -19.9); game('Prop_GuestTable', x, -23.3)
-put(sp.make(), '벽', 0, 0, 2048, vg.WOOD, line=.0105); game('Prop_MeatPrep', -12.6, -9.9, 90); game('Prop_VegPrep', -12.6, -7.7, 90); game('Prop_Bed', *rm.BED)
+for o in [q for q in bpy.data.objects if q.name.split('.')[0] in ('Wall_Left', 'Wall_Right', 'Wall_Back')]: bpy.data.objects.remove(o)      # 전의 3m 외벽 대신 낮은 벽
+if A2[2:3] == ['확인']:      # 저장한 게임용 벽과 바닥
+    bpy.data.objects.remove(next(o for o in bpy.data.objects if o.name.split('.')[0] == 'Floor_Hall')); game('Prop_ShopWalls', 0, 0); game('Prop_BackSplit', 0, 0)
+else: sp.low_floor(next(o for o in bpy.data.objects if o.name.split('.')[0] == 'Floor_Hall')); put(sp.make(runs=sp.OUTER), '외벽', 0, 0, 4096, vg.WOOD, line=.0105); put(sp.make(), '벽', 0, 0, 2048, vg.WOOD, line=.0105)
+game('Prop_MeatPrep', -12.6, -9.9, 90); game('Prop_VegPrep', -12.6, -7.7, 90); game('Prop_Bed', *rm.BED)
 AT = (-13.7, 0, -16.31); base = Matrix.Translation(U(*AT))
 def grab(path, f): 
     L = [o for o in bring_in(path) if o.type == 'MESH']; keep = [o for o in L if f(o.name.split('.')[0])]
@@ -18,7 +22,7 @@ if K2 == '지금':
     game('Prop_Bar', AT[0], AT[2]); game('Prop_BreadShelf', -21.37, -15, 90)
     for o in grab('Props/Counter_Vegetable/Prop_Counter_Vegetable.fbx', lambda n: True):
         show(o, o.name, 'Props/Counter_Vegetable/Prop_Counter_Vegetable_BaseColor.png' if o.name.startswith('Food') else 'Env/Shop/T_Shop_Counter_Color.png', .0065); o.matrix_world = base @ o.matrix_world
-elif A2[2:] == ['확인']:      # 저장한 게임용 파일을 게임 카메라로 찍는다
+elif A2[2:3] == ['확인']:      # 저장한 게임용 파일을 게임 카메라로 찍는다
     for o in grab('Env/Shop/Prop_CounterBar.fbx', lambda n: True):
         m = o.data.materials[0].name.split('.')[0]; show(o, m, f'Env/Shop/{m.replace("M_", "T_")}_Color.png' if m[0] == 'M' else f'Props/{m[5:]}/{m}_BaseColor.png', .0105 if m == 'M_Shop_CounterBar' else .006); o.matrix_world = base @ o.matrix_world
     K2 += '_게임'
@@ -91,4 +95,5 @@ def night(src, dst, hero):
         if R_m != 3.5: t = np.clip(np.hypot((X-v.x)*w/h, Y-v.y)/(rad*.16), 0, 1); px[..., :3] += ((1-t)**2*.5)[..., None]*np.array([1, .75, .4])      # 불꽃 둘레의 빛
     L /= np.maximum(1, L.max(2, keepdims=True)); px[..., :3] = np.clip(px[..., :3]*L, 0, 1); im.pixels.foreach_set(px.ravel()); im.filepath_raw = dst; im.file_format = 'PNG'; im.save()
 look(FRONT, f'바_낮_{K2}'); night(f'{OUTD}/바_낮_{K2}.png', f'{OUTD}/바_밤_{K2}.png', (-13.7, -15.1))
+look(BACK, f'바_뒤_{K2}')
 cam((-13.4, 7.2, -21.8), 50, 0, 38); shot(f'{OUTD}/바_가까이_{K2}.png'); print('RESULT 끝', K2)
