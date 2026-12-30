@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// 재료를 손질하는 모습: 주인공의 팔과 몸, 칼, 줄어드는 덩어리, 그릇에 쌓이는 조각, 소스를 따르는 병. 도마를 읽기만 한다.
+// 재료를 손질하는 모습: 주인공의 팔과 몸, 칼, 줄어드는 덩어리, 그릇에 쌓이는 조각, 소스를 따르는 병, 섞는 그릇. 도마를 읽기만 한다.
 // 동작은 시안(Docs/UI/만들기/손질느낌_동작.js)의 계산을 그대로 옮겼다. 애니메이션 파일 대신 도마의 진행으로 팔을 그때그때 놓아서 소리와 어긋나지 않는다.
 // 자리는 모두 손질 자리(Board_*)에서 잰다: x 오른손 쪽, y 바닥에서, z 손질대 쪽 (m). 주인공은 모형만 옮기고 충돌체는 그대로 둔다.
 public class PrepWorkView : MonoBehaviour
@@ -23,11 +23,14 @@ public class PrepWorkView : MonoBehaviour
     [SerializeField] private Mesh jar;
     [SerializeField] private Mesh jarCap;
     [SerializeField] private Mesh chunk;
+    [Tooltip("젓는 나무 숟가락. 쥐는 곳이 원점이고 아래(-y)로 뻗는다. 비우면 손만 돈다")]
+    [SerializeField] private Mesh spoon;
     [SerializeField] private Material cleaverMaterial;
     [SerializeField] private Material knifeMaterial;
     [Tooltip("흰 재질. 덩어리와 소스는 여기에 재료의 색을 입힌다")]
     [SerializeField] private Material plainMaterial;
     [SerializeField] private Color dishColor = new Color(0.86f, 0.82f, 0.72f);   // TODO(임시)
+    [SerializeField] private Color spoonColor = new Color(0.62f, 0.37f, 0.18f);
 
     [Header("움직임")]
     [Tooltip("써는 동안 모형이 비켜서는 곳. 오른손 앞에 재료가 와야 모자가 가리지 않는다")]
@@ -36,8 +39,15 @@ public class PrepWorkView : MonoBehaviour
     [Tooltip("팔이 짧아 상판까지 닿지 않을 때 늘이는 한도")]
     [SerializeField, Min(1f)] private float maxStretch = 1.4f;
 
+    [Header("젓기")]   // 자세는 사용자가 "온몸으로 크게"를 고름 (시안 Docs/UI/젓기_시안.html, 2026-12-30)
+    [Tooltip("치지 않을 때 저절로 도는 빠르기(도/초)")]
+    [SerializeField, Min(0f)] private float idleStirSpeed = 86f;
+    [Tooltip("친 만큼 따라 도는 가장 느린 빠르기(도/초). 한 번 치면 60도 돈다")]
+    [SerializeField, Min(1f)] private float stirSpeed = 344f;
+
     private const float Line = 1.11f, Cut = 0.04f, KnifeReach = 0.25f, Palm = 0.05f;   // 도마·재료·그릇의 줄, 칼이 닿는 x, 손잡이에서 날 가운데까지, 손목에서 손바닥까지
     private const float MeatTop = 0.985f, VegetableTop = 0.935f;                       // 도마의 높이
+    private const float SpoonReach = 0.3f;                                             // 숟가락의 쥐는 곳에서 소스에 닿는 머리까지
     private static readonly Vector3 DishAt = new Vector3(0.56f, 0.885f, Line);
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -69,10 +79,13 @@ public class PrepWorkView : MonoBehaviour
     private PrepKind kind;
     private IngredientData item;
     private float time;
+    private float stirred;            // 저은 각도. 위에서 보아 시계 방향이고 0이면 손이 왼쪽(A 쪽)에 있어 W를 치면 왼쪽 위로 간다
+    private float owed;               // 쳤는데 아직 덜 돈 각도
+    private int strokes;              // 여기까지 저은 횟수를 owed에 넣었다
 
     private readonly Dictionary<CuttingBoard, Transform> knives = new Dictionary<CuttingBoard, Transform>();
     private readonly List<MeshRenderer> slices = new List<MeshRenderer>();
-    private MeshRenderer chunkPart, bowlPart, fillPart, jarPart, capPart, streamPart;
+    private MeshRenderer chunkPart, bowlPart, fillPart, jarPart, capPart, streamPart, spoonPart;
     private MaterialPropertyBlock block;
 
     private void Awake()
@@ -90,6 +103,8 @@ public class PrepWorkView : MonoBehaviour
         jarPart = Part("Jar", jar, plainMaterial);
         capPart = Part("JarCap", jarCap, plainMaterial);
         streamPart = Part("Stream", chunk, plainMaterial);
+        spoonPart = Part("Spoon", spoon, plainMaterial);
+        Paint(spoonPart, spoonColor);
         Paint(bowlPart, dishColor);
         Paint(capPart, dishColor);
         for (int i = 0; i < PrepBeat.Hits(PrepKind.Vegetable).Length; i++)
@@ -134,6 +149,8 @@ public class PrepWorkView : MonoBehaviour
             item = cutter.Current;
             kind = PrepBeat.KindOf(cutter);
             time = cutter.Progress * PrepBeat.Seconds;
+            if (kind == PrepKind.Mix)
+                Stir(cutter.Strokes);
         }
         if (cutter == null && on <= 0f)
             return;
@@ -159,12 +176,14 @@ public class PrepWorkView : MonoBehaviour
         Vector3 place = Vector3.Lerp(player.position, stand, weight);
         place.y = player.position.y;
         Quaternion facing = player.rotation;
-        float top = kind == PrepKind.Meat || kind == PrepKind.Pour && last.Zone == ZoneType.Meat ? MeatTop : VegetableTop;
+        float top = last.Zone == ZoneType.Meat ? MeatTop : VegetableTop;
         Vector3 grip = new Vector3(Cut - step.x, top, Line - step.y - KnifeReach);   // 써는 자세에서 칼 손잡이
 
-        Wave(out float u, out float gap, out float since);
+        float u = 0f, gap = 0f, since = 0f;
+        if (kind != PrepKind.Mix)
+            Wave(out u, out gap, out since);
         float lean = 0f, squash = 0f, bend, twist = 0f, tip = 0f, yaw = 0f, pour = 0f;
-        Vector3 rightHand, leftHand;
+        Vector3 rightHand, leftHand, spoonTip = Vector3.zero;
         if (kind == PrepKind.Meat)   // 높이 들었다가 묵직하게 내리친다
         {
             float lift = u < 0.2f ? 0f : u < 0.8f ? Mathf.SmoothStep(0f, 1f, (u - 0.2f) / 0.6f) : 1f - Mathf.Pow((u - 0.8f) / 0.2f, 2f);
@@ -187,6 +206,20 @@ public class PrepWorkView : MonoBehaviour
             tip = -0.05f - (push > 0f ? 0.05f : 0.35f * lift);
             yaw = 0.5f * push;
         }
+        else if (kind == PrepKind.Mix)   // 왼손으로 그릇을 잡고, 몸을 함께 돌리며 오른손으로 크게 젓는다. 도는 방향은 키의 차례와 같다
+        {
+            float at = (180f - stirred) * Mathf.Deg2Rad;
+            Vector3 middle = grip + new Vector3(0.04f, 0f, KnifeReach);
+            float x = Mathf.Cos(at), z = Mathf.Sin(at);
+            lean = 0.04f + 0.05f * z;
+            bend = 0.05f + 0.07f * z;
+            twist = 0.2f * x;
+            squash = 0.022f * Mathf.Sin(2f * at);
+            rightHand = middle + new Vector3(0.05f + 0.1f * x, 0.27f + 0.015f * z, 0.1f * z - 0.05f);
+            leftHand = middle + new Vector3(-0.17f, 0.1f, -0.02f);
+            spoonTip = middle + new Vector3(0.02f + 0.06f * x, 0.13f, 0.044f + 0.06f * z);
+            ShowBowl(top, 0.5f);   // 숟가락의 머리가 소스 위로 보이게 가득 채우지 않는다
+        }
         else   // 두 손으로 병을 들어 기울인다
         {
             float part = time % PrepBeat.Bar(kind) / PrepBeat.Bar(kind);
@@ -208,13 +241,31 @@ public class PrepWorkView : MonoBehaviour
         Vector3 floor = new Vector3(place.x, 0f, place.z);
         Vector3 palm = right.Reach(floor + facing * rightHand, weight, maxStretch);
         left.Reach(floor + facing * leftHand, weight, maxStretch);
-        if (kind == PrepKind.Pour)
+        if (kind == PrepKind.Mix)
+        {
+            // 팔이 짧아 손은 그릇 가장자리까지만 닿는다. 숟가락은 머리를 그릇에 맞추고 손 쪽으로 눕혀야 소매에 가리지 않는다
+            Vector3 head = floor + facing * spoonTip;
+            Vector3 handle = (palm - head).normalized;
+            Put(spoonPart, head + handle * SpoonReach, Quaternion.FromToRotation(Vector3.up, handle) * facing, Vector3.one);
+        }
+        if (kind == PrepKind.Mix || kind == PrepKind.Pour)
         {
             Rest(last);
             return;
         }
         knives[last].SetPositionAndRotation(palm, facing * Quaternion.Euler(tip * Mathf.Rad2Deg, yaw * Mathf.Rad2Deg, 0f));
         ShowSlices(top);
+    }
+
+    // 치는 만큼 돌고, 치지 않으면 천천히 돈다. 빨리 치면 밀린 만큼 빨리 따라간다 (시안과 같은 계산)
+    private void Stir(int count)
+    {
+        strokes = Mathf.Min(strokes, count);   // 새로 섞기 시작하면 0부터 센다
+        owed += (count - strokes) * 60f;
+        strokes = count;
+        float turn = owed > 0f ? Mathf.Min(owed, Mathf.Max(stirSpeed, owed * 12f) * Time.deltaTime) : idleStirSpeed * Time.deltaTime;
+        owed = Mathf.Max(0f, owed - turn);
+        stirred = (stirred + turn) % 360f;
     }
 
     // 바로 앞의 칼질과 다음 칼질 사이에서 얼마나 왔는가(u), 그 사이의 길이(gap), 칼이 닿은 뒤 지난 시간(since)
@@ -281,11 +332,7 @@ public class PrepWorkView : MonoBehaviour
     private void ShowPour(Vector3 at, Quaternion turn, bool flows, float top)
     {
         Color color = ColorOf(item);
-        var under = new Vector3(Cut + 0.04f, top, Line);
-        float full = Mathf.Clamp01(time / PrepBeat.Seconds);
-        Put(bowlPart, Spot(last, under), last.transform.rotation, Vector3.one);
-        Paint(fillPart, color);
-        Put(fillPart, Spot(last, under + Vector3.up * (0.035f + 0.05f * full)), last.transform.rotation, new Vector3(0.88f + 0.2f * full, 1f, 0.88f + 0.2f * full));
+        ShowBowl(top, Mathf.Clamp01(time / PrepBeat.Seconds));
         Paint(jarPart, color);
         Put(jarPart, at, turn, Vector3.one);
         Put(capPart, at, turn, Vector3.one);
@@ -296,6 +343,15 @@ public class PrepWorkView : MonoBehaviour
         Put(streamPart, mouth, Quaternion.Euler(0f, 0f, 90f), new Vector3(Mathf.Max(0.01f, mouth.y - top - 0.04f), 0.035f, 0.035f));
     }
 
+    // 담거나 섞는 그릇. full: 재료가 찬 만큼
+    private void ShowBowl(float top, float full)
+    {
+        var under = new Vector3(Cut + 0.04f, top, Line);
+        Put(bowlPart, Spot(last, under), last.transform.rotation, Vector3.one);
+        Paint(fillPart, ColorOf(item));
+        Put(fillPart, Spot(last, under + Vector3.up * (0.035f + 0.05f * full)), last.transform.rotation, new Vector3(0.88f + 0.2f * full, 1f, 0.88f + 0.2f * full));
+    }
+
     // 쓰지 않는 칼은 도마의 왼쪽에 눕혀 둔다
     private void Rest(CuttingBoard desk) =>
         knives[desk].SetPositionAndRotation(Spot(desk, new Vector3(-0.4f, (desk.Zone == ZoneType.Meat ? MeatTop : VegetableTop) + 0.015f, Line - 0.1f)),
@@ -303,7 +359,7 @@ public class PrepWorkView : MonoBehaviour
 
     private void HideWork()
     {
-        chunkPart.enabled = bowlPart.enabled = fillPart.enabled = jarPart.enabled = capPart.enabled = streamPart.enabled = false;
+        chunkPart.enabled = bowlPart.enabled = fillPart.enabled = jarPart.enabled = capPart.enabled = streamPart.enabled = spoonPart.enabled = false;
         foreach (MeshRenderer slice in slices)
             slice.enabled = false;
     }

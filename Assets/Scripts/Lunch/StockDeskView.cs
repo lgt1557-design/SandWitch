@@ -5,7 +5,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// 도마와 마을의 재료 상점 앞에 서면 왼쪽에서 밀려 나오는 재료 판, 써는 동안 주인공 머리 위에 차오르는 초록 게이지, 잠자리의 안내.
+// 도마와 마을의 재료 상점 앞에 서면 왼쪽에서 밀려 나오는 재료 판, 손질하는 동안 주인공 머리 위에 차오르는 초록 게이지, 잠자리의 안내.
+// 섞는 동안에는 재료 그림을 가리고 키만 보인다. 칠 키가 켜진다. (시안 Docs/UI/레시피와시장_시안.html 1번)
 // 보여 주기만 한다. (시안 Docs/UI/아침준비_시안.html 1번)
 public class StockDeskView : MonoBehaviour
 {
@@ -45,6 +46,13 @@ public class StockDeskView : MonoBehaviour
     [SerializeField] private Color lowColor = new Color(0.91f, 0.33f, 0.23f);
     [SerializeField] private Color nowColor = new Color(1f, 0.835f, 0.4f);
 
+    [Header("섞는 동안의 키")]
+    [SerializeField, Min(1)] private int strokeFontSize = 52;                  // TODO(임시)
+    [Tooltip("칠 키의 바탕, 젓는 다른 키의 테두리, 젓지 않는 키의 글자")]
+    [SerializeField] private Color strokeColor = new Color(0.54f, 0.35f, 0.09f);
+    [SerializeField] private Color ringColor = new Color(0.78f, 0.6f, 0.235f);
+    [SerializeField] private Color offColor = new Color(1f, 1f, 1f, 0.3f);
+
     [Header("써는 게이지")]
     [SerializeField] private Vector2 gaugeSize = new Vector2(170f, 22f);       // TODO(임시)
     [SerializeField, Min(0f)] private float gaugeEdge = 4f;                    // TODO(임시)
@@ -56,7 +64,9 @@ public class StockDeskView : MonoBehaviour
     private class Cell
     {
         public RectTransform Root;
+        public Key Key;
         public Image Edge;
+        public Image Wood;
         public Image Icon;
         public Text KeyText;
         public Text Chunks;
@@ -65,6 +75,7 @@ public class StockDeskView : MonoBehaviour
         public CoinText Price;
     }
 
+    private const int KeyFontSize = 26;
     private readonly List<Cell> cells = new List<Cell>();
     private RectTransform panel;
     private CoinText money;
@@ -145,18 +156,18 @@ public class StockDeskView : MonoBehaviour
     private void Refresh()
     {
         var desk = shown as CuttingBoard;   // 상점이면 null
-        bool cutting = desk != null;
+        bool cutting = desk != null, mixing = cutting && desk.IsMixing;
         IngredientData current = cutting ? desk.Current : null;
         title.text = GameText.Get(OwnKey(cutting ? "prep.title" : "prep.market"));
         zoneName.text = ZoneName(shown.Zone);
         money.Show(day.Progress.Money, GameText.Get("shop.receipt.money") + "  {0}");
         state.text = current == null ? ""
-            : GameText.Get(SliceKey("prep.slicing", current), GameText.Name(current.DisplayName))
+            : GameText.Get(mixing ? "prep.mixing" : SliceKey("prep.slicing", current), GameText.Name(current.DisplayName))
               + (desk.Waiting.Count > 0 ? "\n" + GameText.Get("prep.next", desk.Waiting.Count) : "");
         if (Time.time >= messageUntil)
             message.text = "";
-        howTo.text = GameText.Get(cutting ? OwnKey("prep.slice") : "prep.buy");
-        howToAll.text = cutting ? GameText.Get("prep.slice_all") : "";
+        howTo.text = GameText.Get(mixing ? "prep.mix" : cutting ? OwnKey("prep.slice") : "prep.buy");
+        howToAll.text = mixing ? GameText.Get("prep.mix_wait") : cutting ? GameText.Get("prep.slice_all") : "";
         flip.text = !shown.CanFlip ? "" : GameText.Get("prep.flip", ZoneName(shown.Zone == ZoneType.Meat ? ZoneType.Vegetable : ZoneType.Meat));
 
         IReadOnlyList<IngredientData> items = shown.Items;
@@ -164,7 +175,16 @@ public class StockDeskView : MonoBehaviour
         {
             Cell cell = cells[i];
             IngredientData item = ItemAt(cell, items);
-            cell.Root.gameObject.SetActive(item != null);
+            cell.Root.gameObject.SetActive(item != null || mixing);
+            ShowKeyOnly(cell, mixing);
+            if (mixing)
+            {
+                bool next = cell.Key == desk.NextStroke, ring = CuttingBoard.IsStroke(cell.Key);
+                cell.Edge.color = next ? nowColor : ring ? ringColor : inkColor;
+                cell.Wood.color = next ? strokeColor : cellColor;
+                cell.KeyText.color = ring ? Color.white : offColor;
+                continue;
+            }
             if (item == null)
                 continue;
             int chunks = shown.Stock.ChunksOf(item);
@@ -180,6 +200,22 @@ public class StockDeskView : MonoBehaviour
             cell.Price.Show(market.PriceOf(item));
             cell.Edge.color = item == current ? nowColor : board.IsLow(item) ? lowColor : inkColor;
         }
+    }
+
+    // 섞는 동안에는 칸에 키만 크게 보인다. 끝나면 그림과 개수가 돌아온다
+    private void ShowKeyOnly(Cell cell, bool only)
+    {
+        cell.KeyText.fontSize = only ? strokeFontSize : KeyFontSize;
+        cell.KeyText.alignment = only ? TextAnchor.MiddleCenter : TextAnchor.UpperLeft;
+        cell.Chunks.enabled = cell.Slices.enabled = !only;
+        if (only)
+        {
+            cell.Icon.enabled = false;
+            cell.PriceTag.gameObject.SetActive(false);
+            return;
+        }
+        cell.Wood.color = cellColor;
+        cell.KeyText.color = Color.white;
     }
 
     // 칸은 키보드 자리대로 있고, 재료는 규칙표의 키 순서대로 있다
@@ -206,7 +242,7 @@ public class StockDeskView : MonoBehaviour
 
     private void OnRefused(IngredientData item, string reason)
     {
-        message.text = GameText.Get(reason);
+        message.text = item != null && item.NeedsMix ? GameText.Get(reason, GameText.Name(item.MixWith.DisplayName)) : GameText.Get(reason);   // {0}은 섞을 재료
         messageUntil = Time.time + messageSeconds;
         RectTransform cell = shown != null && item != null ? CellOf(item)?.Root : null;
         if (cell == null)
@@ -218,8 +254,8 @@ public class StockDeskView : MonoBehaviour
     // 한쪽 재료만 다루는 자리는 이름과 말이 따로 있다
     private string OwnKey(string key) => shown.CanFlip ? key : key + (shown.Zone == ZoneType.Meat ? "_meat" : "_vegetable");
 
-    // 소스와 에그마요는 "썰기" 대신 "담기"라고 적는다. 하는 일은 같다 (사용자, 2026-12-30)
-    public static string SliceKey(string key, IngredientData item) => item.IsPoured ? key + "_sauce" : key;
+    // 소스처럼 담는 재료는 "썰기" 대신 "담기"라고 적는다. 하는 일은 같다 (사용자, 2026-12-30). 썰지 않고 섞는 허니머스터드는 "섞기"
+    public static string SliceKey(string key, IngredientData item) => !item.IsPoured ? key : key + (item.NeedsMix ? "_mix" : "_sauce");
 
     private static string ZoneName(ZoneType zone) => GameText.Get(zone == ZoneType.Meat ? "prep.meat" : "prep.vegetable");
 
@@ -245,13 +281,13 @@ public class StockDeskView : MonoBehaviour
         float left = -panelSize.x / 2f + 12f + cellSize.x / 2f;
         float bottom = -panelSize.y / 2f + 25f + cellSize.y / 2f;
         var at = new Vector2(left + column * cellStep.x + row * rowShift, bottom + (2 - row) * cellStep.y);
-        var cell = new Cell { Edge = TempUi.CreateImage(panel, $"Cell_{key}", at, cellSize, inkColor) };
+        var cell = new Cell { Key = key, Edge = TempUi.CreateImage(panel, $"Cell_{key}", at, cellSize, inkColor) };
         cell.Root = cell.Edge.rectTransform;
-        TempUi.CreateImage(cell.Root, "Wood", Vector2.zero, cellSize - Vector2.one * 8f, cellColor);
+        cell.Wood = TempUi.CreateImage(cell.Root, "Wood", Vector2.zero, cellSize - Vector2.one * 8f, cellColor);
         cell.Icon = TempUi.CreateImage(cell.Root, "Icon", iconAt, Vector2.one * iconSize, Color.white);
         cell.Icon.preserveAspect = true;
         Vector2 area = cellSize - new Vector2(16f, 12f);
-        cell.KeyText = TempUi.CreateText(cell.Root, "Key", Vector2.zero, area, 26, TextAnchor.UpperLeft, font, Color.white);
+        cell.KeyText = TempUi.CreateText(cell.Root, "Key", Vector2.zero, area, KeyFontSize, TextAnchor.UpperLeft, font, Color.white);
         cell.KeyText.text = TypingKeyLayout.Label(key);
         cell.Chunks = TempUi.CreateText(cell.Root, "Chunks", Vector2.zero, area, 24, TextAnchor.UpperRight, font, nowColor);
         cell.Slices = TempUi.CreateText(cell.Root, "Slices", Vector2.zero, area, 24, TextAnchor.LowerLeft, font, Color.white);
