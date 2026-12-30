@@ -4,15 +4,15 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 // 세 가지 가게 크기를 씬 Lunch에 넣는다(메뉴 Sandwich > 가게 크기를 씬에 넣기). 게임 중에는 쓰이지 않는다. (Docs/가게_초안.md 9장)
-// 가장 큰 크기는 지금 있는 벽이고, 작은 두 크기는 임시 상자 벽이다. 목수가 파는 "가게 넓히기"도 만든다. 여러 번 눌러도 결과가 같다.
-// 걸어 보고 크기를 바꾸려면 아래의 숫자만 바꿔 다시 누른다. 진짜 벽을 뽑으면 상자를 바꾼다.
+// 가장 큰 크기는 지금 있는 벽이고, 작은 두 크기는 Prop_ShopWalls_1, 2다. 상자는 보이지 않고 막기만 한다. 목수가 파는 "가게 넓히기"도 만든다. 여러 번 눌러도 결과가 같다.
+// 크기를 바꾸려면 아래의 숫자와 벽을 뽑는 스크립트(Docs/Art/모델/만들기/뒤쪽건물/small_walls.py)의 숫자를 함께 바꾸고, 벽을 다시 뽑은 뒤 누른다.
 public static class ShopSizeSetup
 {
     // 벽의 가운데 선(월드): 왼쪽, 오른쪽, 앞. 문의 가운데는 옆벽에서 DoorFromWall만큼 안쪽
-    private static readonly Vector3 Small = new Vector3(-20.4f, -7.6f, -22.4f), Middle = new Vector3(-20.4f, -7.6f, -24.3f);   // TODO(임시)
-    private const float DoorFromWall = 1.7f, DoorHalf = 0.75f, PorchDepth = 1f;   // 지금 문과 거의 같은 크기(폭 1.5m)
+    private static readonly Vector3 Small = new Vector3(-20.4f, -7.6f, -22.4f), Middle = new Vector3(-20.4f, -7.6f, -24.3f);   // 2026-12-30 사용자가 확정
+    private const float DoorFromWall = 1.7f, DoorHalf = 0.75f, PorchDepth = 0.85f;   // 지금 문과 거의 같은 크기(폭 1.5m)
     private const float BigLeft = -22f, BigRight = -6f, BigFront = -24.3f, BackZ = -3.9f, SplitZ = -14.1f;   // 지금 벽의 가운데 선과, 앞뒤를 나누는 칸막이
-    private const float WallHeight = 1.4f, FrontHeight = 0.4f, BlockHeight = 3f, Thick = 0.2f;
+    private const float WallHeight = 1.4f, FrontHeight = 0.4f, BlockHeight = 3f, Thick = 0.2f, FrontThick = 0.3f;
     private const float BigDoor = 5.7f;       // 가장 큰 가게의 문. 가운데(-14)에서 잰 x
     private const float LampX = 0.12f;        // 벽의 가운데 선에서 벽등까지
 
@@ -43,7 +43,7 @@ public static class ShopSizeSetup
         Undo.RegisterCreatedObjectUndo(root.gameObject, UndoName);
         root.SetParent(shop, false);
 
-        Transform small = BuildSize(root, "Size_1", Small), middle = BuildSize(root, "Size_2", Middle);
+        Transform small = BuildSize(root, 1, Small), middle = BuildSize(root, 2, Middle);
         Transform night = shop.Find("Night");
         GameObject[] lamps = PutLamps(night, root);
         GameObject[] wallLamps = night.Cast<Transform>().Where(each => each.name == "Prop_WallLamp" && IsHallLamp(each.position)).Select(each => each.gameObject).ToArray();
@@ -73,11 +73,11 @@ public static class ShopSizeSetup
         return found.gameObject;
     }
 
-    // ---- 상자 벽
+    // ---- 작은 두 크기의 벽
 
-    private static Transform BuildSize(Transform root, string name, Vector3 walls)
+    private static Transform BuildSize(Transform root, int number, Vector3 walls)
     {
-        Transform size = new GameObject(name).transform;
+        Transform size = new GameObject($"Size_{number}").transform;
         size.SetParent(root, false);
         float left = walls.x, right = walls.y, front = walls.z;
         // 앞쪽 홀의 옆벽. 뒤쪽은 어느 크기에서나 지금 자리다
@@ -90,21 +90,21 @@ public static class ShopSizeSetup
 
         // 앞의 낮은 테두리. 문 두 곳이 뚫려 있다
         float doorLeft = left + DoorFromWall, doorRight = right - DoorFromWall;
-        float near = front - Thick / 2f, far = front + Thick / 2f;
+        float near = front - FrontThick / 2f, far = front + FrontThick / 2f;
         Border(size, left, doorLeft - DoorHalf, near, far);
         Border(size, doorLeft + DoorHalf, doorRight - DoorHalf, near, far);
         Border(size, doorRight + DoorHalf, right, near, far);
         foreach (float door in new[] { doorLeft, doorRight })
         {
-            Border(size, door - DoorHalf - Thick, door - DoorHalf, near - PorchDepth, near);
-            Border(size, door + DoorHalf, door + DoorHalf + Thick, near - PorchDepth, near);
+            Border(size, door - DoorHalf - FrontThick, door - DoorHalf, near - PorchDepth, near);
+            Border(size, door + DoorHalf, door + DoorHalf + FrontThick, near - PorchDepth, near);
             Box(size, "Porch_Block", door - DoorHalf, door + DoorHalf, 0f, BlockHeight, near - PorchDepth - Thick, near - PorchDepth, Timber, true).GetComponent<Renderer>().enabled = false;
             Box(size, "Rug", door - 0.6f, door + 0.6f, 0.012f, 0.03f, near - PorchDepth + 0.1f, near + 2.3f, Rug, false);
         }
 
         // 벽 바깥의 바닥을 가린다
-        Cover(size, BigLeft - 0.5f, left, BigFront - 0.5f, SplitZ - Thick / 2f);
-        Cover(size, right, BigRight + 0.5f, BigFront - 0.5f, SplitZ - Thick / 2f);
+        Cover(size, BigLeft - 0.5f, left, BigFront - 0.5f, SplitZ);
+        Cover(size, right, BigRight + 0.5f, BigFront - 0.5f, SplitZ);
         if (front > BigFront)
         {
             Cover(size, left, doorLeft - DoorHalf, BigFront - 0.5f, front);
@@ -116,7 +116,34 @@ public static class ShopSizeSetup
         else   // 문 앞은 지금 바닥보다 밖이라 새로 깐다
             foreach (float door in new[] { doorLeft, doorRight })
                 Box(size, "Porch_Floor", door - DoorHalf, door + DoorHalf, -0.05f, 0f, near - PorchDepth, near + 0.1f, Timber, false);
+
+        foreach (Renderer box in size.GetComponentsInChildren<Renderer>())
+            if (box.name != "Dark")
+                box.enabled = false;
+        var model = (GameObject)PrefabUtility.InstantiatePrefab(WallModel(number), size);
+        model.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);   // 자리는 모델 안에 들어 있다
         return size;
+    }
+
+    // 벽 모델. 처음 한 번 재질을 만들어 잇는다
+    private static GameObject WallModel(int number)
+    {
+        const string Art = "Assets/_Project/Art/Env/Shop";
+        string name = $"ShopWalls_{number}", paintPath = $"{Art}/Materials/M_Shop_{name}.mat", picturePath = $"{Art}/T_Shop_{name}_Color.png", modelPath = $"{Art}/Prop_{name}.fbx";
+        if (AssetDatabase.LoadAssetAtPath<Material>(paintPath) == null)
+        {
+            var picture = (TextureImporter)AssetImporter.GetAtPath(picturePath);
+            picture.maxTextureSize = 4096;   // 큰 벽과 같다
+            picture.SaveAndReimport();
+            var paint = new Material(AssetDatabase.LoadAssetAtPath<Material>($"{Art}/Materials/M_Shop_ShopWalls.mat"));
+            paint.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(picturePath));
+            AssetDatabase.CreateAsset(paint, paintPath);
+            var importer = (ModelImporter)AssetImporter.GetAtPath(modelPath);
+            foreach (string each in new[] { $"M_Shop_{name}", "M_Shop_Wall_Front", "M_Shop_Rug", "M_Shop_Floor_Hall" })
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), each), AssetDatabase.LoadAssetAtPath<Material>($"{Art}/Materials/{each}.mat"));
+            importer.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
     }
 
     private static void Wall(Transform size, string name, float x, float from, float to)
