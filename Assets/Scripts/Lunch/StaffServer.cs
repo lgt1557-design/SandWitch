@@ -49,7 +49,7 @@ public class StaffServer : MonoBehaviour
         {
             Carried = run.Guests.OnBar.FirstOrDefault();
             if (Carried != null)
-                run.Guests.PickUp(Carried);
+                run.Guests.PickUp(Carried, true);
         }
         Vector3 goal = Carried != null ? SpotOf(seats.Of(Carried)) : Home;
         Walk(goal);

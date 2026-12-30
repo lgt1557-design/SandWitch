@@ -25,6 +25,7 @@ public class ShopTodo : MonoBehaviour
 
     private readonly Dictionary<TodoStep, float> doneAt = new Dictionary<TodoStep, float>();
     private bool wasAtCounter;
+    private bool anyServed;   // 앉은 손님이 받은 적이 있다. 누가 날랐든
     private int lastDay;
     private float lastOverslept;
 
@@ -82,7 +83,10 @@ public class ShopTodo : MonoBehaviour
 
     private void OnPaid(LunchGuest guest, int paid)
     {
-        if (!guest.IsTakeout)   // 포장 손님은 바에서 받아 가서 나른 것이 아니다
+        if (guest.IsTakeout)   // 바에서 받아 가서 나른 것이 아니다
+            return;
+        anyServed = true;
+        if (!guest.IsWithStaff)
             Finish(TodoStep.Serve);
     }
 
@@ -139,9 +143,9 @@ public class ShopTodo : MonoBehaviour
         TodoStep.SliceVegetable => (run.IsPreparing || run.IsDoorOpen) && NextToSlice(ZoneType.Vegetable) != null,
         TodoStep.Open => run.IsPreparing,
         TodoStep.Make => run.IsDoorOpen,
-        TodoStep.Serve => run.IsDoorOpen && run.Guests.Ready.Count > 0,
+        TodoStep.Serve => run.IsDoorOpen && run.Guests.Ready.Any(guest => !guest.IsWithStaff),   // 바 위에 있거나 내가 들고 있다
         TodoStep.Refill => run.IsDoorOpen && CanFill(ToFill),
-        TodoStep.Close => run.IsDoorOpen && IsDone(TodoStep.Serve),
+        TodoStep.Close => run.IsDoorOpen && (anyServed || IsDone(TodoStep.Serve)),
         TodoStep.LastGuests => IsClosing,
         TodoStep.Sleep => run.IsEvening,
         _ => false
