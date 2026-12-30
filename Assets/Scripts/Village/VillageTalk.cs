@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 이웃에게 말 걸기: 다가가 E를 누르면 이웃이 멈춰 이쪽을 보고, E나 Enter로 줄을 넘긴다. 말하는 동안 주인공은 걷지 않는다.
+// 이웃에게 말 걸기: 다가가 E를 누르면 이웃이 멈춰 이쪽을 보고, E나 Enter로 줄을 넘기고 Esc로 그만둔다. 말하는 동안 주인공은 걷지 않는다.
 // 시계는 멈추지 않는다. 시계의 주인은 ShopDay다. (Docs/가게_초안.md 8장)
-public class VillageTalk : MonoBehaviour
+public class VillageTalk : MonoBehaviour, IEscWindow
 {
     [SerializeField] private Village village;
     [SerializeField] private PlayerMover player;
@@ -14,6 +14,7 @@ public class VillageTalk : MonoBehaviour
 
     public Villager Near { get; private set; }     // 지금 말을 걸 수 있는 이웃. 없으면 null
     public VillagerTalk Now { get; private set; }  // 하고 있는 대화. 없으면 null
+    public bool IsOpen => Now != null;
 
     private void Update()
     {
@@ -71,6 +72,8 @@ public class VillageTalk : MonoBehaviour
             player.transform.forward = way;
         villager.Listen(player.transform.position);
     }
+
+    public void Close() => End();
 
     private void End()
     {
