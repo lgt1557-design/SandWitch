@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>직원 채용창 시안</title>
+<style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,@@FONT@@)}
+*{box-sizing:border-box}
+body{margin:0;background:#2b2320;color:#f4e9d2;font:17px/1.5 Jua,sans-serif;padding:20px;word-break:keep-all}
+main{max-width:1280px;margin:0 auto}
+h1{font-size:28px;font-weight:400;margin:0 0 4px}p{margin:0 0 10px;color:#d5c6aa;max-width:75ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.bar span{color:#d5c6aa}
+.bar button{font:17px Jua;padding:7px 14px;border:3px solid #6b5746;border-radius:10px;background:#3d302a;color:#f4e9d2;cursor:pointer}
+.bar button[aria-pressed=true]{background:#ffd566;color:#3d2814;border-color:#ffd566}
+.bar button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.frame{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;position:relative;background:#000}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:#3d2814;background:url(data:image/jpeg;base64,@@BACK@@) 0 0/1920px 1080px;font-size:28px;line-height:1.25}
+.stage *{position:absolute;margin:0;white-space:nowrap}
+.stage b{font-weight:400}
+.stage .in,.stage .in *{position:static}
+.clock{right:32px;top:32px;width:470px;height:86px;background:#fff1cf;border:6px solid #3d2814;display:flex;align-items:center;justify-content:center;gap:30px;font-size:34px}
+.clock *{position:static}
+.coin{display:inline-block;position:static!important;width:1.05em;height:1.05em;background:url(data:image/png;base64,@@COIN@@) 0 0/contain;vertical-align:-.16em;margin-left:.06em}
+.gold{color:#b87a10}.red{color:#c23b22}.green{color:#407a1c}.dim{color:#80663f}
+.c{left:0;right:0;text-align:center}
+.pip{display:inline-block;position:static!important;width:.72em;height:.72em;border-radius:50%;border:.1em solid #3d2814;margin-right:.14em;vertical-align:-.02em}.pip.on{background:#e0a02c}
+.key{display:inline-block;position:static!important;background:#3d2814;color:#fff1cf;border-radius:8px;padding:0 .4em;margin-right:.15em;line-height:1.3}
+svg.f{overflow:visible}
+@keyframes shake{25%{transform:translateX(-14px)}50%{transform:translateX(12px)}75%{transform:translateX(-8px)}}
+@keyframes pop{40%{transform:scale(1.12)}}
+.shake{animation:shake .25s}.pop{animation:pop .35s}
+@media(prefers-reduced-motion:reduce){.shake,.pop{animation:none}}
+
+/* 1. 목수의 판: 목수 상점(ItemShopView)과 같은 크기와 색 */
+.p1{left:0;top:0;width:495px;height:1080px;background:#784228}
+.p1 .paper{left:27px;top:30px;width:440px;height:735px;background:#fff1cf}
+.p1 .slot{width:108px;height:134px;background:#66361f;top:868px}
+.p1 .slot.sel{background:#fff1cf;box-shadow:0 0 0 6px #ffd566}
+.p1 .slot .nm{color:#e9c9a2;bottom:4px;font-size:24px}.p1 .slot.sel .nm{color:#3d2814}
+.p1 .slot.no{background:none;border:4px dashed #b07a55;color:#d9a57e;font-size:22px}
+
+/* 2. 알림판: 마을에 놓일 눕힌 알림판을 가까이 본 모습 */
+.shade{inset:0;background:rgba(31,18,8,.45)}
+.p2{left:270px;top:136px;width:1380px;height:912px;background:#935733;border:7px solid #21130b;border-radius:14px}
+.p2 .wood{inset:34px;background:repeating-linear-gradient(#c17641 0 134px,#21130b 134px 138px);border:6px solid #21130b}
+.tag{height:76px;padding:0 34px;font-size:36px;line-height:66px;border:5px solid #21130b;background:#c9a77a;color:#4f3820;top:64px}
+.tag.on{background:#fff1cf;color:#3d2814;top:54px;height:86px;line-height:76px}
+.card{width:596px;height:252px;background:#fffbe9;border:5px solid #21130b;box-shadow:7px 8px 0 rgba(33,19,11,.35)}
+.card.cook{background:#fdee9c}
+.card.sel{outline:9px solid #e8412b;outline-offset:3px;z-index:2}
+.card.no{background:#ab6536;border:5px dashed #5d3218;box-shadow:none;color:#3a1d0b}
+.pin{width:30px;height:30px;border-radius:50%;background:#e14b35;border:5px solid #21130b;top:-14px;left:283px}.cook .pin{background:#4a86c4}
+.foot{background:#fff1cf;border:5px solid #21130b;height:86px;line-height:76px;font-size:34px;text-align:center}
+
+/* 3. 직원 명부: 정산의 영수증과 같은 종이 */
+.p3{left:330px;top:130px;width:1260px;height:930px;background:url(data:image/png;base64,@@PAPER@@) 0 0/100% 100%}
+.row{left:70px;width:500px;height:128px}.row.sel{background:#3d2814;color:#fff1cf}.row.no{color:#80663f}
+.row.sel .pip{border-color:#fff1cf}
+.p3 .line{background:#80663f}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px;margin-top:14px}
+.notes h2{font-size:20px;font-weight:400;color:#ffd566;margin:0}.notes p{font-size:16px}
+</style></head><body><main>
+<h1>직원 채용창 시안</h1>
+<p>마을의 알림판 앞에서 E를 누르면 열리는 창이에요. 화면을 한 번 누른 뒤 키보드로 해 보세요. 방향키로 고르고, Space로 고용하거나 내보내고, Enter로 탭을 바꾸고, E로 닫거나 열어요.</p>
+<div class="bar" id="plans"></div>
+<div class="frame" id="frame" tabindex="0" aria-label="채용창 시안. 방향키, Space, Enter, E로 움직인다"><div class="stage" id="stage"></div></div>
+<p id="say" aria-live="polite" style="margin-top:8px;min-height:1.5em"></p>
+<div class="bar"><span>시안에서만:</span><span id="sizes" class="bar" style="margin:0"></span><button id="rich">돈 50실버 받기</button><button id="open">영업 중</button><button id="sleep">하루 장사하고 자기</button></div>
+<div class="notes" id="notes"></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const coin=n=>`${n}<i class="coin"></i>`,key=k=>`<b class="key">${k}</b>`;
+// ---------- 규칙 (가게확장과_직원_제안.md 0장) ----------
+const ROLE=['서빙','조리'],NAMES=[['콩이','보리','토토','솜이','당근','모찌','밤톨','깡총'],['단단','느루','이끼','바위','연두','묵이','구름','조약']];
+const SPEED=[[8,6.5,5.5,4.5,3.5],[24,21,18,16,14]],SKILL=[[0,5,10,15,20],[80,85,90,94,98]];
+const FUR=['#f3e8dc','#d59a62','#b9aea2','#8f6a50'],SHELL=[['#8fbf5c','#44774a'],['#d8c268','#96613b'],['#8cc4bb','#41637c'],['#c3cd84','#7c6a3c']];
+const statsOf=p=>p.role?[['빠르기',p.a,`하나에 ${SPEED[1][p.a-1]}초`],['정확함',p.b,`${SKILL[1][p.b-1]}% 맞혀요`]]:[['빠르기',p.a,`한 번에 ${SPEED[0][p.a-1]}초`],['친절함',p.b,`팁 +${SKILL[0][p.b-1]}%`]];
+const pay=p=>Math.round((p.a+p.b)/2),fee=p=>pay(p)*4;
+const josa=(w,a,b)=>w+((w.charCodeAt(w.length-1)-0xac00)%28?a:b);
+const S={plan:1,size:1,money:46,day:4,open:false,shown:true,tab:1,sel:0,fire:null,fireAt:0,msg:'',tone:'',staff:[],pool:[]};
+let seed=7;const rnd=n=>{seed=(seed*1103515245+12345)%2147483648;return Math.floor(seed/65536)%n};
+function person(role){
+  const used=[...S.staff,...S.pool].filter(Boolean),lo=S.size>1?2:1,hi=S.size>1?5:3,free=NAMES[role].filter(n=>!used.some(p=>p.name===n));
+  const hues=[0,1,2,3].filter(h=>!used.some(p=>p.role===role&&p.hue===h));
+  return {role,a:lo+rnd(hi-lo+1),b:lo+rnd(hi-lo+1),name:free[rnd(free.length)],hue:hues.length?hues[rnd(hues.length)]:rnd(4)};
+}
+function newPool(){S.pool=[];for(const r of[0,0,1,1])S.pool.push(person(r))}
+// 화면의 네 칸: 0,1은 서빙, 2,3은 조리
+function cells(){
+  if(S.tab===1)return S.pool.map(p=>p?{p}:{t:'고용했어요',u:'내일 새 지원자가 와요'});
+  return [0,1,2,3].map(i=>{const r=i>>1,k=i%2,p=S.staff.filter(q=>q.role===r)[k];return p?{p}:k<S.size?{t:'빈자리',u:ROLE[r]+' 직원을 뽑을 수 있어요'}:{t:'잠긴 자리',u:`가게를 ${k?'두':'한'} 번 넓히면 열려요`}});
+}
+const picked=()=>{const c=cells()[S.sel];return c&&c.p};
+function fixSel(){const c=cells();if(!c[S.sel]||!c[S.sel].p){const i=c.findIndex(x=>x.p);S.sel=i<0?-1:i}}
+// 고용할 수 없는 까닭. 없으면 null
+function blocked(p){
+  if(S.open)return '영업 중에는 볼 수만 있어요';
+  if(S.tab===0)return null;
+  const room=S.size-S.staff.filter(q=>q.role===p.role).length;
+  if(S.size===0)return '가게를 넓히면 뽑을 수 있어요';
+  if(room<1)return ROLE[p.role]+' 직원의 자리가 다 찼어요';
+  return S.money<fee(p)?`${coin(fee(p)-S.money)} 더 모으면 뽑을 수 있어요`:null;
+}
+function say(m,tone=''){S.msg=m;S.tone=tone}
+function act(){
+  if(S.msg){say('');return}   // 알림을 읽는 동안의 Space로 다음 사람을 뽑거나 내보내지 않게
+  const p=picked();if(!p)return;
+  const why=blocked(p);
+  if(why){bump='shake';return}
+  if(S.tab===1){
+    S.money-=fee(p);S.pool[S.pool.indexOf(p)]=null;S.staff.push(p);say(`${josa(p.name,'이','가')} 다음에 문을 열 때부터 일해요!`,'green');bump='pop';fixSel();
+  }else if(S.fire!==p){S.fire=p;S.fireAt=performance.now();say('')}
+  else if(performance.now()-S.fireAt>400){S.staff=S.staff.filter(q=>q!==p);S.fire=null;say(`${josa(p.name,'을','를')} 내보냈어요`);fixSel()}
+}
+function flip(to=1-S.tab){S.tab=to;S.fire=null;S.sel=0;say('');fixSel()}
+function move(dx,dy){
+  S.fire=null;say('');const c=cells(),ok=i=>i>=0&&i<4&&c[i].p;if(S.sel<0)return;
+  if(S.plan!==1){for(let i=S.sel+(dx||dy);i>=0&&i<4;i+=(dx||dy))if(ok(i)){S.sel=i;return}return}
+  const x=S.sel%2,y=S.sel>>1;
+  if(dx){if(x+dx>=0&&x+dx<2&&ok(y*2+x+dx))S.sel=y*2+x+dx}
+  else if(y+dy>=0&&y+dy<2){const n=(y+dy)*2;if(ok(n+x))S.sel=n+x;else if(ok(n+1-x))S.sel=n+1-x}
+}
+// ---------- 그림 ----------
+function face(p,w,style=''){
+  const k='stroke="#21130b" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"',eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="#21130b"/><circle cx="${x+3}" cy="${y-3}" r="3" fill="#fff"/>`;
+  const [skin,shell]=SHELL[p.hue],fur=FUR[p.hue];
+  const body=p.role?`<g ${k}><path d="M18 128C18 60 58 26 100 26s82 34 82 102c0 26-30 38-82 38s-82-12-82-38z" fill="${shell}"/><path d="M100 28v26M50 52l20 22M150 52l-20 22M20 116h26M180 116h-26" fill="none"/><circle cx="100" cy="122" r="54" fill="${skin}"/></g>${eye(80,114)}${eye(120,114)}<path d="M84 140q16 13 32 0" ${k} stroke-width="6" fill="none"/>`
+   :`<g ${k}><path d="M68 84C40 50 44 6 62 6s32 36 28 72zM132 84c28-34 24-78 6-78s-32 36-28 72z" fill="${fur}"/><ellipse cx="100" cy="122" rx="64" ry="56" fill="${fur}"/></g><path d="M66 66C54 44 56 22 63 22s15 20 14 42zM134 66c12-22 10-44 3-44s-15 20-14 42z" fill="#eaa79c"/>${eye(76,116)}${eye(124,116)}<path d="M92 130h16l-8 8z" fill="#e0705f"/><path d="M86 146q14 11 28 0" ${k} stroke-width="6" fill="none"/>`;
+  return `<svg class="f ${p===picked()?bump:''}" viewBox="0 0 200 180" width="${w}" height="${w*.9}" style="${style}">${body.replace(/<(path|circle|ellipse|g)/g,'<$1 class="in"')}</svg>`;
+}
+const pips=n=>[1,2,3,4,5].map(i=>`<i class="pip ${i<=n?'on':''}"></i>`).join('');
+let bump='';
+// 고른 사람 아래의 한 줄: 할 수 있는 일이나 할 수 없는 까닭
+function hint(p){
+  if(S.msg)return `<span class="in ${S.tone}">${S.msg}</span>`;
+  if(!p)return S.tab?'오늘의 지원자를 모두 뽑았어요':'아직 직원이 없어요';
+  const why=blocked(p);
+  if(why)return `<span class="in ${S.open?'dim':'red'}">${why}</span>`;
+  if(S.tab)return `${key('Space')} ${josa(p.name,'을','를')} 고용하기`;
+  return S.fire===p?`<span class="in red">${key('Space')} 한 번 더 누르면 내보내요</span>`:`${key('Space')} 내보내기`;
+}
+const wages=()=>S.staff.reduce((n,p)=>n+pay(p),0);
+const TAB=['일하는 직원','오늘의 지원자'];
+function money(p){return S.tab?`계약금 <span class="in gold">${coin(fee(p))}</span>　일당 <span class="in gold">${coin(pay(p))}</span>`:`일당 <span class="in gold">${coin(pay(p))}</span>`}
+const sub=()=>S.tab?`${S.day}일째. 내일 아침에 바뀌어요`:`문을 연 날마다 일당 ${coin(wages())}`;
+
+function plan1(){
+  const c=cells(),p=picked();
+  let h=`<div class="p1"><div class="paper"><div class="c" style="top:14px;font-size:44px">직원 채용</div><div class="c" style="top:74px;font-size:32px">${TAB[S.tab]}</div><div class="c dim" style="top:116px;font-size:26px">${sub()}</div>
+  <div class="c gold" style="top:156px;font-size:32px">가진 돈 ${coin(S.money)}</div>`;
+  if(p){h+=face(p,196,'left:122px;top:212px')+`<div class="c" style="top:402px;font-size:42px">${p.name} <span class="in dim" style="font-size:28px">${ROLE[p.role]} 직원</span></div>`;
+    statsOf(p).forEach(([n,v,t],i)=>h+=`<div style="left:26px;top:${470+i*48}px">${n}</div><div style="left:112px;top:${470+i*48}px;font-size:26px">${pips(v)}</div><div style="right:20px;top:${472+i*48}px;font-size:26px">${t}</div>`);
+    h+=`<div class="c" style="top:580px;font-size:32px">${money(p)}</div>`}
+  else h+=`<div class="c dim" style="top:360px;font-size:32px">${S.tab?'모두 뽑았어요':'아직 아무도 없어요'}</div>`;
+  h+=`<div class="c" style="top:650px;font-size:27px">${hint(p)}</div></div><div class="c" style="top:786px;color:#fff1cf;font-size:27px">${key('Enter')} ${TAB[1-S.tab]} 보기</div><div style="left:27px;top:832px;color:#e9c9a2;font-size:24px">서빙</div><div style="left:253px;top:832px;color:#e9c9a2;font-size:24px">조리</div>`;
+  c.forEach((x,i)=>{const l=27+i*113;h+=x.p?`<div class="slot ${i===S.sel?'sel':''}" style="left:${l}px">${face(x.p,80,'left:14px;top:16px')}<div class="c nm">${x.p.name}</div></div>`:`<div class="slot no" style="left:${l}px"><div class="c" style="top:46px">${S.tab?'고용함':x.t}</div></div>`});
+  return h+`<div class="c" style="top:1022px;color:#e9c9a2;font-size:25px">${key('←')} ${key('→')} 고르기　${key('E')} 닫기</div></div>`;
+}
+function plan2(){
+  const c=cells(),p=picked();
+  let h=`<div class="shade"></div><div class="p2"><div class="wood"></div><div class="tag ${S.tab?'':'on'}" style="left:82px">${TAB[0]} ${S.staff.length}</div><div class="tag ${S.tab?'on':''}" style="left:400px">${TAB[1]} ${S.pool.filter(Boolean).length}</div>
+  <div style="right:78px;top:60px;text-align:right;color:#fff1cf;font-size:36px;text-shadow:0 3px 0 #21130b">가진 돈 ${coin(S.money)}<div class="in" style="font-size:26px">${sub()}</div></div>`;
+  c.forEach((x,i)=>{const l=74+(i%2)*622,t=176+(i>>1)*284;
+    if(!x.p){h+=`<div class="card no" style="left:${l}px;top:${t}px"><div class="c" style="top:74px;font-size:38px">${x.t}</div><div class="c" style="top:128px;font-size:28px">${x.u}</div></div>`;return}
+    const q=x.p;h+=`<div class="card ${q.role?'cook':''} ${i===S.sel?'sel':''}" style="left:${l}px;top:${t}px"><div class="pin"></div>${face(q,166,'left:18px;top:34px')}<div class="c" style="right:auto;width:204px;top:192px;font-size:28px">${ROLE[q.role]} 직원</div><div style="left:212px;top:18px;font-size:42px">${q.name}</div>`;
+    statsOf(q).forEach(([n,v,s],j)=>h+=`<div style="left:212px;top:${80+j*44}px;font-size:27px">${n}</div><div style="left:294px;top:${80+j*44}px;font-size:25px">${pips(v)}</div><div style="right:14px;top:${81+j*44}px;font-size:25px">${s}</div>`);
+    h+=`<div style="left:212px;top:184px;font-size:31px">${money(q)}</div></div>`});
+  return h+`<div class="foot" style="left:74px;width:650px;top:758px">${hint(p)}</div><div class="foot" style="left:742px;width:550px;top:758px;font-size:27px">${key('방향키')} 고르기　${key('Enter')} 탭　${key('E')} 닫기</div></div>`;
+}
+function plan3(){
+  const c=cells(),p=picked();
+  let h=`<div class="shade"></div><div class="p3"><div style="left:70px;top:44px;font-size:52px">직원 명부</div><div class="gold" style="right:74px;top:54px;font-size:38px">가진 돈 ${coin(S.money)}</div>
+  <div style="left:70px;top:122px;font-size:32px">${TAB.map((t,i)=>`<span class="in" style="margin-right:36px;padding-bottom:4px;${i===S.tab?'border-bottom:7px solid #3d2814':'color:#80663f'}">${t}</span>`).join('')}</div><div class="dim" style="right:74px;top:126px;font-size:28px">${sub()}</div><div class="line" style="left:70px;top:178px;width:1116px;height:4px"></div>`;
+  c.forEach((x,i)=>{const t=200+i*140;h+=x.p?`<div class="row ${i===S.sel?'sel':''}" style="top:${t}px">${face(x.p,104,'left:14px;top:18px')}<div style="left:138px;top:20px;font-size:38px">${x.p.name}</div><div style="left:138px;top:74px;font-size:27px">${ROLE[x.p.role]} 직원</div><div style="right:20px;top:46px;font-size:32px">${coin(S.tab?fee(x.p):pay(x.p))}</div></div>`:`<div class="row no" style="top:${t}px"><div style="left:138px;top:22px;font-size:32px">${x.t}</div><div style="left:138px;top:72px;font-size:25px">${x.u}</div></div>`});
+  h+=`<div class="line" style="left:600px;top:200px;width:4px;height:548px"></div>`;
+  if(p){h+=face(p,250,'left:770px;top:206px')+`<div style="left:620px;width:570px;text-align:center;top:446px;font-size:46px">${p.name}</div>`;
+    statsOf(p).forEach(([n,v,s],j)=>h+=`<div style="left:650px;top:${524+j*60}px;font-size:34px">${n}</div><div style="left:758px;top:${525+j*60}px;font-size:32px">${pips(v)}</div><div style="right:80px;top:${526+j*60}px;font-size:31px">${s}</div>`);
+    h+=`<div style="left:620px;width:570px;text-align:center;top:662px;font-size:36px">${money(p)}</div>`}
+  return h+`<div class="line" style="left:70px;top:768px;width:1116px;height:4px"></div><div class="c" style="top:788px;font-size:35px">${hint(p)}</div><div class="c dim" style="top:842px;font-size:26px">${key('↑')} ${key('↓')} 고르기　${key('Enter')} ${TAB[1-S.tab]}　${key('E')} 닫기</div></div>`;
+}
+// ---------- 보여 주기 ----------
+const PLANS=['1. 목수의 판','2. 알림판 (추천)','3. 직원 명부'];
+const NOTES=[['1. 목수의 판','목수, 마르타의 상점과 같은 왼쪽 판. 새로 배울 것이 없고 만들기 가장 쉬워요. 한 번에 한 사람만 크게 보여서 견주려면 넘겨 봐야 해요.'],['2. 알림판 (추천)','마을에 놓일 알림판을 가까이 본 모습. 네 사람이 한눈에 견주어지고, 흰 종이는 서빙, 노란 종이는 조리예요. 새로 만들 것이 조금 많아요.'],['3. 직원 명부','정산의 영수증과 같은 종이. 글과 그림이 가장 커요. 다른 상점과 가장 덜 닮았어요.']];
+function buttons(host,names,now,go){host.replaceChildren(...names.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===now);b.onclick=()=>{go(i);show();$('frame').focus()};return b}))}
+function show(){
+  buttons($('plans'),PLANS,S.plan,i=>{S.plan=i;S.fire=null});
+  buttons($('sizes'),['좁은 가게','가운데 가게','큰 가게'],S.size,i=>{S.size=i;for(const r of[0,1])S.staff=[...S.staff.filter(p=>p.role!==r),...S.staff.filter(p=>p.role===r).slice(0,i)];newPool();S.fire=null;say('');fixSel()});
+  $('open').setAttribute('aria-pressed',S.open);
+  $('stage').innerHTML=`<div class="clock"><span>${S.open?'13:20':'19:40'}</span><span class="gold">${coin(S.money)}</span></div>`+(S.shown?[plan1,plan2,plan3][S.plan]():`<div style="left:330px;top:740px;color:#fff1cf;font-size:34px;text-shadow:0 0 6px #21130b,0 3px 0 #21130b">${key('E')} 직원 알림판 보기</div>`);
+  bump='';
+}
+function press(k){
+  if(k==='e'||k==='ㄷ'){S.shown=!S.shown;S.fire=null;say('');if(S.shown){S.tab=S.staff.length?0:1;S.sel=0;fixSel()}}
+  else if(!S.shown)return false;
+  else if(k===' ')act();
+  else if(k==='enter')flip();
+  else if(k.startsWith('arrow'))move((k==='arrowright')-(k==='arrowleft'),(k==='arrowdown')-(k==='arrowup'));
+  else return false;
+  return true;
+}
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;   // 위아래의 시안용 버튼
+  if(e.ctrlKey||e.metaKey||e.altKey||(e.repeat&&!e.key.startsWith('Arrow')))return;
+  if(press(e.code==='KeyE'?'e':e.key.toLowerCase())){e.preventDefault();show()}
+});
+$('rich').onclick=()=>{S.money+=50;say('');show();$('frame').focus()};
+$('open').onclick=()=>{S.open=!S.open;S.fire=null;say('');show();$('frame').focus()};
+$('sleep').onclick=()=>{
+  const got=[15,30,45][S.size],due=wages(),paid=Math.min(due,S.money+got);
+  S.money+=got-paid;S.day++;S.open=false;S.fire=null;newPool();say('');fixSel();
+  $('say').textContent=`${S.day}일째 아침이에요. 어제 ${got}실버를 벌고 일당으로 ${paid}실버를 줬어요. 지원자가 새로 왔어요.`;show();$('frame').focus()};
+$('notes').innerHTML=NOTES.map(([t,x])=>`<div><h2>${t}</h2><p>${x}</p></div>`).join('');
+const fit=()=>$('stage').style.transform=`scale(${$('frame').clientWidth/1920})`;
+addEventListener('resize',fit);fit();
+const want=+location.hash.slice(1);if(want>=1&&want<=3)S.plan=want-1;
+newPool();show();$('frame').focus({preventScroll:true});
+</script></body></html>
