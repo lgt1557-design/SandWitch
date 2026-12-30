@@ -60,7 +60,7 @@ for k in range(4):
 mesh('WhiskWire', *loops)
 
 
-clips = {'S%d%d' % (k, i): raw('Docs/Sound/젓기/Stir_%d_%d.wav' % (k, i + 1)) for k in range(1, 6) for i in range(3)}   # 젓기_소리.py가 자른 것
+clips = {'S%d%d' % (k, i): raw('Docs/Sound/젓기/Stir_%d_%d.wav' % (k, i + 1)) for k in range(6, 11) for i in range(3)}   # 젓기_소리.py가 자른 것
 clips['Done'] = raw(AUDIO + 'Shop/Shop_PutDown.wav')
 
 png = lambda d: 'data:image/png;base64,' + b64(d)
