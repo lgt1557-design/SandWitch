@@ -47,7 +47,7 @@ public class VillageTalk : MonoBehaviour
         float least = radius;
         foreach (Villager villager in village.Villagers)
         {
-            float distance = Away(villager).magnitude;
+            float distance = player.DistanceTo(villager.transform.position);
             if (!villager.isActiveAndEnabled || villager.Data == null || distance > least)
                 continue;
             nearest = villager;
@@ -55,8 +55,6 @@ public class VillageTalk : MonoBehaviour
         }
         return nearest;
     }
-
-    private Vector3 Away(Villager villager) => Vector3.ProjectOnPlane(villager.transform.position - player.transform.position, Vector3.up);
 
     private void Begin(Villager villager)
     {
@@ -68,7 +66,7 @@ public class VillageTalk : MonoBehaviour
         }
         Now = talk;
         player.Held = true;
-        Vector3 way = Away(villager);
+        Vector3 way = Vector3.ProjectOnPlane(villager.transform.position - player.transform.position, Vector3.up);
         if (way != Vector3.zero)
             player.transform.forward = way;
         villager.Listen(player.transform.position);

@@ -129,11 +129,6 @@ public class ReceiptView : MonoBehaviour
         return right;
     }
 
-    private Text NewText(Transform parent, string textName, Vector2 at, int fontSize, Color color, TextAnchor alignment)
-    {
-        Text text = TempUi.CreateText(parent, textName, at, new Vector2(lineWidth, lineHeight), fontSize, alignment);
-        text.font = font;
-        text.color = color;
-        return text;
-    }
+    private Text NewText(Transform parent, string textName, Vector2 at, int fontSize, Color color, TextAnchor alignment) =>
+        TempUi.CreateText(parent, textName, at, new Vector2(lineWidth, lineHeight), fontSize, alignment, font, color);
 }

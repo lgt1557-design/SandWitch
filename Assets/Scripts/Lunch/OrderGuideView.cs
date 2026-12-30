@@ -34,6 +34,7 @@ public class OrderGuideView : MonoBehaviour
     private readonly Dictionary<char, Image> keys = new Dictionary<char, Image>();
     private Image shade;
     private Image shift;
+    private Text head;
     private Text title;
     private Text text;
     private Text detail;
@@ -44,8 +45,7 @@ public class OrderGuideView : MonoBehaviour
     private void Awake()
     {
         shade = TempUi.CreateImage(transform, "OrderGuideShade", Vector2.zero, new Vector2(4000f, 4000f), shadeColor);
-        Text head = NewText("New", 400f, 40, detailColor);
-        head.text = GameText.Get("shop.order.new");
+        head = NewText("New", 400f, 40, detailColor);
         title = NewText("Title", 310f, 80, titleColor);
         text = NewText("Text", -165f, 46, textColor);
         detail = NewText("Detail", -235f, 34, detailColor);
@@ -57,7 +57,10 @@ public class OrderGuideView : MonoBehaviour
                 keys[Rows[row][column]] = NewKey(Rows[row][column].ToString(), new Vector2((column - 1.5f) * step + (row - 1) * rowShift, 65f + (1 - row) * step), keySize);
         shift = NewKey("Shift", new Vector2(-3.3f * step, 65f - step), keySize * 1.7f);
         shade.gameObject.SetActive(false);
+        GameText.Changed += Write;
     }
+
+    private void OnDestroy() => GameText.Changed -= Write;
 
     private void LateUpdate()
     {
@@ -66,8 +69,7 @@ public class OrderGuideView : MonoBehaviour
             shown = day.Guiding;
             shownAt = Time.time;
             shade.gameObject.SetActive(shown != null);
-            if (shown != null)
-                Write();
+            Write();
         }
         if (shown == null)
             return;
@@ -75,8 +77,12 @@ public class OrderGuideView : MonoBehaviour
         PlayDemo();
     }
 
+    // 안내가 바뀌거나 설정에서 언어를 바꿨을 때
     private void Write()
     {
+        if (shown == null)
+            return;
+        head.text = GameText.Get("shop.order.new");
         title.text = GameText.Get($"shop.order.{shown.Id}.title");
         text.text = GameText.Get($"shop.order.{shown.Id}.text");
         detail.text = GameText.Get($"shop.order.{shown.Id}.detail");
@@ -107,18 +113,11 @@ public class OrderGuideView : MonoBehaviour
     {
         Image key = TempUi.CreateImage(shade.transform, $"Key_{label}", at, new Vector2(width, keySize), keyColor);
         UiArt.Slice(key, art.Key);
-        Text name = TempUi.CreateText(key.transform, "Name", Vector2.zero, new Vector2(width, keySize), 40, TextAnchor.MiddleCenter);
-        name.font = font;
-        name.color = keyInkColor;
+        Text name = TempUi.CreateText(key.transform, "Name", Vector2.zero, new Vector2(width, keySize), 40, TextAnchor.MiddleCenter, font, keyInkColor);
         name.text = label;
         return key;
     }
 
-    private Text NewText(string textName, float y, int size, Color color)
-    {
-        Text made = TempUi.CreateText(shade.transform, textName, new Vector2(0f, y), new Vector2(1600f, 100f), size, TextAnchor.MiddleCenter);
-        made.font = font;
-        made.color = color;
-        return made;
-    }
+    private Text NewText(string textName, float y, int size, Color color) =>
+        TempUi.CreateText(shade.transform, textName, new Vector2(0f, y), new Vector2(1600f, 100f), size, TextAnchor.MiddleCenter, font, color);
 }

@@ -64,9 +64,7 @@ public class TodoNoteView : MonoBehaviour
         group = paper.gameObject.AddComponent<CanvasGroup>();
         foreach (TodoStep step in ShopTodo.Steps)
             rows.Add(NewRow(step));
-        tip = TempUi.CreateText(note, "Tip", Vector2.zero, rowSize, tipFontSize, TextAnchor.MiddleCenter);
-        tip.font = font;
-        tip.color = dimColor;
+        tip = TempUi.CreateText(note, "Tip", Vector2.zero, rowSize, tipFontSize, TextAnchor.MiddleCenter, font, dimColor);
         PutOnTop(tip.rectTransform);
         note.gameObject.SetActive(false);
     }

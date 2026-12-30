@@ -40,6 +40,9 @@ public class PlayerMover : MonoBehaviour
     }
     private void OnDestroy() => moveAction.Dispose();
 
+    // 여기까지 몇 m인가. 높이는 빼고 잰다
+    public float DistanceTo(Vector3 spot) => Vector3.ProjectOnPlane(spot - transform.position, Vector3.up).magnitude;
+
     // 걷지 않고 그 자리에 바로 선다
     public void StandAt(Transform spot)
     {

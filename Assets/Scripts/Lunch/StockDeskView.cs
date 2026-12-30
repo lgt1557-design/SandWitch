@@ -91,7 +91,7 @@ public class StockDeskView : MonoBehaviour
         gaugeFill = TempUi.CreateImage(gauge, "Fill", new Vector2(-gaugeSize.x / 2f, 0f), gaugeSize, gaugeColor);
         gaugeFill.rectTransform.pivot = new Vector2(0f, 0.5f);
 
-        hint = NewText(transform, "Hint", new Vector2(0f, -470f), new Vector2(1200f, 60f), 38, paperColor, TextAnchor.MiddleCenter);
+        hint = TempUi.CreateText(transform, "Hint", new Vector2(0f, -470f), new Vector2(1200f, 60f), 38, TextAnchor.MiddleCenter, font, paperColor);
         var rim = hint.gameObject.AddComponent<Outline>();
         rim.effectColor = inkColor;
         rim.effectDistance = new Vector2(3f, 3f);
@@ -230,7 +230,7 @@ public class StockDeskView : MonoBehaviour
         flip = Line("Flip", 465f, 25, inkColor);
 
         Text Line(string lineName, float down, int fontSize, Color color) =>
-            NewText(note, lineName, new Vector2(0f, top - down), new Vector2(wide, 60f), fontSize, color, TextAnchor.MiddleCenter);
+            TempUi.CreateText(note, lineName, new Vector2(0f, top - down), new Vector2(wide, 60f), fontSize, TextAnchor.MiddleCenter, font, color);
     }
 
     private Cell NewCell(Key key, int column, int row)
@@ -244,21 +244,13 @@ public class StockDeskView : MonoBehaviour
         cell.Icon = TempUi.CreateImage(cell.Root, "Icon", iconAt, Vector2.one * iconSize, Color.white);
         cell.Icon.preserveAspect = true;
         Vector2 area = cellSize - new Vector2(16f, 12f);
-        cell.KeyText = NewText(cell.Root, "Key", Vector2.zero, area, 26, Color.white, TextAnchor.UpperLeft);
+        cell.KeyText = TempUi.CreateText(cell.Root, "Key", Vector2.zero, area, 26, TextAnchor.UpperLeft, font, Color.white);
         cell.KeyText.text = TypingKeyLayout.Label(key);
-        cell.Chunks = NewText(cell.Root, "Chunks", Vector2.zero, area, 24, nowColor, TextAnchor.UpperRight);
-        cell.Slices = NewText(cell.Root, "Slices", Vector2.zero, area, 24, Color.white, TextAnchor.LowerLeft);
+        cell.Chunks = TempUi.CreateText(cell.Root, "Chunks", Vector2.zero, area, 24, TextAnchor.UpperRight, font, nowColor);
+        cell.Slices = TempUi.CreateText(cell.Root, "Slices", Vector2.zero, area, 24, TextAnchor.LowerLeft, font, Color.white);
         var tag = new Vector2(cellSize.x - 8f, priceHeight);
         cell.PriceTag = TempUi.CreateImage(cell.Root, "PriceTag", new Vector2(0f, (priceHeight - cellSize.y) / 2f + 4f), tag, paperColor);
         cell.Price = CoinText.Create(cell.PriceTag.transform, "Price", Vector2.zero, tag, 23, 0.5f, font, inkColor, art);
         return cell;
-    }
-
-    private Text NewText(Transform parent, string textName, Vector2 at, Vector2 area, int fontSize, Color color, TextAnchor alignment)
-    {
-        Text text = TempUi.CreateText(parent, textName, at, area, fontSize, alignment);
-        text.font = font;
-        text.color = color;
-        return text;
     }
 }

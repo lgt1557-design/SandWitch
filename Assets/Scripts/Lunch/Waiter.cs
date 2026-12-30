@@ -39,8 +39,7 @@ public class Waiter : MonoBehaviour
         for (int i = carried.Count - 1; i >= 0; i--)
         {
             LunchGuest guest = carried[i];
-            Vector3 way = Vector3.ProjectOnPlane(seats.Of(guest).dish.position - player.transform.position, Vector3.up);
-            if (way.magnitude > reach)
+            if (player.DistanceTo(seats.Of(guest).dish.position) > reach)
                 continue;
             carried.RemoveAt(i);
             run.Serve(guest);
