@@ -29,7 +29,7 @@ public class LunchHudView : MonoBehaviour
     [SerializeField, Min(0f)] private float payAbove = 30f;                   // TODO(임시)
     [SerializeField, Min(0f)] private float payRise = 70f;                    // TODO(임시)
     [SerializeField, Min(0.01f)] private float paySeconds = 0.9f;             // TODO(임시)
-    [Tooltip("저장을 읽다가 생긴 일을 알리는 시간(초)")]
+    [Tooltip("저장을 읽다가 생긴 일을 알리는 시간(초). 저장하지 못하는 동안에는 계속 알린다")]
     [SerializeField, Min(0f)] private float noticeSeconds = 8f;               // TODO(임시)
 
     private RectTransform box;
@@ -66,9 +66,9 @@ public class LunchHudView : MonoBehaviour
         clock.text = closing ? GameText.Get("shop.closed") : $"{minute / 60 % 24}:{minute % 60:00}";
         clock.color = closing || minute >= lateHour * 60 ? lateColor : inkColor;
         money.Show(run.Ledger.Earned);
-        bool showNotice = day.LoadNotice != "" && Time.timeSinceLevelLoad < noticeSeconds;
-        notice.text = showNotice ? GameText.Get(day.LoadNotice)
-            : Time.time < day.OversleptAt + noticeSeconds ? GameText.Get("shop.overslept") : "";
+        bool showNotice = day.LoadNotice != "" && (!day.CanSave || Time.timeSinceLevelLoad < noticeSeconds);
+        notice.text = Time.time < day.OversleptAt + noticeSeconds ? GameText.Get("shop.overslept")
+            : showNotice ? GameText.Get(day.LoadNotice) : "";
     }
 
     private void OnPaid(LunchGuest guest, int amount)

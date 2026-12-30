@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using UnityEngine;
 
 // 가게의 하루: 시계를 흘리고, 받은 돈을 가게의 돈에 더하고, 영업이 끝나면 저장한다. 자면 다음 날 아침이 된다. Enter로 정산을 넘긴다.
@@ -17,6 +18,10 @@ public class ShopDay : MonoBehaviour, IVillageClock
     [Tooltip("영업이 끝난 뒤 이만큼은 Enter를 듣지 않는다. 마지막 샌드위치를 내던 손이 정산을 넘기지 않게")]
     [SerializeField, Min(0f)] private float settleSeconds = 3.6f;   // TODO(임시)
 
+    [Tooltip("켤 때 저장 파일이 잠겨 있으면 다시 열어 보는 횟수와 그 사이의 초. 백신 등이 잠깐 잡고 있을 때가 있다. 그동안 화면이 멈춘다")]
+    [SerializeField, Min(0)] private int loadRetries = 4;           // TODO(임시)
+    [SerializeField, Min(0f)] private float retrySeconds = 0.2f;    // TODO(임시)
+
     [Tooltip("마을에서 파는 물건(ItemShop). 앞에 있는 것부터 산다")]
     [SerializeField] private List<ShopItem> items = new List<ShopItem>();
 
@@ -26,7 +31,6 @@ public class ShopDay : MonoBehaviour, IVillageClock
 
     private readonly Queue<OrderUnlock> guides = new Queue<OrderUnlock>();   // 문을 열기 전에 알려 줄 주문
     private ShopSaveFile file;
-    private bool canSave = true;
     private float readyAt;
     private List<ShopItem> inUse = new List<ShopItem>();   // 아침에 가지고 있던 물건. 낮에 산 것도 다음 날부터 쓴다
 
@@ -41,6 +45,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
     public IReadOnlyList<ShopItem> Items => items;
     public ShopItem NextToBuy => items.Find(item => !Progress.Owns(item.Id));   // 다 샀으면 null
     public bool IsInUse(ShopItem item) => inUse.Contains(item);
+    public bool CanSave { get; private set; } = true;   // 거짓이면 켤 때 저장을 열지 못해서, 끌 때까지 아무것도 저장하지 않는다
     public bool SaveFailed { get; private set; }
     public string LoadNotice { get; private set; } = "";   // 저장을 읽다가 알릴 일의 번역표 이름. 없으면 빈 글
 
@@ -49,7 +54,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
         file = ShopSlots.FileOf(ShopSlots.Current);   // 시작 화면에서 고른 칸
         try
         {
-            Progress = file.Load(out bool damaged);
+            Progress = Load(out bool damaged);
             if (damaged)
                 LoadNotice = Progress != null ? "shop.save.restored" : "shop.save.broken";
         }
@@ -57,7 +62,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
         {
             // 다른 프로그램이 잡고 있거나 더 새 게임이 쓴 것일 뿐 깨진 것이 아니다. 멀쩡한 저장을 덮어쓰지 않게 이번에는 저장하지 않는다.
             Debug.LogWarning($"[가게] 저장을 열지 못함: {e.Message}");
-            canSave = false;
+            CanSave = false;
             LoadNotice = e is NewerSaveException ? "shop.save.newer" : "shop.save.locked";
         }
         Progress ??= new ShopProgress(startingMoney);
@@ -66,6 +71,22 @@ public class ShopDay : MonoBehaviour, IVillageClock
                 Progress.Stock.Add(item, run.Rules.FirstChunks, run.Rules.FirstSlices);
         Progress.Stock.Changed += SaveIfClosed;
         StartDay();
+    }
+
+    // 다른 프로그램이 파일을 잡고 있으면 잠깐씩 쉬며 다시 열어 본다. 끝까지 안 되면 그 오류를 그대로 낸다.
+    private ShopProgress Load(out bool damaged)
+    {
+        for (int left = loadRetries; ; left--)
+        {
+            try
+            {
+                return file.Load(out damaged);
+            }
+            catch (Exception e) when (left > 0 && (e is IOException || e is UnauthorizedAccessException) && !(e is NewerSaveException))
+            {
+                Thread.Sleep((int)(retrySeconds * 1000f));
+            }
+        }
     }
 
     private void StartDay()
@@ -182,7 +203,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
             return;
         }
         IsSettling = false;
-        LoadNotice = "";
+        ClearNotice();
         if (Progress.Minute >= VillageDay.End)
             StartNextDay(true);
         else
@@ -198,16 +219,23 @@ public class ShopDay : MonoBehaviour, IVillageClock
         Progress.StartNextDay(late ? run.Rules.LateWakeMinute : VillageDay.Start);
         if (late)
             OversleptAt = Time.time;
-        LoadNotice = "";
+        ClearNotice();
         StartDay();
         run.StartMorning();
         Save();
     }
 
+    // 저장하지 않는다는 알림은 지우지 않는다
+    private void ClearNotice()
+    {
+        if (CanSave)
+            LoadNotice = "";
+    }
+
     private void Save()
     {
         string error = "";
-        SaveFailed = !canSave || !file.TrySave(Progress, out error);
+        SaveFailed = !CanSave || !file.TrySave(Progress, out error);
         if (SaveFailed)
             Debug.LogWarning($"[가게] 저장하지 못함: {error}");
     }
