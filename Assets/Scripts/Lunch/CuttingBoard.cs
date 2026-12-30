@@ -41,6 +41,8 @@ public class CuttingBoard : StockDesk
 
     protected override void Update()
     {
+        if (Time.timeScale == 0f)   // 일시정지. 하던 손질은 그대로 두고 키만 듣지 않는다
+            return;
         base.Update();
         Keyboard keyboard = Keyboard.current;
         if (Current != null)
