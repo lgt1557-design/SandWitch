@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 화면 왼쪽 위의 가게 열기/마감 버튼. 마우스로 누르거나 Tab을 누른다. 하루에 한 번 열고, 마감하면 새 손님만 안 온다. (Docs/가게_초안.md 8장)
-// 왼쪽 판이 나와 있으면 가리지 않게 그 오른쪽으로 비켜난다.
+// 왼쪽 판(손질대)이 나와 있으면 가리지 않게 그 오른쪽으로 비켜난다. 조리대는 화면 가운데에 나와서 비켜날 필요가 없다.
 public class ShopDoorButton : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -68,7 +68,7 @@ public class ShopDoorButton : MonoBehaviour
     private void LateUpdate()
     {
         box.gameObject.SetActive(run.IsPreparing || run.IsOpen);   // 정산 뒤에는 오늘 다시 열 수 없다
-        aside = Mathf.MoveTowards(aside, board.Here != null || run.AtCounter ? 1f : 0f, Time.deltaTime / asideSeconds);
+        aside = Mathf.MoveTowards(aside, board.Here != null ? 1f : 0f, Time.deltaTime / asideSeconds);
         box.anchoredPosition = position + Vector2.right * asideDistance * (1f - (1f - aside) * (1f - aside));
         button.interactable = CanPress;
         button.image.color = run.IsPreparing ? openColor : run.IsDoorOpen ? closeColor : closingColor;

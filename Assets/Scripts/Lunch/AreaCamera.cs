@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 가게 카메라를 주인공이 있는 구역으로 옮긴다: 뒤쪽으로 가면 뒤쪽을, 앞으로 나오면 앞쪽을 비춘다. 기울기와 화각은 바꾸지 않는다. (Docs/가게_초안.md 8장)
+// 조리대에 서 있는 동안에는 뒤로 물러나 가게가 조금 작게 보인다. 가운데에 나온 조리대가 손님을 덜 가린다. (Docs/가게_초안.md 7장)
 // 보여 주기만 한다. 걷기와 키는 카메라를 기다리지 않는다.
 [DefaultExecutionOrder(-10)]   // 카메라에게 자리를 묻는 화면들(LateUpdate)보다 먼저 움직인다
 public class AreaCamera : MonoBehaviour
@@ -28,17 +29,22 @@ public class AreaCamera : MonoBehaviour
         new Area { name = "앞", cameraAt = new Vector3(-14f, 15f, -30.2f) },                                             // 사용자가 정함(2026-12-30)
         new Area { name = "뒤", fromZ = -14f, cameraAt = new Vector3(-14f, 16.23f, -20.7f), hidesGuests = true }          // TODO(임시)
     };
+    [Tooltip("조리대에 서 있는 동안의 자리. 기울기와 화각은 그대로 두고 뒤로 물러난다")]
+    [SerializeField] private Vector3 counterAt = new Vector3(-14f, 16.92f, -32.69f);   // TODO(임시): 가게가 15% 작게 보이고(사용자가 정함 2026-12-30) 위쪽 끝이 거의 그대로인 자리를 계산한 값
     [Tooltip("앞으로 돌아올 때는 선을 이만큼 더 지나야 한다(m). 선 위에서 오가도 화면이 떨리지 않게")]
     [SerializeField, Min(0f)] private float returnBand = 0.5f;        // TODO(임시)
     [Tooltip("옮겨 가는 시간(초)")]
     [SerializeField, Min(0.01f)] private float moveSeconds = 0.4f;    // 사용자가 정함(2026-12-30)
 
     private int here;
+    private Vector3 to;                // 가고 있는 자리
+    private int snapUntil;             // 이 프레임까지는 자리가 바뀌어도 바로 맞춘다
     private Vector3 from, fromSpeed;   // 옮기기 시작한 자리와 그때의 빠르기
     private Vector3 speed;
     private float passed;              // 옮기기 시작하고 지난 시간(초)
 
     public bool HidesGuests => areas[here].hidesGuests;
+    public Vector3 Destination => to;   // 다 옮겨 갔을 때의 자리
 
     private void Awake() => trip.Moved += Snap;
 
@@ -52,10 +58,16 @@ public class AreaCamera : MonoBehaviour
 
     private void LateUpdate()
     {
-        int next = Find();
-        if (next != here)
+        here = Find();
+        Vector3 goal = Goal();
+        if (goal != to)
         {
-            here = next;
+            if (Time.frameCount <= snapUntil)
+            {
+                Settle();
+                return;
+            }
+            to = goal;
             from = transform.position;
             fromSpeed = speed;
             passed = 0f;
@@ -65,10 +77,12 @@ public class AreaCamera : MonoBehaviour
         // 움직이던 빠르기를 이어받아 천천히 멈춘다. 그래서 도중에 되돌아가도 튀지 않는다
         passed = Mathf.Min(passed + Time.deltaTime, moveSeconds);
         float t = passed / moveSeconds, left = 1f - t;
-        Vector3 to = areas[here].cameraAt;
         transform.position = to + (from - to) * ((1f + 2f * t) * left * left) + fromSpeed * (passed * left * left);
         speed = (from - to) * (-6f * t * left / moveSeconds) + fromSpeed * (left * (1f - 3f * t));
     }
+
+    // 조리대가 나와 있는 때(CounterPanel)와 같다
+    private Vector3 Goal() => run.IsWorking && run.AtCounter ? counterAt : areas[here].cameraAt;
 
     private int Find()
     {
@@ -88,7 +102,13 @@ public class AreaCamera : MonoBehaviour
     {
         here = 0;
         here = Find();
-        transform.position = areas[here].cameraAt;
+        snapUntil = Time.frameCount + 1;   // 조리대 앞에서 깨면 다음 프레임에야 조리대에 선 것을 안다(CounterSpot)
+        Settle();
+    }
+
+    private void Settle()
+    {
+        transform.position = to = Goal();
         speed = Vector3.zero;
         passed = moveSeconds;
     }

@@ -26,6 +26,8 @@ public class ReputationView : MonoBehaviour
 
     [Header("쪽지")]
     [SerializeField] private Vector2 notePosition = new Vector2(40f, 458f);    // TODO(임시)
+    [Tooltip("조리대에 서 있을 때의 자리. 가운데의 주문서와 왼쪽 위의 마감 버튼 사이다")]
+    [SerializeField] private Vector2 noteAtCounter = new Vector2(-442f, 458f); // TODO(임시)
     [SerializeField] private Vector2 noteSize = new Vector2(384f, 96f);        // TODO(임시)
     [SerializeField, Min(0.01f)] private float comeSeconds = 0.35f;            // TODO(임시)
     [Tooltip("쪽지가 내려와 머무는 시간(초)")]
@@ -44,6 +46,8 @@ public class ReputationView : MonoBehaviour
     private Text noteText;
     private Sequence filling;
     private Sequence telling;
+    private float noteDown;    // 쪽지가 내려온 만큼. 0 화면 위, 1 제자리
+    private float noteAside;   // 0 원래 자리, 1 조리대에 서 있을 때의 자리
     private int shown;
 
     private void Awake()
@@ -90,6 +94,8 @@ public class ReputationView : MonoBehaviour
             Gain(day.Progress.Reputation);
         if (waiting.Count > 0 && (telling == null || !telling.IsActive()))
             Tell(waiting.Dequeue());
+        noteAside = Mathf.MoveTowards(noteAside, run.AtCounter ? 1f : 0f, Time.deltaTime / comeSeconds);
+        note.anchoredPosition = Vector2.Lerp(notePosition, noteAtCounter, noteAside) + Vector2.up * ((1f - noteDown) * (noteSize.y + 100f));
     }
 
     private void Gain(int now)
@@ -134,14 +140,15 @@ public class ReputationView : MonoBehaviour
         noteText.text = step.IsOrder ? GameText.Get("shop.step.tomorrow") : NewItemsOf(step);
 
         note.gameObject.SetActive(true);
-        Vector2 hidden = notePosition + Vector2.up * (noteSize.y + 100f);
-        note.anchoredPosition = hidden;
+        noteDown = 0f;
         telling = DOTween.Sequence()
-                         .Append(note.DOAnchorPos(notePosition, comeSeconds).SetEase(Ease.OutBack, 1.1f))
+                         .Append(MoveNote(1f).SetEase(Ease.OutBack, 1.1f))
                          .AppendInterval(staySeconds)
-                         .Append(note.DOAnchorPos(hidden, comeSeconds).SetEase(Ease.InCubic))
+                         .Append(MoveNote(0f).SetEase(Ease.InCubic))
                          .OnComplete(() => note.gameObject.SetActive(false));
     }
+
+    private Tween MoveNote(float down) => DOTween.To(() => noteDown, value => noteDown = value, down, comeSeconds);
 
     // "고기 상점에 새 재료: 참치". 새 재료가 없는 메뉴면 바로 팔 수 있다고 알린다.
     private string NewItemsOf(ShopStep step)
