@@ -35,6 +35,11 @@ kbd{font:26px/1 Jua;display:inline-grid;place-items:center;min-width:46px;height
 #todo{left:1436px;top:430px;width:460px;border:solid transparent;border-width:44px 72px 70px 56px;border-image:url(data:image/png;base64,%%TORN%%) 44 72 70 56 fill;z-index:50}#todo>div{margin:-14px -26px -14px -26px}#todo h4{font-weight:400;font-size:28px;margin:0 0 6px;color:#8a6f4d;display:flex;justify-content:space-between}
 #todo .p{font-size:25px;color:#8a6f4d;text-decoration:line-through}#todo .c{font-size:34px;margin:6px 0 4px;padding:8px 12px;background:#ffe39a;border-left:8px solid #d98a1c}#todo .c small{display:block;font-size:27px;line-height:1.45;margin-top:4px}#todo .n{font-size:25px;color:#a48c66}#todo i{font-style:normal;display:inline-block;width:32px}
 #todo.new{animation:pop .35s}
+/* D 고르는 쪽지 */
+#pick{left:1508px;top:132px;width:394px;border:solid transparent;border-width:44px 72px 70px 56px;border-image:url(data:image/png;base64,%%TORN%%) 44 72 70 56 fill;z-index:50;pointer-events:auto;transition:opacity .2s}#pick.dim2{opacity:.28}#pick>div{margin:-20px -46px -10px -34px}
+#pick button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:8px;padding:5px 8px;font:29px/1.2 Jua;color:#3d2814;text-align:left;cursor:pointer;min-height:52px}#pick button:hover{background:#3d281418}#pick button.on{background:#ffe39a}#pick button.did{color:#8a6f4d;text-decoration:line-through;cursor:default}
+#pick .bx{flex:none;width:34px;height:34px;border:4px solid #3d2814;border-radius:6px;background:#fffaf0;display:grid;place-items:center;font-size:30px;line-height:1;color:#fffaf0}#pick .on .bx{background:#d98a1c}#pick .did .bx{background:#6bad4d;border-color:#4b7d35}
+#pick .new{animation:pop .35s}#pick p{margin:4px 8px 0;font-size:23px;line-height:1.25;color:#7a5c38}
 /* B 자리 푯말 */
 .tag{z-index:55;border:solid transparent;border-width:40px 44px 36px 32px;border-image:url(data:image/png;base64,%%TAG%%) 40 44 36 32 fill;transform:translate(-50%,-100%);white-space:nowrap}.tag>div{margin:-18px 0 -12px -4px;font-size:32px;text-align:center}.tag small{display:block;font-size:25px;color:#7a5c38}
 .tag:after{content:"";position:absolute;left:50%;bottom:-80px;width:0;margin-left:-16px;border:16px solid transparent;border-top:24px solid #ffb52e;filter:drop-shadow(0 3px 0 #3d2814)}.tag.up{transform:translate(-50%,0)}.tag.up:after{bottom:auto;top:-84px;border-top:16px solid transparent;border-bottom:24px solid #ffb52e}.tag.left{transform:translate(0,-50%)}.tag.left:after{left:-74px;top:50%;bottom:auto;margin:-16px 0 0;border:16px solid transparent;border-right:24px solid #ffb52e}
@@ -51,22 +56,21 @@ kbd{font:26px/1 Jua;display:inline-grid;place-items:center;min-width:46px;height
 li{color:#d5c6aa;margin:4px 0}@media(max-width:800px){.cards,#cap{grid-template-columns:1fr}}
 </style></head><body><main>
 <h1>가게 첫날 안내</h1>
-<p>처음 하는 사람이 첫날을 끝까지 할 수 있게 하는 방식 세 가지입니다. 규칙은 모두 지금 게임 그대로입니다. <b>지금 게임</b>을 먼저 해 보고, 같은 순간을 A, B, C로 바꿔 보세요.</p>
+<p>시계와 동전 바로 아래의 쪽지에 <b>지금 할 수 있는 일</b>이 나옵니다. 네모를 눌러 하나를 고르면 푯말이 어디로 가서 무엇을 누르는지 알려 줍니다. 다시 누르면 푯말이 사라집니다. 규칙은 모두 지금 게임 그대로입니다. 앞의 시안 A, B, C도 비교할 수 있게 남겼습니다.</p>
 <div class="bar" id="ways"></div>
 <div id="wrap" tabindex="0" aria-label="첫날을 해 보는 화면"><div id="stage"></div></div>
-<div class="bar"><button class="go" id="auto">이 순간 대신 해 주기 ▶</button><button id="again">처음부터</button><span class="lab">시계(A, B)</span><button id="flow">그대로 흐름</button><button id="stop">안내하는 동안 멈춤</button></div>
+<div class="bar"><button class="go" id="auto">이 순간 대신 해 주기 ▶</button><button id="again">처음부터</button><span class="lab">시계</span><button id="flow">그대로 흐름</button><button id="stop">안내하는 동안 멈춤</button></div>
 <div class="bar moments" id="moments"></div>
 <div id="cap"></div>
 <p style="margin-top:10px;font-size:16px">화면을 한 번 누른 뒤 <b>방향키</b>로 걷거나 바닥을 눌러 걷습니다. 재료 키, Enter, Space, E, Tab도 게임과 같습니다. 시안이라 다르게 한 것: 손님이 떠나지 않고, 빨리 먹고, 한 번에 둘까지만 옵니다. 두 번 내주면 햄이 일부러 모자라집니다. 틀린 재료는 들어가지 않습니다.</p>
 
-<h2>세 방식</h2>
+<h2>고른 방식 (2026-12-30)</h2><ul><li>쪽지에는 지금 할 수 있는 일만 나옵니다. 아침에는 셋(걷기, 썰기, 문 열기), 문을 열면 만들기와 갖다주기, 햄이 모자라면 채우기, 저녁에는 잠자기입니다.</li><li>고르는 것은 안내를 켜는 것일 뿐입니다. 고르지 않은 일도 그냥 할 수 있고, 하면 저절로 줄이 그어진 뒤 사라집니다.</li><li>마감하기는 첫 손님에게 갖다준 뒤부터 쪽지에 있습니다. 고르기 전에는 재촉하지 않습니다.</li><li><b>고칠 곳</b>: 쪽지를 그리는 스크립트, 푯말을 그리는 스크립트, 할 일과 해낸 것을 정하는 스크립트를 하나씩 새로 만들고, 열기 버튼(ShopDoorButton)과 조리대 판(CounterPanel)이 자기 자리를 알려 주게 합니다. 글은 22줄쯤(번역표)입니다.</li></ul><h2>앞의 세 방식</h2>
 <div class="cards">
 <section><h3>A. 할 일 쪽지</h3><p>오른쪽 종이에 지금 할 일 하나가 적히고, 하면 줄이 그어지고 다음 일이 나옵니다.</p><p><b>장점</b>: 하루의 흐름이 보입니다. 화면에 새로 생기는 것이 종이 하나라 만들기 쉽습니다.</p><p><b>단점</b>: 조리대는 왼쪽, 쪽지는 오른쪽이라 눈이 오갑니다. 도마나 나가는 곳의 자리를 글로만 알려 줍니다.</p><p><b>고칠 곳</b>: 쪽지를 그리는 스크립트 하나, 글 9줄(번역표), 씬에 놓기.</p></section>
-<section class="best"><h3>B. 자리 푯말<span class="pick">추천</span></h3><p>지금 가야 할 곳이나 눌러야 할 것 바로 위에 작은 푯말이 뜹니다. 한 번 해낸 일의 푯말은 다시 나오지 않습니다.</p><p><b>장점</b>: 어디인지와 무엇을 누를지를 한눈에 봅니다. 이미 있는 "E를 눌러 마을로"와 같은 방식이고, 하던 일을 끊지 않습니다.</p><p><b>단점</b>: 하루가 어떻게 흘러가는지는 보이지 않습니다. 푯말의 자리를 순간마다 맞춰야 해서 A보다 손이 더 갑니다.</p><p><b>고칠 곳</b>: 푯말을 그리는 스크립트 하나, 글 13줄쯤, 열기 버튼(ShopDoorButton)과 조리대 판(CounterPanel)이 자기 자리를 알려 주게, 씬에 놓기.</p></section>
+<section><h3>B. 자리 푯말</h3><p>지금 가야 할 곳이나 눌러야 할 것 바로 위에 작은 푯말이 뜹니다. 한 번 해낸 일의 푯말은 다시 나오지 않습니다.</p><p><b>장점</b>: 어디인지와 무엇을 누를지를 한눈에 봅니다. 이미 있는 "E를 눌러 마을로"와 같은 방식이고, 하던 일을 끊지 않습니다.</p><p><b>단점</b>: 하루가 어떻게 흘러가는지는 보이지 않습니다. 푯말의 자리를 순간마다 맞춰야 해서 A보다 손이 더 갑니다.</p><p><b>고칠 곳</b>: 푯말을 그리는 스크립트 하나, 글 13줄쯤, 열기 버튼(ShopDoorButton)과 조리대 판(CounterPanel)이 자기 자리를 알려 주게, 씬에 놓기.</p></section>
 <section><h3>C. 종이 한 장씩</h3><p>처음 만나는 순간마다 화면을 어둡게 하고 그림으로 알려 줍니다. 지금 있는 "새 주문" 안내와 같은 모양입니다.</p><p><b>장점</b>: 여유 있게 읽고, 가게의 자리를 지도로 한 번에 봅니다.</p><p><b>단점</b>: 넘기고 나면 남는 것이 없어 잊으면 막힙니다. 영업 중에 끼어들고, 읽지 않고 Enter를 누르기 쉽습니다.</p><p><b>고칠 곳</b>: OrderGuideView를 그림도 보여 주게 넓히기, ShopDay의 안내 차례에 주문이 아닌 안내도 넣기, 그림 4장, 글 10줄쯤.</p></section>
 </div>
-<p style="margin-top:12px"><b>B를 추천하는 이유</b>: 코드에서 찾은 막힐 곳은 대부분 "어디로 가야 하는지"와 "지금 무엇을 누르는지"를 몰라서 생깁니다. B는 그 자리에서 둘 다 답하고, 읽는 양이 가장 적습니다. 흐름이 안 보이는 점이 걸리면 B에 A의 "지금 할 일" 한 줄만 섞을 수 있습니다.</p>
-<p><b>셋 다 같이 필요한 것</b>: 지금 어느 순간인지 정하는 스크립트 하나를 새로 만듭니다. 이미 본 안내는 새 주문을 기억하는 저장 칸(ShopProgress의 Learn과 Knows)을 그대로 쓰므로 저장 버전은 올리지 않아도 됩니다. 이 칸은 정산 때 저장되어서, 영업 중에 끄면 안내도 문을 열기 전부터 다시 나옵니다.</p>
+<p><b>어느 방식이든 필요한 것</b>: 지금 어느 순간인지 정하는 스크립트 하나를 새로 만듭니다. 이미 본 안내는 새 주문을 기억하는 저장 칸(ShopProgress의 Learn과 Knows)을 그대로 쓰므로 저장 버전은 올리지 않아도 됩니다. 이 칸은 정산 때 저장되어서, 영업 중에 끄면 안내도 문을 열기 전부터 다시 나옵니다.</p>
 
 <h2>첫날에 만나는 순간</h2>
 <div class="scroll"><table id="table"></table></div>
@@ -75,8 +79,10 @@ li{color:#d5c6aa;margin:4px 0}@media(max-width:800px){.cards,#cap{grid-template-
 <ul>
 <li><b>안내하는 동안의 시계</b>: 그대로 흐름(규칙이 그대로이고 만들 것이 적음) / 첫 손님에게 내줄 때까지 멈춤(천천히 배울 수 있지만, 멈춘 시계가 규칙과 다르게 보임). 위의 버튼으로 바꿔 볼 수 있습니다. C는 지금의 주문 안내처럼 읽는 동안 멈춥니다.</li>
 <li><b>다시 보기</b>: 두지 않음 / 해낼 때까지 다음 날에도 다시 나옴 / 처음부터 새로 시작할 때만 다시 나옴.</li>
-<li><b>마감을 알려 주는 때</b>: 손님을 몇 명 받은 뒤 / 정한 시각(예: 저녁 6시) / 재료가 모자랄 때. 시안은 재료를 채운 다음입니다.</li>
-<li><b>썰기를 알려 주는 때</b>: 첫날 아침(시안) / 처음 모자랄 때. 첫날은 재료마다 30장이 있어서 아침에 썰지 않아도 문을 열 수 있습니다.</li>
+<li><b>한 번에 고르는 수</b>: 하나(시안. 다른 것을 고르면 옮겨 감) / 여럿(푯말도 여러 개가 떠서 어지러울 수 있음).</li>
+<li><b>키로도 고르기</b>: 마우스만(시안) / 숫자 키 1~4도. 게임을 키보드로 하므로 숫자 키도 있으면 손을 옮기지 않아도 됩니다.</li>
+<li><b>쪽지가 침대를 가리는 것</b>: 가까이 가면 흐려짐(시안) / 침대를 왼쪽이나 아래로 조금 옮김 / 쪽지를 접을 수 있게 함.</li>
+<li><b>첫날이 지난 뒤</b>: 해 보지 않은 일만 남아 있음(시안의 규칙) / 첫날이 끝나면 쪽지가 사라짐.</li>
 </ul>
 <h2>시안에 넣지 않은 제안</h2>
 <p>안내와 별개이고, 정한 것을 바꾸거나 새로 만드는 일이라 따로 적습니다.</p>
@@ -93,7 +99,7 @@ const st=document.createElement('style');st.textContent=Object.entries(ICON).map
 const $=s=>document.querySelector(s),KEYS='QWERASDFZXCV',M='Ham Turkey Tuna American Cheddar EggMayo Bacon Pepperoni Salami Chicken Mozzarella RoastBeef'.split(' '),V='Lettuce Tomato Onion Cucumber Pickle Mayo GreenPepper HoneyMustard SweetChilli Olive Jalapeno Avocado'.split(' ');
 const KO={Ham:'햄',American:'아메리칸',EggMayo:'에그마요',Lettuce:'양상추',Tomato:'토마토',Onion:'양파',Cucumber:'오이',Pickle:'피클',Mayo:'마요네즈'};
 const MENU=[{n:'에그 샌드위치',p:50,m:{EggMayo:3,American:1},v:{Lettuce:2,Tomato:2,Onion:2,Mayo:1}},{n:'햄 샌드위치',p:70,m:{Ham:4,American:2},v:{Lettuce:2,Tomato:1,Onion:2,Cucumber:2,Pickle:3,Mayo:1}}];
-const WAYS=[['0','지금 게임'],['A','A. 할 일 쪽지'],['B','B. 자리 푯말 (추천)'],['C','C. 종이 한 장씩']];
+const WAYS=[['D','고른 방식: 고르는 쪽지 + 푯말'],['0','지금 게임'],['A','A. 할 일 쪽지'],['B','B. 자리 푯말'],['C','C. 종이 한 장씩']];
 const MO=[
 ['걷기','조리대 앞에서 시작하고 조리대 판이 나와 있다.','방향키로 걷는다는 말이 없다. 문을 열기 전이라 재료 키를 눌러도 아무 일이 없다.'],
 ['도마에서 썰기','도마 앞에 서면 왼쪽 판에 "재료 키를 눌러 썰기"가 나온다. 모자란 재료는 붉다.','도마가 눈에 보이지 않아 바 뒤의 어디에 서야 하는지 모른다. 첫날에는 썰지 않아도 되는 것도 모른다.'],
@@ -113,12 +119,12 @@ function floorAt(px,py){const c=CAM[S.place],u=(540-py)/FO,dy=u*C55-S55,dz=u*S55
 const SOLID={shop:[[-18.2,-9.2,-17.3,-15.7],[-7.75,-5.8,-16.6,-14.3],...SEATS.concat([[-14.2,-19.9],[-14.2,-23.3]]).map(([x,z])=>[x-.85,x+.85,z-1.25,z+.9])],village:[[-1.1,1.9,-1.9,.5]]},EDGE={shop:[-20.2,-6.5,-24.4,-13.2],village:[-10,10.5,-5.6,3.1]};
 const free=(x,z,p=S.place)=>{const e=EDGE[p],r=.24;return x>=e[0]&&x<=e[1]&&z>=e[2]&&z<=e[3]&&!SOLID[p].some(o=>x>o[0]-r&&x<o[1]+r&&z>o[2]-r&&z<o[3]+r)};
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-let S,way='B',freeze=false,run=0,keyDown={},auto=false,last=performance.now(),noteId='';
+let S,way='D',freeze=false,run=0,keyDown={},auto=false,last=performance.now(),noteId='';
 
 function fresh(at=0){
  const sl={},ch={};[...M,...V].forEach(n=>{sl[n]=30;ch[n]=1});
- S={place:'shop',x:CNT[0],z:CNT[1],f:1,walk:false,door:'closed',min:360,money:0,earned:0,orders:0,sl,ch,zone:'M',cut:null,guests:[],nextIn:.6,got:{},wz:'M',carry:[],served:0,low:false,done:Array(9).fill(false),cards:[],cardAt:0,msg:'',msgAt:0,path:[],desk:null,atC:true,atMade:0,t:0,seat:0,seen:{},wait:0};
- for(let i=0;i<at;i++)S.done[i]=true;
+ S={place:'shop',x:CNT[0],z:CNT[1],f:1,walk:false,door:'closed',min:360,money:0,earned:0,orders:0,sl,ch,zone:'M',cut:null,guests:[],nextIn:.6,got:{},wz:'M',carry:[],served:0,low:false,done:Array(9).fill(false),cards:[],cardAt:0,msg:'',msgAt:0,path:[],desk:null,atC:true,atMade:0,t:0,seat:0,seen:{},wait:0,pick:null,did:{},since:{}};
+ for(let i=0;i<at;i++){S.done[i]=true;S.did[i]=-99}
  if(at>=1){S.x=-14.9;S.z=-14;S.atC=false}
  if(at>=2){S.sl.Ham=60;S.ch.Ham=0}
  if(at>=3){S.door='open';S.min=400;S.x=CNT[0];S.z=CNT[1];S.atC=true;come()}
@@ -138,7 +144,7 @@ const full=()=>Object.entries(need()).every(([n,c])=>(S.got[n]||0)>=c);
 const say=m=>{S.msg=m;S.msgAt=S.t};
 // 지금 어느 순간인가. 9는 하루 끝, -1은 알려 줄 것이 없는 사이
 function moment(){const i=S.done.indexOf(false);if(i<0)return 9;if(i==5&&!S.low)return-1;return i}
-function finish(i){for(let k=0;k<=i;k++)S.done[k]=true}
+function finish(i){if(S.did[i]==null)S.did[i]=S.t;for(let k=0;k<=i;k++)S.done[k]=true}
 const busy=()=>S.cards.length||S.door=='settle'||S.door=='end'||S.cut;
 
 function key(k){
@@ -169,9 +175,9 @@ function fade(f){const id=run;$('#black').style.opacity=1;S.cut={n:null,t:-1};se
 function flash(k,c){const e=[...document.querySelectorAll('.k')].filter(e=>e.dataset.k==k&&!e.closest('.out'));e.forEach(e=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),c=='no'?260:90)})}
 
 function tick(dt){
- S.t+=dt;const stopT=freeze&&(way=='A'||way=='B')&&S.served==0;
+ S.t+=dt;const stopT=freeze&&way!='0'&&way!='C'&&S.served==0;
  if(!S.cards.length&&S.door!='settle'&&S.door!='end'&&!stopT)S.min+=dt;
- if(S.cut&&S.cut.n){S.cut.t+=dt;if(S.cut.t>=4){const n=S.cut.n;S.ch[n]--;S.sl[n]+=30;S.cut=null;if(moment()<=1&&S.door=='closed')finish(1);if(S.low&&n=='Ham')finish(5)}}
+ if(S.cut&&S.cut.n){S.cut.t+=dt;if(S.cut.t>=4){const n=S.cut.n;S.ch[n]--;S.sl[n]+=30;S.cut=null;if(S.did[1]==null)S.did[1]=S.t;if(moment()<=1&&S.door=='closed')finish(1);if(S.low&&n=='Ham')finish(5)}}
  // 걷기
  let dx=0,dz=0;if(!busy()){dx=(keyDown.ArrowRight?1:0)-(keyDown.ArrowLeft?1:0);dz=(keyDown.ArrowUp?1:0)-(keyDown.ArrowDown?1:0);
   if(dx||dz){S.path=[];const l=Math.hypot(dx,dz);dx/=l;dz/=l}else if(S.path.length){const p=S.path[0],d=dist([S.x,S.z],p);if(d<.12){S.path.shift()}else{dx=(p[0]-S.x)/d;dz=(p[1]-S.z)/d}}}
@@ -237,8 +243,8 @@ function draw(){
  drawGuide();drawOver();drawPage()}
 
 /* 안내의 내용: 같은 순간을 방식마다 다르게 보여 준다 */
-function guideNow(){
- const m=moment(),sh=S.place=='shop',at=(x,y,z)=>{const p=pj(x,y,z);return[p.x,p.y]};
+function guideNow(m){
+ const sh=S.place=='shop',at=(x,y,z)=>{const p=pj(x,y,z);return[p.x,p.y]};
  const me=at(S.x,1,S.z),side=[me[0]+105,me[1]];const G=(t,how,tag)=>({m,t,how,tag});
  if(m==0){return G('가게를 걸어 보기',ARR,{at:side,c:"left",h:ARR+'<small>걸어 보세요</small>'})}
  if(m==1)return G('도마에서 햄 썰기',S.desk=='board'?`${kb('Q')} 를 누르세요`:'도마는 바 뒤, 조리대의 오른쪽에 있어요',S.desk=='board'?(S.cut?null:{at:[545,745],c:'left',h:`${kb('Q')} 햄 썰기`}):{at:at(BRD[0],1.6,BRD[1]),h:'도마<small>앞에 서면 재료를 썰어요</small>'});
@@ -258,14 +264,27 @@ function guideNow(){
   return S.desk=='market'?G(t,`${kb('Q')} 를 눌러 햄을 사요`,{at:[545,745],c:'left',h:`${kb('Q')} 햄 사기`}):G(t,'빨간 줄무늬 진열대에서 사요',{at:at(MKT[0],2.6,MKT[1]),h:'재료는 여기서 사요'})}
  if(m==6){const x=170+(S.atC||S.desk?495:0);return G('그만하고 싶을 때 문 닫기',`왼쪽 위 버튼을 누르면 끝나요<br>오늘은 다시 열 수 없어요`,sh?{at:[x+20,195],c:'up',h:'오늘은 이만하려면 마감<small>다시 열 수 없어요</small>'}:null)}
  if(m==7&&S.door=='closing')return G('남은 손님 마저 받기','앉은 손님까지 받으면<br>정산이 나와요',null);
- if(m==8)return G('침대에서 잠자기',`침대 옆에서 ${kb('E')}<br>새벽 3시를 넘기면 늦잠을 자요`,near(BED,1.5)?null:{at:at(-6.8,2.1,-15.4),h:'하루 끝, 잠자기<small>새벽 3시를 넘기면 늦잠</small>'});
+ if(m==8)return G('침대에서 잠자기',`침대 옆에서 ${kb('E')}<br>새벽 3시를 넘기면 늦잠을 자요`,near(BED,1.5)?null:{at:way=='D'?at(-6.9,0,-17.2):at(-6.8,2.1,-15.4),c:way=='D'?'up':'',h:'하루 끝, 잠자기<small>새벽 3시를 넘기면 늦잠</small>'});
  return null}
 const NAMES=['가게를 걸어 보기','도마에서 햄 썰기','가게 문 열기','첫 샌드위치 만들기','손님에게 가져다주기','햄 채우기','그만하고 싶을 때 문 닫기','남은 손님 마저 받기','침대에서 잠자기'];
+const SHORT=['가게 걸어 보기','도마에서 썰기','가게 문 열기','첫 샌드위치 만들기','손님에게 갖다주기','햄 채우기','오늘은 마감하기','남은 손님 받기','침대에서 잠자기'];
+// 지금 할 수 있는 일. 이미 해 본 일은 나오지 않는다
+function canDo(i){if(S.did[i]!=null)return false;const op=S.door=='open',cl=S.door=='closed';
+ return[cl,cl||op,cl,op,op&&S.guests.some(g=>g.made&&!g.served),op&&S.low,op&&S.did[4]!=null,S.door=='closing',S.door=='evening'][i]}
+function choose(i){if(S.did[i]!=null)return;S.pick=S.pick===i?null:i;S.picked=true}
+function drawPick(){
+ if(S.pick!=null&&!canDo(S.pick))S.pick=null;
+ const rows=SHORT.map((t,i)=>{const did=S.did[i]!=null;if(did?S.t-S.did[i]>2:!canDo(i))return'';if(S.since[i]==null)S.since[i]=S.t;
+  return`<button data-t="${i}" role="checkbox" aria-checked="${S.pick===i}" class="${did?'did':S.pick===i?'on':''} ${!did&&S.t-S.since[i]<.4?'new':''}"><span class="bx">${did||S.pick===i?'✓':''}</span>${t}</button>`}).join('');
+ if(!rows)return'';
+ const by=S.place=='shop'?S.x>-9.6&&S.z>-18:S.x>7.6&&S.z>.5;   // 쪽지에 가리는 곳에 서 있다
+ return`<div id="pick" class="${by?'dim2':''}" style="position:absolute"><div>${rows}${S.picked?'':'<p>누르면 푯말이 알려 줘요</p>'}</div></div>`}
 function drawGuide(){
- let h='';const g=S.cards.length||S.door=='settle'||S.door=='end'?null:guideNow();
+
+ let h='';const off=S.cards.length||S.door=='settle'||S.door=='end',pk=way=='D'&&!off?drawPick():'';const g=off||way=='D'&&S.pick==null?null:guideNow(way=='D'?S.pick:moment());
  if(g&&way=='A'){const m=g.m<0?5:g.m,p=m>0?NAMES[m-1]:'',n=g.m<0?'':NAMES[m+1];const id=m+g.t;h=`<div id="todo" class="${id!=noteId?'new':''}" style="position:absolute"><div><h4><span>첫날 할 일</span><span>${m+1} / 9</span></h4>${p?`<div class="p">${p}</div>`:''}<div class="c">${g.t}<small>${g.how}</small></div>${n&&g.m!=6?`<div class="n">다음: ${n}</div>`:''}</div></div>`;if(memo['#guide']!==h.replace(' class="new"',' class=""'))noteId=id;h=h.replace('class="new"','class=""')}
- if(g&&way=='B'&&g.tag){const[x,y]=g.tag.at,c=g.tag.c||'',cl=c?[x,y]:[Math.min(1680,Math.max(250,x)),Math.max(190,y-50)];h=`<div class="tag ${c}" style="position:absolute;left:${Math.round(cl[0])}px;top:${Math.round(cl[1])}px"><div>${g.tag.h}</div></div>`}
- put('#guide',h)}
+ if(g&&(way=='B'||way=='D')&&g.tag){const[x,y]=g.tag.at,c=g.tag.c||'',cl=c?[x,y]:[Math.min(1680,Math.max(250,x)),Math.max(190,y-50)];h=`<div class="tag ${c}" style="position:absolute;left:${Math.round(cl[0])}px;top:${Math.round(cl[1])}px"><div>${g.tag.h}</div></div>`}
+ put('#guide',pk+h)}
 const pic=(x,y,w,h,bg,px,py,z,inner='')=>`<div class="pic" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-image:${bg};background-size:${1920*z}px;background-position:${-px*z}px ${-py*z}px">${inner}</div>`;
 const cap=(x,t)=>`<div class="pcap" style="left:${x}px;top:655px">${t}</div>`,arr=x=>`<div class="arr" style="position:absolute;width:80px;left:${x}px;top:440px">→</div>`;
 const wit=(x,y,s,p=1)=>`<div class="wit" style="left:${x}px;top:${y}px;transform-origin:0 0;transform:scale(${s});background-position:${-200*p}px 0"></div>`,sw=(x,y,s=1)=>`<div class="sw" style="left:${x}px;top:${y}px;transform:scale(${s})"></div>`;
@@ -302,7 +321,7 @@ async function doIt(){if(auto)return;auto=true;const id=run,z=ms=>new Promise((o
  const make=async()=>{await go(...CNT);await until(()=>front()&&S.atC);await z(300);for(let n=0;n<2;n++){for(const[a,c]of Object.entries(need()))for(let i=0;i<c;i++){key(KEYS[(S.wz=='M'?M:V).indexOf(a)]);await z(110)}await z(500);key('Enter');await z(250)}};
  const serve=async()=>{while(S.guests.some(g=>g.made&&!g.served)){if(!S.carry.length&&S.atC)await go(-9,-14.2);if(!S.carry.length)await go(-8.6,-17.8);const g=S.carry[0];if(!g)break;const s=SEATS[g.i];await go(s[0]+(s[1]<-22?0:.9),s[1]+(s[1]<-22?1.55:1.4));await z(250)}};
  try{$('#startup').style.display='none';const m=moment();
-  await pass();
+  await pass();if(way=='D'&&m>=0&&canDo(m)){S.pick=m;S.picked=true;await z(900)}
   if(m==0)await go(-15.6,-14);
   if(m==1){await go(...BRD);await z(500);key('Q');await until(()=>S.done[1])}
   if(m==2){await z(300);doorPress();await z(900);await pass()}
@@ -323,12 +342,13 @@ const openUp=()=>{$('#startup').style.display='none';$('#wrap').focus({preventSc
 $('#ways').onclick=e=>{const w=e.target.dataset.w;if(!w)return;const m=moment();way=w;fresh(m<0?4:m>8?0:m);openUp()};
 $('#moments').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;fresh(+i);openUp()};
 $('#again').onclick=()=>{fresh(0);openUp()};$('#auto').onclick=doIt;$('#flow').onclick=()=>{freeze=false};$('#stop').onclick=()=>{freeze=true};
+build();$('#guide').addEventListener('click',e=>{const b=e.target.closest('#pick');if(!b)return;e.stopPropagation();$('#wrap').focus({preventScroll:true});const t=e.target.closest('button');if(t&&!auto)choose(+t.dataset.t)});
 const W=$('#wrap');W.onkeydown=e=>{const c=e.code;if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey&&c=='Tab')return;if(e.target.id=='door'&&(c=='Enter'||c=='Space'))e.target.blur();
  const k=c.startsWith('Key')?c.slice(3):c=='NumpadEnter'?'Enter':c;if(k.startsWith('Arrow')){keyDown[k]=true;e.preventDefault();return}if(k.length==1||['Enter','Space','Tab'].includes(k)){e.preventDefault();if(!e.repeat&&!auto)key(k)}};
 addEventListener('keyup',e=>{keyDown[e.code]=false});W.onblur=()=>{keyDown={}};
 W.onclick=e=>{W.focus({preventScroll:true});if(auto)return;if(S.cards.length||S.door=='settle'){key('Enter');return}if(busy())return;const r=W.getBoundingClientRect(),k=1920/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k,c=e.target.closest('.k');if(c){key(c.dataset.k);return}if((S.atC||S.desk)&&x<480)return;S.path=route(...floorAt(x,y))};
 const fit=()=>{$('#stage').style.transform=`scale(${W.clientWidth/1920})`};new ResizeObserver(fit).observe(W);
-build();fresh(0);fit();
+fresh(0);fit();
 setInterval(()=>{const n=performance.now();let d=Math.min(1,(n-last)/1000);last=n;while(d>0){tick(Math.min(.033,d));d-=.033}draw()},16);
 const h=location.hash.slice(1).split('-');if(h[0]){way=h[0];fresh(+h[1]||0);openUp()}
 </script></body></html>
