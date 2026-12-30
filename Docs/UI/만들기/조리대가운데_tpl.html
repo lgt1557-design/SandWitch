@@ -27,6 +27,9 @@ dl{display:grid;grid-template-columns:136px 1fr;gap:5px 14px;margin:0;font-size:
 .star{left:1202px;top:47px}
 .panel{inset:0;transition:transform var(--t) cubic-bezier(.2,.9,.4,1);z-index:5;pointer-events:none}
 .counter{left:0;top:0;width:480px;height:1080px;background:var(--shot);clip-path:polygon(118px 612px,120px 575px,135px 553px,180px 541px,240px 538px,300px 541px,345px 553px,360px 570px,356px 582px,455px 582px,470px 650px,470px 690px,480px 1008px,480px 1030px,460px 1035px,460px 1080px,20px 1080px,20px 1035px,0 1030px,0 1008px,10px 690px,10px 650px,28px 582px,125px 582px)}
+.world{inset:0;transition:transform calc(var(--t)*1.8) ease-out}
+.counter.two{clip-path:polygon(10px 692px,470px 692px,480px 1008px,480px 1080px,0 1080px,0 1008px)}.top{left:0;top:570px;width:480px;height:130px;background:url(data:image/png;base64,%%TOP%%);clip-path:polygon(19px 44px,462px 44px,470px 80px,470px 130px,10px 130px,10px 80px)}
+.bread{left:0;top:45px;width:480px;height:1080px;background:var(--shot);clip-path:polygon(118px 612px,120px 575px,135px 553px,180px 541px,240px 538px,300px 541px,345px 553px,360px 570px,356px 588px,364px 612px,350px 630px,300px 640px,240px 643px,180px 640px,132px 630px)}
 .bin{width:84px;height:80px;border-radius:4px}.bin.hit{animation:hit .22s}.bin.no{animation:no .3s}
 @keyframes hit{0%{box-shadow:inset 0 0 0 40px #fff9,0 0 0 6px #ffe14d}100%{box-shadow:none}}@keyframes no{0%{box-shadow:inset 0 0 0 42px #e3170aaa}100%{box-shadow:none}}
 .food{width:78px;height:62px;background:center/contain no-repeat}
@@ -46,27 +49,28 @@ dl{display:grid;grid-template-columns:136px 1fr;gap:5px 14px;margin:0;font-size:
 .tw{overflow-x:auto}table{border-collapse:collapse;margin:10px 0 26px;font-size:18px}td,th{font-weight:400;text-align:left;padding:8px 20px 8px 0;border-bottom:1px solid #57463a;vertical-align:top}th{color:#e9bd68}td:first-child{white-space:nowrap}
 </style></head><body><main>
 <h1>조리대와 주문서를 화면 가운데에 두면</h1>
-<p>지금 배치와 가운데 배치 세 가지입니다. <b style="font-weight:400;color:#ffdf94">키보드로 직접 쳐 보세요</b>(QWER ASDF ZXCV, 다 넣으면 Enter). 네 화면이 함께 움직입니다. "보기"에서 하나만 골라 크게 보면 눈이 얼마나 움직이는지 느끼기 쉽습니다.</p>
+<p><b style="font-weight:400;color:#ffdf94">D와 E가 새로 더한 배치입니다.</b> 조리대 밑동을 화면 아래로 보내고 상판 널빤지를 3줄에서 2줄로 줄였습니다. A, B, C는 처음 시안 그대로입니다. <b style="font-weight:400;color:#ffdf94">키보드로 직접 쳐 보세요</b>(QWER ASDF ZXCV, 다 넣으면 Enter). 모든 화면이 함께 움직입니다. "보기"에서 하나만 골라 크게 보면 눈이 얼마나 움직이는지 느끼기 쉽습니다.</p>
 <div id="bar"></div>
 <div id="cards"></div>
 <h2>한눈에 견주기</h2>
-<div class="tw"><table><tr><th></th><th>지금 (왼쪽)</th><th>A 가운데 기둥</th><th>B 옆에 놓은 주문서</th><th>C 납작한 주문 띠</th></tr>
-<tr><td>탁자 3개일 때 얼굴이 가려지는 손님</td><td>없음</td><td>짧은 주문은 없음, 긴 주문은 1명</td><td>없음</td><td>없음</td></tr>
-<tr><td>탁자 6개일 때</td><td>없음</td><td>1명 (긴 주문은 2명)</td><td>1명 (긴 주문은 2명)</td><td>1명</td></tr>
-<tr><td>바와 만들어 둔 샌드위치</td><td>다 보임</td><td>바 가운데와 첫 샌드위치가 가려짐</td><td>다 보임</td><td>다 보임</td></tr>
-<tr><td>주문서에서 재료 통까지</td><td>약 690</td><td>약 690</td><td>약 480</td><td>약 360</td></tr>
-<tr><td>재료 통에서 앞줄 손님까지</td><td>약 820</td><td>약 440</td><td>약 510</td><td>약 510</td></tr>
-<tr><td>만드는 일</td><td>없음</td><td>작음</td><td>중간</td><td>큼</td></tr></table></div>
+<div class="tw"><table><tr><th></th><th>지금 (왼쪽)</th><th>A 가운데 기둥</th><th>B 옆에 놓은 주문서</th><th>C 납작한 주문 띠</th><th>D 낮춘 조리대</th><th>E 낮춘 조리대 + 화면 올리기</th></tr>
+<tr><td>탁자 3개일 때 얼굴이 가려지는 손님</td><td>없음</td><td>짧은 주문은 없음, 긴 주문은 1명</td><td>없음</td><td>없음</td><td>짧은 주문은 없음, 긴 주문은 1명</td><td>없음</td></tr>
+<tr><td>탁자 6개일 때</td><td>없음</td><td>1명 (긴 주문은 2명)</td><td>1명 (긴 주문은 2명)</td><td>1명</td><td>1명 (긴 주문은 2명)</td><td>없음</td></tr>
+<tr><td>바와 만들어 둔 샌드위치</td><td>다 보임</td><td>바 가운데와 첫 샌드위치가 가려짐</td><td>다 보임</td><td>다 보임</td><td>바 가운데와 첫 샌드위치가 가려짐</td><td>바 위쪽이 잘리고 샌드위치가 조금 덮임</td></tr>
+<tr><td>가만히 서 있는 마녀</td><td>보임</td><td>가려짐</td><td>보임</td><td>보임</td><td>가려짐</td><td>화면 밖</td></tr>
+<tr><td>주문서에서 재료 통까지</td><td>약 690</td><td>약 690</td><td>약 480</td><td>약 360</td><td>약 770</td><td>약 480</td></tr>
+<tr><td>재료 통에서 앞줄 손님까지</td><td>약 820</td><td>약 440</td><td>약 510</td><td>약 510</td><td>약 520</td><td>약 730</td></tr>
+<tr><td>만드는 일</td><td>없음</td><td>작음</td><td>중간</td><td>큼</td><td>작음~중간</td><td>중간</td></tr></table></div>
 <p class="soft">거리는 1920x1080 화면에서 가운데끼리 잰 점(픽셀) 수이고, 짧은 주문이 기준입니다. 눈의 움직임을 직접 잰 것은 아닙니다.</p>
-<h2>추천: B</h2>
-<p>눈이 움직이는 거리가 3분의 1쯤 줄고, 바와 만들어 둔 샌드위치와 앞줄 손님이 모두 보입니다. 주문서도 지금 모양을 그대로 씁니다. 대신 다섯 번째로 산 탁자의 손님이 조리대 뒤에 숨으므로, 그 손님의 표시(인내심과 말풍선)를 빵 위로 올리는 것을 함께 넣기를 권합니다. 위의 "숨은 손님 표시 올리기"로 볼 수 있습니다.</p>
-<p>손님이 하나도 안 가려지는 것은 지금 배치뿐입니다. 손님을 모두 보는 것이 더 중요하면 그대로 두는 것이 맞습니다.</p>
+<h2>추천: E</h2>
+<p>조리대를 낮추고 상판을 줄이는 것만으로는(D) 가운데 손님이 보이지 않습니다. 조리대에 서 있는 동안 가게를 위로 조금 올리면 마녀는 화면 밖으로 나가고 손님은 모두 보입니다. 다만 "카메라 고정"을 바꾸는 일이라 먼저 정해야 합니다.</p>
+<p>카메라를 그대로 두고 싶으면 D입니다. 그때는 숨은 손님의 표시(인내심과 말풍선)를 빵 위로 올리기를 권합니다. 위의 버튼으로 볼 수 있습니다.</p>
 <h2 style="margin-top:26px">가운데로 옮기면 모두 함께 바뀌는 것</h2>
 <p>1. <b style="font-weight:400;color:#ffdf94">통의 글자 자리.</b> 지금은 조리대 그림이 화면 왼쪽 끝에 붙어 있어서 글자와 통이 맞습니다. 그림만 옮기면 글자, 그림 주문의 선이 왼쪽에 남습니다. 조리대 그림을 화면 전체 크기로 그리고 그 안에서 조리대만 가운데로 옮기면 한 파일(CounterPanel)에서 풀릴 것으로 보입니다. Unity에서 확인해야 합니다.</p>
 <p>2. <b style="font-weight:400;color:#ffdf94">왼쪽 판이 있다고 여기는 것들.</b> 가게 열기/마감 버튼은 비켜날 필요가 없어지고(ShopDoorButton), 첫날 푯말은 새 자리를 알아야 합니다(TodoSignView).</p>
 <p>3. <b style="font-weight:400;color:#ffdf94">다른 판과의 차이.</b> 손질대와 상점의 판은 여전히 왼쪽에서 나옵니다. 조리대만 아래에서 올라오게 됩니다.</p>
-<p>4. <b style="font-weight:400;color:#ffdf94">이미 정한 것 하나가 바뀝니다.</b> 가게 초안 7장의 "왼쪽에서 세로 판이 밀려 나와 화면의 4분의 1쯤을 가린다"입니다. 카메라 고정, 키 규칙, 손님 규칙은 그대로입니다.</p>
-<p class="soft" style="margin-top:22px">가게 배경과 조리대는 이 프로젝트에서 전에 찍은 화면을 잘라 붙인 것이라 지금 게임과 조금 다를 수 있습니다. 주문은 시험용이고, 넣은 재료가 쌓이는 모습은 간단히 흉내 낸 것입니다. 그림 주문, 연타, Shift 주문의 모습은 그리지 않았습니다.</p>
+<p>4. <b style="font-weight:400;color:#ffdf94">이미 정한 것 하나가 바뀝니다.</b> 가게 초안 7장의 "왼쪽에서 세로 판이 밀려 나와 화면의 4분의 1쯤을 가린다"입니다. 키 규칙과 손님 규칙은 그대로입니다. E는 같은 장의 "카메라 고정"도 바꿉니다.</p>
+<p class="soft" style="margin-top:22px">가게 배경과 조리대는 이 프로젝트에서 전에 찍은 화면을 잘라 붙인 것이라 지금 게임과 조금 다를 수 있습니다. 주문은 시험용이고, 넣은 재료가 쌓이는 모습은 간단히 흉내 낸 것입니다. 그림 주문, 연타, Shift 주문의 모습은 그리지 않았습니다. E의 가게는 그림을 그대로 위로 민 것이라, 진짜 카메라를 옮기면 모양이 조금 다릅니다.</p>
 </main><script>
 const ICON=%%ICONS%%,HAM=ICON.Ham;
 const K={Q:['햄','Ham'],W:['터키','Turkey'],E:['참치','Tuna'],R:['치킨','Chicken'],A:['아메리칸','American'],S:['체다','Cheddar'],D:['에그마요','EggMayo'],F:['모차렐라','Mozzarella'],Z:['베이컨','Bacon'],X:['페퍼로니','Pepperoni'],C:['살라미','Salami'],V:['로스트비프','RoastBeef']};
@@ -87,37 +91,42 @@ const shop=GUEST.map(g=>`<div class="guest ${g[5]}" style="left:${g[2]}px;top:${
 const hud=`<div class="hud door">마감하기</div><svg class="star" width="320" height="76" viewBox="0 0 320 76"><rect x="34" y="21" width="250" height="34" rx="17" fill="#5a3820" stroke="#3d2814" stroke-width="5"/><rect x="37" y="24" width="130" height="28" rx="14" fill="#e9a92c"/><path d="M34 6l10 20 22 3-16 15 4 22-20-10-20 10 4-22-16-15 22-3z" fill="#e9a92c" stroke="#3d2814" stroke-width="5"/><circle cx="284" cy="38" r="31" fill="#fff1cf" stroke="#3d2814" stroke-width="5"/><text x="284" y="52" text-anchor="middle" font-size="38" fill="#3d2814">?</text></svg><div class="hud" style="left:1534px;top:42px;width:342px;height:86px"><span style="left:46px;top:14px;font-size:42px">9:14</span><span style="right:26px;top:21px;font-size:29px;color:#b87a10;white-space:nowrap">12실버</span></div>`;
 // cx: 조리대의 왼쪽 끝, drop: 아래로 내린 만큼, eye: 주문서와 통의 가운데
 const L=[
+{id:'e',t:'E. 낮춘 조리대 + 화면 올리기',pick:1,two:1,cx:720,drop:80,tk:[266,1066],up:1,combo:[150,930],hide:[],eye:[487,915,965,935,480],
+ d:{'가려지는 것':'<b>손님은 하나도 안 가려집니다.</b> 조리대에 서면 가게가 위로 222점 올라가, 서 있는 마녀가 화면 밖으로 나가고 문 쪽 손님은 빵 위로 올라옵니다. 대신 바의 위쪽과 포장 손님의 봉투가 잘리고, 만들어 둔 샌드위치가 평판 막대에 조금 덮입니다.','치는 동안의 눈':'주문서와 통이 <b>같은 높이</b>라 옆으로만 움직입니다. 지금의 3분의 2쯤입니다.','들어오고 나갈 때':'조리대와 주문서가 아래에서 올라오면서 가게도 함께 위로 밀립니다. 걸어 나가면 둘 다 돌아옵니다. 화면은 0.4초(지금 뒤쪽 구역으로 갈 때와 같음)입니다.','만들 때 고칠 것':'<b>중간.</b> B의 일에 더해, 조리대에 서 있을 때의 카메라 자리 하나(AreaCamera)와 상판을 두 줄로 줄인 조리대 모델이 필요합니다.','장점':'마녀를 숨기고, 가운데에서 치고, 손님을 모두 보는 세 가지가 다 됩니다.','단점':'조리대에 설 때마다 화면이 움직입니다. 정해 둔 "카메라 고정"을 바꿔야 합니다(크기와 각도는 그대로, 위아래로만).'}},
+{id:'d',t:'D. 낮춘 조리대 + 위쪽 주문서',two:1,lift:-40,cx:720,drop:80,tk:[734,18],combo:[750,306],hide:[['5번째 탁자',850,663,178,257,'far'],['앞줄 가운데',884,358,112,130,'lo']],eye:[960,165,965,935,770],
+ d:{'가려지는 것':'주문서가 <b>마녀를 덮습니다</b>. 바 가운데와 첫 샌드위치도 함께 덮입니다. 조리대를 끝까지 낮춰도 5번째 탁자의 손님은 <b>여전히 빵에 가려집니다</b>. 빵 위쪽 끝이 그 손님의 머리 끝과 거의 같은 높이입니다. 긴 주문이면 앞줄 가운데 얼굴도 덮습니다.','치는 동안의 눈':'조리대가 내려간 만큼 주문서와 더 멀어져 <b>지금보다 조금 더</b> 움직입니다.','들어오고 나갈 때':'주문서는 위에서, 조리대는 아래에서 나옵니다.','만들 때 고칠 것':'<b>작음~중간.</b> A의 일에 더해 상판을 두 줄로 줄인 조리대 모델이 필요합니다.','장점':'카메라를 움직이지 않고 마녀를 가립니다.','단점':'가운데 손님이 보이지 않는 문제가 남고, 눈이 가장 많이 움직입니다.'}},
 {id:'now',t:'지금: 왼쪽 판',cx:0,drop:0,tk:[14,18],combo:[30,328],hide:[],eye:[240,165,245,855,690],
  d:{'가려지는 것':'손님, 바, 만들어 둔 샌드위치가 <b>모두 보입니다</b>. 왼쪽 벽과 왼쪽 문의 일부만 가립니다.','치는 동안의 눈':'주문서는 맨 위, 통은 맨 아래라 <b>세로로 멀리</b> 오갑니다. 손님은 오른쪽으로 멀리 떨어져 있습니다.','들어오고 나갈 때':'왼쪽에서 0.22초에 밀려 나오고, 걸어 나가면 도로 들어갑니다. 마감 버튼이 오른쪽으로 비켜납니다.','만들 때 고칠 것':'없습니다.','장점':'손님이 하나도 안 가려집니다. 손질대, 상점 판과 나오는 방향이 같습니다.','단점':'치는 동안 눈이 왼쪽 구석에 머물러 가게를 보기 어렵습니다.'}},
 {id:'a',t:'A. 가운데 기둥',cx:720,drop:0,tk:[734,18],combo:[750,306],hide:[['마녀와 바',854,86,336,262,''],['5번째 탁자',850,655,178,265,'far'],['앞줄 가운데',884,358,112,130,'lo']],eye:[960,165,965,855,690],
  d:{'가려지는 것':'주문서가 <b>마녀와 바 가운데, 첫 샌드위치</b>를 가립니다. 포장 손님도 끝이 조금 걸립니다. 조리대는 5번째 탁자의 손님을 가립니다. 긴 주문이면 앞줄 가운데 손님의 얼굴까지 덮습니다.','치는 동안의 눈':'주문서와 통의 거리는 <b>지금과 같습니다</b>. 대신 그 사이에 앞줄 손님이 있어 오가며 보입니다.','들어오고 나갈 때':'주문서는 위에서 내려오고 조리대는 아래에서 올라와 가운데에서 만납니다. 같은 0.22초입니다.','만들 때 고칠 것':'<b>작음.</b> 조리대 판의 자리와 움직임(CounterPanel), 마감 버튼, 첫날 푯말. 주문서와 콤보는 판을 따라갑니다. 위에서 내려오는 평판 쪽지가 주문서와 겹쳐 자리를 옮겨야 합니다.','장점':'바꿀 것이 가장 적습니다. 주문서와 조리대의 생김새가 그대로입니다.','단점':'가장 많이 가리는데 눈이 움직이는 거리는 줄지 않습니다.'}},
-{id:'b',t:'B. 옆에 놓은 주문서',pick:1,cx:720,drop:75,tk:[266,1066],up:1,combo:[150,930],hide:[['5번째 탁자',850,655,178,265,'far'],['6번째 탁자',526,655,178,265,'far lo']],eye:[487,915,965,930,480],
+{id:'b',t:'B. 옆에 놓은 주문서',lift:-82,cx:720,drop:75,tk:[266,1066],up:1,combo:[150,930],hide:[['5번째 탁자',850,655,178,265,'far'],['6번째 탁자',526,655,178,265,'far lo']],eye:[487,915,965,930,480],
  d:{'가려지는 것':'바, 샌드위치, 포장 손님, 앞줄 손님이 <b>모두 보입니다</b>. 5번째 탁자의 손님은 숨습니다. 6번째 탁자는 얼굴이 보이고 탁자만 가려지지만, 긴 주문이면 얼굴도 덮습니다. 왼쪽 문의 앞부분도 가려 들어오는 손님이 잠깐 안 보입니다.','치는 동안의 눈':'주문서와 통이 <b>같은 높이</b>라 옆으로만 짧게 움직입니다. 지금의 3분의 2쯤입니다.','들어오고 나갈 때':'주문서와 조리대가 함께 아래에서 올라오고, 걸어 나가면 함께 내려갑니다.','만들 때 고칠 것':'<b>중간.</b> A의 것(평판 쪽지는 빼고)에 더해, 주문서가 아래를 기준으로 위로 자라게 하고 밧줄과 집게를 뺍니다(TicketView). 콤보와 판정 글자의 자리도 다시 맞춥니다. 조리대는 75점 내려 다리를 화면 밖으로 보냅니다.','장점':'가게의 위쪽 절반이 그대로 보이면서 눈이 덜 움직입니다. 모든 종류의 주문을 지금 주문서로 보여 줄 수 있습니다.','단점':'화면 아래를 가장 넓게 씁니다. 탁자가 5개가 되면 문 쪽 가운데 손님이 가려집니다.'}},
 {id:'c',t:'C. 납작한 주문 띠',cx:720,drop:75,strip:1,combo:[1092,634],hide:[['5번째 탁자',850,655,178,265,'far']],eye:[960,565,965,930,360],
  d:{'가려지는 것':'조리대 너비 안에 다 들어가 <b>가장 적게 가립니다</b>. 5번째 탁자의 손님이 숨고, 앞줄 가운데 탁자는 윗면과 의자가 가려집니다. 얼굴은 보입니다.','치는 동안의 눈':'빵 바로 위라 <b>가장 가깝습니다</b>. 지금의 절반쯤입니다.','들어오고 나갈 때':'띠와 조리대가 한 덩어리로 아래에서 올라옵니다.','만들 때 고칠 것':'<b>큼.</b> B의 조리대 옮기기에 더해 주문서를 새로 만듭니다. 기본, 섞인 순서, 추가, 스페셜, 그림, 연타, Shift 주문마다 띠에 담는 모양을 다시 정하고, 재료를 넣을 때와 틀렸을 때의 연출도 다시 맞춥니다.','장점':'눈이 가장 덜 움직이고 가게도 가장 잘 보입니다.','단점':'재료 이름이 빠지고 글자와 그림이 작습니다. 순서가 긴 주문이나 그림 주문은 한 줄에 담기 어렵습니다. 숨은 손님의 표시까지 띠에 덮이고, 위로 올리면 앞줄 손님의 얼굴을 가립니다. 1/4 전에 하기에는 일이 큽니다.'}}];
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
-$('#cards').innerHTML=L.map(l=>`<article data-id="${l.id}"><h2>${l.t}${l.pick?'<span class="pick">추천</span>':''}</h2><div class="wrap"><div class="s" style="--lift:-82px"><div class="bg"></div>${shop}${hud}
-<div class="panel low"><div style="left:${l.cx}px;top:${l.drop}px;width:480px;height:1080px"><div class="counter"></div>${Object.keys(K).map(k=>`<div class="bin" data-k="${k}" style="left:${BIN[k][0]}px;top:${BIN[k][1]}px"></div>`).join('')}<div class="pile" style="left:0;top:0"></div></div></div>
-<div class="panel ${l.id==='a'?'high':'low'}">${l.strip?'<div class="strip"></div>':`${l.up?'':`<div class="rope" style="left:${l.cx}px;top:4px"></div><div class="clip" style="left:${l.cx+221}px;top:0"></div>`}<div class="ticket" style="left:${l.tk[0]}px;top:${l.tk[1]}px"></div>`}<div class="combo" style="left:${l.combo[0]}px;top:${l.combo[1]}px"><span style="left:0;right:0">2</span><small>콤보</small></div></div>
+$('#cards').innerHTML=L.map(l=>`<article data-id="${l.id}"><h2>${l.t}${l.pick?'<span class="pick">추천</span>':''}</h2><div class="wrap"><div class="s" style="--lift:${l.lift||0}px"><div class="world"><div class="bg"></div>${shop}</div>${hud}
+<div class="panel low"><div style="left:${l.cx}px;top:${l.drop}px;width:480px;height:1080px"><div class="counter ${l.two?'two':''}"></div>${l.two?'<div class="top"></div><div class="bread"></div>':''}${Object.keys(K).map(k=>`<div class="bin" data-k="${k}" style="left:${BIN[k][0]}px;top:${BIN[k][1]}px"></div>`).join('')}<div class="pile" style="left:0;top:${l.two?45:0}px"></div></div></div>
+<div class="panel ${'ad'.includes(l.id)?'high':'low'}">${l.strip?'<div class="strip"></div>':`${l.up?'':`<div class="rope" style="left:${l.cx}px;top:4px"></div><div class="clip" style="left:${l.cx+221}px;top:0"></div>`}<div class="ticket" style="left:${l.tk[0]}px;top:${l.tk[1]}px"></div>`}<div class="combo" style="left:${l.combo[0]}px;top:${l.combo[1]}px"><span style="left:0;right:0">2</span><small>콤보</small></div></div>
 ${l.hide.map(h=>`<div class="hid ${h[5]}" style="left:${h[1]}px;top:${h[2]}px;width:${h[3]}px;height:${h[4]}px"><b>${h[0]}</b></div>`).join('')}
-<div class="eye"><svg viewBox="0 0 1920 1080"><path d="M${l.eye[0]} ${l.eye[1]}L${l.eye[2]} ${l.eye[3]}" stroke="#fff" stroke-width="16"/><path d="M${l.eye[0]} ${l.eye[1]}L${l.eye[2]} ${l.eye[3]}" stroke="#1866c9" stroke-width="9"/><circle cx="${l.eye[0]}" cy="${l.eye[1]}" r="17" fill="#1866c9" stroke="#fff" stroke-width="5"/><circle cx="${l.eye[2]}" cy="${l.eye[3]}" r="17" fill="#1866c9" stroke="#fff" stroke-width="5"/></svg><b style="left:${(l.eye[0]+l.eye[2])/2+(l.id==='b'?-60:26)}px;top:${(l.eye[1]+l.eye[3])/2+(l.id==='b'?30:-26)}px">약 ${l.eye[4]}</b></div>
+<div class="eye"><svg viewBox="0 0 1920 1080"><path d="M${l.eye[0]} ${l.eye[1]}L${l.eye[2]} ${l.eye[3]}" stroke="#fff" stroke-width="16"/><path d="M${l.eye[0]} ${l.eye[1]}L${l.eye[2]} ${l.eye[3]}" stroke="#1866c9" stroke-width="9"/><circle cx="${l.eye[0]}" cy="${l.eye[1]}" r="17" fill="#1866c9" stroke="#fff" stroke-width="5"/><circle cx="${l.eye[2]}" cy="${l.eye[3]}" r="17" fill="#1866c9" stroke="#fff" stroke-width="5"/></svg><b style="left:${(l.eye[0]+l.eye[2])/2+('be'.includes(l.id)?-60:26)}px;top:${(l.eye[1]+l.eye[3])/2+('be'.includes(l.id)?30:-26)}px">약 ${l.eye[4]}</b></div>
 </div></div><dl>${Object.entries(l.d).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></article>`).join('');
 const st={view:'all',shop:'mid',len:'short',on:true,slow:false,hids:false,eyes:false,up:false};
-const CTRL=[['보기','view',[['all','나란히'],['now','지금'],['a','A'],['b','B'],['c','C']]],['가게','shop',[['small','탁자 3개'],['mid','탁자 6개']]],['주문','len',[['short','짧게'],['long','길게']]],['조리대','on',[[true,'들어감'],[false,'나옴']]],['표시','',[['slow','천천히 움직이기'],['hids','가려지는 곳'],['eyes','눈이 움직이는 거리'],['up','숨은 손님 표시 올리기 (B)']]]];
+const CTRL=[['보기','view',[['all','나란히'],['now','지금'],['a','A'],['b','B'],['c','C'],['d','D'],['e','E']]],['가게','shop',[['small','탁자 3개'],['mid','탁자 6개']]],['주문','len',[['short','짧게'],['long','길게']]],['조리대','on',[[true,'들어감'],[false,'나옴']]],['표시','',[['slow','천천히 움직이기'],['hids','가려지는 곳'],['eyes','눈이 움직이는 거리'],['up','숨은 손님 표시 올리기 (B, D)']]]];
 $('#bar').innerHTML=CTRL.map(([n,k,o])=>`<div class="g"><span>${n}</span>${o.map(([v,t])=>`<button data-c="${k}" data-v="${v}">${t}</button>`).join('')}</div>`).join('');
-let n=0,order,got;
+let n=0,order=ORD.short[0],got=[];
 function fit(){for(const w of $$('.wrap'))w.firstElementChild.style.transform=`scale(${w.clientWidth/1920})`}
 function apply(){
  for(const b of $$('#bar button'))b.setAttribute('aria-pressed',b.dataset.c?String(st[b.dataset.c])===b.dataset.v:st[b.dataset.v]);
  $('#cards').className=st.view==='all'?'':'one';for(const a of $$('article'))a.classList.toggle('on',a.dataset.id===st.view);
- for(const s of $$('.s')){const id=s.closest('article').dataset.id;s.style.setProperty('--t',st.slow?'1.2s':'.22s');for(const[c,v]of[['small',st.shop==='small'],['out',!st.on],['hids',st.hids],['eyes',st.eyes],['lng',st.len==='long'],['up',st.up&&st.on&&id==='b']])s.classList.toggle(c,v);
+ for(const s of $$('.s')){const id=s.closest('article').dataset.id;s.style.setProperty('--t',st.slow?'1.2s':'.22s');for(const[c,v]of[['small',st.shop==='small'],['out',!st.on],['hids',st.hids],['eyes',st.eyes],['lng',st.len==='long'],['up',st.up&&st.on&&'bd'.includes(id)]])s.classList.toggle(c,v);
   for(const p of $$('.panel',s))p.style.transform=st.on?'none':id==='now'?'translateX(-480px)':p.matches('.high')?'translateY(-520px)':'translateY(620px)';
+  $('.world',s).style.transform=id==='e'&&st.on?'translateY(-222px)':'none';
   $('.door',s).style.transform=id==='now'&&st.on?'translateX(495px)':'none'}
- fit()}
+ fit();draw()}
 const pat='<div class="pat"><div class="face"></div><i><u></u></i></div>',icon=(k,f)=>`<div class="ic ${f?'f':''}" style="background-image:url(${ICON[K[k][1]]})"></div>`;
 function draw(){const[name,items]=order,g=k=>got.filter(v=>v===k).length;
  const rows=items.map(([k,c])=>`<div class="row"><span class="n">${K[k][0]}</span><span class="key">${k}</span>${Array.from({length:c},(_,i)=>icon(k,i<g(k))).join('')}</div>`).join('');
- for(const t of $$('.ticket')){t.innerHTML=`<div class="t"><span>${name}</span><small>#${n+1}</small></div>${rows}${pat}`;const up=t.closest('article').dataset.id==='b',h=t.offsetHeight,z=Math.min(1,414/h);t.style.transformOrigin=up?'100% 100%':'0 0';t.style.transform=`scale(${z})`+(up?'':' rotate(.4deg)');if(up)t.style.top=1066-h+'px';else $('.combo',t.parentNode).style.top=26+h*z+'px'}
+ for(const t of $$('.ticket')){t.innerHTML=`<div class="t"><span>${name}</span><small>#${n+1}</small></div>${rows}${pat}`;const up='be'.includes(t.closest('article').dataset.id),h=t.offsetHeight,z=Math.min(1,414/h);t.style.transformOrigin=up?'100% 100%':'0 0';t.style.transform=`scale(${z})`+(up?'':' rotate(.4deg)');if(up)t.style.top=1066-h+'px';else $('.combo',t.parentNode).style.top=26+h*z+'px'}
  $('.strip').innerHTML=`<div class="t">${name}</div>${pat}<div class="chips">${items.map(([k,c])=>`<div class="chip ${g(k)===c?'ok':''}"><span class="key">${k}</span>${icon(k,g(k)>0)}<em>${c-g(k)}</em></div>`).join('')}</div>`;
  for(const p of $$('.pile'))p.innerHTML=got.map((k,i)=>`<div class="food" style="left:${132+i*13%136}px;top:${580-i*2}px;background-image:url(${ICON[K[k][1]]})"></div>`).join('')}
 function next(){order=ORD[st.len][n%ORD[st.len].length];got=[];draw()}
