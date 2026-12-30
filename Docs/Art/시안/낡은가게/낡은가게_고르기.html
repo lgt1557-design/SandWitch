@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>낡은 가게 고르기</title>
+<style>body{margin:0;background:#2a211b;color:#f6e8c6;font:16px/1.6 "Malgun Gothic",sans-serif}main{max-width:1280px;margin:auto;padding:20px}h1{font-size:22px;margin:0 0 4px}p{margin:4px 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}button{font:inherit;padding:8px 16px;border:2px solid #1d1410;border-radius:8px;background:#dcc493;color:#1d1410;cursor:pointer}button.on{background:#c24a38;color:#fff}button:focus-visible{outline:3px solid #fff}img{width:100%;display:block;border-radius:8px}</style>
+<main><h1>고치기 전의 낡은 가게</h1><p id="t"></p><div class="row" id="k"></div><div class="row" id="w"></div><img id="i" alt=""><p>숫자 1~4로 모습을, 스페이스로 깨끗한 모습과 번갈아 볼 수 있어요.</p></main>
+<script>
+const K=[['깨끗한모습','깨끗한 모습 (고친 뒤)','지금의 가게. 고치기를 사면 이렇게 됩니다.'],['A','A 바랜 집','색이 바래고 가는 금이 갔습니다. 가장 단정하지만 고친 느낌이 작습니다.'],['B','B 덧댄 집','판자로 막은 벽, 꿰맨 깔개. 따뜻하지만 멀리서는 깨끗한 모습과 비슷합니다.'],['C','C 버려진 집 (추천)','잿빛 나무와 떨어진 회벽. 고쳤을 때 가장 많이 달라지고 손님이 가장 잘 보입니다.']],W=[['낮','낮'],['밤','밤'],['문','문 가까이'],['이음','벽 가까이'],['뒤','뒤쪽 방']];
+let k=3,w=0,last=3;const $=i=>document.getElementById(i);
+function show(){$('i').src=K[k][0]+'_'+W[w][0]+'.jpg';$('i').alt=K[k][1]+', '+W[w][1];$('t').textContent=K[k][2];[['k',k],['w',w]].forEach(([r,n])=>[...$(r).children].forEach((b,j)=>{b.className=j===n?'on':'';b.setAttribute('aria-pressed',j===n)}))}
+function pick(n){k=n;if(n)last=n;show()}
+K.forEach((x,n)=>{const b=document.createElement('button');b.textContent=x[1];b.onclick=()=>pick(n);$('k').append(b)});W.forEach((x,n)=>{const b=document.createElement('button');b.textContent=x[1];b.onclick=()=>{w=n;show()};$('w').append(b)});
+addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='4')pick(e.key-1);if(e.key===' '){e.preventDefault();pick(k?0:last)}});show();
+</script></html>
