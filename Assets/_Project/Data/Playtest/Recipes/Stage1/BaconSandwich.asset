@@ -31,5 +31,5 @@ MonoBehaviour:
     amount: 1
   - ingredient: {fileID: 11400000, guid: 2a5886e210c1b134cb9b3bd653ebbaea, type: 2}
     amount: 1
-  price: 8500
+  price: 9500
   mainIngredient: {fileID: 11400000, guid: e04880dcd39f8d64397a7060aad3e356, type: 2}

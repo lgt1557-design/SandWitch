@@ -239,6 +239,7 @@ public static class StockDeskSetup
             orders = new LunchOrders(rules, StockOf(_ => 100000), open.Orders, open);
             List<LunchGuest> asked = Enumerable.Range(0, 60).Select(_ => orders.Next(0)).ToList();
             Expect(asked.All(guest => !guest.IsBread && guest.Order.Amounts.Keys.All(open.Has) && open.Menus.Contains(guest.Recipe)), $"평판 {reputation}: 열린 메뉴와 재료로만 시킨다");
+            Expect(open.Orders.All(order => asked.Any(guest => guest.Order.Stage == order.Stage)), $"평판 {reputation}: 열린 주문이 모두 나온다");
         }
         OpenGoods start = rules.GoodsAt(0), next = rules.GoodsAt(rules.NextStep(0).Reputation);
         orders = new LunchOrders(rules, StockOf(_ => 100000), start.Orders, start);

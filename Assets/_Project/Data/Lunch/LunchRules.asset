@@ -62,6 +62,10 @@ MonoBehaviour:
       path: ZAWEFVCXZ
       filled: 1
       art: {fileID: 21300000, guid: 6a0435d449e2a894c9d6ed20cb41114b, type: 3}
+    - displayName: Frame
+      path: QWEDSAQ
+      filled: 1
+      art: {fileID: 21300000, guid: a46eb97792e3368489687dc52d9bc4df, type: 3}
     burstAmount: {x: 6, y: 9}
     smallAmount: {x: 1, y: 2}
     noThickKeys: 1f0000000f00000028000000
@@ -178,7 +182,7 @@ MonoBehaviour:
     stage: 0
     demo: 
   sliceSeconds: 4
-  slicesPerChunk: 30
+  slicesPerChunk: 60
   lowSlices: 20
   chunkPriceRate: 0.33333334
   firstChunks: 1
