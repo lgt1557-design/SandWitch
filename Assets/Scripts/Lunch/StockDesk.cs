@@ -36,7 +36,7 @@ public abstract class StockDesk : MonoBehaviour
     public LunchStock Stock => day.Progress.Stock;
     public IReadOnlyList<Key> Keys => run.Rules.Level.Keys;
     public IReadOnlyList<IngredientData> Items => ItemsOf(Zone);
-    protected virtual bool IsBusy => false;   // 키를 듣지 않는다
+    protected virtual bool IsBusy => false;   // 재료 키를 듣지 않는다
 
     public event Action<IngredientData> Accepted;          // 고른 일이 되었다
     public event Action<IngredientData, string> Refused;   // 안 되었다. 재료(없으면 null)와 이유의 번역표 이름
@@ -70,6 +70,7 @@ public abstract class StockDesk : MonoBehaviour
     }
 
     protected abstract void Pick(IngredientData item);
+    protected virtual bool TakesKey(Key key) => false;   // 참이면 재료를 고르는 키가 아니라 이 자리가 따로 쓴 키다 (섞기)
 
     protected IReadOnlyList<IngredientData> ItemsOf(ZoneType zone) => zone == ZoneType.Meat ? run.Rules.Level.MeatBins : run.Rules.Level.VegetableBins;
     protected IEnumerable<IngredientData> AllItems => CanFlip ? ItemsOf(ZoneType.Meat).Concat(ItemsOf(ZoneType.Vegetable)) : Items;   // 이 자리가 다루는 것 모두
@@ -78,7 +79,7 @@ public abstract class StockDesk : MonoBehaviour
 
     private void OnKey(Key key)
     {
-        if (!IsHere || IsBusy)
+        if (!IsHere || TakesKey(key) || IsBusy)
             return;
         int index = Keys.ToList().IndexOf(key);
         if (index >= 0 && index < Items.Count)
