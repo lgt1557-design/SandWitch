@@ -16,6 +16,9 @@ public class StaffServer : MonoBehaviour
     [Tooltip("발에서 든 샌드위치까지. 앞이 +z")]
     [SerializeField] private Vector3 holdOffset = new Vector3(0f, 0.8f, 0.5f);     // TODO(임시): 든 자세가 없어서 앞에 띄운다
 
+    [Tooltip("놓으러 서는 곳이 손님이 앉으려고 서는 줄에서 떨어진 만큼(m)")]
+    [SerializeField, Min(0f)] private float guestClearance = 0.9f;                 // TODO(임시)
+
     private bool running;
 
     public ShopWorker Worker { get; private set; }     // 없으면 null이고 보이지 않는다
@@ -29,10 +32,16 @@ public class StaffServer : MonoBehaviour
     public void Assign(ShopWorker worker)
     {
         Worker = worker;
+        if (Carried != null)
+            run.Guests.PutBack(Carried);   // 들고 있던 것은 바에 도로 올려놓는다. 어제의 손님이면 아무 일도 없다
         Carried = null;
         running = false;
         body.transform.SetPositionAndRotation(transform.position, transform.rotation);
         body.gameObject.SetActive(worker != null);
+        if (worker == null)
+            return;
+        body.speed = 1f;
+        body.Play("StandIdle");   // 모형을 켜면 앉은 동작부터 시작한다
     }
 
     private void Update()
@@ -43,7 +52,7 @@ public class StaffServer : MonoBehaviour
         {
             Carried = run.Guests.OnBar.FirstOrDefault();
             if (Carried != null)
-                run.Guests.PickUp(Carried);
+                run.Guests.PickUp(Carried, true);
         }
         Vector3 goal = Carried != null ? SpotOf(seats.Of(Carried)) : Home;
         Walk(goal);
@@ -76,10 +85,16 @@ public class StaffServer : MonoBehaviour
 
     private float WayTo(Vector3 spot) => Mathf.Abs(spot.x - Home.x) + Mathf.Abs(spot.z - Home.z);
 
-    // 샌드위치를 놓으러 서는 곳. 손님이 앉고 일어서는 쪽(way의 끝)의 맞은편이라 서로 부딪히지 않고, 바 앞에 선 포장 손님도 지나치지 않는다
+    // 샌드위치를 놓으러 서는 곳. 손님이 앉고 일어서는 쪽의 맞은편, 옆 탁자와의 사이다. 바 앞에 선 포장 손님은 지나치지 않는다.
+    // 그 사이는 옆자리 손님이 드나드는 곳이라, 두 줄 사이의 통로에서 더 먼 쪽(바 쪽 줄은 바 쪽, 문 쪽 줄은 문 쪽)으로 비켜 선다.
+    // 맨 오른쪽 자리는 옆 탁자가 없고 나가는 손님들이 지나는 곳이라, 왼쪽 사이에 선다.
     private Vector3 SpotOf(GuestSeats.Seat seat)
     {
-        Vector3 guestSide = seat.way[seat.way.Length - 1].position;
-        return new Vector3(2f * seat.sit.position.x - guestSide.x, Home.y, guestSide.z);
+        Vector3 sit = seat.sit.position;
+        float lastGap = Enumerable.Range(0, seats.Count).Max(number => GuestSide(seats.At(number)).x);
+        float fromAisle = Mathf.Sign(sit.z - seat.way[0].position.z);
+        return new Vector3(Mathf.Min(2f * sit.x - GuestSide(seat).x, lastGap), Home.y, sit.z + fromAisle * guestClearance);
     }
+
+    private static Vector3 GuestSide(GuestSeats.Seat seat) => seat.way[seat.way.Length - 1].position;
 }

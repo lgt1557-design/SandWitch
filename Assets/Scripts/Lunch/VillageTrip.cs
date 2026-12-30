@@ -17,6 +17,8 @@ public class VillageTrip : MonoBehaviour
     [SerializeField] private IngredientMarket market;
     [Tooltip("마을에서 가게에 두는 물건을 파는 자리들")]
     [SerializeField] private ItemShop[] itemShops = new ItemShop[0];
+    [Tooltip("마을의 직원 알림판")]
+    [SerializeField] private HiringBoard hiringBoard;
     [SerializeField] private Camera shopCamera;
     [SerializeField] private Camera villageCamera;
     [Tooltip("가게 안에서 나가는 자리. 돌아오면 나갔던 문 앞에 선다. 파란 축이 돌아왔을 때 보는 쪽이다")]
@@ -57,7 +59,7 @@ public class VillageTrip : MonoBehaviour
             lastDay = day.Progress.Day;
             WakeUp();
         }
-        talk.enabled = run.IsWorking && market.Here == null && !itemShops.Any(shop => shop.IsHere);   // 정산이 시작되면 하던 대화를 끝낸다. 진열대 앞에서는 E를 재료 키와 물건 판이 써서 말을 걸지 않는다
+        talk.enabled = run.IsWorking && market.Here == null && !itemShops.Any(shop => shop.IsHere) && !hiringBoard.IsHere;   // 정산이 시작되면 하던 대화를 끝낸다. 진열대 앞에서는 E를 재료 키와 물건 판이 써서 말을 걸지 않는다
         if (leaving)
         {
             Darkness = Mathf.MoveTowards(Darkness, 1f, Time.deltaTime / fadeSeconds);
@@ -73,7 +75,7 @@ public class VillageTrip : MonoBehaviour
 
     private Transform FindDoor()
     {
-        if (!run.IsWorking || run.HandsBusy || talk.Now != null || talk.Near != null)   // E는 이웃에게 말 거는 것이 먼저다
+        if (!run.IsWorking || run.HandsBusy || talk.Now != null || talk.Near != null || hiringBoard.IsOpen)   // E는 이웃에게 말 거는 것이 먼저다
             return null;
         if (IsOut)
             return IsNear(villageDoor) ? villageDoor : null;

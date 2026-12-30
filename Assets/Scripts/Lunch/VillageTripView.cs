@@ -10,6 +10,7 @@ public class VillageTripView : MonoBehaviour
     [SerializeField] private LunchRun run;
     [SerializeField] private StockDeskView stockPanel;
     [SerializeField] private ItemShopView[] itemPanels = new ItemShopView[0];
+    [SerializeField] private HiringBoardView hiringPanel;
     [Tooltip("가게의 구역 카메라. 비어 있으면 가게에서는 늘 손님이 보인다")]
     [SerializeField] private AreaCamera areas;
     [SerializeField] private Font font;
@@ -53,11 +54,11 @@ public class VillageTripView : MonoBehaviour
         black.enabled = trip.Darkness > 0f;
         black.color = new Color(0f, 0f, 0f, trip.Darkness);
 
-        Transform spot = trip.DoorHere != null ? trip.DoorHere : itemPanels.Select(panel => panel.HintSpot).Append(stockPanel.HintSpot).FirstOrDefault(at => at != null);
+        Transform spot = trip.DoorHere != null ? trip.DoorHere : itemPanels.Select(panel => panel.HintSpot).Append(stockPanel.HintSpot).Append(hiringPanel.HintSpot).FirstOrDefault(at => at != null);
         hint.enabled = spot != null;
         if (hint.enabled)
         {
-            hint.text = GameText.Get(trip.DoorHere == null ? "shop.look" : trip.IsOut ? "town.go_shop" : "town.go_out");
+            hint.text = GameText.Get(trip.DoorHere == null ? (spot == hiringPanel.HintSpot ? "shop.staff.look" : "shop.look") : trip.IsOut ? "town.go_shop" : "town.go_out");
             Vector2 at = trip.View.WorldToScreenPoint(spot.position + Vector3.up * hintHeight);
             float half = (hint.preferredWidth / 2f + edge) * hint.canvas.scaleFactor;
             hint.rectTransform.position = new Vector2(Mathf.Clamp(at.x, half, Screen.width - half), at.y);   // 화면 끝의 자리에서도 글이 잘리지 않게

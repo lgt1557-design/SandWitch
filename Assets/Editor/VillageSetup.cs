@@ -18,6 +18,7 @@ public static class VillageSetup
     private static readonly Vector3 JarOnRug = new Vector3(0.02f, 0.03f, 0.23f);   // 양탄자의 가운데에서
     private static readonly Vector3 CarpenterAt = new Vector3(11.7f, 0f, -2f);
     private static readonly Vector3 WorkbenchFront = new Vector3(10.9f, 0.05f, -4.9f);   // 탁자를 사려고 서는 자리. 더 오른쪽이면 주인공이 화면 밖으로 나간다
+    private static readonly Vector3 NoticeBoardAt = new Vector3(-6f, 0.05f, -4.8f);
     private const string DataFolder = "Assets/_Project/Data/Village";
     private const string UndoName = "마을";
     private const float CameraDistance = 27f;                                   // 광장 폭 약 30m가 한 화면에 들어온다
@@ -126,6 +127,10 @@ public static class VillageSetup
         Transform tables = market.transform.parent.Find("CarpenterShop");
         if (tables != null)
             tables.position = VillageAt + WorkbenchFront;
+
+        Transform hiring = market.transform.parent.Find("HiringBoard");
+        if (hiring != null)
+            hiring.position = VillageAt + NoticeBoardAt;
 
         // 가게의 문은 손님이 드나드는 두 곳. 벽에 닿기 전에 누를 수 있게 문에서 안쪽으로 들어온 자리다
         Transform shop = counter.transform.parent;
@@ -354,6 +359,7 @@ public static class VillageSetup
 
         // 목수. 왼쪽 위의 톱 간판 기둥과 통나무, 의자를 한 상자로 막는다. 물건을 파는 자리는 Shop/CarpenterShop
         Solid("Prop_Workbench", 11.7f, -3.2f, 2.83f, 1.2f, -0.97f, 0.67f, -0.325f);
+        Solid("Prop_NoticeBoard", -6f, -4.8f, 2.04f, 1.37f, -0.44f, 0.56f);   // 직원 알림판. 여는 자리는 Shop/HiringBoard
         var carpenter = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleFolder}/Villager_Beaver.prefab"), parent);
         carpenter.transform.SetLocalPositionAndRotation(CarpenterAt, Quaternion.Euler(0f, 180f, 0f));   // 카메라 쪽을 본다
         AddShadow(carpenter.transform, shadows);

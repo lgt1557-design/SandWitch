@@ -18,6 +18,7 @@ public class LunchGuest
     public bool IsMade { get; private set; }     // 샌드위치가 다 만들어졌다. 이때부터는 지쳐도 떠나지 않고 팁만 준다
     public float Right { get; private set; }     // 주문대로 만든 비율(0~1)
     public bool IsCarried { get; private set; }  // 누가 들고 오는 중이다. 나와 직원이 같은 것을 집지 않게 GuestQueue가 적는다
+    public bool IsWithStaff { get; private set; }   // 직원이 들고 있거나 직원이 가져다주었다
     public bool IsServed { get; private set; }   // 받아서 먹고 있다
     public float Patience => Mathf.Clamp01(1f - waited / patienceSeconds);   // 남은 인내심. 1에서 0으로
     public bool IsFedUp => !IsMade && waited >= patienceSeconds;
@@ -49,7 +50,12 @@ public class LunchGuest
         Right = right;
     }
 
-    public void PickUp() => IsCarried = true;
-    public void PutBack() => IsCarried = false;
+    public void PickUp(bool byStaff)
+    {
+        IsCarried = true;
+        IsWithStaff = byStaff;
+    }
+
+    public void PutBack() => IsCarried = IsWithStaff = false;
     public void Serve() => IsServed = true;
 }

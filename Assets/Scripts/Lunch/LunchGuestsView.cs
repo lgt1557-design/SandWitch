@@ -64,6 +64,9 @@ public class LunchGuestsView : MonoBehaviour
     [SerializeField, Min(0.1f)] private float angrySpeed = 6f;      // TODO(임시)
     [SerializeField, Min(1f)] private float turnSpeed = 600f;       // TODO(임시)
 
+    [Tooltip("받아서 나가는 포장 손님이 들어오는 포장 손님을 비켜 걷는 만큼(m). 나가는 쪽을 보고 오른쪽(왼쪽 벽)으로 비킨다")]
+    [SerializeField, Min(0f)] private float takeoutAside = 0.8f;    // TODO(임시)
+
     [Header("앉고 일어서기. 의자와 탁자 사이가 좁아서 의자 옆에서 뛰어 앉고 옆으로 뛰어내린다")]
     [Tooltip("의자 가운데에서 옆에 서는 곳까지(m)")]
     [SerializeField, Min(0f)] private float besideSeat = 1.15f;                 // TODO(임시)
@@ -225,7 +228,17 @@ public class LunchGuestsView : MonoBehaviour
         if (walker.Seated)
             walker.Acts.Enqueue(GuestFigure.StandUp);
         walker.Path.Clear();
-        foreach (Transform point in seats.Of(walker.Guest).way.Reverse().Concat(walker.Guest.IsTakeout ? wayIn.Reverse() : wayOut))
+        Transform[] way = seats.Of(walker.Guest).way;
+        if (walker.Guest.IsTakeout)
+        {
+            // 들어온 길의 옆으로 나간다. 바 앞의 모퉁이에서 비킨 채 문까지 곧장 걸으면, 벽에 닿지 않고 들어오는 손님과도 겹치지 않는다. 좁은 문에서는 다시 모인다
+            Vector3 corner = way[way.Length - 1].position;
+            Vector3 right = Vector3.Cross(Vector3.up, way[0].position - corner).normalized;
+            walker.Path.Enqueue(corner + right * takeoutAside);
+            walker.Path.Enqueue(wayIn[0].position);
+            return;
+        }
+        foreach (Transform point in way.Reverse().Concat(wayOut))
             walker.Path.Enqueue(point.position);
     }
 }

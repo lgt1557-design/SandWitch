@@ -5,7 +5,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 하루의 정산. 영수증에 줄이 하나씩 찍히고 마지막에 오늘 번 돈이 차오른다. 보여 주기만 한다. (시안 Docs/UI/정산_시안.html 1번)
+// 하루의 정산. 영수증에 줄이 하나씩 찍히고 오늘 번 돈이 차오른다. 그 아래에 직원에게 준 일당을 적는다. 보여 주기만 한다. (시안 Docs/UI/정산_시안.html 1번)
 // 숫자는 장부(LunchLedger)와 가게의 진행(ShopProgress)에서 읽는다. 위에서부터 더하고 빼면 오늘 번 돈이 된다.
 // 돈 아래에 오늘 쌓은 평판과 오늘 열린 것을 덧붙인다. (시안 Docs/UI/평판_시안.html 1번)
 public class ReceiptView : MonoBehaviour
@@ -19,7 +19,7 @@ public class ReceiptView : MonoBehaviour
     [Header("모양")]
     [SerializeField] private Vector2 paperSize = new Vector2(740f, 1000f);     // TODO(임시)
     [SerializeField, Min(1f)] private float lineWidth = 560f;                 // TODO(임시)
-    [SerializeField, Min(1f)] private float lineHeight = 66f;                 // TODO(임시)
+    [SerializeField, Min(1f)] private float lineHeight = 58f;                 // TODO(임시)
     [SerializeField] private Color shadeColor = new Color(0.12f, 0.07f, 0.03f, 0.5f);
     [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color dimColor = new Color(0.5f, 0.4f, 0.27f);
@@ -109,6 +109,8 @@ public class ReceiptView : MonoBehaviour
                 .Append(DOVirtual.Int(0, ledger.Earned, countSeconds, value => earned.Show(value)).SetEase(Ease.OutCubic));
         float countedAt = printing.Duration(false);
         nextY -= 10f;
+        if (ledger.Wages > 0)
+            Line(GameText.Get("shop.receipt.wages"), -ledger.Wages, 34, lossColor);
         Line(GameText.Get("shop.receipt.money"), day.Progress.Money, 34, dimColor);
         PrintReputation(ledger.Reputation);
         printing.Insert(countedAt, earned.transform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 1, 0f));
