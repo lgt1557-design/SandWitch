@@ -21,7 +21,7 @@ public class ShopSaveData
     public bool traded;                       // 오늘 영업을 마쳤다
     public List<Ingredient> stock = new List<Ingredient>();       // 비었으면 아직 재료를 가진 적이 없다
     public List<ShopWorker> staff = new List<ShopWorker>();        // 고용한 직원
-    public List<ShopWorker> applicants = new List<ShopWorker>();   // 오늘 남은 지원자
+    public List<ShopWorker> applicants = new List<ShopWorker>();   // 오늘의 지원자. 고용한 자리는 점수가 0이다
     public int applicantDay;                                       // 지원자를 뽑은 날. 0이면 뽑은 적이 없다
 
     [Serializable]

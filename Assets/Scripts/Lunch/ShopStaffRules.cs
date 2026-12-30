@@ -37,13 +37,13 @@ public class ShopStaffRules : ScriptableObject
         new PointRange { min = 1, max = 3 }, new PointRange { min = 1, max = 3 }, new PointRange { min = 2, max = 5 },
     };
     [Tooltip("지원자가 오는 일. 조리 직원을 만들면 Cook을 더한다")]
-    [SerializeField] private ShopJob[] openJobs = { ShopJob.Server };
+    [SerializeField] private StaffRole[] openRoles = { StaffRole.Server };
     [Tooltip("하는 일마다 하루에 오는 지원자의 수")]
-    [SerializeField, Min(0)] private int applicantsPerJob = 2;
+    [SerializeField, Min(0)] private int applicantsPerRole = 2;
     [Tooltip("번역표에 있는 이름의 수")]
-    [SerializeField, Min(1)] private int namesPerJob = 8;
+    [SerializeField, Min(1)] private int namesPerRole = 8;
     [Tooltip("털이나 등딱지의 색의 수")]
-    [SerializeField, Min(1)] private int colorsPerJob = 4;
+    [SerializeField, Min(1)] private int huesPerRole = 4;
 
     [Header("직원이 일하는 날")]
     [Tooltip("만들 주문이 이만큼(초) 없었으면 포장 손님이 온다. 직원이 없는 날의 값은 LunchRules에 있다")]
@@ -53,14 +53,14 @@ public class ShopStaffRules : ScriptableObject
     public float TipOf(int kindness) => tips[kindness - 1];
     public float TakeoutAfter => takeoutAfter;
 
-    public int WageOf(ShopWorker worker) => (worker.Speed + worker.Skill + 1) / 2 * wagePerPoint;
+    public int WageOf(ShopWorker worker) => (worker.Speed + worker.Kindness + 1) / 2 * wagePerPoint;
     public int FeeOf(ShopWorker worker) => WageOf(worker) * feeTimes;
 
-    // size: 가게의 크기 (ShopLayout.Now)
-    public int SlotsAt(int size) => slotsBySize[size];
-    public PointRange PointsAt(int size) => pointsBySize[size];
-    public IReadOnlyList<ShopJob> OpenJobs => openJobs;
-    public int ApplicantsPerJob => applicantsPerJob;
-    public int NamesPerJob => namesPerJob;
-    public int ColorsPerJob => colorsPerJob;
+    // shopSize: 가게의 크기 (ShopLayout.Now)
+    public int SlotsAt(int shopSize) => slotsBySize[shopSize];   // 하는 일 하나에 둘 수 있는 직원의 수
+    public PointRange PointsAt(int shopSize) => pointsBySize[shopSize];
+    public IReadOnlyList<StaffRole> OpenRoles => openRoles;
+    public int ApplicantsPerRole => applicantsPerRole;
+    public int NamesPerRole => namesPerRole;
+    public int HuesPerRole => huesPerRole;
 }

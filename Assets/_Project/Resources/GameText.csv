@@ -511,53 +511,50 @@ town.talk.marta.1.1,어서 와. 구경은 공짜야.,Welcome. Looking is free.
 town.talk.marta.1.2,바다 건너에는 빵 대신 잎사귀로 싸 먹는 마을도 있지.,"Across the sea there is a village that wraps its food in leaves, not bread."
 town.talk.marta.2.1,이 길로 사흘을 가면 모래만 있는 땅이 나와.,"Three days down this road, there is nothing but sand."
 town.talk.marta.2.2,"거기서 산 모래시계가... 어라, 모래가 다 샜네.","I bought this hourglass there... oh, all the sand has leaked out."
-shop.staff.look,<b>E</b>를 눌러 직원 알림판 보기,Press <b>E</b> to see the staff board
-shop.staff.tab.workers,일하는 직원 {0},Staff {0}
-shop.staff.tab.applicants,오늘의 지원자 {0},Today's applicants {0}
-shop.staff.money,가진 돈 {0},Money {0}
-shop.staff.day,{0}일째. 내일 아침에 바뀌어요,Day {0}. New faces tomorrow morning
-shop.staff.wages,문을 연 날마다 일당 {0},Wages per open day {0}
-shop.staff.fee,계약금 {0},Signing fee {0}
-shop.staff.wage,일당 {0},Daily wage {0}
-shop.staff.job.server,서빙 직원,Server
-shop.staff.job.cook,조리 직원,Cook
-shop.staff.speed,빠르기,Speed
-shop.staff.speed.server,한 번에 {0}초,{0} sec a trip
-shop.staff.kindness,친절함,Kindness
-shop.staff.kindness.server,팁 +{0}%,Tips +{0}%
-shop.staff.hire,<b>Space</b>를 눌러 {0} 고용하기,Press <b>Space</b> to hire {0}
-shop.staff.hired,{0} 직원이 다음에 문을 열 때부터 일해요!,{0} starts next time you open!
-shop.staff.fire,<b>Space</b>를 눌러 내보내기,Press <b>Space</b> to let go
-shop.staff.fire.ask,<b>Space</b>를 한 번 더 누르면 내보내요,Press <b>Space</b> again to let go
-shop.staff.fired,{0} 직원을 내보냈어요,{0} has left the shop
-shop.staff.open,영업 중에는 볼 수만 있어요,Look only while the shop is open
-shop.staff.small,가게를 넓히면 뽑을 수 있어요,Make the shop bigger to hire
-shop.staff.full,자리가 다 찼어요,No free spot
-shop.staff.short,{0} 더 모으면 뽑을 수 있어요,{0} more to hire
-shop.staff.none,아직 직원이 없어요,No staff yet
-shop.staff.no_applicants,오늘의 지원자를 모두 뽑았어요,You hired everyone today
-shop.staff.slot.empty,빈자리,Free spot
-shop.staff.slot.empty.text,직원을 뽑을 수 있어요,You can hire someone
-shop.staff.slot.locked,잠긴 자리,Locked spot
-shop.staff.slot.locked.1,가게를 한 번 넓히면 열려요,Opens when you make the shop bigger
-shop.staff.slot.locked.2,가게를 두 번 넓히면 열려요,Opens when you make the shop bigger twice
-shop.staff.slot.hired,고용했어요,Hired
-shop.staff.slot.hired.text,내일 새 지원자가 와요,Someone new comes tomorrow
-shop.staff.keys,<b>방향키</b> 고르기   <b>Enter</b> 탭   <b>E</b> 닫기,<b>Arrows</b> choose   <b>Enter</b> tab   <b>E</b> close
 shop.receipt.wages,직원 일당,Staff wages
-shop.staff.name.server.0,콩이,Bean
-shop.staff.name.server.1,보리,Barley
-shop.staff.name.server.2,토토,Toto
-shop.staff.name.server.3,솜이,Cotton
-shop.staff.name.server.4,당근,Carrot
-shop.staff.name.server.5,모찌,Mochi
-shop.staff.name.server.6,밤톨,Chestnut
-shop.staff.name.server.7,깡총,Hoppy
-shop.staff.name.cook.0,단단,Sturdy
-shop.staff.name.cook.1,느루,Slowy
-shop.staff.name.cook.2,이끼,Moss
-shop.staff.name.cook.3,바위,Rocky
-shop.staff.name.cook.4,연두,Fern
-shop.staff.name.cook.5,묵이,Mooki
-shop.staff.name.cook.6,구름,Cloud
-shop.staff.name.cook.7,조약,Pebble
+staff.look,<b>E</b>를 눌러 직원 알림판 보기,Press <b>E</b> to see the staff board
+staff.title,직원 채용,Staff
+staff.tab.workers,일하는 직원,Working here
+staff.tab.applicants,오늘의 지원자,Today's applicants
+staff.sub.applicants,내일 아침에 바뀌어요,New faces tomorrow morning
+staff.sub.wages,문을 연 날마다 일당 {0},Wages per open day {0}
+staff.role.server,서빙 직원,Server
+staff.speed,빠르기,Speed
+staff.speed.text,한 번에 {0}초,{0} sec a trip
+staff.kindness,친절함,Kindness
+staff.kindness.text,팁 +{0}%,Tips +{0}%
+staff.fee,계약금 {0},Signing fee {0}
+staff.wage,일당 {0},Daily wage {0}
+staff.hire,<b>Space</b>를 눌러 고용하기,Press <b>Space</b> to hire
+staff.fire,<b>Space</b>를 눌러 내보내기,Press <b>Space</b> to let go
+staff.fire.again,<b>Space</b>를 한 번 더 누르면 내보내요,Press <b>Space</b> again to let go
+staff.hired,{0} 직원이 다음에 문을 열 때부터 일해요!,{0} starts next time you open!
+staff.fired,{0} 직원을 내보냈어요,{0} has left the shop
+staff.open,영업 중에는 볼 수만 있어요,Look only while the shop is open
+staff.full,서빙 직원의 자리가 다 찼어요,No free spot for a server
+staff.small,가게를 넓히면 뽑을 수 있어요,Make the shop bigger to hire
+staff.short,{0} 더 모으면 뽑을 수 있어요,{0} more to hire
+staff.none,아직 직원이 없어요,No staff yet
+staff.gone,고용했어요,Hired
+staff.gone.text,내일 새 지원자가 와요,Someone new comes tomorrow
+staff.empty,빈자리,Free spot
+staff.empty.text,서빙 직원을 뽑을 수 있어요,You can hire a server
+staff.locked,잠긴 자리,Locked spot
+staff.locked.text,가게를 {0}번 넓히면 열려요,Shop upgrades needed: {0}
+staff.keys,<b>방향키</b> 고르기   <b>Enter</b> 탭   <b>E</b> 닫기,<b>Arrows</b> choose   <b>Enter</b> tab   <b>E</b> close
+staff.name.server.0,콩이,Bean
+staff.name.server.1,보리,Barley
+staff.name.server.2,토토,Toto
+staff.name.server.3,솜이,Cotton
+staff.name.server.4,당근,Carrot
+staff.name.server.5,모찌,Mochi
+staff.name.server.6,밤톨,Chestnut
+staff.name.server.7,깡총,Hoppy
+staff.name.cook.0,단단,Sturdy
+staff.name.cook.1,느루,Slowy
+staff.name.cook.2,이끼,Moss
+staff.name.cook.3,바위,Rocky
+staff.name.cook.4,연두,Fern
+staff.name.cook.5,묵이,Mooki
+staff.name.cook.6,구름,Cloud
+staff.name.cook.7,조약,Pebble

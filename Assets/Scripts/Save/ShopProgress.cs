@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 // 가게의 진행 상태: 며칠째 몇 시인가, 오늘 영업을 마쳤나, 가진 돈, 산 물건, 재료, 직원. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
 // 파일은 모른다. 저장과 불러오기는 ShopSaveFile이 한다.
@@ -57,7 +56,7 @@ public class ShopProgress
 
     public ShopSaveData ToSaveData()
     {
-        return new ShopSaveData
+        var data = new ShopSaveData
         {
             version = ShopSaveData.CurrentVersion,
             day = Day,
@@ -70,10 +69,9 @@ public class ShopProgress
             knownOrders = new List<string>(knownOrders),
             ownedItems = new List<string>(ownedItems),
             stock = Stock.ToSaveData(),
-            staff = new List<ShopWorker>(Staff.Workers),
-            applicants = new List<ShopWorker>(Staff.Applicants),
-            applicantDay = Staff.ApplicantDay,
         };
+        Staff.WriteTo(data);
+        return data;
     }
 
     public bool Owns(string itemId) => ownedItems.Contains(itemId);
@@ -130,19 +128,12 @@ public class ShopProgress
         return true;
     }
 
-    // 계약금을 내고 오늘의 지원자를 고용한다. 지원자가 아니거나, 자리가 없거나, 돈이 모자라면 아무것도 바꾸지 않고 false.
-    public bool TryHire(ShopWorker applicant, int size, ShopStaffRules rules)
+    // 직원의 일당처럼 모자라면 있는 만큼만 내는 것. 빚은 남지 않는다. 낸 돈을 돌려준다.
+    public int PayUpTo(int amount)
     {
-        if (!Staff.Applicants.Contains(applicant) || Staff.FreeSlots(applicant.Job, size, rules) == 0 || !TrySpend(rules.FeeOf(applicant)))
-            return false;
-        Staff.Hire(applicant);
-        return true;
-    }
-
-    // 문을 연 날의 일당을 준다. 모자라면 있는 만큼만 주고 빚은 남지 않는다. 준 돈을 돌려준다.
-    public int PayWages(ShopStaffRules rules)
-    {
-        int paid = Math.Min(Money, Staff.WagesDue(rules));
+        if (amount < 0)
+            throw new ArgumentOutOfRangeException(nameof(amount));
+        int paid = Math.Min(Money, amount);
         Money -= paid;
         return paid;
     }
