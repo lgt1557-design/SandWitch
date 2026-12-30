@@ -33,6 +33,10 @@ public class StaffServer : MonoBehaviour
         running = false;
         body.transform.SetPositionAndRotation(transform.position, transform.rotation);
         body.gameObject.SetActive(worker != null);
+        if (worker == null)
+            return;
+        body.speed = 1f;
+        body.Play("StandIdle");   // 모형을 켜면 앉은 동작부터 시작한다
     }
 
     private void Update()
