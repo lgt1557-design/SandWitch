@@ -34,14 +34,15 @@ public class LunchRun : MonoBehaviour
     public bool IsWorking => IsPreparing || IsOpen || IsEvening;   // 걸어 다닐 수 있는 동안. 정산이 아니다
     public bool IsDoorOpen { get; private set; }      // 새 손님이 온다
     public bool HandsBusy { get; set; }               // 재료를 썰고 있어서 걷지 못한다. 도마가 정한다
+    public bool GuestsInside { get; set; }            // 걸어 나가는 손님까지, 매장에 손님이 보인다. LunchGuestsView가 정한다
     public GuestQueue Guests { get; private set; }
     public LunchLedger Ledger { get; private set; }
-    public bool IsOpen { get; private set; }          // 영업 중. 문을 닫고 앉은 손님을 마저 받는 동안도 참
+    public bool IsOpen { get; private set; }          // 영업 중. 문을 닫고 마지막 손님이 먹고 나갈 때까지 참
     public float ExtraTip { get; private set; }       // 산 물건이 팁의 최대 비율에 더하는 만큼
     public float UrgentPatience => rules.UrgentPatience;
 
     public event Action<LunchGuest, int> Paid;   // 샌드위치를 받은 손님이 낸 돈 (팁까지)
-    public event Action Closed;                  // 문을 닫고 마지막 손님까지 받았다
+    public event Action Closed;                  // 문을 닫고 마지막 손님까지 먹고 나갔다
 
     private void Awake() => ResetDay();
 
@@ -169,7 +170,7 @@ public class LunchRun : MonoBehaviour
 
     private void CloseIfDone()
     {
-        if (!IsOpen || IsDoorOpen || Guests.Front != null || Guests.Ready.Count > 0)
+        if (IsDoorOpen || Guests.Here.Count > 0 || GuestsInside)
             return;
         IsOpen = false;
         controller.LeaveZone();
@@ -235,6 +236,5 @@ public class LunchRun : MonoBehaviour
         int paid = Ledger.Serve(guest.Price, guest.Right, guest.IsBread ? 0f : (rules.MaxTip + ExtraTip) * guest.Patience);
         Guests.Serve(guest);
         Paid?.Invoke(guest, paid);
-        CloseIfDone();
     }
 }
