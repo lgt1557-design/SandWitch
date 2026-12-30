@@ -1,17 +1,40 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
-// 가게에서 일하는 직원 한 사람. 저장되는 값만 가진다. 점수가 무엇을 바꾸는지는 ShopStaffRules에 있다. (Docs/직원_계획.md)
+// 직원이 하는 일. 저장 파일에 숫자로 적히므로 차례를 바꾸지 않는다.
+public enum ShopJob { Server, Cook }
+
+// 가게에서 일하는 직원이나 지원자 한 사람. 저장되는 값만 가지고, 만든 뒤에는 바뀌지 않는다. 점수가 무엇을 바꾸는지는 ShopStaffRules에 있다. (Docs/직원_계획.md)
+// 칸 이름이 그대로 저장 파일에 들어가므로 이름을 바꾸면 하던 저장을 못 읽는다.
 [Serializable]
 public class ShopWorker
 {
-    [SerializeField] private string name = "";
+    [SerializeField] private ShopJob job;
+    [Tooltip("이름의 번호. 이름은 번역표의 shop.staff.name.{하는 일}.{번호}에 있다")]
+    [SerializeField, Min(0)] private int nameNumber;
+    [Tooltip("털이나 등딱지의 색 번호")]
+    [SerializeField, Min(0)] private int color;
     [Tooltip("빠르기 점수. 한 번 나르는 데 걸리는 시간")]
     [SerializeField, Range(1, ShopStaffRules.MaxPoint)] private int speed = 1;
-    [Tooltip("친절함 점수. 이 직원이 나른 손님의 팁")]
-    [SerializeField, Range(1, ShopStaffRules.MaxPoint)] private int kindness = 1;
+    [Tooltip("솜씨 점수. 서빙 직원은 친절함(나른 손님의 팁), 조리 직원은 정확함")]
+    [FormerlySerializedAs("kindness")]
+    [SerializeField, Range(1, ShopStaffRules.MaxPoint)] private int skill = 1;
 
-    public string Name => name;
+    public ShopWorker(ShopJob job, int nameNumber, int color, int speed, int skill)
+    {
+        this.job = job;
+        this.nameNumber = nameNumber;
+        this.color = color;
+        this.speed = speed;
+        this.skill = skill;
+    }
+
+    public ShopJob Job => job;
+    public int NameNumber => nameNumber;
+    public string Name => GameText.Get($"shop.staff.name.{job.ToString().ToLowerInvariant()}.{nameNumber}");
+    public int Color => color;
     public int Speed => speed;
-    public int Kindness => kindness;
+    public int Skill => skill;
+    public int Kindness => skill;   // 서빙 직원의 솜씨
 }

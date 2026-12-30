@@ -11,6 +11,7 @@ public class LunchLedger
     public int MistakeValue { get; private set; }   // 틀리거나 덜 만들어서 못 받은 값
     public int Tips { get; private set; }
     public int Reputation { get; private set; }     // 오늘 쌓은 평판
+    public int Wages { get; private set; }          // 직원에게 준 일당. 오늘 번 돈에서는 빼지 않는다
     public int Earned => OrderValue - LostValue - MistakeValue + Tips;
 
     // right: 주문대로 만든 비율(0~1), tipRate: 받은 값에 붙는 팁의 비율. 손님이 낸 돈을 돌려준다.
@@ -29,6 +30,8 @@ public class LunchLedger
     public static int Tidy(float amount) => Mathf.RoundToInt(amount);
 
     public void AddReputation(int amount) => Reputation += amount;
+
+    public void PayWages(int paid) => Wages += paid;
 
     public void Lose(int price)
     {
