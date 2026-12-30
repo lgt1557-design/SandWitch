@@ -405,6 +405,7 @@ shop.receipt.orders,들어온 주문 {0}개,Orders in: {0}
 shop.receipt.lost,놓친 손님 {0}명,Guests lost: {0}
 shop.receipt.mistakes,잘못 만든 값,Mistakes
 shop.receipt.tips,빨리 준 팁,Tips for speed
+shop.receipt.from_shop,가게 덕분 +{0},Thanks to the shop +{0}
 shop.receipt.earned,오늘 번 돈,Earned today
 shop.receipt.money,가진 돈,Money
 shop.receipt.reputation,평판 +{0},Reputation +{0}
@@ -478,15 +479,15 @@ shop.item.table_5.text,손님이 한 명 더 앉아요,Seats one more guest
 shop.item.table_6.name,여섯 번째 탁자,Sixth table
 shop.item.table_6.text,손님이 한 명 더 앉아요,Seats one more guest
 shop.item.repair_floor.name,바닥 고치기,New floor
-shop.item.repair_floor.text,갈라진 마루와 깔개를 새로 깔아요,Fresh boards and rugs
+shop.item.repair_floor.text,새 마루 덕에 평판이 20% 더 쌓여요,Fresh floor: 20% more reputation
 shop.item.repair_wall.name,벽 고치기,New walls
-shop.item.repair_wall.text,떨어진 벽과 기둥을 새로 고쳐요,Fresh plaster and beams
+shop.item.repair_wall.text,말끔한 벽 덕에 평판이 20% 더 쌓여요,Neat walls: 20% more reputation
 shop.item.widen_1.name,가게 넓히기,Bigger shop
-shop.item.widen_1.text,탁자를 두 개 더 놓을 수 있어요,Room for two more tables
+shop.item.widen_1.text,탁자 둘과 직원 한 명 자리. 팁도 늘어요,Room for 2 tables and 1 staff. Better tips
 shop.item.widen_2.name,가게 더 넓히기,Even bigger shop
-shop.item.widen_2.text,탁자를 하나 더 놓을 수 있어요,Room for one more table
+shop.item.widen_2.text,탁자와 직원 자리가 하나씩. 팁도 늘어요,Room for 1 table and 1 staff. Better tips
 shop.item.tip_jar.name,팁 항아리,Tip jar
-shop.item.tip_jar.text,빨리 준 팁이 두 배,Doubles tips for speed
+shop.item.tip_jar.text,빨리 준 팁이 훨씬 많아져요,Much bigger tips for speed
 town.talk_hint,<b>E</b>를 눌러 {0}에게 말 걸기,Press <b>E</b> to talk to {0}
 town.go_out,<b>E</b>를 눌러 마을로,Press <b>E</b> to go to the village
 town.go_shop,<b>E</b>를 눌러 가게로,Press <b>E</b> to enter the shop

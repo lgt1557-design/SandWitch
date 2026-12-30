@@ -40,6 +40,7 @@ public class LunchRun : MonoBehaviour
     public LunchLedger Ledger { get; private set; }
     public bool IsOpen { get; private set; }          // 영업 중. 문을 닫고 마지막 손님이 먹고 나갈 때까지 참
     public float ExtraTip { get; private set; }       // 산 물건이 팁의 최대 비율에 더하는 만큼
+    public float ShopTip { get; private set; }        // 그 가운데 가게를 고치고 넓힌 몫
     public float UrgentPatience => rules.UrgentPatience;
 
     public event Action<LunchGuest, int> Paid;   // 샌드위치를 받은 손님이 낸 돈 (팁까지)
@@ -96,7 +97,7 @@ public class LunchRun : MonoBehaviour
     }
 
     // 오늘 쓸 재료, 산 물건의 효과, 탁자의 수, 들어오는 주문. 켤 때와 하루를 시작할 때마다 ShopDay가 알려 준다.
-    public void SetDay(LunchStock stock, float extraTip, int tables, OpenGoods open)
+    public void SetDay(LunchStock stock, float extraTip, float shopTip, int tables, OpenGoods open)
     {
         seats.SetTables(tables);
         ResetDay();   // 손님 줄은 탁자의 수를 안 뒤에 만든다
@@ -105,6 +106,7 @@ public class LunchRun : MonoBehaviour
         Stock = stock;
         Stock.Changed += controller.RedrawGrid;
         ExtraTip = extraTip;
+        ShopTip = shopTip;
         OpenOrders = open.Orders;
         SetOpen(open);
         controller.ThickOpen = OpenOrders.Any(order => order.Stage == OrderShape.ThickStage);
@@ -255,7 +257,8 @@ public class LunchRun : MonoBehaviour
     // 만들어 둔 샌드위치를 손님 앞에 내려놓았다. 들고 가는 일은 Waiter와 직원(StaffServer)이 한다. staffTip: 나른 직원의 친절함이 팁의 최대 비율에 더하는 만큼
     public void Serve(LunchGuest guest, float staffTip = 0f)
     {
-        int paid = Ledger.Serve(guest.Price, guest.Right, guest.IsBread || guest.IsTakeout ? 0f : (rules.MaxTip + ExtraTip + staffTip) * guest.Patience);
+        float tipPart = guest.IsBread || guest.IsTakeout ? 0f : guest.Patience;   // 최대 팁 가운데 얼마나 주나
+        int paid = Ledger.Serve(guest.Price, guest.Right, (rules.MaxTip + ExtraTip + staffTip) * tipPart, ShopTip * tipPart);
         Guests.Serve(guest);
         Paid?.Invoke(guest, paid);
     }
