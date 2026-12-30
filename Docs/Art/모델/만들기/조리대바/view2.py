@@ -19,7 +19,7 @@ if K2 == '지금':
     for o in grab('Props/Counter_Vegetable/Prop_Counter_Vegetable.fbx', lambda n: True):
         show(o, o.name, 'Props/Counter_Vegetable/Prop_Counter_Vegetable_BaseColor.png' if o.name.startswith('Food') else 'Env/Shop/T_Shop_Counter_Color.png', .0065); o.matrix_world = base @ o.matrix_world
 else:
-    b, spots, loaves = bar2.build(K2); put(b, '바'+K2, AT[0], AT[2], 4096, vg.WOOD, line=.0105)
+    b, spots, loaves = (bar2.sketch if K2 in 'DE' else bar2.build)(K2); put(b, '바'+K2, AT[0], AT[2], 4096, vg.WOOD, line=.0105)
     F2 = {}
     for kind, d in (('meat', 'Counter_Meat'), ('veg', 'Counter_Vegetable')):
         for o in grab(f'Props/{d}/Prop_{d}.fbx', lambda n: n.startswith('Food')): F2[o.name.split('.')[0][5:]] = o; show(o, o.name, f'Props/{d}/Prop_{d}_BaseColor.png', .006)
@@ -50,10 +50,11 @@ else:
         m.transform(src.matrix_world); c0 = [(bx[0]+bx[1])/2, (bx[2]+bx[3])/2, (bx[4]+bx[5])/2]; m.transform(Matrix.Translation([-q for q in c0])); loaf.append(m)
     bpy.data.objects.remove(src); mat = toonmat('빵', tex('Env/Shop/T_Shop_BreadShelf_Color.png'), 0); rr = random.Random(2)
     for m in loaf: m.materials.clear(); m.materials.append(mat)
+    BIG = bar2.LOAF.get(K2, .9)
     for x, y, z, a, k, w in loaves:      # 세로로 셋, 위에 둘
         for dx, dz in ((-.24, .065), (0, .065), (.24, .065), (-.12, .15), (.12, .15)):
             o = bpy.data.objects.new('빵', loaf[k]); sc.collection.objects.link(o); outline(o, .0065)
-            o.matrix_world = base @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(a), 4, 'X') @ Matrix.Translation((dx*w/.82, 0, dz)) @ Matrix.Rotation(math.radians(90+rr.uniform(-5, 5)), 4, 'Z') @ Matrix.Scale(.9, 4)
+            o.matrix_world = base @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(a), 4, 'X') @ Matrix.Translation((dx*w/.82*(BIG if BIG > 1 else 1), 0, dz*BIG/.9)) @ Matrix.Rotation(math.radians(90+rr.uniform(-5, 5)), 4, 'Z') @ Matrix.Scale(BIG, 4)
 if K2 != '지금' and 'sandwich' in globals():      # 완성한 샌드위치 자리
     for i in range(3): s_ = sandwich(); s_.scale = (1.6,)*3; s_.location = U(-11.75+.6*i, 1.2, -16.67); s_.rotation_euler = (0, 0, math.radians(90))
 else: print('RESULT 샌드위치 모델 없음')

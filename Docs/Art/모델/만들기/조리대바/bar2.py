@@ -61,3 +61,28 @@ def build(kind):
     if kind == 'C': X0, X1, fy, fz, a, L = slope; w = (X1-X0)/3; loaves = [(X1-w*(i+.5), fy-L/2*ca-.13*sa, fz+L/2*sa-.13*ca, -a, k, w) for i, k in enumerate((0, 1, 2))]
     else: loaves = [(x, .3625, TOP-.15, 0, k, .82) for x, k in BREAD]
     return b, list(zip(FOOD, spots)), loaves
+# ---------- 사용자의 옆모습 그림(2026-12-30): 좁고 평평한 윗면 뒤로 재료와 빵 칸이 완만하게(약 21도) 내려간다 ----------
+# D = 평평한 곳이 손님 쪽, 부엌 쪽으로 내려간다.  E = 뒤집은 것(평평한 곳이 부엌 쪽, 손님 쪽으로 내려간다)
+FLAT, DROP, Y0 = .39, .37, -.61            # 평평한 곳의 깊이, 내려가는 높이, 부엌 쪽 끝
+LOAF = {'D': 1.25, 'E': 1.25}
+def prism(b, x0, x1, prof, c, k=1.):       # 옆모습 prof(y, z)를 x로 민 판
+    n = len(prof); b.add([(x, y, z) for x in (x0, x1) for y, z in prof], [tuple(range(n))[::-1], tuple(range(n, 2*n))]+[(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)], c, k)
+def sketch(kind):
+    b, r = V(), random.Random(4); wing(b, r, -1); planks(b, r, -W/2, -C0, B0, F, TOP); b.box(-(W/2-.04), (B0+F)/2, TOP-.1, .1, F-B0+.03, .112, BOARD, .88, .015)
+    D = kind == 'D'; low = TOP-DROP; run = F-Y0-FLAT; a = math.degrees(math.atan2(DROP, run)); L = math.hypot(DROP, run); s = 1 if D else -1      # s: 내려가는 쪽
+    hinge = F-FLAT if D else Y0+FLAT; ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+    P = lambda l, n: (hinge-s*(l*ca+n*sa), TOP-l*sa+n*ca)      # 비탈을 따라 l만큼 내려가고 면에서 n만큼 뜬 점 (y, z)
+    prof = [(Y0, 0), (F, 0), (F, TOP if D else low), (hinge, TOP), (Y0, low if D else TOP)]; prof = [(y*.985, z+(.012 if z else 0)) for y, z in prof]
+    for x in (-C0+.03, C0, W/2-.03): prism(b, x-.03, x+.03, prof, FRAME, .92)
+    facade(b, r, -C0+.05, C0-.03, (TOP if D else low)-.09); facade(b, r, C0+.03, W/2-.06, (TOP if D else low)-.09)
+    for x0, x1, nx, ny in ((-C0+.06, C0-.03, 6, 2), (C0+.03, W/2-.06, 3, 1)):
+        y0, y1 = (hinge, F) if D else (Y0, hinge); planks(b, r, x0, x1, y0, y1, TOP, 2)
+        b.box((x0+x1)/2, Y0+.05, .1, x1-x0, .03, (low if D else TOP)-.2, FRAME, .95)
+        m = .045; b.at(0, hinge, TOP, 0, 0, 0 if D else 180); b.m = b.m @ __import__('mathutils').Matrix.Rotation(math.radians(a), 4, 'X'); X0, X1 = (x0, x1) if D else (-x1, -x0)
+        b.box((X0+X1)/2, -L/2, -.14, X1-X0, L, .02, IN, 1, 0); well(b, X0+m, X1-m, -L+m, -m, 0, .1, nx, ny)
+        for y in (-m/2, -L+m/2): b.box((X0+X1)/2, y, -.09, X1-X0, m, .1, BOARD, .97, .006)
+        for x in (X0+m/2, X1-m/2): b.box(x, -L/2, -.09, m, L, .1, BOARD, .97, .006)
+        b.at(); w = (x1-x0-2*m)/nx; d = (L-2*m)/ny; t = a if D else -a
+        if ny == 2: spots = [(x0+m+w*(i+.5), *P(m+d*(j+.5), -.075), t) for j in ((1, 0) if D else (0, 1)) for i in range(nx)]
+        else: loaves = [(x1-m-w*(i+.5), *P(m+d*.5, -.085), t, i, .82) for i in range(3)]
+    cutting(b, 0, (hinge+F)/2 if D else (Y0+hinge)/2, TOP, 1.5, .3); return b, list(zip(FOOD, spots)), loaves
