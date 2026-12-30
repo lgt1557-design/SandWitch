@@ -2,7 +2,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 문과 물건 자리 앞의 안내, 오갈 때 검어지는 화면, 손님이 보이지 않는 동안(마을, 가게 뒤쪽) 왼쪽 위에 뜨는 "기다리는 손님" 수. 보여 주기만 한다.
+// 문과 물건 자리, 바 앞의 안내, 오갈 때 검어지는 화면, 손님이 보이지 않는 동안(마을, 가게 뒤쪽) 왼쪽 위에 뜨는 "기다리는 손님" 수. 보여 주기만 한다.
 [RequireComponent(typeof(RectTransform))]
 public class VillageTripView : MonoBehaviour
 {
@@ -11,6 +11,7 @@ public class VillageTripView : MonoBehaviour
     [SerializeField] private StockDeskView stockPanel;
     [SerializeField] private ItemShopView[] itemPanels = new ItemShopView[0];
     [SerializeField] private HiringBoardView hiringPanel;
+    [SerializeField] private Waiter waiter;
     [Tooltip("가게의 구역 카메라. 비어 있으면 가게에서는 늘 손님이 보인다")]
     [SerializeField] private AreaCamera areas;
     [SerializeField] private Font font;
@@ -54,11 +55,13 @@ public class VillageTripView : MonoBehaviour
         black.enabled = trip.Darkness > 0f;
         black.color = new Color(0f, 0f, 0f, trip.Darkness);
 
-        Transform spot = trip.DoorHere != null ? trip.DoorHere : itemPanels.Select(panel => panel.HintSpot).Append(stockPanel.HintSpot).Append(hiringPanel.HintSpot).FirstOrDefault(at => at != null);
+        Transform spot = trip.DoorHere != null ? trip.DoorHere : itemPanels.Select(panel => panel.HintSpot).Append(stockPanel.HintSpot).Append(hiringPanel.HintSpot).Append(waiter.HintSpot).FirstOrDefault(at => at != null);
         hint.enabled = spot != null;
         if (hint.enabled)
         {
-            hint.text = GameText.Get(trip.DoorHere == null ? (spot == hiringPanel.HintSpot ? "shop.staff.look" : "shop.look") : trip.IsOut ? "town.go_shop" : "town.go_out");
+            hint.text = GameText.Get(trip.DoorHere != null ? (trip.IsOut ? "town.go_shop" : "town.go_out")
+                : spot == hiringPanel.HintSpot ? "shop.staff.look"
+                : spot == waiter.HintSpot ? "shop.pick_up" : "shop.look");
             Vector2 at = trip.View.WorldToScreenPoint(spot.position + Vector3.up * hintHeight);
             float half = (hint.preferredWidth / 2f + edge) * hint.canvas.scaleFactor;
             hint.rectTransform.position = new Vector2(Mathf.Clamp(at.x, half, Screen.width - half), at.y);   // 화면 끝의 자리에서도 글이 잘리지 않게
