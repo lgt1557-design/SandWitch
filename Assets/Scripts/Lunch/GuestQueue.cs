@@ -82,7 +82,7 @@ public class GuestQueue
     }
 
     // 만들어 둔 샌드위치를 집었다, 도로 올려놓았다
-    public void PickUp(LunchGuest guest) => guest.PickUp();
+    public void PickUp(LunchGuest guest, bool byStaff = false) => guest.PickUp(byStaff);
     public void PutBack(LunchGuest guest) => guest.PutBack();
 
     public void Serve(LunchGuest guest)

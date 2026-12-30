@@ -92,6 +92,7 @@ public class LunchHudView : MonoBehaviour
         // 카메라가 움직이는 중에도 손님 위에 머문다
         void Rise(float up)
         {
+            rect.gameObject.SetActive(view.enabled);   // 마을에 나가 있으면 손님이 보이지 않는다
             rect.position = (Vector2)view.WorldToScreenPoint(head);
             rect.anchoredPosition += Vector2.up * (payAbove + up);
         }
