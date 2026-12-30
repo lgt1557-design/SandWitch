@@ -13,6 +13,8 @@ public class VillageTrip : MonoBehaviour
     [SerializeField] private VillageTalk talk;
     [Tooltip("마을 진열대의 재료 상점")]
     [SerializeField] private IngredientMarket market;
+    [Tooltip("마을 진열대의 물건 자리. 비워 두면 씬에서 찾는다")]
+    [SerializeField] private ItemShop itemShop;
     [SerializeField] private Camera shopCamera;
     [SerializeField] private Camera villageCamera;
     [Tooltip("가게 안에서 나가는 자리. 돌아오면 나갔던 문 앞에 선다. 파란 축이 돌아왔을 때 보는 쪽이다")]
@@ -39,6 +41,8 @@ public class VillageTrip : MonoBehaviour
 
     private void Start()
     {
+        if (itemShop == null)   // TODO(임시): 씬에서 이으면(메뉴 "마을을 씬에 넣기") 지운다
+            itemShop = FindFirstObjectByType<ItemShop>();
         village.UseClock(day);
         lastDay = day.Progress.Day;
         usedDoor = shopDoors[0];
@@ -52,7 +56,7 @@ public class VillageTrip : MonoBehaviour
             lastDay = day.Progress.Day;
             WakeUp();
         }
-        talk.enabled = run.IsWorking && !market.IsHere;   // 정산이 시작되면 하던 대화를 끝낸다. 진열대 앞에서는 E가 재료 키라 말을 걸지 않는다
+        talk.enabled = run.IsWorking && !market.IsHere && !itemShop.IsHere;   // 정산이 시작되면 하던 대화를 끝낸다. 진열대 앞에서는 E를 재료 키와 물건 판이 써서 말을 걸지 않는다
         if (leaving)
         {
             Darkness = Mathf.MoveTowards(Darkness, 1f, Time.deltaTime / fadeSeconds);

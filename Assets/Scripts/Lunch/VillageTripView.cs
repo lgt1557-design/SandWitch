@@ -2,7 +2,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 문 앞의 안내, 오갈 때 검어지는 화면, 마을에 있는 동안 왼쪽 위에 뜨는 "기다리는 손님" 수. 보여 주기만 한다.
+// 문과 물건 자리 앞의 안내, 오갈 때 검어지는 화면, 마을에 있는 동안 왼쪽 위에 뜨는 "기다리는 손님" 수. 보여 주기만 한다.
 [RequireComponent(typeof(RectTransform))]
 public class VillageTripView : MonoBehaviour
 {
@@ -49,11 +49,12 @@ public class VillageTripView : MonoBehaviour
         black.enabled = trip.Darkness > 0f;
         black.color = new Color(0f, 0f, 0f, trip.Darkness);
 
-        hint.enabled = trip.DoorHere != null;
+        Transform spot = trip.DoorHere != null ? trip.DoorHere : itemPanel.HintSpot;
+        hint.enabled = spot != null;
         if (hint.enabled)
         {
-            hint.text = GameText.Get(trip.IsOut ? "town.go_shop" : "town.go_out");
-            hint.rectTransform.position = (Vector2)trip.View.WorldToScreenPoint(trip.DoorHere.position + Vector3.up * hintHeight);
+            hint.text = GameText.Get(trip.DoorHere == null ? "shop.look" : trip.IsOut ? "town.go_shop" : "town.go_out");
+            hint.rectTransform.position = (Vector2)trip.View.WorldToScreenPoint(spot.position + Vector3.up * hintHeight);
         }
 
         waitingBox.gameObject.SetActive(trip.IsOut && run.IsOpen);
