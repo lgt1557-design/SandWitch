@@ -80,7 +80,12 @@ public class ShopTodo : MonoBehaviour
             desk.Accepted -= OnSliced;
     }
 
-    private void OnPaid(LunchGuest guest, int paid) => Finish(TodoStep.Serve);
+    private void OnPaid(LunchGuest guest, int paid)
+    {
+        if (!guest.IsTakeout)   // 포장 손님은 바에서 받아 가서 나른 것이 아니다
+            Finish(TodoStep.Serve);
+    }
+
     private void OnClosed() => Finish(TodoStep.LastGuests);
 
     private void OnSliced(IngredientData item)

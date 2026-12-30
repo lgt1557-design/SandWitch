@@ -43,6 +43,8 @@ public class ItemShop : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f)   // 일시정지. 열린 판은 그대로 두고 키만 듣지 않는다
+            return;
         float distance = player.DistanceTo(transform.position);
         IsHere = (wares == null || wares.OwnerIsHere) && run.IsWorking && !run.AtCounter && !player.Held && distance <= (IsHere ? leaveRadius : enterRadius);
         if (!IsHere)
@@ -53,7 +55,7 @@ public class ItemShop : MonoBehaviour
 
     private void OnBuy()
     {
-        if (!IsOpen || NextToBuy == null)
+        if (Time.timeScale == 0f || !IsOpen || NextToBuy == null)
             return;
         if (day.TryBuyItem(NextToBuy))
             Bought?.Invoke();
