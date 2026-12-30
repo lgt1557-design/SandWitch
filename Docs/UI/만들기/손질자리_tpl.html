@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>고기와 야채 손질 자리 시안</title><style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,%%FONT%%)}
+*{box-sizing:border-box}body{margin:0;background:#2b2320;color:#f4e9d2;font:17px/1.55 Jua,sans-serif}main{max-width:1280px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:30px;font-weight:400;margin:0 0 6px}h2{font-size:26px;font-weight:400;margin:48px 0 6px}h3{font-size:22px;font-weight:400;margin:32px 0 4px}p{margin:0 0 10px;color:#d5c6aa}b{font-weight:400;color:#ffd566}
+.pick{background:#ffd566;color:#3d2814;border-radius:8px;padding:2px 10px;font-size:16px;margin-left:8px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin:8px 0}.wide{overflow-x:auto}td,th{border:2px solid #57483f;padding:7px 11px;text-align:left;font-weight:400;vertical-align:top}th{color:#ffd566;background:#382d28}td.n{white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.bar span{color:#b5a486;min-width:92px}
+button{font:17px Jua;padding:7px 14px;min-height:44px;border:3px solid #6b5746;border-radius:10px;background:#3d302a;color:#f4e9d2;cursor:pointer}button.on{background:#ffd566;color:#3d2814;border-color:#ffd566}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.f{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000}
+.s{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:#3d2814;line-height:1.25;background:url(data:image/jpeg;base64,%%SHOP%%) 0 0/1920px 1080px;overflow:hidden}
+.s>*{position:absolute}.s svg{left:0;top:0;width:1920px;height:1080px}.pt{left:1020px;top:0;width:195px;height:84px;background:url(data:image/jpeg;base64,%%REAL%%) -1020px 0/1920px 1080px}
+.wit{width:200px;height:300px;background:url(data:image/png;base64,%%WITCH%%) -200px 0;transform-origin:100px 270px}
+.ic{display:inline-block;background-size:contain;background-repeat:no-repeat;background-position:center}%%ICONS%%
+.lb{transform:translate(-50%,-100%);background:#fff1cf;border:5px solid #3d2814;border-radius:10px;padding:3px 15px;font-size:32px;white-space:nowrap;text-align:center}.lb small{display:block;font-size:24px;color:#7a5c38}.lb.m{border-color:#a8323a}.lb.v{border-color:#3f7a2a}.lb.c{border-color:#3d2814;background:#ffe39a}
+.len{transform:translate(-50%,-50%);font-size:32px;color:#fff;-webkit-text-stroke:8px #3d2814;paint-order:stroke;white-space:nowrap}
+.box{background:#fff1cf;border:6px solid #3d2814;height:86px;top:42px;left:1534px;width:342px;font-size:36px;display:flex;align-items:center;justify-content:center;gap:40px}.co{display:inline-block;width:.95em;height:.95em;background:url(data:image/png;base64,%%BRONZE%%) center/contain;vertical-align:-.12em;margin-left:4px}
+.open{border:6px solid #3d2814;height:86px;width:262px;top:42px;background:#5c9942;font-size:36px;color:#fff1cf;display:grid;place-items:center}
+.desk{left:0;top:0;width:495px;height:1080px;background:#784228;text-align:center}.desk>*{position:absolute}
+.note{left:27px;top:30px;width:440px;height:520px;background:#fff1cf;padding:20px 10px;font-size:27px}.note h4{margin:0;font-size:44px;font-weight:400}.dim{color:#8a6f4d}.mny{color:#b87a10;font-size:34px;margin:10px 0}.red{color:#c23b22}.st{height:96px;font-size:28px;margin:10px 0}
+.new{display:inline-block;background:#ffe39a;border-radius:8px;padding:4px 12px}
+.k{width:104px;height:116px;background:#4a2413;border:4px solid #3d2814;color:#fff;font-size:26px}.k>*{position:absolute}.k .ky{left:7px;top:2px}.k .ch{right:7px;top:2px;color:#ffd566;font-size:24px}.k .sl{left:7px;bottom:2px;font-size:24px}.k .ic{left:18px;top:24px;width:66px;height:66px}.k.low{border-color:#e8543b}.k.low .sl{color:#ff8a72}.k.off{opacity:.45}.k.off .tx{left:0;right:0;bottom:2px;text-align:center;font-size:20px}
+.extra{left:12px;width:470px;top:558px;background:#c23b22;color:#fff;font-size:25px;padding:6px;display:flex;align-items:center;justify-content:center;gap:6px;height:112px;line-height:1.2}.extra .ic{width:44px;height:44px;flex:none}
+.todo{left:1508px;top:132px;width:394px;border:solid transparent;border-width:44px 72px 70px 56px;border-image:url(data:image/png;base64,%%TORN%%) 44 72 70 56 fill}.todo>div{margin:-20px -46px -10px -34px}.todo p{display:flex;align-items:center;gap:12px;margin:0;min-height:52px;padding:5px 8px;font-size:29px;line-height:1.2;color:#3d2814;border-radius:8px}.todo p.on{background:#ffe39a}.todo i{flex:none;width:34px;height:34px;border:4px solid #3d2814;border-radius:6px;background:#fffaf0;font-style:normal;color:#fffaf0;display:grid;place-items:center;font-size:28px;line-height:1}.todo .on i{background:#d98a1c}
+.tag{border:solid transparent;border-width:40px 44px 36px 32px;border-image:url(data:image/png;base64,%%TAG%%) 40 44 36 32 fill;transform:translate(-50%,-100%);white-space:nowrap}.tag>div{margin:-18px 0 -12px -4px;font-size:32px;text-align:center}.tag small{display:block;font-size:25px;color:#7a5c38}
+.tag:after{content:"";position:absolute;left:50%;bottom:-80px;margin-left:-16px;border:16px solid transparent;border-top:24px solid #ffb52e;filter:drop-shadow(0 3px 0 #3d2814)}.tag.left{transform:translate(0,-50%)}.tag.left:after{left:-74px;top:50%;bottom:auto;margin:-16px 0 0;border:16px solid transparent;border-right:24px solid #ffb52e}
+.q{border-left:6px solid #6b5746;padding:2px 0 2px 16px;margin:22px 0}.q h3{margin-top:0}.q ul{margin:4px 0;padding-left:22px;color:#d5c6aa}.q li{margin:5px 0}
+</style></head><body><main>
+<h1>고기 손질하는 곳과 야채 손질하는 곳</h1>
+<p>지금은 도마 하나에서 Enter로 고기와 야채를 뒤집으며 썹니다. 이것을 <b>두 자리</b>로 나눕니다. 붉은 것이 고기, 초록이 야채입니다. 네모난 손질대는 자리와 크기를 보려는 임시 그림이고, 진짜 모양은 따로 정합니다. 배경은 문을 넣기 전의 화면이라, 지금 게임은 이보다 조금(카메라가 0.7m) 더 멀리서 보입니다.</p>
+
+<h2>1. 어디에 둘까</h2>
+<p>노란 선은 조리대 앞에서 그 자리까지 걷는 길입니다. 선 위의 숫자는 거리와 걸리는 시간입니다(걷는 속도 1초에 9m, 방향을 바꾸는 시간은 뺌).</p>
+<div id="maps"></div>
+
+<h3>숫자로 비교</h3><div class="wide" id="cmp"></div>
+<p>주인공의 폭이 1m라서, 조리대 뒤의 좁은 길에서는 손질 자리를 <b>피해서 지나갈 수 없습니다.</b> 지금 도마도 그렇습니다. 어느 안이든 <b>멈춰 섰을 때만 판이 나오게</b> 하면 서빙하러 지나갈 때 판이 번쩍이지 않습니다.</p>
+
+<h2>2. 자리에 섰을 때와 첫날 안내</h2>
+<p>단추를 눌러 바꿔 보세요. 왼쪽 판은 한쪽 재료만 보이고, <b>Enter로 뒤집는 줄이 없어집니다.</b> 재료 키의 자리는 조리대와 똑같이 둡니다.</p>
+<div class="bar" id="b-place"><span>배치</span></div><div class="bar" id="b-step"><span>순간</span></div><div class="bar" id="b-cheese"><span>치즈와 에그마요</span></div>
+<div class="f"><div class="s" id="stage"></div></div><p id="say" style="margin-top:10px;min-height:78px" aria-live="polite"></p>
+
+<h3>첫날 안내에서 바뀌는 것</h3>
+<div class="wide"><table><tr><th>지금</th><th>바꾸면</th></tr>
+<tr><td>할 일 "도마에서 썰기" 한 줄</td><td>"고기 썰기", "야채 썰기" 두 줄. 두 자리를 한 번씩 가 보게 된다. 아침의 쪽지가 세 줄에서 네 줄이 된다</td></tr>
+<tr><td>푯말이 도마를 가리킨다</td><td>고른 줄에 맞는 자리를 가리킨다. 다른 자리에 서 있으면 맞는 자리를 다시 가리킨다</td></tr>
+<tr><td>재료가 뒤집힌 쪽에 있으면 "Enter 야채와 소스 보기" 푯말</td><td>도마에서는 없어진다. 마을 상점은 고기와 야채로 나뉘는 날 함께 없어진다</td></tr>
+<tr><td>"햄 채우기"는 도마를 가리킨다</td><td>모자란 재료가 고기인지 야채인지에 따라 자리를 고른다</td></tr>
+<tr><td>Space는 모자란 것 모두를 썬다</td><td>그 자리의 재료만 썬다. 그래서 판에 "야채 자리에 모자란 것 2"처럼 반대쪽을 한 줄로 알려 준다</td></tr></table></div>
+
+<h2>3. 정해 주세요</h2>
+<div class="q"><h3>① 배치</h3><ul><li><b>A 조리대 양옆</b><span class="pick">추천</span> 가장 가깝고, 하나만 새로 놓으면 된다</li><li><b>B 주방 양 끝</b> 손질하는 곳이 따로 있는 느낌이 가장 크다. 길이 좁아진다</li><li><b>C 뒤편 창고</b> 넓지만 문, 턱, 카메라까지 바꿔야 한다</li></ul></div>
+<div class="q"><h3>② 치즈 셋(아메리칸, 체다, 모차렐라)과 에그마요는 어디에서?</h3><ul><li><b>고기 자리에 그대로</b><span class="pick">추천</span> 키가 조리대와 똑같아서 새로 외울 것이 없다. 이름은 "고기와 치즈"</li><li><b>썰지 않는다</b> 사 오면 바로 조리대로 들어간다. 손질이 줄고 자연스럽지만, 재료마다 규칙이 둘이 된다</li><li><b>야채 자리로 옮긴다</b> 야채 쪽이 16가지가 되어 12칸에 들어가지 않는다. 다시 뒤집는 키가 필요해져서 나누는 뜻이 없어진다</li></ul></div>
+<div class="q"><h3>③ 소스 셋(마요네즈, 허니머스터드, 스위트칠리)은?</h3><p>야채 쪽 12칸에 함께 있고, 지금은 소스도 "썹니다".</p><ul><li><b>야채 자리에 그대로</b><span class="pick">추천</span> 말만 "썰기" 대신 "담기"로 바꾼다</li><li><b>썰지 않는다</b> ②에서 치즈를 썰지 않기로 하면 같이 가는 것이 좋다</li></ul></div>
+<div class="q"><h3>④ 두 자리에서 써는 방법은?</h3><ul><li><b>방법은 같고 소리와 동작만 다르게</b><span class="pick">추천</span> 지금처럼 키 하나에 4초. 자리를 나눈 것만 먼저 해 보고, 심심하면 그때 바꾼다</li><li><b>고기는 지금처럼, 야채는 빠르게 여러 번 치기</b> 자리마다 손맛이 달라진다. 그 대신 만들 것이 늘고, 바쁠 때 손이 더 바빠진다</li><li><b>둘 다 새 방법</b> 재료를 하나씩 손질하는 놀이. 가장 크다. 따로 시안이 필요하다</li></ul></div>
+<div class="q"><h3>⑤ 두 자리는 언제부터?</h3><ul><li><b>첫날부터 둘 다</b><span class="pick">추천</span> 한 번만 배우면 된다</li><li><b>처음에는 도마 하나, 나중에 사서 나눈다</b> 가게가 커지는 재미가 있다. 그 대신 Enter로 뒤집는 법을 배웠다가 버려야 한다</li></ul></div>
+<div class="q"><h3>⑥ 지나갈 때 판이 나오는 것은?</h3><ul><li><b>멈춰 서야 나온다</b><span class="pick">추천</span> 서빙하러 지나가도 화면이 번쩍이지 않는다</li><li><b>지금처럼 다가가면 나온다</b> 조금 더 빠르지만, 자리가 둘이면 두 번 번쩍인다</li></ul></div>
+</main><script>
+'use strict';
+const $=s=>document.querySelector(s),R=Math.PI/180,FO=540/Math.tan(17.5*R),SS=Math.sin(55*R),CC=Math.cos(55*R),CAM=[-14,15,-29.5];   // 배경 사진을 찍은 카메라
+const pj=(x,y,z)=>{const a=x-CAM[0],b=y-CAM[1],d=z-CAM[2],q=-b*SS+d*CC;return{x:960+a*FO/q,y:540-(b*CC+d*SS)*FO/q,q}};
+const P=(x,y,z)=>{const p=pj(x,y,z);return p.x.toFixed(1)+','+p.y.toFixed(1)};
+const CNT=[-13.7,-15.1],SPEED=9,RD=[-8.3,-24.2],LD=[-19.7,-24.2];
+const RIGHT=[[-8.45,-17.8],[-8.5,-15.2]],LEFT=[[-18.8,-17.8],[-18.8,-15.2]];   // 문에서 바의 끝을 돌아 들어오는 길
+// at: 서는 자리, way: 조리대에서 가는 길의 꺾이는 곳, top: 손질대(x0,x1,z0,z1,아래,위), door: 가까운 문에서 오는 길
+const PLAN={
+ A:{n:'A. 조리대 양옆',rec:1,m:{at:[-15.8,-15.1],top:[-16.5,-15.1,-17.15,-16.55,1.1,1.22],door:[LD,...LEFT]},v:{at:[-11.6,-15.1],top:[-12.3,-10.9,-17.15,-16.55,1.1,1.22],door:[RD,...RIGHT]},
+  t:'바 위에 도마를 두 개 놓습니다. 야채는 <b>지금 도마 자리 그대로</b>이고, 고기만 반대쪽에 새로 생깁니다. 만드는 차례(고기 다음 야채)가 왼쪽에서 오른쪽으로 놓입니다.',g:'가장 가깝다. 길을 막는 것이 없다. 도마 모양 두 개면 된다.',w:'한 바에 모여 있어서 "따로 있는 방" 느낌은 약하다. 바깥으로 나갈 때 왼쪽이든 오른쪽이든 한 자리를 지난다. 만든 샌드위치가 쌓이는 곳과 가깝다.',
+  pass:'왼쪽과 오른쪽 모두',room:'그대로',work:'도마 하나 놓기'},
+ B:{n:'B. 주방 양 끝',m:{at:[-19.7,-15.0],top:[-20.5,-18.9,-14.5,-14.0,0,.95],door:[LD,[-18.9,-17.8]]},v:{at:[-9.3,-15.0],top:[-10.1,-8.5,-14.5,-14.0,0,.95],door:[RD,...RIGHT]},
+  t:'뒷벽에 손질대를 하나씩 붙입니다. 고기는 <b>고기가 걸린 선반 옆</b>, 야채는 침대 쪽입니다.',g:'손질하는 곳이 따로 있는 것이 한눈에 보인다. 고기 자리는 나가는 길에서 비켜나 있다.',w:'손질대만큼 길이 좁아진다. 야채 자리가 침대와 할 일 쪽지에 가깝다. 고기 자리는 빵 선반과 붙어 답답하다.',
+  pass:'오른쪽만',room:'1.7m에서 1.2m로 (주인공 폭 1m)',work:'손질대 둘 놓기, 부딪히는 상자 둘'},
+ C:{n:'C. 뒤편 창고',m:{at:[-7.8,-13.7],way:[[-10.7,-14.9],[-10.7,-13.7]],top:[-7.95,-6.95,-13.2,-12.4,0,.7],door:[RD,...RIGHT,[-10.7,-14.9],[-10.7,-13.7]]},v:{at:[-12,-12.3],way:[[-10.7,-14.9],[-10.7,-13.3]],top:[-13.1,-10.9,-11.7,-10.7,0,.95],door:[RD,...RIGHT,[-10.7,-14.9],[-10.7,-13.3]]},
+  t:'뒤쪽에 이미 있는 가구를 씁니다. 고기는 통나무 받침, 야채는 조리 탁자입니다.',g:'넓고, 창고가 쓸모 있어진다. 조리대 뒤의 길은 그대로다.',w:'<b>지금은 들어갈 수 없다.</b> 가운데 문의 턱(0.2m)을 없애고, 주인공의 폭과 같은 문(1m)을 넓히고, 머리가 화면 위로 나가지 않게 카메라도 바꿔야 한다. 카메라를 옮기면 손님 쪽도 작게 보인다. 손질하는 동안 손님이 가장 멀다.',
+  pass:'없음',room:'그대로',work:'문, 턱, 카메라, 손님 쪽 화면까지'}};
+const len=p=>p.slice(1).reduce((s,q,i)=>s+Math.hypot(q[0]-p[i][0],q[1]-p[i][1]),0),m1=v=>v.toFixed(1)+'m',sec=v=>(v/SPEED).toFixed(1)+'초';
+const way=o=>[CNT,...(o.way||[]),o.at],both=p=>{const a=p.m,b=p.v;return[a.at,...(a.way?[a.way[1],b.way[1]]:[]),b.at]};
+const COL={m:['#d9707a','#a8323a','#7b222a'],v:['#8cc267','#4f8a33','#36631f']};
+function block([x0,x1,z0,z1,y0,y1],c){const poly=(p,f)=>`<polygon points="${p.join(' ')}" fill="${f}" stroke="#2a1808" stroke-width="4" stroke-linejoin="round"/>`;
+ const s=x0>CAM[0]?x0:x1;return poly([P(s,y0,z0),P(s,y1,z0),P(s,y1,z1),P(s,y0,z1)],c[2])+poly([P(x0,y0,z0),P(x1,y0,z0),P(x1,y1,z0),P(x0,y1,z0)],c[1])+poly([P(x0,y1,z0),P(x1,y1,z0),P(x1,y1,z1),P(x0,y1,z1)],c[0])}
+const spot=([x,z],c)=>{const p=[];for(let a=0;a<360;a+=15)p.push(P(x+.5*Math.cos(a*R),0,z+.5*Math.sin(a*R)));return`<polygon points="${p.join(' ')}" fill="${c}66" stroke="${c}" stroke-width="5"/>`};
+const icons=(t,list)=>list.map((n,i)=>{const p=pj(t[0]+(t[1]-t[0])*(i+.5)/list.length,t[5],(t[2]+t[3])/2);return`<span class="ic i-${n}" style="left:${p.x-24}px;top:${p.y-30}px;width:48px;height:48px"></span>`}).join('');
+const witch=([x,z])=>{const w=pj(x,0,z);return`<div class="wit" style="left:${w.x-100}px;top:${w.y-270}px;transform:scale(${3250/w.q/268})"></div>`};
+const label=(t,h,c,up=.35)=>{const p=pj((t[0]+t[1])/2,t[5]+up,(t[2]+t[3])/2);return`<div class="lb ${c}" style="left:${p.x}px;top:${p.y-26}px">${h}</div>`};
+// 바 위의 것은 주인공보다 앞, 뒷벽의 것은 뒤
+const stations=p=>`<div class="pt"></div><svg viewBox="0 0 1920 1080">${block(p.m.top,COL.m)}${block(p.v.top,COL.v)}</svg>`+icons(p.m.top,['Ham','Bacon'])+icons(p.v.top,['Lettuce','Tomato']);
+const line=(p,c)=>`<polyline points="${p.map(q=>P(q[0],0,q[1])).join(' ')}" fill="none" stroke="#3d2814" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${p.map(q=>P(q[0],0,q[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`;
+function map(k){const p=PLAN[k],a=way(p.m),b=way(p.v),mid=q=>{const i=q.length>2?q.length-2:0,s=pj((q[i][0]+q[i+1][0])/2,0,(q[i][1]+q[i+1][1])/2);return s};
+ const num=(q,dx,dy)=>{const s=mid(q),l=len(q);return`<div class="len" style="left:${s.x+dx}px;top:${s.y+dy}px">${m1(l)} · ${sec(l)}</div>`};
+ const lines=`<svg viewBox="0 0 1920 1080">${line(a,'#ffd566')}${line(b,'#ffd566')}${spot(p.m.at,'#a8323a')}${spot(p.v.at,'#3f7a2a')}${spot(CNT,'#d98a1c')}</svg>`;
+ const D={A:[-150,-70,150,-70],B:[0,-46,0,-46],C:[190,-6,150,-12]}[k],nums=num(a,D[0],D[1])+num(b,D[2],D[3]);
+ const lb=(x,y,t,c)=>`<div class="lb ${c}" style="left:${x}px;top:${y}px">${t}</div>`,px=s=>pj((s.top[0]+s.top[1])/2,s.top[5],s.top[2]),lab=k=='A'?lb(px(p.m).x,398,'고기 손질','m')+lb(px(p.v).x,398,'야채 손질','v'):label(p.m.top,'고기 손질','m')+(k=='C'?lb(1310,64,'야채 손질','v'):label(p.v.top,'야채 손질','v'));
+ return`<h3>${p.n}${p.rec?'<span class="pick">추천</span>':''}</h3><p>${p.t}<br><b>좋은 점</b>: ${p.g}<br><b>아쉬운 점</b>: ${p.w}</p><div class="f"><div class="s">${k=='A'?lines+witch(CNT)+stations(p):stations(p)+lines+witch(CNT)}${nums}${lab}</div></div>`}
+$('#maps').innerHTML=Object.keys(PLAN).map(map).join('');
+{const c=k=>PLAN[k],row=(t,f)=>`<tr><th>${t}</th>${['A','B','C'].map(k=>`<td>${f(c(k))}</td>`).join('')}</tr>`,ls=l=>`${m1(l)} (${sec(l)})`;
+$('#cmp').innerHTML='<table><tr><th></th><th>A 조리대 양옆</th><th>B 주방 양 끝</th><th>C 뒤편 창고</th></tr>'+row('조리대 → 고기',p=>ls(len(way(p.m))))+row('조리대 → 야채',p=>ls(len(way(p.v))))+row('고기 ↔ 야채',p=>ls(len(both(p))))+row('조리대 → 고기 → 야채 → 조리대',p=>ls(len(way(p.m))+len(both(p))+len(way(p.v))))+row('마을에서 사 와서 고기 자리까지',p=>ls(len([...p.m.door,p.m.at])))+row('마을에서 사 와서 야채 자리까지',p=>ls(len([...p.v.door,p.v.at])))+row('서빙하러 나갈 때 지나는 자리',p=>p.pass)+row('조리대 뒤 길의 너비',p=>p.room)+row('만들 것',p=>p.work)+'</table><p>마을에서 오는 길은 두 문 가운데 가까운 쪽입니다. C는 문과 턱을 고친 뒤의 거리입니다.</p>'}
+
+/* ---------- 2. 판과 안내 ---------- */
+const KEYS='QWEASDZXCRFV',GRID='QWERASDFZXCV';   // 재료가 놓이는 차례와 화면의 칸
+const M='Ham Turkey Tuna American Cheddar EggMayo Bacon Pepperoni Salami Chicken Mozzarella RoastBeef'.split(' '),V='Lettuce Tomato Onion Cucumber Pickle Mayo GreenPepper HoneyMustard SweetChilli Olive Jalapeno Avocado'.split(' '),CH=['American','Cheddar','EggMayo','Mozzarella'];
+const LOW={Ham:12,Tomato:9,Onion:18};
+const STEPS=[['morning','아침 쪽지'],['goMeat','"고기 썰기"를 고름'],['meat','고기 자리에 섬'],['veg','야채 자리에 섬'],['wrong','고기를 골랐는데 야채 자리'],['refill','영업 중에 햄이 모자람']];
+const S={place:'A',step:'meat',cheese:'meat'};
+function desk(side){
+ const meat=side=='m',list=(meat?M:V).slice(),off=n=>S.cheese=='ready'&&meat&&CH.includes(n),gone=n=>S.cheese=='veg'&&meat&&CH.includes(n);
+ const cell=[...GRID].map((k,i)=>{const n=list[KEYS.indexOf(k)],x=12+(i%4)*110+Math.floor(i/4)*18,y=687+Math.floor(i/4)*126,num=LOW[n]||30;if(gone(n))return`<div class="k off" style="left:${x}px;top:${y}px"><span class="ky">${k}</span><span class="tx" style="bottom:36px">빈칸</span></div>`;
+  return off(n)?`<div class="k off" style="left:${x}px;top:${y}px"><span class="ic i-${n}"></span><span class="tx">안 썰어요</span></div>`:`<div class="k ${num<=20?'low':''}" style="left:${x}px;top:${y}px"><span class="ic i-${n}"></span><span class="ky">${k}</span><span class="ch">+1</span><span class="sl">${num}</span></div>`}).join('');
+ const other=meat?'야채 자리에 모자란 것 2':'고기 자리에 모자란 것 1';
+ const extra=!meat&&S.cheese=='veg'?`<div class="extra">${CH.map(n=>`<span class="ic i-${n}"></span>`).join('')}<span>넷이 들어갈<br>키가 없어요</span></div>`:'';
+ return`<div class="desk"><div class="note"><h4>${meat?'고기 손질':'야채 손질'}</h4><div class="dim">${meat?S.cheese=='meat'?'고기와 치즈':'고기':S.cheese=='veg'?'야채와 소스, 치즈':'야채와 소스'}</div><div class="mny">가진 돈 85<span class="co"></span></div><div class="st"><span class="new">${other}</span></div>재료 키를 눌러 썰기<br><br>Space를 눌러 여기서 모자란 것 모두</div>${extra}${cell}</div>`}
+const todo=(rows,on)=>`<div class="todo"><div>${rows.map((t,i)=>`<p class="${i==on?'on':''}"><i>${i==on?'✓':''}</i>${t}</p>`).join('')}</div></div>`;
+const MORNING=['가게 걸어 보기','고기 썰기','야채 썰기','가게 문 열기'];
+const over=(o,h)=>{const p=pj(o.at[0],1.6,o.at[1]);return`<div class="tag" style="left:${p.x}px;top:${Math.max(150,p.y-50)}px"><div>${h}</div></div>`};
+const SAY={
+ morning:['"도마에서 썰기" 한 줄이 "고기 썰기"와 "야채 썰기" 두 줄로 나뉩니다. 하는 차례는 상관없고, 해 본 줄부터 사라집니다.'],
+ goMeat:['푯말이 고기 자리를 가리킵니다. "야채 썰기"를 고르면 야채 자리를 가리킵니다.'],
+ meat:['고기 재료만 보입니다. 뒤집는 줄이 있던 자리가 비고, 반대쪽에 모자란 것이 있으면 노란 줄로 알려 줍니다(제안).'],
+ veg:['야채와 소스만 보입니다. 키는 조리대의 야채 쪽과 같습니다.'],
+ wrong:['야채 자리에 서 있으면 고기를 썰 수 없으므로, 푯말이 고기 자리를 다시 가리킵니다. 지금의 "Enter로 뒤집기" 푯말을 대신합니다.'],
+ refill:['사 온 햄이 있으면 고기 자리를 가리킵니다. 양상추가 모자라면 야채 자리입니다. 덩어리가 없으면 지금처럼 마을로 나가는 문을 가리킵니다.']};
+const CS={meat:'',ready:' <b>치즈와 에그마요를 썰지 않으면</b> 고기 판의 네 칸이 흐려지고, 사 오면 바로 조리대에 들어갑니다.',veg:' <b>야채 자리로 옮기면</b> 고기 판에 빈칸이 넷 생기고, 야채 쪽은 16가지가 되어 네 가지를 놓을 키가 없습니다.'};
+function draw(){
+ const p=PLAN[S.place],st=S.step,side=st=='meat'?'m':st=='veg'||st=='wrong'?'v':null,at=side?p[side].at:CNT;
+ let h=S.place=='A'?witch(at)+stations(p):stations(p)+witch(at);
+ h+=`<div class="box">${st=='refill'?'11:20':'6:12'}<span style="color:#b87a10;font-size:28px">${st=='refill'?35:0}<span class="co"></span></span></div>`;
+ h+=`<div class="open" style="left:${side?534:39}px;${st=='refill'?'background:#c24d33':''}">${st=='refill'?'마감하기':'가게 열기'}</div>`;
+ if(side)h+=desk(side);
+ if(st=='morning')h+=todo(MORNING,-1);
+ if(st=='goMeat')h+=todo(MORNING,1)+over(p.m,'고기 자리<small>앞에 서면 고기를 썰어요</small>');
+ if(st=='meat')h+=todo(MORNING.slice(1),0)+`<div class="tag left" style="left:545px;top:745px"><div><b style="color:#3d2814">Q</b>  햄 썰기</div></div>`;
+ if(st=='veg')h+=todo(MORNING.slice(2),0)+`<div class="tag left" style="left:545px;top:745px"><div><b style="color:#3d2814">W</b>  토마토 썰기</div></div>`;
+ if(st=='wrong')h+=todo(MORNING.slice(1),0)+over(p.m,'고기 자리<small>고기는 여기서 썰어요</small>');
+ if(st=='refill')h+=todo(['햄 채우기','오늘은 마감하기'],0)+over(p.m,'고기 자리<small>여기서 햄 썰기</small>');
+ $('#stage').innerHTML=h;$('#say').innerHTML=SAY[st][0]+(side?CS[S.cheese]:'');
+ for(const[id,key]of[['#b-place','place'],['#b-step','step'],['#b-cheese','cheese']])document.querySelectorAll(id+' button').forEach(b=>{const on=b.dataset.v==S[key];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+function buttons(id,key,list){for(const[v,t]of list){const b=document.createElement('button');b.dataset.v=v;b.textContent=t;b.onclick=()=>{S[key]=v;if(key=='cheese'&&!['meat','veg'].includes(S.step))S.step=v=='veg'?'veg':'meat';draw()};$(id).append(b)}}
+buttons('#b-place','place',Object.entries(PLAN).map(([k,p])=>[k,p.n]));buttons('#b-step','step',STEPS);buttons('#b-cheese','cheese',[['meat','고기 자리에 그대로'],['ready','썰지 않는다'],['veg','야채 자리로 옮긴다']]);
+draw();
+const fit=()=>document.querySelectorAll('.f').forEach(f=>f.firstElementChild.style.transform=`scale(${f.clientWidth/1920})`);addEventListener('resize',fit);fit();
+</script></body></html>
