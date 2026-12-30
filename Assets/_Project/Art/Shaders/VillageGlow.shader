@@ -1,5 +1,5 @@
 // 밤에 켜지는 등불과 창문의 빛. 밝은 만큼 더해서, 등불의 모양과 창살이 비쳐 보인다. 마을의 어둠(Village Night)보다 뒤에 그린다.
-// 켜진 정도(_VillageLamps)는 VillageNightView가 한꺼번에 정한다.
+// 켜진 정도(_VillageLamps)는 NightView가 한꺼번에 정한다.
 Shader "Sandwich/Village Glow"
 {
     Properties

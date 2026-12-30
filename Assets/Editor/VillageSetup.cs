@@ -103,7 +103,7 @@ public static class VillageSetup
         var villageCamera = village.GetComponentInChildren<Camera>(true);
         var talk = village.GetComponent<VillageTalk>();
         Link(talk, ("village", village), ("player", player));
-        Link(village.GetComponent<VillageNightView>(), ("player", player.transform));
+        Link(village.GetComponent<NightView>(), ("day", day), ("player", player.transform));
 
         // 물건을 파는 자리와 야채 수레 위의 팁 항아리
         var itemShop = Object.FindFirstObjectByType<ItemShop>();
@@ -209,8 +209,8 @@ public static class VillageSetup
         Window(-14.15f, 5.8f);
         Window(15.35f, 5.8f);
 
-        var night = root.AddComponent<VillageNightView>();
-        Link(night, ("village", root.GetComponent<Village>()), ("view", camera), ("shade", shade), ("glows", glows.gameObject));
+        var night = root.AddComponent<NightView>();
+        Link(night, ("view", camera), ("shade", shade), ("glows", glows.gameObject));
         using var edit = new SerializedObject(night);
         SerializedProperty lamps = edit.FindProperty("lamps");
         Pool(-11.5f, 2.85f, 6.5f, 1f);

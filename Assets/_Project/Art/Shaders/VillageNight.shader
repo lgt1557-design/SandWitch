@@ -1,5 +1,5 @@
-// 마을의 저녁과 밤. 카메라 앞의 판 하나가 화면 전체에 빛의 색을 곱한다: 하늘빛에, 등불과 마녀 둘레의 빛을 더한 색.
-// 물건과 캐릭터의 셰이더(Toon)는 조명의 색을 쓰지 않아서, 조명 대신 이렇게 어둡게 한다. 값은 VillageNightView가 넣는다.
+// 가게와 마을의 저녁과 밤. 카메라 앞의 판 하나가 화면 전체에 빛의 색을 곱한다: 하늘빛에, 등불과 마녀 둘레의 빛을 더한 색.
+// 물건과 캐릭터의 셰이더(Toon)는 조명의 색을 쓰지 않아서, 조명 대신 이렇게 어둡게 한다. 값은 NightView가 넣는다.
 Shader "Sandwich/Village Night"
 {
     SubShader
@@ -20,7 +20,7 @@ Shader "Sandwich/Village Night"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 
-            #define MAX_SPOTS 8   // VillageNightView와 같다
+            #define MAX_SPOTS 16   // NightView와 같다
             float4 _Sky;                       // 색은 모두 눈에 보이는 값(sRGB) 그대로. 더한 뒤에 바꾼다
             float4 _Spots[MAX_SPOTS];          // 화면에서의 자리(0~1), 반지름(화면 높이가 1), 세로로 눌린 정도
             float4 _SpotColors[MAX_SPOTS];     // 세기를 곱한 색

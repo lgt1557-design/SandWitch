@@ -1,9 +1,9 @@
 using System;
 using UnityEngine;
 
-// 마을의 저녁과 밤: 시각을 읽어 하늘빛을 바꾸고, 등불과 창문을 켜고, 마녀 둘레를 밝힌다. 보여 주기만 한다.
+// 저녁과 밤: 시각을 읽어 하늘빛을 바꾸고, 등불과 창문을 켜고, 마녀 둘레를 밝힌다. 가게와 마을에 하나씩 있다. 보여 주기만 한다.
 // (시안 Docs/UI/마을빛_시안.html의 3번 깊은 밤)
-public class VillageNightView : MonoBehaviour
+public class NightView : MonoBehaviour
 {
     [Serializable]
     private struct SkyColor
@@ -16,16 +16,16 @@ public class VillageNightView : MonoBehaviour
     [Serializable]
     private struct Spot
     {
-        [Tooltip("빛의 가운데 (마을 안에서의 자리, m)")]
+        [Tooltip("빛의 가운데 (이 부품이 붙은 물건에서 잰 자리, m)")]
         public Vector3 at;
         [Min(0.01f)] public float radius;
         [Range(0f, 1f)] public float strength;
     }
 
-    private const int MaxSpots = 8;   // 셰이더(VillageNight)와 같다
+    private const int MaxSpots = 16;  // 셰이더(VillageNight)와 같다
     private static readonly int LampsLit = Shader.PropertyToID("_VillageLamps");   // 셰이더(VillageGlow)가 읽는다
 
-    [SerializeField] private Village village;
+    [SerializeField] private ShopDay day;
     [SerializeField] private Camera view;
     [SerializeField] private Transform player;
     [Tooltip("화면 전체에 빛의 색을 곱하는 판")]
@@ -45,7 +45,7 @@ public class VillageNightView : MonoBehaviour
     [Tooltip("켜지기 시작하는 시각과 다 밝아지는 시각")]
     [SerializeField] private Vector2 lampHours = new Vector2(18.5f, 19.75f);   // TODO(임시)
     [SerializeField] private Color lampColor = new Color32(255, 186, 104, 255);
-    [Tooltip("바닥에 퍼지는 빛. 마녀의 빛까지 8개를 넘으면 뒤의 것은 그리지 않는다")]
+    [Tooltip("바닥에 퍼지는 빛. 마녀의 빛까지 16개를 넘으면 뒤의 것은 그리지 않는다")]
     [SerializeField] private Spot[] lamps = new Spot[0];
     [Tooltip("등불과 창문이 스스로 빛나는 그림들. 색과 세기는 재질에 있다")]
     [SerializeField] private GameObject glows;
@@ -69,7 +69,7 @@ public class VillageNightView : MonoBehaviour
 
     private void LateUpdate()
     {
-        float hour = village.MinuteOfDay / 60f;
+        float hour = day.MinuteOfDay / 60f;
         Color skyNow = SkyAt(hour);
         float lit = Mathf.InverseLerp(lampHours.x, lampHours.y, hour);
         shade.enabled = skyNow != Color.white;
@@ -81,7 +81,7 @@ public class VillageNightView : MonoBehaviour
         count = 0;
         Add(player.position + playerSpot.at, playerSpot, playerColor, lit);
         foreach (Spot lamp in lamps)
-            Add(village.transform.TransformPoint(lamp.at), lamp, lampColor, lit);
+            Add(transform.TransformPoint(lamp.at), lamp, lampColor, lit);
         material.SetVector("_Sky", skyNow);
         material.SetVectorArray("_Spots", spots);
         material.SetVectorArray("_SpotColors", colors);
