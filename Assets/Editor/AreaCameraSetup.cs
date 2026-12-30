@@ -7,7 +7,7 @@ using UnityEngine;
 public static class AreaCameraSetup
 {
     [MenuItem("Sandwich/구역 카메라를 씬에 넣기")]
-    private static void AddToScene()
+    internal static void AddToScene()   // "뒤쪽 구역을 씬에 넣기"도 부른다
     {
         var run = Object.FindFirstObjectByType<LunchRun>();
         var trip = Object.FindFirstObjectByType<VillageTrip>();

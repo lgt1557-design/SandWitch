@@ -7,6 +7,9 @@ using UnityEngine.InputSystem;
 // 키 하나는 그 재료 하나, Space는 이 도마가 다루는 것 가운데 모자란 것을 적은 것부터 모두. 여러 개를 써는 중에 방향키를 누르면 지금 것까지만 썬다.
 public class CuttingBoard : StockDesk
 {
+    [Tooltip("썰기를 시작하면 주인공이 손질대 쪽(이 자리의 파란 축)으로 돌아서는 빠르기(도/초)")]
+    [SerializeField, Min(0f)] private float turnSpeed = 720f;   // TODO(임시)
+
     private readonly Queue<IngredientData> waiting = new Queue<IngredientData>();
     private float sliced;   // 지금 덩어리를 썬 시간(초)
 
@@ -59,6 +62,8 @@ public class CuttingBoard : StockDesk
             Next();
             return;
         }
+        // 써는 동안에는 걷지 않으므로 방향키와 부딪치지 않는다
+        player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation, transform.rotation, turnSpeed * Time.deltaTime);
         sliced += Time.deltaTime;
         if (sliced < run.Rules.SliceSeconds)
             return;

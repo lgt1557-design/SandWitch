@@ -31,7 +31,7 @@ public class AreaCamera : MonoBehaviour
     [Tooltip("앞으로 돌아올 때는 선을 이만큼 더 지나야 한다(m). 선 위에서 오가도 화면이 떨리지 않게")]
     [SerializeField, Min(0f)] private float returnBand = 0.5f;        // TODO(임시)
     [Tooltip("옮겨 가는 시간(초)")]
-    [SerializeField, Min(0.01f)] private float moveSeconds = 0.6f;    // TODO(임시)
+    [SerializeField, Min(0.01f)] private float moveSeconds = 0.4f;    // 사용자가 정함(2026-12-30)
 
     private int here;
     private Vector3 from, fromSpeed;   // 옮기기 시작한 자리와 그때의 빠르기

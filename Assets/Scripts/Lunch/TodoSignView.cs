@@ -34,8 +34,10 @@ public class TodoSignView : MonoBehaviour
     [Tooltip("잠자리에서 이만큼 떨어진 곳을 아래에서 가리킨다(m). 위쪽은 쪽지가 가린다")]
     [SerializeField] private Vector3 bedOffset = new Vector3(0.6f, 0f, -1.6f);   // TODO(임시)
 
-    [Tooltip("손질 자리의 푯말이 조리대에서 바깥으로 비키는 만큼")]
-    [SerializeField, Min(0f)] private float deskAside = 130f;                    // TODO(임시)
+    [Tooltip("뒤쪽에서 손질 자리를 가리킬 때, 자리에서 이만큼 떨어진 곳을 왼쪽에서 가리킨다(m). 옆 자리에 선 주인공의 모자를 가리지 않게")]
+    [SerializeField] private Vector3 deskOffset = new Vector3(-0.4f, 0f, 0f);    // TODO(임시)
+    [Tooltip("앞쪽에서 손질 자리를 가리킬 때, 조리대에 선 주인공의 오른쪽으로 비워 두는 만큼. 왼쪽은 부엌으로 드나드는 길이다")]
+    [SerializeField, Min(0f)] private float counterRoom = 70f;                   // TODO(임시)
     [Tooltip("화면 위쪽 끝에 붙을 때 비워 두는 오른쪽(할 일 쪽지)과 위쪽(시계, 여는 버튼)")]
     [SerializeField] private Vector2 hudRoom = new Vector2(420f, 110f);          // TODO(임시)
 
@@ -57,13 +59,13 @@ public class TodoSignView : MonoBehaviour
     [SerializeField, Min(0f)] private float bob = 6f;                            // TODO(임시)
     [SerializeField, Min(0f)] private float bobsPerSecond = 0.9f;                // TODO(임시)
 
-    private enum Side { Above, Below, Right }   // 가리키는 곳에서 푯말이 있는 쪽
+    private enum Side { Above, Below, Left, Right }   // 가리키는 곳에서 푯말이 있는 쪽
 
     private RectTransform area, sign, arrow;
     private Text label;
     private Button door;
     private bool shown;
-    private float aside;   // 이번에 푯말을 옆으로 비켜 놓을 만큼
+    private float leftLimit;   // 이번에 푯말의 왼쪽 끝이 넘어가지 않을 선
 
     private void Awake()
     {
@@ -83,7 +85,7 @@ public class TodoSignView : MonoBehaviour
     private void LateUpdate()
     {
         shown = false;
-        aside = 0f;
+        leftLimit = float.NegativeInfinity;
         if (run.IsWorking && !player.Held && todo.Picked is TodoStep step)   // 이웃과 말하거나 문을 나서는 동안은 숨는다
             Point(step);
         sign.gameObject.SetActive(shown);
@@ -120,7 +122,7 @@ public class TodoSignView : MonoBehaviour
             Put(InWorld(villageDoor.position + Vector3.up * 3.3f), Side.Above, "todo.sign.back");
     }
 
-    // 그 재료를 써는 자리. 화면 위쪽이라 아래에서 가리킨다. 앞에 서면 눌러야 할 키를 알려 준다
+    // 그 재료를 써는 자리. 앞에 서면 눌러야 할 키를 알려 준다. 두 자리와 조리대가 화면에서 거의 한 줄로 서 있어서, 푯말은 그 줄을 비켜 놓는다
     private void PointToBoard(IngredientData item, string farKey)
     {
         if (run.HandsBusy || item == null)   // 써는 중이거나 썰 것이 없다
@@ -128,12 +130,12 @@ public class TodoSignView : MonoBehaviour
         StockDesk desk = board.For(other => other == item);
         if (desk.IsHere)
             PointToKey(desk, item, StockDeskView.SliceKey("todo.sign.slice", item));
-        else
+        else if (areas != null && areas.HidesGuests)   // 뒤쪽: 부엌의 빈 바닥에서 가리킨다. 옆 자리에 선 주인공을 가리지 않는다
+            Put(InWorld(desk.transform.position + deskOffset), Side.Left, farKey, NameOf(item));
+        else   // 앞쪽: 화면 위쪽이라 아래에서 가리킨다. 조리대에 선 주인공의 오른쪽에 놓는다
         {
-            Vector2 at = InWorld(desk.transform.position);
-            if (areas == null || !areas.HidesGuests)   // 앞쪽이 보일 때만 조리대에 선 주인공을 가리지 않게 바깥으로 비킨다
-                aside = Mathf.Sign(at.x - InWorld(counter.position).x) * deskAside;
-            Put(at, Side.Below, farKey, NameOf(item));
+            leftLimit = InWorld(counter.position).x + counterRoom;
+            Put(InWorld(desk.transform.position), Side.Below, farKey, NameOf(item));
         }
     }
 
@@ -246,9 +248,10 @@ public class TodoSignView : MonoBehaviour
             at.y = isOver ? room.yMax : room.yMin;
         }
 
-        Vector2 way = side == Side.Above ? Vector2.up : side == Side.Below ? Vector2.down : Vector2.right;
+        Vector2 way = side == Side.Above ? Vector2.up : side == Side.Below ? Vector2.down : side == Side.Left ? Vector2.left : Vector2.right;
         float sway = Mathf.Sin(Time.time * bobsPerSecond * 2f * Mathf.PI) * bob;
-        Vector2 place = at + way * (gap + sway) + Vector2.Scale(way, size) / 2f + Vector2.right * aside;
+        Vector2 place = at + way * (gap + sway) + Vector2.Scale(way, size) / 2f;
+        place.x = Mathf.Max(place.x, leftLimit + size.x / 2f);
         Vector2 edge = size / 2f + Vector2.one * screenEdge;
         place.x = Mathf.Clamp(place.x, room.xMin + edge.x, room.xMax - edge.x);
         place.y = Mathf.Clamp(place.y, room.yMin + edge.y, room.yMax - edge.y);
@@ -256,9 +259,9 @@ public class TodoSignView : MonoBehaviour
 
         // 화면 끝에서 푯말이 밀려나도 화살표는 가리키는 곳 쪽에 남는다
         float away = arrowSize.y / 2f + 2f;
-        arrow.anchoredPosition = side == Side.Right
-            ? new Vector2(-size.x / 2f - away, Mathf.Clamp(at.y - place.y, -size.y / 2f, size.y / 2f))
+        arrow.anchoredPosition = side == Side.Left || side == Side.Right
+            ? new Vector2(-way.x * (size.x / 2f + away), Mathf.Clamp(at.y - place.y, -size.y / 2f, size.y / 2f))
             : new Vector2(Mathf.Clamp(at.x - place.x, -size.x / 2f + arrowSize.x, size.x / 2f - arrowSize.x), -way.y * (size.y / 2f + away));
-        arrow.localRotation = Quaternion.Euler(0f, 0f, side == Side.Above ? 0f : side == Side.Below ? 180f : -90f);
+        arrow.localRotation = Quaternion.Euler(0f, 0f, side == Side.Above ? 0f : side == Side.Below ? 180f : side == Side.Left ? 90f : -90f);
     }
 }
