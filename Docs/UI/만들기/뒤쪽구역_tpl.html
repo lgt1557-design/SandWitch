@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>뒤로 넓힌 가게 시안</title><style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,%%FONT%%)}
+*{box-sizing:border-box}body{margin:0;background:#2b2320;color:#f4e9d2;font:17px/1.55 Jua,sans-serif}main{max-width:1280px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:30px;font-weight:400;margin:0 0 6px}h2{font-size:26px;font-weight:400;margin:48px 0 6px}h3{font-size:22px;font-weight:400;margin:32px 0 4px}p{margin:0 0 10px;color:#d5c6aa}b{font-weight:400;color:#ffd566}
+.pick{background:#ffd566;color:#3d2814;border-radius:8px;padding:2px 10px;font-size:16px;margin-left:8px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin:8px 0}.wide{overflow-x:auto}td,th{border:2px solid #57483f;padding:7px 11px;text-align:left;font-weight:400;vertical-align:top}th{color:#ffd566;background:#382d28}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.bar span{color:#b5a486;min-width:92px}
+button{font:17px Jua;padding:7px 14px;min-height:44px;border:3px solid #6b5746;border-radius:10px;background:#3d302a;color:#f4e9d2;cursor:pointer}button.on{background:#ffd566;color:#3d2814;border-color:#ffd566}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;align-items:start}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.two,.pair{grid-template-columns:minmax(0,1fr)}}
+.map{width:100%;background:#3a2f2a;border-radius:8px;display:block}
+.f{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000}.f canvas{position:absolute;inset:0;width:100%;height:100%}
+.s{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:#3d2814;line-height:1.25;overflow:hidden}.s>*{position:absolute}
+.ic{display:inline-block;background-size:contain;background-repeat:no-repeat;background-position:center}%%ICONS%%
+.lb{transform:translate(-50%,-50%);background:#fff1cf;border:5px solid #3d2814;border-radius:10px;padding:3px 15px;font-size:32px;white-space:nowrap}
+.box{background:#fff1cf;border:6px solid #3d2814;height:86px;top:42px;font-size:36px;display:flex;align-items:center;justify-content:center;gap:34px;color:#3d2814}.box.red{color:#c23b22}.co{display:inline-block;width:.95em;height:.95em;background:url(data:image/png;base64,%%BRONZE%%) center/contain;vertical-align:-.12em;margin-left:4px}
+.open{background:#c24d33;color:#fff1cf}.small{height:62px;font-size:28px}
+.desk{left:0;top:0;width:495px;height:1080px;background:#784228;text-align:center;transition:transform .22s}.desk.off{transform:translateX(-500px)}.desk>*{position:absolute}
+.note{left:27px;top:30px;width:440px;height:520px;background:#fff1cf;padding:20px 10px;font-size:27px}.note h4{margin:0 0 60px;font-size:44px;font-weight:400}
+.k{width:104px;height:116px;background:#4a2413;border:4px solid #3d2814;color:#fff;font-size:26px}.k>*{position:absolute}.k .ky{left:7px;top:2px}.k .sl{left:7px;bottom:2px;font-size:24px}.k .ic{left:18px;top:24px;width:66px;height:66px}
+.todo{left:1508px;top:132px;width:394px;border:solid transparent;border-width:44px 72px 70px 56px;border-image:url(data:image/png;base64,%%TORN%%) 44 72 70 56 fill;transition:opacity .2s}.todo>div{margin:-20px -46px -10px -34px}.todo p{display:flex;align-items:center;gap:12px;margin:0;min-height:52px;padding:5px 8px;font-size:29px;line-height:1.2;color:#3d2814}.todo i{flex:none;width:34px;height:34px;border:4px solid #3d2814;border-radius:6px;background:#fffaf0}
+.q{border-left:6px solid #6b5746;padding:2px 0 2px 16px;margin:22px 0}.q h3{margin-top:0}.q ul{margin:4px 0;padding-left:22px;color:#d5c6aa}.q li{margin:5px 0}
+.cap{font-size:16px;margin:6px 0 0}
+</style></head><body><main>
+%%BODY%%
+</main><script>
+const PARTS=%%PARTS%%,TEXSRC=%%TEX%%,WITCH='data:image/png;base64,%%WITCH%%',GUESTS='data:image/png;base64,%%GUESTS%%';
+%%CODE%%
+</script></body></html>
