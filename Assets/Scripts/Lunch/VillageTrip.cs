@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -37,6 +38,7 @@ public class VillageTrip : MonoBehaviour
     public bool IsOut { get; private set; }           // 마을에 있다
     public Transform DoorHere { get; private set; }   // 지금 드나들 수 있는 문. 없으면 null
     public float Darkness { get; private set; }       // 화면이 검은 정도(0~1)
+    public event Action Moved;                        // 주인공을 문 앞이나 조리대 앞에 옮겨 세웠다. 화면은 검다
     public Camera View => IsOut ? villageCamera : shopCamera;
 
     private void Start()
@@ -99,6 +101,7 @@ public class VillageTrip : MonoBehaviour
         player.Held = false;
         Show(!IsOut);
         player.StandAt(IsOut ? villageDoor : usedDoor);
+        Moved?.Invoke();
     }
 
     // 새 날이다. 침대에서 잤든 마을에서 새벽 3시를 넘겼든, 화면이 한 번 검어졌다가 조리대 앞에서 깬다
@@ -109,6 +112,7 @@ public class VillageTrip : MonoBehaviour
         Show(false);   // 마을이 꺼지면서 하던 대화도 끝난다
         player.Held = false;
         player.StandAt(morningSpot);
+        Moved?.Invoke();
         Darkness = 1f;
     }
 
