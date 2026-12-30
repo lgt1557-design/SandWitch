@@ -5,6 +5,9 @@ using System.Linq;
 using System.Threading;
 using UnityEngine;
 
+// 직원을 뽑고 내보낼 수 없는 까닭
+public enum HiringBlock { None, Open, Small, Full, Money }
+
 // 가게의 하루: 시계를 흘리고, 받은 돈을 가게의 돈에 더하고, 영업이 끝나면 저장한다. 자면 다음 날 아침이 된다. Enter로 정산을 넘긴다.
 // 시계는 걸어 다닐 수 있는 동안만 간다. 정산에서는 멈춘다. (Docs/가게_초안.md 8장)
 // 샌드위치를 주면 평판이 쌓인다. 새 메뉴의 재료는 바로 나오고, 새 주문은 다음 날 문을 열 때 먼저 방법을 알려 준다.
@@ -17,7 +20,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
     [SerializeField] private TypingInput typingInput;
     [SerializeField, Min(0)] private int startingMoney = 0;
     [Tooltip("영업이 끝난 뒤 이만큼은 Enter를 듣지 않는다. 마지막 샌드위치를 내던 손이 정산을 넘기지 않게")]
-    [SerializeField, Min(0f)] private float settleSeconds = 3.6f;   // TODO(임시)
+    [SerializeField, Min(0f)] private float settleSeconds = 3.8f;   // TODO(임시)
 
     [Tooltip("켤 때 저장 파일이 잠겨 있으면 다시 열어 보는 횟수와 그 사이의 초. 백신 등이 잠깐 잡고 있을 때가 있다. 그동안 화면이 멈춘다")]
     [SerializeField, Min(0)] private int loadRetries = 4;           // TODO(임시)
@@ -30,9 +33,6 @@ public class ShopDay : MonoBehaviour, IVillageClock
     [SerializeField] private ShopStaffRules staffRules;
     [Tooltip("직원이 서는 자리. 앞에서부터 쓴다")]
     [SerializeField] private StaffServer[] servers = Array.Empty<StaffServer>();
-    [Tooltip("시험: 켜면 아래의 직원이 다음에 문을 열 때부터 일한다")]
-    [SerializeField] private bool tryStaff;                               // TODO(임시): 채용창이 생기면 고용한 사람으로 바꾼다
-    [SerializeField] private List<ShopWorker> tryWorkers = new List<ShopWorker>();
 
     [Header("새 주문의 안내")]
     [Tooltip("안내가 나온 뒤 이만큼은 Enter를 듣지 않는다. 읽기 전에 넘기지 않게")]
@@ -102,6 +102,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
         List<ShopItem> inUse = itemShops.SelectMany(shop => shop.Items).Where(IsInUse).ToList();
         layout.SetSize(inUse.Sum(item => item.Wider));
         run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip), run.Rules.FirstTables + inUse.Sum(item => item.Tables), run.Rules.GoodsAt(Progress.Reputation));
+        Progress.Staff.DrawApplicants(Progress.Day, layout.Now, staffRules);
         PlaceStaff();
     }
 
@@ -138,8 +139,9 @@ public class ShopDay : MonoBehaviour, IVillageClock
 
     private void PlaceStaff()
     {
+        List<ShopWorker> hired = Progress.Staff.Workers.Where(worker => worker.Job == ShopJob.Server).ToList();
         for (int i = 0; i < servers.Length; i++)
-            servers[i].Assign(tryStaff && i < tryWorkers.Count ? tryWorkers[i] : null);
+            servers[i].Assign(i < hired.Count ? hired[i] : null);
     }
 
     private void Start()
@@ -212,6 +214,41 @@ public class ShopDay : MonoBehaviour, IVillageClock
         return true;
     }
 
+    // 하는 일마다 둘 수 있는 직원의 수. 가게의 크기를 따른다
+    public int StaffSlots => staffRules.SlotsAt(layout.Now);
+
+    // 이 지원자를 지금 뽑을 수 없는 까닭. 뽑을 수 있으면 None
+    public HiringBlock BlockOf(ShopWorker applicant)
+    {
+        if (run.IsOpen)
+            return HiringBlock.Open;
+        if (StaffSlots == 0)
+            return HiringBlock.Small;
+        if (Progress.Staff.FreeSlots(applicant.Job, layout.Now, staffRules) == 0)
+            return HiringBlock.Full;
+        return Progress.Money < staffRules.FeeOf(applicant) ? HiringBlock.Money : HiringBlock.None;
+    }
+
+    // 계약금을 내고 뽑는다. 문을 닫은 동안에만. 다음에 문을 열 때부터 일한다
+    public bool TryHire(ShopWorker applicant)
+    {
+        if (BlockOf(applicant) != HiringBlock.None || !Progress.TryHire(applicant, layout.Now, staffRules))
+            return false;
+        PlaceStaff();
+        Save();
+        return true;
+    }
+
+    // 내보낸다. 문을 닫은 동안에만. 계약금은 돌려받지 못한다
+    public bool TryFire(ShopWorker worker)
+    {
+        if (run.IsOpen || !Progress.Staff.Fire(worker))
+            return false;
+        PlaceStaff();
+        Save();
+        return true;
+    }
+
     // 영업 전후에 사고 썬 것은 바로 저장한다. 영업 중의 것은 정산 때 저장한다: 하다가 끄면 문을 열기 전으로 돌아간다.
     private void SaveIfClosed()
     {
@@ -222,6 +259,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
     private void Settle()
     {
         Progress.FinishTrading();   // 번 돈은 받을 때마다 더했다
+        run.Ledger.PayWages(Progress.PayWages(staffRules));
         IsSettling = true;
         readyAt = Time.time + settleSeconds;
         Save();
