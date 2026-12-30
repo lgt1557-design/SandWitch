@@ -483,9 +483,9 @@ shop.item.repair_floor.text,새 마루 덕에 평판이 20% 더 쌓여요,Fresh 
 shop.item.repair_wall.name,벽 고치기,New walls
 shop.item.repair_wall.text,말끔한 벽 덕에 평판이 20% 더 쌓여요,Neat walls: 20% more reputation
 shop.item.widen_1.name,가게 넓히기,Bigger shop
-shop.item.widen_1.text,탁자 둘과 직원 한 명 자리. 팁도 늘어요,Room for 2 tables and 1 staff. Better tips
+shop.item.widen_1.text,탁자 둘과 직원 한 명 자리. 팁도 늘어요,2 tables + 1 staff. Better tips
 shop.item.widen_2.name,가게 더 넓히기,Even bigger shop
-shop.item.widen_2.text,탁자와 직원 자리가 하나씩. 팁도 늘어요,Room for 1 table and 1 staff. Better tips
+shop.item.widen_2.text,탁자와 직원 자리가 하나씩. 팁도 늘어요,1 table + 1 staff. Better tips
 shop.item.tip_jar.name,팁 항아리,Tip jar
 shop.item.tip_jar.text,빨리 준 팁이 훨씬 많아져요,Much bigger tips for speed
 town.talk_hint,<b>E</b>를 눌러 {0}에게 말 걸기,Press <b>E</b> to talk to {0}
