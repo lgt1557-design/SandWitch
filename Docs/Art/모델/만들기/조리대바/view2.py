@@ -6,6 +6,17 @@ sys.path.insert(0, HB); import bar2, lamps as lp, split as sp
 from bpy_extras.object_utils import world_to_camera_view
 game('Env_Shop', -14, -18.3, skip=('Wall_Front', 'Signs', 'Wall_Mid', 'Pickup', 'Lamps')); game('Prop_ShopEntry', -14, -18.3)
 for x in (-17.2, -14.2, -11.2): game('Prop_GuestTable', x, -19.9); game('Prop_GuestTable', x, -23.3)
+if os.environ.get('OUTER'):      # 외벽을 낮춰 보는 시안: OUTER=높이. 옆벽과 뒷벽을 그 높이에서 자르고 맨 위 보를 다시 얹는다
+    import bmesh; OH = float(os.environ['OUTER']); bpy.context.view_layer.update(); beams = []
+    for o in [q for q in bpy.data.objects if q.name.split('.')[0] in ('Wall_Left', 'Wall_Right', 'Wall_Back', 'Floor_Hall')]:      # 모서리 기둥은 Floor_Hall에 붙어 있다
+        P = [o.matrix_world @ v.co for v in o.data.vertices]; T = [p for p in P if p.z > 2.9]; G = []
+        for p in T: g = next((g for g in G if (g[0]-p).length < .8), None) if o.name.startswith('Floor') else G[0] if G else None; g.append(p) if g else G.append([p])
+        beams += [[f(p[i] for p in g) for i in (0, 1) for f in (min, max)]+[.01 if o.name.startswith('Floor') else 0] for g in G]; print('RESULT 보', o.name, len(G))
+        if OH < 3:
+            bm = bmesh.new(); bm.from_mesh(o.data); M = o.matrix_world.inverted(); bmesh.ops.bisect_plane(bm, geom=bm.verts[:]+bm.edges[:]+bm.faces[:], plane_co=M @ Vector((0, 0, OH-.1)), plane_no=(o.matrix_world.to_3x3().transposed() @ Vector((0, 0, 1))).normalized(), clear_outer=True); bm.to_mesh(o.data); bm.free()
+    if OH < 3:
+        cap = vg.V(); [cap.box((x0+x1)/2, (y0+y1)/2, OH-.24, x1-x0, y1-y0, .24+e, sp.TIM, 1.03) for x0, x1, y0, y1, e in beams]; put(cap, '외벽 보', 0, 0, 2048, vg.WOOD, line=.0105)
+    lp.SPOT = ((-18.583, lp.Y, -14.125, 0), (-9.43, lp.Y, -14.125, 0))+tuple((x, min(y, OH-.42), z, t) for x, y, z, t in lp.SPOT[2:]); lp.WALL = [s[:3] for s in lp.SPOT]      # 앞의 둘은 짜임을 맞춘 벽의 기둥 위
 put(sp.make(style=A2[3] if A2[3:] else None), '벽', 0, 0, 2048, vg.WOOD, line=.0105); game('Prop_MeatPrep', -12.6, -9.9, 90); game('Prop_VegPrep', -12.6, -7.7, 90); game('Prop_Bed', *rm.BED)
 AT = (-13.7, 0, -16.31); base = Matrix.Translation(U(*AT))
 def grab(path, f): 
@@ -91,4 +102,5 @@ def night(src, dst, hero):
         if R_m != 3.5: t = np.clip(np.hypot((X-v.x)*w/h, Y-v.y)/(rad*.16), 0, 1); px[..., :3] += ((1-t)**2*.5)[..., None]*np.array([1, .75, .4])      # 불꽃 둘레의 빛
     L /= np.maximum(1, L.max(2, keepdims=True)); px[..., :3] = np.clip(px[..., :3]*L, 0, 1); im.pixels.foreach_set(px.ravel()); im.filepath_raw = dst; im.file_format = 'PNG'; im.save()
 look(FRONT, f'바_낮_{K2}'); night(f'{OUTD}/바_낮_{K2}.png', f'{OUTD}/바_밤_{K2}.png', (-13.7, -15.1))
+if os.environ.get('OUTER'): look(BACK, f'바_뒤_{K2}')
 cam((-13.4, 7.2, -21.8), 50, 0, 38); shot(f'{OUTD}/바_가까이_{K2}.png'); print('RESULT 끝', K2)
