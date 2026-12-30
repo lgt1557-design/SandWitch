@@ -26,6 +26,8 @@ public class PrepWorkSounds : MonoBehaviour
     [SerializeField] private Note[] pour = new Note[0];   // TODO(임시): 제안한 소리
     [Header("한 덩어리가 끝날 때")]
     [SerializeField] private Note done;       // TODO(임시): 제안한 소리
+    [Header("섞기: 맞게 저을 때마다. 비우면 소리가 없다")]
+    [SerializeField] private Note stir;       // TODO(임시): 아직 고르지 않았다
     [Tooltip("칠 때마다 높낮이를 이만큼 안에서 흔든다")]
     [SerializeField, Range(0f, 0.2f)] private float meatWobble = 0.03f;
     [SerializeField, Range(0f, 0.2f)] private float vegetableWobble = 0.06f;
@@ -34,6 +36,7 @@ public class PrepWorkSounds : MonoBehaviour
     private readonly AudioSource[] sources = new AudioSource[8];   // 높이가 서로 달라서 돌려 가며 쓴다
     private int next;
     private float heard = -1f;   // 여기까지 소리를 냈다. 썰고 있지 않으면 -1
+    private int strokes;         // 여기까지 저은 소리를 냈다
 
     private void Awake()
     {
@@ -72,6 +75,14 @@ public class PrepWorkSounds : MonoBehaviour
                 foreach (AudioSource source in sources)
                     source.Stop();
             heard = -1f;
+            return;
+        }
+        if (cutter.IsMixing)
+        {
+            heard = -1f;   // 마지막 칼 소리는 끊지 않는다
+            if (cutter.Strokes > strokes && stir.clip != null)
+                Play(stir, vegetableWobble);
+            strokes = cutter.Strokes;
             return;
         }
         float now = cutter.Progress * PrepBeat.Seconds;
