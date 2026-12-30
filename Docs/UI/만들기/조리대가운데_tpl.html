@@ -31,7 +31,7 @@ dl{display:grid;grid-template-columns:136px 1fr;gap:5px 14px;margin:0;font-size:
 .more{display:none;left:480px;top:0;width:480px;height:1080px}.wide .more{display:block}.wide .base{transform:translateX(-240px)}.wide .bready{transform:translateX(240px)}
 .more::before{content:"";position:absolute;left:-14px;top:700px;width:28px;height:380px;background:#8a4a26}
 .sign{transition:transform .15s}
-.world{inset:0;transition:transform calc(var(--t)*1.8) ease-out}
+.world{transform-origin:960px 0;inset:0;transition:transform calc(var(--t)*1.8) ease-out}
 .counter.two{clip-path:polygon(10px 692px,470px 692px,480px 1008px,480px 1080px,0 1080px,0 1008px)}.top{left:0;top:570px;width:480px;height:130px;background:url(data:image/png;base64,%%TOP%%);clip-path:polygon(19px 44px,462px 44px,470px 80px,470px 130px,10px 130px,10px 80px)}
 .bread{left:0;top:45px;width:480px;height:1080px;background:var(--shot);clip-path:polygon(118px 612px,120px 575px,135px 553px,180px 541px,240px 538px,300px 541px,345px 553px,360px 570px,356px 588px,364px 612px,350px 630px,300px 640px,240px 643px,180px 640px,132px 630px)}
 .bin{width:84px;height:80px;border-radius:4px}.bin.hit{animation:hit .22s}.bin.no{animation:no .3s}
@@ -70,6 +70,7 @@ dl{display:grid;grid-template-columns:136px 1fr;gap:5px 14px;margin:0;font-size:
 <h2>고른 것: D (2026-12-30)</h2>
 <p>나중에 조리대가 넓어질 수 있어서 주문서를 위에 둡니다. B와 E처럼 옆에 두면 조리대가 넓어질 때 주문서가 밀려납니다. "조리대를 넓힌 예 (D)"를 누르면 두 배로 넓은 모습을 볼 수 있습니다. 얼마나 넓힐지는 정하지 않았고, 붙인 칸은 자리만 보는 그림입니다.</p>
 <p><b style="font-weight:400;color:#ffdf94">손님 표시의 규칙</b>: 인내심 막대와 말풍선이 주문서, 조리대, 다른 손님의 얼굴에 걸리면 가장 가까운 빈 곳으로 옮깁니다. 옮긴 말풍선의 꼬리(작은 동그라미)는 그 손님의 머리 쪽을 향합니다. 걸리지 않으면 지금 자리 그대로입니다.</p>
+<p><b style="font-weight:400;color:#ffdf94">카메라 물리기 (아직 정하지 않음)</b>: 조리대에 서 있는 동안만 카메라를 뒤로 물려 가게를 작게 보이게 합니다. 10%는 빵 뒤 손님의 머리만 나오고, 15%부터 얼굴이 다 나옵니다. 20%는 여유가 더 있지만 손님이 그만큼 작아집니다. 긴 주문이면 앞줄 가운데 얼굴은 여전히 주문서에 가려지고, 바 위의 샌드위치와 포장 손님은 주문서 쪽으로 모여 더 가려집니다. 위의 표와 D의 설명은 물리지 않았을 때입니다.</p>
 <h2 style="margin-top:26px">가운데로 옮기면 모두 함께 바뀌는 것</h2>
 <p>1. <b style="font-weight:400;color:#ffdf94">통의 글자 자리.</b> 지금은 조리대 그림이 화면 왼쪽 끝에 붙어 있어서 글자와 통이 맞습니다. 그림만 옮기면 글자, 그림 주문의 선이 왼쪽에 남습니다. 조리대 그림을 화면 전체 크기로 그리고 그 안에서 조리대만 가운데로 옮기면 한 파일(CounterPanel)에서 풀릴 것으로 보입니다. Unity에서 확인해야 합니다.</p>
 <p>2. <b style="font-weight:400;color:#ffdf94">왼쪽 판이 있다고 여기는 것들.</b> 가게 열기/마감 버튼은 비켜날 필요가 없어지고(ShopDoorButton), 첫날 푯말은 새 자리를 알아야 합니다(TodoSignView).</p>
@@ -115,8 +116,8 @@ $('#cards').innerHTML=L.map(l=>`<article data-id="${l.id}"><h2>${l.t}${l.pick?'<
 ${l.hide.map(h=>`<div class="hid ${h[5]}" style="left:${h[1]}px;top:${h[2]}px;width:${h[3]}px;height:${h[4]}px"><b>${h[0]}</b></div>`).join('')}
 <div class="eye"><svg viewBox="0 0 1920 1080"><path d="M${l.eye[0]} ${l.eye[1]}L${l.eye[2]} ${l.eye[3]}" stroke="#fff" stroke-width="16"/><path d="M${l.eye[0]} ${l.eye[1]}L${l.eye[2]} ${l.eye[3]}" stroke="#1866c9" stroke-width="9"/><circle cx="${l.eye[0]}" cy="${l.eye[1]}" r="17" fill="#1866c9" stroke="#fff" stroke-width="5"/><circle cx="${l.eye[2]}" cy="${l.eye[3]}" r="17" fill="#1866c9" stroke="#fff" stroke-width="5"/></svg><b style="left:${(l.eye[0]+l.eye[2])/2+('be'.includes(l.id)?-60:26)}px;top:${(l.eye[1]+l.eye[3])/2+('be'.includes(l.id)?30:-26)}px">약 ${l.eye[4]}</b></div>
 </div></div><dl>${Object.entries(l.d).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></article>`).join('');
-const st={view:'all',shop:'mid',len:'short',on:true,slow:false,hids:false,eyes:false,up:false,wide:false};
-const CTRL=[['보기','view',[['all','나란히'],['now','지금'],['a','A'],['b','B'],['c','C'],['d','D'],['e','E']]],['가게','shop',[['small','탁자 3개'],['mid','탁자 6개']]],['주문','len',[['short','짧게'],['long','길게']]],['조리대','on',[[true,'들어감'],[false,'나옴']]],['표시','',[['slow','천천히 움직이기'],['hids','가려지는 곳'],['eyes','눈이 움직이는 거리'],['up','숨은 손님 표시 올리기 (B)'],['wide','조리대를 넓힌 예 (D)']]]];
+const st={view:'all',shop:'mid',len:'short',on:true,slow:false,hids:false,eyes:false,up:false,wide:false,pull:'15'};
+const CTRL=[['보기','view',[['all','나란히'],['now','지금'],['a','A'],['b','B'],['c','C'],['d','D'],['e','E']]],['가게','shop',[['small','탁자 3개'],['mid','탁자 6개']]],['주문','len',[['short','짧게'],['long','길게']]],['조리대','on',[[true,'들어감'],[false,'나옴']]],['카메라 물리기 (D)','pull',[['0','안 함'],['10','10%'],['15','15% (추천)'],['20','20%']]],['표시','',[['slow','천천히 움직이기'],['hids','가려지는 곳'],['eyes','눈이 움직이는 거리'],['up','숨은 손님 표시 올리기 (B)'],['wide','조리대를 넓힌 예 (D)']]]];
 $('#bar').innerHTML=CTRL.map(([n,k,o])=>`<div class="g"><span>${n}</span>${o.map(([v,t])=>`<button data-c="${k}" data-v="${v}">${t}</button>`).join('')}</div>`).join('');
 let n=0,order=ORD.short[0],got=[];
 function fit(){for(const w of $$('.wrap'))w.firstElementChild.style.transform=`scale(${w.clientWidth/1920})`}
@@ -125,8 +126,9 @@ function apply(){
  $('#cards').className=st.view==='all'?'':'one';for(const a of $$('article'))a.classList.toggle('on',a.dataset.id===st.view);
  for(const s of $$('.s')){const id=s.closest('article').dataset.id;s.style.setProperty('--t',st.slow?'1.2s':'.22s');for(const[c,v]of[['small',st.shop==='small'],['out',!st.on],['hids',st.hids],['eyes',st.eyes],['wide',st.wide&&id==='d'],['lng',st.len==='long'],['up',st.up&&st.on&&id==='b']])s.classList.toggle(c,v);
   for(const p of $$('.panel',s))p.style.transform=st.on?'none':id==='now'?'translateX(-480px)':p.matches('.high')?'translateY(-640px)':'translateY(620px)';
-  $('.world',s).style.transform=id==='e'&&st.on?'translateY(-222px)':'none';
+  $('.world',s).style.transform=id==='e'&&st.on?'translateY(-222px)':id==='d'?`scale(${zoom()})`:'none';
   $('.door',s).style.transform=id==='now'&&st.on?'translateX(495px)':'none'}
+ const Z=zoom();L.find(l=>l.id==='d').hide.forEach((h,i)=>{const e=$$('[data-id=d] .hid')[i],lo=h[5]==='lo',a=lo?h[2]*Z:Math.max(h[2]*Z,663),b=lo?Math.min((h[2]+h[4])*Z,435):(h[2]+h[4])*Z;Object.assign(e.style,{left:960+(h[1]-960)*Z+'px',width:h[3]*Z+'px',top:a+'px',height:b-a+'px'});e.firstChild.textContent=!lo&&Z<1?'탁자':h[0]})
  fit();draw()}
 const pat='<div class="pat"><div class="face"></div><i><u></u></i></div>',icon=(k,f)=>`<div class="ic ${f?'f':''}" style="background-image:url(${ICON[K[k][1]]})"></div>`;
 function draw(){const[name,items]=order,g=k=>got.filter(v=>v===k).length;
@@ -137,15 +139,17 @@ function draw(){const[name,items]=order,g=k=>got.filter(v=>v===k).length;
  for(const p of $$('.pile'))p.innerHTML=got.map((k,i)=>`<div class="food" style="left:${132+i*13%136}px;top:${580-i*2}px;background-image:url(${ICON[K[k][1]]})"></div>`).join('')}
 // D: 표시(인내심 막대와 말풍선)가 주문서, 조리대, 다른 손님의 얼굴에 걸리면 가장 가까운 빈 곳으로 옮긴다
 // 옮긴 말풍선(구름의 가운데는 표시에서 (1,-75))에서 손님의 머리까지의 빈 길: 구름을 벗어나는 곳, 방향, 길이
-function path(dx,dy){const vx=-dx-1,vy=48-dy+75,d=Math.hypot(vx,vy)||1,ux=vx/d,uy=vy/d,edge=(rx,ry)=>1/Math.hypot(ux/rx,uy/ry),a=edge(56,41);return{x:1+ux*a,y:-75+uy*a,ux,uy,len:d-a-edge(48,38)}}
-function dodge(){const s=$('[data-id=d] .s'),t=$('.ticket',s),z=Math.min(1,414/(t.offsetHeight||300)),h=(t.offsetHeight||300)*z,x0=st.wide?480:720,x1=st.wide?1440:1200;
+function path(dx,dy){const vx=-dx-1,vy=48*zoom()-dy+75,d=Math.hypot(vx,vy)||1,ux=vx/d,uy=vy/d,edge=(rx,ry)=>1/Math.hypot(ux/rx,uy/ry),a=edge(56,41);return{x:1+ux*a,y:-75+uy*a,ux,uy,len:d-a-edge(48*zoom(),38*zoom())}}
+// 조리대에 서 있는 동안 카메라를 물린 만큼 가게가 작아진다(위쪽 끝은 그대로). 손님 표시는 게임처럼 크기가 그대로다
+function zoom(){return st.on?1-st.pull/100:1}
+function dodge(){const Z=zoom();const s=$('[data-id=d] .s'),t=$('.ticket',s),z=Math.min(1,414/(t.offsetHeight||300)),h=(t.offsetHeight||300)*z,x0=st.wide?480:720,x1=st.wide?1440:1200;
  const small=st.shop==='small',on=st.on,taken=[[1196,40,1880,132]];
  if(on)taken.push([726,0,734+446*z+8,18+h+6],[x0,690,x1,1080],[835,660,1090,770],[748,24+h,858,134+h]);
- const list=SIGN.map((v,i)=>[v,i]).filter(([v])=>!(small&&v[4].includes('far')));
- for(const[v]of list)taken.push(v[3]==='bag'?[v[0]-46,v[1]+14,v[0]+46,v[1]+80]:[v[0]-48,v[1]+12,v[0]+48,v[1]+88]);
+ const list=SIGN.map((v,i)=>[[960+(v[0]-960)*Z,v[1]*Z,...v.slice(2)],i]).filter(([v])=>!(small&&v[4].includes('far')));
+ for(const[v]of list)taken.push(v[3]==='bag'?[v[0]-46*Z,v[1]+14*Z,v[0]+46*Z,v[1]+80*Z]:[v[0]-48*Z,v[1]+12*Z,v[0]+48*Z,v[1]+88*Z]);
  for(const[v,i]of list){const[x,y,,b]=v,w=b&&b!=='bag'?66:45,u=b==='bag'?72:b?119:9;let best=null;
   for(let dx=-240;dx<=240;dx+=4)for(let dy=-120;dy<=280;dy+=4){const c=Math.hypot(dx,dy);if(best&&c>=best[0])continue;const a=[x+dx-w,y+dy-u,x+dx+w,y+dy+9];if(a[1]>=0&&!taken.some(o=>a[0]<o[2]&&a[2]>o[0]&&a[1]<o[3]&&a[3]>o[1])&&(w<66||!c||path(dx,dy).len>=28))best=[c,dx,dy,a]}
-  $$('.sign',s)[i].style.transform=best?`translate(${best[1]}px,${best[2]}px)`:'';if(best)taken.push(best[3]);
+  $$('.sign',s)[i].style.transform=best?`translate(${best[1]/Z}px,${best[2]/Z}px) scale(${1/Z})`:`scale(${1/Z})`;if(best)taken.push(best[3]);
   const g=$$('.sign',s)[i],q=$('.bub',g);if(!q)continue;$('.tail',g)?.remove();const moved=best&&(best[1]||best[2]);q.classList.toggle('cut',!!moved);if(!moved)continue;
   const p=path(best[1],best[2]);let at=2;g.insertAdjacentHTML('beforeend','<div class="tail">'+[8,6,4.5].map(z=>{at+=z;const X=p.x+p.ux*at,Y=p.y+p.uy*at,bar=Math.abs(X)<45+z&&Math.abs(Y)<9+z,h=at+z<=p.len+3&&!bar?`<b style="left:${p.x+p.ux*at-z}px;top:${p.y+p.uy*at-z}px;width:${z*2}px;height:${z*2}px"></b>`:'';at+=z+2;return h}).join('')+'</div>')}}
 function next(){order=ORD[st.len][n%ORD[st.len].length];got=[];draw()}
