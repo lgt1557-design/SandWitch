@@ -14,10 +14,12 @@ public class GuestQueue
     private float untilNext;
     private float quiet;   // 만들 주문이 없은 지(초)
     private bool doorOpen;
+    private float takeoutAfter;
 
     public IReadOnlyList<LunchGuest> Here => here;         // 가게에 있는 모두. 먹고 있는 손님과 포장 손님까지
     public IReadOnlyList<LunchGuest> Waiting => waiting;   // 샌드위치가 아직 만들어지지 않은 손님
     public IReadOnlyList<LunchGuest> Ready => ready;       // 만들었지만 아직 가져다주지 않은 손님
+    public IEnumerable<LunchGuest> OnBar => ready.Where(guest => !guest.IsCarried);   // 그 가운데 아무도 들고 있지 않은 것. 오래된 것부터
     public int CameCount { get; private set; }             // 지금까지 들어온 손님 수
     public LunchGuest Front => waiting.Count > 0 ? waiting[0] : null;
 
@@ -27,9 +29,10 @@ public class GuestQueue
         this.seatCount = Mathf.Min(seatCount, rules.MaxGuests);
     }
 
-    // 문을 연다. 첫 손님은 바로 온다. stock: 손님은 여기 있는 재료로만 시킨다. kinds: 오늘 들어오는 주문의 종류
-    public void OpenDoor(LunchStock stock, IEnumerable<ShopStep> kinds, OpenGoods open)
+    // 문을 연다. 첫 손님은 바로 온다. stock: 손님은 여기 있는 재료로만 시킨다. kinds: 오늘 들어오는 주문의 종류. takeoutAfter: 만들 주문이 이만큼(초) 없었으면 포장 손님이 온다. 0이면 오지 않는다
+    public void OpenDoor(LunchStock stock, IEnumerable<ShopStep> kinds, OpenGoods open, float takeoutAfter)
     {
+        this.takeoutAfter = takeoutAfter;
         orders = new LunchOrders(rules, stock, kinds, open);
         doorOpen = true;
         Welcome();
@@ -53,7 +56,7 @@ public class GuestQueue
                 Welcome();
         }
         quiet = waiting.Count > 0 ? 0f : quiet + deltaTime;
-        if (atCounter && rules.TakeoutAfter > 0f && quiet >= rules.TakeoutAfter)
+        if (atCounter && takeoutAfter > 0f && quiet >= takeoutAfter)
             WelcomeTakeout();
     }
 
@@ -77,6 +80,10 @@ public class GuestQueue
         guest.Finish(right);
         ready.Add(guest);
     }
+
+    // 만들어 둔 샌드위치를 집었다, 도로 올려놓았다
+    public void PickUp(LunchGuest guest) => guest.PickUp();
+    public void PutBack(LunchGuest guest) => guest.PutBack();
 
     public void Serve(LunchGuest guest)
     {

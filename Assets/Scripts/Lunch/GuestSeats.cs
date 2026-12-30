@@ -24,6 +24,8 @@ public class GuestSeats : MonoBehaviour
     public int Count { get; private set; }   // 오늘 쓰는 자리의 수. 앞에서부터 쓴다
     public Seat Of(LunchGuest guest) => guest.IsTakeout ? takeout : seats[guest.Seat];
 
+    public Seat At(int number) => seats[number];
+
     // 탁자를 앞에서부터 이만큼만 놓는다. 하루를 시작할 때 LunchRun이 부른다.
     public void SetTables(int tables)
     {

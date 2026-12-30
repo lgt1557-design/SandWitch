@@ -149,12 +149,13 @@ public class LunchRun : MonoBehaviour
     // 문을 열기 전에 새 주문의 안내를 읽는다. 그동안 걷지 못하고 시계도 멈춘다.
     public void StopPreparing() => IsPreparing = false;
 
-    public void OpenShop()
+    // takeoutAfter: 만들 주문이 이만큼(초) 없었으면 포장 손님이 온다
+    public void OpenShop(float takeoutAfter)
     {
         IsPreparing = false;
         IsOpen = IsDoorOpen = true;
         controller.HandsOff = false;
-        Guests.OpenDoor(Stock, OpenOrders, Open);
+        Guests.OpenDoor(Stock, OpenOrders, Open, takeoutAfter);
     }
 
     // 새 손님을 그만 받는다. 앉은 손님까지는 받는다.
@@ -251,10 +252,10 @@ public class LunchRun : MonoBehaviour
         TakeOrder();   // 다음 Update를 기다리면 Enter 바로 뒤에 친 재료 키가 사라진다
     }
 
-    // 만들어 둔 샌드위치를 손님 앞에 내려놓았다. 들고 가는 일은 Waiter가 한다.
-    public void Serve(LunchGuest guest)
+    // 만들어 둔 샌드위치를 손님 앞에 내려놓았다. 들고 가는 일은 Waiter와 직원(StaffServer)이 한다. staffTip: 나른 직원의 친절함이 팁의 최대 비율에 더하는 만큼
+    public void Serve(LunchGuest guest, float staffTip = 0f)
     {
-        int paid = Ledger.Serve(guest.Price, guest.Right, guest.IsBread || guest.IsTakeout ? 0f : (rules.MaxTip + ExtraTip) * guest.Patience);
+        int paid = Ledger.Serve(guest.Price, guest.Right, guest.IsBread || guest.IsTakeout ? 0f : (rules.MaxTip + ExtraTip + staffTip) * guest.Patience);
         Guests.Serve(guest);
         Paid?.Invoke(guest, paid);
     }
