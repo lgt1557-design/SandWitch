@@ -258,7 +258,7 @@ public static class StockDeskSetup
     {
         const float Step = 0.1f;
         var queue = new GuestQueue(rules, 1);
-        queue.OpenDoor(stock, open.Orders, open);
+        queue.OpenDoor(stock, open.Orders, open, rules.TakeoutAfter);
         void Pass(float seconds, bool atCounter)
         {
             for (float t = 0f; t < seconds; t += Step)

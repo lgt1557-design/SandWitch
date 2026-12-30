@@ -26,6 +26,14 @@ public class ShopDay : MonoBehaviour, IVillageClock
     [Tooltip("가게에 두는 물건을 파는 곳들(마르타, 목수). 무엇을 파는지는 ItemShop에 있다")]
     [SerializeField] private ItemShop[] itemShops = Array.Empty<ItemShop>();
 
+    [Header("직원")]
+    [SerializeField] private ShopStaffRules staffRules;
+    [Tooltip("직원이 서는 자리. 앞에서부터 쓴다")]
+    [SerializeField] private StaffServer[] servers = Array.Empty<StaffServer>();
+    [Tooltip("시험: 켜면 아래의 직원이 다음에 문을 열 때부터 일한다")]
+    [SerializeField] private bool tryStaff;                               // TODO(임시): 채용창이 생기면 고용한 사람으로 바꾼다
+    [SerializeField] private List<ShopWorker> tryWorkers = new List<ShopWorker>();
+
     [Header("새 주문의 안내")]
     [Tooltip("안내가 나온 뒤 이만큼은 Enter를 듣지 않는다. 읽기 전에 넘기지 않게")]
     [SerializeField, Min(0f)] private float guideSeconds = 0.8f;   // TODO(임시)
@@ -94,6 +102,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
         List<ShopItem> inUse = itemShops.SelectMany(shop => shop.Items).Where(IsInUse).ToList();
         layout.SetSize(inUse.Sum(item => item.Wider));
         run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip), run.Rules.FirstTables + inUse.Sum(item => item.Tables), run.Rules.GoodsAt(Progress.Reputation));
+        PlaceStaff();
     }
 
     // 가게를 연다. 처음 들어오는 주문이 있으면 방법부터 알려 준다.
@@ -104,7 +113,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
             guides.Enqueue(order);
         if (Guiding == null)
         {
-            run.OpenShop();
+            StartTrading();
             return;
         }
         run.StopPreparing();
@@ -117,7 +126,20 @@ public class ShopDay : MonoBehaviour, IVillageClock
         Progress.Learn(guides.Dequeue().Id);
         readyAt = Time.time + guideSeconds;
         if (Guiding == null)
-            run.OpenShop();
+            StartTrading();
+    }
+
+    // 직원이 일하는 날에는 심심하지 않게 포장 손님이 더 빨리 온다
+    private void StartTrading()
+    {
+        PlaceStaff();
+        run.OpenShop(servers.Any(server => server.Worker != null) ? staffRules.TakeoutAfter : run.Rules.TakeoutAfter);
+    }
+
+    private void PlaceStaff()
+    {
+        for (int i = 0; i < servers.Length; i++)
+            servers[i].Assign(tryStaff && i < tryWorkers.Count ? tryWorkers[i] : null);
     }
 
     private void Start()

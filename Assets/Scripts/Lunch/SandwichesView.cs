@@ -2,11 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// 매장에 보이는 다 만든 샌드위치: 조리대 위에 놓이고, 주인공의 손과 머리에 들리고, 손님 앞에서 줄어든다. 보여 주기만 한다.
+// 매장에 보이는 다 만든 샌드위치: 조리대 위에 놓이고, 주인공의 손과 머리나 직원의 손에 들리고, 손님 앞에서 줄어든다. 보여 주기만 한다.
 public class SandwichesView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
     [SerializeField] private Waiter waiter;
+    [SerializeField] private StaffServer[] servers = new StaffServer[0];
     [SerializeField] private GuestSeats seats;
     [SerializeField] private GameObject prefab;   // TODO(임시): 메뉴와 상관없이 같은 모양
     [Tooltip("조리대 위의 첫 자리와, 다음 샌드위치가 놓이는 간격")]
@@ -42,7 +43,10 @@ public class SandwichesView : MonoBehaviour
             else if (guest.IsMade)
             {
                 int hold = IndexOf(waiter.Carried, guest);
-                if (hold >= 0)
+                StaffServer server = System.Array.Find(servers, each => each.Carried == guest);
+                if (server != null)
+                    Place(guest, server.Hold, server.Facing, 1f);
+                else if (hold >= 0)
                     Place(guest, holds[hold % holds.Length].position + player.rotation * holdOffsets[hold % holdOffsets.Length], player.rotation, 1f);
                 else
                     Place(guest, counterTop.position + counterStep * onCounter++, counterTop.rotation, 1f);

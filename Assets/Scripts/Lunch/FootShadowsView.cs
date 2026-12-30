@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 걸어 다니는 주인공과 손님의 발밑에 까는 둥근 자국. 바닥의 어디에 서 있는지 알아보게 한다. (Docs/가게_초안.md 7장)
+// 걸어 다니는 주인공, 손님, 직원의 발밑에 까는 둥근 자국. 바닥의 어디에 서 있는지 알아보게 한다. (Docs/가게_초안.md 7장)
 // 빛의 그림자는 쓰지 않는다. 움직이지 않는 가구에는 깔지 않고, 앉은 손님의 것은 사라진다. 보여 주기만 한다.
 public class FootShadowsView : MonoBehaviour
 {
     [SerializeField] private Transform player;
     [SerializeField] private LunchGuestsView guests;
+    [SerializeField] private StaffServer[] servers = new StaffServer[0];
     [Tooltip("가장자리가 부드러운 하얀 동그라미. 크기는 1m로 가져온다")]
     [SerializeField] private Sprite shape;
     [SerializeField] private Color color = new Color(0.1f, 0.05f, 0.03f, 0.75f);   // TODO(임시)
@@ -20,12 +21,19 @@ public class FootShadowsView : MonoBehaviour
     private readonly Dictionary<LunchGuestsView.Walker, SpriteRenderer> marks = new Dictionary<LunchGuestsView.Walker, SpriteRenderer>();
     private readonly List<LunchGuestsView.Walker> gone = new List<LunchGuestsView.Walker>();
     private SpriteRenderer playerMark;
+    private SpriteRenderer[] serverMarks;
 
-    private void Awake() => playerMark = NewMark(color.a);
+    private void Awake()
+    {
+        playerMark = NewMark(color.a);
+        serverMarks = System.Array.ConvertAll(servers, _ => NewMark(0f));
+    }
 
     private void LateUpdate()
     {
         Place(playerMark, player.position, true);
+        for (int i = 0; i < servers.Length; i++)
+            Place(serverMarks[i], servers[i].Feet, servers[i].Worker != null);
         foreach (LunchGuestsView.Walker walker in guests.Walkers)
         {
             if (!marks.TryGetValue(walker, out SpriteRenderer mark))

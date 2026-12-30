@@ -29,11 +29,17 @@ public class Waiter : MonoBehaviour
         if (run.AtCounter || !run.IsOpen)
         {
             wasAtCounter = run.AtCounter;
+            foreach (LunchGuest guest in carried)
+                run.Guests.PutBack(guest);
             carried.Clear();
             return;
         }
         if (wasAtCounter || IsNearBar())
-            carried.AddRange(run.Guests.Ready.Except(carried).Take(carryLimit - carried.Count).ToList());
+            foreach (LunchGuest guest in run.Guests.OnBar.Take(carryLimit - carried.Count).ToList())
+            {
+                run.Guests.PickUp(guest);
+                carried.Add(guest);
+            }
         wasAtCounter = false;
 
         for (int i = carried.Count - 1; i >= 0; i--)
