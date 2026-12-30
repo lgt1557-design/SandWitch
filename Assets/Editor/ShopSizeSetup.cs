@@ -359,10 +359,18 @@ public static class ShopSizeSetup
         data.ApplyModifiedProperties();
     }
 
-    private static ShopItem Widen(int number, int price) => Good($"Item_Widen{number}", $"widen_{number}", price, "UI_WidenIcon", data => data.FindProperty("wider").intValue = 1);
+    private static ShopItem Widen(int number, int price) => Good($"Item_Widen{number}", $"widen_{number}", price, "UI_WidenIcon", data =>
+    {
+        data.FindProperty("wider").intValue = 1;
+        data.FindProperty("extraTip").floatValue = 0.2f;   // Docs/가게_효과_제안.md
+    });
 
     private static ShopItem Repair(string name, int price, ShopPart part) =>
-        Good($"Item_Repair{name}", $"repair_{name.ToLowerInvariant()}", price, $"UI_Repair{name}Icon", data => data.FindProperty("repairs").intValue = (int)part);
+        Good($"Item_Repair{name}", $"repair_{name.ToLowerInvariant()}", price, $"UI_Repair{name}Icon", data =>
+        {
+            data.FindProperty("repairs").intValue = (int)part;
+            data.FindProperty("extraReputation").floatValue = 0.2f;
+        });
 
     private static ShopItem Good(string file, string id, int price, string picture, System.Action<SerializedObject> setEffect)
     {

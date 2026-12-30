@@ -92,6 +92,7 @@ public static class ShopDayCheck
         foreach (ShopItem item in tables.Concat(widens).Concat(repairs))
             Expect(item.Name != $"shop.item.{item.Id}.name" && item.Description != $"shop.item.{item.Id}.text", $"{item.Id}의 이름과 설명이 있다");
 
+        CheckEffects(Expect, rules, repairs, widens);
         CheckStaff(Expect);
 
         string folder = Path.Combine(Path.GetTempPath(), "ShopDayCheck-" + Guid.NewGuid().ToString("N"));
@@ -133,6 +134,32 @@ public static class ShopDayCheck
             Directory.Delete(folder, true);
         }
         Debug.Log($"[하루 검사] 틀림 {failed}개");
+    }
+
+    // 고치면 평판이, 넓히면 팁이 20%씩 는다. 장부는 가게 덕분인 몫을 따로 센다 (Docs/가게_효과_제안.md)
+    private static void CheckEffects(Action<bool, string> expect, LunchRules rules, ShopItem[] repairs, ShopItem[] widens)
+    {
+        expect(repairs.All(item => item.ExtraReputation == 0.2f && item.ExtraTip == 0f && item.ImprovesShop), "고치기는 평판을 20%씩 더한다");
+        expect(repairs.All(item => item.Description.Contains($"{Mathf.RoundToInt(item.ExtraReputation * 100f)}%")), "고치기의 설명에 적힌 비율이 효과와 같다");
+        expect(widens.All(item => item.ExtraTip == 0.2f && item.ExtraReputation == 0f && item.ImprovesShop), "넓히기는 팁을 20%씩 더한다");
+        ShopItem jar = AssetDatabase.LoadAssetAtPath<ShopItem>("Assets/_Project/Data/Lunch/Item_TipJar.asset");
+        expect(!jar.ImprovesShop && jar.ExtraReputation == 0f, "팁 항아리는 가게 덕분에 넣지 않는다");
+
+        float one = repairs[0].ExtraReputation, both = repairs.Sum(item => item.ExtraReputation);
+        expect(rules.ReputationFor(1f, 0f) == 10 && rules.ReputationFor(1f, one) == 12 && rules.ReputationFor(1f, both) == 14, "평판은 낡은 가게 1배, 하나 고치면 1.2배, 다 고치면 1.4배다");
+        float takeout = rules.TakeoutRate;
+        expect(rules.ReputationFor(takeout, 0f) == 5 && rules.ReputationFor(takeout, one) == 6 && rules.ReputationFor(takeout, both) == 7, "포장 손님의 평판도 같은 비율로 는다");
+        expect(rules.ReputationFor(0f, both) == 0, "다 틀리면 고친 가게에서도 평판이 없다");
+
+        // 다 넓히고 항아리와 친절한 직원까지 있는 가게에서, 인내심이 절반 남은 손님
+        float shop = widens.Sum(item => item.ExtraTip), staff = 0.2f, patience = 0.5f;
+        var ledger = new LunchLedger();
+        int paid = ledger.Serve(100, 1f, (rules.MaxTip + shop + jar.ExtraTip + staff) * patience, shop * patience);
+        expect(paid == 180 && ledger.Tips == 80 && ledger.ShopTips == 20, "가게 덕분인 팁에 항아리와 직원의 몫이 섞이지 않는다");
+        ledger.Serve(100, 1f, 0f);
+        ledger.AddReputation(14, 4);
+        ledger.AddReputation(5, 0);
+        expect(ledger.ShopTips == 20 && ledger.Earned == 280 && ledger.Reputation == 19 && ledger.ShopReputation == 4, "팁이 없는 손님은 가게 덕분도 없고, 번 돈은 두 번 세지 않는다");
     }
 
     // 직원: 지원자, 자리, 계약금, 일당, 저장 (Docs/직원_계획.md)

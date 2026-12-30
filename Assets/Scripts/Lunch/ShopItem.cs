@@ -15,8 +15,10 @@ public class ShopItem : ScriptableObject
     [SerializeField] private Sprite picture;
 
     [Header("가지고 있으면")]
-    [Tooltip("팁의 최대 비율에 더한다 (LunchRules의 maxTip 0.5에 0.5를 더하면 팁이 두 배)")]
+    [Tooltip("팁의 최대 비율에 더한다 (LunchRules의 maxTip이 0.5일 때 0.2를 더하면 값의 70%까지 받는다)")]
     [SerializeField, Range(0f, 1f)] private float extraTip;
+    [Tooltip("쌓이는 평판에 더하는 비율. 0.2면 20% 더 쌓인다")]
+    [SerializeField, Range(0f, 1f)] private float extraReputation;
     [Tooltip("늘어나는 탁자. 자리(GuestSeats)의 앞에서부터 차례로 놓인다")]
     [SerializeField, Min(0)] private int tables;
     [Tooltip("가게가 커지는 단계 수 (ShopLayout의 크기)")]
@@ -28,9 +30,11 @@ public class ShopItem : ScriptableObject
     public int Price => price;
     public Sprite Picture => picture;
     public float ExtraTip => extraTip;
+    public float ExtraReputation => extraReputation;
     public int Tables => tables;
     public int Wider => wider;
     public ShopPart Repairs => repairs;
+    public bool ImprovesShop => wider > 0 || repairs != ShopPart.None;   // 가게 자체를 고치거나 넓히는 것. 영수증이 그 몫을 "가게 덕분"으로 적는다
     public string Name => GameText.Get($"shop.item.{id}.name");
     public string Description => GameText.Get($"shop.item.{id}.text");
 }

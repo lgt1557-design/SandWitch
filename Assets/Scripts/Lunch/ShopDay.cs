@@ -41,6 +41,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     private readonly Queue<ShopStep> guides = new Queue<ShopStep>();   // 문을 열기 전에 알려 줄 주문
     private ShopSaveFile file;
     private float readyAt;
+    private float extraReputation;   // 오늘 쓰는 물건이 쌓이는 평판에 더하는 비율
     private bool hasReceipt;   // 오늘 영업을 마쳤고 정산을 아직 안 봤다. 저장하지 않으므로, 껐다 켜면 정산 없이 잔다
     private bool sleepsLate;   // 정산을 넘기면 늦잠을 잔다
 
@@ -104,7 +105,8 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         List<ShopItem> inUse = itemShops.SelectMany(shop => shop.Items).Where(IsInUse).ToList();
         layout.SetSize(inUse.Sum(item => item.Wider));
         layout.SetMended(inUse.Aggregate(ShopPart.None, (mended, item) => mended | item.Repairs));
-        run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip), run.Rules.FirstTables + inUse.Sum(item => item.Tables), run.Rules.GoodsAt(Progress.Reputation));
+        extraReputation = inUse.Sum(item => item.ExtraReputation);
+        run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip), inUse.Where(item => item.ImprovesShop).Sum(item => item.ExtraTip), run.Rules.FirstTables + inUse.Sum(item => item.Tables), run.Rules.GoodsAt(Progress.Reputation));
         Progress.Staff.DrawApplicants(Progress.Day, layout.Now, staffRules);
         PlaceStaff();
     }
@@ -191,9 +193,10 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         Progress.Earn(paid);
         if (guest.IsBread)
             return;
-        int gained = run.Rules.ReputationFor(guest.Right * (guest.IsTakeout ? run.Rules.TakeoutRate : 1f));
+        float right = guest.Right * (guest.IsTakeout ? run.Rules.TakeoutRate : 1f);
+        int gained = run.Rules.ReputationFor(right, extraReputation);
         Progress.GainReputation(gained);
-        run.Ledger.AddReputation(gained);
+        run.Ledger.AddReputation(gained, gained - run.Rules.ReputationFor(right));   // 평판을 더하는 물건은 고치기뿐이다
         OpenGoods open = run.Rules.GoodsAt(Progress.Reputation);
         if (open.StepCount > run.Open.StepCount)
             run.SetOpen(open);

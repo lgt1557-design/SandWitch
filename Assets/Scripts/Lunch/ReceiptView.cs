@@ -20,6 +20,9 @@ public class ReceiptView : MonoBehaviour
     [SerializeField] private Vector2 paperSize = new Vector2(740f, 1000f);     // TODO(임시)
     [SerializeField, Min(1f)] private float lineWidth = 560f;                 // TODO(임시)
     [SerializeField, Min(1f)] private float lineHeight = 58f;                 // TODO(임시)
+    [Tooltip("줄 이름 바로 아래에 작게 적는 \"가게 덕분\"의 자리와 글자 크기. 줄을 더하지 않고 줄 사이에 넣는다")]
+    [SerializeField] private Vector2 fromShopOffset = new Vector2(2f, -28f);   // TODO(임시)
+    [SerializeField, Min(1)] private int fromShopSize = 21;                   // TODO(임시)
     [SerializeField] private Color shadeColor = new Color(0.12f, 0.07f, 0.03f, 0.5f);
     [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color dimColor = new Color(0.5f, 0.4f, 0.27f);
@@ -97,7 +100,7 @@ public class ReceiptView : MonoBehaviour
         Line(GameText.Get("shop.receipt.lost", ledger.LostCount), -ledger.LostValue, 38, ledger.LostCount > 0 ? lossColor : dimColor);
         if (ledger.MistakeValue > 0)
             Line(GameText.Get("shop.receipt.mistakes"), -ledger.MistakeValue, 38, lossColor);
-        Line(GameText.Get("shop.receipt.tips"), ledger.Tips, 38, tipColor, "+{0}");
+        Line(GameText.Get("shop.receipt.tips"), ledger.Tips, 38, tipColor, "+{0}", ledger.ShopTips);
 
         nextY -= 8f;
         Image rule = TempUi.CreateImage(lines, "Rule", new Vector2(0f, nextY + 20f), new Vector2(lineWidth, 4f), dimColor);
@@ -112,25 +115,28 @@ public class ReceiptView : MonoBehaviour
         if (ledger.Wages > 0)
             Line(GameText.Get("shop.receipt.wages"), -ledger.Wages, 34, lossColor);
         Line(GameText.Get("shop.receipt.money"), day.Progress.Money, 34, dimColor);
-        PrintReputation(ledger.Reputation);
+        PrintReputation(ledger.Reputation, ledger.ShopReputation);
         printing.Insert(countedAt, earned.transform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 1, 0f));
     }
 
-    // 오늘 쌓은 평판과 막대, 오늘 열린 것.
-    private void PrintReputation(int gained)
+    // 오늘 쌓은 평판과 막대, 오늘 열린 것. fromShop: 그 가운데 가게 덕분인 것
+    private void PrintReputation(int gained, int fromShop)
     {
         int now = day.Progress.Reputation;
         nextY -= 10f;
         RectTransform row = NewRow("Reputation");
         UiArt.NewPicture(row, "Star", new Vector2(-lineWidth / 2f + 21f, 0f), Vector2.one * 44f, art.Star);
-        NewText(row, "Label", new Vector2(56f, 0f), 36, tipColor, TextAnchor.MiddleLeft).text = GameText.Get("shop.receipt.reputation", gained);
+        Text label = NewText(row, "Label", new Vector2(56f, 0f), 36, tipColor, TextAnchor.MiddleLeft);
+        label.text = GameText.Get("shop.receipt.reputation", gained);
+        if (fromShop > 0)
+            NewText(label.transform, "FromShop", fromShopOffset, fromShopSize, dimColor, TextAnchor.MiddleLeft).text = GameText.Get("shop.receipt.from_shop", fromShop);
         RoundBar bar = RoundBar.Create(row, "Bar", new Vector2(lineWidth / 2f - 125f, 0f), new Vector2(250f, 32f), 5f, inkColor);
         float barAt = printing.Duration(false);
 
         List<ShopStep> opened = run.Rules.StepsBetween(now - gained, now).ToList();
         if (opened.Count > 0)
         {
-            nextY += 8f;
+            nextY += fromShop > 0 ? -8f : 8f;   // "가게 덕분"이 있으면 그 글자와 겹치지 않게 조금 내린다
             RectTransform news = NewRow("Opened");
             NewText(news, "Label", Vector2.zero, 29, dimColor, TextAnchor.MiddleLeft).text = GameText.Get("shop.receipt.opened");
             Text names = NewText(news, "Names", new Vector2(95f, 0f), 29, inkColor, TextAnchor.MiddleRight);
@@ -154,12 +160,14 @@ public class ReceiptView : MonoBehaviour
         return row;
     }
 
-    // 한 줄을 찍는다. 오른쪽의 돈을 돌려준다. format: 돈의 앞뒤에 붙는 말 (CoinText)
-    private CoinText Line(string label, int amount, int fontSize, Color color, string format = "{0}")
+    // 한 줄을 찍는다. 오른쪽의 돈을 돌려준다. format: 돈의 앞뒤에 붙는 말 (CoinText). fromShop: 그 가운데 가게 덕분인 돈. 0이면 적지 않는다
+    private CoinText Line(string label, int amount, int fontSize, Color color, string format = "{0}", int fromShop = 0)
     {
         Text left = NewText(lines, "Label", new Vector2(0f, nextY), fontSize, color, TextAnchor.MiddleLeft);
         CoinText right = CoinText.Create(lines, "Amount", Vector2.zero, new Vector2(lineWidth, lineHeight), fontSize, 1f, font, color, art);
         left.text = label;
+        if (fromShop > 0)
+            CoinText.Create(left.transform, "FromShop", fromShopOffset, new Vector2(lineWidth, lineHeight), fromShopSize, 0f, font, dimColor, art).Show(fromShop, GameText.Get("shop.receipt.from_shop"));
         right.Show(amount, format);
         var rect = (RectTransform)right.transform;
         rect.pivot = new Vector2(1f, 0.5f);   // 커질 때 오른쪽 끝은 그대로

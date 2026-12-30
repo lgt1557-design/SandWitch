@@ -16,6 +16,7 @@ MonoBehaviour:
   price: 600
   picture: {fileID: 21300000, guid: f16b7012ad7f4f6fb67759514f33c751, type: 3}
   extraTip: 0
+  extraReputation: 0.2
   tables: 0
   wider: 0
   repairs: 2

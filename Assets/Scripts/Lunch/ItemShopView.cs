@@ -55,6 +55,7 @@ public class ItemShopView : MonoBehaviour
         picture = UiArt.NewPicture(panel, "Picture", new Vector2(0f, 230f), pictureSize, null);
         itemName = Line("Name", 92f, 44, inkColor);
         description = Line("Description", 45f, 28, dimColor);
+        description.Shrink(18);   // 긴 설명은 두 줄로 줄여 넣는다
         price = Coins("Price", -8f, 46, priceColor);
         state = Line("State", -64f, 30, inkColor);
         missing = Coins("Missing", -64f, 30, shortColor);

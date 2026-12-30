@@ -113,8 +113,8 @@ public class LunchRules : ScriptableObject
         return (float)(reputation - last) / (next.Reputation - last);
     }
 
-    // right: 주문대로 만든 비율(0~1)
-    public int ReputationFor(float right) => Mathf.RoundToInt(reputationPerSandwich * right);
+    // right: 주문대로 만든 비율(0~1), extra: 산 물건이 더해 주는 비율
+    public int ReputationFor(float right, float extra = 0f) => Mathf.RoundToInt(reputationPerSandwich * right * (1f + extra));
 
     public OrderGuest GuestFor(int stage)
     {
