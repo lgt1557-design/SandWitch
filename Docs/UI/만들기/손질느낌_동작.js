@@ -28,14 +28,14 @@ const hand=(M,s)=>{const n=s=='L'?'LeftHand':'RightHand',p=BONES[IX[n]][1];retur
 const wave=(b,t)=>{const h=hitsOf(b).map(x=>x.t);let a=h[0]-b.bar*(b.hits.length>1?.45:1),z=h[0];for(const x of h){if(x<=t)a=x;if(x>t){z=x;break}z=x+b.bar}return{u:Math.min(1,(t-a)/(z-a)),gap:z-a,since:t-a>=0&&t>=h[0]?t-a:9}};
 const heavy=u=>u<.2?0:u<.8?ease((u-.2)/.6):1-((u-.8)/.2)**2,light=u=>Math.sin(Math.PI*u);
 // 자리는 모두 "서 있던 자리"에서 잰다: x 오른손 쪽(화면 아래), y 위, z 손질대 쪽 (m)
-const TOP={meat:.985,veg:.935},CUT=.08,FOOD=.98,DISH=[.56,.885,1.1];   // 도마의 높이, 칼이 닿는 x, 재료까지, 납작한 그릇
-const STEP=[-.27,.34];                                                  // 써는 동안 왼쪽으로 비켜서 오른손 앞에 재료가 오게 하고, 조금 다가선다. 정면을 본다
+const TOP={meat:.985,veg:.935},LINE=1.11,CUT=.04,FOOD=LINE,DISH=[.56,.885,LINE];   // 도마의 높이, 도마·재료·그릇의 가운데가 놓이는 줄, 칼이 닿는 x, 재료까지, 납작한 그릇
+const STEP=[-.31,.45];                                                  // 써는 동안 왼쪽으로 비켜서 오른손 앞에 재료가 오게 하고, 조금 다가선다. 정면을 본다
 const deskAt=desk=>all(shift(STAND,0,DESKS[desk].z),turnY(Math.PI/2)),X=CUT-STEP[0],Z=FOOD-STEP[1]-.25;   // X, Z: 써는 자세에서 칼 손잡이
 const sweep=t=>{const u=((t%.8)-.5)/.26;return u>0&&u<1?Math.sin(Math.PI*u):0};   // 야채를 네 번 썰고 칼로 그릇 쪽에 민다
 function poseOf(desk,item,t,on){const p={lean:0,squash:0,spine:0,head:0,R:[.34,.42,.2],L:[-.34,.42,.2],tools:[]};
  if(!item){p.squash=Math.sin(performance.now()/500)*.006;return p}
  const kind=kindOf(desk,item),b=BEATS[kind],w=wave(b,t),y=TOP[desk],hit=Math.exp(-w.since*(desk=='meat'?9:22));
- if(kind=='sauce'){const u=(t%b.bar)/b.bar,tip=ease((u-.06)/.16)-ease((u-.5)/.2),jar=[X-.06,y+.3+.08*tip,Z+.03];p.jar={at:jar,tip:tip*1.95,flow:u>.2&&u<.48};p.spine=.05*tip*on;p.R=mix(p.R,[jar[0]+.09,jar[1],jar[2]],on);p.L=mix(p.L,[jar[0]-.09,jar[1],jar[2]],on);return p}
+ if(kind=='sauce'){const u=(t%b.bar)/b.bar,tip=ease((u-.06)/.16)-ease((u-.5)/.2),jar=[X+.04,y+.3+.08*tip,Z-.07];p.jar={at:jar,tip:tip*1.95,flow:u>.2&&u<.48};p.spine=.05*tip*on;p.R=mix(p.R,[jar[0]+.09,jar[1],jar[2]],on);p.L=mix(p.L,[jar[0]-.09,jar[1],jar[2]],on);return p}
  if(kind=='meat'){const h=heavy(w.u);p.lean=(.02-.1*h+.05*hit)*on;p.spine=(.02-.12*h+.08*hit)*on;p.squash=-.05*hit*on;
   p.R=mix(p.R,[X+.3*h,y+.08+.42*h,Z-.3*h],on);p.L=mix(p.L,[X-.32,y+.1,Z+.1],on);p.tools.push({tip:-.06-1*h})}
  else{const h=light(w.u)*Math.min(1,w.gap/.2),s=sweep(t);p.lean=.03*on;p.spine=(.04+.03*hit)*on;p.twist=.16*s*on;
@@ -43,8 +43,8 @@ function poseOf(desk,item,t,on){const p={lean:0,squash:0,spine:0,head:0,R:[.34,.
  return p}
 const STEEL=[.78,.82,.84],WOOD=[.42,.22,.12],LIGHTWOOD=[.62,.38,.2],WHITE=[.95,.93,.86],SHADE=[.84,.8,.7];
 // 썬 조각 하나: 떨어져 나와 그릇으로 옮겨 가 납작하게 쌓인다
-function slices(desk,t,color,add){const meat=desk=='meat',hits=hitsOf(BEATS[desk]),d=meat?.24:.17,thick=meat?.045:.018,lay=turnZ(Math.PI/2);
- hits.forEach((h,k)=>{if(t<h.t)return;const go=meat?ease((t-h.t-.03)/.2):ease((t-(h.t-BEATS.veg.hits[h.i]+.53))/.2),wait=[CUT+.035+(meat?0:(BEATS.veg.hits.length-1-h.i)*.028),TOP[desk]+d/2,FOOD],a=k*2.4,far=meat?.05:.105,layer=meat?k*.042:Math.floor(k/5)*.022+(k%5)*.004;
+function slices(desk,t,color,add){const meat=desk=='meat',hits=hitsOf(BEATS[desk]),d=meat?.2:.16,thick=meat?.045:.018,lay=turnZ(Math.PI/2);
+ hits.forEach((h,k)=>{if(t<h.t)return;const go=meat?ease((t-h.t-.03)/.2):ease((t-(h.t-BEATS.veg.hits[h.i]+.53))/.2),wait=[CUT+.035+(meat?0:(BEATS.veg.hits.length-1-h.i)*.028),TOP[desk]+d/2,FOOD],a=k*2.4,far=meat?.05:.085,layer=meat?k*.042:Math.floor(k/5)*.022+(k%5)*.004;
   const end=[DISH[0]+Math.cos(a)*far,DISH[1]+.05+thick/2+layer,DISH[2]+Math.sin(a)*far],q=mix(wait,end,go);q[1]+=Math.sin(Math.PI*go)*.1;add('Can',q,[d,thick,d],color.map(v=>v*(k%2?1:.93)),all(turnZ(Math.PI/2*(1-go)),I4()))})
  const len=.42*(1-hits.filter(h=>h.t<=t).length/hits.length);if(len>.01)add('Can',[CUT-.012-len/2,TOP[desk]+d/2,FOOD],[d,len,d],color,lay)}
 function figure(desk,item,t,on,done){const table=deskAt(desk),place=all(table,shift(STEP[0]*on,0,STEP[1]*on)),p=poseOf(desk,item,t,on),out=[];
@@ -53,9 +53,9 @@ function figure(desk,item,t,on,done){const table=deskAt(desk),place=all(table,sh
  const facing=[...place.slice(0,12),0,0,0,1];
  for(const k of p.tools){const base=all(shift(...hand(M,'R')),facing,turnY(k.yaw||0),turnX(k.tip)),part=(o,s,c)=>out.push({m:'Box',c,at:all(base,shift(...o),size(...s))});
   k.small?(part([0,0,.02],[.045,.05,.17],WOOD),part([0,0,.25],[.018,.09,.32],STEEL)):(part([0,0,.02],[.055,.06,.2],WOOD),part([0,0,.29],[.025,.17,.36],STEEL))}
- thing('Can',[DISH[0],DISH[1]+.02,DISH[2]],[.46,.04,.46],WHITE);thing('Can',[DISH[0],DISH[1]+.038,DISH[2]],[.38,.012,.38],SHADE);
+ thing('Can',[DISH[0],DISH[1]+.02,DISH[2]],[.44,.04,.44],WHITE);thing('Can',[DISH[0],DISH[1]+.038,DISH[2]],[.36,.012,.36],SHADE);
  if(!item)return out;const c=rgb(TINT[item]);
- if(isSauce(item)){const y=TOP[desk],to=[CUT-.06,FOOD+.1];thing('Can',[to[0],y+.05,to[1]],[.3,.1,.3],WHITE);thing('Can',[to[0],y+.045+.06*done,to[1]],[.25,.02,.25],c);
+ if(isSauce(item)){const y=TOP[desk],to=[CUT+.04,FOOD];thing('Can',[to[0],y+.05,to[1]],[.3,.1,.3],WHITE);thing('Can',[to[0],y+.045+.06*done,to[1]],[.25,.02,.25],c);
   const j=p.jar,m=all(place,shift(...j.at),turnX(j.tip));for(const[o,s,k]of[[0,[.17,.22,.17],c],[.14,[.1,.07,.1],WHITE]])out.push({m:'Can',c:k,at:all(m,shift(0,o,0),size(...s))});
   if(j.flow){const q=at(all(shift(STEP[0],0,STEP[1]),shift(...j.at),turnX(j.tip)),[0,.18,0]);thing('Can',[q[0],(q[1]+y+.08)/2,q[2]],[.035,q[1]-y-.08,.035],c)}}
  else slices(desk,t,c,thing);

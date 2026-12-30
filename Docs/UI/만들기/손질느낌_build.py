@@ -60,8 +60,12 @@ def shop(file, only=None, change=None):
         pack(only or file.replace('Prop_', ''), tex, change(q) if change else q)
 
 
-def tidy(q):
-    """손질대 위를 비운다. 도마에 놓인 칼과 재료는 빼고, 오른쪽의 치즈와 토마토 상자는 아래 선반(0.25m)으로 내린다"""
+# 도마를 옮기는 만큼(m). 두 손질대의 도마 가운데가 같은 곳(왼쪽 0.16, 앞쪽 끝에서 0.23)에 온다
+BOARD = dict(Prop_MeatPrep=(.06, 0, -.14), Prop_VegPrep=(.14, 0, -.06))
+
+
+def tidy(q, board):
+    """손질대 위를 비운다. 도마에 놓인 칼과 재료는 빼고, 오른쪽의 치즈와 토마토 상자는 아래 선반(0.25m)으로 내리고, 도마를 옮긴다"""
     _, s = np.unique(q['p'].round(4), axis=0, return_inverse=True)
     s, up = s.ravel().reshape(-1, 3), list(range(s.max() + 1))
 
@@ -82,6 +86,8 @@ def tidy(q):
             tri[group == g] += (0, -.63, 0)
         elif lo[1] > .925:
             keep[group == g] = False
+        else:
+            tri[group == g] += board
     return cut(dict(q, p=tri.reshape(-1, 3)), keep)
 
 
@@ -93,7 +99,7 @@ def floor(q):
 shop('Env_Shop', 'Floor_Hall', floor)
 shop('Env_Shop', 'Wall_Back')
 for f in ('Prop_MeatPrep', 'Prop_VegPrep'):
-    shop(f, change=tidy)
+    shop(f, change=lambda q: tidy(q, BOARD[f]))
 for f in ('Prop_PrepTable', 'Prop_Bed'):
     shop(f)
 
