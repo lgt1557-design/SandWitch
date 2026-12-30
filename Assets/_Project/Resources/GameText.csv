@@ -424,6 +424,7 @@ shop.title,물건,Goods
 shop.subtitle,가게에 두는 물건,For your shop
 shop.later,다음 물건,Coming later
 shop.pick_up,<b>E</b>를 눌러 샌드위치 들기,Press <b>E</b> to pick up the sandwiches
+window.close,<b>Esc</b> 닫기,<b>Esc</b> Close
 shop.look,<b>E</b>를 눌러 물건 보기,Press <b>E</b> to see the goods
 todo.tip,누르면 푯말이 알려 줘요,Click one and a sign will guide you
 todo.walk,가게 걸어 보기,Walk around the shop
@@ -548,7 +549,7 @@ shop.staff.slot.locked.1,가게를 한 번 넓히면 열려요,Opens when you ma
 shop.staff.slot.locked.2,가게를 두 번 넓히면 열려요,Opens when you make the shop bigger twice
 shop.staff.slot.hired,고용했어요,Hired
 shop.staff.slot.hired.text,내일 새 지원자가 와요,Someone new comes tomorrow
-shop.staff.keys,<b>방향키</b> 고르기   <b>Enter</b> 탭   <b>E</b> 닫기,<b>Arrows</b> choose   <b>Enter</b> tab   <b>E</b> close
+shop.staff.keys,<b>방향키</b> 고르기   <b>Tab</b> 탭 바꾸기   <b>Esc</b> 닫기,<b>Arrows</b> choose   <b>Tab</b> switch tab   <b>Esc</b> close
 shop.receipt.wages,직원 일당,Staff wages
 shop.staff.name.server.0,콩이,Bean
 shop.staff.name.server.1,보리,Barley

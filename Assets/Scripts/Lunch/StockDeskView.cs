@@ -169,7 +169,7 @@ public class StockDeskView : MonoBehaviour
         if (Time.time >= messageUntil)
             message.text = "";
         howTo.text = GameText.Get(mixing ? "prep.mix" : cutting ? OwnKey("prep.slice") : "prep.buy");
-        howToAll.text = mixing ? GameText.Get("prep.mix_wait") : cutting ? GameText.Get("prep.slice_all") : "";
+        howToAll.text = mixing ? GameText.Get("prep.mix_wait") : GameText.Get(cutting ? "prep.slice_all" : "window.close");
         flip.text = !shown.CanFlip ? "" : GameText.Get("prep.flip", ZoneName(shown.Zone == ZoneType.Meat ? ZoneType.Vegetable : ZoneType.Meat));
 
         for (int i = 0; i < cells.Count; i++)

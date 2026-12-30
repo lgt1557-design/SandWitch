@@ -554,6 +554,7 @@ public class SandwichModel : MonoBehaviour
         {
             Vector3 from = transform.position + slide;
             go.Append(transform.DOMove(from - (target - from).normalized * look.SlideOutPullBack, look.SlideOutPullSeconds).SetEase(Ease.OutQuad));
+            go.AppendCallback(() => tookOff?.Invoke(this));
             go.Append(transform.DOMove(target, look.SlideOutSeconds).SetEase(Ease.InQuad));
         }
         else
@@ -570,6 +571,20 @@ public class SandwichModel : MonoBehaviour
             if (Holder == null)
                 Vanish();
         });
+    }
+
+    // 보내는 움직임을 rate배로 빠르게 감는다 (다음 샌드위치의 자리를 비울 때)
+    public void Hurry(float rate)
+    {
+        SpeedUp(this);
+        foreach (PieceView piece in pieces)
+            SpeedUp(piece.Transform);
+
+        void SpeedUp(object target)
+        {
+            foreach (Tween tween in DOTween.TweensByTarget(target) ?? new List<Tween>())
+                tween.timeScale = rate;
+        }
     }
 
     // 지금 자리(화덕 출구)에서 도마로 날아와, 도마 위에서 90도 돌며 원래 크기로 돌아온다.

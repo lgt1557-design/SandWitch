@@ -4,9 +4,9 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 마을의 직원 알림판. 앞에서 E로 채용창을 열고 닫고, 방향키로 고르고, Enter로 탭을 바꾸고, Space로 고용하거나 내보낸다. (Docs/직원_계획.md 5장)
+// 마을의 직원 알림판. 앞에서 E로 채용창을 열고 Esc나 E로 닫고, 방향키로 고르고, Tab이나 마우스로 탭을 바꾸고, Space로 고용하거나 내보낸다. (Docs/직원_계획.md 5장)
 // 마을은 나가 있을 때만 켜지므로 ItemShop처럼 마을 밖(Shop 아래)에 두고 자리만 맞춘다. 돈, 자리, 저장은 ShopDay가 맡고 여기는 무엇을 골랐는지만 안다.
-public class HiringBoard : MonoBehaviour
+public class HiringBoard : MonoBehaviour, IEscWindow
 {
     [SerializeField] private LunchRun run;
     [SerializeField] private ShopDay day;
@@ -54,7 +54,7 @@ public class HiringBoard : MonoBehaviour
 
     private void Listen(Keyboard keyboard)
     {
-        if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
+        if (keyboard.tabKey.wasPressedThisFrame && !keyboard.altKey.isPressed)   // Alt+Tab은 창을 바꾸는 키다
             ShowTab(!ShowsWorkers);
         else if (keyboard.leftArrowKey.wasPressedThisFrame)
             Pick(Selected - 1);
@@ -70,11 +70,18 @@ public class HiringBoard : MonoBehaviour
         ShowTab(day.Progress.Staff.Workers.Count > 0);
     }
 
-    private void Close()
+    public void Close()
     {
         if (!IsOpen)
             return;
         IsOpen = player.Held = false;
+    }
+
+    // 마우스로 탭을 눌렀다. 보고 있는 탭이면 그대로 둔다
+    public void ClickTab(bool workers)
+    {
+        if (IsOpen && Time.timeScale > 0f && workers != ShowsWorkers)
+            ShowTab(workers);
     }
 
     private void ShowTab(bool workers)

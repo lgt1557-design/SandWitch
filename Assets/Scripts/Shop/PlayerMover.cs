@@ -56,7 +56,8 @@ public class PlayerMover : MonoBehaviour
     public void Move(Vector2 input)
     {
         Vector3 direction = Quaternion.Euler(0f, viewCamera.eulerAngles.y, 0f) * new Vector3(input.x, 0f, input.y);
-        body.SimpleMove(direction * speed);
+        // SimpleMove는 가구에 비스듬히 닿아 떠 있다고 판정되면 앞의 속도를 이어 가서, 키를 놓아도 계속 미끄러졌다
+        body.Move((direction * speed + Physics.gravity) * Time.deltaTime);
         if (direction != Vector3.zero)
             transform.forward = direction;
         SetWalking(direction != Vector3.zero);
