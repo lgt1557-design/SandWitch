@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>고기상점과 야채상점, 손질대 고르기</title>
+<style>body{margin:0;background:#f3ede1;color:#2b211a;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1280px;margin:auto;padding:24px}h1{margin:0 0 4px;font-size:27px}h2{margin:40px 0 8px;font-size:22px}h3{margin:22px 0 6px;font-size:18px}.b{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}button{font:inherit;font-weight:700;padding:9px 18px;border:2px solid #4a3425;border-radius:8px;background:#fff;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#4a3425;color:#fff}img,svg{display:block;width:100%;border-radius:8px}.t{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.c{height:300px;border-radius:8px;background-size:1920px 1080px;background-position:-985px -140px}.t b{display:block;margin-top:4px}p{margin:8px 0}table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #d9ccb6;padding:8px 12px;text-align:left;vertical-align:top}svg{background:#c9d59a}svg text{font:700 .42px "Malgun Gothic",sans-serif;text-anchor:middle;fill:#2b211a}</style>
+<main><h1>고기상점과 야채상점, 손질대 고르기</h1>
+<p>고를 것은 셋입니다. <b>① 상점 모양, ② 상점 자리, ③ 손질대 모양.</b> 추천은 <b>상점 B, 자리 1, 손질대 B</b>입니다.</p>
+
+<h2>① 상점 모양</h2>
+<div class="b" id="s"><button data-k="A">A 같은 진열대, 천막 색만</button><button data-k="B">B 푸줏간과 야채 수레 (추천)</button><button data-k="C">C 작은 가게 두 채</button></div>
+<h3>지금 있는 것과 나란히</h3><p>왼쪽부터 우리 가게, 지금 진열대, 야채상점, 고기상점. 앞에 놓인 것은 가게의 바입니다.</p><img id="s1" alt="우리 가게, 지금 진열대, 바와 나란히 놓은 두 상점">
+<h3>마을 화면 (자리 1)</h3><img id="s2" alt="마을 카메라에서 본 모습">
+<h3>가까이</h3><img id="s3" alt="두 상점 가까이">
+<h3>마을 화면에서 실제로 보이는 크기</h3><div class="t"><div><div class="c" style="background-image:url(마을_A1.jpg)"></div><b>A</b></div><div><div class="c" style="background-image:url(마을_B1.jpg)"></div><b>B (추천)</b></div><div><div class="c" style="background-image:url(마을_C1.jpg)"></div><b>C</b></div></div>
+<h3>차이</h3><table><tr><th>안<th>고기<th>야채<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A</b><td>붉은 줄무늬 천막<td>초록 줄무늬 천막<td>지금 진열대와 가장 잘 이어지고 만들 것이 적음<td>윤곽이 같아 색과 간판으로만 구별됨</tr>
+<tr><td><b>B</b> (추천)<td>널지붕 푸줏간. 햄과 소시지를 매닮<td>바퀴 달린 초록 천막 수레<td>색을 빼도 윤곽만으로 구별됨<td>꽃수레와 바퀴가 겹쳐 보일 수 있음. 모델이 둘 다 새것</tr>
+<tr><td><b>C</b><td>붉은 지붕의 작은 집<td>초록 지붕의 작은 집<td>마을이 커 보이고 가게다움<td>지붕이 크고 뒤로 깊어(약 3.4m) 뒤쪽 나무를 옮겨야 함. 우리 가게보다 눈에 띌 수 있음</tr></table>
+
+<h2>② 상점 자리</h2>
+<p>이웃이 걷는 길과 놓인 물건을 모두 피해 계산하면, 상점이 들어갈 곳은 <b>우리 가게 오른쪽의 뒷줄</b>뿐입니다. 그래서 후보는 뒷줄을 나누는 방법입니다. 주황 점선이 이웃의 길이고, 모두 0.4m 넘게 떨어져 있습니다.</p>
+<div class="b" id="p"><button data-k="1">자리 1 둘로 나누기 (추천)</button><button data-k="2">자리 2 물건 가게까지 셋</button><button data-k="3">자리 3 지금 진열대에 고기만 더하기</button></div>
+<svg id="map" viewBox="-17 -8 34 16.5" role="img" aria-label="위에서 본 광장"></svg>
+<h3>마을 화면 (모양 B)</h3><img id="p1" alt="자리 후보를 마을 카메라에서 본 모습">
+<table><tr><th>자리<th>가운데 (x, z)와 폭<th>팁 항아리<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>1</b> (추천)<td>야채 (2.8, 4.2) 4.2m<br>고기 (7.5, 4.2) 4.2m<td>(4.3, 4.15). 야채 수레의 빈 오른쪽 끝<td>상점이 커서 잘 보이고 서는 자리가 서로 멂<td>팁 항아리 같은 물건을 야채 수레에서 팔게 됨</tr>
+<tr><td><b>2</b><td>물건 (2.7, 4.2) 2.9m<br>야채 (5.7, 4.2) 2.4m<br>고기 (8.4, 4.2) 2.4m<td>(3.5, 4.15). 물건 가게 위<td>파는 것마다 가게가 하나씩<td>셋이 붙어 좁고 복잡함. 서는 자리도 서로 가까움</tr>
+<tr><td><b>3</b><td>지금 진열대 (4.0, 4.2) 5.5m<br>고기 (8.3, 4.2) 2.4m<td>(2.15, 4.15). 진열대와 함께 옮김<td>고기 쪽만 새로 만들면 됨<td>진열대에 고기가 남아 있어 물건을 빼야 구별됨. 두 상점이 짝으로 보이지 않음</tr></table>
+<p>어느 자리든 (9.2, 3.4)의 등불은 고기상점에 가려 (10.5, 4.5)로 옮깁니다. 자리 1과 3은 가게 옆의 통을, 모든 자리는 오른쪽의 궤짝을 뺍니다. 좌표는 VillageSetup의 마을 안 좌표입니다.</p>
+
+<h2>③ 손질대 모양</h2>
+<p>가게의 손님 탁자, 바와 나란히 놓았습니다. 왼쪽부터 A, B, C이고 각각 왼쪽이 고기, 오른쪽이 야채입니다.</p><img src="손질대_나란히.jpg" alt="손질대 후보 셋과 가게 가구">
+<div class="b" id="h"><button data-k="A">A 같은 탁자, 도구만 다르게</button><button data-k="B">B 통나무 도마와 개수대 (추천)</button><button data-k="C">C 재료를 매단 탁자</button></div><img id="h1" alt="손질대 가까이">
+<table><tr><th>안<th>크기 (폭 × 깊이 × 높이, 올린 재료까지)<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A</b><td>고기 1.70 × 0.78 × 1.42m<br>야채 1.70 × 0.78 × 1.21m<td>가장 단정하고 어디에 놓아도 됨<td>탁자가 같아 재료를 봐야 구별됨</tr>
+<tr><td><b>B</b> (추천)<td>고기 1.72 × 0.90 × 1.33m<br>야채 1.70 × 0.83 × 1.31m<td>통나무와 돌 개수대라 덩어리만으로 구별됨. 낮아서 주인공을 가리지 않음<td>깊이가 가장 큼</tr>
+<tr><td><b>C</b><td>고기 1.74 × 0.78 × 1.94m<br>야채 1.74 × 0.78 × 1.94m<td>매단 재료가 커서 가장 푸짐함<td>높아서 뒷벽에 붙여야 함</tr></table>
+<p>판의 높이는 모두 약 0.88m입니다. 주방 어디에 놓을지는 여기서 정하지 않았습니다.</p>
+
+<h2>알아 둘 것</h2>
+<p>확정한 진열대와 재료를 만든 코드의 부품을 다시 써서 Blender로 그린 예상 모습입니다. VARCO 크레딧은 쓰지 않았습니다. Unity에서는 보지 않았고 게임용 파일도 아직 없습니다. 고른 뒤 만들 때 야채상점은 상자 속 야채의 면을 줄여야 합니다(지금 약 2만 개).</p></main>
+<script>
+const $=i=>document.getElementById(i);
+function pick(id,start,f){const B=[...$(id).children],r=k=>{B.forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));f(k)};B.forEach(b=>b.onclick=()=>r(b.dataset.k));r(start)}
+const P={hl:[-12.8,5.5],hr:[14,5.5],l:[-19,-.9],r:[19,-.9],an:[-7.6,-2],fs:[9,-1.9],ff:[5.2,-2.1],m:[10.2,-.3],b:[-7.4,3.2],wl:[-1.8,-2.2],wr:[2.6,-1.6],s:[-1.4,2.8],g:[4.4,2.4]};
+const W=['hl b wl hl','hl an b an wl hl','hr wr fs g fs hr','l s l','l s g ff wl b l','r m wr r'];
+const S={1:[['야채',2.8,4.2,'#5E8C4A'],['고기',7.5,4.2,'#C24A38']],2:[['물건',2.7,2.9,'#4F7FA8'],['야채',5.7,2.4,'#5E8C4A'],['고기',8.4,2.4,'#C24A38']],3:[['지금',4,5.5,'#D2AE72'],['고기',8.3,2.4,'#C24A38']]},J={1:4.3,2:3.5,3:2.15};
+const box=(n,x,a,b,w,c)=>`<rect x="${x-w/2}" y="${-b}" width="${w}" height="${b-a}" fill="${c}" stroke="#2b211a" stroke-width=".06"/><text x="${x}" y="${-(a+b)/2+.15}">${n}</text>`;
+function map(k){$('map').innerHTML='<ellipse cx="0" cy="0" rx="12.8" ry="6.9" fill="#cfc4ae"/>'+box('왼쪽 집',-12.8,5.56,7.9,5.68,'#9aa7b0')+box('우리 가게',-4.2,4.56,7.9,8.9,'#d98e6a')+box('오른쪽 집',14,5.56,7.9,6.08,'#c98a74')+'<circle cx=".4" cy=".6" r="1.21" fill="#7fc4c0" stroke="#2b211a" stroke-width=".06"/><text x=".4" y=".75">우물</text>'+box('벤치',-6.9,3.94,4.46,2.2,'#c79a68')+box('화덕',-9.67,-2.78,-1.75,2.61,'#b9b0a0')+box('꽃수레',7.14,-3.53,-2.27,2.6,'#e3a9b8')+box('양탄자',8.7,-.02,1.12,2.04,'#b79ad0')+W.map(w=>`<polyline points="${w.split(' ').map(i=>P[i][0]+','+-P[i][1]).join(' ')}" fill="none" stroke="#d9701e" stroke-width=".1" stroke-dasharray=".3 .2"/>`).join('')+S[k].map(a=>box(a[0],a[1],3.6,5.6,a[2],a[3])).join('')+`<circle cx="${J[k]}" cy="-4.15" r=".2" fill="#ffd34d" stroke="#2b211a" stroke-width=".05"/><circle cx="10.5" cy="-4.5" r=".2" fill="#fff3b0" stroke="#2b211a" stroke-width=".05"/><text x="10.5" y="-3.85">등불</text><text x="-4.2" y="-4.7">문</text>`;}
+pick('s','B',k=>{$('s1').src='견주기_'+k+'.jpg';$('s2').src='마을_'+k+'1.jpg';$('s3').src='가까이_'+k+'1.jpg'});
+pick('p','1',k=>{map(k);$('p1').src='마을_B'+k+'.jpg'});
+pick('h','B',k=>$('h1').src='손질대_'+k+'.jpg');
+</script></html>
