@@ -1,4 +1,4 @@
-# 가게를 게임 카메라로 찍는다. 저장소 맨 위에서: blender -b --factory-startup -P 이파일 -- 결과폴더 할일   (할일: 앞 | 뒤 | 칸막이:A | 방:A | 높이:1.4 | 높이:게임). 가구의 자리는 보기이고 정한 것이 아니다
+# 가게를 게임 카메라로 찍는다. 저장소 맨 위에서: blender -b --factory-startup -P 이파일 -- 결과폴더 할일   (할일: 앞 | 뒤 | 칸막이:A | 방:A | 높이:1.4 (환경 변수 WALL=색|짜임으로 기존 벽과 맞춘 모양) | 높이:게임). 가구의 자리는 보기이고 정한 것이 아니다
 import sys, os; HERE_ = os.path.dirname(os.path.abspath(__file__)); MV = os.path.abspath(os.path.join(HERE_, '../마을')); sys.path[:0] = [HERE_, MV]; sys.dont_write_bytecode = True
 A_ = sys.argv[sys.argv.index('--')+1:]; OUTD = os.path.abspath(A_[0]); JOB = A_[1].split(':'); os.makedirs(OUTD, exist_ok=True)
 sys.argv = ['x', '--', OUTD, 'B', 'A', '광장']; __file__ = os.path.join(MV, 'goods_view.py'); T0 = open(__file__, encoding='utf-8').read()
@@ -39,7 +39,7 @@ if JOB[0] == '방':
 if JOB[0] == '높이':      # 확정한 배치에서 칸막이의 높이를 견준다. '게임'은 뽑아 둔 파일을 읽는다. 가린 비율은 카메라에서 점마다 선을 쏘아 잰다
     import split as sp; from mathutils.bvhtree import BVHTree
     NEAR = sp.SPLIT+sp.TOPW/2+.5+.08      # 주인공(반지름 0.5, 틈 0.08)이 앞줄에 가장 가까이 설 수 있는 z
-    k = JOB[1]; H = sp.HEIGHT if k == '게임' else float(k); shop(lamps=False); b = sp.make(H); wall = BVHTree.FromPolygons([Vector(v) for v in b.v], b.f)
+    k = JOB[1]; H = sp.HEIGHT if k == '게임' else float(k); shop(lamps=False); b = sp.make(H, style=os.environ.get('WALL')); wall = BVHTree.FromPolygons([Vector(v) for v in b.v], b.f)
     if k == '게임': game('Prop_BackSplit', 0, 0)
     else: put(b, '칸막이'+k, 0, 0, 2048, vg.WOOD, line=.0105)
     def pts(old):
