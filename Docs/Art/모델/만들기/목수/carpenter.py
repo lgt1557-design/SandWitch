@@ -75,10 +75,13 @@ def bench_C(b, r):      # 가구 파는 목공대: 톱 모양 간판, 방석 놓
     bench(b, r, -.46, 1.3, planks=False); h = .8; boards(b, r, -.46, 0, .98, 2, .2, .26, 0)
     saw(b, T((-.36, -.1, h+.022)) @ R(5, 'Z') @ T((.08, 0, 0)), .62, 7); plane(b, T((-.5, .2, h)) @ R(8, 'Z')); [curl(b, r, *p) for p in ((-.1, .27, h), (-.02, .14, h, .85), (.1, .66, 0, 1.1))]
     chair(b, r, T((.86, .22, 0)) @ R(-12, 'Z'), True, RED)
-    b.box(1.3, -.45, 0, .3, .3, .1, STONE, 1, .03); b.box(1.3, -.45, 0, .13, .13, 1.5, FRAME, .85); M = T((1.3, -.31, 1.5)) @ R(34, 'X') @ UP @ Matrix.Scale(.88, 4)      # 간판은 두 재료 상점처럼 둥근 판
+    sign(b, 1.3, -.45)
+def sign(b, x, y, z=1.5):      # 둥근 톱 간판. 두 재료 상점의 간판과 같은 모양
+    b.box(x, y, 0, .3, .3, .1, STONE, 1, .03); b.box(x, y, 0, .13, .13, z, FRAME, .85); M = T((x, y+.14, z)) @ R(34, 'X') @ UP @ Matrix.Scale(.88, 4)
     b.m = M; b.turn(0, 0, [(.5, -.05), (.5, .035), (.42, .035), (.42, -.05)], FRAME, .9, 24); b.turn(0, 0, [(.43, -.04), (.43, .02)], PAPER, 1, 24)
     saw(b, M @ T((.155, .13, .035)) @ R(12, 'Z'), .5, 6)
-
+def bench_D(b, r):      # 확정(2026-12-30 사용자): B 톱질하는 통나무 + C의 톱 간판. 통나무는 목수에게서 0.1m 앞으로 당긴다
+    c = V(); bench_B(c, r); k = len(b.v); b.v += [(x, y+.1, z) for x, y, z in c.v]; b.f += [tuple(i+k for i in q) for q in c.f]; b.c += c.c; sign(b, 1.3, -.45)
 # ---------------- 알림판 셋 ----------------
 def paper(b, M, u, v, w, h, a=0, c=PAPER, pic=None, pin=RED, n=3):      # 글자 대신 그림과 줄만 있는 종이
     m = M @ T((u, 0, v)) @ R(a, 'Y'); b.m = m; b.box(0, .004, -h/2-.014, w+.028, .012, h+.028, INK, 1, 0); b.box(0, .013, -h/2, w, .014, h, c, 1, 0); b.m = m @ T((0, .02, 0)) @ UP; y = -h/2
@@ -115,4 +118,4 @@ def board_C(b, r):      # 두 쪽 알림판: 한쪽은 서빙, 한쪽은 조리
         for i in range(5): poly_at = M @ T((-.424+.212*i, .05, 1.0)) @ UP; b.m = poly_at; poly(b, [(-.1, .01), (.1, .01), (0, -.12)], -.022, .022, cloth, (1, .92)[i % 2])
         b.at(); paper(b, F, .16*s, .45, .52, .66, 3*s, col, k, (RED, BLUE)[s < 0]); paper(b, F, -.3*s, .57, .26, .32, -5*s, PAPER if s < 0 else ROSE, None, GREEN, 2); paper(b, F, -.3*s, .21, .25, .24, 4*s, YELLOW if s > 0 else PAPER, None, RED, 2)
         q = Vector((s*.95, -.3, 0)); b.box(q.x, q.y, 0, .13, .13, 1.1, FRAME, .85); b.box(q.x, q.y, 0, .27, .27, .08, STONE, 1, .03)
-PROP = {'목공대': (bench_A, bench_B, bench_C), '알림판': (board_A, board_B, board_C)}
+PROP = {'목공대': (bench_A, bench_B, bench_C, bench_D), '알림판': (board_A, board_B, board_C)}
