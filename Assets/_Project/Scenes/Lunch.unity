@@ -8871,8 +8871,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopBed
   run: {fileID: 1868614933}
   player: {fileID: 1891894412}
-  radius: 1.5
   day: {fileID: 1868614934}
+  radius: 1.5
 --- !u!1001 &1127917978
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14930,6 +14930,8 @@ MonoBehaviour:
   typingInput: {fileID: 838285173}
   startingMoney: 0
   settleSeconds: 3.6
+  loadRetries: 4
+  retrySeconds: 0.2
   items:
   - {fileID: 11400000, guid: 9a24fb65fa4eee74ea35c325119e7443, type: 2}
   guideSeconds: 0.8
@@ -15067,7 +15069,7 @@ CharacterController:
   m_Height: 2
   m_Radius: 0.5
   m_SlopeLimit: 45
-  m_StepOffset: 0.3
+  m_StepOffset: 0
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 1, z: 0}
