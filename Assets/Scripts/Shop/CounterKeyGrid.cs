@@ -332,6 +332,9 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
     // 이 키의 통들만
     public Rect BinsOnScreen(IEnumerable<Key> keys) => OnScreen(keys.Where(slots.ContainsKey).Select(key => slots[key]));
 
+    // 조리대 몸통이 화면에서 차지하는 네모. 가게의 손님 표시가 비켜날 자리를 물어본다 (CounterPanel).
+    public Rect BodyOnScreen() => OnScreen(viewCamera, body.bounds);
+
     // 통이 눌려 내려가 있어도 변하지 않는, 통 한가운데가 화면에 보이는 자리 (픽셀). 조리대에 그림을 그리는 쪽이 묻는다.
     public Vector2 RestOnScreen(Key key)
     {
@@ -351,14 +354,23 @@ public class CounterKeyGrid : MonoBehaviour, IKeyGrid
         Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
         foreach (Slot slot in bins)
         {
-            Bounds bounds = slot.Wood[0].bounds;
-            for (int i = 0; i < 8; i++)
-            {
-                var side = new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1);
-                Vector2 point = viewCamera.WorldToScreenPoint(bounds.center + Vector3.Scale(bounds.extents, side));
-                min = Vector2.Min(min, point);
-                max = Vector2.Max(max, point);
-            }
+            Rect rect = OnScreen(viewCamera, slot.Wood[0].bounds);
+            min = Vector2.Min(min, rect.min);
+            max = Vector2.Max(max, rect.max);
+        }
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+
+    // 상자 하나가 그 카메라의 화면에서 차지하는 네모 (픽셀)
+    public static Rect OnScreen(Camera camera, Bounds bounds)
+    {
+        Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
+        for (int i = 0; i < 8; i++)
+        {
+            var side = new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1);
+            Vector2 point = camera.WorldToScreenPoint(bounds.center + Vector3.Scale(bounds.extents, side));
+            min = Vector2.Min(min, point);
+            max = Vector2.Max(max, point);
         }
         return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }

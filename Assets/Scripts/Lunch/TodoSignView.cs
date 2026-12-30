@@ -22,6 +22,8 @@ public class TodoSignView : MonoBehaviour
     [SerializeField] private ShopDoorButton doorButton;
     [Tooltip("가게의 구역 카메라. 비어 있으면 늘 앞쪽이 보인다")]
     [SerializeField] private AreaCamera areas;
+    [Tooltip("가운데의 조리대와 주문서. 푯말이 그 위에 놓이지 않게 한다")]
+    [SerializeField] private CounterPanel panel;
     [SerializeField] private Font font;
     [SerializeField] private UiArt art;
 
@@ -38,6 +40,8 @@ public class TodoSignView : MonoBehaviour
     [SerializeField] private Vector3 deskOffset = new Vector3(-0.4f, 0f, 0f);    // TODO(임시)
     [Tooltip("앞쪽에서 손질 자리를 가리킬 때, 조리대에 선 주인공의 오른쪽으로 비워 두는 만큼. 왼쪽은 부엌으로 드나드는 길이다")]
     [SerializeField, Min(0f)] private float counterRoom = 70f;                   // TODO(임시)
+    [Tooltip("조리대에서 칠 키를 알려 줄 때의 높이(화면 가운데가 0). 재료 통의 오른쪽이다")]
+    [SerializeField] private float besideCounterY = -290f;                       // TODO(임시)
     [Tooltip("화면 위쪽 끝에 붙을 때 비워 두는 오른쪽(할 일 쪽지)과 위쪽(시계, 여는 버튼)")]
     [SerializeField] private Vector2 hudRoom = new Vector2(420f, 110f);          // TODO(임시)
 
@@ -158,7 +162,7 @@ public class TodoSignView : MonoBehaviour
             return;
         }
         WorkSession session = controller.CurrentStation.Session;
-        if (session == null)   // 손님이 들어오고 있다
+        if (session == null || panel == null)   // 손님이 들어오고 있다
             return;
         string key = session.IsExact ? controller.CurrentZone == ZoneType.Meat ? "todo.sign.next_zone" : "todo.sign.finish"
             : session.Order.InOrder ? "todo.sign.keys_in_order" : "todo.sign.keys";
@@ -208,8 +212,10 @@ public class TodoSignView : MonoBehaviour
     private Vector2 InWorld(Vector3 world) => area.InverseTransformPoint((Vector2)trip.View.WorldToScreenPoint(world));
     private Vector2 BesidePlayer => InWorld(player.transform.position + Vector3.up) + Vector2.right * 60f;
     private Vector2 BesidePanel => new Vector2(area.rect.xMin + stockPanel.Reach + 10f, -205f);     // 재료 칸의 윗줄 옆
-    private Vector2 BesideCounter => new Vector2(area.rect.xMin + CounterReach + 25f, 250f);   // 조리대 판의 주문서 옆
-    private float CounterReach => area.rect.width * 0.25f;   // 조리대 판(CounterPanel)이 덮은 폭
+    private bool CounterOut => run.AtCounter && panel != null;                                  // 조리대와 주문서가 화면 가운데에 나와 있다
+    private float CounterLeft => area.rect.xMin + area.rect.width * panel.Left;
+    private float CounterRight => area.rect.xMin + area.rect.width * panel.Right;
+    private Vector2 BesideCounter => new Vector2(CounterRight, besideCounterY);
     private Vector2 UnderDoorButton
     {
         get
@@ -237,7 +243,7 @@ public class TodoSignView : MonoBehaviour
         if (isOver || isUnder)   // 화면 밖이다. 그쪽 끝에 붙어 화살표로 방향을 알려 준다
         {
             side = isOver ? Side.Below : Side.Above;
-            room.xMin += Mathf.Max(stockPanel.Reach, run.AtCounter ? CounterReach : 0f);
+            room.xMin += stockPanel.Reach;
             if (isOver)
                 room.max -= hudRoom;
             at.y = isOver ? room.yMax : room.yMin;
@@ -248,6 +254,11 @@ public class TodoSignView : MonoBehaviour
         Vector2 place = at + way * (gap + sway) + Vector2.Scale(way, size) / 2f;
         place.x = Mathf.Max(place.x, leftLimit + size.x / 2f);
         Vector2 edge = size / 2f + Vector2.one * screenEdge;
+        if (CounterOut && place.x + size.x / 2f > CounterLeft && place.x - size.x / 2f < CounterRight)   // 주문서를 덮지 않게 그 오른쪽으로, 위쪽의 평판과 시계보다는 아래로
+        {
+            place.x = CounterRight + edge.x;
+            place.y = Mathf.Min(place.y, area.rect.yMax - hudRoom.y - edge.y);
+        }
         place.x = Mathf.Clamp(place.x, room.xMin + edge.x, room.xMax - edge.x);
         place.y = Mathf.Clamp(place.y, room.yMin + edge.y, room.yMax - edge.y);
         sign.anchoredPosition = place;

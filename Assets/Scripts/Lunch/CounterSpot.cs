@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 조리대 앞의 자리. 여기에 서면 바로 만들기 시작하고, 방향키로 걸어 나가면 손을 뗀다. 따로 누르는 키는 없다.
-// 카메라는 움직이지 않는다: 조리대는 왼쪽에서 판으로 나온다 (CounterPanel). (Docs/가게_초안.md 7장)
+// 조리대는 화면 가운데에 나오고 (CounterPanel), 서 있는 동안 카메라가 뒤로 물러난다 (AreaCamera). (Docs/가게_초안.md 7장)
 public class CounterSpot : MonoBehaviour
 {
     [SerializeField] private LunchRun run;

@@ -7,6 +7,7 @@ using UnityEngine.UI;
 // 샌드위치가 만들어진 손님에게는 구름 말풍선 안에 그 메뉴의 대표 재료(햄 샌드위치면 햄)가 뜨고, 그것을 들고 있으면 말풍선이 통통 튀어 갈 곳을 알려 준다.
 // 포장 손님은 기다리는 동안 봉투 그림이 함께 떠서 앉는 손님과 구별된다.
 // 재료가 없어서 물과 빵을 받는 손님에게는 물과 빵이 뜬다. 스페셜처럼 메뉴가 없는 주문은 샌드위치 그림이다.
+// 가운데에 나온 주문서나 조리대에 가려지는 표시는 빈 곳으로 비켜 나온다. 어디로 비킬지는 GuestSignAside가 정하고, 여기는 옮기고 말풍선의 꼬리를 그 손님 쪽으로 돌린다.
 public class GuestSignView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -14,6 +15,9 @@ public class GuestSignView : MonoBehaviour
     [SerializeField] private Camera view;
     [SerializeField] private UiArt art;
     [SerializeField] private Waiter waiter;
+    [Tooltip("가운데의 조리대와 주문서. 비어 있으면 비켜나지 않는다")]
+    [SerializeField] private CounterPanel panel;
+    [SerializeField] private AreaCamera areas;
     [SerializeField] private BinFoodLook foodLook;   // 재료의 그림
     [SerializeField] private Sprite sandwich;     // TODO(임시)
     [SerializeField] private Sprite waterBread;   // TODO(임시)
@@ -32,6 +36,16 @@ public class GuestSignView : MonoBehaviour
     [SerializeField, Min(0f)] private float hop = 16f;                        // TODO(임시)
     [SerializeField, Min(0f)] private float hopsPerSecond = 2f;               // TODO(임시)
     [SerializeField, Min(1f)] private float carriedScale = 1.5f;              // TODO(임시)
+    [Header("비켜나기 (주문서나 조리대에 가려질 때)")]
+    [SerializeField] private GuestSignAside aside = new GuestSignAside();
+    [Tooltip("꼬리의 동그라미들. 말풍선에서 손님 쪽으로 차례로")]
+    [SerializeField] private float[] tailSizes = { 16f, 12f, 9f };            // TODO(임시)
+    [SerializeField, Min(0f)] private float tailGap = 2f;                     // TODO(임시)
+    [Tooltip("구름 그림에서 몸통이 차지하는 높이. 비켜나면 그 아래의 작은 구름을 자른다")]
+    [SerializeField, Range(0f, 1f)] private float cloudBody = 0.79f;
+    [SerializeField] private Color tailColor = new Color(0.953f, 0.89f, 0.76f);
+
+    [Header("색")]
     [SerializeField] private Color edgeColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color emptyColor = new Color(0.55f, 0.47f, 0.36f);
     [SerializeField] private Color calmColor = new Color(0.42f, 0.68f, 0.3f);
@@ -43,16 +57,20 @@ public class GuestSignView : MonoBehaviour
         public GameObject Bar;
         public Image Fill;
         public Image Face;
-        public GameObject Bubble;   // 그림이 든 구름 말풍선
+        public Image Bubble;        // 그림이 든 구름 말풍선
         public Image Picture;
         public Image Bag;
+        public Image[] Tail;        // 비켜난 말풍선에서 손님 쪽으로 가는 작은 동그라미
     }
+
+    private const float AsideFrom = 12f;   // 제자리에서 이만큼 벗어나면 꼬리를 손님 쪽으로 돌린다
 
     private readonly List<Sign> signs = new List<Sign>();   // 손님 수만큼 만들어 돌려 쓴다
 
     private void LateUpdate()
     {
         IReadOnlyList<LunchGuestsView.Walker> walkers = guests.Walkers;
+        aside.Plan(walkers, view, areas != null ? view.transform.position - areas.Destination : Vector3.zero, panel, SpotOf, BoxOf, transform.lossyScale.y);
         while (signs.Count < walkers.Count)
             signs.Add(NewSign());
         for (int i = 0; i < signs.Count; i++)
@@ -67,26 +85,81 @@ public class GuestSignView : MonoBehaviour
 
     private void Show(Sign sign, LunchGuestsView.Walker walker, Vector3 at)
     {
-        // 뒷줄 손님의 표시도 화면 위로 넘어가지 않게. 말풍선이 뜰 때만 그만큼 더 내린다
-        float room = (size.y + (walker.Guest.IsMade && !walker.Guest.IsServed ? bubbleSize.y * carriedScale + hop : 0f)) * sign.Root.lossyScale.y;
-        sign.Root.position = new Vector3(at.x, Mathf.Min(at.y, Screen.height - room), 0f);
+        Vector2 away = aside.OffsetOf(walker);
+        sign.Root.position = SpotOf(walker, at) + away;
         bool hungry = !walker.IsLeaving && !walker.Guest.IsServed;
         sign.Bar.SetActive(hungry);
-        sign.Bubble.SetActive(hungry && walker.Guest.IsMade);
+        sign.Bubble.gameObject.SetActive(hungry && walker.Guest.IsMade);
         sign.Bag.enabled = hungry && walker.Guest.IsTakeout;
         sign.Picture.sprite = PictureOf(walker.Guest);
         bool carried = waiter.Carried.Contains(walker.Guest);
         float up = carried ? Mathf.Abs(Mathf.Sin(Time.time * Mathf.PI * hopsPerSecond)) * hop : 0f;
         float scale = carried ? carriedScale : 1f;
-        var bubble = (RectTransform)sign.Bubble.transform;
+        RectTransform bubble = sign.Bubble.rectTransform;
         bubble.anchoredPosition = new Vector2(0f, size.y + bubbleSize.y * scale / 2f + up);
         bubble.localScale = Vector3.one * scale;
+        PointTail(sign, walker, away.magnitude > AsideFrom * sign.Root.lossyScale.y);
         sign.Face.enabled = walker.IsLeaving;
         sign.Face.sprite = walker.IsHappy ? art.FaceHappy : art.FaceHungry;
         float patience = walker.Guest.Patience;
         sign.Fill.rectTransform.sizeDelta = new Vector2(size.x * patience, size.y);
         sign.Fill.color = patience < run.UrgentPatience ? urgentColor : calmColor;
     }
+
+    // 비켜나지 않았을 때 표시의 자리(픽셀). 뒷줄 손님의 표시도 화면 위로 넘어가지 않게, 말풍선이 뜰 때만 그만큼 더 내린다
+    private Vector2 SpotOf(LunchGuestsView.Walker walker, Vector2 head)
+    {
+        float room = (size.y + (walker.Guest.IsMade && !walker.Guest.IsServed ? bubbleSize.y * carriedScale + hop : 0f)) * transform.lossyScale.y;
+        return new Vector2(head.x, Mathf.Min(head.y, Screen.height - room));
+    }
+
+    // 표시가 그 자리에서 차지하는 네모(픽셀)
+    private Rect BoxOf(LunchGuestsView.Walker walker)
+    {
+        bool hungry = !walker.IsLeaving && !walker.Guest.IsServed;
+        bool bubble = hungry && walker.Guest.IsMade, takeout = hungry && walker.Guest.IsTakeout;
+        float half = bubble ? bubbleSize.x / 2f : hungry ? size.x / 2f + edge : faceSize / 2f;
+        float low = hungry ? size.y / 2f + edge : faceSize / 2f;
+        float high = bubble ? size.y + bubbleSize.y : takeout ? size.y + bagSize : low;
+        float scale = transform.lossyScale.y;
+        return Rect.MinMaxRect(-half * scale, -low * scale, half * scale, high * scale);
+    }
+
+    // 비켜난 말풍선은 아래의 작은 구름 대신 손님의 얼굴 쪽으로 동그라미를 잇는다
+    private void PointTail(Sign sign, LunchGuestsView.Walker walker, bool turned)
+    {
+        turned &= sign.Bubble.gameObject.activeSelf;
+        sign.Bubble.type = turned ? Image.Type.Filled : Image.Type.Simple;
+        if (!turned)
+        {
+            foreach (Image dot in sign.Tail)
+                dot.gameObject.SetActive(false);
+            return;
+        }
+
+        // 여기부터는 표시의 자리가 0이고 단위는 화면 글자와 같다
+        Rect face = aside.FaceOf(walker, view, Vector3.zero);
+        float canvas = sign.Root.lossyScale.y;
+        RectTransform bubble = sign.Bubble.rectTransform;
+        Vector2 from = bubble.anchoredPosition + pictureAt * bubble.localScale.y;
+        Vector2 way = (face.center - (Vector2)sign.Root.position) / canvas - from;
+        float length = way.magnitude;
+        way = length > 1f ? way / length : Vector2.down;
+        float at = EdgeOf(way, bubbleSize * (bubble.localScale.y * 0.4f)) + tailGap;       // 구름의 몸통을 벗어난 곳
+        float end = length - EdgeOf(way, face.size / (2f * canvas));                       // 얼굴에 닿는 곳
+        for (int i = 0; i < sign.Tail.Length; i++)
+        {
+            float round = tailSizes[i];
+            Vector2 spot = from + way * (at + round / 2f);
+            at += round + tailGap;
+            bool onBar = Mathf.Abs(spot.x) < size.x / 2f + edge + round / 2f && Mathf.Abs(spot.y) < size.y / 2f + edge + round / 2f;
+            sign.Tail[i].gameObject.SetActive(at <= end + tailGap && !onBar);   // 인내심 막대를 덮지 않는다
+            sign.Tail[i].rectTransform.anchoredPosition = spot;
+        }
+    }
+
+    // 가운데에서 그 방향으로 타원의 테두리까지
+    private static float EdgeOf(Vector2 way, Vector2 radius) => 1f / new Vector2(way.x / radius.x, way.y / radius.y).magnitude;
 
     private Sprite PictureOf(LunchGuest guest)
     {
@@ -112,7 +185,19 @@ public class GuestSignView : MonoBehaviour
         Image bubble = UiArt.NewPicture(sign.Root, "Bubble", Vector2.zero, bubbleSize, art.CloudBubble);
         sign.Picture = UiArt.NewPicture(bubble.transform, "Picture", pictureAt, pictureSize, sandwich);
         sign.Picture.preserveAspect = true;
-        sign.Bubble = bubble.gameObject;
+        bubble.fillMethod = Image.FillMethod.Vertical;
+        bubble.fillOrigin = (int)Image.OriginVertical.Top;
+        bubble.fillAmount = cloudBody;
+        sign.Bubble = bubble;
+        sign.Tail = tailSizes.Select(NewDot).ToArray();
         return sign;
+
+        Image NewDot(float round)
+        {
+            Image dot = UiArt.NewPicture(sign.Root, "Tail", Vector2.zero, Vector2.one * round, TempUi.Circle);
+            dot.color = edgeColor;
+            UiArt.NewPicture(dot.transform, "Inside", Vector2.zero, Vector2.one * Mathf.Max(0f, round - edge * 2f), TempUi.Circle).color = tailColor;
+            return dot;
+        }
     }
 }
