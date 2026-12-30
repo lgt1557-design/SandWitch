@@ -1,7 +1,7 @@
 // 게임 모델을 게임의 뒤쪽 카메라 값(기울기 55도, 화각 35도)으로 그린다. 좌표는 게임의 월드 좌표(m).
 const $=q=>document.querySelector(q),RAD=Math.PI/180,SS=Math.sin(55*RAD),CC=Math.cos(55*RAD),TAN=Math.tan(17.5*RAD),CAM=[-14,16.23,-20.7];
 const cv=$('#gl'),gl=cv.getContext('webgl',{antialias:true});
-if(!gl)$('#say').textContent='이 브라우저에서는 3D 그림을 볼 수 없어요. 크롬이나 엣지로 열어 주세요.';
+if(!gl)$('#stage').textContent='이 브라우저에서는 3D 그림을 볼 수 없어요. 크롬이나 엣지로 열어 주세요.';
 // 화면을 확대해서 볼 때는 카메라를 옮기지 않고 그림만 키운다: zoom=[배율, 가운데x, 가운데y] (게임 화면 1920x1080의 자리)
 const project=(p,zoom)=>{const a=p[0]-CAM[0],b=p[1]-CAM[1],d=p[2]-CAM[2],q=-b*SS+d*CC,x=960+a*540/TAN/q,y=540-(b*CC+d*SS)*540/TAN/q;return[960+(x-zoom[1])*zoom[0],540+(y-zoom[2])*zoom[0]]};
 // 4x4 행렬(세로줄 차례)

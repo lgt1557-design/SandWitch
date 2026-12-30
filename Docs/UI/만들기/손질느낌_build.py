@@ -46,35 +46,54 @@ def pack(name, tex, q, smooth=False):
     parts.append(part)
 
 
-def cut(q, keep):
-    k = np.repeat(keep(q['p'].reshape(-1, 3, 3)), 3)
+def cut(q, k):
+    k = np.repeat(k, 3)
     return {a: v[k] if isinstance(v, np.ndarray) else v for a, v in q.items()}
 
 
-def shop(file, only=None, keep=None):
+def shop(file, only=None, change=None):
     for q in read(SHOP + file + '.fbx')[0]:
         if only and q['name'] != only:
             continue
         tex = q['mat'].replace('M_', 'T_', 1)
         textures[tex] = raw(SHOP + tex + '_Color.png')
-        q = cut(q, keep) if keep else q
-        if len(q['p']):
-            pack(only or file.replace('Prop_', ''), tex, q)
+        pack(only or file.replace('Prop_', ''), tex, change(q) if change else q)
 
 
-# 도마에 놓인 칼은 뺀다. 칼을 손에 들기 때문이다 (게임에서도 모델에서 떼어 내야 한다)
-def no_knife(x0, x1, z0, z1, y0):
-    def keep(t):
-        c = t.mean(1)
-        return ~((c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 2] > z0) & (c[:, 2] < z1) & (c[:, 1] > y0) & (c[:, 1] < 1.3))
-    return keep
+def tidy(q):
+    """손질대 위를 비운다. 도마에 놓인 칼과 재료는 빼고, 오른쪽의 치즈와 토마토 상자는 아래 선반(0.25m)으로 내린다"""
+    _, s = np.unique(q['p'].round(4), axis=0, return_inverse=True)
+    s, up = s.ravel().reshape(-1, 3), list(range(s.max() + 1))
+
+    def top(a):
+        while up[a] != a:
+            a = up[a]
+        return a
+    for t in s:   # 이어진 면끼리 한 덩어리로 묶는다
+        for c in t[1:]:
+            up[top(t[0])] = top(c)
+    group, tri = np.array([top(a) for a in s[:, 0]]), q['p'].reshape(-1, 3, 3).copy()
+    keep = np.ones(len(tri), bool)
+    for g in np.unique(group):
+        lo, hi = tri[group == g].min((0, 1)), tri[group == g].max((0, 1))
+        if lo[1] < .87 or hi[1] > 1.21 or (lo[1] > 1.1 and hi[2] > .15):
+            continue   # 탁자와, 위에 매단 것
+        if lo[0] > .19:
+            tri[group == g] += (0, -.63, 0)
+        elif lo[1] > .925:
+            keep[group == g] = False
+    return cut(dict(q, p=tri.reshape(-1, 3)), keep)
 
 
-flat = lambda t: ~((t[:, :, 1] > .03) | (abs(t[:, :, 0]) > 8.01) | (t[:, :, 2] < -6.02) | (t[:, :, 2] > 2)).any(1)
-shop('Env_Shop', 'Floor_Hall', flat)
+def floor(q):
+    t = q['p'].reshape(-1, 3, 3)
+    return cut(q, ~((t[:, :, 1] > .03) | (abs(t[:, :, 0]) > 8.01) | (t[:, :, 2] < -6.02) | (t[:, :, 2] > 2)).any(1))
+
+
+shop('Env_Shop', 'Floor_Hall', floor)
 shop('Env_Shop', 'Wall_Back')
-shop('Prop_MeatPrep', keep=no_knife(-.66, .36, -.32, .12, .955))
-shop('Prop_VegPrep', keep=no_knife(-.72, .16, -.32, .12, .945))
+for f in ('Prop_MeatPrep', 'Prop_VegPrep'):
+    shop(f, change=tidy)
 for f in ('Prop_PrepTable', 'Prop_Bed'):
     shop(f)
 
@@ -88,7 +107,7 @@ textures['WitchFace'] = raw(GUEST + 'T_Guest_Witch_Face_Normal.png')
 names = list(bones)
 skeleton = [[n, (bones[n][0] * CHARACTER).round(4).tolist(), names.index(bones[n][1]) if bones[n][1] in names else -1] for n in names]
 
-SOUNDS = ['Zones/Prep/Prep_Key', 'Zones/Pack/Pack_Wrong', 'Skins/Wood/Wood_Wrong', 'Skins/Wood/Wood_Key', 'Skins/Forest/Forest_Bite_1', 'Skins/Forest/Forest_Bite_2',
+SOUNDS = ['Zones/Prep/Prep_Key', 'Zones/Pack/Pack_Wrong', 'Skins/Forest/Forest_Bite_1', 'Skins/Forest/Forest_Bite_2',
           'Skins/Forest/Forest_Bite_3', 'Eaten/Eaten_Sauce', 'Skins/Forest/Forest_LidPop', 'Shop/Shop_PutDown']
 # 화면의 칸 차례(QWER ASDF ZXCV). 게임의 키 자리와 같다
 MEAT = 'Ham Turkey Tuna Chicken American Cheddar EggMayo Mozzarella Bacon Pepperoni Salami RoastBeef'.split()
