@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
-// 가게의 진행 상태: 며칠째 몇 시인가, 오늘 영업을 마쳤나, 가진 돈, 산 물건, 재료. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
+// 가게의 진행 상태: 며칠째 몇 시인가, 오늘 영업을 마쳤나, 가진 돈, 산 물건, 재료, 직원. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
 // 파일은 모른다. 저장과 불러오기는 ShopSaveFile이 한다.
 public class ShopProgress
 {
@@ -23,6 +24,7 @@ public class ShopProgress
     public bool LacksReputation { get; private set; }   // 평판이 생기기 전의 저장이다. ShopDay가 모두 열린 만큼 준다
     public IReadOnlyList<string> OwnedItems => ownedItems;   // 산 물건의 id. 산 순서대로
     public LunchStock Stock { get; }           // 재료 덩어리와 썬 재료
+    public ShopStaff Staff { get; }            // 고용한 직원과 오늘의 지원자
 
     public ShopProgress(int startingMoney)
     {
@@ -30,6 +32,7 @@ public class ShopProgress
             throw new ArgumentOutOfRangeException(nameof(startingMoney));
         Money = startingMoney;
         Stock = new LunchStock();
+        Staff = new ShopStaff();
     }
 
     public ShopProgress(ShopSaveData data)
@@ -49,6 +52,7 @@ public class ShopProgress
         boughtToday.AddRange(data.boughtToday);
         knownOrders.AddRange(data.knownOrders);
         Stock = new LunchStock(data.stock);
+        Staff = new ShopStaff(data);
     }
 
     public ShopSaveData ToSaveData()
@@ -66,6 +70,9 @@ public class ShopProgress
             knownOrders = new List<string>(knownOrders),
             ownedItems = new List<string>(ownedItems),
             stock = Stock.ToSaveData(),
+            staff = new List<ShopWorker>(Staff.Workers),
+            applicants = new List<ShopWorker>(Staff.Applicants),
+            applicantDay = Staff.ApplicantDay,
         };
     }
 
@@ -121,6 +128,23 @@ public class ShopProgress
             return false;
         Money -= price;
         return true;
+    }
+
+    // 계약금을 내고 오늘의 지원자를 고용한다. 지원자가 아니거나, 자리가 없거나, 돈이 모자라면 아무것도 바꾸지 않고 false.
+    public bool TryHire(ShopWorker applicant, int size, ShopStaffRules rules)
+    {
+        if (!Staff.Applicants.Contains(applicant) || Staff.FreeSlots(applicant.Job, size, rules) == 0 || !TrySpend(rules.FeeOf(applicant)))
+            return false;
+        Staff.Hire(applicant);
+        return true;
+    }
+
+    // 문을 연 날의 일당을 준다. 모자라면 있는 만큼만 주고 빚은 남지 않는다. 준 돈을 돌려준다.
+    public int PayWages(ShopStaffRules rules)
+    {
+        int paid = Math.Min(Money, Staff.WagesDue(rules));
+        Money -= paid;
+        return paid;
     }
 
     // 물건을 산다. 이미 샀거나 돈이 모자라면 아무것도 바꾸지 않고 false.
