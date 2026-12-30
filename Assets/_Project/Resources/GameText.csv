@@ -406,6 +406,36 @@ shop.title,물건,Goods
 shop.subtitle,가게에 두는 물건,For your shop
 shop.later,다음 물건,Coming later
 shop.look,<b>E</b>를 눌러 물건 보기,Press <b>E</b> to see the goods
+todo.tip,누르면 푯말이 알려 줘요,Click one and a sign will guide you
+todo.walk,가게 걸어 보기,Walk around the shop
+todo.slice,도마에서 썰기,Slice at the board
+todo.open,가게 문 열기,Open the shop
+todo.make,첫 샌드위치 만들기,Make a sandwich
+todo.serve,손님에게 갖다주기,Bring it to the guest
+todo.refill,{0} 채우기,Restock {0}
+todo.close,오늘은 마감하기,Close for the day
+todo.last,남은 손님 받기,Serve the last guests
+todo.sleep,침대에서 잠자기,Sleep in the bed
+todo.sign.walk,<b>← ↑ ↓ →</b>\n걸어 보세요,<b>← ↑ ↓ →</b>\nWalk around
+todo.sign.board,도마\n앞에 서면 재료를 썰어요,Cutting board\nStand here to slice
+todo.sign.board_item,도마\n여기서 {0} 썰기,Cutting board\nSlice {0} here
+todo.sign.slice,<b>{0}</b>  {1} 썰기,<b>{0}</b>  Slice {1}
+todo.sign.flip,<b>Enter</b>  {0} 보기,<b>Enter</b>  See {0}
+todo.sign.open,준비되면 문을 열어요\n하루에 한 번,Open when you are ready\nOnce a day
+todo.sign.counter,조리대\n앞에 서면 만들기 시작,Counter\nStand here to start making
+todo.sign.keys,그림마다 키 한 번\n순서는 상관없어요,One key for each picture\nAny order is fine
+todo.sign.keys_in_order,그림마다 키 한 번\n차례대로 넣어요,One key for each picture\nFollow the order
+todo.sign.next_zone,<b>Enter</b>  야채로 넘어가기,<b>Enter</b>  On to the veggies
+todo.sign.finish,<b>Enter</b>  샌드위치 완성!,<b>Enter</b>  Sandwich done!
+todo.sign.step_out,<b>← →</b>  걸어 나가기\n샌드위치는 저절로 들어요,<b>← →</b>  Step out\nYou pick up the sandwich by itself
+todo.sign.bar,바에 다가가면 들어요,Walk up to the bar to pick it up
+todo.sign.serve,다가가면 내려놓아요,Walk up to serve it
+todo.sign.exit,{0} 거의 다 썼어요\n여기로 나가면 마을,Almost out of {0}\nThis way to the village
+todo.sign.market,재료는 여기서 사요,Buy ingredients here
+todo.sign.buy,<b>{0}</b>  {1} 사기,<b>{0}</b>  Buy {1}
+todo.sign.back,가게로 돌아가기,Back to the shop
+todo.sign.close,오늘은 이만하려면 마감\n다시 열 수 없어요,Close when you are done for today\nYou cannot open again
+todo.sign.sleep,"하루 끝, 잠자기\n새벽 3시를 넘기면 늦잠","End of the day, time to sleep\nStay up past 3 AM and you oversleep"
 shop.buy,<b>Space</b>를 눌러 사기,Press <b>Space</b> to buy
 shop.short,{0} 더 모으면 살 수 있어요,{0} more to go
 shop.bought,샀어요! 내일부터 써요,Yours! Ready tomorrow

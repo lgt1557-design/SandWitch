@@ -1,0 +1,244 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 쪽지에서 고른 할 일을 알려 주는 푯말 하나. 할 일이 있는 자리나 눌러야 할 키 옆에 뜬다. 고른 일은 ShopTodo가 알고, 여기는 보여 주기만 한다.
+// 그 자리에 이미 안내가 떠 있으면(문 앞, 잠자리) 푯말은 숨는다. (시안 Docs/UI/첫날안내_시안.html)
+public class TodoSignView : MonoBehaviour
+{
+    [SerializeField] private ShopTodo todo;
+    [SerializeField] private LunchRun run;
+    [SerializeField] private VillageTrip trip;
+    [SerializeField] private PlayerMover player;
+    [SerializeField] private MakingController controller;
+    [SerializeField] private Waiter waiter;
+    [SerializeField] private GuestSeats seats;
+    [SerializeField] private CuttingBoard board;
+    [SerializeField] private IngredientMarket market;
+    [SerializeField] private ShopBed bed;
+    [SerializeField] private StockDeskView stockPanel;
+    [SerializeField] private ShopDoorButton doorButton;
+    [SerializeField] private Font font;
+    [SerializeField] private UiArt art;
+
+    [Header("자리")]
+    [SerializeField] private Transform counter;
+    [SerializeField] private Collider bar;
+    [Tooltip("가게에서 마을로 나가는 문. 가까운 문을 알려 준다")]
+    [SerializeField] private Transform[] shopDoors = new Transform[0];
+    [SerializeField] private Transform villageDoor;
+    [Tooltip("잠자리에서 이만큼 떨어진 곳을 아래에서 가리킨다(m). 위쪽은 쪽지가 가린다")]
+    [SerializeField] private Vector3 bedOffset = new Vector3(0.6f, 0f, -1.6f);   // TODO(임시)
+
+    [Header("모양")]
+    [Tooltip("가리키는 곳에서 푯말까지")]
+    [SerializeField, Min(0f)] private float gap = 50f;                           // TODO(임시)
+    [Tooltip("종이의 여백(가로, 세로)")]
+    [SerializeField] private Vector2 padding = new Vector2(64f, 40f);            // TODO(임시)
+    [Tooltip("푯말이 화면 끝에서 떨어져 있는 만큼")]
+    [SerializeField, Min(0f)] private float screenEdge = 20f;                    // TODO(임시)
+    [SerializeField] private Vector2 arrowSize = new Vector2(44f, 33f);          // TODO(임시)
+    [SerializeField] private Color arrowColor = new Color(1f, 0.71f, 0.18f);
+    [SerializeField, Min(1)] private int fontSize = 32;                          // TODO(임시)
+    [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
+    [Tooltip("둘째 줄의 크기")]
+    [SerializeField, Min(1)] private int smallFontSize = 25;                     // TODO(임시)
+    [SerializeField] private Color smallColor = new Color(0.48f, 0.36f, 0.22f);
+    [Tooltip("흔들리는 폭과 1초에 흔들리는 횟수")]
+    [SerializeField, Min(0f)] private float bob = 6f;                            // TODO(임시)
+    [SerializeField, Min(0f)] private float bobsPerSecond = 0.9f;                // TODO(임시)
+
+    private enum Side { Above, Below, Right }   // 가리키는 곳에서 푯말이 있는 쪽
+
+    private RectTransform area, sign, arrow;
+    private Text label;
+    private Button door;
+    private bool shown;
+
+    private void Awake()
+    {
+        area = (RectTransform)transform;
+        Image paper = TempUi.CreateImage(transform, "TodoSign", Vector2.zero, Vector2.zero, Color.white);
+        UiArt.Slice(paper, art.Tag);
+        sign = paper.rectTransform;
+        label = TempUi.CreateText(sign, "Text", new Vector2(-2f, 3f), Vector2.zero, fontSize, TextAnchor.MiddleCenter);   // 종이의 그늘만큼 왼쪽 위
+        label.font = font;
+        label.color = inkColor;
+        label.horizontalOverflow = HorizontalWrapMode.Overflow;
+        arrow = UiArt.NewPicture(sign, "Arrow", Vector2.zero, arrowSize, art.Chevron).rectTransform;
+        arrow.GetComponent<Image>().color = arrowColor;
+        sign.gameObject.SetActive(false);
+    }
+
+    private void Start() => door = doorButton.GetComponentInChildren<Button>(true);   // ShopDoorButton이 Awake에서 만든다
+
+    private void LateUpdate()
+    {
+        shown = false;
+        if (run.IsWorking && !player.Held && todo.Picked is TodoStep step)   // 이웃과 말하거나 문을 나서는 동안은 숨는다
+            Point(step);
+        sign.gameObject.SetActive(shown);
+    }
+
+    private void Point(TodoStep step)
+    {
+        if (step == TodoStep.Refill)
+            PointToRefill();
+        else if (trip.IsOut)
+            PointToShop();
+        else if (step == TodoStep.Walk)
+            Put(BesidePlayer, Side.Right, "todo.sign.walk");
+        else if (step == TodoStep.Slice)
+            PointToBoard(null);
+        else if (step == TodoStep.Open)
+            Put(UnderDoorButton, Side.Below, "todo.sign.open");
+        else if (step == TodoStep.Make)
+            PointToMaking();
+        else if (step == TodoStep.Serve)
+            PointToGuest();
+        else if (step == TodoStep.Close)
+            Put(UnderDoorButton, Side.Below, "todo.sign.close");
+        else if (step == TodoStep.Sleep && !bed.IsHere)
+            Put(InWorld(bed.transform.position + bedOffset), Side.Below, "todo.sign.sleep");
+        // 남은 손님 받기는 가리킬 자리가 없다. 쪽지의 글이면 된다
+    }
+
+    private void PointToShop()
+    {
+        if (trip.DoorHere == null)
+            Put(InWorld(villageDoor.position + Vector3.up * 3.3f), Side.Above, "todo.sign.back");
+    }
+
+    // item이 null이면 썰 수 있는 아무 재료나 알려 준다
+    private void PointToBoard(IngredientData item)
+    {
+        if (board.Current != null)
+            return;
+        if (!board.IsHere)
+        {
+            Vector3 at = board.transform.position + Vector3.up * 1.6f;
+            if (item == null)
+                Put(InWorld(at), Side.Above, "todo.sign.board");
+            else
+                Put(InWorld(at), Side.Above, "todo.sign.board_item", NameOf(item));
+            return;
+        }
+        if (item == null)
+            item = board.Items.Where(HasChunk).OrderBy(board.Stock.SlicesOf).FirstOrDefault();
+        PointToKey(board, item, "todo.sign.slice");
+    }
+
+    private bool HasChunk(IngredientData item) => board.Stock.ChunksOf(item) > 0;
+
+    // 왼쪽 판의 재료 키. 재료가 뒤집힌 쪽에 있으면(또는 이쪽에 썰 것이 없으면) 뒤집는 키부터 알려 준다
+    private void PointToKey(StockDesk desk, IngredientData item, string key)
+    {
+        IReadOnlyList<IngredientData> items = desk.Items;
+        int index = -1;
+        for (int i = 0; i < items.Count; i++)
+            if (items[i] == item)
+                index = i;
+        if (index < 0)
+            Put(BesidePanel, Side.Right, "todo.sign.flip", GameText.Get(desk.Zone == ZoneType.Meat ? "prep.vegetable" : "prep.meat"));
+        else
+            Put(BesidePanel, Side.Right, key, TypingKeyLayout.Label(desk.Keys[index]), NameOf(item));
+    }
+
+    private void PointToMaking()
+    {
+        if (!run.AtCounter)
+        {
+            Put(InWorld(counter.position + Vector3.up * 1.6f), Side.Above, "todo.sign.counter");
+            return;
+        }
+        WorkSession session = controller.CurrentStation.Session;
+        if (session == null)   // 손님이 들어오고 있다
+            return;
+        string key = session.IsExact ? controller.CurrentZone == ZoneType.Meat ? "todo.sign.next_zone" : "todo.sign.finish"
+            : session.Order.InOrder ? "todo.sign.keys_in_order" : "todo.sign.keys";
+        Put(BesideCounter, Side.Right, key);
+    }
+
+    private void PointToGuest()
+    {
+        if (waiter.Carried.Count > 0)
+            Put(InWorld(seats.Of(waiter.Carried[0]).dish.position + new Vector3(1.35f, 0.3f, 0f)), Side.Right, "todo.sign.serve");
+        else if (run.AtCounter)
+            Put(BesidePlayer, Side.Right, "todo.sign.step_out");
+        else
+        {
+            Bounds top = bar.bounds;
+            Put(InWorld(new Vector3(top.center.x, top.max.y + 0.7f, top.center.z)), Side.Above, "todo.sign.bar");
+        }
+    }
+
+    private void PointToRefill()
+    {
+        IngredientData item = todo.ToFill;
+        bool bought = HasChunk(item);
+        if (trip.IsOut)
+        {
+            if (bought)
+                PointToShop();
+            else if (market.IsHere)
+                PointToKey(market, item, "todo.sign.buy");
+            else
+                Put(InWorld(market.transform.position + Vector3.up * 2.6f), Side.Above, "todo.sign.market");
+        }
+        else if (bought)
+            PointToBoard(item);
+        else if (trip.DoorHere == null)
+        {
+            Vector3 at = shopDoors.OrderBy(spot => (spot.position - player.transform.position).sqrMagnitude).First().position;
+            Put(InWorld(at + Vector3.up * 1.2f), Side.Above, "todo.sign.exit", NameOf(item));
+        }
+    }
+
+    private static string NameOf(IngredientData item) => GameText.Name(item.DisplayName);
+
+    // ---------- 자리: 화면 가운데가 0 ----------
+
+    private Vector2 InWorld(Vector3 world) => area.InverseTransformPoint((Vector2)trip.View.WorldToScreenPoint(world));
+    private Vector2 BesidePlayer => InWorld(player.transform.position + Vector3.up) + Vector2.right * 60f;
+    private Vector2 BesidePanel => new Vector2(area.rect.xMin + stockPanel.Reach + 10f, -205f);     // 재료 칸의 윗줄 옆
+    private Vector2 BesideCounter => new Vector2(area.rect.xMin + area.rect.width * 0.25f + 25f, 250f);   // 조리대 판(CounterPanel)의 주문서 옆
+    private Vector2 UnderDoorButton
+    {
+        get
+        {
+            var rect = (RectTransform)door.transform;
+            return area.InverseTransformPoint(rect.TransformPoint(new Vector3(rect.rect.center.x, rect.rect.yMin - 10f, 0f)));
+        }
+    }
+
+    // ---------- 푯말 ----------
+
+    // 번역표의 글에 줄이 둘이면 둘째 줄은 작게 쓴다
+    private void Put(Vector2 at, Side side, string key, params object[] values)
+    {
+        shown = true;
+        sign.gameObject.SetActive(true);   // 꺼져 있으면 글자의 크기를 화면에 맞게 재지 못한다
+        string[] lines = GameText.Get(key, values).Split(new[] { '\n' }, 2);
+        label.text = lines.Length < 2 ? lines[0]
+            : $"{lines[0]}\n<size={smallFontSize}><color=#{ColorUtility.ToHtmlStringRGB(smallColor)}>{lines[1]}</color></size>";
+        Vector2 size = new Vector2(label.preferredWidth, label.preferredHeight) + padding;
+        sign.sizeDelta = label.rectTransform.sizeDelta = size;
+
+        Vector2 way = side == Side.Above ? Vector2.up : side == Side.Below ? Vector2.down : Vector2.right;
+        float sway = Mathf.Sin(Time.time * bobsPerSecond * 2f * Mathf.PI) * bob;
+        Vector2 place = at + way * (gap + sway) + Vector2.Scale(way, size) / 2f;
+        Rect room = area.rect;
+        Vector2 edge = size / 2f + Vector2.one * screenEdge;
+        place.x = Mathf.Clamp(place.x, room.xMin + edge.x, room.xMax - edge.x);
+        place.y = Mathf.Clamp(place.y, room.yMin + edge.y, room.yMax - edge.y);
+        sign.anchoredPosition = place;
+
+        // 화면 끝에서 푯말이 밀려나도 화살표는 가리키는 곳 쪽에 남는다
+        float away = arrowSize.y / 2f + 2f;
+        arrow.anchoredPosition = side == Side.Right
+            ? new Vector2(-size.x / 2f - away, Mathf.Clamp(at.y - place.y, -size.y / 2f, size.y / 2f))
+            : new Vector2(Mathf.Clamp(at.x - place.x, -size.x / 2f + arrowSize.x, size.x / 2f - arrowSize.x), -way.y * (size.y / 2f + away));
+        arrow.localRotation = Quaternion.Euler(0f, 0f, side == Side.Above ? 0f : side == Side.Below ? 180f : -90f);
+    }
+}
