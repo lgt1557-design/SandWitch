@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_Table3
   m_EditorClassIdentifier: Assembly-CSharp::ShopItem
   id: table_3
-  price: 800
+  price: 600
   picture: {fileID: 21300000, guid: ceb9740ee2e911c4096b7a2dfb4947a9, type: 3}
   extraTip: 0
   tables: 1

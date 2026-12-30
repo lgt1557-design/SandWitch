@@ -11,13 +11,13 @@ public static class VillageSetup
 {
     private const string ArtFolder = "Assets/_Project/Art/Env/Village";
     private const string ForestFolder = "Assets/_Project/Art/Env/Forest";      // 나무와 덤불은 숲 스테이지의 조각을 다시 쓴다
-    private const string ShopArtFolder = "Assets/_Project/Art/Env/Shop";
     private const string PeopleFolder = "Assets/_Project/Art/Characters/Villagers";
     private const string PortraitFolder = "Assets/_Project/Art/UI/Portraits";
     private const string RugPlace = "장터 자리";
     private static readonly Vector3 RugFront = new Vector3(7f, 0.05f, 0.4f);    // 물건을 사려고 서는 자리. 양탄자의 왼쪽 옆이라 모자가 물건을 가리지 않는다 (마을 가운데에서)
     private static readonly Vector3 JarOnRug = new Vector3(0.02f, 0.03f, 0.23f);   // 양탄자의 가운데에서
-    private static readonly Vector3 CarpenterAt = new Vector3(10.9f, 0f, -3.2f);   // 더 오른쪽이면 안내가 화면 끝에 걸린다
+    private static readonly Vector3 CarpenterAt = new Vector3(11.7f, 0f, -2f);
+    private static readonly Vector3 WorkbenchFront = new Vector3(10.9f, 0.05f, -4.9f);   // 탁자를 사려고 서는 자리. 더 오른쪽이면 주인공이 화면 밖으로 나간다
     private const string DataFolder = "Assets/_Project/Data/Village";
     private const string UndoName = "마을";
     private const float CameraDistance = 27f;                                   // 광장 폭 약 30m가 한 화면에 들어온다
@@ -123,6 +123,10 @@ public static class VillageSetup
         var itemPanel = hud.transform.parent.Find("ItemShopView").GetComponent<ItemShopView>();
         Link(itemPanel, ("shop", itemShop), ("day", day), ("onShelf", jar.gameObject));
 
+        Transform tables = market.transform.parent.Find("CarpenterShop");
+        if (tables != null)
+            tables.position = VillageAt + WorkbenchFront;
+
         // 가게의 문은 손님이 드나드는 두 곳. 벽에 닿기 전에 누를 수 있게 문에서 안쪽으로 들어온 자리다
         Transform shop = counter.transform.parent;
         Transform right = Spot(shop, "VillageDoor_Right", new Vector3(-8.3f, 0.05f, -24.2f), 0f);
@@ -158,7 +162,7 @@ public static class VillageSetup
         Spot(root.transform, "ShopDoor", VillageAt + ShopDoorAt, 180f);   // 나오면 카메라 쪽을 본다
 
         BuildCamera(root.transform, shopCamera);
-        BuildScenery(Group(root.transform, "Scenery"));
+        BuildScenery(Group(root.transform, "Scenery"), shadows);
         BuildNight(root);
 
         Transform places = Group(root.transform, "Places");
@@ -289,15 +293,20 @@ public static class VillageSetup
         var figure = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleFolder}/{spec.Figure}.prefab"), t);
         Link(villager.gameObject.AddComponent<VillagerView>(), ("figure", figure.GetComponent<GuestFigure>()));
 
-        // 발밑 자국은 가게의 것과 같은 그림과 색. 이웃과 함께 움직이고 함께 사라진다
+        AddShadow(t, shadows);
+    }
+
+    // 발밑 자국은 가게의 것과 같은 그림과 색. 몸과 함께 움직이고 함께 사라진다
+    private static void AddShadow(Transform body, FootShadowsView shadows)
+    {
         using var look = new SerializedObject(shadows);
-        Vector2 size = look.FindProperty("size").vector2Value;
-        var mark = NewObject("FootShadow", t).AddComponent<SpriteRenderer>();
+        float size = look.FindProperty("size").vector2Value.y;
+        var mark = NewObject("FootShadow", body).AddComponent<SpriteRenderer>();
         mark.sprite = (Sprite)look.FindProperty("shape").objectReferenceValue;
         mark.color = look.FindProperty("color").colorValue;
         mark.transform.localPosition = Vector3.up * look.FindProperty("lift").floatValue;
         mark.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        mark.transform.localScale = new Vector3(size.y, size.y, 1f);   // 몸이 돌아도 모양이 같게 둥글게
+        mark.transform.localScale = new Vector3(size, size, 1f) / body.localScale.x;   // 몸이 돌아도 모양이 같게 둥글게
     }
 
     // 이미 있는 시간표는 고치지 않고 초상화만 잇는다. 손으로 바꾼 것이 사라지지 않게
@@ -318,7 +327,7 @@ public static class VillageSetup
         return data;
     }
 
-    private static void BuildScenery(Transform parent)
+    private static void BuildScenery(Transform parent, FootShadowsView shadows)
     {
         // 바닥. 모델에는 충돌체가 없어서 밟는 판을 따로 둔다. 광장 돌의 높이가 0이다
         var floor = Model("Env_VillageGround", 0f, 0f).AddComponent<BoxCollider>();
@@ -343,7 +352,11 @@ public static class VillageSetup
         Solid("Prop_FlowerCart", 7.4f, -2.9f, 2.6f, 1f, -0.63f, 0.63f, -0.26f);
         Solid("Prop_MarketRug", 8.7f, 0.55f, 2.04f, 0.5f, -0.57f, 0.57f);   // VillagerWares가 켜고 끈다
 
-        BuildCarpenter(parent);
+        // 목수. 왼쪽 위의 톱 간판 기둥과 통나무, 의자를 한 상자로 막는다. 물건을 파는 자리는 Shop/CarpenterShop
+        Solid("Prop_Workbench", 11.7f, -3.2f, 2.83f, 1.2f, -0.97f, 0.67f, -0.325f);
+        var carpenter = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleFolder}/Villager_Beaver.prefab"), parent);
+        carpenter.transform.SetLocalPositionAndRotation(CarpenterAt, Quaternion.Euler(0f, 180f, 0f));   // 카메라 쪽을 본다
+        AddShadow(carpenter.transform, shadows);
 
         // 모두 보이지 않는 벽의 바깥이라 충돌체가 없다
         Dictionary<string, Mesh> forest = AssetDatabase.LoadAllAssetsAtPath(ForestFolder + "/Env_Forest.fbx").OfType<Mesh>().ToDictionary(mesh => mesh.name);
@@ -415,24 +428,6 @@ public static class VillageSetup
             var box = NewObject(name, parent).AddComponent<BoxCollider>();
             box.transform.localPosition = new Vector3(x, 2f, z);
             box.size = new Vector3(wide, 4f, deep);
-        }
-    }
-
-    // TODO(임시): 진짜 목공대와 비버 목수가 들어올 때까지 가게의 탁자, 장작 받침, 두더지 손님을 빌린다. 물건을 파는 자리는 Shop/CarpenterShop
-    private static void BuildCarpenter(Transform scenery)
-    {
-        Transform carpenter = Group(scenery, "Temp_Carpenter");
-        carpenter.localPosition = CarpenterAt;
-        Piece("Temp_Bench", ShopArtFolder + "/Prop_GuestTable.fbx", Vector3.zero).AddComponent<BoxCollider>();   // 충돌체는 모델의 크기를 따른다
-        Piece("Temp_ChopBlock", ShopArtFolder + "/Prop_ChopBlock.fbx", new Vector3(1.25f, 0f, 1.1f)).AddComponent<BoxCollider>();
-        Piece("Temp_Mole", "Assets/_Project/Art/Characters/Guests/Guest_Mole.prefab", new Vector3(0f, 0.05f, 1.35f)).transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-
-        GameObject Piece(string name, string path, Vector3 at)
-        {
-            var piece = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), carpenter);
-            piece.name = name;
-            piece.transform.localPosition = at;
-            return piece;
         }
     }
 
