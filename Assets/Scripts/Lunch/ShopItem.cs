@@ -12,11 +12,14 @@ public class ShopItem : ScriptableObject
     [Header("가지고 있으면")]
     [Tooltip("팁의 최대 비율에 더한다 (LunchRules의 maxTip 0.5에 0.5를 더하면 팁이 두 배)")]
     [SerializeField, Range(0f, 1f)] private float extraTip;
+    [Tooltip("늘어나는 탁자. 자리(GuestSeats)의 앞에서부터 차례로 놓인다")]
+    [SerializeField, Min(0)] private int tables;
 
     public string Id => id;
     public int Price => price;
     public Sprite Picture => picture;
     public float ExtraTip => extraTip;
+    public int Tables => tables;
     public string Name => GameText.Get($"shop.item.{id}.name");
     public string Description => GameText.Get($"shop.item.{id}.text");
 }

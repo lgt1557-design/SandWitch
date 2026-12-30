@@ -44,8 +44,6 @@ public class LunchRun : MonoBehaviour
     public event Action<LunchGuest, int> Paid;   // 샌드위치를 받은 손님이 낸 돈 (팁까지)
     public event Action Closed;                  // 문을 닫고 마지막 손님까지 먹고 나갔다
 
-    private void Awake() => ResetDay();
-
     private void ResetDay()
     {
         Guests = new GuestQueue(rules, seats.Count);
@@ -96,9 +94,11 @@ public class LunchRun : MonoBehaviour
             controller.EnterZone(ZoneType.Meat);
     }
 
-    // 오늘 쓸 재료, 산 물건의 효과, 들어오는 주문. 하루를 시작할 때마다 ShopDay가 알려 준다.
-    public void SetDay(LunchStock stock, float extraTip, IReadOnlyList<OrderUnlock> openOrders)
+    // 오늘 쓸 재료, 산 물건의 효과, 탁자의 수, 들어오는 주문. 켤 때와 하루를 시작할 때마다 ShopDay가 알려 준다.
+    public void SetDay(LunchStock stock, float extraTip, int tables, IReadOnlyList<OrderUnlock> openOrders)
     {
+        seats.SetTables(tables);
+        ResetDay();   // 손님 줄은 탁자의 수를 안 뒤에 만든다
         if (Stock != null)
             Stock.Changed -= controller.RedrawGrid;
         Stock = stock;
@@ -108,10 +108,9 @@ public class LunchRun : MonoBehaviour
         controller.ThickOpen = openOrders.Any(unlock => unlock.Stage == OrderShape.ThickStage);
     }
 
-    // 다음 날 아침. 씬은 그대로 쓴다. 문은 플레이어가 연다 (ShopDay.OpenShop).
+    // 다음 날 아침. SetDay 다음에 부른다. 씬은 그대로 쓴다. 문은 플레이어가 연다 (ShopDay.OpenShop).
     public void StartMorning()
     {
-        ResetDay();
         line.StartNewDay();
         controller.StartNewDay();
         controller.HandsOff = true;

@@ -20,6 +20,8 @@ public class NightView : MonoBehaviour
         public Vector3 at;
         [Min(0.01f)] public float radius;
         [Range(0f, 1f)] public float strength;
+        [Tooltip("이 물건이 꺼져 있으면 빛도 없다 (아직 사지 않은 탁자의 촛불). 비워 두면 늘 켜진다")]
+        public GameObject source;
     }
 
     private const int MaxSpots = 16;  // 셰이더(VillageNight)와 같다
@@ -81,7 +83,8 @@ public class NightView : MonoBehaviour
         count = 0;
         Add(player.position + playerSpot.at, playerSpot, playerColor, lit);
         foreach (Spot lamp in lamps)
-            Add(transform.TransformPoint(lamp.at), lamp, lampColor, lit);
+            if (lamp.source == null || lamp.source.activeInHierarchy)
+                Add(transform.TransformPoint(lamp.at), lamp, lampColor, lit);
         material.SetVector("_Sky", skyNow);
         material.SetVectorArray("_Spots", spots);
         material.SetVectorArray("_SpotColors", colors);

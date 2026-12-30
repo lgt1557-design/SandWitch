@@ -24,6 +24,8 @@ public class LunchRules : ScriptableObject
     [SerializeField, Range(0f, 1f)] private float maxTip = 0.5f;   // TODO(임시)
 
     [Header("손님")]
+    [Tooltip("처음에 있는 탁자. 나머지는 목수에게 산다 (ShopItem의 tables)")]
+    [SerializeField, Min(1)] private int firstTables = 2;          // 사용자가 정함(2026-12-30)
     [Tooltip("가게에 한 번에 있을 수 있는 손님. 매장의 자리(GuestSeats)보다 많으면 자리만큼만 온다")]
     [SerializeField, Min(1)] private int maxGuests = 6;            // TODO(임시)
     [Tooltip("자리가 있을 때 다음 손님이 올 때까지(초). 문이 열려 있는 동안 늘 같다")]
@@ -75,6 +77,7 @@ public class LunchRules : ScriptableObject
     public int LateWakeMinute => lateWakeMinute;
     public int PriceUnit => priceUnit;
     public float MaxTip => maxTip;
+    public int FirstTables => firstTables;
     public int MaxGuests => maxGuests;
     public float ArriveSeconds => arriveSeconds;
     public float PatienceSeconds => patienceSeconds;

@@ -11,11 +11,13 @@ public static class VillageSetup
 {
     private const string ArtFolder = "Assets/_Project/Art/Env/Village";
     private const string ForestFolder = "Assets/_Project/Art/Env/Forest";      // 나무와 덤불은 숲 스테이지의 조각을 다시 쓴다
+    private const string ShopArtFolder = "Assets/_Project/Art/Env/Shop";
     private const string PeopleFolder = "Assets/_Project/Art/Characters/Villagers";
     private const string PortraitFolder = "Assets/_Project/Art/UI/Portraits";
     private const string RugPlace = "장터 자리";
     private static readonly Vector3 RugFront = new Vector3(7f, 0.05f, 0.4f);    // 물건을 사려고 서는 자리. 양탄자의 왼쪽 옆이라 모자가 물건을 가리지 않는다 (마을 가운데에서)
     private static readonly Vector3 JarOnRug = new Vector3(0.02f, 0.03f, 0.23f);   // 양탄자의 가운데에서
+    private static readonly Vector3 CarpenterAt = new Vector3(10.9f, 0f, -3.2f);   // 더 오른쪽이면 안내가 화면 끝에 걸린다
     private const string DataFolder = "Assets/_Project/Data/Village";
     private const string UndoName = "마을";
     private const float CameraDistance = 27f;                                   // 광장 폭 약 30m가 한 화면에 들어온다
@@ -108,7 +110,8 @@ public static class VillageSetup
         Link(village.GetComponent<NightView>(), ("day", day), ("player", player.transform));
 
         // 물건을 파는 자리와 마르타의 양탄자 위의 팁 항아리
-        var itemShop = Object.FindFirstObjectByType<ItemShop>();
+        Transform itemSpot = market.transform.parent.Find("ItemShop");   // 목수의 자리(CarpenterShop)도 같은 부품이라 이름으로 찾는다
+        var itemShop = itemSpot != null ? itemSpot.GetComponent<ItemShop>() : null;
         if (itemShop == null)
             itemShop = NewObject("ItemShop", market.transform.parent).AddComponent<ItemShop>();
         itemShop.transform.position = VillageAt + RugFront;
@@ -117,7 +120,7 @@ public static class VillageSetup
         Transform jar = rug.Find("Shelf_TipJar");
         if (jar == null)
             jar = BuildTipJar(rug);
-        var itemPanel = Object.FindFirstObjectByType<ItemShopView>();
+        var itemPanel = hud.transform.parent.Find("ItemShopView").GetComponent<ItemShopView>();
         Link(itemPanel, ("shop", itemShop), ("day", day), ("onShelf", jar.gameObject));
 
         // 가게의 문은 손님이 드나드는 두 곳. 벽에 닿기 전에 누를 수 있게 문에서 안쪽으로 들어온 자리다
@@ -127,16 +130,18 @@ public static class VillageSetup
         var trip = Object.FindFirstObjectByType<VillageTrip>();
         if (trip == null)
             trip = NewObject("VillageTrip", null).AddComponent<VillageTrip>();
-        Link(trip, ("run", run), ("day", day), ("player", player), ("village", village), ("talk", talk), ("market", market), ("itemShop", itemShop), ("shopCamera", shopCamera),
+        Link(trip, ("run", run), ("day", day), ("player", player), ("village", village), ("talk", talk), ("market", market), ("shopCamera", shopCamera),
              ("villageCamera", villageCamera), ("villageDoor", village.transform.Find("ShopDoor")), ("morningSpot", counter.transform));
         LinkAll(trip, "shopDoors", right, left);
+        LinkAll(trip, "itemShops", Object.FindObjectsByType<ItemShop>(FindObjectsSortMode.None));
         LinkAll(trip, "shopScreens", ScreenOf<GuestSignView>(), ScreenOf<ShopDoorButton>());
 
         var talkView = View<VillageTalkView>(hud.transform, false);
         string art = AssetDatabase.FindAssets("t:UiArt").Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault();
         Link(talkView, ("talk", talk), ("view", villageCamera), ("font", font), ("art", AssetDatabase.LoadAssetAtPath<UiArt>(art)));
         var tripView = View<VillageTripView>(hud.transform, true);
-        Link(tripView, ("trip", trip), ("run", run), ("stockPanel", stockPanel), ("itemPanel", itemPanel), ("font", font));
+        Link(tripView, ("trip", trip), ("run", run), ("stockPanel", stockPanel), ("font", font));
+        LinkAll(tripView, "itemPanels", Object.FindObjectsByType<ItemShopView>(FindObjectsSortMode.None));
 
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[마을] 씬에 넣었습니다. 씬을 저장하세요.");
@@ -338,6 +343,8 @@ public static class VillageSetup
         Solid("Prop_FlowerCart", 7.4f, -2.9f, 2.6f, 1f, -0.63f, 0.63f, -0.26f);
         Solid("Prop_MarketRug", 8.7f, 0.55f, 2.04f, 0.5f, -0.57f, 0.57f);   // VillagerWares가 켜고 끈다
 
+        BuildCarpenter(parent);
+
         // 모두 보이지 않는 벽의 바깥이라 충돌체가 없다
         Dictionary<string, Mesh> forest = AssetDatabase.LoadAllAssetsAtPath(ForestFolder + "/Env_Forest.fbx").OfType<Mesh>().ToDictionary(mesh => mesh.name);
         Material bark = AssetDatabase.LoadAssetAtPath<Material>(ForestFolder + "/Materials/M_Forest_Bark0.mat"),
@@ -408,6 +415,24 @@ public static class VillageSetup
             var box = NewObject(name, parent).AddComponent<BoxCollider>();
             box.transform.localPosition = new Vector3(x, 2f, z);
             box.size = new Vector3(wide, 4f, deep);
+        }
+    }
+
+    // TODO(임시): 진짜 목공대와 비버 목수가 들어올 때까지 가게의 탁자, 장작 받침, 두더지 손님을 빌린다. 물건을 파는 자리는 Shop/CarpenterShop
+    private static void BuildCarpenter(Transform scenery)
+    {
+        Transform carpenter = Group(scenery, "Temp_Carpenter");
+        carpenter.localPosition = CarpenterAt;
+        Piece("Temp_Bench", ShopArtFolder + "/Prop_GuestTable.fbx", Vector3.zero).AddComponent<BoxCollider>();   // 충돌체는 모델의 크기를 따른다
+        Piece("Temp_ChopBlock", ShopArtFolder + "/Prop_ChopBlock.fbx", new Vector3(1.25f, 0f, 1.1f)).AddComponent<BoxCollider>();
+        Piece("Temp_Mole", "Assets/_Project/Art/Characters/Guests/Guest_Mole.prefab", new Vector3(0f, 0.05f, 1.35f)).transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+
+        GameObject Piece(string name, string path, Vector3 at)
+        {
+            var piece = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), carpenter);
+            piece.name = name;
+            piece.transform.localPosition = at;
+            return piece;
         }
     }
 

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 public class ShopProgress
 {
     private const int OldMoneyPerBronze = 10;   // 저장 버전 3까지의 돈
+    private static readonly string[] OldTables = { "table_3", "table_4", "table_5", "table_6" };   // 저장 버전 5까지는 탁자 6개가 처음부터 있었다
 
     private readonly List<string> ownedItems = new List<string>();
     private readonly List<string> knownOrders = new List<string>();
@@ -35,6 +36,8 @@ public class ShopProgress
         Money = data.version < 4 ? data.money / OldMoneyPerBronze : data.money;
         TotalEarned = data.version < 5 ? Money : data.totalEarned;   // 옛 저장에는 적혀 있지 않아 가진 돈으로 어림한다
         ownedItems.AddRange(data.ownedItems);
+        if (data.version < 6)
+            ownedItems.AddRange(OldTables);
         knownOrders.AddRange(data.knownOrders);
         Stock = new LunchStock(data.stock);
     }

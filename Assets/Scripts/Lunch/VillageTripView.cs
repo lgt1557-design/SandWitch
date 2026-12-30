@@ -9,7 +9,7 @@ public class VillageTripView : MonoBehaviour
     [SerializeField] private VillageTrip trip;
     [SerializeField] private LunchRun run;
     [SerializeField] private StockDeskView stockPanel;
-    [SerializeField] private ItemShopView itemPanel;
+    [SerializeField] private ItemShopView[] itemPanels = new ItemShopView[0];
     [Tooltip("가게의 구역 카메라. 비어 있으면 가게에서는 늘 손님이 보인다")]
     [SerializeField] private AreaCamera areas;
     [SerializeField] private Font font;
@@ -53,18 +53,20 @@ public class VillageTripView : MonoBehaviour
         black.enabled = trip.Darkness > 0f;
         black.color = new Color(0f, 0f, 0f, trip.Darkness);
 
-        Transform spot = trip.DoorHere != null ? trip.DoorHere : itemPanel.HintSpot;
+        Transform spot = trip.DoorHere != null ? trip.DoorHere : itemPanels.Select(panel => panel.HintSpot).FirstOrDefault(at => at != null);
         hint.enabled = spot != null;
         if (hint.enabled)
         {
             hint.text = GameText.Get(trip.DoorHere == null ? "shop.look" : trip.IsOut ? "town.go_shop" : "town.go_out");
-            hint.rectTransform.position = (Vector2)trip.View.WorldToScreenPoint(spot.position + Vector3.up * hintHeight);
+            Vector2 at = trip.View.WorldToScreenPoint(spot.position + Vector3.up * hintHeight);
+            float half = (hint.preferredWidth / 2f + edge) * hint.canvas.scaleFactor;
+            hint.rectTransform.position = new Vector2(Mathf.Clamp(at.x, half, Screen.width - half), at.y);   // 화면 끝의 자리에서도 글이 잘리지 않게
         }
 
         waitingBox.gameObject.SetActive(run.IsOpen && (trip.IsOut || areas != null && areas.HidesGuests));
         if (!waitingBox.gameObject.activeSelf)
             return;
-        waitingBox.anchoredPosition = waitingAt + (trip.IsOut ? Vector2.zero : besideDoorButton) + Vector2.right * Mathf.Max(stockPanel.Reach, itemPanel.Reach);
+        waitingBox.anchoredPosition = waitingAt + (trip.IsOut ? Vector2.zero : besideDoorButton) + Vector2.right * itemPanels.Select(panel => panel.Reach).Append(stockPanel.Reach).Max();
         waiting.text = GameText.Get("town.waiting", run.Guests.Waiting.Count + run.Guests.Ready.Count);
         waiting.color = run.Guests.Waiting.Any(guest => guest.Patience < run.UrgentPatience) ? urgentColor : inkColor;
     }

@@ -4,7 +4,7 @@ using UnityEngine;
 public class LunchSounds : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
-    [SerializeField] private ItemShop itemShop;
+    [SerializeField] private ItemShop[] itemShops = new ItemShop[0];
     [SerializeField] private ReceiptView receipt;
 
     [Header("돈을 받음: 팁이 클수록 동전이 겹친다 (최대 3번, 사용자가 정함 2026-12-29)")]
@@ -68,8 +68,11 @@ public class LunchSounds : MonoBehaviour
         run.Paid += OnPaid;
         receipt.LinePrinted += OnLine;
         receipt.CountStarted += OnCount;
-        itemShop.Bought += OnBought;
-        itemShop.Refused += OnRefused;
+        foreach (ItemShop shop in itemShops)
+        {
+            shop.Bought += OnBought;
+            shop.Refused += OnRefused;
+        }
     }
 
     private void OnDestroy()
@@ -81,10 +84,12 @@ public class LunchSounds : MonoBehaviour
             receipt.LinePrinted -= OnLine;
             receipt.CountStarted -= OnCount;
         }
-        if (itemShop != null)
+        foreach (ItemShop shop in itemShops)
         {
-            itemShop.Bought -= OnBought;
-            itemShop.Refused -= OnRefused;
+            if (shop == null)
+                continue;
+            shop.Bought -= OnBought;
+            shop.Refused -= OnRefused;
         }
     }
 

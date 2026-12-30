@@ -6,7 +6,7 @@ using System.Collections.Generic;
 [Serializable]
 public class ShopSaveData
 {
-    public const int CurrentVersion = 5;   // 2: 이웃 손님(없앰), 3: 재료, 4: 시계와 브론즈 단위의 돈, 5: 번 돈의 합과 알려 준 주문
+    public const int CurrentVersion = 6;   // 2: 이웃 손님(없앰), 3: 재료, 4: 시계와 브론즈 단위의 돈, 5: 번 돈의 합과 알려 준 주문, 6: 사는 탁자(ownedItems)
 
     // version과 day에는 기본값을 주지 않는다. 0이면 칸이 빠진 파일이라는 뜻이다.
     public int version;

@@ -22,8 +22,8 @@ public class ShopDay : MonoBehaviour, IVillageClock
     [SerializeField, Min(0)] private int loadRetries = 4;           // TODO(임시)
     [SerializeField, Min(0f)] private float retrySeconds = 0.2f;    // TODO(임시)
 
-    [Tooltip("마을에서 파는 물건(ItemShop). 앞에 있는 것부터 산다")]
-    [SerializeField] private List<ShopItem> items = new List<ShopItem>();
+    [Tooltip("가게에 두는 물건을 파는 곳들(마르타, 목수). 무엇을 파는지는 ItemShop에 있다")]
+    [SerializeField] private ItemShop[] itemShops = Array.Empty<ItemShop>();
 
     [Header("새 주문의 안내")]
     [Tooltip("안내가 나온 뒤 이만큼은 Enter를 듣지 않는다. 읽기 전에 넘기지 않게")]
@@ -42,9 +42,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
     public OrderUnlock Guiding => guides.Count > 0 ? guides.Peek() : null;   // 지금 방법을 알려 주는 주문
     public int GuidesLeft => guides.Count;
     public bool CanGoOn => (IsSettling || Guiding != null) && Time.time >= readyAt;
-    public IReadOnlyList<ShopItem> Items => items;
-    public ShopItem NextToBuy => items.Find(item => !Progress.Owns(item.Id));   // 다 샀으면 null
-    public bool IsInUse(ShopItem item) => inUse.Contains(item);
+    public bool IsInUse(ShopItem item) => inUse.Contains(item);   // 산 날에는 아직 거짓이다
     public bool CanSave { get; private set; } = true;   // 거짓이면 켤 때 저장을 열지 못해서, 끌 때까지 아무것도 저장하지 않는다
     public bool SaveFailed { get; private set; }
     public string LoadNotice { get; private set; } = "";   // 저장을 읽다가 알릴 일의 번역표 이름. 없으면 빈 글
@@ -91,8 +89,8 @@ public class ShopDay : MonoBehaviour, IVillageClock
 
     private void StartDay()
     {
-        inUse = items.Where(item => Progress.Owns(item.Id)).ToList();
-        run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip), run.Rules.UnlockedBy(Progress.TotalEarned).ToList());
+        inUse = itemShops.SelectMany(shop => shop.Items).Where(item => Progress.Owns(item.Id)).ToList();
+        run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip), run.Rules.FirstTables + inUse.Sum(item => item.Tables), run.Rules.UnlockedBy(Progress.TotalEarned).ToList());
     }
 
     // 가게를 연다. 처음 들어오는 주문이 있으면 방법부터 알려 준다.

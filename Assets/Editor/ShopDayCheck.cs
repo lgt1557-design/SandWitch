@@ -49,6 +49,17 @@ public static class ShopDayCheck
         earner.TrySpend(300);
         Expect(earner.Money == 200 && earner.TotalEarned == 500, "돈을 써도 번 돈의 합은 줄지 않는다");
 
+        // 탁자: 처음 2개에서 하나씩 사서 매장의 자리를 모두 채운다
+        ShopItem[] tables = AssetDatabase.FindAssets("t:ShopItem").Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<ShopItem>).Where(item => item.Tables > 0).ToArray();
+        var newShop = new ShopProgress(0);
+        Expect(!tables.Any(item => newShop.Owns(item.Id)) && rules.FirstTables == 2, "새 가게는 탁자 2개로 시작한다");
+        Expect(rules.FirstTables + tables.Sum(item => item.Tables) == rules.MaxGuests, "탁자를 다 사면 손님이 가장 많이 온다");
+        var oldShop = new ShopProgress(new ShopSaveData { version = 5, day = 3 });
+        Expect(tables.All(item => oldShop.Owns(item.Id)), "탁자를 팔기 전의 저장은 탁자가 모두 있다");
+        Expect(!new ShopProgress(newShop.ToSaveData()).OwnedItems.Any(), "새 저장을 다시 읽어도 사지 않은 탁자는 생기지 않는다");
+        foreach (ShopItem item in tables)
+            Expect(item.Name != $"shop.item.{item.Id}.name" && item.Description != $"shop.item.{item.Id}.text", $"{item.Id}의 이름과 설명이 있다");
+
         string folder = Path.Combine(Path.GetTempPath(), "ShopDayCheck-" + Guid.NewGuid().ToString("N"));
         try
         {

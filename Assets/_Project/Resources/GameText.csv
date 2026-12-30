@@ -450,6 +450,18 @@ todo.sign.sleep,"하루 끝, 잠자기\n새벽 3시를 넘기면 늦잠","End of
 shop.buy,<b>Space</b>를 눌러 사기,Press <b>Space</b> to buy
 shop.short,{0} 더 모으면 살 수 있어요,{0} more to go
 shop.bought,샀어요! 내일부터 써요,Yours! Ready tomorrow
+shop.using,가게에서 쓰고 있어요,In use at your shop
+shop.coming,자고 나면 놓여요: {0}개,Ready after you sleep: {0}
+shop.carpenter.title,목수,Carpenter
+shop.carpenter.subtitle,가게에 놓는 가구,Furniture for your shop
+shop.item.table_3.name,세 번째 탁자,Third table
+shop.item.table_3.text,손님이 한 명 더 앉아요,Seats one more guest
+shop.item.table_4.name,네 번째 탁자,Fourth table
+shop.item.table_4.text,손님이 한 명 더 앉아요,Seats one more guest
+shop.item.table_5.name,다섯 번째 탁자,Fifth table
+shop.item.table_5.text,손님이 한 명 더 앉아요,Seats one more guest
+shop.item.table_6.name,여섯 번째 탁자,Sixth table
+shop.item.table_6.text,손님이 한 명 더 앉아요,Seats one more guest
 shop.item.tip_jar.name,팁 항아리,Tip jar
 shop.item.tip_jar.text,빨리 준 팁이 두 배,Doubles tips for speed
 town.talk_hint,<b>E</b>를 눌러 {0}에게 말 걸기,Press <b>E</b> to talk to {0}

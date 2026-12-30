@@ -2,23 +2,26 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 진열대의 물건 앞에서 E를 누르면 왼쪽에서 밀려 나오는 판. 물건 하나와 값, 모자란 돈을 보여 주고, 다음 물건 자리는 "?"로 둔다.
-// 진열대에 놓인 물건도 팔릴 때까지만 보인다. 보여 주기만 하고 사는 일은 ItemShop이 한다. (시안 Docs/UI/항아리상점_시안.html B)
+// 물건을 파는 자리 앞에서 E를 누르면 왼쪽에서 밀려 나오는 판. 물건 하나와 값, 모자란 돈을 보여 주고, 다음 물건 자리는 "?"로 둔다. 파는 자리마다 하나씩 있다.
+// 자리에 놓인 물건도 팔릴 때까지만 보인다. 보여 주기만 하고 사는 일은 ItemShop이 한다. (시안 Docs/UI/항아리상점_시안.html B)
 public class ItemShopView : MonoBehaviour
 {
     [SerializeField] private ItemShop shop;
     [SerializeField] private ShopDay day;
     [SerializeField] private Font font;
     [SerializeField] private UiArt art;
-    [Tooltip("진열대에 놓인 물건의 모형. 사면 사라진다")]
+    [Tooltip("자리에 놓인 물건의 모형. 사면 사라진다. 없으면 비워 둔다")]
     [SerializeField] private GameObject onShelf;
+    [Tooltip("판의 제목과 그 아래 줄의 번역표 이름")]
+    [SerializeField] private string titleId = "shop.title";
+    [SerializeField] private string subtitleId = "shop.subtitle";
 
     [Header("모양 (판 가운데가 0. 재료 판과 같은 크기와 색)")]
     [SerializeField] private Vector2 panelSize = new Vector2(495f, 1080f);     // TODO(임시)
     [SerializeField, Min(0.01f)] private float slideSeconds = 0.22f;           // TODO(임시)
     [SerializeField] private Vector2 noteSize = new Vector2(440f, 650f);       // TODO(임시)
     [SerializeField] private Vector2 pictureSize = new Vector2(175f, 210f);    // TODO(임시)
-    [Tooltip("다음 물건 자리의 수와 크기, 사이")]
+    [Tooltip("다음 물건 자리의 수와 크기, 사이. 0이면 자리 대신 내일 놓일 물건의 수를 적는다")]
     [SerializeField, Min(0)] private int nextSlots = 3;
     [SerializeField, Min(1f)] private float slotSize = 134f;                   // TODO(임시)
     [SerializeField, Min(1f)] private float slotStep = 149f;                   // TODO(임시)
@@ -89,7 +92,8 @@ public class ItemShopView : MonoBehaviour
 
     private void LateUpdate()
     {
-        onShelf.SetActive(day.NextToBuy != null);
+        if (onShelf != null)
+            onShelf.SetActive(shop.NextToBuy != null);
         slid = Mathf.MoveTowards(slid, shop.IsOpen ? 1f : 0f, Time.deltaTime / slideSeconds);
         panel.gameObject.SetActive(slid > 0f);
         Reach = (1f - (1f - slid) * (1f - slid)) * panelSize.x;
@@ -100,23 +104,23 @@ public class ItemShopView : MonoBehaviour
 
     private void Refresh()
     {
-        ShopItem item = day.NextToBuy ?? day.Items[day.Items.Count - 1];   // 다 샀으면 마지막에 산 것이 남아 있다
+        ShopItem item = shop.NextToBuy ?? shop.Items[shop.Items.Count - 1];   // 다 샀으면 마지막에 산 것이 남아 있다
         bool owned = day.Progress.Owns(item.Id);
         int more = item.Price - day.Progress.Money;
-        title.text = GameText.Get("shop.title");
-        subtitle.text = GameText.Get("shop.subtitle");
+        title.text = GameText.Get(titleId);
+        subtitle.text = GameText.Get(subtitleId);
         money.Show(day.Progress.Money, GameText.Get("shop.receipt.money") + "  {0}");
         picture.sprite = item.Picture;
         itemName.text = item.Name;
         description.text = item.Description;
         price.Show(item.Price);
-        state.text = owned ? GameText.Get("shop.bought") : more <= 0 ? GameText.Get("shop.buy") : "";
+        state.text = owned ? GameText.Get(day.IsInUse(item) ? "shop.using" : "shop.bought") : more <= 0 ? GameText.Get("shop.buy") : "";
         state.color = owned ? boughtColor : inkColor;
         missing.gameObject.SetActive(!owned && more > 0);
         if (missing.gameObject.activeSelf)
             missing.Show(more, GameText.Get("shop.short"));
         warning.text = day.SaveFailed ? GameText.Get("shop.save.failed") : "";
-        nextTitle.text = GameText.Get("shop.later");
+        nextTitle.text = nextSlots > 0 ? GameText.Get("shop.later") : shop.ComingCount > 0 ? GameText.Get("shop.coming", shop.ComingCount) : "";
     }
 
     private void OnBought()
