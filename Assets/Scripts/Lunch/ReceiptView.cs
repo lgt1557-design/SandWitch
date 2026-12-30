@@ -1,19 +1,23 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
 // 하루의 정산. 영수증에 줄이 하나씩 찍히고 마지막에 오늘 번 돈이 차오른다. 보여 주기만 한다. (시안 Docs/UI/정산_시안.html 1번)
 // 숫자는 장부(LunchLedger)와 가게의 진행(ShopProgress)에서 읽는다. 위에서부터 더하고 빼면 오늘 번 돈이 된다.
+// 돈 아래에 오늘 쌓은 평판과 오늘 열린 것을 덧붙인다. (시안 Docs/UI/평판_시안.html 1번)
 public class ReceiptView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
     [SerializeField] private ShopDay day;
     [SerializeField] private UiArt art;
     [SerializeField] private Font font;
+    [SerializeField] private BinFoodLook foodLook;   // 재료의 그림
 
     [Header("모양")]
-    [SerializeField] private Vector2 paperSize = new Vector2(740f, 880f);     // TODO(임시)
+    [SerializeField] private Vector2 paperSize = new Vector2(740f, 1000f);     // TODO(임시)
     [SerializeField, Min(1f)] private float lineWidth = 560f;                 // TODO(임시)
     [SerializeField, Min(1f)] private float lineHeight = 66f;                 // TODO(임시)
     [SerializeField] private Color shadeColor = new Color(0.12f, 0.07f, 0.03f, 0.5f);
@@ -28,6 +32,8 @@ public class ReceiptView : MonoBehaviour
     [SerializeField, Min(0.01f)] private float comeSeconds = 0.3f;            // TODO(임시)
     [SerializeField, Min(0.01f)] private float lineSeconds = 0.14f;           // TODO(임시)
     [SerializeField, Min(0.01f)] private float countSeconds = 0.5f;           // TODO(임시)
+    [Tooltip("평판의 막대가 차는 시간. 줄을 다 찍은 뒤에도 이어서 차므로 위의 합에 넣지 않는다")]
+    [SerializeField, Min(0.01f)] private float barSeconds = 0.4f;             // TODO(임시)
 
     public event Action LinePrinted;
     public event Action<float> CountStarted;   // 오늘 번 돈이 차오르기 시작한다. 다 찰 때까지 걸리는 시간(초)
@@ -100,10 +106,50 @@ public class ReceiptView : MonoBehaviour
         nextY -= 42f;
         CoinText earned = Line(GameText.Get("shop.receipt.earned"), 0, 54, inkColor);
         printing.AppendCallback(() => CountStarted?.Invoke(countSeconds))
-                .Append(DOVirtual.Int(0, ledger.Earned, countSeconds, value => earned.Show(value)).SetEase(Ease.OutCubic))
-                .Append(earned.transform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 1, 0f));
+                .Append(DOVirtual.Int(0, ledger.Earned, countSeconds, value => earned.Show(value)).SetEase(Ease.OutCubic));
+        float countedAt = printing.Duration(false);
         nextY -= 10f;
         Line(GameText.Get("shop.receipt.money"), day.Progress.Money, 34, dimColor);
+        PrintReputation(ledger.Reputation);
+        printing.Insert(countedAt, earned.transform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 1, 0f));
+    }
+
+    // 오늘 쌓은 평판과 막대, 오늘 열린 것.
+    private void PrintReputation(int gained)
+    {
+        int now = day.Progress.Reputation;
+        nextY -= 10f;
+        RectTransform row = NewRow("Reputation");
+        UiArt.NewPicture(row, "Star", new Vector2(-lineWidth / 2f + 21f, 0f), Vector2.one * 44f, art.Star);
+        NewText(row, "Label", new Vector2(56f, 0f), 36, tipColor, TextAnchor.MiddleLeft).text = GameText.Get("shop.receipt.reputation", gained);
+        RoundBar bar = RoundBar.Create(row, "Bar", new Vector2(lineWidth / 2f - 125f, 0f), new Vector2(250f, 32f), 5f, inkColor);
+        float barAt = printing.Duration(false);
+
+        List<ShopStep> opened = run.Rules.StepsBetween(now - gained, now).ToList();
+        if (opened.Count > 0)
+        {
+            nextY += 8f;
+            RectTransform news = NewRow("Opened");
+            NewText(news, "Label", Vector2.zero, 29, dimColor, TextAnchor.MiddleLeft).text = GameText.Get("shop.receipt.opened");
+            Text names = NewText(news, "Names", new Vector2(95f, 0f), 29, inkColor, TextAnchor.MiddleRight);
+            names.rectTransform.sizeDelta = new Vector2(lineWidth - 190f, 44f);
+            names.text = string.Join(", ", opened.Select(step => step.Title));
+            names.Shrink(16);
+            if (opened.Count == 1 && opened[0].Menus.Count == 1)   // 메뉴 하나면 그 재료의 그림을 이름 앞에 붙인다
+                UiArt.NewPicture(news, "Icon", new Vector2(lineWidth / 2f - names.preferredWidth - 32f, 0f), Vector2.one * 46f, foodLook.Find(opened[0].Menus[0].MainIngredient)?.icon);
+        }
+        printing.Insert(barAt, DOTween.To(() => bar.Value, value => bar.Value = value, run.Rules.StepPart(now), barSeconds).SetEase(Ease.OutCubic));
+    }
+
+    // 돈이 아닌 줄의 자리. 차례가 되면 나온다.
+    private RectTransform NewRow(string rowName)
+    {
+        var row = (RectTransform)new GameObject(rowName, typeof(RectTransform)).transform;
+        row.SetParent(lines, false);
+        row.anchoredPosition = new Vector2(0f, nextY);
+        nextY -= lineHeight;
+        ShowInTurn(row.gameObject);
+        return row;
     }
 
     // 한 줄을 찍는다. 오른쪽의 돈을 돌려준다. format: 돈의 앞뒤에 붙는 말 (CoinText)
@@ -118,15 +164,20 @@ public class ReceiptView : MonoBehaviour
         rect.anchoredPosition = new Vector2(lineWidth / 2f, nextY);
         nextY -= lineHeight;
 
-        left.gameObject.SetActive(false);
-        right.gameObject.SetActive(false);
+        ShowInTurn(left.gameObject, right.gameObject);
+        return right;
+    }
+
+    private void ShowInTurn(params GameObject[] parts)
+    {
+        foreach (GameObject part in parts)
+            part.SetActive(false);
         printing.AppendInterval(lineSeconds).AppendCallback(() =>
         {
-            left.gameObject.SetActive(true);
-            right.gameObject.SetActive(true);
+            foreach (GameObject part in parts)
+                part.SetActive(true);
             LinePrinted?.Invoke();
         });
-        return right;
     }
 
     private Text NewText(Transform parent, string textName, Vector2 at, int fontSize, Color color, TextAnchor alignment) =>

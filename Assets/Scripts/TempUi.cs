@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public static class TempUi
 {
     private static Sprite circle;
+    private static Sprite rounded;
 
     // 흰 동그라미. 색과 크기는 Image가 정한다. 처음 쓸 때 한 번만 그린다.
     public static Sprite Circle
@@ -36,6 +37,28 @@ public static class TempUi
         image.color = color;
         image.raycastTarget = false;
         return image;
+    }
+
+    // 모서리가 둥근 네모. radius가 높이의 절반이면 알약 모양이 된다.
+    public static Image CreateRounded(Transform parent, string name, Vector2 position, Vector2 size, float radius, Color color)
+    {
+        Texture2D tex = Circle.texture;
+        if (rounded == null)
+            rounded = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, Vector4.one * (tex.width / 2f - 1f));
+        Image image = CreateImage(parent, name, position, size, color);
+        image.sprite = rounded;
+        image.type = Image.Type.Sliced;
+        image.pixelsPerUnitMultiplier = tex.width / 2f / Mathf.Max(1f, radius);
+        return image;
+    }
+
+    // 글이 칸보다 길면 smallest까지 글자를 줄여 한 줄에 넣는다.
+    public static void Shrink(this Text text, int smallest)
+    {
+        text.resizeTextForBestFit = true;
+        text.resizeTextMaxSize = text.fontSize;
+        text.resizeTextMinSize = smallest;
+        text.verticalOverflow = VerticalWrapMode.Truncate;
     }
 
     public static Text CreateText(Transform parent, string name, Vector2 position, Vector2 size, int fontSize, TextAnchor alignment)

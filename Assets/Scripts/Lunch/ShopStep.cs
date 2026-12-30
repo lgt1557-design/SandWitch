@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // 평판이 얼마가 되면 무엇이 새로 열리는가. 메뉴를 열거나 주문의 종류를 연다. 한 줄로 차례차례 열린다. (Docs/가게_초안.md 9장)
@@ -24,4 +25,5 @@ public class ShopStep
     public bool IsOrder => menus.Count == 0;
     public int Stage => stage;
     public string Demo => demo;
+    public string Title => IsOrder ? GameText.Get($"shop.order.{id}.title") : string.Join(", ", menus.Select(menu => GameText.Name(menu.DisplayName)));   // 화면에 나오는 이름
 }

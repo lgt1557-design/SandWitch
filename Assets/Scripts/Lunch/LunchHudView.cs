@@ -36,7 +36,6 @@ public class LunchHudView : MonoBehaviour
     private Text clock;
     private CoinText money;
     private Text notice;
-    private Text reputation;   // TODO(임시): 게이지로 바꾼다
 
     private void Awake()
     {
@@ -44,8 +43,6 @@ public class LunchHudView : MonoBehaviour
         TempUi.CreateImage(box, "Paper", Vector2.zero, size, paperColor);
         clock = TempUi.CreateText(box, "Clock", new Vector2(-size.x / 4f, 0f), new Vector2(size.x / 2f, size.y), 42, TextAnchor.MiddleCenter, font, inkColor);
         money = CoinText.Create(box, "Money", new Vector2(size.x / 4f - 8f, 0f), new Vector2(size.x / 2f, size.y), moneyFontSize, 0.5f, font, moneyColor, art);
-        reputation = TempUi.CreateText(box, "Reputation", new Vector2(-size.x / 2f - 170f, 0f), new Vector2(300f, size.y), 30, TextAnchor.MiddleRight, font, paperColor);
-        Rim(reputation, inkColor);
         notice = TempUi.CreateText(transform, "Notice", new Vector2(0f, 500f), new Vector2(1500f, 60f), 32, TextAnchor.MiddleCenter, font, paperColor);
         Rim(notice, inkColor);
     }
@@ -69,8 +66,6 @@ public class LunchHudView : MonoBehaviour
         clock.text = closing ? GameText.Get("shop.closed") : $"{minute / 60 % 24}:{minute % 60:00}";
         clock.color = closing || minute >= lateHour * 60 ? lateColor : inkColor;
         money.Show(day.Progress.Money);
-        ShopStep next = run.Rules.NextStep(day.Progress.Reputation);
-        reputation.text = next != null ? GameText.Get("shop.reputation", day.Progress.Reputation, next.Reputation) : GameText.Get("shop.reputation.full", day.Progress.Reputation);
         bool showNotice = day.LoadNotice != "" && (!day.CanSave || Time.timeSinceLevelLoad < noticeSeconds);
         notice.text = Time.time < day.OversleptAt + noticeSeconds ? GameText.Get("shop.overslept")
             : showNotice ? GameText.Get(day.LoadNotice) : "";

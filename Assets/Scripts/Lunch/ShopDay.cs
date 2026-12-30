@@ -162,7 +162,9 @@ public class ShopDay : MonoBehaviour, IVillageClock
         Progress.Earn(paid);
         if (guest.IsBread)
             return;
-        Progress.GainReputation(run.Rules.ReputationFor(guest.Right));
+        int gained = run.Rules.ReputationFor(guest.Right);
+        Progress.GainReputation(gained);
+        run.Ledger.AddReputation(gained);
         OpenGoods open = run.Rules.GoodsAt(Progress.Reputation);
         if (open.StepCount > run.Open.StepCount)
             run.SetOpen(open);

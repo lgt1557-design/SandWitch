@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>평판 시안</title><style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,%%FONT%%)}
+:root{--ink:#3d2814;--paper:#fff1cf;--gold:#e9a92c;--deep:#b87a10;--dim:#80663f}
+*{box-sizing:border-box}body{margin:0;background:#2b2320;color:#f4e9d2;font-family:Jua,sans-serif;padding:24px}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:24px;margin:40px 0 4px}p{margin:0 0 10px;color:#d5c6aa;font-size:17px;line-height:1.5;max-width:1240px}
+button{font:18px Jua;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:9px;padding:7px 16px;margin:0 8px 10px 0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold)}
+.fit{width:1248px;height:702px;overflow:hidden;border-radius:8px;margin-bottom:12px}
+.s{position:relative;width:1920px;height:1080px;transform:scale(.65);transform-origin:0 0;background:url(data:image/jpeg;base64,%%BG%%);overflow:hidden;color:var(--ink)}
+.a{position:absolute}.star{display:block}.tuna{background:url(data:image/png;base64,%%TUNA%%) center/contain no-repeat}
+.bar{position:absolute;background:#5a3820;border:5px solid var(--ink);overflow:hidden}.fill{height:100%;background:var(--gold);width:0;transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.rim{color:var(--paper);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+.pop{animation:pop .3s}@keyframes pop{40%{transform:scale(1.22)}}
+.msg{position:absolute;pointer-events:none}.msg b{font-weight:400;display:block}
+.down{transform:translateY(-190px);transition:transform .35s cubic-bezier(.2,.9,.3,1.15)}.down.on{transform:none}
+.slide{transform:translateX(700px);transition:transform .35s cubic-bezier(.2,.9,.3,1)}.slide.on{transform:none}
+.fade{opacity:0;transform:translateY(24px);transition:.3s}.fade.on{opacity:1;transform:none}
+.box{background:var(--paper);border:6px solid var(--ink)}
+.sh{position:absolute;inset:0;background:rgba(31,18,8,.5);display:none}.sh.on{display:block}
+.rc{position:absolute;left:590px;width:740px;background:url(data:image/png;base64,%%WIDE%%) center/100% 100%;padding:66px 90px 0}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:36px;height:62px}.row.g{color:var(--deep)}
+.c{display:inline-block;width:.85em;height:.85em;margin:0 .22em 0 .08em;vertical-align:-.08em;background:center/contain no-repeat}.c.v{background-image:url(data:image/png;base64,%%SILVER%%)}.c.b{background-image:url(data:image/png;base64,%%BRONZE%%);margin-right:0}
+.key{background:var(--ink);color:var(--paper);border-radius:8px;padding:3px 15px;margin-right:9px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<h1>평판: 게이지, 단계 알림, 정산의 한 줄</h1>
+<p>세 벌입니다. 벌끼리 섞어도 됩니다(예: 게이지는 1번, 알림은 2번). "샌드위치 주기"를 누르면 평판이 10 오르고, 몇 번 누르면 새 메뉴나 새 주문이 열립니다. 알림은 3초쯤 있다가 저절로 사라지고, 눌러야 할 것은 없습니다.</p>
+<main></main>
+<script>
+const star=(s,c='#e9a92c')=>`<svg class="star" width="${s}" height="${s}" viewBox="0 0 40 40"><path d="M20 3l5.2 10.8 11.8 1.6-8.6 8.2 2.1 11.8L20 29.7 9.5 35.4l2.1-11.8L3 15.4l11.8-1.6z" fill="${c}" stroke="#3d2814" stroke-width="3.4" stroke-linejoin="round"/></svg>`;
+const money=(s,b)=>`<span>${s}<i class="c v"></i>${b}<i class="c b"></i></span>`;
+const steps=[[0],[100,'새 메뉴! 참치 샌드위치','고기 상점에 참치가 나왔어요',1],[250,'새 주문! 섞인 순서','내일부터 들어와요',0]];
+const rows=`<div style="text-align:center;font-size:52px;margin-bottom:30px">1일째 영업 끝</div><div class="row"><span>들어온 주문 16개</span>${money(11,40)}</div><div class="row" style="color:var(--dim)"><span>놓친 손님 0명</span><span>0<i class="c b"></i></span></div><div class="row g"><span>빨리 준 팁</span><span>+${money(1,85)}</span></div><div style="border-top:4px solid var(--dim);margin:12px 0 14px"></div><div class="row" style="font-size:52px"><span>오늘 번 돈</span>${money(13,25)}</div><div class="row" style="font-size:33px;color:var(--dim)"><span>가진 돈</span>${money(13,25)}</div>`;
+const next=`<div style="text-align:center;font-size:32px"><span class="key">Enter</span>다음</div>`;
+const sets=[
+{t:'1. 별과 막대 (추천)',p:'게이지: 시계 왼쪽의 막대가 차고, 끝에 <b>다음에 나올 것</b>의 그림이 보입니다. 숫자는 없습니다. 알림: 위 가운데에 종이쪽이 내려옵니다. 정산: 막대 한 줄과 오늘 열린 것.<br>장점: 다음에 무엇이 나올지 궁금해집니다. 숫자를 읽지 않아도 얼마나 남았는지 보입니다. 단점: 정확한 숫자는 정산에서만 봅니다.',
+ g:`<div class="a" style="left:1200px;top:52px;width:320px;height:66px"><div class="bar" style="left:34px;top:16px;width:236px;height:34px;border-radius:17px"><div class="fill"></div></div><div class="a st" style="left:0;top:0">${star(66)}</div><div class="a box nx" style="right:0;top:0;width:66px;height:66px;border-width:5px;border-radius:50%"></div></div>`,
+ m:`<div class="msg down box" style="left:808px;top:34px;width:384px;height:96px;border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 12px"><div class="ic" style="width:62px;height:62px;flex:none"></div><div><b class="m1" style="font-size:27px;white-space:nowrap"></b><b class="m2" style="font-size:21px;color:var(--dim)"></b></div></div>`,
+ r:`<div class="rc" style="top:100px;height:850px">${rows}<div class="row" style="margin-top:16px"><span style="display:flex;gap:10px;align-items:center">${star(42)}평판 <span style="color:var(--deep)">+160</span></span><span style="position:relative;width:250px;height:32px"><span class="bar" style="inset:0;border-radius:16px"><span class="fill" style="display:block;width:40%"></span></span></span></div><div class="row" style="font-size:29px;height:48px;color:var(--dim)"><span>오늘 열린 것</span><span style="display:flex;align-items:center;gap:8px;color:var(--ink)"><i class="tuna" style="width:46px;height:46px"></i>참치 샌드위치</span></div><div style="height:26px"></div>${next}</div>`},
+{t:'2. 시계 상자 안의 한 줄',p:'게이지: 시계와 돈 상자를 한 줄 늘려 그 안에 넣습니다(할 일 종이는 조금 내려갑니다). 알림: 상자 아래에서 쪽지가 오른쪽에서 미끄러져 나와 할 일 종이를 잠깐 덮습니다. 정산: 숫자 한 줄.<br>장점: 정보가 한 상자에 모여 가게를 가장 덜 가립니다. 단점: 작아서 차오르는 맛이 약하고, 알림이 구석이라 만드는 중에는 놓치기 쉽습니다.',
+ g:`<div class="a box" style="left:1534px;top:118px;width:342px;height:58px;border-top:0"><div class="a st" style="left:8px;top:5px">${star(42)}</div><div class="bar" style="left:58px;top:14px;width:128px;height:24px;border-width:4px"><div class="fill"></div></div><div class="a n" style="right:12px;top:10px;font-size:25px"></div></div>`,
+ m:`<div class="msg slide box" style="left:1392px;top:190px;width:484px;height:120px;display:flex;align-items:center;gap:14px;padding:0 18px;border-left:14px solid var(--gold)"><div class="ic" style="width:70px;height:70px;flex:none"></div><div><b class="m1" style="font-size:32px"></b><b class="m2" style="font-size:23px;color:var(--dim)"></b></div></div>`,
+ r:`<div class="rc" style="top:110px;height:800px">${rows}<div class="row" style="font-size:33px;color:var(--deep)"><span>평판</span><span>+160 &nbsp;(160 / 250)</span></div><div style="height:26px"></div>${next}</div>`},
+{t:'3. 둥근 별 메달',p:'게이지: 별 둘레의 고리가 찹니다. 가운데 아래에 지금까지의 평판이 숫자로 보입니다. 알림: 메달에서 말하듯 큰 글자가 가게 가운데에 떠오릅니다. 정산: 영수증 옆에 메달이 따로 달립니다.<br>장점: 가장 예쁘고, 단계가 오르는 순간이 가장 크게 느껴집니다. 단점: 고리는 막대보다 얼마나 남았는지 읽기 어렵고, 가운데 글자가 손님과 샌드위치를 잠깐 가립니다.',
+ g:`<div class="a" style="left:1392px;top:26px;width:124px;height:124px"><div class="a ring st" style="inset:0;border-radius:50%;border:6px solid var(--ink)"></div><div class="a" style="inset:18px;border-radius:50%;background:var(--paper);border:5px solid var(--ink);padding:9px 0 0 12px">${star(54)}</div><div class="a rim n" style="left:-20px;right:-20px;bottom:-14px;text-align:center;font-size:32px"></div></div>`,
+ m:`<div class="msg fade" style="left:560px;top:372px;width:920px;text-align:center"><b class="m1 rim" style="font-size:66px;-webkit-text-stroke-width:12px;color:#ffd467"></b><b class="m2 rim" style="font-size:36px;-webkit-text-stroke-width:9px;margin-top:6px"></b></div>`,
+ r:`<div class="rc" style="top:120px;height:770px">${rows}<div style="height:44px"></div>${next}</div><div class="a box" style="left:1360px;top:330px;width:300px;height:360px;border-radius:18px;text-align:center;padding-top:26px"><div style="display:inline-block">${star(120)}</div><div style="font-size:44px">평판 <span style="color:var(--deep)">+160</span></div><div style="font-size:26px;color:var(--dim);margin-top:14px">오늘 열린 것</div><div style="font-size:30px;margin-top:6px">참치 샌드위치</div></div>`}];
+const main=document.querySelector('main');
+sets.forEach((x,i)=>{const d=document.createElement('section');d.innerHTML=`<h2>${x.t}</h2><p>${x.p}</p><button class="give">샌드위치 주기 (+10)</button><button class="up">바로 새 메뉴 열기</button><button class="end">정산 보기 / 닫기</button><div class="fit"><div class="s">${x.g}${x.m}<div class="sh">${x.r}</div></div></div>`;main.append(d);
+ const q=s=>d.querySelector(s);let rep=70,timer;
+ if(i==1)q('.s').insertAdjacentHTML('afterbegin',`<div class="a" style="left:1510px;top:176px;width:382px;height:382px;background:inherit;background-position:-1510px -134px"></div>`);
+ const lvl=()=>rep<100?1:2;
+ function draw(){const k=lvl(),a=steps[k-1][0],b=steps[k][0],f=Math.min(1,(rep-a)/(b-a));q('.fill')&&(d.querySelector('.s>.a .fill').style.width=f*100+'%');
+  const r=q('.ring');if(r)r.style.background=`conic-gradient(var(--gold) ${f*360}deg,#5a3820 0)`;const n=q('.n');if(n)n.textContent=i==1?`${rep} / ${b}`:rep;
+  const nx=q('.nx');if(nx)nx.innerHTML=k==1?'<div class="tuna" style="width:100%;height:100%"></div>':'<div style="font-size:42px;line-height:58px;text-align:center">?</div>'}
+ function gain(v){const o=lvl(),was=rep;rep=Math.min(250,was+v);const st=q('.st');st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop');
+  const hit=o==1&&rep>=100?1:was<250&&rep>=250?2:0;draw();if(hit)say(hit);if(was>=250){rep=70;draw()}}
+ function say(k){const m=q('.msg');q('.m1').textContent=steps[k][1];q('.m2').textContent=steps[k][2];const ic=q('.ic');if(ic){ic.className='ic'+(steps[k][3]?' tuna':'');ic.innerHTML=steps[k][3]?'':star(70)}
+  m.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>m.classList.remove('on'),3200)}
+ q('.give').onclick=()=>gain(10);q('.up').onclick=()=>{rep=90;gain(10)};q('.end').onclick=()=>q('.sh').classList.toggle('on');draw()});
+</script></body></html>

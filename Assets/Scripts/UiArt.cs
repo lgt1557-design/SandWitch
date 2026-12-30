@@ -46,6 +46,9 @@ public class UiArt : ScriptableObject
     [SerializeField] private Sprite coinSilver;
     [SerializeField] private Sprite coinBronze;
 
+    [Header("평판 (Docs/UI/만들기/평판_별.py)")]
+    [SerializeField] private Sprite star;
+
     public Sprite TornPaper => tornPaper;
     public Sprite WidePaper => widePaper;
     public Sprite Tag => tag;
@@ -66,6 +69,7 @@ public class UiArt : ScriptableObject
     public Sprite FaceHungry => faceHungry;
     public Sprite Chevron => chevron;
     public Sprite CloudBubble => cloudBubble;
+    public Sprite Star => star;
     public Sprite CoinOf(Coin coin) => coin == Coin.Gold ? coinGold : coin == Coin.Silver ? coinSilver : coinBronze;
 
     private static readonly Color CordColor = new Color(0.39f, 0.26f, 0.12f);

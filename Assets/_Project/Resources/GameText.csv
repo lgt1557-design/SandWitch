@@ -344,8 +344,11 @@ finger.2,중지,Middle
 finger.3,약지,Ring
 finger.4,새끼,Pinky
 shop.closed,마감,Closed
-shop.reputation,평판 {0} / {1},Reputation {0} / {1}
-shop.reputation.full,평판 {0},Reputation {0}
+shop.step.menu,새 메뉴! {0},New menu! {0}
+shop.step.order,새 주문! {0},New order! {0}
+shop.step.items,{0}에 새 재료: {1},New ({0}): {1}
+shop.step.now,지금부터 팔 수 있어요,You can sell it now
+shop.step.tomorrow,내일부터 들어와요,Starts tomorrow
 prep.title,재료 준비,Prep
 prep.title_meat,고기 손질,Meat prep
 prep.title_vegetable,야채 손질,Veggie prep
@@ -404,6 +407,8 @@ shop.receipt.mistakes,잘못 만든 값,Mistakes
 shop.receipt.tips,빨리 준 팁,Tips for speed
 shop.receipt.earned,오늘 번 돈,Earned today
 shop.receipt.money,가진 돈,Money
+shop.receipt.reputation,평판 +{0},Reputation +{0}
+shop.receipt.opened,오늘 열린 것,New today
 shop.next,<b>Enter</b>를 눌러 계속,Press <b>Enter</b> to go on
 shop.sleep,<b>E</b>를 눌러 잠자기,Press <b>E</b> to sleep
 shop.sleep.skip,<b>E</b>를 눌러 오늘은 쉬고 잠자기,Press <b>E</b> to skip today and sleep

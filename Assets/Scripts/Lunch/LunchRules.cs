@@ -89,6 +89,18 @@ public class LunchRules : ScriptableObject
     public int FullReputation => steps.Max(step => step.Reputation);   // 모두 열리는 평판
     public OpenGoods GoodsAt(int reputation) => new OpenGoods(steps, reputation);
     public ShopStep NextStep(int reputation) => steps.FirstOrDefault(step => step.Reputation > reputation);   // 다 열렸으면 null
+    public IEnumerable<ShopStep> StepsBetween(int from, int to) => steps.Where(step => step.Reputation > from && step.Reputation <= to);   // from에서 to가 되며 열린 것
+
+    // 앞 단계에서 다음 단계까지 얼마나 왔나 (0~1). 다 열렸으면 1
+    public float StepPart(int reputation)
+    {
+        ShopStep next = NextStep(reputation);
+        if (next == null)
+            return 1f;
+        int last = steps.Where(step => step.Reputation <= reputation).Select(step => step.Reputation).DefaultIfEmpty(0).Max();
+        return (float)(reputation - last) / (next.Reputation - last);
+    }
+
     // right: 주문대로 만든 비율(0~1)
     public int ReputationFor(float right) => Mathf.RoundToInt(reputationPerSandwich * right);
 
