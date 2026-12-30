@@ -65,7 +65,7 @@ MonoBehaviour:
     burstAmount: {x: 6, y: 9}
     smallAmount: {x: 1, y: 2}
     noThickKeys: 1f0000000f00000028000000
-  minutesPerSecond: 1
+  minutesPerSecond: 2
   lateWakeMinute: 600
   priceUnit: 100
   maxTip: 0.5

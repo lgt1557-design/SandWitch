@@ -10,5 +10,10 @@ public class VillagerWares : MonoBehaviour
     [Tooltip("켜고 끌 물건. 이 물체와 달라야 한다(꺼지면 다시 켤 수 없다)")]
     [SerializeField] private GameObject wares;
 
+    // 주인이 지금 물건 옆에 와 있다. 오는 중이거나 저녁에 떠난 뒤에는 거짓
+    public bool OwnerIsHere =>
+        village.isActiveAndEnabled && owner.isActiveAndEnabled && !owner.IsWalking
+        && VillagerSchedule.StopAt(owner.Data.schedules, village.Today, village.MinuteOfDay)?.place == place.PlaceName;
+
     private void LateUpdate() => wares.SetActive(VillagerSchedule.Visits(owner.Data.schedules, village.Today, place.PlaceName));
 }

@@ -130,7 +130,7 @@ public class StockDeskView : MonoBehaviour
         if (slid > 0f)
             Refresh();
 
-        CuttingBoard cutter = board.Group.OfType<CuttingBoard>().FirstOrDefault(desk => desk.Current != null);
+        CuttingBoard cutter = board.Cutter;
         gauge.gameObject.SetActive(cutter != null);
         if (cutter != null)
         {
@@ -218,8 +218,8 @@ public class StockDeskView : MonoBehaviour
     // 한쪽 재료만 다루는 자리는 이름과 말이 따로 있다
     private string OwnKey(string key) => shown.CanFlip ? key : key + (shown.Zone == ZoneType.Meat ? "_meat" : "_vegetable");
 
-    // 소스는 "썰기" 대신 "담기"라고 적는다. 하는 일은 같다 (사용자, 2026-12-30)
-    public static string SliceKey(string key, IngredientData item) => item.Category == IngredientCategory.Sauce ? key + "_sauce" : key;
+    // 소스와 에그마요는 "썰기" 대신 "담기"라고 적는다. 하는 일은 같다 (사용자, 2026-12-30)
+    public static string SliceKey(string key, IngredientData item) => item.IsPoured ? key + "_sauce" : key;
 
     private static string ZoneName(ZoneType zone) => GameText.Get(zone == ZoneType.Meat ? "prep.meat" : "prep.vegetable");
 

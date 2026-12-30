@@ -15,6 +15,7 @@ public class CuttingBoard : StockDesk
 
     public IngredientData Current { get; private set; }   // 썰고 있는 재료. 없으면 null
     public float Progress => Current != null ? Mathf.Clamp01(sliced / run.Rules.SliceSeconds) : 0f;
+    public CuttingBoard Cutter => Group.OfType<CuttingBoard>().FirstOrDefault(desk => desk.Current != null);   // 나눠 맡은 도마 가운데 지금 썰고 있는 도마. 없으면 null
     public IReadOnlyCollection<IngredientData> Waiting => waiting;
     public bool IsLow(IngredientData item) => Stock.SlicesOf(item) <= run.Rules.LowSlices;
     protected override bool IsBusy => run.HandsBusy;   // 다른 도마에서 썰고 있어도 듣지 않는다

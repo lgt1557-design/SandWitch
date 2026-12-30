@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 지금 시각과 오늘 번 돈(오른쪽 위), 돈을 받을 때 손님 위로 떠오르는 "+92". 보여 주기만 한다. (시안 Docs/UI/정산_시안.html)
+// 지금 시각과 가진 돈(오른쪽 위), 돈을 받을 때 손님 위로 떠오르는 "+92". 보여 주기만 한다. (시안 Docs/UI/정산_시안.html)
 public class LunchHudView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -65,7 +65,7 @@ public class LunchHudView : MonoBehaviour
         bool closing = run.IsOpen && !run.IsDoorOpen;   // 앉은 손님을 마저 받는 중
         clock.text = closing ? GameText.Get("shop.closed") : $"{minute / 60 % 24}:{minute % 60:00}";
         clock.color = closing || minute >= lateHour * 60 ? lateColor : inkColor;
-        money.Show(run.Ledger.Earned);
+        money.Show(day.Progress.Money);
         bool showNotice = day.LoadNotice != "" && (!day.CanSave || Time.timeSinceLevelLoad < noticeSeconds);
         notice.text = Time.time < day.OversleptAt + noticeSeconds ? GameText.Get("shop.overslept")
             : showNotice ? GameText.Get(day.LoadNotice) : "";

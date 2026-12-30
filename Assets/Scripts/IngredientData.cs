@@ -23,6 +23,8 @@ public class IngredientData : ScriptableObject
     [SerializeField] private string id = "";
     [SerializeField] private string displayName;
     [SerializeField] private IngredientCategory category; 
+    [Tooltip("소스처럼 썰지 않고 담는 재료(에그마요). 소스는 켜지 않아도 담는다. 종류를 소스로 바꾸면 구역과 채점이 달라져서 따로 적는다")]
+    [SerializeField] private bool poured;
     [SerializeField] private Sprite icon;
     [SerializeField] private int price;
     [SerializeField] private int unitsPerbin = 30;
@@ -30,6 +32,7 @@ public class IngredientData : ScriptableObject
     public string Id => string.IsNullOrEmpty(id) ? name : id;
     public string DisplayName => displayName;
     public IngredientCategory Category => category;
+    public bool IsPoured => poured || category == IngredientCategory.Sauce;   // 손질할 때 썰지 않고 담는다
     public Sprite Icon => icon;
     public int Price => price;
     public int UnitsPerBin => unitsPerbin;

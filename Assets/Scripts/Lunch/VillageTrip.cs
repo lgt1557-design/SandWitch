@@ -24,7 +24,7 @@ public class VillageTrip : MonoBehaviour
     [SerializeField] private Transform villageDoor;
     [Tooltip("새 날을 시작하는 자리 (조리대 앞)")]
     [SerializeField] private Transform morningSpot;
-    [Tooltip("나가 있는 동안 끄는 가게의 화면 (손님 머리 위 표시, 여는 버튼, 팁 항아리)")]
+    [Tooltip("나가 있는 동안 끄는 가게의 화면 (손님 머리 위 표시, 여는 버튼)")]
     [SerializeField] private GameObject[] shopScreens = new GameObject[0];
     [Tooltip("문에 이만큼 다가오면 드나들 수 있다(m)")]
     [SerializeField, Min(0.1f)] private float radius = 1.3f;          // TODO(임시)

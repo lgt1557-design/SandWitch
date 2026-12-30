@@ -14,6 +14,8 @@ public static class VillageSetup
     private const string PeopleFolder = "Assets/_Project/Art/Characters/Villagers";
     private const string PortraitFolder = "Assets/_Project/Art/UI/Portraits";
     private const string RugPlace = "장터 자리";
+    private static readonly Vector3 RugFront = new Vector3(7f, 0.05f, 0.4f);    // 물건을 사려고 서는 자리. 양탄자의 왼쪽 옆이라 모자가 물건을 가리지 않는다 (마을 가운데에서)
+    private static readonly Vector3 JarOnRug = new Vector3(0.02f, 0.03f, 0.23f);   // 양탄자의 가운데에서
     private const string DataFolder = "Assets/_Project/Data/Village";
     private const string UndoName = "마을";
     private const float CameraDistance = 27f;                                   // 광장 폭 약 30m가 한 화면에 들어온다
@@ -105,16 +107,16 @@ public static class VillageSetup
         Link(talk, ("village", village), ("player", player));
         Link(village.GetComponent<NightView>(), ("day", day), ("player", player.transform));
 
-        // 물건을 파는 자리와 야채 수레 위의 팁 항아리
+        // 물건을 파는 자리와 마르타의 양탄자 위의 팁 항아리
         var itemShop = Object.FindFirstObjectByType<ItemShop>();
         if (itemShop == null)
             itemShop = NewObject("ItemShop", market.transform.parent).AddComponent<ItemShop>();
-        itemShop.transform.position = VillageAt + new Vector3(4.3f, 0.05f, 3f);
-        Link(itemShop, ("run", run), ("day", day), ("player", player));
-        Transform scenery = village.transform.Find("Scenery");
-        Transform jar = scenery.Find("Shelf_TipJar");
+        itemShop.transform.position = VillageAt + RugFront;
+        Link(itemShop, ("run", run), ("day", day), ("player", player), ("wares", village.GetComponent<VillagerWares>()));
+        Transform rug = village.transform.Find("Scenery/Prop_MarketRug");
+        Transform jar = rug.Find("Shelf_TipJar");
         if (jar == null)
-            jar = BuildTipJar(scenery);
+            jar = BuildTipJar(rug);
         var itemPanel = Object.FindFirstObjectByType<ItemShopView>();
         Link(itemPanel, ("shop", itemShop), ("day", day), ("onShelf", jar.gameObject));
 
@@ -128,7 +130,7 @@ public static class VillageSetup
         Link(trip, ("run", run), ("day", day), ("player", player), ("village", village), ("talk", talk), ("market", market), ("itemShop", itemShop), ("shopCamera", shopCamera),
              ("villageCamera", villageCamera), ("villageDoor", village.transform.Find("ShopDoor")), ("morningSpot", counter.transform));
         LinkAll(trip, "shopDoors", right, left);
-        LinkAll(trip, "shopScreens", ScreenOf<GuestSignView>(), ScreenOf<ShopDoorButton>(), ScreenOf<TipJarView>());
+        LinkAll(trip, "shopScreens", ScreenOf<GuestSignView>(), ScreenOf<ShopDoorButton>());
 
         var talkView = View<VillageTalkView>(hud.transform, false);
         string art = AssetDatabase.FindAssets("t:UiArt").Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault();
@@ -329,7 +331,7 @@ public static class VillageSetup
         Solid("Prop_Bench", -6.9f, 4.2f, 2.2f, 1f, -0.26f, 0.26f);
         Solid("Prop_LampPost", -11.6f, 2.6f, 0.38f, 3.2f, -0.19f, 0.19f);
         Solid("Prop_LampPost", 10.5f, 4.5f, 0.38f, 3.2f, -0.19f, 0.19f);
-        Solid("Prop_VegShop", 2.8f, 4.2f, 4.2f, 2f, -0.74f, 1.37f);    // 왼쪽 앞에 서면 야채를(IngredientMarket), 오른쪽 끝에 서면 물건을 산다(ItemShop)
+        Solid("Prop_VegShop", 2.8f, 4.2f, 4.2f, 2f, -0.74f, 1.37f);    // 앞에 서면 야채를 산다(IngredientMarket)
         Solid("Prop_MeatShop", 7.5f, 4.2f, 4.4f, 2f, -0.54f, 1.75f);
 
         Solid("Prop_Forge", -9.75f, -2.3f, 2.61f, 1f, -0.48f, 0.55f, 0.085f);
@@ -410,11 +412,11 @@ public static class VillageSetup
     }
 
     // 팔리면 ItemShopView가 숨긴다
-    private static Transform BuildTipJar(Transform scenery)
+    private static Transform BuildTipJar(Transform rug)
     {
-        var jar = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{ArtFolder}/Prop_TipJar.fbx"), scenery);
+        var jar = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{ArtFolder}/Prop_TipJar.fbx"), rug);
         jar.name = "Shelf_TipJar";
-        jar.transform.localPosition = new Vector3(4.3f, 0.91f, 4.15f);
+        jar.transform.localPosition = JarOnRug;
         return jar.transform;
     }
 

@@ -19,6 +19,8 @@ public class BinFoodLook : ScriptableObject
         public Sprite icon;   // 주문서 아이콘. 이 모양을 위에서 찍은 그림 (Art/UI/Icons/Ingredients)
         [Tooltip("TODO(임시): 모형이 없는 재료는 비슷한 모형·아이콘에 색만 입힌다. 흰색이면 원래 색")]
         public Color tint = Color.white;
+        [Tooltip("손질할 때 도마에 놓이는 덩어리와 따르는 소스의 색")]
+        public Color chunkColor = Color.white;
     }
 
     [SerializeField] private Material material;

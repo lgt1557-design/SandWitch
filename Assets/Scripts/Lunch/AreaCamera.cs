@@ -25,7 +25,7 @@ public class AreaCamera : MonoBehaviour
     [Tooltip("앞에서 뒤로 차례로. 맨 앞은 조리대와 손님이 있는 구역이다")]
     [SerializeField] private List<Area> areas = new List<Area>
     {
-        new Area { name = "앞", cameraAt = new Vector3(-14f, 16.23f, -30.66f) },                                          // TODO(임시)
+        new Area { name = "앞", cameraAt = new Vector3(-14f, 15f, -30.2f) },                                             // 사용자가 정함(2026-12-30)
         new Area { name = "뒤", fromZ = -14f, cameraAt = new Vector3(-14f, 16.23f, -20.7f), hidesGuests = true }          // TODO(임시)
     };
     [Tooltip("앞으로 돌아올 때는 선을 이만큼 더 지나야 한다(m). 선 위에서 오가도 화면이 떨리지 않게")]

@@ -12,8 +12,8 @@ public class LunchRules : ScriptableObject
     [SerializeField] private EndlessRound orders;
 
     [Header("하루")]
-    [Tooltip("1초에 흐르는 게임 속 분. 1이면 06:00~27:00의 하루가 21분이다")]
-    [SerializeField, Min(0.01f)] private float minutesPerSecond = 1f;       // TODO(임시): 하루 약 20분은 사용자가 정함(2026-12-29)
+    [Tooltip("1초에 흐르는 게임 속 분. 2면 06:00~27:00의 하루가 10분 30초다")]
+    [SerializeField, Min(0.01f)] private float minutesPerSecond = 2f;       // TODO(임시): 하루 약 10분은 사용자가 정함(2026-12-30)
     [Tooltip("새벽 3시까지 자지 않으면 다음 날 이때 일어난다 (0시부터 지난 분. 10:00 = 600)")]
     [SerializeField, Range(VillageDay.Start, VillageDay.End - 60)] private int lateWakeMinute = 600;   // TODO(임시)
 
