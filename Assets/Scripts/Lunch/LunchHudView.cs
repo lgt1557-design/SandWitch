@@ -79,16 +79,22 @@ public class LunchHudView : MonoBehaviour
             Rim(text, paperColor);
         var fade = pay.gameObject.AddComponent<CanvasGroup>();
         var rect = (RectTransform)pay.transform;
-        Vector2 at = view.WorldToScreenPoint(guests.HeadOf(guest));
-        rect.position = at;
-        rect.anchoredPosition += Vector2.up * payAbove;
-        DOTween.Sequence().SetTarget(rect)
-               .Append(rect.DOAnchorPosY(rect.anchoredPosition.y + payRise, paySeconds).SetEase(Ease.OutCubic))
+        Vector3 head = guests.HeadOf(guest);
+        Rise(0f);
+        DOTween.Sequence().SetTarget(rect).SetUpdate(UpdateType.Late)   // 카메라가 옮겨 간 다음에 자리를 잡는다
+               .Append(DOTween.To(Rise, 0f, payRise, paySeconds).SetEase(Ease.OutCubic))
                .Insert(paySeconds * 0.6f, fade.DOFade(0f, paySeconds * 0.4f))
                .OnComplete(() => Destroy(rect.gameObject));
 
         money.transform.DOKill(true);
         money.transform.DOPunchScale(Vector3.one * 0.25f, 0.25f, 1, 0f);
+
+        // 카메라가 움직이는 중에도 손님 위에 머문다
+        void Rise(float up)
+        {
+            rect.position = (Vector2)view.WorldToScreenPoint(head);
+            rect.anchoredPosition += Vector2.up * (payAbove + up);
+        }
     }
 
     private static void Rim(Text text, Color color)

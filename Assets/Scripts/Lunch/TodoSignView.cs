@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 쪽지에서 고른 할 일을 알려 주는 푯말 하나. 할 일이 있는 자리나 눌러야 할 키 옆에 뜬다. 고른 일은 ShopTodo가 알고, 여기는 보여 주기만 한다.
+// 가리키는 자리가 화면 위나 아래로 벗어나 있으면(가게의 앞쪽과 뒤쪽) 푯말은 그쪽 화면 끝에 붙는다.
 // 그 자리에 이미 안내가 떠 있으면(문 앞, 잠자리) 푯말은 숨는다. (시안 Docs/UI/첫날안내_시안.html)
 public class TodoSignView : MonoBehaviour
 {
@@ -19,6 +20,8 @@ public class TodoSignView : MonoBehaviour
     [SerializeField] private ShopBed bed;
     [SerializeField] private StockDeskView stockPanel;
     [SerializeField] private ShopDoorButton doorButton;
+    [Tooltip("가게의 구역 카메라. 비어 있으면 늘 앞쪽이 보인다")]
+    [SerializeField] private AreaCamera areas;
     [SerializeField] private Font font;
     [SerializeField] private UiArt art;
 
@@ -33,6 +36,8 @@ public class TodoSignView : MonoBehaviour
 
     [Tooltip("손질 자리의 푯말이 조리대에서 바깥으로 비키는 만큼")]
     [SerializeField, Min(0f)] private float deskAside = 130f;                    // TODO(임시)
+    [Tooltip("화면 위쪽 끝에 붙을 때 비워 두는 오른쪽(할 일 쪽지)과 위쪽(시계, 여는 버튼)")]
+    [SerializeField] private Vector2 hudRoom = new Vector2(420f, 110f);          // TODO(임시)
 
     [Header("모양")]
     [Tooltip("가리키는 곳에서 푯말까지")]
@@ -115,7 +120,7 @@ public class TodoSignView : MonoBehaviour
             Put(InWorld(villageDoor.position + Vector3.up * 3.3f), Side.Above, "todo.sign.back");
     }
 
-    // 그 재료를 써는 자리. 화면 맨 위라 아래에서 가리킨다. 앞에 서면 눌러야 할 키를 알려 준다
+    // 그 재료를 써는 자리. 화면 위쪽이라 아래에서 가리킨다. 앞에 서면 눌러야 할 키를 알려 준다
     private void PointToBoard(IngredientData item, string farKey)
     {
         if (run.HandsBusy || item == null)   // 써는 중이거나 썰 것이 없다
@@ -126,7 +131,8 @@ public class TodoSignView : MonoBehaviour
         else
         {
             Vector2 at = InWorld(desk.transform.position);
-            aside = Mathf.Sign(at.x - InWorld(counter.position).x) * deskAside;   // 조리대에 선 주인공을 가리지 않게 바깥으로 비킨다
+            if (areas == null || !areas.HidesGuests)   // 앞쪽이 보일 때만 조리대에 선 주인공을 가리지 않게 바깥으로 비킨다
+                aside = Mathf.Sign(at.x - InWorld(counter.position).x) * deskAside;
             Put(at, Side.Below, farKey, NameOf(item));
         }
     }
@@ -205,7 +211,8 @@ public class TodoSignView : MonoBehaviour
     private Vector2 InWorld(Vector3 world) => area.InverseTransformPoint((Vector2)trip.View.WorldToScreenPoint(world));
     private Vector2 BesidePlayer => InWorld(player.transform.position + Vector3.up) + Vector2.right * 60f;
     private Vector2 BesidePanel => new Vector2(area.rect.xMin + stockPanel.Reach + 10f, -205f);     // 재료 칸의 윗줄 옆
-    private Vector2 BesideCounter => new Vector2(area.rect.xMin + area.rect.width * 0.25f + 25f, 250f);   // 조리대 판(CounterPanel)의 주문서 옆
+    private Vector2 BesideCounter => new Vector2(area.rect.xMin + CounterReach + 25f, 250f);   // 조리대 판의 주문서 옆
+    private float CounterReach => area.rect.width * 0.25f;   // 조리대 판(CounterPanel)이 덮은 폭
     private Vector2 UnderDoorButton
     {
         get
@@ -228,10 +235,20 @@ public class TodoSignView : MonoBehaviour
         Vector2 size = new Vector2(label.preferredWidth, label.preferredHeight) + padding;
         sign.sizeDelta = label.rectTransform.sizeDelta = size;
 
+        Rect room = area.rect;
+        bool isOver = at.y > room.yMax, isUnder = at.y < room.yMin;
+        if (isOver || isUnder)   // 화면 밖이다. 그쪽 끝에 붙어 화살표로 방향을 알려 준다
+        {
+            side = isOver ? Side.Below : Side.Above;
+            room.xMin += Mathf.Max(stockPanel.Reach, run.AtCounter ? CounterReach : 0f);
+            if (isOver)
+                room.max -= hudRoom;
+            at.y = isOver ? room.yMax : room.yMin;
+        }
+
         Vector2 way = side == Side.Above ? Vector2.up : side == Side.Below ? Vector2.down : Vector2.right;
         float sway = Mathf.Sin(Time.time * bobsPerSecond * 2f * Mathf.PI) * bob;
         Vector2 place = at + way * (gap + sway) + Vector2.Scale(way, size) / 2f + Vector2.right * aside;
-        Rect room = area.rect;
         Vector2 edge = size / 2f + Vector2.one * screenEdge;
         place.x = Mathf.Clamp(place.x, room.xMin + edge.x, room.xMax - edge.x);
         place.y = Mathf.Clamp(place.y, room.yMin + edge.y, room.yMax - edge.y);

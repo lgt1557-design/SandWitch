@@ -53,15 +53,16 @@ public class GuestSignView : MonoBehaviour
             signs.Add(NewSign());
         for (int i = 0; i < signs.Count; i++)
         {
-            signs[i].Root.gameObject.SetActive(i < walkers.Count);
-            if (i < walkers.Count)
-                Show(signs[i], walkers[i]);
+            Vector3 at = i < walkers.Count ? view.WorldToScreenPoint(walkers[i].Head) : Vector3.zero;
+            bool seen = at.z > 0f && at.y > 0f;   // 머리가 화면 아래로 나간 손님(가게 뒤쪽에 있을 때)의 표시가 화면 끝에 걸리지 않게
+            signs[i].Root.gameObject.SetActive(seen);
+            if (seen)
+                Show(signs[i], walkers[i], at);
         }
     }
 
-    private void Show(Sign sign, LunchGuestsView.Walker walker)
+    private void Show(Sign sign, LunchGuestsView.Walker walker, Vector3 at)
     {
-        Vector3 at = view.WorldToScreenPoint(walker.Head);
         // 뒷줄 손님의 표시도 화면 위로 넘어가지 않게. 말풍선이 뜰 때만 그만큼 더 내린다
         float room = (size.y + (walker.Guest.IsMade && !walker.Guest.IsServed ? bubbleSize.y * carriedScale + hop : 0f)) * sign.Root.lossyScale.y;
         sign.Root.position = new Vector3(at.x, Mathf.Min(at.y, Screen.height - room), 0f);
