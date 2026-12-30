@@ -58,6 +58,9 @@ public class LunchGuestsView : MonoBehaviour
     [SerializeField] private Transform[] wayIn = Array.Empty<Transform>();
     [SerializeField] private Transform[] wayOut = Array.Empty<Transform>();
 
+    [Tooltip("손님이 나타나고 사라지는 z. 조리대에 서서 카메라가 물러나도 화면 아래로 벗어나 있다. 문은 가게 크기마다 옮겨지므로 문에서 이 선까지 곧게 걷는다")]
+    [SerializeField] private float outsideZ = -28.6f;   // TODO(임시): 카메라의 자리(AreaCamera)로 계산한 값
+
     [Header("빠르기")]
     [SerializeField, Min(0.1f)] private float walkSpeed = 4.5f;     // TODO(임시)
     [Tooltip("지쳐서 떠날 때")]
@@ -107,7 +110,7 @@ public class LunchGuestsView : MonoBehaviour
     {
         Look look = looks.Find(each => each.id == guest.Who.Id) ?? looks[0];
         GuestSeats.Seat seat = seats.Of(guest);
-        GuestFigure figure = Instantiate(look.prefabs[look.Entered % look.prefabs.Length], wayIn[0].position, wayIn[0].rotation, transform);
+        GuestFigure figure = Instantiate(look.prefabs[look.Entered % look.prefabs.Length], Outside(wayIn[0].position), wayIn[0].rotation, transform);
         figure.transform.localScale *= look.scale;
         figure.Wear(look.Entered++ / look.prefabs.Length);   // 모델이 한 바퀴 돌 때마다 옷을 바꾼다
         var walker = new Walker
@@ -116,11 +119,14 @@ public class LunchGuestsView : MonoBehaviour
             Beside = guest.IsTakeout ? seat.sit.position : Vector3.MoveTowards(seat.sit.position, seat.way[seat.way.Length - 1].position, besideSeat),
             OnSeat = seat.sit.TransformPoint(figure.SitFrom)
         };
-        foreach (Transform point in wayIn.Skip(1).Concat(seat.way))
+        foreach (Transform point in wayIn.Concat(seat.way))
             walker.Path.Enqueue(point.position);
         walker.Path.Enqueue(walker.Beside);
         walkers.Add(walker);
     }
+
+    // 그 문에서 곧게 나간 화면 밖
+    private Vector3 Outside(Vector3 door) => new Vector3(door.x, door.y, Mathf.Min(door.z, outsideZ));
 
     private void ShowMood(Walker walker)
     {
@@ -240,9 +246,11 @@ public class LunchGuestsView : MonoBehaviour
             walker.Path.Enqueue(aisle + right * takeoutAside);
             walker.Path.Enqueue(Vector3.Lerp(wayIn[wayIn.Length - 1].position, door, 0.2f) + right * doorAside);
             walker.Path.Enqueue(door + right * doorAside);
+            walker.Path.Enqueue(Outside(door + right * doorAside));
             return;
         }
         foreach (Transform point in way.Reverse().Concat(wayOut))
             walker.Path.Enqueue(point.position);
+        walker.Path.Enqueue(Outside(wayOut[wayOut.Length - 1].position));
     }
 }
