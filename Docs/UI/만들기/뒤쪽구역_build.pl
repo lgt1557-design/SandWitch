@@ -10,7 +10,7 @@ sub part { my($name,$mat,$v)=@_; if(@$v>45000){my $h=int(@$v/6)*3; part($name,$m
   die "$name 점이 너무 많음" if $c>65535; push @part,sprintf('{"n":"%s","t":"%s","p":"%s","m":"%s","u":"%s","i":"%s"}',$name,$t,map{encode_base64($_,'')}$p,$n,$uv,pack('S<*',@idx)) }
 for my $g(read_fbx($E.'Env_Shop.fbx')){ next if !$use{$g->{name}}; if($g->{name} ne 'Floor_Hall'){part($g->{name},$g->{mat},$g->{v});next}
   my(@f,@post); for(my $i=0;$i<@{$g->{v}};$i+=3){my @t=@{$g->{v}}[$i..$i+2]; if(grep{$_->[1]>.03||abs($_->[0])>8.01||$_->[2]<-6.02||$_->[2]>2}@t){push @post,@t}else{push @f,@t}} part('Floor',$g->{mat},\@f); part('Posts',$g->{mat},\@post) }
-for my $f(qw(ShopEntry Bar Bed BreadShelf ChopBlock FirewoodRack GuestTable MeatPrep VegPrep OvenTools Pantry)){ part($f,$_->{mat},$_->{v}) for read_fbx("${E}Prop_$f.fbx") }
+for my $f(qw(ShopEntry Bar Bed BreadShelf ChopBlock FirewoodRack GuestTable MeatPrep VegPrep OvenTools Pantry PrepTable)){ part($f,$_->{mat},$_->{v}) for read_fbx("${E}Prop_$f.fbx") }
 my %V=(BODY=>raw($D."뒤쪽구역_글.html"),CODE=>raw($D."뒤쪽구역_그리기.js").raw($D."뒤쪽구역_배치.js"),FONT=>b('Assets/_Project/Art/Fonts/Jua-Regular.ttf'),WITCH=>b($D.'첫날안내_마녀.png'),GUESTS=>b($D.'첫날안내_손님.png'),TORN=>b($U.'Paper/UI_PaperTorn.png'),BRONZE=>b($U.'Coins/UI_CoinBronze.png'),
   PARTS=>'['.join(',',@part).']',TEX=>'{'.join(',',map{"\"$_\":\"data:image/png;base64,".b($E.$_.'_Color.png').'"'}sort keys %tex).'}');
 my @I=qw(Ham Turkey Tuna American Cheddar EggMayo Bacon Pepperoni Salami Chicken Mozzarella RoastBeef Lettuce Tomato Onion Cucumber Pickle Mayo GreenPepper HoneyMustard SweetChilli Olive Jalapeno Avocado);

@@ -1,1 +1,35 @@
-<canvas id="t" width="1920" height="1080" style="width:100%"></canvas>
+<h1>뒤로 넓힌 가게: 조리하는 구역과 마녀의 방</h1>
+<p>게임의 모델을 게임 카메라의 값으로 그린 화면입니다. 뒤쪽 왼쪽이 <b>조리하는 구역</b>, 오른쪽이 <b>마녀의 방</b>입니다. 여기서는 <b>자리와 화면</b>만 고릅니다. 칸막이는 자리만 보이는 낮은 턱이고, 칸막이와 방 가구의 모양은 따로 고릅니다. 글자와 상자는 어림으로 그려 게임과 조금 다릅니다.</p>
+
+<h2>1. 손질대를 어디에 놓을까</h2>
+<div class="bar" id="b-plan"><span>배치</span></div>
+<div class="bar" id="b-view"><span>보기</span></div>
+<div class="bar" id="b-sec"><span>카메라 시간</span></div>
+<div class="bar"><span>걸어 보기</span><button id="walk">조리대 → 고기 → 야채 → 조리대</button><button id="sleep">조리대 → 침대</button></div>
+<div class="f"><canvas id="big" width="1920" height="1080"></canvas><div class="s" id="hud"></div></div>
+<p class="cap" id="clock" aria-live="polite">걸어 보기를 누르면 게임과 같은 빠르기(1초에 9m)로 걷습니다. 고기와 야채 앞에서는 0.8초만 멈춥니다.</p>
+<div id="say"></div>
+<h3>거리와 시간</h3>
+<p>방향을 바꾸는 시간은 뺐습니다. 노란 칸이 가장 짧은 것입니다.</p>
+<div class="wide" id="cmp"></div>
+
+<h2>2. 카메라가 옮겨 가는 시간</h2>
+<p>위의 단추로 바꾸고 "걸어 보기"를 눌러 견주어 보세요. 걷기와 키는 카메라를 기다리지 않습니다.</p>
+<div class="wide"><table><tr><th>시간</th><th>느낌</th></tr>
+<tr><td>0.4초 <span class="pick">추천</span></td><td>B는 선을 넘고 0.3초면 손질대에 닿습니다. 카메라가 거의 함께 멈춥니다</td></tr>
+<tr><td>0.6초</td><td>지금 코드의 값입니다. 더 부드럽습니다. B와 C에서는 손질대에 닿은 뒤에도 화면이 조금 더 움직입니다</td></tr>
+<tr><td>0.9초</td><td>느긋합니다. 하루에 여러 번 오가면 기다리는 느낌이 날 수 있습니다</td></tr></table></div>
+
+<h2>3. 앞 화면의 카메라</h2>
+<p>지난번에 카메라를 뒤로 물린 것은 조리대 바로 뒤의 손질대에서 모자가 잘렸기 때문입니다. 이제 손질대가 뒤쪽으로 가고 카메라가 따라가므로 <b>물릴 까닭이 없어졌습니다.</b> 되돌리면 손님과 샌드위치가 7%쯤 커집니다.</p>
+<div class="pair"><div><div class="f"><canvas id="now" width="1920" height="1080"></canvas></div><p class="cap">지금 (높이 16.23, z -30.66)</p></div><div><div class="f"><canvas id="old" width="1920" height="1080"></canvas></div><p class="cap">되돌리기 (높이 15, z -30.2) <span class="pick">추천</span></p></div></div>
+<p class="cap">두 그림의 주인공은 화면이 바뀌기 바로 전, 선 위(z -14)에 있습니다. 되돌려도 모자가 화면 안에 있지만, 위로 남는 틈은 화면 높이의 1~2%뿐입니다. Unity에서 한 번 더 봐야 합니다.</p>
+
+<h2>4. 고를 것</h2>
+<div class="q"><h3>① 손질대의 자리</h3><ul><li><b>A 뒷벽에 나란히</b> 부엌처럼 보이고 가운데가 넓다. 가장 멀고, 위쪽 버튼이 손질대를 조금 가린다</li><li><b>B 가운데로 당겨서</b><span class="pick">추천</span> 가깝고, 두 손질대의 앞모습이 다 보인다. 뒷벽 앞이 비어 나중에 화덕을 놓기 좋다</li><li><b>C 칸막이에 붙여서</b> 가운데가 가장 넓다. 손질대가 옆모습이라 무엇인지 알아보기 어렵고, 마녀의 방 왼쪽을 조금 가린다</li></ul></div>
+<div class="q"><h3>② 카메라 시간</h3><ul><li><b>0.4초</b><span class="pick">추천</span></li><li><b>0.6초</b></li><li><b>0.9초</b></li></ul></div>
+<div class="q"><h3>③ 앞 화면의 카메라</h3><ul><li><b>물리기 전으로 되돌리기</b><span class="pick">추천</span> 손님이 조금 커진다. 뒤로 갈 때 모자가 화면 끝에 바짝 붙는다</li><li><b>지금 그대로</b> 가게가 더 넓게 보인다</li></ul></div>
+<div class="q"><h3>④ 뒤쪽에 있을 때 가게 열기/마감 버튼은?</h3><ul><li><b>그대로 보이고 누를 수 있게</b><span class="pick">추천</span> 손질하다가 바로 문을 열거나 마감할 수 있다. 기다리는 손님 수는 버튼 옆에 뜬다</li><li><b>숨기기</b> 화면이 깨끗해진다. 앞으로 나와야 마감할 수 있다</li></ul></div>
+<div class="q"><h3>⑤ 뒤쪽에 있을 때 팁 항아리는?</h3><ul><li><b>숨기기</b><span class="pick">추천</span> 뒤에서는 팁을 받을 일이 드물다</li><li><b>그대로 보이기</b> 화면이 바뀌어도 자리가 같다</li></ul></div>
+<div class="q"><h3>⑥ 샌드위치를 든 채 뒤쪽에 가도 될까?</h3><ul><li><b>들고 갈 수 있다</b><span class="pick">추천</span> 지금 그대로. 막는 규칙을 따로 배우지 않아도 된다</li><li><b>들고는 못 간다</b> 실수로 손님을 기다리게 하는 일이 없다. 길이 막힌 까닭을 알려 주어야 한다</li></ul></div>
+<div class="q"><h3>장식의 자리</h3><p>손질대에 서면 왼쪽에 재료 판이 나와 화면의 4분의 1을 덮습니다. 그래서 <b>왼쪽 벽 쪽에는 쓰지 않는 물건만</b>(장작, 통나무 받침, 화덕 도구, 선반) 두었습니다. 침대는 어느 안에서든 방의 안쪽입니다.</p></div>
