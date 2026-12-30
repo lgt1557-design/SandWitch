@@ -23,13 +23,14 @@ public class PrepWorkView : MonoBehaviour
     [SerializeField] private Mesh jar;
     [SerializeField] private Mesh jarCap;
     [SerializeField] private Mesh chunk;
-    [Tooltip("젓는 주걱. 손잡이가 원점이고 아래(-y)로 뻗는다. 비우면 손만 돈다")]
+    [Tooltip("젓는 나무 숟가락. 쥐는 곳이 원점이고 아래(-y)로 뻗는다. 비우면 손만 돈다")]
     [SerializeField] private Mesh spoon;
     [SerializeField] private Material cleaverMaterial;
     [SerializeField] private Material knifeMaterial;
     [Tooltip("흰 재질. 덩어리와 소스는 여기에 재료의 색을 입힌다")]
     [SerializeField] private Material plainMaterial;
     [SerializeField] private Color dishColor = new Color(0.86f, 0.82f, 0.72f);   // TODO(임시)
+    [SerializeField] private Color spoonColor = new Color(0.62f, 0.37f, 0.18f);
 
     [Header("움직임")]
     [Tooltip("써는 동안 모형이 비켜서는 곳. 오른손 앞에 재료가 와야 모자가 가리지 않는다")]
@@ -38,9 +39,7 @@ public class PrepWorkView : MonoBehaviour
     [Tooltip("팔이 짧아 상판까지 닿지 않을 때 늘이는 한도")]
     [SerializeField, Min(1f)] private float maxStretch = 1.4f;
 
-    [Header("젓기")]   // TODO(임시): 자세와 빠르기
-    [Tooltip("손이 도는 원의 반지름(m)")]
-    [SerializeField, Min(0f)] private float stirRadius = 0.07f;
+    [Header("젓기")]   // 자세는 사용자가 "온몸으로 크게"를 고름 (시안 Docs/UI/젓기_시안.html, 2026-12-30)
     [Tooltip("치지 않을 때 저절로 도는 빠르기(도/초)")]
     [SerializeField, Min(0f)] private float idleStirSpeed = 86f;
     [Tooltip("친 만큼 따라 도는 가장 느린 빠르기(도/초). 한 번 치면 60도 돈다")]
@@ -48,6 +47,7 @@ public class PrepWorkView : MonoBehaviour
 
     private const float Line = 1.11f, Cut = 0.04f, KnifeReach = 0.25f, Palm = 0.05f;   // 도마·재료·그릇의 줄, 칼이 닿는 x, 손잡이에서 날 가운데까지, 손목에서 손바닥까지
     private const float MeatTop = 0.985f, VegetableTop = 0.935f;                       // 도마의 높이
+    private const float SpoonReach = 0.3f;                                             // 숟가락의 쥐는 곳에서 소스에 닿는 머리까지
     private static readonly Vector3 DishAt = new Vector3(0.56f, 0.885f, Line);
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -104,7 +104,7 @@ public class PrepWorkView : MonoBehaviour
         capPart = Part("JarCap", jarCap, plainMaterial);
         streamPart = Part("Stream", chunk, plainMaterial);
         spoonPart = Part("Spoon", spoon, plainMaterial);
-        Paint(spoonPart, dishColor);
+        Paint(spoonPart, spoonColor);
         Paint(bowlPart, dishColor);
         Paint(capPart, dishColor);
         for (int i = 0; i < PrepBeat.Hits(PrepKind.Vegetable).Length; i++)
@@ -183,7 +183,7 @@ public class PrepWorkView : MonoBehaviour
         if (kind != PrepKind.Mix)
             Wave(out u, out gap, out since);
         float lean = 0f, squash = 0f, bend, twist = 0f, tip = 0f, yaw = 0f, pour = 0f;
-        Vector3 rightHand, leftHand;
+        Vector3 rightHand, leftHand, spoonTip = Vector3.zero;
         if (kind == PrepKind.Meat)   // 높이 들었다가 묵직하게 내리친다
         {
             float lift = u < 0.2f ? 0f : u < 0.8f ? Mathf.SmoothStep(0f, 1f, (u - 0.2f) / 0.6f) : 1f - Mathf.Pow((u - 0.8f) / 0.2f, 2f);
@@ -206,16 +206,19 @@ public class PrepWorkView : MonoBehaviour
             tip = -0.05f - (push > 0f ? 0.05f : 0.35f * lift);
             yaw = 0.5f * push;
         }
-        else if (kind == PrepKind.Mix)   // 왼손으로 그릇을 잡고 오른손으로 둥글게 젓는다. 도는 방향은 키의 차례와 같다
+        else if (kind == PrepKind.Mix)   // 왼손으로 그릇을 잡고, 몸을 함께 돌리며 오른손으로 크게 젓는다. 도는 방향은 키의 차례와 같다
         {
             float at = (180f - stirred) * Mathf.Deg2Rad;
             Vector3 middle = grip + new Vector3(0.04f, 0f, KnifeReach);
-            lean = 0.03f;
-            bend = 0.05f;
-            twist = 0.06f * Mathf.Cos(at);
-            rightHand = middle + new Vector3(Mathf.Cos(at) * stirRadius, 0.24f, Mathf.Sin(at) * stirRadius);
-            leftHand = middle + new Vector3(-0.17f, 0.1f, 0f);
-            ShowBowl(top, 1f);
+            float x = Mathf.Cos(at), z = Mathf.Sin(at);
+            lean = 0.04f + 0.05f * z;
+            bend = 0.05f + 0.07f * z;
+            twist = 0.2f * x;
+            squash = 0.022f * Mathf.Sin(2f * at);
+            rightHand = middle + new Vector3(0.05f + 0.1f * x, 0.27f + 0.015f * z, 0.1f * z - 0.05f);
+            leftHand = middle + new Vector3(-0.17f, 0.1f, -0.02f);
+            spoonTip = middle + new Vector3(0.02f + 0.06f * x, 0.13f, 0.044f + 0.06f * z);
+            ShowBowl(top, 0.5f);   // 숟가락의 머리가 소스 위로 보이게 가득 채우지 않는다
         }
         else   // 두 손으로 병을 들어 기울인다
         {
@@ -239,7 +242,12 @@ public class PrepWorkView : MonoBehaviour
         Vector3 palm = right.Reach(floor + facing * rightHand, weight, maxStretch);
         left.Reach(floor + facing * leftHand, weight, maxStretch);
         if (kind == PrepKind.Mix)
-            Put(spoonPart, palm, facing, Vector3.one);
+        {
+            // 팔이 짧아 손은 그릇 가장자리까지만 닿는다. 숟가락은 머리를 그릇에 맞추고 손 쪽으로 눕혀야 소매에 가리지 않는다
+            Vector3 head = floor + facing * spoonTip;
+            Vector3 handle = (palm - head).normalized;
+            Put(spoonPart, head + handle * SpoonReach, Quaternion.FromToRotation(Vector3.up, handle) * facing, Vector3.one);
+        }
         if (kind == PrepKind.Mix || kind == PrepKind.Pour)
         {
             Rest(last);

@@ -26,8 +26,11 @@ public class PrepWorkSounds : MonoBehaviour
     [SerializeField] private Note[] pour = new Note[0];   // TODO(임시): 제안한 소리
     [Header("한 덩어리가 끝날 때")]
     [SerializeField] private Note done;       // TODO(임시): 제안한 소리
-    [Header("섞기: 맞게 저을 때마다. 비우면 소리가 없다")]
-    [SerializeField] private Note stir;       // TODO(임시): 아직 고르지 않았다
+    [Header("섞기: 맞게 저을 때마다 차례로 하나씩. 비우면 소리가 없다")]
+    [SerializeField] private Note[] stir = new Note[0];
+    [Tooltip("이만큼 치지 않으면(초) 저절로 젓는 소리를 작게 낸다")]
+    [SerializeField, Min(0.1f)] private float idleStirSeconds = 2.1f;   // TODO(임시): 저절로 반 바퀴 도는 시간
+    [SerializeField, Range(0f, 1f)] private float idleStirVolume = 0.45f;   // TODO(임시)
     [Tooltip("칠 때마다 높낮이를 이만큼 안에서 흔든다")]
     [SerializeField, Range(0f, 0.2f)] private float meatWobble = 0.03f;
     [SerializeField, Range(0f, 0.2f)] private float vegetableWobble = 0.06f;
@@ -37,6 +40,8 @@ public class PrepWorkSounds : MonoBehaviour
     private int next;
     private float heard = -1f;   // 여기까지 소리를 냈다. 썰고 있지 않으면 -1
     private int strokes;         // 여기까지 저은 소리를 냈다
+    private int stirred;         // 저은 소리를 낸 횟수. 차례로 돌려 쓴다
+    private float quiet;         // 마지막 저은 소리에서 지난 시간(초)
 
     private void Awake()
     {
@@ -80,11 +85,10 @@ public class PrepWorkSounds : MonoBehaviour
         if (cutter.IsMixing)
         {
             heard = -1f;   // 마지막 칼 소리는 끊지 않는다
-            if (cutter.Strokes > strokes && stir.clip != null)
-                Play(stir, vegetableWobble);
-            strokes = cutter.Strokes;
+            Stir(cutter.Strokes);
             return;
         }
+        quiet = 0f;
         float now = cutter.Progress * PrepBeat.Seconds;
         PrepKind kind = PrepBeat.KindOf(cutter);
         if (kind == PrepKind.Pour)
@@ -99,6 +103,17 @@ public class PrepWorkSounds : MonoBehaviour
         heard = now;
     }
 
+    private void Stir(int count)
+    {
+        bool typed = count > strokes;
+        strokes = count;
+        quiet += Time.deltaTime;
+        if (stir.Length == 0 || !typed && quiet < idleStirSeconds)
+            return;
+        quiet = 0f;
+        Play(stir[stirred++ % stir.Length], vegetableWobble, typed ? 1f : idleStirVolume);
+    }
+
     private void PlayAt(Note note, float time, float now, float wobble)
     {
         float at = Mathf.Max(0f, time - note.lead / note.pitch);
@@ -106,12 +121,12 @@ public class PrepWorkSounds : MonoBehaviour
             Play(note, wobble);
     }
 
-    private void Play(Note note, float wobble)
+    private void Play(Note note, float wobble, float loudness = 1f)
     {
         AudioSource source = sources[next];
         next = (next + 1) % sources.Length;
         source.clip = note.clip;
-        source.volume = note.volume;
+        source.volume = note.volume * loudness;
         source.pitch = note.pitch * (1f + Random.Range(-wobble, wobble));
         source.Play();
     }

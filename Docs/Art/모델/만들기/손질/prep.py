@@ -1,4 +1,4 @@
-# 손질대 위를 비우고(시안 Docs/UI/손질느낌_시안.html의 tidy와 같은 규칙), 칼 둘·그릇·소스 병·재료 덩어리를 Prop_PrepTools.fbx로 뽑는다. 저장소 맨 위에서:
+# 손질대 위를 비우고(시안 Docs/UI/손질느낌_시안.html의 tidy와 같은 규칙), 칼 둘·그릇·소스 병·재료 덩어리·젓는 숟가락을 Prop_PrepTools.fbx로 뽑는다. 저장소 맨 위에서:
 #   blender -b --factory-startup -P Docs/Art/모델/만들기/손질/prep.py -- [그림.png]
 # 손질대의 원본은 고치기 전 커밋(SOURCE)에서 읽으므로 여러 번 돌려도 결과가 같다. 칼은 손질대에 놓여 있던 것이고, 그릇·병·덩어리의 모양은 [임시]다.
 import bpy, bmesh, math, os, subprocess, sys, tempfile
@@ -82,6 +82,12 @@ tools += [lathe('Dish', [(0, 0), (.15, 0), (.21, .03), (.22, .042), (.212, .05),
           lathe('JarCap', [(0, .1), (.056, .1), (.056, .135), (.03, .15), (.018, .2), (0, .2)], 16)]                             # 병의 주둥이
 chunk = lathe('Chunk', [(0, 0), (.5, 0), (.5, .8), (.45, .92), (.33, .985), (0, 1)], 16)      # 써는 재료 덩어리. 지름과 길이가 1이고, 원점은 칼이 닿는 쪽 끝, Unity의 -x로 뻗는다
 chunk.data.transform(Matrix.Rotation(math.radians(90), 4, 'Y')); tools.append(chunk)
+# 나무 숟가락 (Docs/UI/젓기_시안.html에서 2026-12-30 사용자가 고름). 쥐는 곳이 원점이고 Unity에서 아래(-y)로 0.34m 뻗는다. (폭, 높이)를 돌린 뒤 머리만 납작하게 누른다
+head = [(.046*math.sin(t), -.165-.06*math.cos(t)) for t in [math.pi*.88*k/7 for k in range(8)]]
+spoon = lathe('Spoon', [(r*1.5, z*1.5) for r, z in head+[(.012, -.1), (.013, -.02), (.015, .06), (.018, .085), (.013, .098), (0, .1)]], 12)
+for v in spoon.data.vertices:
+    if v.co.z < -.16: v.co.y *= .48
+tools.append(spoon)
 for o in tools:
     if o.name not in ('Cleaver', 'Knife'): o.data.materials.append(bpy.data.materials.get('M_Shop_PrepPlain') or bpy.data.materials.new('M_Shop_PrepPlain'))
     P = [v.co for v in o.data.vertices]; print('RESULT', o.name, len(o.data.polygons), [[round(f(p[a] for p in P), 3) for a in range(3)] for f in (min, max)])
