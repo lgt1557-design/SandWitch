@@ -4,12 +4,14 @@ using System.Globalization;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public enum PlaytestState
 {
     Title,         // 제목 화면 (TitleView). 켜면 여기부터
     Thanks,        // 마지막 대화까지 끝난 뒤의 감사 인사. Enter로 제목 화면
     Settings,      // 제목 화면에서 연 설정창
+    Saves,         // 제목 화면에서 연 세이브 고르기 (ShopSlotsView)
     Naming,        // 튜토리얼 앞: 주인공의 이름 적기
     ChooseBins,    // 확인용(chooseFreely): 칸 수 고르기
     ChooseRound,   // 확인용: 라운드 고르기. 고르면 바로 시작
@@ -83,6 +85,8 @@ public class PlaytestRun : MonoBehaviour
     [SerializeField] private int forcePaceStage = -1;
     [Tooltip("확인용: 칸 수와 라운드를 골라서 한다. 에디터에서만 듣고, 빌드는 언제나 튜토리얼부터 이어진다")]
     [SerializeField] private bool chooseFreely;
+    [Tooltip("제목 화면의 시작과 이어 하기가 여는 가게 씬. 비우면 예전처럼 숲 스테이지를 시작한다. Choose Freely를 켰을 때도 숲이다")]
+    [SerializeField] private string shopScene = "Lunch";
 
     private const string ProgressKey = "PlaytestProgress";   // 이어 할 라운드 번호 (1부터). 없으면 튜토리얼부터
 
@@ -131,7 +135,7 @@ public class PlaytestRun : MonoBehaviour
 
     public PlaytestRules Rules => rules;
     public PlaytestState State { get; private set; } = PlaytestState.Title;
-    public bool AtTitle => State is PlaytestState.Title or PlaytestState.Thanks or PlaytestState.Settings;   // 뒤에 제목 화면의 장면(숲과 마녀)이 보인다
+    public bool AtTitle => State is PlaytestState.Title or PlaytestState.Thanks or PlaytestState.Settings or PlaytestState.Saves;   // 뒤에 제목 화면의 장면(숲과 마녀)이 보인다
     public bool IsPaused { get; private set; }    // 게임 중 설정창이 떠 있다. 시간과 타이핑이 멈춘다
     public int LevelIndex { get; private set; }   // 고른 칸 수 (rules.Levels의 번호)
     public int RoundIndex { get; private set; }   // 0부터
@@ -140,6 +144,8 @@ public class PlaytestRun : MonoBehaviour
     public int RoundNumber => Endless != null ? EndlessNumber + Endless.Level : InTutorial ? 0 : RoundIndex + 1;   // 기록에 쓰는 번호. 튜토리얼은 0
     public bool FreeChoice => Application.isEditor && chooseFreely;
     public int SavedRound => FreeChoice ? 0 : Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey, 0), 0, rules.Rounds.Count);   // 이어 할 라운드 번호. 0이면 튜토리얼부터
+    public bool OpensShop => !FreeChoice && shopScene != "";                    // 제목 화면이 가게로 이어지나 (공모전은 가게 방식)
+    public bool CanContinue => OpensShop ? ShopSlots.AnySaved : SavedRound > 0;
     public PlaytestLevel Level => rules.Levels[LevelIndex];
     private int Stage => stageOrder[stageIndex];     // 다음에 낼 보통 주문의 난이도 단계
     private int stageIndex;                          // stageOrder의 몇 번째인가
@@ -223,7 +229,7 @@ public class PlaytestRun : MonoBehaviour
         pauseAction = new InputAction("PlaytestPause", InputActionType.Button, "<Keyboard>/escape");
         pauseAction.performed += _ =>
         {
-            if (State == PlaytestState.Settings)
+            if (State is PlaytestState.Settings or PlaytestState.Saves)
                 Continue();   // 제목 화면으로
             else if (State == PlaytestState.Finished && Endless != null)
                 LeaveGame(PlaytestState.Title);
@@ -423,11 +429,13 @@ public class PlaytestRun : MonoBehaviour
         SetState(to);
     }
 
-    // 제목 화면의 Start: 하던 곳이 있으면 그 라운드부터, 없으면 이름을 적고 튜토리얼부터.
+    // 제목 화면의 Start: 가게를 연다. 숲이면 하던 라운드부터, 없으면 이름을 적고 튜토리얼부터.
     private void StartGame()
     {
         if (FreeChoice)
             SetState(PlaytestState.ChooseBins);
+        else if (OpensShop)
+            OpenShop(ShopSlots.ToContinue);
         else if (SavedRound > 0)
         {
             // 이어 하는 사람은 앞에서 본 안내를 건너뛴다. 이어 할 라운드부터 그 뒤에 처음 나오는 것은 남긴다.
@@ -448,7 +456,20 @@ public class PlaytestRun : MonoBehaviour
             SetState(PlaytestState.Settings);
     }
 
-    // 제목 화면의 New Game: 다른 사람이 이어서 하거나 처음부터 하고 싶을 때.
+    public void OpenSaves()
+    {
+        if (State == PlaytestState.Title && OpensShop)
+            SetState(PlaytestState.Saves);
+    }
+
+    // 이 세이브 칸으로 가게 씬을 연다. 빈 칸이면 새 가게다.
+    public void OpenShop(int slot)
+    {
+        ShopSlots.Choose(slot);
+        SceneManager.LoadScene(shopScene);
+    }
+
+    // 숲의 New Game (가게는 세이브 고르기의 빈 칸이 이 일을 한다): 다른 사람이 이어서 하거나 처음부터 하고 싶을 때.
     public void NewGame()
     {
         if (State == PlaytestState.Title && !FreeChoice)
@@ -539,6 +560,7 @@ public class PlaytestRun : MonoBehaviour
                 break;
             case PlaytestState.Thanks when StateSeconds >= rules.ResultHoldSeconds:   // 대화를 빠르게 넘기던 Enter로 못 보고 지나가지 않게
             case PlaytestState.Settings:
+            case PlaytestState.Saves:
                 SetState(PlaytestState.Title);
                 break;
             case PlaytestState.Playing when lessons.Count > 0:

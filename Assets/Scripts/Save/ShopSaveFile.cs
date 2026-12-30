@@ -22,6 +22,44 @@ public class ShopSaveFile
         tempPath = path + ".temp";
     }
 
+    public bool Exists => File.Exists(path) || File.Exists(backupPath);
+
+    // 세이브를 고르는 화면이 미리 본다. Load와 달리 파일을 옮기지 않는다. 읽을 수 없으면 null.
+    public ShopProgress Peek()
+    {
+        foreach (string file in new[] { path, backupPath })
+        {
+            try
+            {
+                if (File.Exists(file) && Parse(File.ReadAllText(file)) is { IsReadable: true } data)
+                    return new ShopProgress(data);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"[가게] 저장을 미리 보지 못함: {e.Message}");
+            }
+        }
+        return null;
+    }
+
+    // 칸을 비운다. 게임에서는 사라지지만, 파일은 이름 뒤에 .deleted-시각을 붙여 남긴다. 실패하면 false.
+    public bool TryDelete()
+    {
+        try
+        {
+            // 백업부터: 하다가 막혀도 원래 저장은 남는다
+            foreach (string file in new[] { backupPath, path })
+                if (File.Exists(file))
+                    File.Move(file, $"{file}.deleted-{DateTime.Now:yyyyMMdd-HHmmss-fff}");
+            return true;
+        }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+        {
+            Debug.LogWarning($"[가게] 저장을 지우지 못함: {e.Message}");
+            return false;
+        }
+    }
+
     // 저장이 없거나 백업까지 깨졌으면 null. 그때는 부르는 쪽이 새로 시작한다.
     // damaged: 원래 파일이 깨졌거나 사라졌다. (null이 아니면 백업에서 되살린 것)
     // 다른 프로그램이 파일을 잡고 있는 것은 깨진 것이 아니므로, 새로 시작하지 않고 IOException을 그대로 낸다.
