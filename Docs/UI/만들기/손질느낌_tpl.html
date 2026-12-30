@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>고기와 야채 손질의 느낌 시안</title><style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,%%FONT%%)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#2b2320;color:#f4e9d2;font:17px/1.55 Jua,sans-serif}main{max-width:1280px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:30px;font-weight:400;margin:0 0 6px}h2{font-size:26px;font-weight:400;margin:48px 0 6px}h3{font-size:22px;font-weight:400;margin:26px 0 4px}p{margin:0 0 10px;color:#d5c6aa}b{font-weight:400;color:#ffd566}
+.pick{background:#ffd566;color:#3d2814;border-radius:8px;padding:2px 10px;font-size:16px;margin-left:8px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin:8px 0}.wide{overflow-x:auto}td,th{border:2px solid #57483f;padding:7px 11px;text-align:left;font-weight:400;vertical-align:top}th{color:#ffd566;background:#382d28}td.n{white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.bar>span{color:#b5a486;min-width:92px}
+button{font:17px Jua;padding:7px 14px;min-height:44px;border:3px solid #6b5746;border-radius:10px;background:#3d302a;color:#f4e9d2;cursor:pointer}button.on{background:#ffd566;color:#3d2814;border-color:#ffd566}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button.go{background:#5c9942;border-color:#3f7a2a;color:#fff}
+#stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#5c412a}#gl{width:100%;height:100%;display:block}#over{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none;color:#3d2814}
+#gauge{position:absolute;width:178px;height:30px;margin:-15px 0 0 -89px;padding:4px;background:#3d2814}#gauge i{display:block;height:22px;background:#4dbf40}#gauge{background:linear-gradient(#8c785c,#8c785c) 4px 4px/170px 22px no-repeat #3d2814}
+#side{position:absolute;left:0;top:0;width:495px;height:1080px;background:#784228;text-align:center;font-size:30px;pointer-events:auto}#side h4{font-size:44px;font-weight:400;margin:30px 27px 0;background:#fff1cf;padding:24px 0 0}#side>div{margin:0 27px;background:#fff1cf;height:190px;padding-top:14px}
+.ic{display:block;background-size:contain;background-repeat:no-repeat;background-position:center}%%ICONS%%
+.k{position:relative;width:78px;height:78px;padding:0;background:#4a2413;border:4px solid #3d2814;border-radius:6px;color:#fff}.k i{position:absolute;left:6px;top:1px;font-style:normal;font-size:19px}.k .ic{position:absolute;left:16px;top:14px;width:50px;height:50px}.k.now{border-color:#ffd566}
+#side .k{position:absolute;left:calc(12px + var(--c)*110px + var(--r)*18px);top:calc(687px + var(--r)*126px);width:104px;height:116px;border-radius:0}#side .k .ic{left:16px;top:24px;width:66px;height:66px}#side .k i{font-size:26px}
+#pad{display:grid;grid-template-columns:repeat(4,78px);gap:6px}.row{display:flex;flex-wrap:wrap;gap:20px 32px;margin:12px 0;align-items:flex-start}.row>div:last-child{flex:1;min-width:300px}
+.strip{display:flex;align-items:center;gap:10px;margin:8px 0}.strip>span{width:40px}.lane{position:relative;flex:1;height:34px;background:#1f1916;border-radius:6px;overflow:hidden}.lane b{position:absolute;bottom:0;width:5px;margin-left:-2px;height:15px;background:#8fd04a;border-radius:2px 2px 0 0}.lane b.meat{height:30px;width:11px;margin-left:-5px;background:#e8706a}.lane u{position:absolute;top:0;bottom:0;width:3px;background:#ffd566}
+input[type=range]{width:180px;height:44px;accent-color:#ffd566}
+.q{border-left:6px solid #6b5746;padding:2px 0 2px 16px;margin:20px 0}.q h3{margin-top:0}.q ul{margin:4px 0;padding-left:22px;color:#d5c6aa}.q li{margin:5px 0}code{font:15px/1.5 Consolas,monospace;color:#f4e9d2}
+</style></head><body><main>
+<h1>고기 손질과 야채 손질의 느낌</h1>
+<p>써는 방법은 그대로입니다. <b>키 하나에 4초</b>, 그동안 초록 게이지가 찹니다. 주인공과 손질대는 게임의 모델이고 카메라도 게임과 같습니다. 칼, 썰리는 재료, 납작한 그릇, 소스 병은 자리를 보려는 임시 도형입니다.</p>
+<div class="bar"><button class="go" data-play="both">▶ 햄 다음 양상추</button><button class="go" data-play="three">▶ 세 개 이어 썰기 (Space)</button><button class="go" data-play="sauce">▶ 마요네즈 담기</button><label class="bar" style="margin:0">소리 크기 <input id="vol" type="range" min="0" max="1" step=".05" value=".8"></label></div>
+<div id="stage"><canvas id="gl" width="1920" height="1080" aria-label="손질대 앞에서 재료를 써는 주인공"></canvas><div id="over"><div id="side" hidden></div><div id="gauge" hidden><i></i></div></div></div>
+<div class="bar"><span>손질대</span><span id="b-desk" class="bar" style="margin:0"></span><span style="min-width:0">보기</span><span id="b-view" class="bar" style="margin:0"></span></div>
+<div class="row"><div><p>재료 키를 누르거나 칸을 누르세요.</p><div id="pad"></div></div>
+<div><p>4초 동안 칼이 닿는 때. 굵은 것이 묵직한 한 번입니다. 소리는 이 순간에 맞춰 납니다.</p><div id="beats"></div>
+</div></div>
+<h2>고친 것 <span class="pick">2026-12-30 사용자의 말대로</span></h2>
+<div class="wide"><table><tr><th>말씀하신 것</th><th>이렇게 바꿨습니다</th></tr>
+<tr><td>발판이 굳이 필요한가</td><td><b>없앴습니다.</b> 도마를 상판 앞쪽으로 당기고, 뻗을 때 팔을 최대 1.4배까지 늘이면 닿습니다</td></tr>
+<tr><td>몸을 비스듬히 틀지 말고 정면</td><td>손질대를 똑바로 봅니다. 왼쪽으로 0.31m 비켜서 <b>오른손 바로 앞에서</b> 썹니다. 그래서 모자가 칼과 재료를 덮지 않습니다</td></tr>
+<tr><td>토마토와 치즈를 아래 선반으로</td><td>손질대에 이미 있는 아래 선반으로 내렸습니다. 도마에 붙어 있던 베이컨, 양상추, 칼도 치워서 상판에는 지금 써는 것만 있습니다</td></tr>
+<tr><td>오른쪽에 납작한 그릇</td><td>고기는 한 장 썰릴 때마다 그릇으로 넘어가 쌓입니다. 야채는 네 번 썰고 쉬는 틈에 칼로 밀어 담습니다</td></tr>
+<tr><td>재료, 도마, 그릇의 위치</td><td>도마의 가운데, 썰리는 재료, 그릇을 <b>한 줄로</b> 맞췄습니다. 고기와 야채 손질대의 도마 자리도 같게 했습니다</td></tr>
+<tr><td>에그마요는 담기로</td><td>자리와 키는 고기 쪽 그대로이고, 소스처럼 병을 기울여 담습니다. 소리도 소스와 같습니다</td></tr>
+<tr><td>소리는 나. 칼 + 재료 소리</td><td>그대로 넣었습니다. 고기는 낮은 칼질과 "쿵", 야채는 높은 칼질과 마디의 첫 칼에만 "아삭"</td></tr></table></div>
+<p>고기는 0.8초에 한 번, 야채는 0.8초에 네 번입니다. 다가서는 움직임(0.18초)은 4초 안에 겹쳐 나와서 <b>입력을 막거나 늦추지 않습니다.</b></p>
+<p>주인공의 <b>새 동작 3개</b>(고기 0.8초, 야채 0.8초, 담기 2초의 되풀이)와 칼 2자루, 그릇, 소스 병 모델이 필요합니다.</p>
+
+<h2>새 소리를 만든다면</h2>
+<p>만들지 않았고 크레딧도 쓰지 않았습니다. 지금 소리로 충분하면 필요 없습니다. VARCO Sound에서 한 문장에 5개씩 뽑으면 가게 소리 때 <b>10문장에 500크레딧</b>이었으니, 한 문장이 약 50크레딧입니다. 남은 크레딧은 91,380입니다(2026-12-30).</p>
+<div class="wide"><table><tr><th>쓸 곳</th><th>영어 문장</th><th>개수</th><th>예상</th></tr>
+<tr><td class="n">고기 <span class="pick">먼저</span></td><td><code>single heavy meat cleaver chop through a thick ham on a thick wooden butcher block, one deep solid thunk, dry, close, no reverb</code></td><td>5</td><td>50</td></tr>
+<tr><td class="n">야채 <span class="pick">먼저</span></td><td><code>single light knife slice through crisp fresh cucumber on a wooden cutting board, one short crunchy tap, dry, close, no reverb</code></td><td>5</td><td>50</td></tr>
+<tr><td class="n">소스 <span class="pick">먼저</span></td><td><code>thick sauce squeezed from a soft bottle into a small ceramic bowl, one short smooth squirt, cute and clean, dry, close, no reverb</code></td><td>5</td><td>50</td></tr>
+<tr><td class="n">끝나는 톡</td><td><code>small pile of sliced food dropped into a wooden container, one soft quick pat, dry, close, no reverb</code></td><td>5</td><td>50</td></tr></table></div>
+<p>추천은 <b>먼저 세 문장, 약 150크레딧</b>입니다. 특히 "아삭"과 "찌익"은 먹는 장면의 소리를 빌린 것이라 새로 만들 값어치가 있습니다.</p>
+
+<h2>남은 정할 것</h2>
+<div class="q"><h3>① 새 소리</h3><ul><li><b>지금 있는 소리로 먼저 넣고, 해 본 뒤에 만든다</b><span class="pick">추천</span> 동작과 박자가 정해져야 소리의 길이도 정해진다</li><li><b>바로 만든다</b> 세 문장, 약 150크레딧</li></ul></div>
+<div class="q"><h3>② 끝나는 순간의 "톡"</h3><ul><li><b>넣는다</b><span class="pick">추천</span> 재료가 조리대에 들어갔다는 신호다. 지금은 끝나도 소리가 없다. 시안에는 넣어 두었다</li><li><b>넣지 않는다</b></li></ul></div>
+</main><script>'use strict';%%DATA%%</script><script>'use strict';%%CODE%%</script></body></html>
