@@ -29,6 +29,8 @@ public class StaffServer : MonoBehaviour
     public void Assign(ShopWorker worker)
     {
         Worker = worker;
+        if (Carried != null)
+            run.Guests.PutBack(Carried);   // 들고 있던 것은 바에 도로 올려놓는다. 어제의 손님이면 아무 일도 없다
         Carried = null;
         running = false;
         body.transform.SetPositionAndRotation(transform.position, transform.rotation);
