@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><style>*{margin:0}body{width:2048px;font-size:0}svg{display:inline-block}</style><script>
+// 비버 목수의 표정 그림(2048x512): 보통, 기쁨, 화남, 먹기. 눈의 자리와 크기는 이웃(../이웃/faces.html)에 맞춤. 코는 모형이라 여기에 없다
+const K='#1C130E',F='#9A663F',M='#D9AE7F',L=(d,w,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+const both=f=>f+`<g transform="matrix(-1 0 0 1 512 0)">${f}</g>`,B=d=>both(L(d,21)+L(d,14,'#4A2E1E')),spark=[150,346].map(x=>`<circle cx="${x}" cy="258" r="10" fill="#fff"/>`).join('')
+const teeth=(y,h)=>`<rect x="234" y="${y}" width="44" height="${h}" rx="7" fill="#FFFDF4" stroke="${K}" stroke-width="7"/>`+L(`M256 ${y+4}V${y+h-4}`,5),muzzle=`<ellipse cx="256" cy="372" rx="104" ry="66" fill="${M}"/>`
+const lip='M190 366Q222 396 256 372Q290 396 322 366'
+function face(k){let s=muzzle
+ if(k==0)s+=both(`<ellipse cx="154" cy="272" rx="37" ry="45" fill="#FFFDF8"/><ellipse cx="158" cy="274" rx="27" ry="37" fill="#5A3622"/><ellipse cx="158" cy="276" rx="16" ry="25" fill="${K}"/>`+L('M112 250Q130 226 158 226Q186 228 196 248',11))+spark+B('M116 192Q152 174 188 190')+teeth(382,38)+L(lip,9)
+ if(k==1)s+=both(L('M116 286Q154 226 192 286',13))+B('M118 184Q152 160 190 180')+`<path d="M200 366Q256 384 312 366Q306 428 256 428Q206 428 200 366Z" fill="#8E2F2A" stroke="${K}" stroke-width="8" stroke-linejoin="round"/>`+teeth(374,32)
+ if(k==2)s+=both(`<path d="M116 262L194 286Q194 322 156 322Q120 322 116 262Z" fill="#FFFDF8"/><ellipse cx="162" cy="292" rx="20" ry="26" fill="${K}"/><path d="M104 246L206 278L206 262L110 226Z" fill="${F}"/>`+L('M112 256L198 284',12))+B('M112 206L200 242')+teeth(384,30)+L('M204 396Q256 360 308 396',10)
+ if(k==3)s+=both(L('M116 266Q154 306 192 266',13))+B('M120 190Q152 172 188 186')+teeth(376,26)+L('M206 372Q222 388 238 374Q256 388 274 374Q290 388 306 372',9)
+ return `<svg width="512" height="512" viewBox="0 0 512 512" style="background:${F}">${s}</svg>`}
+document.write([0,1,2,3].map(face).join(''))</script>
