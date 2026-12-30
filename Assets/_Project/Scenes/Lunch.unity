@@ -22461,6 +22461,7 @@ MonoBehaviour:
   - {fileID: 879295436}
   - {fileID: 185342837}
   hiringPanel: {fileID: 1521673245}
+  waiter: {fileID: 1825104980}
   areas: {fileID: 123578154}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   hintHeight: 3.1
@@ -24274,7 +24275,7 @@ MonoBehaviour:
   carryLimit: 3
   reach: 2.1
   bar: {fileID: 286478208}
-  barReach: 1.2
+  barReach: 1.6
 --- !u!1 &1825449819
 GameObject:
   m_ObjectHideFlags: 0

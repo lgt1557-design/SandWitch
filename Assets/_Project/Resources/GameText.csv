@@ -423,6 +423,7 @@ shop.save.failed,저장하지 못했어요.,Could not save.
 shop.title,물건,Goods
 shop.subtitle,가게에 두는 물건,For your shop
 shop.later,다음 물건,Coming later
+shop.pick_up,<b>E</b>를 눌러 샌드위치 들기,Press <b>E</b> to pick up the sandwiches
 shop.look,<b>E</b>를 눌러 물건 보기,Press <b>E</b> to see the goods
 todo.tip,누르면 푯말이 알려 줘요,Click one and a sign will guide you
 todo.walk,가게 걸어 보기,Walk around the shop
@@ -451,8 +452,8 @@ todo.sign.keys,그림마다 키 한 번\n순서는 상관없어요,One key for e
 todo.sign.keys_in_order,그림마다 키 한 번\n차례대로 넣어요,One key for each picture\nFollow the order
 todo.sign.next_zone,<b>Enter</b>  야채로 넘어가기,<b>Enter</b>  On to the veggies
 todo.sign.finish,<b>Enter</b>  샌드위치 완성!,<b>Enter</b>  Sandwich done!
-todo.sign.step_out,<b>← →</b>  걸어 나가기\n샌드위치는 저절로 들어요,<b>← →</b>  Step out\nYou pick up the sandwich by itself
-todo.sign.bar,바에 다가가면 들어요,Walk up to the bar to pick it up
+todo.sign.step_out,<b>← →</b>  걸어 나가기\n나와서 <b>E</b>로 샌드위치를 들어요,<b>← →</b>  Step out\nThen press <b>E</b> to pick up the sandwiches
+todo.sign.bar,바에 다가가서 <b>E</b>로 들어요,Walk up to the bar and press <b>E</b>
 todo.sign.serve,다가가면 내려놓아요,Walk up to serve it
 todo.sign.exit,{0} 거의 다 썼어요\n여기로 나가면 마을,Almost out of {0}\nThis way to the village
 todo.sign.market,재료는 여기서 사요,Buy ingredients here

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // 쪽지에서 고른 할 일을 알려 주는 푯말 하나. 할 일이 있는 자리나 눌러야 할 키 옆에 뜬다. 고른 일은 ShopTodo가 알고, 여기는 보여 주기만 한다.
 // 가리키는 자리가 화면 위나 아래로 벗어나 있으면(가게의 앞쪽과 뒤쪽) 푯말은 그쪽 화면 끝에 붙는다.
-// 그 자리에 이미 안내가 떠 있으면(문 앞, 잠자리) 푯말은 숨는다. (시안 Docs/UI/첫날안내_시안.html)
+// 그 자리에 이미 안내가 떠 있으면(문 앞, 잠자리, 바 앞) 푯말은 숨는다. (시안 Docs/UI/첫날안내_시안.html)
 public class TodoSignView : MonoBehaviour
 {
     [SerializeField] private ShopTodo todo;
@@ -171,7 +171,7 @@ public class TodoSignView : MonoBehaviour
             Put(InWorld(seats.Of(waiter.Carried[0]).dish.position + new Vector3(1.35f, 0.3f, 0f)), Side.Right, "todo.sign.serve");
         else if (run.AtCounter)
             Put(BesidePlayer, Side.Right, "todo.sign.step_out");
-        else
+        else if (waiter.HintSpot == null)
         {
             Bounds top = bar.bounds;
             Put(InWorld(new Vector3(top.center.x, top.max.y + 0.7f, top.center.z)), Side.Above, "todo.sign.bar");
