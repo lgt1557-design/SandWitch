@@ -12,7 +12,7 @@ public static class StockDeskSetup
     private const string ShopArt = "Assets/_Project/Art/Env/Shop/";
     private const int Orders = 400;
 
-    // Lunch 씬을 열고 한 번 누른다. 이미 있는 것은 다시 만들지 않고 연결만 고친다. 자리는 임시라 씬에서 옮기면 된다.
+    // Lunch 씬을 열고 한 번 누른다. 이미 있는 것은 다시 만들지 않고 연결만 고친다. 뒤쪽에 놓는 것의 자리는 BackAreaSetup이 정하고, 새로 만들었으면 "뒤쪽 구역을 씬에 넣기"까지 누른다.
     [MenuItem("Sandwich/재료 준비를 씬에 넣기")]
     private static void AddToScene()
     {
@@ -29,13 +29,13 @@ public static class StockDeskSetup
         var player = Object.FindFirstObjectByType<PlayerMover>();
         Transform shop = counter.transform.parent;
 
-        // 화면의 오른쪽이 x가 커지는 쪽이다. 도마는 뒤편 창고의 손질대 앞, 상점은 마을의 두 상점 앞(VillageSetup의 Prop_VegShop, Prop_MeatShop)
-        var board = PlaceDesk<CuttingBoard>(shop, "Board_Meat", DeskZones.MeatOnly, new Vector3(-14.4f, 0.05f, -13.1f));
-        PlaceDesk<CuttingBoard>(shop, "Board_Vegetable", DeskZones.VegetableOnly, new Vector3(-11.8f, 0.05f, -13.1f));
+        // 화면의 오른쪽이 x가 커지는 쪽이다. 도마는 부엌의 손질대 앞, 상점은 마을의 두 상점 앞(VillageSetup의 Prop_VegShop, Prop_MeatShop)
+        var board = PlaceDesk<CuttingBoard>(shop, "Board_Meat", DeskZones.MeatOnly, BackAreaSetup.MeatSpot, BackAreaSetup.DeskTurn);
+        PlaceDesk<CuttingBoard>(shop, "Board_Vegetable", DeskZones.VegetableOnly, BackAreaSetup.VegetableSpot, BackAreaSetup.DeskTurn);
         var market = PlaceDesk<IngredientMarket>(shop, "Market_Meat", DeskZones.MeatOnly, new Vector3(7.5f, 0.05f, -197f));
         PlaceDesk<IngredientMarket>(shop, "Market_Vegetable", DeskZones.VegetableOnly, new Vector3(1.8f, 0.05f, -197f));
         PlacePrepTables(shop);
-        var bed = Place<ShopBed>(shop, "ShopBed", new Vector3(-7.5f, 0.05f, -15.6f));   // 침대(Prop_Bed)의 왼쪽과 발치에서 닿는다
+        var bed = Place<ShopBed>(shop, "ShopBed", BackAreaSetup.BedSpot);   // 침대(Prop_Bed)의 왼쪽과 발치에서 닿는다
         PlaceBed(shop);
         // 같은 일을 하는 자리끼리 서로 잇는다
         foreach (StockDesk desk in LinkGroup<CuttingBoard>().Concat(LinkGroup<IngredientMarket>()))
@@ -55,7 +55,7 @@ public static class StockDeskSetup
     }
 
     // 이 재료를 다루는 자리가 이미 있으면 그대로 쓴다
-    private static T PlaceDesk<T>(Transform parent, string objectName, DeskZones zones, Vector3 position) where T : StockDesk
+    private static T PlaceDesk<T>(Transform parent, string objectName, DeskZones zones, Vector3 position, float turn = 0f) where T : StockDesk
     {
         ZoneType zone = zones == DeskZones.MeatOnly ? ZoneType.Meat : ZoneType.Vegetable;
         T found = Object.FindObjectsByType<T>(FindObjectsSortMode.None).FirstOrDefault(desk => !desk.CanFlip && desk.Zone == zone);
@@ -64,7 +64,7 @@ public static class StockDeskSetup
         var go = new GameObject(objectName);
         Undo.RegisterCreatedObjectUndo(go, "재료 준비");
         go.transform.SetParent(parent, false);
-        go.transform.position = position;
+        go.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, turn, 0f));
         var made = go.AddComponent<T>();
         using var edit = new SerializedObject(made);
         edit.FindProperty("zones").enumValueIndex = (int)zones;
@@ -74,19 +74,18 @@ public static class StockDeskSetup
         return made;
     }
 
-    // 뒤편 창고의 손질대 둘. 주방과의 사이를 막던 보이지 않는 벽은 끄고, 화면 위로 나가지 않게 손질대 줄에서 막는다
+    // 부엌의 손질대 둘. 조리대와의 사이를 막던 옛 벽은 끄고, 뒷벽에서 막는다
     // 카메라는 손질대 앞에 선 주인공의 모자가 보일 만큼 뒤로 물린다 (Docs/UI/손질자리_시안.html)
     private static void PlacePrepTables(Transform shop)
     {
         if (shop.Find("Prop_MeatPrep") != null)
             return;
-        Table("Prop_MeatPrep", -14.4f);
-        Table("Prop_VegPrep", -11.8f);
+        Table("Prop_MeatPrep", BackAreaSetup.MeatDesk);
+        Table("Prop_VegPrep", BackAreaSetup.VegetableDesk);
         var wall = new GameObject("Wall_BehindTables").AddComponent<BoxCollider>();
         Undo.RegisterCreatedObjectUndo(wall.gameObject, "재료 준비");
         wall.transform.SetParent(shop, false);
-        wall.transform.position = new Vector3(-14f, 1.5f, -10.9f);
-        wall.size = new Vector3(16f, 3f, 3f);
+        BackAreaSetup.PutBackWall(wall);
 
         foreach (Collider old in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None))
             if (old.name == "Wall_Mid")
@@ -95,11 +94,12 @@ public static class StockDeskSetup
                 Change(old.gameObject, () => old.gameObject.SetActive(false));
         Change(Camera.main.transform, () => Camera.main.transform.position = new Vector3(-14f, 16.23f, -30.66f));
 
-        void Table(string model, float x)
+        void Table(string model, Vector3 position)
         {
             var table = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ShopArt + model + ".fbx"), shop);
             Undo.RegisterCreatedObjectUndo(table, "재료 준비");
-            table.transform.position = new Vector3(x, 0f, -12f);
+            table.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, BackAreaSetup.DeskTurn, 0f));
+            BackAreaSetup.BlockDesk(table);
         }
 
         void Change(Object target, System.Action change)
@@ -133,7 +133,7 @@ public static class StockDeskSetup
             return;
         var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ShopArt + "Prop_Bed.fbx"), shop);
         Undo.RegisterCreatedObjectUndo(model, "재료 준비");
-        model.transform.position = new Vector3(-6.8f, 0f, -15.35f);
+        model.transform.position = BackAreaSetup.Bed;
         Block(new Vector3(0f, 0.5f, 0f), new Vector3(1.3f, 1f, 2.2f));
         Block(new Vector3(-0.88f, 0.5f, 0.88f), new Vector3(0.46f, 1f, 0.46f));   // 협탁
 
