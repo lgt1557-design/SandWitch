@@ -29,5 +29,8 @@ public class ShopSaveData
 
     // 더 새 버전의 저장도 읽지 않는다. 모르는 칸을 버린 채 덮어쓰게 되기 때문이다.
     public bool IsReadable =>
-        version >= 1 && version <= CurrentVersion && day >= 1 && money >= 0 && ownedItems != null;
+        version >= 1 && !IsNewer && day >= 1 && money >= 0 && ownedItems != null;
+
+    // 더 새 게임이 쓴 저장. 깨진 것이 아니므로 건드리지 않는다.
+    public bool IsNewer => version > CurrentVersion;
 }

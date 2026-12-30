@@ -92,11 +92,11 @@ public class ShopSlotsView : MonoBehaviour
         for (int i = 0; i < ShopSlots.Count; i++)
         {
             bool saved = ShopSlots.IsSaved(i);
-            ShopProgress progress = saved ? ShopSlots.FileOf(i).Peek() : null;
+            ShopProgress progress = ShopSlots.FileOf(i).Peek(out bool newer);
             eraseButtons[i].gameObject.SetActive(saved);
             eraseButtons[i].GetComponentInChildren<Text>(true).text = GameText.Get("button.erase");
             savedTexts[i].gameObject.SetActive(progress != null);
-            emptyTexts[i].text = progress != null ? "" : GameText.Get(saved ? "save.unreadable" : "save.empty", i + 1);
+            emptyTexts[i].text = progress != null ? "" : GameText.Get(newer ? "save.newer" : saved ? "save.unreadable" : "save.empty", i + 1);
             if (progress != null)
                 savedTexts[i].Show(progress.Money, GameText.Get("save.slot", i + 1, progress.Day, GameText.Get($"weekday.{progress.Today}"), "{0}"));
         }

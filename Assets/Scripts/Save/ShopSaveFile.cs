@@ -4,7 +4,7 @@ using System.Text;
 using UnityEngine;
 
 // 가게의 진행 상태를 파일 하나에 쓰고 읽는다. 폴더를 받으므로 시험할 때는 다른 폴더를 준다.
-// 읽을 수 없는 파일은 지우거나 덮어쓰지 않고, 이름 뒤에 .broken-시각을 붙여 남긴다.
+// 읽을 수 없는 파일은 지우거나 덮어쓰지 않고, 이름 뒤에 .broken-시각을 붙여 남긴다. 더 새 게임이 쓴 파일은 옮기지도 않고 그대로 둔다.
 public class ShopSaveFile
 {
     private const string FileName = "shop-save.json";
@@ -25,13 +25,19 @@ public class ShopSaveFile
     public bool Exists => File.Exists(path) || File.Exists(backupPath);
 
     // 세이브를 고르는 화면이 미리 본다. Load와 달리 파일을 옮기지 않는다. 읽을 수 없으면 null.
-    public ShopProgress Peek()
+    // newer: 더 새 게임이 쓴 저장이라 못 읽는다. 그때는 옛 백업도 보여 주지 않는다.
+    public ShopProgress Peek(out bool newer)
     {
+        newer = false;
         foreach (string file in new[] { path, backupPath })
         {
             try
             {
-                if (File.Exists(file) && Parse(File.ReadAllText(file)) is { IsReadable: true } data)
+                ShopSaveData data = File.Exists(file) ? Parse(File.ReadAllText(file)) : null;
+                newer = data != null && data.IsNewer;
+                if (newer)
+                    return null;
+                if (data != null && data.IsReadable)
                     return new ShopProgress(data);
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
@@ -63,6 +69,7 @@ public class ShopSaveFile
     // 저장이 없거나 백업까지 깨졌으면 null. 그때는 부르는 쪽이 새로 시작한다.
     // damaged: 원래 파일이 깨졌거나 사라졌다. (null이 아니면 백업에서 되살린 것)
     // 다른 프로그램이 파일을 잡고 있는 것은 깨진 것이 아니므로, 새로 시작하지 않고 IOException을 그대로 낸다.
+    // 더 새 게임이 쓴 저장이면 NewerSaveException을 낸다. TrySave는 그 위에 쓰지 않고 실패한다.
     public ShopProgress Load(out bool damaged)
     {
         damaged = false;
@@ -109,6 +116,8 @@ public class ShopSaveFile
         ShopSaveData data = Parse(File.ReadAllText(file));
         if (data != null && data.IsReadable)
             return data;
+        if (data != null && data.IsNewer)
+            throw new NewerSaveException(file);
 
         damaged = true;
         File.Move(file, $"{file}.broken-{DateTime.Now:yyyyMMdd-HHmmss-fff}");
@@ -137,4 +146,10 @@ public class ShopSaveFile
             stream.Flush(true);
         }
     }
+}
+
+// 더 새 게임이 쓴 저장이라 읽을 수도, 덮어쓸 수도 없다
+public class NewerSaveException : IOException
+{
+    public NewerSaveException(string file) : base($"더 새 버전의 게임이 쓴 저장이다: {file}") { }
 }

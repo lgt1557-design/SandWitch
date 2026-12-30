@@ -67,9 +67,21 @@ public static class ShopDayCheck
             Expect(file.TrySave(loaded, out _), "저장한다");
             ShopProgress again = file.Load(out _);
             Expect(again.Money == 4421 && again.TotalEarned == 4421 && again.Knows("basic") && !again.Knows("mixed") && again.Minute == VillageDay.Start + 300 && again.HasTraded, "다시 읽어도 돈과 시각이 같고, 그날은 또 열 수 없다");
-            Expect(file.Exists && file.Peek().Money == 4421, "세이브를 고르는 화면이 미리 본 돈도 같다");
-            Expect(file.TryDelete() && !file.Exists && file.Peek() == null && file.Load(out _) == null, "지운 칸은 빈 칸이다. 백업에서 되살아나지 않는다");
+            Expect(file.Exists && file.Peek(out _).Money == 4421, "세이브를 고르는 화면이 미리 본 돈도 같다");
+            Expect(file.TryDelete() && !file.Exists && file.Peek(out _) == null && file.Load(out _) == null, "지운 칸은 빈 칸이다. 백업에서 되살아나지 않는다");
             Expect(Directory.GetFiles(folder, "*.deleted-*").Length == 2, "지운 파일은 이름을 바꿔 남긴다");
+
+            // 더 새 게임이 쓴 저장. 옆에 옛 백업이 있어도 그것으로 이어 하지 않는다
+            string save = Path.Combine(folder, "shop-save.json");
+            string newerText = old.Replace("\"version\":3", $"\"version\":{ShopSaveData.CurrentVersion + 1}");
+            File.WriteAllText(save, newerText);
+            File.WriteAllText(save + ".backup", old);
+            bool refused = false;
+            try { file.Load(out _); }
+            catch (NewerSaveException) { refused = true; }
+            Expect(refused && !file.TrySave(loaded, out _), "더 새 게임의 저장은 읽지도 덮어쓰지도 않는다");
+            Expect(file.Peek(out bool newer) == null && newer, "세이브를 고르는 화면이 더 새 게임의 저장인 줄 안다");
+            Expect(File.ReadAllText(save) == newerText && File.ReadAllText(save + ".backup") == old && Directory.GetFiles(folder, "*.broken-*").Length == 0, "더 새 게임의 저장은 그 자리에 그대로 남는다");
         }
         finally
         {

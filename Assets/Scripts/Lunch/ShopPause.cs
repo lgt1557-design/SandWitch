@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 // 가게의 일시정지: Esc로 멈추고 이어 한다. 시간이 멈춰서 시계, 손님, 써는 일이 함께 멈추고, 키를 듣는 것들은 잠시 끈다. (Docs/가게_초안.md 8장)
-// 음악은 숲처럼 계속 나온다. 화면은 ShopPauseView가 보여 준다.
+// 창의 X나 Alt+F4로 끌 때도 영업 중이면 멈추고 묻는다. 음악은 숲처럼 계속 나온다. 화면은 ShopPauseView가 보여 준다.
 public class ShopPause : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -16,6 +16,7 @@ public class ShopPause : MonoBehaviour
     [SerializeField] private string titleScene = "PlaytestMaking";
 
     private Action leave;   // 정말 나갈지 묻는 동안: 나가면 할 일 (시작 화면으로, 게임 끄기)
+    private bool confirmed;   // 정말 나가기로 했다. 게임을 끌 때 또 묻지 않는다
     private readonly List<Behaviour> wasOn = new List<Behaviour>();   // 이어 할 때 도로 켤 것
     private InputAction escAction;
 
@@ -28,6 +29,7 @@ public class ShopPause : MonoBehaviour
     {
         escAction = new InputAction("ShopPause", InputActionType.Button, "<Keyboard>/escape");
         escAction.performed += _ => OnEsc();
+        Application.wantsToQuit += OnWantsToQuit;
     }
 
     private void OnEnable() => escAction.Enable();
@@ -35,6 +37,7 @@ public class ShopPause : MonoBehaviour
 
     private void OnDestroy()
     {
+        Application.wantsToQuit -= OnWantsToQuit;
         escAction.Dispose();
         if (IsPaused)
             Time.timeScale = 1f;
@@ -87,12 +90,32 @@ public class ShopPause : MonoBehaviour
             go();
             return;
         }
+        Ask(go);
+    }
+
+    private void Ask(Action go)
+    {
         leave = go;
         IsAsking = true;
         Changed?.Invoke();
     }
 
-    public void ConfirmLeave() => leave();
+    // 게임이 꺼지기 직전에 Unity가 묻는다 (창의 X, Alt+F4, 게임 끄기 버튼). 거짓을 주면 꺼지지 않는다. 에디터의 Play에서는 불리지 않는다.
+    private bool OnWantsToQuit()
+    {
+        if (confirmed || !run.IsOpen)
+            return true;
+        if (!IsPaused)
+            Pause();
+        Ask(PlaytestRun.CloseGame);
+        return false;
+    }
+
+    public void ConfirmLeave()
+    {
+        confirmed = true;
+        leave();
+    }
 
     public void CancelLeave()
     {

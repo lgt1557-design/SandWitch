@@ -55,10 +55,10 @@ public class ShopDay : MonoBehaviour, IVillageClock
         }
         catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
         {
-            // 다른 프로그램이 잡고 있을 뿐 깨진 것이 아니다. 멀쩡한 저장을 덮어쓰지 않게 이번에는 저장하지 않는다.
+            // 다른 프로그램이 잡고 있거나 더 새 게임이 쓴 것일 뿐 깨진 것이 아니다. 멀쩡한 저장을 덮어쓰지 않게 이번에는 저장하지 않는다.
             Debug.LogWarning($"[가게] 저장을 열지 못함: {e.Message}");
             canSave = false;
-            LoadNotice = "shop.save.locked";
+            LoadNotice = e is NewerSaveException ? "shop.save.newer" : "shop.save.locked";
         }
         Progress ??= new ShopProgress(startingMoney);
         if (Progress.Stock.IsEmpty)   // 첫날이거나, 재료 준비가 생기기 전의 저장
@@ -77,6 +77,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
     // 가게를 연다. 처음 들어오는 주문이 있으면 방법부터 알려 준다.
     public void OpenShop()
     {
+        SaveIfClosed();   // 영업하다가 끄면 문을 연 바로 이때로 돌아온다
         foreach (OrderUnlock unlock in run.OpenOrders.Where(unlock => !Progress.Knows(unlock.Id)))
             guides.Enqueue(unlock);
         if (Guiding == null)
@@ -119,8 +120,12 @@ public class ShopDay : MonoBehaviour, IVillageClock
             StartNextDay(true);
     }
 
+    // 가게를 떠난다: 시작 화면으로 가거나 게임을 끈다. 걸어 다닌 시각도 남게 저장한다.
+    // 안내를 읽는 중이면 문을 열 때 저장한 것을 그대로 둔다. 그래야 다음에 안내를 처음부터 다시 보여 준다.
     private void OnDestroy()
     {
+        if (Guiding == null)
+            SaveIfClosed();
         Progress.Stock.Changed -= SaveIfClosed;
         if (run != null)
         {
