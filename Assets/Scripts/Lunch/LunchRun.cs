@@ -31,7 +31,7 @@ public class LunchRun : MonoBehaviour
     public OpenGoods Open { get; private set; }       // 지금 파는 메뉴와 재료. 영업 중에도 는다. ShopDay가 준다
     public IReadOnlyList<ShopStep> OpenOrders { get; private set; }   // 오늘 들어오는 주문. 아침에 열려 있던 것만
     public bool IsPreparing { get; private set; }     // 오늘 문을 열기 전. 걸어 다니며 재료를 준비한다
-    public bool IsEvening { get; private set; }       // 정산까지 마친 뒤. 하루에 한 번만 열므로 준비하거나 잘 수 있을 뿐이다
+    public bool IsEvening { get; private set; }       // 영업을 마친 뒤. 하루에 한 번만 열므로 준비하거나 잘 수 있을 뿐이다
     public bool IsWorking => IsPreparing || IsOpen || IsEvening;   // 걸어 다닐 수 있는 동안. 정산이 아니다
     public bool IsDoorOpen { get; private set; }      // 새 손님이 온다
     public bool HandsBusy { get; set; }               // 재료를 썰고 있어서 걷지 못한다. 도마가 정한다
@@ -137,7 +137,7 @@ public class LunchRun : MonoBehaviour
         IsPreparing = true;
     }
 
-    // 정산을 마쳤다. 오늘은 더 열지 않고, 잘 때까지 걸어 다닌다.
+    // 영업을 마쳤다. 오늘은 더 열지 않고, 잘 때까지 걸어 다닌다. 정산은 잘 때 본다.
     public void StartEvening()
     {
         controller.HandsOff = true;
@@ -146,8 +146,8 @@ public class LunchRun : MonoBehaviour
         IsEvening = true;
     }
 
-    // 문을 열기 전에 새 주문의 안내를 읽는다. 그동안 걷지 못하고 시계도 멈춘다.
-    public void StopPreparing() => IsPreparing = false;
+    // 새 주문의 안내나 정산을 읽는다. 그동안 걷지 못하고 시계도 멈춘다.
+    public void StopWorking() => IsPreparing = IsEvening = false;
 
     // takeoutAfter: 만들 주문이 이만큼(초) 없었으면 포장 손님이 온다
     public void OpenShop(float takeoutAfter)

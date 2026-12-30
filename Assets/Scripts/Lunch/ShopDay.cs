@@ -8,7 +8,7 @@ using UnityEngine;
 // 직원을 뽑고 내보낼 수 없는 까닭
 public enum HiringBlock { None, Open, Small, Full, Money }
 
-// 가게의 하루: 시계를 흘리고, 받은 돈을 가게의 돈에 더하고, 영업이 끝나면 저장한다. 자면 다음 날 아침이 된다. Enter로 정산을 넘긴다.
+// 가게의 하루: 시계를 흘리고, 받은 돈을 가게의 돈에 더하고, 영업이 끝나면 저장한다. 자면 오늘의 정산이 나오고, Enter로 넘기면 다음 날 아침이 된다.
 // 시계는 걸어 다닐 수 있는 동안만 간다. 정산에서는 멈춘다. (Docs/가게_초안.md 8장)
 // 샌드위치를 주면 평판이 쌓인다. 새 메뉴의 재료는 바로 나오고, 새 주문은 다음 날 문을 열 때 먼저 방법을 알려 준다.
 // 영업 안의 일은 LunchRun이, 돈과 날짜는 ShopProgress가, 파일은 ShopSaveFile이 맡는다.
@@ -19,8 +19,8 @@ public class ShopDay : MonoBehaviour, IVillageClock
     [SerializeField] private ShopLayout layout;
     [SerializeField] private TypingInput typingInput;
     [SerializeField, Min(0)] private int startingMoney = 0;
-    [Tooltip("영업이 끝난 뒤 이만큼은 Enter를 듣지 않는다. 마지막 샌드위치를 내던 손이 정산을 넘기지 않게")]
-    [SerializeField, Min(0f)] private float settleSeconds = 3.8f;   // TODO(임시)
+    [Tooltip("정산이 나온 뒤 이만큼은 Enter를 듣지 않는다. 다 찍히기 전에 넘기지 않게")]
+    [SerializeField, Min(0f)] private float settleSeconds = 2.4f;   // TODO(임시)
 
     [Tooltip("켤 때 저장 파일이 잠겨 있으면 다시 열어 보는 횟수와 그 사이의 초. 백신 등이 잠깐 잡고 있을 때가 있다. 그동안 화면이 멈춘다")]
     [SerializeField, Min(0)] private int loadRetries = 4;           // TODO(임시)
@@ -41,6 +41,8 @@ public class ShopDay : MonoBehaviour, IVillageClock
     private readonly Queue<ShopStep> guides = new Queue<ShopStep>();   // 문을 열기 전에 알려 줄 주문
     private ShopSaveFile file;
     private float readyAt;
+    private bool hasReceipt;   // 오늘 영업을 마쳤고 정산을 아직 안 봤다. 저장하지 않으므로, 껐다 켜면 정산 없이 잔다
+    private bool sleepsLate;   // 정산을 넘기면 늦잠을 잔다
 
     public ShopProgress Progress { get; private set; }
     public Weekday Today => Progress.Today;
@@ -118,11 +120,11 @@ public class ShopDay : MonoBehaviour, IVillageClock
             StartTrading();
             return;
         }
-        run.StopPreparing();
+        run.StopWorking();
         readyAt = Time.time + guideSeconds;
     }
 
-    // 안내 한 장을 읽었다. 알게 된 것은 정산 때 함께 저장된다: 영업하다가 끄면 다시 알려 준다.
+    // 안내 한 장을 읽었다. 알게 된 것은 영업이 끝날 때 함께 저장된다: 영업하다가 끄면 다시 알려 준다.
     private void FinishGuide()
     {
         Progress.Learn(guides.Dequeue().Id);
@@ -150,7 +152,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
         run.Paid += Earn;
         run.Closed += Settle;
         typingInput.EnterPressed += OnEnter;
-        if (Progress.HasTraded)   // 정산까지 마치고 껐던 날. 다시 켜도 또 열 수 없다
+        if (Progress.HasTraded)   // 영업을 마치고 껐던 날. 다시 켜도 또 열 수 없다
             run.StartEvening();
     }
 
@@ -162,9 +164,9 @@ public class ShopDay : MonoBehaviour, IVillageClock
         if (Progress.Minute < VillageDay.End)
             return;
         if (run.IsOpen)
-            run.CloseDoor();   // 앉은 손님까지 받고 정산한 뒤에 잠든다
+            run.CloseDoor();   // 앉은 손님까지 받은 뒤에 잠든다
         else if (!run.HandsBusy)
-            StartNextDay(true);
+            GoToBed(true);
     }
 
     // 가게를 떠난다: 시작 화면으로 가거나 게임을 끈다. 걸어 다닌 시각도 남게 저장한다.
@@ -250,20 +252,21 @@ public class ShopDay : MonoBehaviour, IVillageClock
         return true;
     }
 
-    // 영업 전후에 사고 썬 것은 바로 저장한다. 영업 중의 것은 정산 때 저장한다: 하다가 끄면 문을 열기 전으로 돌아간다.
+    // 영업 전후에 사고 썬 것은 바로 저장한다. 영업 중의 것은 영업이 끝날 때 저장한다: 하다가 끄면 문을 열기 전으로 돌아간다.
     private void SaveIfClosed()
     {
         if (!run.IsOpen)
             Save();
     }
 
+    // 마지막 손님이 나갔다. 일당을 주고 저장한다. 정산은 잘 때 보여 준다 (사용자, 2026-12-30)
     private void Settle()
     {
         Progress.FinishTrading();   // 번 돈은 받을 때마다 더했다
         run.Ledger.PayWages(Progress.PayWages(staffRules));
-        IsSettling = true;
-        readyAt = Time.time + settleSeconds;
+        hasReceipt = true;
         Save();
+        run.StartEvening();
     }
 
     private void OnEnter()
@@ -276,15 +279,26 @@ public class ShopDay : MonoBehaviour, IVillageClock
             return;
         }
         IsSettling = false;
-        ClearNotice();
-        if (Progress.Minute >= VillageDay.End)
-            StartNextDay(true);
-        else
-            run.StartEvening();
+        StartNextDay(sleepsLate);
     }
 
     // 잠자리에 들었다 (ShopBed).
-    public void Sleep() => StartNextDay(false);
+    public void Sleep() => GoToBed(false);
+
+    // 오늘 영업했으면 정산을 먼저 본다. late: 새벽 3시까지 자지 않았다
+    private void GoToBed(bool late)
+    {
+        if (!hasReceipt)
+        {
+            StartNextDay(late);
+            return;
+        }
+        hasReceipt = false;
+        sleepsLate = late;
+        IsSettling = true;
+        readyAt = Time.time + settleSeconds;
+        run.StopWorking();
+    }
 
     // late: 새벽 3시까지 자지 않아서 늦게 일어난다
     private void StartNextDay(bool late)

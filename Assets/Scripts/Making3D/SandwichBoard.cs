@@ -35,6 +35,12 @@ public class SandwichBoard : MonoBehaviour
     [SerializeField] private bool handOverInPlace;
     [Tooltip("그 자리에서 넘길 때 야채 도마가 받기를 기다리는 시간(초). 지나면 사라진다")]
     [SerializeField, Min(0f)] private float handOverSeconds = 0.5f;
+    [Tooltip("야채 구역: 비키거나 날리지 않고, 제자리에서 덮은 다음 비키는 방향과 거리만큼 미끄러져 나간다 (가게)")]
+    [SerializeField] private bool leaveInPlace;
+    [Tooltip("고기 구역: 같은 자리의 이 도마에서 다 만든 것이 나갈 때까지 새 빵을 놓지 않는다. 비워 두면 바로 놓는다")]
+    [SerializeField] private SandwichBoard waitFor;
+    [Tooltip("기다리는 동안 다음 재료를 치면 나가던 것이 이만큼 빨라지고 새 빵이 바로 놓인다")]
+    [SerializeField, Min(1f)] private float hurryRate = 5f;   // TODO(임시)
 
     // 플레이어 도마: 다음에 보낼 샌드위치 하나에만 쓰고 비운다.
     public Vector3? SendTo { get; set; }        // packTarget 대신 날아갈 곳 (4라운드: 경주하는 동물, 튜토리얼: 화면 밖)
@@ -45,6 +51,7 @@ public class SandwichBoard : MonoBehaviour
 
     private Sandwich shown;
     private SandwichModel model;
+    private SandwichModel leaving;   // 제자리에서 덮이는 중인 것. 나가기 시작하면 null
     private readonly List<IngredientData> staffPieces = new List<IngredientData>();   // 기본 레시피의 이 구역 재료, 쌓는 순서
     private readonly Dictionary<IngredientData, int> staffAmounts = new Dictionary<IngredientData, int>();
     private readonly List<IngredientData> staffShown = new List<IngredientData>();
@@ -66,7 +73,7 @@ public class SandwichBoard : MonoBehaviour
     private void Update()
     {
         Sandwich current = Station()?.Current;
-        if (current != shown)
+        if (current != shown && !MustWait(current))
             Swap(current);
         if (model == null || shown == null)
             return;
@@ -87,6 +94,21 @@ public class SandwichBoard : MonoBehaviour
         for (int i = 0; i < count; i++)
             staffShown.Add(staffPieces[i]);
         model.SyncFloating(staffShown);
+    }
+
+    // 앞의 것이 같은 자리에서 덮이고 있다. 플레이어가 치기 시작했으면 기다리지 않고 앞의 것을 서두르게 한다.
+    private bool MustWait(Sandwich next)
+    {
+        if (waitFor == null || next == null || model != null)
+            return false;
+        waitFor.Update();   // 막 완성한 것을 아직 보내지 않았으면 먼저 보내게 한다 (Update 순서는 정해져 있지 않다)
+        if (waitFor.leaving == null)
+            return false;
+        if (next.Floating.Count == 0)
+            return true;
+        waitFor.leaving.Hurry(waitFor.hurryRate);
+        waitFor.leaving = null;
+        return false;
     }
 
     private MakingStation Station()
@@ -122,8 +144,11 @@ public class SandwichBoard : MonoBehaviour
             {
                 // 화덕에서 나온 지 오래되어 모형이 없으면 화덕 출구에서 새로 만들어 날려 보낸다
                 model.SetToast(1f, next.IsBurnt ? 1f : 0f);
-                model.transform.SetPositionAndRotation(oven.ExitPosition, oven.BeltRotation);
-                model.transform.localScale = Vector3.one * look.TravelScale;
+                if (!leaveInPlace)
+                {
+                    model.transform.SetPositionAndRotation(oven.ExitPosition, oven.BeltRotation);
+                    model.transform.localScale = Vector3.one * look.TravelScale;
+                }
             }
         }
         model.Holder = this;
@@ -156,6 +181,14 @@ public class SandwichBoard : MonoBehaviour
         if (model.Holder == (Object)this)
             model.Holder = null;   // 고기 구역: 화덕이 받아 간다 (화덕이 이번 프레임에 먼저 받았으면 그대로 둔다)
         Vector3 slide = transform.TransformVector(sendOffset);
+        if (leaveInPlace)
+        {
+            target = model.transform.position + slide;
+            slide = Vector3.zero;
+            leaving = model;
+            SlideOut = true;
+            TookOff = gone => leaving = leaving == gone ? null : leaving;
+        }
         target = SendTo ?? target;
         System.Action<SandwichModel> delivered = Delivered;
         System.Action<SandwichModel> tookOff = TookOff;

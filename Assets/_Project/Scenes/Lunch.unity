@@ -1684,7 +1684,7 @@ MonoBehaviour:
   dimColor: {r: 0.5, g: 0.4, b: 0.27, a: 1}
   tipColor: {r: 0.72, g: 0.48, b: 0.06, a: 1}
   lossColor: {r: 0.76, g: 0.23, b: 0.13, a: 1}
-  waitSeconds: 1.6
+  waitSeconds: 0.2
   comeSeconds: 0.3
   lineSeconds: 0.14
   countSeconds: 0.5
@@ -11948,6 +11948,9 @@ MonoBehaviour:
   packTarget: {fileID: 1109359827}
   handOverInPlace: 1
   handOverSeconds: 0.5
+  leaveInPlace: 0
+  waitFor: {fileID: 1441586494}
+  hurryRate: 5
 --- !u!1 &829906290
 GameObject:
   m_ObjectHideFlags: 0
@@ -16635,6 +16638,9 @@ MonoBehaviour:
   packTarget: {fileID: 1109359827}
   handOverInPlace: 0
   handOverSeconds: 0.5
+  leaveInPlace: 0
+  waitFor: {fileID: 0}
+  hurryRate: 5
 --- !u!1 &1231815196
 GameObject:
   m_ObjectHideFlags: 0
@@ -16691,6 +16697,9 @@ MonoBehaviour:
   packTarget: {fileID: 1109359827}
   handOverInPlace: 0
   handOverSeconds: 0.5
+  leaveInPlace: 0
+  waitFor: {fileID: 0}
+  hurryRate: 5
 --- !u!1 &1244064148 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 6ece64a4f0c1559abd910efe6825384e, type: 3}
@@ -19321,11 +19330,14 @@ MonoBehaviour:
   staff: {fileID: 0}
   staffIndex: 0
   staffLookRecipe: {fileID: 0}
-  sendOffset: {x: 0.7, y: 0, z: 0}
+  sendOffset: {x: 1.1, y: 0, z: 0}
   oven: {fileID: 814358060}
   packTarget: {fileID: 1109359827}
   handOverInPlace: 0
   handOverSeconds: 0.5
+  leaveInPlace: 1
+  waitFor: {fileID: 0}
+  hurryRate: 5
 --- !u!1 &1443169579 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 9001387360050566856, guid: aace197b88a7f894aa310f738e0ffa8d, type: 3}
@@ -24875,7 +24887,7 @@ MonoBehaviour:
   layout: {fileID: 1752810213}
   typingInput: {fileID: 838285173}
   startingMoney: 0
-  settleSeconds: 3.8
+  settleSeconds: 2.4
   loadRetries: 4
   retrySeconds: 0.2
   itemShops:
