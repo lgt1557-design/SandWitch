@@ -77,6 +77,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
     // 가게를 연다. 처음 들어오는 주문이 있으면 방법부터 알려 준다.
     public void OpenShop()
     {
+        SaveIfClosed();   // 영업하다가 끄면 문을 연 바로 이때로 돌아온다
         foreach (OrderUnlock unlock in run.OpenOrders.Where(unlock => !Progress.Knows(unlock.Id)))
             guides.Enqueue(unlock);
         if (Guiding == null)
@@ -119,8 +120,12 @@ public class ShopDay : MonoBehaviour, IVillageClock
             StartNextDay(true);
     }
 
+    // 가게를 떠난다: 시작 화면으로 가거나 게임을 끈다. 걸어 다닌 시각도 남게 저장한다.
+    // 안내를 읽는 중이면 문을 열 때 저장한 것을 그대로 둔다. 그래야 다음에 안내를 처음부터 다시 보여 준다.
     private void OnDestroy()
     {
+        if (Guiding == null)
+            SaveIfClosed();
         Progress.Stock.Changed -= SaveIfClosed;
         if (run != null)
         {
