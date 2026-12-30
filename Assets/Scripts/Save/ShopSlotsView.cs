@@ -30,7 +30,6 @@ public class ShopSlotsView : MonoBehaviour
     public static ShopSlotsView Create(Transform parent, Font font, int fontSize, Color textColor, UiArt art, PlaytestRun run)
     {
         var go = new GameObject("ShopSlots", typeof(RectTransform), typeof(LayoutElement));
-        go.SetActive(false);   // 다 만든 뒤에 OnEnable이 불리게
         go.transform.SetParent(parent, false);
         var layout = go.GetComponent<LayoutElement>();
         layout.preferredWidth = Size.x;
@@ -41,6 +40,7 @@ public class ShopSlotsView : MonoBehaviour
         view.fontSize = fontSize;
         view.art = art;
         view.Build(run, textColor);
+        go.SetActive(false);   // 만드는 동안은 켜 둔다. 꺼져 있으면 버튼을 만드는 곳이 버튼을 찾지 못한다
         return view;
     }
 
@@ -78,7 +78,11 @@ public class ShopSlotsView : MonoBehaviour
     private Button NewButton(GameObject parent, Vector2 position, Vector2 size, Color color, System.Action click) =>
         PlaytestSettings.CreateButton(parent.transform, "", position, size, color, art.Button, font, fontSize, click);
 
-    private void OnEnable() => ShowList();
+    private void OnEnable()
+    {
+        if (list != null)   // 만들기 전에도 한 번 불린다
+            ShowList();
+    }
 
     private void ShowList()
     {
@@ -90,7 +94,7 @@ public class ShopSlotsView : MonoBehaviour
             bool saved = ShopSlots.IsSaved(i);
             ShopProgress progress = saved ? ShopSlots.FileOf(i).Peek() : null;
             eraseButtons[i].gameObject.SetActive(saved);
-            eraseButtons[i].GetComponentInChildren<Text>().text = GameText.Get("button.erase");
+            eraseButtons[i].GetComponentInChildren<Text>(true).text = GameText.Get("button.erase");
             savedTexts[i].gameObject.SetActive(progress != null);
             emptyTexts[i].text = progress != null ? "" : GameText.Get(saved ? "save.unreadable" : "save.empty", i + 1);
             if (progress != null)
