@@ -1,4 +1,4 @@
-# 바 후보를 게임 카메라로 낮과 밤에 찍는다. 저장소 맨 위에서: blender -b --factory-startup -P 이파일 -- 결과폴더 A|B|C|지금
+# 바 후보를 게임 카메라로 낮과 밤에 찍는다. 저장소 맨 위에서: blender -b --factory-startup -P 이파일 -- 결과폴더 A|B|C|D|E|지금 (D 저장: 정한 바를 게임용 파일로, D 확인: 그 파일로 찍기)
 # 밤은 마을과 같은 방법(Sandwich/Village Night: 화면 전체에 밤하늘 색을 곱하고 등불 자리마다 빛을 더함)을 그림에 계산해 넣는다
 import sys, os; HB = os.path.dirname(os.path.abspath(__file__)); A2 = sys.argv[sys.argv.index('--')+1:]; OUT2 = os.path.abspath(A2[0]); K2 = A2[1]; sys.dont_write_bytecode = True
 sys.argv = ['x', '--', OUT2, '없음']; __file__ = os.path.join(HB, '../뒤쪽건물/view.py'); exec(compile(open(__file__, encoding='utf-8').read(), '가게', 'exec'))
@@ -18,6 +18,10 @@ if K2 == '지금':
     game('Prop_Bar', AT[0], AT[2]); game('Prop_BreadShelf', -21.37, -15, 90)
     for o in grab('Props/Counter_Vegetable/Prop_Counter_Vegetable.fbx', lambda n: True):
         show(o, o.name, 'Props/Counter_Vegetable/Prop_Counter_Vegetable_BaseColor.png' if o.name.startswith('Food') else 'Env/Shop/T_Shop_Counter_Color.png', .0065); o.matrix_world = base @ o.matrix_world
+elif A2[2:] == ['확인']:      # 저장한 게임용 파일을 게임 카메라로 찍는다
+    for o in grab('Env/Shop/Prop_CounterBar.fbx', lambda n: True):
+        m = o.data.materials[0].name.split('.')[0]; show(o, m, f'Env/Shop/{m.replace("M_", "T_")}_Color.png' if m[0] == 'M' else f'Props/{m[5:]}/{m}_BaseColor.png', .0105 if m == 'M_Shop_CounterBar' else .006); o.matrix_world = base @ o.matrix_world
+    K2 += '_게임'
 else:
     b, spots, loaves = (bar2.sketch if K2 in 'DE' else bar2.build)(K2); put(b, '바'+K2, AT[0], AT[2], 4096, vg.WOOD, line=.0105)
     F2 = {}
@@ -45,7 +49,7 @@ else:
         bx, g = max((q for q in big if lo_ <= q[0][2] < hi_), key=lambda q: q[0][5]); ids = set(g)
         for sb, sg in small:
             if all(sb[k] > bx[k]-.02 and sb[k+1] < bx[k+1]+.02 for k in (0, 2, 4)): ids |= set(sg)
-        tree = BVHTree.FromPolygons(co, [tuple(p.vertices) for p in me.polygons if p.vertices[0] in set(g)]); ids = set(g) | {i for sb, sg in small if set(sg) <= ids for near in [tree.find_nearest(sum((co[i] for i in sg), Vector())/len(sg))] if near[3] is not None and near[3] < .012 for i in sg}
+        tree = BVHTree.FromPolygons(co, [tuple(p.vertices) for p in me.polygons if p.vertices[0] in set(g)]); ids = set(g) | {i for sb, sg in small if set(sg) <= ids for near in [tree.find_nearest(sum((co[i] for i in sg), Vector())/len(sg))] if near[3] is not None and near[3] < .012 and sb[4]+sb[5] > bx[4]+bx[5]+.04 for i in sg}      # 아래쪽 깨는 보이지 않아 뺀다
         bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index not in ids], context='VERTS'); m = bpy.data.meshes.new('빵'); bm.to_mesh(m); bm.free()
         m.transform(src.matrix_world); c0 = [(bx[0]+bx[1])/2, (bx[2]+bx[3])/2, (bx[4]+bx[5])/2]; m.transform(Matrix.Translation([-q for q in c0])); loaf.append(m)
     bpy.data.objects.remove(src); mat = toonmat('빵', tex('Env/Shop/T_Shop_BreadShelf_Color.png'), 0); rr = random.Random(2)
@@ -55,6 +59,22 @@ else:
         for dx, dz in ((-.24, .065), (0, .065), (.24, .065), (-.12, .15), (.12, .15)):
             o = bpy.data.objects.new('빵', loaf[k]); sc.collection.objects.link(o); outline(o, .0065)
             o.matrix_world = base @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(a), 4, 'X') @ Matrix.Translation((dx*w/.82*(BIG if BIG > 1 else 1), 0, dz*BIG/.9)) @ Matrix.Rotation(math.radians(90+rr.uniform(-5, 5)), 4, 'Z') @ Matrix.Scale(BIG, 4)
+    if A2[2:] == ['저장']:      # 게임용 파일: 바, 재료 열둘(Food_*), 빵 세 종류(Bread_0~2, 화면 왼쪽부터)가 한 fbx의 조각이다. 원점은 바의 바닥 가운데
+        import to_game; bpy.context.view_layer.update(); parts = {}
+        for o in list(sc.collection.all_objects):
+            n = o.name.split('.')[0]
+            if n.startswith('Food_') or n == '빵': parts.setdefault(n if n != '빵' else 'Bread_%d' % loaf.index(o.data), []).append(o)
+        order = sorted((k for k in parts if k[0] == 'B'), key=lambda k: -parts[k][0].matrix_world.translation.x); made = []; names = {k: 'Bread_%d' % i for i, k in enumerate(order)}
+        for k, L in parts.items():
+            bm = bmesh.new()
+            for o in L: m = o.data.copy(); m.transform(base.inverted() @ o.matrix_world); bm.from_mesh(m)
+            for f in bm.faces: f.material_index = 0
+            m = bpy.data.meshes.new(names.get(k, k)); bm.to_mesh(m); bm.free(); P = [v.co for v in m.vertices]; c0 = Vector([(min(p[i] for p in P)+max(p[i] for p in P))/2 for i in range(3)]); m.transform(Matrix.Translation(-c0))
+            mt = 'M_Shop_BreadShelf' if k in names else 'Prop_Counter_Meat' if k.startswith('Food_meat') else 'Prop_Counter_Vegetable'; m.materials.append(bpy.data.materials.get(mt) or bpy.data.materials.new(mt))
+            for o in L: bpy.data.objects.remove(o)
+            q = bpy.data.objects.new(names.get(k, k), m); sc.collection.objects.link(q); q.location = c0; made.append(q)
+        to_game.save('CounterBar', *vg.bake(bar2.sketch(K2)[0], 'Prop_CounterBar', 4096, vg.WOOD), more=made)
+        print('RESULT 조각', sorted(q.name for q in made)); sys.exit()
 if K2 != '지금' and 'sandwich' in globals():      # 완성한 샌드위치 자리
     for i in range(3): s_ = sandwich(); s_.scale = (1.6,)*3; s_.location = U(-11.75+.6*i, 1.2, -16.67); s_.rotation_euler = (0, 0, math.radians(90))
 else: print('RESULT 샌드위치 모델 없음')
