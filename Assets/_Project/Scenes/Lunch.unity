@@ -1531,6 +1531,7 @@ MonoBehaviour:
     fromZ: -14
     cameraAt: {x: -14, y: 16.23, z: -20.7}
     hidesGuests: 1
+  counterAt: {x: -14, y: 16.92, z: -32.69}
   returnBand: 0.5
   moveSeconds: 0.4
 --- !u!1 &138766459
@@ -2941,7 +2942,7 @@ PrefabInstance:
     - target: {fileID: 2534041988960219304, guid: bdbf71d757ecda2478cb644f929a6c2d, type: 3}
       propertyPath: m_Mesh
       value: 
-      objectReference: {fileID: -1830870998183431705, guid: cc73edda5c4e561d88c4d89cb7b1511f, type: 3}
+      objectReference: {fileID: 7410030032261825604, guid: 403aca22460dde34da5d1fad0fa958c8, type: 3}
     - target: {fileID: 2783633144139159437, guid: bdbf71d757ecda2478cb644f929a6c2d, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.09125
@@ -3245,7 +3246,7 @@ PrefabInstance:
     - target: {fileID: 5799133058249320556, guid: bdbf71d757ecda2478cb644f929a6c2d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 719fb3deec8153b08cbc4cc76f820364, type: 2}
+      objectReference: {fileID: 2100000, guid: dec663d573a8fa546954bbaee44b2398, type: 2}
     - target: {fileID: 5799133058249320556, guid: bdbf71d757ecda2478cb644f929a6c2d, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
@@ -3564,7 +3565,7 @@ PrefabInstance:
     - target: {fileID: 15848254627247868, guid: 98f9f5259dcbb4042b891a326eddd2da, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 719fb3deec8153b08cbc4cc76f820364, type: 2}
+      objectReference: {fileID: 2100000, guid: dec663d573a8fa546954bbaee44b2398, type: 2}
     - target: {fileID: 15848254627247868, guid: 98f9f5259dcbb4042b891a326eddd2da, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
@@ -4252,7 +4253,7 @@ PrefabInstance:
     - target: {fileID: 8315998891637272120, guid: 98f9f5259dcbb4042b891a326eddd2da, type: 3}
       propertyPath: m_Mesh
       value: 
-      objectReference: {fileID: -1830870998183431705, guid: cc73edda5c4e561d88c4d89cb7b1511f, type: 3}
+      objectReference: {fileID: 7410030032261825604, guid: 403aca22460dde34da5d1fad0fa958c8, type: 3}
     - target: {fileID: 8332365263496835908, guid: 98f9f5259dcbb4042b891a326eddd2da, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -10878,6 +10879,8 @@ MonoBehaviour:
   view: {fileID: 123578148}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   waiter: {fileID: 1825104980}
+  panel: {fileID: 917570930}
+  areas: {fileID: 123578154}
   foodLook: {fileID: 11400000, guid: 60a1ae8062a425c4d871bc89ba3eab2c, type: 2}
   sandwich: {fileID: 21300000, guid: aecbf634bb35e0d4fa07f5fd2ca2b020, type: 3}
   waterBread: {fileID: 21300000, guid: baf0d6794761ec44d8add1aa49873d39, type: 3}
@@ -10892,6 +10895,20 @@ MonoBehaviour:
   hop: 16
   hopsPerSecond: 2
   carriedScale: 1.5
+  aside:
+    gap: 8
+    tailRoom: 28
+    returnSeconds: 1.5
+    moveSeconds: 0.1
+    faceBelow: {x: 0.45, y: 1.4}
+    faceWidth: 0.9
+  tailSizes:
+  - 16
+  - 12
+  - 9
+  tailGap: 2
+  cloudBody: 0.79
+  tailColor: {r: 0.953, g: 0.89, b: 0.76, a: 1}
   edgeColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
   emptyColor: {r: 0.55, g: 0.47, b: 0.36, a: 1}
   calmColor: {r: 0.42, g: 0.68, b: 0.3, a: 1}
@@ -11920,7 +11937,7 @@ Transform:
   m_GameObject: {fileID: 826186465}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.807, y: 1.145, z: -0.2}
+  m_LocalPosition: {x: 0.807, y: 1.145, z: -0.153}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12805,8 +12822,17 @@ MonoBehaviour:
   view: {fileID: 1738715916}
   picture: {fileID: 1772317478}
   content: {fileID: 2131699608}
+  center: 0.5
   width: 0.25
+  ticketWidth: 0.25
+  drop: 0.074
+  hideDistance: 0.6
   slideSeconds: 0.22
+  counters:
+  - {fileID: 228391249}
+  - {fileID: 230927227}
+  bread: {fileID: 826186466}
+  breadSize: {x: 0.7, y: 0.3, z: 0.5}
 --- !u!4 &917570931
 Transform:
   m_ObjectHideFlags: 0
@@ -14326,6 +14352,7 @@ MonoBehaviour:
   dimColor: {r: 0.5, g: 0.4, b: 0.27, a: 1}
   fillSeconds: 0.35
   notePosition: {x: 40, y: 458}
+  noteAtCounter: {x: -442, y: 458}
   noteSize: {x: 384, y: 96}
   comeSeconds: 0.35
   staySeconds: 3
@@ -19307,7 +19334,7 @@ Transform:
   m_GameObject: {fileID: 1441586492}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.807, y: 1.145, z: -0.2}
+  m_LocalPosition: {x: 0.807, y: 1.145, z: -0.153}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -20003,6 +20030,7 @@ MonoBehaviour:
   stockPanel: {fileID: 1369908218}
   doorButton: {fileID: 211126099}
   areas: {fileID: 123578154}
+  panel: {fileID: 917570930}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   counter: {fileID: 1825104978}
@@ -20014,6 +20042,7 @@ MonoBehaviour:
   bedOffset: {x: 0.6, y: 0, z: -1.6}
   deskOffset: {x: -0.4, y: 0, z: 0}
   counterRoom: 70
+  besideCounterY: -290
   hudRoom: {x: 420, y: 110}
   gap: 50
   padding: {x: 64, y: 40}
