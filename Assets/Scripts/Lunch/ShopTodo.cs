@@ -36,7 +36,7 @@ public class ShopTodo : MonoBehaviour
 
     // 이쪽 재료 가운데 지금 썰 수 있는 것. 가장 적게 남은 것이 먼저다. 없으면 null
     public IngredientData NextToSlice(ZoneType zone) =>
-        ItemsOf(zone).Where(item => day.Progress.Stock.ChunksOf(item) > 0).OrderBy(day.Progress.Stock.SlicesOf).FirstOrDefault();
+        ItemsOf(zone).Where(item => day.Progress.Stock.ChunksOf(item) > 0 && day.Progress.Stock.HasMixFor(item)).OrderBy(day.Progress.Stock.SlicesOf).FirstOrDefault();
 
     public static string IdOf(TodoStep step) => Ids[(int)step];
     public bool IsDone(TodoStep step) => day.Progress.Knows(IdOf(step));
@@ -142,9 +142,9 @@ public class ShopTodo : MonoBehaviour
         _ => false
     };
 
-    // 모자란데 채울 수 있다: 썰 덩어리가 있거나 살 돈이 있다
+    // 모자란데 채울 수 있다: 썰 덩어리가 있거나 살 돈이 있다. 섞을 마요네즈가 없으면 마요네즈부터 채운다
     private bool CanFill(IngredientData item) =>
-        item != null && board.IsLow(item) && (day.Progress.Stock.ChunksOf(item) > 0 || day.Progress.Money >= market.PriceOf(item));
+        item != null && board.IsLow(item) && day.Progress.Stock.HasMixFor(item) && (day.Progress.Stock.ChunksOf(item) > 0 || day.Progress.Money >= market.PriceOf(item));
 
     private IReadOnlyList<IngredientData> ItemsOf(ZoneType zone) => zone == ZoneType.Meat ? run.Rules.Level.MeatBins : run.Rules.Level.VegetableBins;
     private IEnumerable<IngredientData> AllItems => ItemsOf(ZoneType.Meat).Concat(ItemsOf(ZoneType.Vegetable));

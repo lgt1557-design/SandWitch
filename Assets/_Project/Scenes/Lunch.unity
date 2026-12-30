@@ -10392,7 +10392,19 @@ MonoBehaviour:
     pitch: 1.25
     volume: 0.4
     lead: 0
-  stir: []
+  stir:
+  - clip: {fileID: 8300000, guid: 31e81b719d7e49f9a1eed5e876b98d30, type: 3}
+    pitch: 1
+    volume: 0.6
+    lead: 0
+  - clip: {fileID: 8300000, guid: 5e7be403303345788d7c3af9f80ad1e2, type: 3}
+    pitch: 1
+    volume: 0.6
+    lead: 0
+  - clip: {fileID: 8300000, guid: 7241f57e3c5c41bda96cba057c95d521, type: 3}
+    pitch: 1
+    volume: 0.6
+    lead: 0
   idleStirSeconds: 2.1
   idleStirVolume: 0.45
   meatWobble: 0.03
@@ -10421,7 +10433,7 @@ MonoBehaviour:
   jar: {fileID: 7065439566198968859, guid: e6e7306b7df22014a86adcc3457b97a2, type: 3}
   jarCap: {fileID: 31052847177144965, guid: e6e7306b7df22014a86adcc3457b97a2, type: 3}
   chunk: {fileID: -8095057964192493474, guid: e6e7306b7df22014a86adcc3457b97a2, type: 3}
-  spoon: {fileID: 0}
+  spoon: {fileID: 7891779296415825867, guid: e6e7306b7df22014a86adcc3457b97a2, type: 3}
   cleaverMaterial: {fileID: 2100000, guid: fa2fae8141595a1d83dea94100d4afb5, type: 2}
   knifeMaterial: {fileID: 2100000, guid: a8ee6eaf3c6b562ca830f021348f164b, type: 2}
   plainMaterial: {fileID: 2100000, guid: e7eaa9ebe6b08ee4b8b7dff4ef0ec77b, type: 2}

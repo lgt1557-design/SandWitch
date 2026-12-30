@@ -360,6 +360,10 @@ prep.buy,재료 키를 눌러 하나 사기,Press an ingredient key to buy one
 prep.flip,<b>Enter</b>를 눌러 {0},<b>Enter</b>: {0}
 prep.slicing,{0} 써는 중,Slicing {0}
 prep.slicing_sauce,{0} 담는 중,Filling {0}
+prep.mixing,{0} 섞는 중,Mixing {0}
+prep.mix,켜진 키를 따라 둥글게 돌려요,Follow the lit keys around
+prep.mix_wait,치지 않아도 저절로 섞여요,It mixes by itself too
+prep.no_mix,"{0}가 모자라요\n야채 손질대에서 담아요","Not enough {0}\nFill some at the veggie table"
 prep.next,다음 차례 {0}개,{0} more to go
 prep.no_chunk,덩어리가 없어요. 마을에서 사요,None left. Buy some in town
 prep.enough,여기 재료는 넉넉해요,Plenty of everything here
@@ -429,8 +433,10 @@ todo.sign.board_meat,고기 자리\n앞에 서면 고기를 썰어요,Meat table
 todo.sign.board_vegetable,야채 자리\n앞에 서면 야채를 썰어요,Veggie table\nStand here to slice veggies
 todo.sign.board_item,여기서 {0} 썰기,Slice {0} here
 todo.sign.board_item_sauce,여기서 {0} 담기,Fill {0} here
+todo.sign.board_item_mix,여기서 {0} 섞기,Mix {0} here
 todo.sign.slice,<b>{0}</b>  {1} 썰기,<b>{0}</b>  Slice {1}
 todo.sign.slice_sauce,<b>{0}</b>  {1} 담기,<b>{0}</b>  Fill {1}
+todo.sign.slice_mix,<b>{0}</b>  {1} 섞기,<b>{0}</b>  Mix {1}
 todo.sign.flip,<b>Enter</b>  {0} 보기,<b>Enter</b>  See {0}
 todo.sign.open,준비되면 문을 열어요\n하루에 한 번,Open when you are ready\nOnce a day
 todo.sign.counter,조리대\n앞에 서면 만들기 시작,Counter\nStand here to start making

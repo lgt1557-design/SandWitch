@@ -15,6 +15,9 @@ MonoBehaviour:
   id: honeymustard
   displayName: HoneyMustard
   category: 3
+  poured: 0
+  mixWith: {fileID: 11400000, guid: 2a5886e210c1b134cb9b3bd653ebbaea, type: 2}
+  mixAmount: 10
   icon: {fileID: 0}
   price: 150
   unitsPerbin: 30

@@ -23,6 +23,8 @@ public class LunchStock
     public int FreeOf(IngredientData item) => piles.TryGetValue(item.Id, out Pile pile) ? pile.Slices - pile.Held : 0;   // 새 주문에 쓸 수 있는 양
     public bool CanMake(IReadOnlyDictionary<IngredientData, int> amounts) => amounts.All(pair => FreeOf(pair.Key) >= pair.Value);
 
+    public bool HasMixFor(IngredientData item) => !item.NeedsMix || FreeOf(item.MixWith) >= item.MixAmount;   // 손질할 때 섞을 재료가 있다
+
     public LunchStock() { }
 
     public LunchStock(IEnumerable<ShopSaveData.Ingredient> saved)

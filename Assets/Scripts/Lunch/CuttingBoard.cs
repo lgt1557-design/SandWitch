@@ -137,7 +137,7 @@ public class CuttingBoard : StockDesk
         while (Current == null && waiting.Count > 0)
         {
             IngredientData item = waiting.Dequeue();
-            if (item.NeedsMix && Stock.FreeOf(item.MixWith) < item.MixAmount)
+            if (!Stock.HasMixFor(item))
                 Refuse(item, "prep.no_mix");
             else
                 Current = item;
