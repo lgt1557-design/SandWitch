@@ -10,6 +10,7 @@ MAKE = ROOT + "Docs/Art/모델/만들기/목조방/"
 src = open(MAKE + "지붕하늘_시안/base2.py", encoding="utf8").read().replace("P='C:/SandWitch/SandWitch_Unity/'", f"P='{ROOT}'")
 exec(src[:src.index("# ---- 숲 ----")])
 ROOM = []
+PARTS, STONES = [], []      # 게임용으로 뽑는 export.py가 읽는다: 크기를 줄이기 전의 조각들, 벽돌 한 장씩
 
 STYLE = {
     # 붉은 연회장: 따뜻한 돌벽, 아치 창, 붉은 깃발과 융단
@@ -128,6 +129,7 @@ def emit(part, name, outline=1.3, shadow=True, mat=None, lean=True, where=None):
                 p = upright(p) if lean else p
                 v.append(p); n.append(part.n[q]); uv.append(part.uv[q])
     v, n = np.array(v, float), np.array(n, float)
+    PARTS.append((name, v, n, np.array(uv, float), outline, shadow, mat is not None, where))
     if where is None: v = v * .93 + np.array([0, 0, .1925])
     else:
         x, y, z, turn = where; c, s = math.cos(turn), math.sin(turn); M = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
@@ -148,6 +150,7 @@ def blocks(name, place, a0, a1, z0, z1, high, length, normal, rows=("wall0", "wa
         for b0, b1 in zip(cuts, cuts[1:]):
             row = rnd.choice([q for q in rows if q != last]); last = row
             g, s = R(.005, .009), R(0, 6)
+            STONES.append((name, place, b0, b1, lo, hi, g, row, s, normal))
             part.quad([place(b0, lo, .012), place(b1, lo, .012), place(b1, hi, .012), place(b0, hi, .012)], [uv_at("ink", 0, .5)] * 4, normal)      # 틈으로 보이는 검은 판. 돌마다 나눠야 기울인 옆 벽에서 앞으로 나오지 않는다
             part.quad([place(b0 + g, lo + g, 0), place(b1 - g, lo + g, 0), place(b1 - g, hi - g, 0), place(b0 + g, hi - g, 0)], [uv_at(row, b0 + s, 0), uv_at(row, b1 + s, 0), uv_at(row, b1 + s, 1), uv_at(row, b0 + s, 1)], normal)
     emit(part, name, 0, False)
@@ -292,6 +295,14 @@ else:
     emit(p, "Panels", 1.3, False)
     fireplace(2.75); window(-.14, 1.2, 2.2, 1.1); window(-2.6, 1.2, 2.2, 1.1)
     candles(1.35, BACK - .9, .72); candles(4.15, BACK - .9, .72)
+
+# ---------- 화면 위쪽: 평소에는 안 보이고, 영주에게 다가가는 카메라(대화)에서만 보인다 ----------
+if KIND == "A":
+    HIGH = TOP + .38 * 3
+    blocks("WallBack", lambda a, z, b: (a, BACK + b, z), -HALF, HALF, TOP, HIGH, .38, .95, (0, -1, 0))
+    blocks("WallLeft", lambda a, z, b: (-HALF - b, a, z), NEAR, BACK, TOP, HIGH, .38, .95, (1, 0, 0))
+    blocks("WallRight", lambda a, z, b: (HALF + b, a, z), NEAR, BACK, TOP, HIGH, .38, .95, (-1, 0, 0))
+    p = Part(); p.box((-HALF, BACK - .56, TOP - .02), (HALF, BACK, TOP + .16), 0, "pillar", .015); emit(p, "Cornice", 1.3, False)      # 기둥과 깃발의 윗끝을 가리는 돌림띠
 
 # ---------- 의자: 마녀 뒤에, 마녀와 같은 쪽을 본다 ----------
 LEAN[0] = None
