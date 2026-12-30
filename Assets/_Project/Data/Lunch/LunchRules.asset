@@ -80,6 +80,9 @@ MonoBehaviour:
   eatSeconds: 30
   urgentPatience: 0.35
   forgiveSeconds: 0.6
+  takeoutAfter: 5
+  takeoutRate: 0.5
+  pickUpSeconds: 0.8
   guests:
   - id: squirrel
     stages: 05000000

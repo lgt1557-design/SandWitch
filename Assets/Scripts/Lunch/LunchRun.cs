@@ -180,7 +180,7 @@ public class LunchRun : MonoBehaviour
             counterFlip.Show(AtCounter ? controller.CurrentZone : stopped);
         if (!IsOpen)
             return;
-        Guests.Tick(Time.deltaTime);
+        Guests.Tick(Time.deltaTime, AtCounter);
         if (Guests.Front != null && Guests.Front.IsFedUp)
             LoseFront();
         TakeOrder();
@@ -245,6 +245,8 @@ public class LunchRun : MonoBehaviour
     {
         Stock.Use(ordered.Order.Amounts);
         Guests.FinishFront(requiredKeys > 0 ? (float)rightKeys / requiredKeys : 1f);
+        if (ordered.IsTakeout)   // 바 앞에 서 있어서 나르지 않는다
+            Serve(ordered);
         ordered = null;
         TakeOrder();   // 다음 Update를 기다리면 Enter 바로 뒤에 친 재료 키가 사라진다
     }
@@ -252,7 +254,7 @@ public class LunchRun : MonoBehaviour
     // 만들어 둔 샌드위치를 손님 앞에 내려놓았다. 들고 가는 일은 Waiter가 한다.
     public void Serve(LunchGuest guest)
     {
-        int paid = Ledger.Serve(guest.Price, guest.Right, guest.IsBread ? 0f : (rules.MaxTip + ExtraTip) * guest.Patience);
+        int paid = Ledger.Serve(guest.Price, guest.Right, guest.IsBread || guest.IsTakeout ? 0f : (rules.MaxTip + ExtraTip) * guest.Patience);
         Guests.Serve(guest);
         Paid?.Invoke(guest, paid);
     }

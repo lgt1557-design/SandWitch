@@ -9,7 +9,8 @@ public class LunchGuest
     private float ate;
 
     public OrderGuest Who { get; }
-    public int Seat { get; }    // 몇 번째 테이블에 앉나
+    public int Seat { get; }    // 몇 번째 테이블에 앉나. 포장 손님은 -1
+    public bool IsTakeout => Seat < 0;   // 앉지 않고 바 앞에 서 있다가, 다 만들면 바로 받아 간다
     public SandwichRecipe Recipe { get; }   // 물과 빵이면 비어 있다
     public OrderShape Order { get; }        // 위와 같음
     public bool IsBread => Order == null;   // 재료가 없어서 물과 빵을 받는다. 만들 것이 없고 팁도 없다
@@ -20,7 +21,7 @@ public class LunchGuest
     public float Patience => Mathf.Clamp01(1f - waited / patienceSeconds);   // 남은 인내심. 1에서 0으로
     public bool IsFedUp => !IsMade && waited >= patienceSeconds;
     public float Eaten => Mathf.Clamp01(ate / eatSeconds);   // 먹은 만큼. 0에서 1로
-    public bool IsFull => IsServed && ate >= eatSeconds;     // 다 먹고 일어난다
+    public bool IsFull => IsServed && ate >= eatSeconds;     // 다 먹고 일어난다. 포장 손님은 집어 들었다
 
     public LunchGuest(OrderGuest who, int seat, SandwichRecipe recipe, OrderShape order, int price, float patienceSeconds, float eatSeconds)
     {

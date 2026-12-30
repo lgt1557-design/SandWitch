@@ -18,9 +18,11 @@ public class GuestSeats : MonoBehaviour
     }
 
     [SerializeField] private Seat[] seats = Array.Empty<Seat>();
+    [Tooltip("포장 손님이 서는 자리(sit)와 받아 가는 바 위(dish). 앉지 않는다")]
+    [SerializeField] private Seat takeout = new Seat();
 
     public int Count { get; private set; }   // 오늘 쓰는 자리의 수. 앞에서부터 쓴다
-    public Seat Of(LunchGuest guest) => seats[guest.Seat];
+    public Seat Of(LunchGuest guest) => guest.IsTakeout ? takeout : seats[guest.Seat];
 
     // 탁자를 앞에서부터 이만큼만 놓는다. 하루를 시작할 때 LunchRun이 부른다.
     public void SetTables(int tables)

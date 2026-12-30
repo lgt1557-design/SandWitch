@@ -75,7 +75,13 @@ public static class ShopDayCheck
         reopened.StartNextDay(VillageDay.Start);
         Expect(reopened.IsInUse("table_3"), "자고 나면 산 물건을 쓴다");
         Expect(!new ShopProgress(newShop.ToSaveData()).OwnedItems.Any(), "새 저장을 다시 읽어도 사지 않은 탁자는 생기지 않는다");
-        foreach (ShopItem item in tables)
+        // 가게의 크기: 처음에는 가장 작고, 두 번 사면 가장 크다. 크기를 팔기 전의 저장은 줄어들지 않는다
+        ShopItem[] widens = AssetDatabase.FindAssets("t:ShopItem").Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<ShopItem>).Where(item => item.Wider > 0).ToArray();
+        Expect(widens.Sum(item => item.Wider) == 2 && !widens.Any(item => newShop.Owns(item.Id)), "가게는 두 번 넓힐 수 있고, 새 가게는 가장 작다");
+        var bigShop = new ShopProgress(new ShopSaveData { version = 7, day = 3 });
+        Expect(widens.All(item => bigShop.IsInUse(item.Id)) && !bigShop.Owns("table_4"), "가게를 넓히기 전의 저장은 가장 큰 가게이고, 탁자는 산 만큼만 있다");
+        Expect(oldShop.OwnedItems.Distinct().Count() == oldShop.OwnedItems.Count, "옛 저장을 읽어도 같은 물건이 두 번 생기지 않는다");
+        foreach (ShopItem item in tables.Concat(widens))
             Expect(item.Name != $"shop.item.{item.Id}.name" && item.Description != $"shop.item.{item.Id}.text", $"{item.Id}의 이름과 설명이 있다");
 
         string folder = Path.Combine(Path.GetTempPath(), "ShopDayCheck-" + Guid.NewGuid().ToString("N"));

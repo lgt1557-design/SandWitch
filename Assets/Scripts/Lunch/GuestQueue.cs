@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// 가게에 있는 손님들. 빈 테이블에 앉아 온 순서대로 주문이 만들어지고, 받으면 먹고 일어난다. 일반 C# 클래스(게임 중에 바뀌는 값).
+// 가게에 있는 손님들. 빈 테이블에 앉아 온 순서대로 주문이 만들어지고, 받으면 먹고 일어난다. 만들 것이 없어 한가하면 포장 손님이 온다. 일반 C# 클래스(게임 중에 바뀌는 값).
 public class GuestQueue
 {
     private readonly LunchRules rules;
@@ -12,9 +12,10 @@ public class GuestQueue
     private readonly List<LunchGuest> ready = new List<LunchGuest>();
     private LunchOrders orders;
     private float untilNext;
+    private float quiet;   // 만들 주문이 없은 지(초)
     private bool doorOpen;
 
-    public IReadOnlyList<LunchGuest> Here => here;         // 앉아 있는 모두. 먹고 있는 손님까지
+    public IReadOnlyList<LunchGuest> Here => here;         // 가게에 있는 모두. 먹고 있는 손님과 포장 손님까지
     public IReadOnlyList<LunchGuest> Waiting => waiting;   // 샌드위치가 아직 만들어지지 않은 손님
     public IReadOnlyList<LunchGuest> Ready => ready;       // 만들었지만 아직 가져다주지 않은 손님
     public int CameCount { get; private set; }             // 지금까지 들어온 손님 수
@@ -37,16 +38,23 @@ public class GuestQueue
     // 영업 중에 새 메뉴가 열렸다. 문을 열기 전이면 할 일이 없다
     public void SetOpen(OpenGoods open) => orders?.SetOpen(open);
 
-    public void Tick(float deltaTime)
+    // atCounter: 주인공이 조리대에 서 있다. 나르거나 썰거나 마을에 간 동안에는 포장 손님이 오지 않는다
+    public void Tick(float deltaTime, bool atCounter)
     {
         foreach (LunchGuest guest in here)
             guest.Tick(deltaTime);
         here.RemoveAll(guest => guest.IsFull);
-        if (!doorOpen || here.Count >= seatCount)
+        if (!doorOpen)
             return;
-        untilNext -= deltaTime;
-        if (untilNext <= 0f)
-            Welcome();
+        if (here.Count(guest => !guest.IsTakeout) < seatCount)
+        {
+            untilNext -= deltaTime;
+            if (untilNext <= 0f)
+                Welcome();
+        }
+        quiet = waiting.Count > 0 ? 0f : quiet + deltaTime;
+        if (atCounter && rules.TakeoutAfter > 0f && quiet >= rules.TakeoutAfter)
+            WelcomeTakeout();
     }
 
     // 문을 닫는다. 새 손님은 안 오고, 이미 앉은 손님은 그대로 기다린다.
@@ -90,5 +98,16 @@ public class GuestQueue
         else
             waiting.Add(guest);
         untilNext = rules.ArriveSeconds;
+    }
+
+    private void WelcomeTakeout()
+    {
+        quiet = 0f;
+        LunchGuest guest = orders.NextTakeout();
+        if (guest == null)
+            return;
+        here.Add(guest);
+        waiting.Add(guest);
+        CameCount++;
     }
 }

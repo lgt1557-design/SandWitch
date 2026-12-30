@@ -14,12 +14,15 @@ public class ShopItem : ScriptableObject
     [SerializeField, Range(0f, 1f)] private float extraTip;
     [Tooltip("늘어나는 탁자. 자리(GuestSeats)의 앞에서부터 차례로 놓인다")]
     [SerializeField, Min(0)] private int tables;
+    [Tooltip("가게가 커지는 단계 수 (ShopLayout의 크기)")]
+    [SerializeField, Min(0)] private int wider;
 
     public string Id => id;
     public int Price => price;
     public Sprite Picture => picture;
     public float ExtraTip => extraTip;
     public int Tables => tables;
+    public int Wider => wider;
     public string Name => GameText.Get($"shop.item.{id}.name");
     public string Description => GameText.Get($"shop.item.{id}.text");
 }

@@ -38,6 +38,15 @@ public class LunchRules : ScriptableObject
     [SerializeField, Range(0f, 1f)] private float urgentPatience = 0.35f;  // TODO(임시)
     [Tooltip("손님이 떠난 바로 뒤, 치던 손이 다음 주문에 없는 키를 눌러도 흘려보내는 시간(초)")]
     [SerializeField, Min(0f)] private float forgiveSeconds = 0.6f; // TODO(임시)
+    [Header("포장 손님 (자리에 앉지 않고 바 앞에서 받아 간다. 팁이 없다)")]
+    [Tooltip("만들 주문이 이만큼(초) 없었으면 한 명 온다. 조리대에 서 있을 때만. 0이면 오지 않는다")]
+    [SerializeField, Min(0f)] private float takeoutAfter = 5f;       // TODO(임시)
+    [Tooltip("앉는 손님에 비해 내는 값과 쌓이는 평판")]
+    [SerializeField, Range(0f, 1f)] private float takeoutRate = 0.5f;   // 값의 절반은 사용자가 정함(2026-12-30)
+    [Tooltip("만든 것을 바에서 집어 들 때까지(초)")]
+    [SerializeField, Min(0f)] private float pickUpSeconds = 0.8f;    // TODO(임시)
+
+    [Header("누가 오나")]
     [Tooltip("주문의 종류마다 찾아오는 손님. 맡은 손님이 없는 종류는 아래의 기본 손님이 온다. 기본 손님에도 적힌 종류는 돌아가며 온다")]
     [SerializeField] private List<OrderGuest> guests = new List<OrderGuest>();
     [SerializeField] private OrderGuest regular = new OrderGuest("regular", 0f, 0);
@@ -76,6 +85,9 @@ public class LunchRules : ScriptableObject
     public float PatienceSeconds => patienceSeconds;
     public float EatSeconds => eatSeconds;
     public float UrgentPatience => urgentPatience;
+    public float TakeoutAfter => takeoutAfter;
+    public float TakeoutRate => takeoutRate;
+    public float PickUpSeconds => pickUpSeconds;
     public float ForgiveSeconds => forgiveSeconds;
     public float SliceSeconds => sliceSeconds;
     public int SlicesPerChunk => slicesPerChunk;

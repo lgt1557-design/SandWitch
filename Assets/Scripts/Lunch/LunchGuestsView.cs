@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// 매장의 손님들: 문으로 걸어 들어와 테이블에 앉고, 다 먹거나 지치면 일어나 걸어 나간다.
+// 매장의 손님들: 문으로 걸어 들어와 테이블에 앉고, 다 먹거나 지치면 일어나 걸어 나간다. 포장 손님은 바 앞에 서 있다가 받아서 들어온 문으로 나간다.
 // 주문과 인내심은 손님이 자리에 닿기를 기다리지 않는다. 정산만 마지막 손님이 문을 나서기를 기다리므로, 매장에 손님이 보이는지를 LunchRun에 알린다.
 public class LunchGuestsView : MonoBehaviour
 {
@@ -36,6 +36,7 @@ public class LunchGuestsView : MonoBehaviour
         internal float HopStart = float.MaxValue, HopEnd = float.MaxValue;   // 뛰고 있지 않으면 MaxValue
         internal bool Walking;
         internal bool Seated;
+        internal bool Standing;        // 포장 손님이 바 앞에 닿았다
         internal bool Eating;
         internal bool Vented;          // 지쳐서 떠나며 화를 냈다
 
@@ -82,7 +83,7 @@ public class LunchGuestsView : MonoBehaviour
         for (int i = walkers.Count - 1; i >= 0; i--)
         {
             Walker walker = walkers[i];
-            if (!walker.IsLeaving && (!run.IsOpen || !run.Guests.Here.Contains(walker.Guest)))
+            if (!walker.IsLeaving && (!run.IsOpen || !run.Guests.Here.Contains(walker.Guest)) && (!walker.Guest.IsTakeout || !walker.IsHappy || walker.Standing))   // 받을 것을 두고 돌아서지 않게
                 Leave(walker);
             ShowMood(walker);
             if (Act(walker) || Walk(walker))
@@ -107,7 +108,7 @@ public class LunchGuestsView : MonoBehaviour
         var walker = new Walker
         {
             Guest = guest, Look = look, Figure = figure, Facing = seat.sit.rotation,
-            Beside = Vector3.MoveTowards(seat.sit.position, seat.way[seat.way.Length - 1].position, besideSeat),
+            Beside = guest.IsTakeout ? seat.sit.position : Vector3.MoveTowards(seat.sit.position, seat.way[seat.way.Length - 1].position, besideSeat),
             OnSeat = seat.sit.TransformPoint(figure.SitFrom)
         };
         foreach (Transform point in wayIn.Skip(1).Concat(seat.way))
@@ -201,7 +202,12 @@ public class LunchGuestsView : MonoBehaviour
             walker.Figure.PlayWalk(SpeedOf(walker));
         }
         walker.Body.rotation = Quaternion.RotateTowards(walker.Body.rotation, facing, turnSpeed * Time.deltaTime);
-        if (!walker.IsLeaving && walker.Path.Count == 0 && Quaternion.Angle(walker.Body.rotation, walker.Facing) < 1f)
+        if (walker.Guest.IsTakeout && !walker.IsLeaving && walker.Path.Count == 0 && !walker.Standing)
+        {
+            walker.Standing = true;
+            walker.Figure.Play(GuestFigure.Idle);
+        }
+        else if (!walker.Guest.IsTakeout && !walker.IsLeaving && walker.Path.Count == 0 && Quaternion.Angle(walker.Body.rotation, walker.Facing) < 1f)
         {
             walker.Seated = true;
             walker.Acts.Enqueue(GuestFigure.SitDown);   // 끝나면 저절로 앉아 있는 동작이 된다
@@ -219,7 +225,7 @@ public class LunchGuestsView : MonoBehaviour
         if (walker.Seated)
             walker.Acts.Enqueue(GuestFigure.StandUp);
         walker.Path.Clear();
-        foreach (Transform point in seats.Of(walker.Guest).way.Reverse().Concat(wayOut))
+        foreach (Transform point in seats.Of(walker.Guest).way.Reverse().Concat(walker.Guest.IsTakeout ? wayIn.Reverse() : wayOut))
             walker.Path.Enqueue(point.position);
     }
 }

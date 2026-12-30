@@ -13,6 +13,7 @@ using UnityEngine;
 public class ShopDay : MonoBehaviour, IVillageClock
 {
     [SerializeField] private LunchRun run;
+    [SerializeField] private ShopLayout layout;
     [SerializeField] private TypingInput typingInput;
     [SerializeField, Min(0)] private int startingMoney = 0;
     [Tooltip("영업이 끝난 뒤 이만큼은 Enter를 듣지 않는다. 마지막 샌드위치를 내던 손이 정산을 넘기지 않게")]
@@ -91,6 +92,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
     private void StartDay()
     {
         List<ShopItem> inUse = itemShops.SelectMany(shop => shop.Items).Where(IsInUse).ToList();
+        layout.SetSize(inUse.Sum(item => item.Wider));
         run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip), run.Rules.FirstTables + inUse.Sum(item => item.Tables), run.Rules.GoodsAt(Progress.Reputation));
     }
 
@@ -162,7 +164,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
         Progress.Earn(paid);
         if (guest.IsBread)
             return;
-        int gained = run.Rules.ReputationFor(guest.Right);
+        int gained = run.Rules.ReputationFor(guest.Right * (guest.IsTakeout ? run.Rules.TakeoutRate : 1f));
         Progress.GainReputation(gained);
         run.Ledger.AddReputation(gained);
         OpenGoods open = run.Rules.GoodsAt(Progress.Reputation);

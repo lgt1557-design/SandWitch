@@ -43,7 +43,13 @@ public class LunchOrders
     }
 
     // seat: 이 손님이 앉을 자리
-    public LunchGuest Next(int seat)
+    public LunchGuest Next(int seat) =>
+        TryNext(seat, 1f, rules.EatSeconds) ?? new LunchGuest(rules.Regular, seat, null, null, rules.BreadPrice, rules.PatienceSeconds, rules.EatSeconds);
+
+    // 포장 손님. 있는 재료로 만들 것이 없으면 null
+    public LunchGuest NextTakeout() => TryNext(-1, rules.TakeoutRate, rules.PickUpSeconds);
+
+    private LunchGuest TryNext(int seat, float priceRate, float eatSeconds)
     {
         if (stages.Count == 0)
             foreach (int kind in kinds.SelectMany(kind => Enumerable.Repeat(kind, rules.Orders.OrdersByStage[kind])).OrderBy(_ => Random.value))
@@ -56,10 +62,10 @@ public class LunchOrders
             if (!TryMake(stage, out SandwichRecipe recipe, out OrderShape order))
                 continue;
             stock.Hold(order.Amounts);
-            int price = LunchLedger.Tidy((float)SandwichOrder.PriceOf(recipe, order) / rules.PriceUnit);
-            return new LunchGuest(rules.GuestFor(stage), seat, recipe, order, price, rules.PatienceSeconds, rules.EatSeconds);
+            int price = LunchLedger.Tidy((float)SandwichOrder.PriceOf(recipe, order) / rules.PriceUnit * priceRate);
+            return new LunchGuest(rules.GuestFor(stage), seat, recipe, order, price, rules.PatienceSeconds, eatSeconds);
         }
-        return new LunchGuest(rules.Regular, seat, null, null, rules.BreadPrice, rules.PatienceSeconds, rules.EatSeconds);
+        return null;
     }
 
     // 있는 재료로 이 종류의 주문을 만들어 본다.

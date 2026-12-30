@@ -248,6 +248,44 @@ public static class StockDeskSetup
 
         orders = new LunchOrders(rules, StockOf(_ => 0), all.Orders, all);
         Expect(orders.Next(0).IsBread, "썬 것이 없으면 물과 빵이다");
+        Expect(orders.NextTakeout() == null, "썬 것이 없으면 포장 손님은 오지 않는다");
+        CheckTakeout(rules, StockOf(_ => 100000), start, Expect);
         Debug.Log($"[재료 검사] 틀림 {failed}개. 썬 것 {rules.FirstSlices}장씩이면 첫 물과 빵까지 주문 {made}개");
+    }
+
+    // 포장 손님은 조리대에 서서 할 일이 없을 때만 한 명씩 오고, 자리를 차지하지 않고, 값이 싸다
+    private static void CheckTakeout(LunchRules rules, LunchStock stock, OpenGoods open, System.Action<bool, string> expect)
+    {
+        const float Step = 0.1f;
+        var queue = new GuestQueue(rules, 1);
+        queue.OpenDoor(stock, open.Orders, open);
+        void Pass(float seconds, bool atCounter)
+        {
+            for (float t = 0f; t < seconds; t += Step)
+                queue.Tick(Step, atCounter);
+        }
+        int Takeouts() => queue.Here.Count(guest => guest.IsTakeout);
+
+        Pass(rules.TakeoutAfter + 1f, true);
+        expect(queue.Here.Count == 1 && Takeouts() == 0, "만들 주문이 있으면 포장 손님은 오지 않는다");
+        LunchGuest seated = queue.Front;
+        queue.FinishFront(1f);
+        queue.Serve(seated);
+        Pass(rules.TakeoutAfter + 1f, false);
+        expect(Takeouts() == 0, "조리대에 없으면 포장 손님은 오지 않는다");
+        Pass(Step, true);
+        expect(Takeouts() == 1, "만들 주문이 없었으면 조리대에 섰을 때 포장 손님이 온다");
+        Pass(rules.TakeoutAfter + 1f, true);
+        expect(Takeouts() == 1, "포장 손님은 한 번에 한 명이다");
+        LunchGuest takeout = queue.Front;
+        int full = LunchLedger.Tidy((float)SandwichOrder.PriceOf(takeout.Recipe, takeout.Order) / rules.PriceUnit);
+        expect(Mathf.Abs(takeout.Price - full * rules.TakeoutRate) <= 1f, "포장은 값이 싸다");
+        Pass(rules.EatSeconds, true);
+        expect(queue.Here.Count(guest => !guest.IsTakeout) == 1 && !queue.Here.Contains(seated), "포장 손님이 있어도 빈자리에 손님이 앉는다");
+        queue.CloseDoor();
+        while (queue.Front != null)
+            queue.ReleaseFront();
+        Pass(rules.TakeoutAfter + 1f, true);
+        expect(queue.Here.Count == 0, "문을 닫으면 포장 손님도 오지 않는다");
     }
 }
