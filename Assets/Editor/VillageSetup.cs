@@ -105,11 +105,11 @@ public static class VillageSetup
         Link(talk, ("village", village), ("player", player));
         Link(village.GetComponent<VillageNightView>(), ("player", player.transform));
 
-        // 물건을 파는 자리와 진열대 위의 팁 항아리
+        // 물건을 파는 자리와 야채 수레 위의 팁 항아리
         var itemShop = Object.FindFirstObjectByType<ItemShop>();
         if (itemShop == null)
             itemShop = NewObject("ItemShop", market.transform.parent).AddComponent<ItemShop>();
-        itemShop.transform.position = VillageAt + new Vector3(3.9f, 0.05f, 3f);
+        itemShop.transform.position = VillageAt + new Vector3(4.3f, 0.05f, 3f);
         Link(itemShop, ("run", run), ("day", day), ("player", player));
         Transform scenery = village.transform.Find("Scenery");
         Transform jar = scenery.Find("Shelf_TipJar");
@@ -200,7 +200,7 @@ public static class VillageSetup
         Material bulb = NightMaterial("M_Village_GlowBulb", "Sandwich/Village Glow"), window = NightMaterial("M_Village_GlowWindow", "Sandwich/Village Glow");
         window.SetFloat("_Round", 0f);
         Bulb(-11.6f, 2.72f, 2.6f, 2.6f);
-        Bulb(9.2f, 2.72f, 3.4f, 2.6f);
+        Bulb(10.5f, 2.72f, 4.5f, 2.6f);
         Bulb(-5.44f, 2.05f, 4.8f, 1.8f);    // 가게 문 양옆
         Bulb(-2.96f, 2.05f, 4.8f, 1.8f);
         Bulb(-10.4f, 0.6f, -2.5f, 2.4f);    // 화덕
@@ -214,7 +214,7 @@ public static class VillageSetup
         using var edit = new SerializedObject(night);
         SerializedProperty lamps = edit.FindProperty("lamps");
         Pool(-11.5f, 2.85f, 6.5f, 1f);
-        Pool(9.2f, 3.55f, 6.8f, 1f);
+        Pool(10.5f, 4.65f, 6.8f, 1f);
         Pool(-4.2f, 4.4f, 6.5f, 0.95f);
         Pool(-10.4f, -2.3f, 3f, 0.8f);
         edit.ApplyModifiedProperties();
@@ -328,15 +328,13 @@ public static class VillageSetup
         Solid("Prop_HouseR", 14f, 6f, 6.08f, 4f, -0.44f, 4.8f);
         Solid("Prop_Bench", -6.9f, 4.2f, 2.2f, 1f, -0.26f, 0.26f);
         Solid("Prop_LampPost", -11.6f, 2.6f, 0.38f, 3.2f, -0.19f, 0.19f);
-        Solid("Prop_LampPost", 9.2f, 3.4f, 0.38f, 3.2f, -0.19f, 0.19f);
-        Solid("Prop_Barrel", 2f, 4.7f, 0.82f, 1f, -0.41f, 0.41f);
-        Solid("Prop_Crate", 9f, 4.7f, 0.8f, 1f, -0.4f, 0.4f);
-        Solid("Prop_Stall", 5.6f, 4.2f, 5.52f, 2f, -0.57f, 1.37f);   // 오른쪽 앞에 서면 재료를(IngredientMarket), 왼쪽 앞에 서면 물건을 산다(ItemShop)
+        Solid("Prop_LampPost", 10.5f, 4.5f, 0.38f, 3.2f, -0.19f, 0.19f);
+        Solid("Prop_VegShop", 2.8f, 4.2f, 4.2f, 2f, -0.74f, 1.37f);    // 왼쪽 앞에 서면 야채를(IngredientMarket), 오른쪽 끝에 서면 물건을 산다(ItemShop)
+        Solid("Prop_MeatShop", 7.5f, 4.2f, 4.4f, 2f, -0.54f, 1.75f);
 
         Solid("Prop_Forge", -9.75f, -2.3f, 2.61f, 1f, -0.48f, 0.55f, 0.085f);
         Solid("Prop_FlowerCart", 7.4f, -2.9f, 2.6f, 1f, -0.63f, 0.63f, -0.26f);
         Solid("Prop_MarketRug", 8.7f, 0.55f, 2.04f, 0.5f, -0.57f, 0.57f);   // VillagerWares가 켜고 끈다
-        Model("Prop_StallGoods", 5.6f, 4.2f);   // 진열대와 원점이 같다. 왼쪽은 팁 항아리의 자리
 
         // 모두 보이지 않는 벽의 바깥이라 충돌체가 없다
         Dictionary<string, Mesh> forest = AssetDatabase.LoadAllAssetsAtPath(ForestFolder + "/Env_Forest.fbx").OfType<Mesh>().ToDictionary(mesh => mesh.name);
@@ -416,7 +414,7 @@ public static class VillageSetup
     {
         var jar = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{ArtFolder}/Prop_TipJar.fbx"), scenery);
         jar.name = "Shelf_TipJar";
-        jar.transform.localPosition = new Vector3(3.75f, 0.91f, 4.15f);
+        jar.transform.localPosition = new Vector3(4.3f, 0.91f, 4.15f);
         return jar.transform;
     }
 

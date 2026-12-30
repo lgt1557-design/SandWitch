@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 가게에 두는 물건(팁 항아리)을 파는 자리. 마을 진열대의 왼쪽 앞에서 E로 물건 판을 열고 Space로 산다. 산 물건은 다음 날부터 쓴다. (Docs/가게_초안.md 7장)
+// 가게에 두는 물건(팁 항아리)을 파는 자리. 마을 야채 수레의 오른쪽 끝에서 E로 물건 판을 열고 Space로 산다. 산 물건은 다음 날부터 쓴다. (Docs/가게_초안.md 7장)
 // 마을은 나가 있을 때만 켜지므로, IngredientMarket처럼 마을 밖(Shop 아래)에 두고 자리만 맞춘다. 돈과 저장은 ShopDay가 맡는다.
 public class ItemShop : MonoBehaviour
 {

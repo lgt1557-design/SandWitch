@@ -31,6 +31,9 @@ public class TodoSignView : MonoBehaviour
     [Tooltip("잠자리에서 이만큼 떨어진 곳을 아래에서 가리킨다(m). 위쪽은 쪽지가 가린다")]
     [SerializeField] private Vector3 bedOffset = new Vector3(0.6f, 0f, -1.6f);   // TODO(임시)
 
+    [Tooltip("손질 자리의 푯말이 조리대에서 바깥으로 비키는 만큼")]
+    [SerializeField, Min(0f)] private float deskAside = 130f;                    // TODO(임시)
+
     [Header("모양")]
     [Tooltip("가리키는 곳에서 푯말까지")]
     [SerializeField, Min(0f)] private float gap = 50f;                           // TODO(임시)
@@ -55,6 +58,7 @@ public class TodoSignView : MonoBehaviour
     private Text label;
     private Button door;
     private bool shown;
+    private float aside;   // 이번에 푯말을 옆으로 비켜 놓을 만큼
 
     private void Awake()
     {
@@ -74,6 +78,7 @@ public class TodoSignView : MonoBehaviour
     private void LateUpdate()
     {
         shown = false;
+        aside = 0f;
         if (run.IsWorking && !player.Held && todo.Picked is TodoStep step)   // 이웃과 말하거나 문을 나서는 동안은 숨는다
             Point(step);
         sign.gameObject.SetActive(shown);
@@ -87,8 +92,10 @@ public class TodoSignView : MonoBehaviour
             PointToShop();
         else if (step == TodoStep.Walk)
             Put(BesidePlayer, Side.Right, "todo.sign.walk");
-        else if (step == TodoStep.Slice)
-            PointToBoard(null);
+        else if (step == TodoStep.SliceMeat)
+            PointToBoard(todo.NextToSlice(ZoneType.Meat), "todo.sign.board_meat");
+        else if (step == TodoStep.SliceVegetable)
+            PointToBoard(todo.NextToSlice(ZoneType.Vegetable), "todo.sign.board_vegetable");
         else if (step == TodoStep.Open)
             Put(UnderDoorButton, Side.Below, "todo.sign.open");
         else if (step == TodoStep.Make)
@@ -108,24 +115,20 @@ public class TodoSignView : MonoBehaviour
             Put(InWorld(villageDoor.position + Vector3.up * 3.3f), Side.Above, "todo.sign.back");
     }
 
-    // item이 null이면 썰 수 있는 아무 재료나 알려 준다
-    private void PointToBoard(IngredientData item)
+    // 그 재료를 써는 자리. 화면 맨 위라 아래에서 가리킨다. 앞에 서면 눌러야 할 키를 알려 준다
+    private void PointToBoard(IngredientData item, string farKey)
     {
-        if (run.HandsBusy)   // 써는 중이다
+        if (run.HandsBusy || item == null)   // 써는 중이거나 썰 것이 없다
             return;
-        StockDesk desk = board.For(other => item == null ? HasChunk(other) : other == item);
-        if (!desk.IsHere)
+        StockDesk desk = board.For(other => other == item);
+        if (desk.IsHere)
+            PointToKey(desk, item, StockDeskView.SliceKey("todo.sign.slice", item));
+        else
         {
-            Vector3 at = desk.transform.position + Vector3.up * 1.6f;
-            if (item == null)
-                Put(InWorld(at), Side.Above, "todo.sign.board");
-            else
-                Put(InWorld(at), Side.Above, "todo.sign.board_item", NameOf(item));
-            return;
+            Vector2 at = InWorld(desk.transform.position);
+            aside = Mathf.Sign(at.x - InWorld(counter.position).x) * deskAside;   // 조리대에 선 주인공을 가리지 않게 바깥으로 비킨다
+            Put(at, Side.Below, farKey, NameOf(item));
         }
-        if (item == null)
-            item = desk.Items.Where(HasChunk).OrderBy(desk.Stock.SlicesOf).FirstOrDefault();
-        PointToKey(desk, item, "todo.sign.slice");
     }
 
     private bool HasChunk(IngredientData item) => board.Stock.ChunksOf(item) > 0;
@@ -187,7 +190,7 @@ public class TodoSignView : MonoBehaviour
                 Put(InWorld(shop.transform.position + Vector3.up * 2.6f), Side.Above, "todo.sign.market");
         }
         else if (bought)
-            PointToBoard(item);
+            PointToBoard(item, StockDeskView.SliceKey("todo.sign.board_item", item));
         else if (trip.DoorHere == null)
         {
             Vector3 at = shopDoors.OrderBy(spot => (spot.position - player.transform.position).sqrMagnitude).First().position;
@@ -227,7 +230,7 @@ public class TodoSignView : MonoBehaviour
 
         Vector2 way = side == Side.Above ? Vector2.up : side == Side.Below ? Vector2.down : Vector2.right;
         float sway = Mathf.Sin(Time.time * bobsPerSecond * 2f * Mathf.PI) * bob;
-        Vector2 place = at + way * (gap + sway) + Vector2.Scale(way, size) / 2f;
+        Vector2 place = at + way * (gap + sway) + Vector2.Scale(way, size) / 2f + Vector2.right * aside;
         Rect room = area.rect;
         Vector2 edge = size / 2f + Vector2.one * screenEdge;
         place.x = Mathf.Clamp(place.x, room.xMin + edge.x, room.xMax - edge.x);

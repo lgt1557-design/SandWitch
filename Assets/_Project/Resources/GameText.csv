@@ -345,17 +345,24 @@ finger.3,약지,Ring
 finger.4,새끼,Pinky
 shop.closed,마감,Closed
 prep.title,재료 준비,Prep
+prep.title_meat,고기 손질,Meat prep
+prep.title_vegetable,야채 손질,Veggie prep
 prep.market,재료 상점,Ingredients
+prep.market_meat,고기 상점,Meat shop
+prep.market_vegetable,야채 상점,Veggie shop
 prep.meat,고기와 치즈,Meat & cheese
 prep.vegetable,야채와 소스,Veggies & sauces
 prep.slice,재료 키를 눌러 썰기,Press an ingredient key to slice
+prep.slice_meat,재료 키를 눌러 썰기,Press an ingredient key to slice
+prep.slice_vegetable,"재료 키를 눌러 썰기, 소스는 담기",Press a key to slice or fill sauces
 prep.slice_all,<b>Space</b>를 눌러 모자란 것 모두,<b>Space</b>: everything running low
 prep.buy,재료 키를 눌러 하나 사기,Press an ingredient key to buy one
 prep.flip,<b>Enter</b>를 눌러 {0},<b>Enter</b>: {0}
 prep.slicing,{0} 써는 중,Slicing {0}
+prep.slicing_sauce,{0} 담는 중,Filling {0}
 prep.next,다음 차례 {0}개,{0} more to go
 prep.no_chunk,덩어리가 없어요. 마을에서 사요,None left. Buy some in town
-prep.enough,재료가 넉넉해요,Plenty of everything
+prep.enough,여기 재료는 넉넉해요,Plenty of everything here
 prep.no_money,돈이 모자라요,Not enough money
 shop.door.open,가게 열기,Open shop
 shop.door.close,마감하기,Close shop
@@ -408,7 +415,8 @@ shop.later,다음 물건,Coming later
 shop.look,<b>E</b>를 눌러 물건 보기,Press <b>E</b> to see the goods
 todo.tip,누르면 푯말이 알려 줘요,Click one and a sign will guide you
 todo.walk,가게 걸어 보기,Walk around the shop
-todo.slice,도마에서 썰기,Slice at the board
+todo.slice,고기 썰기,Slice the meat
+todo.slice_veg,야채 썰기,Slice the veggies
 todo.open,가게 문 열기,Open the shop
 todo.make,첫 샌드위치 만들기,Make a sandwich
 todo.serve,손님에게 갖다주기,Bring it to the guest
@@ -417,9 +425,12 @@ todo.close,오늘은 마감하기,Close for the day
 todo.last,남은 손님 받기,Serve the last guests
 todo.sleep,침대에서 잠자기,Sleep in the bed
 todo.sign.walk,<b>← ↑ ↓ →</b>\n걸어 보세요,<b>← ↑ ↓ →</b>\nWalk around
-todo.sign.board,도마\n앞에 서면 재료를 썰어요,Cutting board\nStand here to slice
-todo.sign.board_item,도마\n여기서 {0} 썰기,Cutting board\nSlice {0} here
+todo.sign.board_meat,고기 자리\n앞에 서면 고기를 썰어요,Meat table\nStand here to slice meat
+todo.sign.board_vegetable,야채 자리\n앞에 서면 야채를 썰어요,Veggie table\nStand here to slice veggies
+todo.sign.board_item,여기서 {0} 썰기,Slice {0} here
+todo.sign.board_item_sauce,여기서 {0} 담기,Fill {0} here
 todo.sign.slice,<b>{0}</b>  {1} 썰기,<b>{0}</b>  Slice {1}
+todo.sign.slice_sauce,<b>{0}</b>  {1} 담기,<b>{0}</b>  Fill {1}
 todo.sign.flip,<b>Enter</b>  {0} 보기,<b>Enter</b>  See {0}
 todo.sign.open,준비되면 문을 열어요\n하루에 한 번,Open when you are ready\nOnce a day
 todo.sign.counter,조리대\n앞에 서면 만들기 시작,Counter\nStand here to start making

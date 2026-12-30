@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // 첫날 안내의 할 일. 적힌 차례가 쪽지에 보이는 차례다.
-public enum TodoStep { Walk, Slice, Open, Make, Serve, Refill, Close, LastGuests, Sleep }
+public enum TodoStep { Walk, SliceMeat, SliceVegetable, Open, Make, Serve, Refill, Close, LastGuests, Sleep }
 
 // 할 일: 지금 할 수 있는 일, 해 본 일, 플레이어가 고른 일 하나를 안다. (Docs/가게_초안.md 8장)
 // 고르지 않고 해도 해 본 일이 된다. 해 본 일은 ShopProgress에 적혀 세이브마다 따로 남고, 못 해 본 일은 다음 날에도 나온다.
@@ -13,7 +13,7 @@ public class ShopTodo : MonoBehaviour
 {
     // 저장과 번역표의 이름. TodoStep의 차례대로. 저장에 적히므로 바꾸지 않는다
     private static readonly string[] Ids =
-        { "todo.walk", "todo.slice", "todo.open", "todo.make", "todo.serve", "todo.refill", "todo.close", "todo.last", "todo.sleep" };
+        { "todo.walk", "todo.slice", "todo.slice_veg", "todo.open", "todo.make", "todo.serve", "todo.refill", "todo.close", "todo.last", "todo.sleep" };
     private const string PickedId = "todo.picked";   // 쪽지를 한 번이라도 눌러 봤다
 
     [SerializeField] private LunchRun run;
@@ -33,6 +33,10 @@ public class ShopTodo : MonoBehaviour
     public TodoStep? Picked { get; private set; }        // 푯말로 알려 줄 일. 없으면 null
     public IngredientData ToFill { get; private set; }   // "채우기"가 말하는 모자란 재료. 모자란 적이 없으면 null
     public bool HasEverPicked => day.Progress.Knows(PickedId);
+
+    // 이쪽 재료 가운데 지금 썰 수 있는 것. 가장 적게 남은 것이 먼저다. 없으면 null
+    public IngredientData NextToSlice(ZoneType zone) =>
+        ItemsOf(zone).Where(item => day.Progress.Stock.ChunksOf(item) > 0).OrderBy(day.Progress.Stock.SlicesOf).FirstOrDefault();
 
     public static string IdOf(TodoStep step) => Ids[(int)step];
     public bool IsDone(TodoStep step) => day.Progress.Knows(IdOf(step));
@@ -81,7 +85,7 @@ public class ShopTodo : MonoBehaviour
 
     private void OnSliced(IngredientData item)
     {
-        Finish(TodoStep.Slice);
+        Finish(ItemsOf(ZoneType.Meat).Contains(item) ? TodoStep.SliceMeat : TodoStep.SliceVegetable);
         if (day.Progress.Stock.SlicesOf(item) - run.Rules.SlicesPerChunk <= run.Rules.LowSlices)   // 썰기 전에 모자랐다
             Finish(TodoStep.Refill);
     }
@@ -126,7 +130,8 @@ public class ShopTodo : MonoBehaviour
     private bool CanDo(TodoStep step) => !IsDone(step) && step switch
     {
         TodoStep.Walk => run.IsPreparing,
-        TodoStep.Slice => (run.IsPreparing || run.IsDoorOpen) && AllItems.Any(item => day.Progress.Stock.ChunksOf(item) > 0),
+        TodoStep.SliceMeat => (run.IsPreparing || run.IsDoorOpen) && NextToSlice(ZoneType.Meat) != null,
+        TodoStep.SliceVegetable => (run.IsPreparing || run.IsDoorOpen) && NextToSlice(ZoneType.Vegetable) != null,
         TodoStep.Open => run.IsPreparing,
         TodoStep.Make => run.IsDoorOpen,
         TodoStep.Serve => run.IsDoorOpen && run.Guests.Ready.Count > 0,
@@ -141,5 +146,6 @@ public class ShopTodo : MonoBehaviour
     private bool CanFill(IngredientData item) =>
         item != null && board.IsLow(item) && (day.Progress.Stock.ChunksOf(item) > 0 || day.Progress.Money >= market.PriceOf(item));
 
-    private IEnumerable<IngredientData> AllItems => run.Rules.Level.MeatBins.Concat(run.Rules.Level.VegetableBins);
+    private IReadOnlyList<IngredientData> ItemsOf(ZoneType zone) => zone == ZoneType.Meat ? run.Rules.Level.MeatBins : run.Rules.Level.VegetableBins;
+    private IEnumerable<IngredientData> AllItems => ItemsOf(ZoneType.Meat).Concat(ItemsOf(ZoneType.Vegetable));
 }
