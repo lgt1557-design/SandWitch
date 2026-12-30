@@ -403,6 +403,7 @@ shop.save.failed,저장하지 못했어요.,Could not save.
 shop.title,물건,Goods
 shop.subtitle,가게에 두는 물건,For your shop
 shop.later,다음 물건,Coming later
+shop.look,<b>E</b>를 눌러 물건 보기,Press <b>E</b> to see the goods
 shop.buy,<b>Space</b>를 눌러 사기,Press <b>Space</b> to buy
 shop.short,{0} 더 모으면 살 수 있어요,{0} more to go
 shop.bought,샀어요! 내일부터 써요,Yours! Ready tomorrow

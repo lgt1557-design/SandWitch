@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 진열대의 물건 앞에 서면 왼쪽에서 밀려 나오는 판. 물건 하나와 값, 모자란 돈을 보여 주고, 다음 물건 자리는 "?"로 둔다.
+// 진열대의 물건 앞에서 E를 누르면 왼쪽에서 밀려 나오는 판. 물건 하나와 값, 모자란 돈을 보여 주고, 다음 물건 자리는 "?"로 둔다.
 // 진열대에 놓인 물건도 팔릴 때까지만 보인다. 보여 주기만 하고 사는 일은 ItemShop이 한다. (시안 Docs/UI/항아리상점_시안.html B)
 public class ItemShopView : MonoBehaviour
 {
@@ -39,6 +39,7 @@ public class ItemShopView : MonoBehaviour
     private float slid;
 
     public float Reach { get; private set; }   // 판이 화면 왼쪽을 덮은 폭
+    public Transform HintSpot => shop.IsHere && !shop.IsOpen ? shop.transform : null;   // "E를 눌러 물건 보기"를 띄울 자리. 없으면 null
 
     private void Awake()
     {
@@ -88,7 +89,7 @@ public class ItemShopView : MonoBehaviour
     private void LateUpdate()
     {
         onShelf.SetActive(day.NextToBuy != null);
-        slid = Mathf.MoveTowards(slid, shop.IsHere ? 1f : 0f, Time.deltaTime / slideSeconds);
+        slid = Mathf.MoveTowards(slid, shop.IsOpen ? 1f : 0f, Time.deltaTime / slideSeconds);
         panel.gameObject.SetActive(slid > 0f);
         Reach = (1f - (1f - slid) * (1f - slid)) * panelSize.x;
         panel.anchoredPosition = new Vector2(Reach - panelSize.x, 0f);

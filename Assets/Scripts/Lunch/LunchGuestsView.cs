@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // 매장의 손님들: 문으로 걸어 들어와 테이블에 앉고, 다 먹거나 지치면 일어나 걸어 나간다.
-// 보여 주기만 한다. 주문과 인내심은 손님이 자리에 닿기를 기다리지 않는다.
+// 주문과 인내심은 손님이 자리에 닿기를 기다리지 않는다. 정산만 마지막 손님이 문을 나서기를 기다리므로, 매장에 손님이 보이는지를 LunchRun에 알린다.
 public class LunchGuestsView : MonoBehaviour
 {
     // 손님의 겉모습 하나
@@ -90,6 +90,7 @@ public class LunchGuestsView : MonoBehaviour
             Destroy(walker.Body.gameObject);
             walkers.RemoveAt(i);
         }
+        run.GuestsInside = walkers.Count > 0;
     }
 
     private Walker Find(LunchGuest guest) => walkers.Find(walker => walker.Guest == guest);

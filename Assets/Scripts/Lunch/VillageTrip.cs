@@ -13,6 +13,8 @@ public class VillageTrip : MonoBehaviour
     [SerializeField] private VillageTalk talk;
     [Tooltip("마을 진열대의 재료 상점")]
     [SerializeField] private IngredientMarket market;
+    [Tooltip("마을 진열대의 물건 자리. 비워 두면 씬에서 찾는다")]
+    [SerializeField] private ItemShop itemShop;
     [SerializeField] private Camera shopCamera;
     [SerializeField] private Camera villageCamera;
     [Tooltip("가게 안에서 나가는 자리. 돌아오면 나갔던 문 앞에 선다. 파란 축이 돌아왔을 때 보는 쪽이다")]
@@ -39,6 +41,8 @@ public class VillageTrip : MonoBehaviour
 
     private void Start()
     {
+        if (itemShop == null)   // TODO(임시): 씬에서 이으면(메뉴 "마을을 씬에 넣기") 지운다
+            itemShop = FindFirstObjectByType<ItemShop>();
         village.UseClock(day);
         lastDay = day.Progress.Day;
         usedDoor = shopDoors[0];
@@ -50,9 +54,9 @@ public class VillageTrip : MonoBehaviour
         if (day.Progress.Day != lastDay)
         {
             lastDay = day.Progress.Day;
-            WakeAtHome();
+            WakeUp();
         }
-        talk.enabled = run.IsWorking && !market.IsHere;   // 정산이 시작되면 하던 대화를 끝낸다. 진열대 앞에서는 E가 재료 키라 말을 걸지 않는다
+        talk.enabled = run.IsWorking && !market.IsHere && !itemShop.IsHere;   // 정산이 시작되면 하던 대화를 끝낸다. 진열대 앞에서는 E를 재료 키와 물건 판이 써서 말을 걸지 않는다
         if (leaving)
         {
             Darkness = Mathf.MoveTowards(Darkness, 1f, Time.deltaTime / fadeSeconds);
@@ -98,11 +102,9 @@ public class VillageTrip : MonoBehaviour
         player.StandAt(IsOut ? villageDoor : usedDoor);
     }
 
-    // 마을에서 새벽 3시를 넘겼다: 늦잠을 자고 가게에서 깬다
-    private void WakeAtHome()
+    // 새 날이다. 침대에서 잤든 마을에서 새벽 3시를 넘겼든, 화면이 한 번 검어졌다가 조리대 앞에서 깬다
+    private void WakeUp()
     {
-        if (!IsOut && !leaving)
-            return;
         leaving = false;
         DoorHere = null;
         Show(false);   // 마을이 꺼지면서 하던 대화도 끝난다

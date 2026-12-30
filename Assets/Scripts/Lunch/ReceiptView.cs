@@ -23,7 +23,7 @@ public class ReceiptView : MonoBehaviour
     [SerializeField] private Color lossColor = new Color(0.76f, 0.23f, 0.13f);
 
     [Header("빠르기(초). 모두 더해 ShopDay의 settleSeconds보다 짧게")]
-    [Tooltip("마지막 손님이 먹는 모습을 보고 나서 영수증이 나온다")]
+    [Tooltip("마지막 손님이 나간 뒤 이만큼 있다가 영수증이 나온다")]
     [SerializeField, Min(0f)] private float waitSeconds = 1.6f;               // TODO(임시)
     [SerializeField, Min(0.01f)] private float comeSeconds = 0.3f;            // TODO(임시)
     [SerializeField, Min(0.01f)] private float lineSeconds = 0.14f;           // TODO(임시)
