@@ -8,7 +8,8 @@ public class ShopProgress
 {
     private const int OldMoneyPerBronze = 10;   // 저장 버전 3까지의 돈
     private static readonly string[] OldTables = { "table_3", "table_4", "table_5", "table_6" };   // 저장 버전 5까지는 탁자 6개가 처음부터 있었다
-    private static readonly string[] OldSize = { "repair", "widen_1", "widen_2" };   // 저장 버전 7까지는 가게가 처음부터 크고 깨끗했다. 고치기(repair)는 아직 팔지 않는다
+    private static readonly string[] OldSize = { "widen_1", "widen_2" };   // 저장 버전 7까지는 가게가 처음부터 크고 깨끗했다
+    private static readonly string[] Repairs = { "repair_floor", "repair_wall" };
 
     private readonly List<string> ownedItems = new List<string>();
     private readonly List<string> boughtToday = new List<string>();
@@ -47,6 +48,8 @@ public class ShopProgress
             ownedItems.AddRange(OldTables);
         if (data.version < 8)
             ownedItems.AddRange(OldSize);
+        if (Owns("widen_1"))   // 고쳐야 넓힐 수 있다. 고치기를 팔기 전에 넓힌 가게는 고친 것으로 본다
+            ownedItems.AddRange(Repairs.Where(id => !Owns(id)).ToList());
         Reputation = Math.Max(0, data.reputation);
         LacksReputation = data.version < 7;
         boughtToday.AddRange(data.boughtToday);

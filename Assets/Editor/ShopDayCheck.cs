@@ -82,7 +82,14 @@ public static class ShopDayCheck
         var bigShop = new ShopProgress(new ShopSaveData { version = 7, day = 3 });
         Expect(widens.All(item => bigShop.IsInUse(item.Id)) && !bigShop.Owns("table_4"), "가게를 넓히기 전의 저장은 가장 큰 가게이고, 탁자는 산 만큼만 있다");
         Expect(oldShop.OwnedItems.Distinct().Count() == oldShop.OwnedItems.Count, "옛 저장을 읽어도 같은 물건이 두 번 생기지 않는다");
-        foreach (ShopItem item in tables.Concat(widens))
+        // 고치기: 바닥과 벽을 하나씩 산다. 먼저 넓힌 가게는 고친 것으로 본다
+        ShopItem[] repairs = AssetDatabase.FindAssets("t:ShopItem").Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<ShopItem>).Where(item => item.Repairs != ShopPart.None).ToArray();
+        Expect(repairs.Length == 2 && repairs.Aggregate(ShopPart.None, (sum, item) => sum | item.Repairs) == (ShopPart.Floor | ShopPart.Walls) && !repairs.Any(item => newShop.Owns(item.Id)), "바닥과 벽을 따로 고치고, 새 가게는 낡았다");
+        var widened = new ShopProgress(new ShopSaveData { version = 9, day = 3, ownedItems = { "table_3", "widen_1" } });
+        Expect(repairs.All(item => bigShop.IsInUse(item.Id) && widened.IsInUse(item.Id)) && widened.OwnedItems.Count == 4, "고치기를 팔기 전에 넓힌 가게는 고쳐져 있다");
+        var halfway = new ShopProgress(new ShopSaveData { version = 9, day = 3, ownedItems = { "table_3", "repair_floor" } });
+        Expect(!halfway.Owns("repair_wall"), "바닥만 고친 저장은 벽이 낡은 그대로다");
+        foreach (ShopItem item in tables.Concat(widens).Concat(repairs))
             Expect(item.Name != $"shop.item.{item.Id}.name" && item.Description != $"shop.item.{item.Id}.text", $"{item.Id}의 이름과 설명이 있다");
 
         CheckStaff(Expect);

@@ -21,7 +21,7 @@ public class ItemShopView : MonoBehaviour
     [SerializeField, Min(0.01f)] private float slideSeconds = 0.22f;           // TODO(임시)
     [SerializeField] private Vector2 noteSize = new Vector2(440f, 650f);       // TODO(임시)
     [SerializeField] private Vector2 pictureSize = new Vector2(175f, 210f);    // TODO(임시)
-    [Tooltip("다음 물건 자리의 수와 크기, 사이. 0이면 자리 대신 내일 놓일 물건의 수를 적는다")]
+    [Tooltip("다음 물건 자리의 수와 크기, 사이. 0이면 자리 대신, 오늘 하나를 샀을 때 하루에 하나만 판다고 적는다")]
     [SerializeField, Min(0)] private int nextSlots = 3;
     [SerializeField, Min(1f)] private float slotSize = 134f;                   // TODO(임시)
     [SerializeField, Min(1f)] private float slotStep = 149f;                   // TODO(임시)
@@ -104,7 +104,7 @@ public class ItemShopView : MonoBehaviour
 
     private void Refresh()
     {
-        ShopItem item = shop.NextToBuy ?? shop.Items[shop.Items.Count - 1];   // 다 샀으면 마지막에 산 것이 남아 있다
+        ShopItem item = shop.TodaysJob ?? shop.NextToBuy ?? shop.Items[shop.Items.Count - 1];   // 다 샀으면 마지막에 산 것이 남아 있다
         bool owned = day.Progress.Owns(item.Id);
         int more = item.Price - day.Progress.Money;
         title.text = GameText.Get(titleId);
@@ -120,7 +120,7 @@ public class ItemShopView : MonoBehaviour
         if (missing.gameObject.activeSelf)
             missing.Show(more, GameText.Get("shop.short"));
         warning.text = day.SaveFailed ? GameText.Get("shop.save.failed") : "";
-        nextTitle.text = nextSlots > 0 ? GameText.Get("shop.later") : shop.ComingCount > 0 ? GameText.Get("shop.coming", shop.ComingCount) : "";
+        nextTitle.text = nextSlots > 0 ? GameText.Get("shop.later") : shop.TodaysJob != null ? GameText.Get("shop.one_a_day") : "";
     }
 
     private void OnBought()

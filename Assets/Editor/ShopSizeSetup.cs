@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 // 세 가지 가게 크기를 씬 Lunch에 넣는다(메뉴 Sandwich > 가게 크기를 씬에 넣기). 게임 중에는 쓰이지 않는다. (Docs/가게_초안.md 9장)
-// 가장 큰 크기는 지금 있는 벽이고, 작은 두 크기는 Prop_ShopWalls_1, 2다. 상자는 보이지 않고 막기만 한다. 목수가 파는 "가게 넓히기"도 만든다. 여러 번 눌러도 결과가 같다.
+// 가장 큰 크기는 지금 있는 벽이고, 작은 두 크기는 Prop_ShopWalls_1, 2다. 상자는 보이지 않고 막기만 한다. 고치기 전의 낡은 재질을 잇고, 목수가 파는 "고치기"와 "넓히기"도 만든다. 여러 번 눌러도 결과가 같다.
 // 크기를 바꾸려면 아래의 숫자와 벽을 뽑는 스크립트(Docs/Art/모델/만들기/뒤쪽건물/small_walls.py)의 숫자를 함께 바꾸고, 벽을 다시 뽑은 뒤 누른다.
 public static class ShopSizeSetup
 {
@@ -53,10 +53,12 @@ public static class ShopSizeSetup
         var data = new SerializedObject(layout);
         SetSizes(data.FindProperty("sizes"), ("처음", lamps.Append(small.gameObject).ToArray()), ("한 번 넓힘", lamps.Append(middle.gameObject).ToArray()), ("두 번 넓힘", big));
         SetMovers(data.FindProperty("movers"), shop, guests);
+        SetSurfaces(data.FindProperty("surfaces"), shop, small);
         data.ApplyModifiedPropertiesWithoutUndo();
         SetRef(day, "layout", layout);
         SetGoods(carpenter);
-        layout.SetSize(layout.Largest);   // 편집할 때는 가장 큰 가게로 둔다
+        layout.SetSize(layout.Largest);   // 편집할 때는 가장 크고 고친 가게로 둔다
+        layout.SetMended(ShopPart.Floor | ShopPart.Walls);
 
         Undo.CollapseUndoOperations(group);
         EditorSceneManager.MarkSceneDirty(shop.gameObject.scene);
@@ -272,6 +274,39 @@ public static class ShopSizeSetup
         }
     }
 
+    // 고치기 전에 낡아 보이는 것. 재질의 이름으로 짝을 찾는다. 바닥은 어느 크기에서나 같은 것을 함께 쓴다
+    private static void SetSurfaces(SerializedProperty list, Transform shop, Transform small)
+    {
+        var parts = new (ShopPart part, string paint)[]
+        {
+            (ShopPart.Floor, "Floor_Hall"), (ShopPart.Floor, "Rug"),
+            (ShopPart.Walls, "ShopWalls_1"), (ShopPart.Walls, "BackSplit"), (ShopPart.Walls, "Wall_Front"),
+        };
+        Renderer[] shapes = small.GetComponentsInChildren<Renderer>(true).Concat(new[]
+        {
+            "Prop_BackSplit", "Prop_ShopWalls/Floor_Hall_Low", "ShopBuilding/Env_Shop/Floor_Kitchen", "ShopBuilding/Env_Shop/Floor_Back"
+        }.Select(path => Find(shop, path).GetComponent<Renderer>())).ToArray();
+        list.arraySize = 0;
+        foreach (var (part, paint) in parts)
+        {
+            Material mended = Load(paint), worn = Load("Old_" + paint);
+            Renderer[] found = shapes.Where(shape => shape.sharedMaterial == mended || shape.sharedMaterial == worn).ToArray();
+            if (mended == null || worn == null || found.Length == 0)
+                throw new System.InvalidOperationException($"[가게 크기] {paint}의 재질이나 모델이 없다");
+            foreach (Renderer shape in found)
+            {
+                list.arraySize++;
+                SerializedProperty surface = list.GetArrayElementAtIndex(list.arraySize - 1);
+                surface.FindPropertyRelative("part").intValue = (int)part;
+                surface.FindPropertyRelative("shape").objectReferenceValue = shape;
+                surface.FindPropertyRelative("mended").objectReferenceValue = mended;
+                surface.FindPropertyRelative("worn").objectReferenceValue = worn;
+            }
+        }
+
+        Material Load(string paint) => AssetDatabase.LoadAssetAtPath<Material>($"Assets/_Project/Art/Env/Shop/Materials/M_Shop_{paint}.mat");
+    }
+
     // 문과 손님의 길. 가장 큰 가게의 값은 지금 자리와 같다
     private static void SetMovers(SerializedProperty list, Transform shop, LunchGuestsView guests)
     {
@@ -310,31 +345,37 @@ public static class ShopSizeSetup
         data.ApplyModifiedProperties();
     }
 
-    // 목수가 한 줄로 차례대로 판다. 그래서 탁자가 가게에 들어가는 만큼만 팔린다
+    // 목수가 한 줄로 차례대로, 하루에 하나씩 판다. 그래서 탁자가 가게에 들어가는 만큼만 팔린다
     private static void SetGoods(ItemShop carpenter)
     {
         ShopItem Table(int number) => AssetDatabase.LoadAssetAtPath<ShopItem>($"{Items}/Item_Table{number}.asset");
-        ShopItem[] goods = { Table(3), Widen(1, 2500), Table(4), Table(5), Widen(2, 6000), Table(6) };   // 값은 Docs/가게_값_제안.md
+        ShopItem[] goods = { Table(3), Repair("Floor", 400, ShopPart.Floor), Repair("Wall", 600, ShopPart.Walls), Widen(1, 2500), Table(4), Table(5), Widen(2, 6000), Table(6) };   // 값은 Docs/가게_값_제안.md
         var data = new SerializedObject(carpenter);
         SerializedProperty list = data.FindProperty("items");
         list.arraySize = goods.Length;
         for (int i = 0; i < goods.Length; i++)
             list.GetArrayElementAtIndex(i).objectReferenceValue = goods[i];
+        data.FindProperty("oneADay").boolValue = true;
         data.ApplyModifiedProperties();
     }
 
-    private static ShopItem Widen(int number, int price)
+    private static ShopItem Widen(int number, int price) => Good($"Item_Widen{number}", $"widen_{number}", price, "UI_WidenIcon", data => data.FindProperty("wider").intValue = 1);
+
+    private static ShopItem Repair(string name, int price, ShopPart part) =>
+        Good($"Item_Repair{name}", $"repair_{name.ToLowerInvariant()}", price, $"UI_Repair{name}Icon", data => data.FindProperty("repairs").intValue = (int)part);
+
+    private static ShopItem Good(string file, string id, int price, string picture, System.Action<SerializedObject> setEffect)
     {
-        string path = $"{Items}/Item_Widen{number}.asset";
+        string path = $"{Items}/{file}.asset";
         var item = AssetDatabase.LoadAssetAtPath<ShopItem>(path);
         if (item != null)   // 값은 에셋에서 바꾼다
             return item;
         item = ScriptableObject.CreateInstance<ShopItem>();
         var data = new SerializedObject(item);
-        data.FindProperty("id").stringValue = $"widen_{number}";
+        data.FindProperty("id").stringValue = id;
         data.FindProperty("price").intValue = price;
-        data.FindProperty("wider").intValue = 1;
-        data.FindProperty("picture").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/UI/Shop/UI_WidenIcon.png");
+        setEffect(data);
+        data.FindProperty("picture").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_Project/Art/UI/Shop/{picture}.png");
         data.ApplyModifiedPropertiesWithoutUndo();
         AssetDatabase.CreateAsset(item, path);
         return item;

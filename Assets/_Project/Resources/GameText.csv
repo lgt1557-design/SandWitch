@@ -465,9 +465,9 @@ shop.buy,<b>Space</b>를 눌러 사기,Press <b>Space</b> to buy
 shop.short,{0} 더 모으면 살 수 있어요,{0} more to go
 shop.bought,샀어요! 내일부터 써요,Yours! Ready tomorrow
 shop.using,가게에서 쓰고 있어요,In use at your shop
-shop.coming,자고 나면 준비돼요: {0}개,Ready after you sleep: {0}
+shop.one_a_day,목수는 하루에 하나만 만들어요,The carpenter does one job a day
 shop.carpenter.title,목수,Carpenter
-shop.carpenter.subtitle,가구와 가게 넓히기,Furniture and bigger rooms
+shop.carpenter.subtitle,가구와 가게 공사,Furniture and building work
 shop.item.table_3.name,세 번째 탁자,Third table
 shop.item.table_3.text,손님이 한 명 더 앉아요,Seats one more guest
 shop.item.table_4.name,네 번째 탁자,Fourth table
@@ -476,6 +476,10 @@ shop.item.table_5.name,다섯 번째 탁자,Fifth table
 shop.item.table_5.text,손님이 한 명 더 앉아요,Seats one more guest
 shop.item.table_6.name,여섯 번째 탁자,Sixth table
 shop.item.table_6.text,손님이 한 명 더 앉아요,Seats one more guest
+shop.item.repair_floor.name,바닥 고치기,New floor
+shop.item.repair_floor.text,갈라진 마루와 깔개를 새로 깔아요,Fresh boards and rugs
+shop.item.repair_wall.name,벽 고치기,New walls
+shop.item.repair_wall.text,떨어진 벽과 기둥을 새로 고쳐요,Fresh plaster and beams
 shop.item.widen_1.name,가게 넓히기,Bigger shop
 shop.item.widen_1.text,탁자를 두 개 더 놓을 수 있어요,Room for two more tables
 shop.item.widen_2.name,가게 더 넓히기,Even bigger shop

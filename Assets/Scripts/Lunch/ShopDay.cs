@@ -101,6 +101,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
     {
         List<ShopItem> inUse = itemShops.SelectMany(shop => shop.Items).Where(IsInUse).ToList();
         layout.SetSize(inUse.Sum(item => item.Wider));
+        layout.SetMended(inUse.Aggregate(ShopPart.None, (mended, item) => mended | item.Repairs));
         run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip), run.Rules.FirstTables + inUse.Sum(item => item.Tables), run.Rules.GoodsAt(Progress.Reputation));
         Progress.Staff.DrawApplicants(Progress.Day, layout.Now, staffRules);
         PlaceStaff();
