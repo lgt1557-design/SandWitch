@@ -64,7 +64,8 @@ public class VillageTripView : MonoBehaviour
                 : spot == waiter.HintSpot ? "shop.pick_up" : "shop.look");
             Vector2 at = trip.View.WorldToScreenPoint(spot.position + Vector3.up * hintHeight);
             float half = (hint.preferredWidth / 2f + edge) * hint.canvas.scaleFactor;
-            hint.rectTransform.position = new Vector2(Mathf.Clamp(at.x, half, Screen.width - half), at.y);   // 화면 끝의 자리에서도 글이 잘리지 않게
+            float top = Screen.height - hint.rectTransform.rect.height / 2f * hint.canvas.scaleFactor;
+            hint.rectTransform.position = new Vector2(Mathf.Clamp(at.x, half, Screen.width - half), Mathf.Min(at.y, top));   // 화면 끝의 자리나 조리대 뒤에서도 글이 잘리지 않게
         }
 
         waitingBox.gameObject.SetActive(run.IsOpen && (trip.IsOut || areas != null && areas.HidesGuests));
