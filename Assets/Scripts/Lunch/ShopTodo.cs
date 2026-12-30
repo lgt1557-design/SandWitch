@@ -146,6 +146,6 @@ public class ShopTodo : MonoBehaviour
     private bool CanFill(IngredientData item) =>
         item != null && board.IsLow(item) && day.Progress.Stock.HasMixFor(item) && (day.Progress.Stock.ChunksOf(item) > 0 || day.Progress.Money >= market.PriceOf(item));
 
-    private IReadOnlyList<IngredientData> ItemsOf(ZoneType zone) => zone == ZoneType.Meat ? run.Rules.Level.MeatBins : run.Rules.Level.VegetableBins;
+    private IEnumerable<IngredientData> ItemsOf(ZoneType zone) => (zone == ZoneType.Meat ? run.Rules.Level.MeatBins : run.Rules.Level.VegetableBins).Where(run.Open.Has);
     private IEnumerable<IngredientData> AllItems => ItemsOf(ZoneType.Meat).Concat(ItemsOf(ZoneType.Vegetable));
 }

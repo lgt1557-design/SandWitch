@@ -144,15 +144,10 @@ public class TodoSignView : MonoBehaviour
     // 왼쪽 판의 재료 키. 재료가 뒤집힌 쪽에 있으면(또는 이쪽에 썰 것이 없으면) 뒤집는 키부터 알려 준다
     private void PointToKey(StockDesk desk, IngredientData item, string key)
     {
-        IReadOnlyList<IngredientData> items = desk.Items;
-        int index = -1;
-        for (int i = 0; i < items.Count; i++)
-            if (items[i] == item)
-                index = i;
-        if (index < 0)
+        if (!desk.Items.Contains(item))
             Put(BesidePanel, Side.Right, "todo.sign.flip", GameText.Get(desk.Zone == ZoneType.Meat ? "prep.vegetable" : "prep.meat"));
         else
-            Put(BesidePanel, Side.Right, key, TypingKeyLayout.Label(desk.Keys[index]), NameOf(item));
+            Put(BesidePanel, Side.Right, key, TypingKeyLayout.Label(desk.Keys.First(each => desk.ItemAt(each) == item)), NameOf(item));
     }
 
     private void PointToMaking()

@@ -216,12 +216,13 @@ public static class StockDeskSetup
         Expect(saved.Stock.SlicesOf(items[0]) == 35 && saved.Stock.ChunksOf(items[1]) == 1, "저장했다 읽어도 재료가 그대로다");
 
         // 재료가 넉넉하면 물과 빵이 나오지 않고, 다 쓸 때까지 시켜도 있는 것보다 많이 시키지 않는다
+        OpenGoods all = rules.GoodsAt(rules.FullReputation);
         LunchStock plenty = StockOf(_ => 100000);
-        var orders = new LunchOrders(rules, plenty, rules.UnlockedBy(int.MaxValue));
+        var orders = new LunchOrders(rules, plenty, all.Orders, all);
         Expect(Enumerable.Range(0, Orders).All(_ => !orders.Next(0).IsBread), "재료가 넉넉하면 물과 빵을 시키지 않는다");
 
         LunchStock day = StockOf(_ => rules.FirstSlices);
-        orders = new LunchOrders(rules, day, rules.UnlockedBy(int.MaxValue));
+        orders = new LunchOrders(rules, day, all.Orders, all);
         List<LunchGuest> guests = Enumerable.Range(0, Orders).Select(_ => orders.Next(0)).ToList();
         int made = guests.TakeWhile(guest => !guest.IsBread).Count();
         Expect(items.All(item => day.FreeOf(item) >= 0), "있는 재료보다 많이 시키지 않는다");
@@ -231,7 +232,20 @@ public static class StockDeskSetup
         day.Release(first.Order.Amounts);
         Expect(day.FreeOf(first.Order.Amounts.Keys.First()) > before, "떠난 손님의 재료는 돌아온다");
 
-        orders = new LunchOrders(rules, StockOf(_ => 0), rules.UnlockedBy(int.MaxValue));
+        // 처음과 중간에도 열린 재료만 시키고, 영업 중에 새 메뉴가 열리면 그 재료도 시킨다
+        foreach (int reputation in rules.Steps.Select(step => step.Reputation).Distinct())
+        {
+            OpenGoods open = rules.GoodsAt(reputation);
+            orders = new LunchOrders(rules, StockOf(_ => 100000), open.Orders, open);
+            List<LunchGuest> asked = Enumerable.Range(0, 60).Select(_ => orders.Next(0)).ToList();
+            Expect(asked.All(guest => !guest.IsBread && guest.Order.Amounts.Keys.All(open.Has) && open.Menus.Contains(guest.Recipe)), $"평판 {reputation}: 열린 메뉴와 재료로만 시킨다");
+        }
+        OpenGoods start = rules.GoodsAt(0), next = rules.GoodsAt(rules.NextStep(0).Reputation);
+        orders = new LunchOrders(rules, StockOf(_ => 100000), start.Orders, start);
+        orders.SetOpen(next);
+        Expect(Enumerable.Range(0, 60).Select(_ => orders.Next(0)).Any(guest => guest.Order.Amounts.Keys.Any(next.Fresh.Contains)), "영업 중에 열린 메뉴를 바로 시킨다");
+
+        orders = new LunchOrders(rules, StockOf(_ => 0), all.Orders, all);
         Expect(orders.Next(0).IsBread, "썬 것이 없으면 물과 빵이다");
         Debug.Log($"[재료 검사] 틀림 {failed}개. 썬 것 {rules.FirstSlices}장씩이면 첫 물과 빵까지 주문 {made}개");
     }

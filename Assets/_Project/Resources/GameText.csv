@@ -344,6 +344,8 @@ finger.2,중지,Middle
 finger.3,약지,Ring
 finger.4,새끼,Pinky
 shop.closed,마감,Closed
+shop.reputation,평판 {0} / {1},Reputation {0} / {1}
+shop.reputation.full,평판 {0},Reputation {0}
 prep.title,재료 준비,Prep
 prep.title_meat,고기 손질,Meat prep
 prep.title_vegetable,야채 손질,Veggie prep

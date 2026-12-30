@@ -9,6 +9,7 @@ public class ShopProgress
     private static readonly string[] OldTables = { "table_3", "table_4", "table_5", "table_6" };   // 저장 버전 5까지는 탁자 6개가 처음부터 있었다
 
     private readonly List<string> ownedItems = new List<string>();
+    private readonly List<string> boughtToday = new List<string>();
     private readonly List<string> knownOrders = new List<string>();
 
     public int Day { get; private set; } = 1;   // 지금 며칠째. 자고 일어나면 다음 날이 된다
@@ -16,7 +17,9 @@ public class ShopProgress
     public float Minute { get; private set; } = VillageDay.Start;   // 0시부터 지난 분. 새벽 1시는 25시로 센다
     public bool HasTraded { get; private set; }   // 오늘 영업을 마쳤다. 하루에 한 번만 연다
     public int Money { get; private set; }        // 브론즈 (Coins)
-    public int TotalEarned { get; private set; }  // 지금까지 번 돈. 써도 줄지 않는다. 새 주문이 이것으로 열린다
+    public int TotalEarned { get; private set; }  // 지금까지 번 돈. 써도 줄지 않는다
+    public int Reputation { get; private set; }   // 평판. 줄지 않는다. 메뉴와 재료와 주문이 이것으로 열린다 (LunchRules)
+    public bool LacksReputation { get; private set; }   // 평판이 생기기 전의 저장이다. ShopDay가 모두 열린 만큼 준다
     public IReadOnlyList<string> OwnedItems => ownedItems;   // 산 물건의 id. 산 순서대로
     public LunchStock Stock { get; }           // 재료 덩어리와 썬 재료
 
@@ -38,6 +41,9 @@ public class ShopProgress
         ownedItems.AddRange(data.ownedItems);
         if (data.version < 6)
             ownedItems.AddRange(OldTables);
+        Reputation = Math.Max(0, data.reputation);
+        LacksReputation = data.version < 7;
+        boughtToday.AddRange(data.boughtToday);
         knownOrders.AddRange(data.knownOrders);
         Stock = new LunchStock(data.stock);
     }
@@ -52,6 +58,8 @@ public class ShopProgress
             traded = HasTraded,
             money = Money,
             totalEarned = TotalEarned,
+            reputation = Reputation,
+            boughtToday = new List<string>(boughtToday),
             knownOrders = new List<string>(knownOrders),
             ownedItems = new List<string>(ownedItems),
             stock = Stock.ToSaveData(),
@@ -59,8 +67,9 @@ public class ShopProgress
     }
 
     public bool Owns(string itemId) => ownedItems.Contains(itemId);
+    public bool IsInUse(string itemId) => Owns(itemId) && !boughtToday.Contains(itemId);   // 산 날에는 아직 쓰지 않는다
 
-    // 만드는 방법을 이미 알려 준 주문인가 (OrderUnlock의 id)
+    // 만드는 방법을 이미 알려 준 주문인가 (ShopStep의 id)
     public bool Knows(string orderId) => knownOrders.Contains(orderId);
 
     public void Learn(string orderId)
@@ -80,6 +89,7 @@ public class ShopProgress
         Day++;
         Minute = wakeMinute;
         HasTraded = false;
+        boughtToday.Clear();
     }
 
     // 영업 중에 받은 돈
@@ -89,6 +99,14 @@ public class ShopProgress
             throw new ArgumentOutOfRangeException(nameof(amount));
         Money += amount;
         TotalEarned += amount;
+    }
+
+    public void GainReputation(int amount)
+    {
+        if (amount < 0)
+            throw new ArgumentOutOfRangeException(nameof(amount));
+        Reputation += amount;
+        LacksReputation = false;
     }
 
     // 재료처럼 여러 번 사는 것에 쓴다. 모자라면 아무것도 바꾸지 않고 false.
@@ -114,6 +132,7 @@ public class ShopProgress
 
         Money -= price;
         ownedItems.Add(itemId);
+        boughtToday.Add(itemId);
         return true;
     }
 }

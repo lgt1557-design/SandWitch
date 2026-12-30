@@ -35,7 +35,16 @@ public abstract class StockDesk : MonoBehaviour
     public StockDesk Here => Group.FirstOrDefault(desk => desk.IsHere);                                            // 그중 주인공이 선 자리. 없으면 null
     public LunchStock Stock => day.Progress.Stock;
     public IReadOnlyList<Key> Keys => run.Rules.Level.Keys;
-    public IReadOnlyList<IngredientData> Items => ItemsOf(Zone);
+    public IEnumerable<IngredientData> Items => ItemsOf(Zone).Where(run.Open.Has);   // 아직 안 나온 재료는 뺀다
+
+    // 이 키의 재료. 키의 자리는 재료가 새로 나와도 바뀌지 않는다. 빈 자리거나 아직 안 나왔으면 null
+    public IngredientData ItemAt(Key key)
+    {
+        IReadOnlyList<IngredientData> all = ItemsOf(Zone);
+        int index = Keys.ToList().IndexOf(key);
+        return index >= 0 && index < all.Count && run.Open.Has(all[index]) ? all[index] : null;
+    }
+
     protected virtual bool IsBusy => false;   // 재료 키를 듣지 않는다
 
     public event Action<IngredientData> Accepted;          // 고른 일이 되었다
@@ -72,8 +81,8 @@ public abstract class StockDesk : MonoBehaviour
     protected abstract void Pick(IngredientData item);
     protected virtual bool TakesKey(Key key) => false;   // 참이면 재료를 고르는 키가 아니라 이 자리가 따로 쓴 키다 (섞기)
 
-    protected IReadOnlyList<IngredientData> ItemsOf(ZoneType zone) => zone == ZoneType.Meat ? run.Rules.Level.MeatBins : run.Rules.Level.VegetableBins;
-    protected IEnumerable<IngredientData> AllItems => CanFlip ? ItemsOf(ZoneType.Meat).Concat(ItemsOf(ZoneType.Vegetable)) : Items;   // 이 자리가 다루는 것 모두
+    private IReadOnlyList<IngredientData> ItemsOf(ZoneType zone) => zone == ZoneType.Meat ? run.Rules.Level.MeatBins : run.Rules.Level.VegetableBins;
+    protected IEnumerable<IngredientData> AllItems => CanFlip ? ItemsOf(ZoneType.Meat).Concat(ItemsOf(ZoneType.Vegetable)).Where(run.Open.Has) : Items;   // 이 자리가 다루는 것 모두
     protected void Accept(IngredientData item) => Accepted?.Invoke(item);
     protected void Refuse(IngredientData item, string reason) => Refused?.Invoke(item, reason);
 
@@ -81,9 +90,9 @@ public abstract class StockDesk : MonoBehaviour
     {
         if (!IsHere || TakesKey(key) || IsBusy)
             return;
-        int index = Keys.ToList().IndexOf(key);
-        if (index >= 0 && index < Items.Count)
-            Pick(Items[index]);
+        IngredientData item = ItemAt(key);
+        if (item != null)
+            Pick(item);
     }
 
     private void OnEnter()

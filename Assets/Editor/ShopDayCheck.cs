@@ -35,13 +35,23 @@ public static class ShopDayCheck
         Expect(progress.Day == 8 && progress.Today == Weekday.Monday, "일주일 뒤는 같은 요일이다");
 
         var rules = AssetDatabase.LoadAssetAtPath<LunchRules>("Assets/_Project/Data/Lunch/LunchRules.asset");
-        string Opened(int earned) => string.Join(" ", rules.UnlockedBy(earned).Select(unlock => unlock.Id));
-        Expect(Opened(0) == "basic", "처음에는 기본 주문만 들어온다");
-        Expect(rules.UnlockedBy(int.MaxValue).Select(unlock => unlock.Stage).OrderBy(stage => stage)
+        OpenGoods start = rules.GoodsAt(0), all = rules.GoodsAt(rules.FullReputation);
+        Expect(start.Orders.Count == 1 && start.Orders[0].Id == "basic", "처음에는 기본 주문만 들어온다");
+        Expect(start.Menus.Count == 2 && start.Items.Count == 9 && start.Fresh.Count == 0, "처음에는 메뉴 둘과 재료 아홉이다");
+        Expect(rules.Level.MeatBins.Concat(rules.Level.VegetableBins).All(all.Has) && all.StepCount == rules.Steps.Count, "끝에는 모든 재료가 나온다");
+        Expect(rules.Steps.Select(step => step.Reputation).SequenceEqual(rules.Steps.Select(step => step.Reputation).OrderBy(value => value)), "단계는 평판이 작은 것부터 적혀 있다");
+        Expect(rules.Steps.Select(step => step.Id).Distinct().Count() == rules.Steps.Count, "단계마다 이름이 다르다");
+        Expect(rules.ReputationFor(1f) == 10 && rules.ReputationFor(0.5f) == 5 && rules.ReputationFor(0f) == 0, "틀린 만큼 평판을 덜 받는다");
+        Expect(rules.NextStep(0).Reputation == 100 && rules.NextStep(rules.FullReputation) == null, "다음 단계를 안다");
+        Expect(all.Orders.Select(order => order.Stage).OrderBy(stage => stage)
                     .SequenceEqual(Enumerable.Range(0, rules.Orders.OrdersByStage.Count).Where(kind => rules.Orders.OrdersByStage[kind] > 0)), "끝에는 모든 종류가 들어온다");
-        foreach (OrderUnlock unlock in rules.UnlockedBy(int.MaxValue).Skip(1))
-            Expect(!Opened(unlock.Earned - 1).Contains(unlock.Id) && Opened(unlock.Earned).Contains(unlock.Id), $"{unlock.Id}은 정한 금액에 닿을 때 열린다");
-        foreach (OrderUnlock unlock in rules.UnlockedBy(int.MaxValue))
+        foreach (ShopStep step in rules.Steps.Where(step => step.Reputation > 0))
+        {
+            OpenGoods before = rules.GoodsAt(step.Reputation - 1), after = rules.GoodsAt(step.Reputation);
+            Expect(after.StepCount == before.StepCount + 1, $"{step.Id}은 정한 평판에 닿을 때 하나만 열린다");
+            Expect(step.IsOrder ? after.Items.Count == before.Items.Count : after.Items.Count > before.Items.Count, $"{step.Id}: 메뉴를 열면 새 재료가 나온다");
+        }
+        foreach (ShopStep unlock in all.Orders)
             foreach (string part in new[] { "title", "text", "detail" })
                 Expect(GameText.Get($"shop.order.{unlock.Id}.{part}") != $"shop.order.{unlock.Id}.{part}", $"{unlock.Id}의 안내 글이 있다");
         var earner = new ShopProgress(0);
@@ -56,6 +66,14 @@ public static class ShopDayCheck
         Expect(rules.FirstTables + tables.Sum(item => item.Tables) == rules.MaxGuests, "탁자를 다 사면 손님이 가장 많이 온다");
         var oldShop = new ShopProgress(new ShopSaveData { version = 5, day = 3 });
         Expect(tables.All(item => oldShop.Owns(item.Id)), "탁자를 팔기 전의 저장은 탁자가 모두 있다");
+        Expect(oldShop.LacksReputation && !newShop.LacksReputation && !new ShopProgress(newShop.ToSaveData()).LacksReputation, "평판이 없던 저장을 알아본다");
+        var buyer = new ShopProgress(500);
+        buyer.TryBuy("table_3", 100);
+        buyer.GainReputation(40);
+        var reopened = new ShopProgress(buyer.ToSaveData());
+        Expect(reopened.Owns("table_3") && !reopened.IsInUse("table_3") && reopened.Reputation == 40, "산 날에 껐다 켜도 물건은 다음 날부터 쓴다. 평판은 그대로다");
+        reopened.StartNextDay(VillageDay.Start);
+        Expect(reopened.IsInUse("table_3"), "자고 나면 산 물건을 쓴다");
         Expect(!new ShopProgress(newShop.ToSaveData()).OwnedItems.Any(), "새 저장을 다시 읽어도 사지 않은 탁자는 생기지 않는다");
         foreach (ShopItem item in tables)
             Expect(item.Name != $"shop.item.{item.Id}.name" && item.Description != $"shop.item.{item.Id}.text", $"{item.Id}의 이름과 설명이 있다");

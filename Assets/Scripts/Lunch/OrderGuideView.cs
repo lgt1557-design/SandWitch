@@ -39,7 +39,7 @@ public class OrderGuideView : MonoBehaviour
     private Text text;
     private Text detail;
     private Text hint;
-    private OrderUnlock shown;
+    private ShopStep shown;
     private float shownAt;
 
     private void Awake()

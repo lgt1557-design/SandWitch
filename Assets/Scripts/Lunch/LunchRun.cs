@@ -28,7 +28,8 @@ public class LunchRun : MonoBehaviour
     public bool AtCounter { get; private set; }   // 조리대 앞에 서 있나. 떨어져 있어도 손님은 오고 인내심은 닳는다
     public LunchRules Rules => rules;
     public LunchStock Stock { get; private set; }     // 가게의 재료. ShopDay가 아침마다 준다
-    public IReadOnlyList<OrderUnlock> OpenOrders { get; private set; }   // 오늘 들어오는 주문. ShopDay가 아침마다 준다
+    public OpenGoods Open { get; private set; }       // 지금 파는 메뉴와 재료. 영업 중에도 는다. ShopDay가 준다
+    public IReadOnlyList<ShopStep> OpenOrders { get; private set; }   // 오늘 들어오는 주문. 아침에 열려 있던 것만
     public bool IsPreparing { get; private set; }     // 오늘 문을 열기 전. 걸어 다니며 재료를 준비한다
     public bool IsEvening { get; private set; }       // 정산까지 마친 뒤. 하루에 한 번만 열므로 준비하거나 잘 수 있을 뿐이다
     public bool IsWorking => IsPreparing || IsOpen || IsEvening;   // 걸어 다닐 수 있는 동안. 정산이 아니다
@@ -55,8 +56,8 @@ public class LunchRun : MonoBehaviour
     private void Start()
     {
         PlaytestLevel level = rules.Level;
-        prepTable.ApplyLayout(ZoneType.Meat, level.MeatBins, level.Keys);
-        prepTable.ApplyLayout(ZoneType.Vegetable, level.VegetableBins, level.Keys);
+        prepTable.ApplyLayout(ZoneType.Meat, OnlyOpen(level.MeatBins), level.Keys);
+        prepTable.ApplyLayout(ZoneType.Vegetable, OnlyOpen(level.VegetableBins), level.Keys);
         controller.EraseWrongOnly = true;
         controller.ClaimKey = IsMeantForLost;
         controller.ZoneSubmitted += CountKeys;
@@ -95,7 +96,7 @@ public class LunchRun : MonoBehaviour
     }
 
     // 오늘 쓸 재료, 산 물건의 효과, 탁자의 수, 들어오는 주문. 켤 때와 하루를 시작할 때마다 ShopDay가 알려 준다.
-    public void SetDay(LunchStock stock, float extraTip, int tables, IReadOnlyList<OrderUnlock> openOrders)
+    public void SetDay(LunchStock stock, float extraTip, int tables, OpenGoods open)
     {
         seats.SetTables(tables);
         ResetDay();   // 손님 줄은 탁자의 수를 안 뒤에 만든다
@@ -104,9 +105,26 @@ public class LunchRun : MonoBehaviour
         Stock = stock;
         Stock.Changed += controller.RedrawGrid;
         ExtraTip = extraTip;
-        OpenOrders = openOrders;
-        controller.ThickOpen = openOrders.Any(unlock => unlock.Stage == OrderShape.ThickStage);
+        OpenOrders = open.Orders;
+        SetOpen(open);
+        controller.ThickOpen = OpenOrders.Any(order => order.Stage == OrderShape.ThickStage);
     }
+
+    // 새 메뉴와 재료가 열렸다. 새 재료의 통을 채우고, 다음 손님부터 시킬 수 있다.
+    public void SetOpen(OpenGoods open)
+    {
+        Open = open;
+        Guests.SetOpen(open);
+        PlaytestLevel level = rules.Level;
+        foreach (IReadOnlyList<IngredientData> bins in new[] { level.MeatBins, level.VegetableBins })
+            for (int i = 0; i < bins.Count; i++)
+                if (open.Has(bins[i]) && prepTable.GetZone(bins[i].Zone).TryGetBin(level.Keys[i], out IngredientBin bin) && !bin.HasIngredient)
+                    bin.Assign(bins[i]);
+        controller.RedrawGrid();
+    }
+
+    // 아직 안 나온 재료의 자리는 null. 통은 있지만 비어 있다
+    private List<IngredientData> OnlyOpen(IEnumerable<IngredientData> bins) => bins.Select(item => Open.Has(item) ? item : null).ToList();
 
     // 다음 날 아침. SetDay 다음에 부른다. 씬은 그대로 쓴다. 문은 플레이어가 연다 (ShopDay.OpenShop).
     public void StartMorning()
@@ -136,7 +154,7 @@ public class LunchRun : MonoBehaviour
         IsPreparing = false;
         IsOpen = IsDoorOpen = true;
         controller.HandsOff = false;
-        Guests.OpenDoor(Stock, OpenOrders);
+        Guests.OpenDoor(Stock, OpenOrders, Open);
     }
 
     // 새 손님을 그만 받는다. 앉은 손님까지는 받는다.
@@ -212,7 +230,7 @@ public class LunchRun : MonoBehaviour
         if (Time.time >= forgiveUntil)
             return false;
         MakingStation station = controller.CurrentStation;
-        if (station.Session == null || !station.Zone.TryGetBin(key, out IngredientBin bin))
+        if (station.Session == null || !station.Zone.TryGetBin(key, out IngredientBin bin) || !bin.HasIngredient)
             return true;
         return station.Session.Order.InOrder ? bin.Ingredient != station.Session.ExpectedNext() : station.Session.Order.RequiredOf(bin.Ingredient) == 0;
     }

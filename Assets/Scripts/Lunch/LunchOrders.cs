@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 다음 손님이 누구이고 무엇을 시킬지 정한다. 종류마다 정해진 개수를 섞어 한 묶음으로 내고, 다 쓰면 다시 섞는다.
-// 번 돈으로 열린 종류만 낸다 (OrderUnlock).
+// 평판으로 열린 종류와 메뉴만 낸다 (OpenGoods).
 // 손님은 가게에 있는 재료로만 시키고, 주문이 들어올 때 그만큼 맡아 둔다. 그래서 만들다가 재료가 떨어지는 일은 없다.
 // 뽑은 종류를 만들 수 없으면 다른 종류로, 아무것도 만들 수 없으면 물과 빵으로 바꾼다.
 public class LunchOrders
@@ -16,20 +16,30 @@ public class LunchOrders
     private readonly List<int> kinds;   // 지금 들어오는 종류
     private readonly RoundOrders special = new RoundOrders();
     private readonly Dictionary<IngredientData, Key> keyOf = new Dictionary<IngredientData, Key>();
-    private readonly KeyPlan keyPlan;   // 모든 키가 골고루 나오게 고른다. 꺼 두었으면 null
+    private OpenGoods open;
+    private KeyPlan keyPlan;   // 모든 키가 골고루 나오게 고른다. 꺼 두었으면 null
     private readonly Queue<int> stages = new Queue<int>();
 
-    public LunchOrders(LunchRules rules, LunchStock stock, IEnumerable<OrderUnlock> open)
+    public LunchOrders(LunchRules rules, LunchStock stock, IEnumerable<ShopStep> orders, OpenGoods open)
     {
-        kinds = open.Select(unlock => unlock.Stage).Where(kind => rules.Orders.OrdersByStage[kind] > 0).ToList();
+        kinds = orders.Select(order => order.Stage).Where(kind => rules.Orders.OrdersByStage[kind] > 0).ToList();
         this.rules = rules;
         this.stock = stock;
+        SetOpen(open);
+    }
+
+    // 문을 열 때와, 영업 중에 새 메뉴가 열렸을 때
+    public void SetOpen(OpenGoods open)
+    {
+        this.open = open;
+        keyOf.Clear();
         PlaytestLevel level = rules.Level;
         foreach (IReadOnlyList<IngredientData> bins in new[] { level.MeatBins, level.VegetableBins })
             for (int i = 0; i < bins.Count; i++)
-                keyOf[bins[i]] = level.Keys[i];
+                if (open.Has(bins[i]))
+                    keyOf[bins[i]] = level.Keys[i];
         if (rules.Kitchen.KeyPlan.On)
-            keyPlan = new KeyPlan(rules.Kitchen.KeyPlan, keyOf, level.NewItems);
+            keyPlan = new KeyPlan(rules.Kitchen.KeyPlan, keyOf, open.Fresh);
     }
 
     // seat: 이 손님이 앉을 자리
@@ -55,22 +65,21 @@ public class LunchOrders
     // 있는 재료로 이 종류의 주문을 만들어 본다.
     private bool TryMake(int stage, out SandwichRecipe recipe, out OrderShape order)
     {
-        PlaytestLevel level = rules.Level;
         recipe = null;
         order = null;
-        Dictionary<IngredientData, Key> open = keyOf.Where(pair => stock.FreeOf(pair.Key) > 0).ToDictionary(pair => pair.Key, pair => pair.Value);
+        Dictionary<IngredientData, Key> stocked = keyOf.Where(pair => stock.FreeOf(pair.Key) > 0).ToDictionary(pair => pair.Key, pair => pair.Value);
         // 레시피에 매이지 않는 종류(스페셜과 라운드 주문)는 메뉴의 재료가 없어도 된다. 메뉴는 이름으로만 쓴다
         bool free = stage >= OrderShape.SpecialStage;
-        List<SandwichRecipe> menu = free ? level.Menu.ToList() : level.Menu.Where(each => stock.CanMake(each.BuildRequiredAmounts())).ToList();
-        if (menu.Count == 0 || (free && !HasBothZones(open)) || (stage == OrderShape.PictureStage && !HasPicture(open)))
+        List<SandwichRecipe> menu = free ? open.Menus.ToList() : open.Menus.Where(each => stock.CanMake(each.BuildRequiredAmounts())).ToList();
+        if (menu.Count == 0 || (free && !HasBothZones(stocked)) || (stage == OrderShape.PictureStage && !HasPicture(stocked)))
             return false;
 
         for (int i = 0; i < Tries; i++)
         {
             recipe = keyPlan != null ? keyPlan.PickRecipe(menu) : menu[Random.Range(0, menu.Count)];
             order = stage > OrderShape.SpecialStage
-                ? special.Make(stage, rules.Orders, open, keyPlan)
-                : OrderShape.Make(stage, recipe, zone => open.Keys.Where(item => item.Zone == zone), rules.Kitchen.StageNumbers, keyPlan);
+                ? special.Make(stage, rules.Orders, stocked, keyPlan)
+                : OrderShape.Make(stage, recipe, zone => stocked.Keys.Where(item => item.Zone == zone), rules.Kitchen.StageNumbers, keyPlan);
             if (stock.CanMake(order.Amounts))
                 return true;
             keyPlan?.TakeBack(order.Amounts);

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 [Serializable]
 public class ShopSaveData
 {
-    public const int CurrentVersion = 6;   // 2: 이웃 손님(없앰), 3: 재료, 4: 시계와 브론즈 단위의 돈, 5: 번 돈의 합과 알려 준 주문, 6: 사는 탁자(ownedItems)
+    public const int CurrentVersion = 7;   // 2: 이웃 손님(없앰), 3: 재료, 4: 시계와 브론즈 단위의 돈, 5: 번 돈의 합과 알려 준 주문, 6: 사는 탁자(ownedItems), 7: 평판과 오늘 산 물건
 
     // version과 day에는 기본값을 주지 않는다. 0이면 칸이 빠진 파일이라는 뜻이다.
     public int version;
@@ -14,6 +14,8 @@ public class ShopSaveData
     public int money;   // 브론즈. 버전 3까지는 1브론즈가 10이었다
     public int totalEarned;   // 지금까지 번 돈. 브론즈
     public List<string> ownedItems = new List<string>();
+    public int reputation;    // 손님에게 주고 쌓은 평판
+    public List<string> boughtToday = new List<string>();   // ownedItems 가운데 오늘 산 것. 자고 나야 쓴다
     public List<string> knownOrders = new List<string>();   // 방법을 알려 준 주문의 id
     public float minute = VillageDay.Start;   // 하루의 시각. 0시부터 지난 분
     public bool traded;                       // 오늘 영업을 마쳤다

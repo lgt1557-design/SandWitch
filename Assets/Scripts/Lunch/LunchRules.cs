@@ -42,18 +42,11 @@ public class LunchRules : ScriptableObject
     [SerializeField] private List<OrderGuest> guests = new List<OrderGuest>();
     [SerializeField] private OrderGuest regular = new OrderGuest("regular", 0f, 0);
 
-    [Header("새 주문")]
-    [Tooltip("번 돈에 따라 늘어나는 주문. 금액이 작은 것부터 적는다. 섞이는 비율은 위의 orders를 따른다")]
-    [SerializeField] private List<OrderUnlock> unlocks = new List<OrderUnlock>   // TODO(임시): 금액. 보통 손이 하루 60실버쯤 번다는 모의 계산으로 이틀에 하나쯤
-    {
-        new OrderUnlock("basic", 0, 0, "QWE"),
-        new OrderUnlock("mixed", 2, 12000, "QEQWE"),
-        new OrderUnlock("picture", 5, 24000, "ZAWEFVCXZ"),
-        new OrderUnlock("extra", 3, 36000, "QWER"),
-        new OrderUnlock("burst", 6, 48000, "WWWWWWWW"),
-        new OrderUnlock("thick", 7, 60000, "WE"),
-        new OrderUnlock("special", 4, 72000, "RADFW"),
-    };
+    [Header("평판")]
+    [Tooltip("샌드위치 하나를 주문대로 만들어 줬을 때의 평판. 틀린 만큼 덜 받고, 물과 빵은 0이다")]
+    [SerializeField, Min(0)] private int reputationPerSandwich = 10;   // TODO(임시)
+    [Tooltip("평판에 따라 열리는 메뉴와 주문. 평판이 작은 것부터 적는다. 주문이 섞이는 비율은 위의 orders를 따른다")]
+    [SerializeField] private List<ShopStep> steps = new List<ShopStep>();   // TODO(임시): 평판의 숫자 (Docs/가게_값_제안.md 1장)
 
     [Header("재료 준비")]
     [Tooltip("덩어리 하나를 써는 시간(초). 그동안 주인공은 다른 일을 못 한다")]
@@ -92,8 +85,12 @@ public class LunchRules : ScriptableObject
     public int BreadPrice => breadPrice;
     public int ChunkPriceOf(IngredientData item) => LunchLedger.Tidy((float)item.Price * slicesPerChunk * chunkPriceRate / priceUnit);
     public OrderGuest Regular => regular;
-    // 지금까지 이만큼 벌었으면 들어오는 주문. 열린 차례대로
-    public IEnumerable<OrderUnlock> UnlockedBy(int totalEarned) => unlocks.Where(unlock => unlock.Earned <= totalEarned).OrderBy(unlock => unlock.Earned);
+    public IReadOnlyList<ShopStep> Steps => steps;
+    public int FullReputation => steps.Max(step => step.Reputation);   // 모두 열리는 평판
+    public OpenGoods GoodsAt(int reputation) => new OpenGoods(steps, reputation);
+    public ShopStep NextStep(int reputation) => steps.FirstOrDefault(step => step.Reputation > reputation);   // 다 열렸으면 null
+    // right: 주문대로 만든 비율(0~1)
+    public int ReputationFor(float right) => Mathf.RoundToInt(reputationPerSandwich * right);
 
     public OrderGuest GuestFor(int stage)
     {

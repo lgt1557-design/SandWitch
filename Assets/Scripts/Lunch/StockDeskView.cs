@@ -170,11 +170,10 @@ public class StockDeskView : MonoBehaviour
         howToAll.text = mixing ? GameText.Get("prep.mix_wait") : cutting ? GameText.Get("prep.slice_all") : "";
         flip.text = !shown.CanFlip ? "" : GameText.Get("prep.flip", ZoneName(shown.Zone == ZoneType.Meat ? ZoneType.Vegetable : ZoneType.Meat));
 
-        IReadOnlyList<IngredientData> items = shown.Items;
         for (int i = 0; i < cells.Count; i++)
         {
             Cell cell = cells[i];
-            IngredientData item = ItemAt(cell, items);
+            IngredientData item = shown.ItemAt(cell.Key);
             cell.Root.gameObject.SetActive(item != null || mixing);
             ShowKeyOnly(cell, mixing);
             if (mixing)
@@ -218,16 +217,7 @@ public class StockDeskView : MonoBehaviour
         cell.KeyText.color = Color.white;
     }
 
-    // 칸은 키보드 자리대로 있고, 재료는 규칙표의 키 순서대로 있다
-    private IngredientData ItemAt(Cell cell, IReadOnlyList<IngredientData> items)
-    {
-        for (int i = 0; i < items.Count; i++)
-            if (TypingKeyLayout.Label(shown.Keys[i]) == cell.KeyText.text)
-                return items[i];
-        return null;
-    }
-
-    private Cell CellOf(IngredientData item) => cells.FirstOrDefault(cell => ItemAt(cell, shown.Items) == item);
+    private Cell CellOf(IngredientData item) => cells.FirstOrDefault(cell => shown.ItemAt(cell.Key) == item);
 
     private void OnAccepted(IngredientData item)
     {
