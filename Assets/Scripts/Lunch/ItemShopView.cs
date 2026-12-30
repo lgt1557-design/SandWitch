@@ -61,11 +61,12 @@ public class ItemShopView : MonoBehaviour
         {
             var at = new Vector2((i - (nextSlots - 1) / 2f) * slotStep, -312f);
             Image slot = TempUi.CreateImage(panel, "NextSlot", at, Vector2.one * slotSize, slotColor);
-            NewText(slot.transform, "Empty", Vector2.zero, Vector2.one * slotSize, 64, slotTextColor).text = "?";
+            TempUi.CreateText(slot.transform, "Empty", Vector2.zero, Vector2.one * slotSize, 64, TextAnchor.MiddleCenter, font, slotTextColor).text = "?";
         }
         panel.gameObject.SetActive(false);
 
-        Text Line(string lineName, float y, int size, Color color) => NewText(panel, lineName, new Vector2(0f, y), new Vector2(noteSize.x - 20f, 60f), size, color);
+        Text Line(string lineName, float y, int size, Color color) =>
+            TempUi.CreateText(panel, lineName, new Vector2(0f, y), new Vector2(noteSize.x - 20f, 60f), size, TextAnchor.MiddleCenter, font, color);
         CoinText Coins(string coinsName, float y, int size, Color color) =>
             CoinText.Create(panel, coinsName, new Vector2(0f, y), new Vector2(noteSize.x - 30f, 60f), size, 0.5f, font, color, art);
     }
@@ -129,13 +130,5 @@ public class ItemShopView : MonoBehaviour
     {
         picture.rectTransform.DOKill(true);
         picture.rectTransform.DOShakeAnchorPos(0.25f, new Vector2(16f, 0f), 25, 0f);
-    }
-
-    private Text NewText(Transform parent, string textName, Vector2 at, Vector2 area, int fontSize, Color color)
-    {
-        Text text = TempUi.CreateText(parent, textName, at, area, fontSize, TextAnchor.MiddleCenter);
-        text.font = font;
-        text.color = color;
-        return text;
     }
 }

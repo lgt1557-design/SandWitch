@@ -34,8 +34,8 @@ public class VillageTripView : MonoBehaviour
         Image box = TempUi.CreateImage(transform, "WaitingGuests", waitingAt, waitingSize + Vector2.one * edge * 2f, inkColor);
         TempUi.CreateImage(box.transform, "Paper", Vector2.zero, waitingSize, paperColor);
         waitingBox = box.rectTransform;
-        waiting = NewText(box.transform, "Text", waitingSize, inkColor);
-        hint = NewText(transform, "DoorHint", new Vector2(700f, 60f), paperColor);
+        waiting = TempUi.CreateText(box.transform, "Text", Vector2.zero, waitingSize, fontSize, TextAnchor.MiddleCenter, font, inkColor);
+        hint = TempUi.CreateText(transform, "DoorHint", Vector2.zero, new Vector2(700f, 60f), fontSize, TextAnchor.MiddleCenter, font, paperColor);
         var rim = hint.gameObject.AddComponent<Outline>();
         rim.effectColor = inkColor;
         rim.effectDistance = new Vector2(3f, 3f);
@@ -63,13 +63,5 @@ public class VillageTripView : MonoBehaviour
         waitingBox.anchoredPosition = waitingAt + Vector2.right * Mathf.Max(stockPanel.Reach, itemPanel.Reach);
         waiting.text = GameText.Get("town.waiting", run.Guests.Waiting.Count + run.Guests.Ready.Count);
         waiting.color = run.Guests.Waiting.Any(guest => guest.Patience < run.UrgentPatience) ? urgentColor : inkColor;
-    }
-
-    private Text NewText(Transform parent, string textName, Vector2 area, Color color)
-    {
-        Text text = TempUi.CreateText(parent, textName, Vector2.zero, area, fontSize, TextAnchor.MiddleCenter);
-        text.font = font;
-        text.color = color;
-        return text;
     }
 }

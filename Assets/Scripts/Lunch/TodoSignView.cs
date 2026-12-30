@@ -62,9 +62,7 @@ public class TodoSignView : MonoBehaviour
         Image paper = TempUi.CreateImage(transform, "TodoSign", Vector2.zero, Vector2.zero, Color.white);
         UiArt.Slice(paper, art.Tag);
         sign = paper.rectTransform;
-        label = TempUi.CreateText(sign, "Text", new Vector2(-2f, 3f), Vector2.zero, fontSize, TextAnchor.MiddleCenter);   // 종이의 그늘만큼 왼쪽 위
-        label.font = font;
-        label.color = inkColor;
+        label = TempUi.CreateText(sign, "Text", new Vector2(-2f, 3f), Vector2.zero, fontSize, TextAnchor.MiddleCenter, font, inkColor);   // 종이의 그늘만큼 왼쪽 위
         label.horizontalOverflow = HorizontalWrapMode.Overflow;
         arrow = UiArt.NewPicture(sign, "Arrow", Vector2.zero, arrowSize, art.Chevron).rectTransform;
         arrow.GetComponent<Image>().color = arrowColor;

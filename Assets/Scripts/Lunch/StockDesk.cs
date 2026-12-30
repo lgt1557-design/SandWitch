@@ -43,7 +43,7 @@ public abstract class StockDesk : MonoBehaviour
 
     protected virtual void Update()
     {
-        float distance = Vector3.ProjectOnPlane(transform.position - player.transform.position, Vector3.up).magnitude;
+        float distance = player.DistanceTo(transform.position);
         IsHere = run.IsWorking && !run.AtCounter && distance <= (IsHere ? leaveRadius : enterRadius);
     }
 

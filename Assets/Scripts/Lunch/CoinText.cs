@@ -45,10 +45,8 @@ public class CoinText : MonoBehaviour
 
         Text NewText(string textName)
         {
-            Text text = TempUi.CreateText(made.row, textName, Vector2.zero, new Vector2(0f, size.y), fontSize, TextAnchor.MiddleLeft);
+            Text text = TempUi.CreateText(made.row, textName, Vector2.zero, new Vector2(0f, size.y), fontSize, TextAnchor.MiddleLeft, font, color);
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.font = font;
-            text.color = color;
             return text;
         }
     }

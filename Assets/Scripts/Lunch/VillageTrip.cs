@@ -82,8 +82,7 @@ public class VillageTrip : MonoBehaviour
         return null;
     }
 
-    private bool IsNear(Transform door) =>
-        Vector3.ProjectOnPlane(door.position - player.transform.position, Vector3.up).magnitude <= radius;
+    private bool IsNear(Transform door) => player.DistanceTo(door.position) <= radius;
 
     private void Leave()
     {

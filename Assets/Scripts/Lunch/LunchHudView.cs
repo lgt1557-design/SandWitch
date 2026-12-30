@@ -41,9 +41,9 @@ public class LunchHudView : MonoBehaviour
     {
         box = TempUi.CreateImage(transform, "LunchHud", position, size + Vector2.one * edge * 2f, inkColor).rectTransform;
         TempUi.CreateImage(box, "Paper", Vector2.zero, size, paperColor);
-        clock = NewText(box, "Clock", new Vector2(-size.x / 4f, 0f), new Vector2(size.x / 2f, size.y), 42, inkColor);
+        clock = TempUi.CreateText(box, "Clock", new Vector2(-size.x / 4f, 0f), new Vector2(size.x / 2f, size.y), 42, TextAnchor.MiddleCenter, font, inkColor);
         money = CoinText.Create(box, "Money", new Vector2(size.x / 4f - 8f, 0f), new Vector2(size.x / 2f, size.y), moneyFontSize, 0.5f, font, moneyColor, art);
-        notice = NewText(transform, "Notice", new Vector2(0f, 500f), new Vector2(1500f, 60f), 32, paperColor);
+        notice = TempUi.CreateText(transform, "Notice", new Vector2(0f, 500f), new Vector2(1500f, 60f), 32, TextAnchor.MiddleCenter, font, paperColor);
         Rim(notice, inkColor);
     }
 
@@ -89,14 +89,6 @@ public class LunchHudView : MonoBehaviour
 
         money.transform.DOKill(true);
         money.transform.DOPunchScale(Vector3.one * 0.25f, 0.25f, 1, 0f);
-    }
-
-    private Text NewText(Transform parent, string textName, Vector2 at, Vector2 area, int fontSize, Color color)
-    {
-        Text text = TempUi.CreateText(parent, textName, at, area, fontSize, TextAnchor.MiddleCenter);
-        text.font = font;
-        text.color = color;
-        return text;
     }
 
     private static void Rim(Text text, Color color)

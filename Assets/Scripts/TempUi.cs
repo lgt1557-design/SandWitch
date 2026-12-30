@@ -53,6 +53,15 @@ public static class TempUi
         return text;
     }
 
+    // 글꼴과 색까지 정한 글자. 가게와 마을의 화면이 쓴다.
+    public static Text CreateText(Transform parent, string name, Vector2 position, Vector2 size, int fontSize, TextAnchor alignment, Font font, Color color)
+    {
+        Text text = CreateText(parent, name, position, size, fontSize, alignment);
+        text.font = font;
+        text.color = color;
+        return text;
+    }
+
     // 버튼의 글자를 돌려준다. 누를 때마다 글자가 바뀌는 버튼(디버그)에 쓴다.
     public static Text CreateButton(Transform parent, string label, Vector2 position, Vector2 size, int fontSize, UnityAction onClick)
     {

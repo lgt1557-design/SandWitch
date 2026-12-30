@@ -113,18 +113,11 @@ public class OrderGuideView : MonoBehaviour
     {
         Image key = TempUi.CreateImage(shade.transform, $"Key_{label}", at, new Vector2(width, keySize), keyColor);
         UiArt.Slice(key, art.Key);
-        Text name = TempUi.CreateText(key.transform, "Name", Vector2.zero, new Vector2(width, keySize), 40, TextAnchor.MiddleCenter);
-        name.font = font;
-        name.color = keyInkColor;
+        Text name = TempUi.CreateText(key.transform, "Name", Vector2.zero, new Vector2(width, keySize), 40, TextAnchor.MiddleCenter, font, keyInkColor);
         name.text = label;
         return key;
     }
 
-    private Text NewText(string textName, float y, int size, Color color)
-    {
-        Text made = TempUi.CreateText(shade.transform, textName, new Vector2(0f, y), new Vector2(1600f, 100f), size, TextAnchor.MiddleCenter);
-        made.font = font;
-        made.color = color;
-        return made;
-    }
+    private Text NewText(string textName, float y, int size, Color color) =>
+        TempUi.CreateText(shade.transform, textName, new Vector2(0f, y), new Vector2(1600f, 100f), size, TextAnchor.MiddleCenter, font, color);
 }

@@ -91,13 +91,8 @@ public class VillageTalkView : MonoBehaviour
         next.enabled = now.LineShown;
     }
 
-    private Text NewText(Transform parent, string textName, int size, Color color, TextAnchor anchor)
-    {
-        Text text = TempUi.CreateText(parent, textName, Vector2.zero, Vector2.zero, size, anchor);
-        text.font = font;
-        text.color = color;
-        return text;
-    }
+    private Text NewText(Transform parent, string textName, int size, Color color, TextAnchor anchor) =>
+        TempUi.CreateText(parent, textName, Vector2.zero, Vector2.zero, size, anchor, font, color);
 
     private static void Stretch(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
     {
