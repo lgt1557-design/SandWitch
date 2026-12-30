@@ -55,10 +55,10 @@ public class ShopDay : MonoBehaviour, IVillageClock
         }
         catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
         {
-            // 다른 프로그램이 잡고 있을 뿐 깨진 것이 아니다. 멀쩡한 저장을 덮어쓰지 않게 이번에는 저장하지 않는다.
+            // 다른 프로그램이 잡고 있거나 더 새 게임이 쓴 것일 뿐 깨진 것이 아니다. 멀쩡한 저장을 덮어쓰지 않게 이번에는 저장하지 않는다.
             Debug.LogWarning($"[가게] 저장을 열지 못함: {e.Message}");
             canSave = false;
-            LoadNotice = "shop.save.locked";
+            LoadNotice = e is NewerSaveException ? "shop.save.newer" : "shop.save.locked";
         }
         Progress ??= new ShopProgress(startingMoney);
         if (Progress.Stock.IsEmpty)   // 첫날이거나, 재료 준비가 생기기 전의 저장

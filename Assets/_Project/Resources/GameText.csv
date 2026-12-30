@@ -21,6 +21,7 @@ button.close,게임 끄기,Quit Game
 save.slot,{0}.  {1}일째 {2}    {3},{0}.  Day {1} {2}    {3}
 save.empty,{0}.  빈 칸: 새로 시작,{0}.  Empty: start a new shop
 save.unreadable,{0}.  읽을 수 없는 세이브,{0}.  Unreadable save
+save.newer,{0}.  더 새 게임의 세이브,{0}.  Save from a newer version
 save.erase.ask,{0}번 세이브를 지울까요?\n지우면 되돌릴 수 없어요.,Erase save {0}?\nThis cannot be undone.
 save.erase.failed,지우지 못했어요.\n잠시 뒤에 다시 해 주세요.,Could not erase it.\nPlease try again in a moment.
 weekday.Monday,월요일,Mon
@@ -399,6 +400,7 @@ shop.overslept,새벽까지 안 자서 늦잠을 잤어요,You stayed up too lat
 shop.save.restored,저장 파일에 문제가 있어서 바로 앞의 저장을 불러왔어요.,"The save file had a problem, so the one before it was loaded."
 shop.save.broken,저장 파일을 읽을 수 없어서 처음부터 시작해요. 원래 파일은 지우지 않고 남겨 뒀어요.,"The save file could not be read, so the shop starts over. The old file was kept."
 shop.save.locked,저장 파일을 지금 열 수 없어요. 이번에는 저장하지 않아요.,The save file is in use. This time nothing will be saved.
+shop.save.newer,더 새 버전의 게임에서 하던 가게예요. 그 세이브를 지키려고 이번에는 저장하지 않아요.,This shop was saved by a newer version of the game. This time nothing will be saved.
 shop.save.failed,저장하지 못했어요.,Could not save.
 shop.title,물건,Goods
 shop.subtitle,가게에 두는 물건,For your shop
