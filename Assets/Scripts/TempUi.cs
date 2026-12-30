@@ -89,17 +89,23 @@ public static class TempUi
     public static Text CreateButton(Transform parent, string label, Vector2 position, Vector2 size, int fontSize, UnityAction onClick)
     {
         Image image = CreateImage(parent, $"Button_{label}", position, size, new Color(0.3f, 0.3f, 0.38f));
-        image.raycastTarget = true;
+        MakeButton(image, onClick);
 
+        Text text = CreateText(image.transform, "Text", Vector2.zero, size, fontSize, TextAnchor.MiddleCenter);
+        text.text = label;
+        return text;
+    }
+
+    // 이미 그린 그림을 마우스로 누를 수 있게 한다.
+    public static Button MakeButton(Image image, UnityAction onClick)
+    {
+        image.raycastTarget = true;
         var button = image.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
         button.navigation = new Navigation { mode = Navigation.Mode.None };
         button.onClick.AddListener(onClick);
         button.onClick.AddListener(ClearSelection);
-
-        Text text = CreateText(image.transform, "Text", Vector2.zero, size, fontSize, TextAnchor.MiddleCenter);
-        text.text = label;
-        return text;
+        return button;
     }
 
     // 설정창의 한 줄: "제목  ◀ 이름 ▶". 이름 글자를 돌려준다. step은 ◀이면 -1, ▶이면 +1로 불린다.

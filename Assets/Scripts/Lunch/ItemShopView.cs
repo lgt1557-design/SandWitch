@@ -37,7 +37,7 @@ public class ItemShopView : MonoBehaviour
 
     private RectTransform panel;
     private Image picture;
-    private Text title, subtitle, itemName, description, state, warning, nextTitle;
+    private Text title, subtitle, itemName, description, state, warning, nextTitle, close;
     private CoinText money, price, missing;
     private float slid;
 
@@ -66,6 +66,7 @@ public class ItemShopView : MonoBehaviour
             Image slot = TempUi.CreateImage(panel, "NextSlot", at, Vector2.one * slotSize, slotColor);
             TempUi.CreateText(slot.transform, "Empty", Vector2.zero, Vector2.one * slotSize, 64, TextAnchor.MiddleCenter, font, slotTextColor).text = "?";
         }
+        close = Line("Close", -455f, 28, paperColor);   // TODO(임시)
         panel.gameObject.SetActive(false);
 
         Text Line(string lineName, float y, int size, Color color) =>
@@ -120,6 +121,7 @@ public class ItemShopView : MonoBehaviour
         if (missing.gameObject.activeSelf)
             missing.Show(more, GameText.Get("shop.short"));
         warning.text = day.SaveFailed ? GameText.Get("shop.save.failed") : "";
+        close.text = GameText.Get("window.close");
         nextTitle.text = nextSlots > 0 ? GameText.Get("shop.later") : shop.TodaysJob != null ? GameText.Get("shop.one_a_day") : "";
     }
 

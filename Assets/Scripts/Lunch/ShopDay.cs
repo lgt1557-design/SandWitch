@@ -13,7 +13,7 @@ public enum HiringBlock { None, Open, Small, Full, Money }
 // 샌드위치를 주면 평판이 쌓인다. 새 메뉴의 재료는 바로 나오고, 새 주문은 다음 날 문을 열 때 먼저 방법을 알려 준다.
 // 영업 안의 일은 LunchRun이, 돈과 날짜는 ShopProgress가, 파일은 ShopSaveFile이 맡는다.
 [DefaultExecutionOrder(20)]   // LunchRun이 첫날을 연 뒤에 듣는다
-public class ShopDay : MonoBehaviour, IVillageClock
+public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
 {
     [SerializeField] private LunchRun run;
     [SerializeField] private ShopLayout layout;
@@ -268,6 +268,10 @@ public class ShopDay : MonoBehaviour, IVillageClock
         Save();
         run.StartEvening();
     }
+
+    // 정산과 새 주문의 안내도 Esc로 넘긴다. Enter와 같은 일이다
+    bool IEscWindow.IsOpen => IsSettling || Guiding != null;
+    void IEscWindow.Close() => OnEnter();
 
     private void OnEnter()
     {

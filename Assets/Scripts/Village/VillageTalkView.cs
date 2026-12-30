@@ -53,7 +53,6 @@ public class VillageTalkView : MonoBehaviour
         body.lineSpacing = 1.15f;
         Stretch(body.rectTransform, Vector2.zero, Vector2.one, new Vector2(textLeft, 40f), new Vector2(-84f, -62f));
         next = NewText(paper.transform, "Next", 32, textColor, TextAnchor.LowerRight);
-        next.text = "E ▼";
         Stretch(next.rectTransform, Vector2.zero, Vector2.one, new Vector2(84f, 38f), new Vector2(-60f, 0f));
 
         portrait = TempUi.CreateImage(paper.transform, "Portrait", Vector2.zero, Vector2.one * portraitSize, Color.white);
@@ -88,6 +87,7 @@ public class VillageTalkView : MonoBehaviour
         tagText.text = now.Name;
         nameTag.sizeDelta = new Vector2(Mathf.Max(180f, tagText.preferredWidth + 70f), nameTag.sizeDelta.y);
         body.text = now.Line.Substring(0, now.Letters);
+        next.text = GameText.Get("window.close") + "      <b>E</b> ▼";
         next.enabled = now.LineShown;
     }
 

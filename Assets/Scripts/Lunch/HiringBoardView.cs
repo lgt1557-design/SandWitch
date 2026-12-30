@@ -4,7 +4,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 채용창: 마을의 알림판을 가까이서 본 모습. 종이 한 장이 한 사람이고, 얼굴, 두 점수, 계약금과 일당을 적는다. 보여 주기만 한다. (시안 Docs/UI/채용창_시안.html 2번)
+// 채용창: 마을의 알림판을 가까이서 본 모습. 종이 한 장이 한 사람이고, 얼굴, 두 점수, 계약금과 일당을 적는다. 보여 주기만 하고, 탭을 누르면 HiringBoard에 알린다. (시안 Docs/UI/채용창_시안.html 2번)
 // 자리는 시안처럼 왼쪽 위에서 재서 적는다.
 public class HiringBoardView : MonoBehaviour
 {
@@ -65,8 +65,8 @@ public class HiringBoardView : MonoBehaviour
         for (float top = 34f + 138f; top < BoardSize.y - 40f; top += 138f)
             TempUi.CreateImage(root, "Plank", Spot(BoardSize, 40f, top, BoardSize.x - 80f, 4f), new Vector2(BoardSize.x - 80f, 4f), lineColor);
 
-        (workersTab, workersLabel) = Tab("Workers", 82f, 300f);
-        (applicantsTab, applicantsLabel) = Tab("Applicants", 400f, 340f);
+        (workersTab, workersLabel) = Tab("Workers", 82f, 300f, true);
+        (applicantsTab, applicantsLabel) = Tab("Applicants", 400f, 340f, false);
         money = Coins(root, "Money", BoardSize, 842f, 50f, 460f, 36, 1f, paperColor);
         wages = Coins(root, "Wages", BoardSize, 842f, 100f, 460f, 26, 1f, paperColor);
         applicantsNote = Line(root, "ApplicantsNote", BoardSize, 842f, 100f, 460f, 26, TextAnchor.MiddleRight, paperColor);
@@ -81,11 +81,12 @@ public class HiringBoardView : MonoBehaviour
         warning = Line(root, "Warning", BoardSize, 74f, BoardSize.y + 6f, 1218f, 28, TextAnchor.MiddleCenter, paperColor);
         shade.gameObject.SetActive(false);
 
-        (Image, Text) Tab(string tabName, float left, float width)
+        (Image, Text) Tab(string tabName, float left, float width, bool workers)
         {
             var size = new Vector2(width, 80f);
             Image edge = TempUi.CreateImage(root, tabName, Spot(BoardSize, left, 60f, size.x, size.y), size, lineColor);
             RectTransform paper = Box(edge, tabColor, 5f, 0f);
+            TempUi.MakeButton(edge, () => board.ClickTab(workers)).targetGraphic = paper.GetComponent<Image>();
             return (paper.GetComponent<Image>(), Line(paper, "Text", size, 0f, 12f, width, 34, TextAnchor.MiddleCenter, inkColor));
         }
         RectTransform Foot(string footName, float left, float width)
