@@ -20,12 +20,15 @@ public class SandwichRecipe : ScriptableObject
     [SerializeField] private BreadData bread; 
     [SerializeField] private List<RecipeItem> items = new List<RecipeItem>();
     [SerializeField] private int price;
+    [Tooltip("손님 말풍선에 나오는 재료. 다른 메뉴와 겹치지 않게 고른다. 비우면 첫 재료")]
+    [SerializeField] private IngredientData mainIngredient;
 
     public string DisplayName => displayName;
     public BreadData Bread => bread;
     // IReadOnlyList: 밖에서는 읽기만 할 수 있다. Add, Remove 불가하게 하기 위해서.
     public IReadOnlyList<RecipeItem> Items => items;
     public int Price => price;
+    public IngredientData MainIngredient => mainIngredient != null ? mainIngredient : items.Count > 0 ? items[0].Ingredient : null;
 
     // "재료 → 필요한 장 수" 표를 새로 만들어 돌려준다.
     // 실수로 같은 재료를 두 줄에 적어도 합쳐서 계산된다. (햄 x2, 햄 x2 → 햄 4)

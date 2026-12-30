@@ -4,7 +4,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 매장에 있는 손님의 머리 위에 뜨는 표시: 기다리는 손님은 남은 인내심, 떠나는 손님은 얼굴. 보여 주기만 한다.
-// 샌드위치가 만들어진 손님에게는 구름 말풍선 안에 샌드위치 그림이 뜨고, 그것을 들고 있으면 말풍선이 통통 튀어 갈 곳을 알려 준다.
+// 샌드위치가 만들어진 손님에게는 구름 말풍선 안에 그 메뉴의 대표 재료(햄 샌드위치면 햄)가 뜨고, 그것을 들고 있으면 말풍선이 통통 튀어 갈 곳을 알려 준다.
+// 재료가 없어서 물과 빵을 받는 손님에게는 물과 빵이 뜬다. 스페셜처럼 메뉴가 없는 주문은 샌드위치 그림이다.
 public class GuestSignView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -12,16 +13,18 @@ public class GuestSignView : MonoBehaviour
     [SerializeField] private Camera view;
     [SerializeField] private UiArt art;
     [SerializeField] private Waiter waiter;
-    [SerializeField] private Sprite sandwich;   // TODO(임시)
+    [SerializeField] private BinFoodLook foodLook;   // 재료의 그림
+    [SerializeField] private Sprite sandwich;     // TODO(임시)
+    [SerializeField] private Sprite waterBread;   // TODO(임시)
 
     [Header("모양")]
     [SerializeField] private Vector2 size = new Vector2(84f, 12f);            // TODO(임시)
     [SerializeField, Min(0f)] private float edge = 3f;                        // TODO(임시)
     [SerializeField, Min(1f)] private float faceSize = 52f;                   // TODO(임시)
-    [SerializeField] private Vector2 sandwichSize = new Vector2(76f, 50f);    // TODO(임시)
+    [SerializeField] private Vector2 pictureSize = new Vector2(76f, 60f);     // TODO(임시)
     [SerializeField] private Vector2 bubbleSize = new Vector2(132f, 107f);    // TODO(임시)
-    [Tooltip("말풍선 가운데에서 샌드위치까지. 말풍선 아래에는 작은 구름이 있어서 몸통의 가운데는 조금 위다")]
-    [SerializeField] private Vector2 sandwichAt = new Vector2(0f, 8f);        // TODO(임시)
+    [Tooltip("말풍선 가운데에서 그림까지. 말풍선 아래에는 작은 구름이 있어서 몸통의 가운데는 조금 위다")]
+    [SerializeField] private Vector2 pictureAt = new Vector2(0f, 8f);         // TODO(임시)
     [Tooltip("들고 있는 샌드위치의 말풍선이 튀는 높이와 1초에 튀는 횟수, 커지는 만큼")]
     [SerializeField, Min(0f)] private float hop = 16f;                        // TODO(임시)
     [SerializeField, Min(0f)] private float hopsPerSecond = 2f;               // TODO(임시)
@@ -37,7 +40,8 @@ public class GuestSignView : MonoBehaviour
         public GameObject Bar;
         public Image Fill;
         public Image Face;
-        public GameObject Bubble;   // 샌드위치 그림이 든 구름 말풍선
+        public GameObject Bubble;   // 그림이 든 구름 말풍선
+        public Image Picture;
     }
 
     private readonly List<Sign> signs = new List<Sign>();   // 손님 수만큼 만들어 돌려 쓴다
@@ -64,6 +68,7 @@ public class GuestSignView : MonoBehaviour
         bool hungry = !walker.IsLeaving && !walker.Guest.IsServed;
         sign.Bar.SetActive(hungry);
         sign.Bubble.SetActive(hungry && walker.Guest.IsMade);
+        sign.Picture.sprite = PictureOf(walker.Guest);
         bool carried = waiter.Carried.Contains(walker.Guest);
         float up = carried ? Mathf.Abs(Mathf.Sin(Time.time * Mathf.PI * hopsPerSecond)) * hop : 0f;
         float scale = carried ? carriedScale : 1f;
@@ -77,6 +82,16 @@ public class GuestSignView : MonoBehaviour
         sign.Fill.color = patience < run.UrgentPatience ? urgentColor : calmColor;
     }
 
+    private Sprite PictureOf(LunchGuest guest)
+    {
+        if (guest.IsBread)
+            return waterBread;
+        if (guest.Order.Stage >= OrderShape.SpecialStage)   // 이 종류부터는 메뉴의 재료가 들어가지 않는다
+            return sandwich;
+        Sprite food = foodLook.Find(guest.Recipe.MainIngredient)?.icon;
+        return food != null ? food : sandwich;
+    }
+
     private Sign NewSign()
     {
         var sign = new Sign { Root = (RectTransform)new GameObject("GuestSign", typeof(RectTransform)).transform };
@@ -88,7 +103,8 @@ public class GuestSignView : MonoBehaviour
         sign.Fill.rectTransform.pivot = new Vector2(0f, 0.5f);
         sign.Face = UiArt.NewPicture(sign.Root, "Face", Vector2.zero, Vector2.one * faceSize, art.FaceHappy);
         Image bubble = UiArt.NewPicture(sign.Root, "Bubble", Vector2.zero, bubbleSize, art.CloudBubble);
-        UiArt.NewPicture(bubble.transform, "Sandwich", sandwichAt, sandwichSize, sandwich);
+        sign.Picture = UiArt.NewPicture(bubble.transform, "Picture", pictureAt, pictureSize, sandwich);
+        sign.Picture.preserveAspect = true;
         sign.Bubble = bubble.gameObject;
         return sign;
     }
