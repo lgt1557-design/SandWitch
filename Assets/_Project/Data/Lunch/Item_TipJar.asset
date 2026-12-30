@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item_TipJar
   m_EditorClassIdentifier: Assembly-CSharp::ShopItem
   id: tip_jar
-  price: 15000
+  price: 5000
   picture: {fileID: 21300000, guid: 15d152d5efdd95244b4e85b2880321de, type: 3}
   extraTip: 0.5
+  tables: 0

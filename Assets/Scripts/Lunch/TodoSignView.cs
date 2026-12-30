@@ -187,9 +187,9 @@ public class TodoSignView : MonoBehaviour
         {
             if (bought)
                 PointToShop();
-            else if (shop.IsHere)
+            else if (shop.IsOpen)
                 PointToKey(shop, item, "todo.sign.buy");
-            else
+            else if (!shop.IsHere)   // 앞에 서면 "E를 눌러 물건 보기"가 같은 자리에 뜬다
                 Put(InWorld(shop.transform.position + Vector3.up * 2.6f), Side.Above, "todo.sign.market");
         }
         else if (bought)

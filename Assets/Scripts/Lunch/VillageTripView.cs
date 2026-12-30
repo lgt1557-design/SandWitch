@@ -53,7 +53,7 @@ public class VillageTripView : MonoBehaviour
         black.enabled = trip.Darkness > 0f;
         black.color = new Color(0f, 0f, 0f, trip.Darkness);
 
-        Transform spot = trip.DoorHere != null ? trip.DoorHere : itemPanels.Select(panel => panel.HintSpot).FirstOrDefault(at => at != null);
+        Transform spot = trip.DoorHere != null ? trip.DoorHere : itemPanels.Select(panel => panel.HintSpot).Append(stockPanel.HintSpot).FirstOrDefault(at => at != null);
         hint.enabled = spot != null;
         if (hint.enabled)
         {

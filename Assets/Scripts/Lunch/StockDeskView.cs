@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// 도마와 마을의 재료 상점 앞에 서면 왼쪽에서 밀려 나오는 재료 판, 손질하는 동안 주인공 머리 위에 차오르는 초록 게이지, 잠자리의 안내.
+// 도마 앞에 서거나 마을의 재료 상점에서 E를 누르면 왼쪽에서 밀려 나오는 재료 판, 손질하는 동안 주인공 머리 위에 차오르는 초록 게이지, 잠자리의 안내.
 // 섞는 동안에는 재료 그림을 가리고 키만 보인다. 칠 키가 켜진다. (시안 Docs/UI/레시피와시장_시안.html 1번)
 // 보여 주기만 한다. (시안 Docs/UI/아침준비_시안.html 1번)
 public class StockDeskView : MonoBehaviour
@@ -87,6 +87,7 @@ public class StockDeskView : MonoBehaviour
     private float messageUntil;
 
     public float Reach { get; private set; }   // 판이 화면 왼쪽을 덮은 폭
+    public Transform HintSpot => market.Here is StockDesk shop && !shop.IsOpen ? shop.transform : null;   // "E를 눌러 물건 보기"를 띄울 상점. 없으면 null
 
     private void Awake()
     {
@@ -132,9 +133,10 @@ public class StockDeskView : MonoBehaviour
     private void LateUpdate()
     {
         StockDesk here = board.Here != null ? board.Here : market.Here;
-        if (here != null)
+        bool open = here != null && here.IsOpen;
+        if (open)
             shown = here;
-        slid = Mathf.MoveTowards(slid, here != null ? 1f : 0f, Time.deltaTime / slideSeconds);
+        slid = Mathf.MoveTowards(slid, open ? 1f : 0f, Time.deltaTime / slideSeconds);
         panel.gameObject.SetActive(slid > 0f);
         Reach = (1f - (1f - slid) * (1f - slid)) * panelSize.x;
         panel.anchoredPosition = new Vector2(Reach - panelSize.x, 0f);

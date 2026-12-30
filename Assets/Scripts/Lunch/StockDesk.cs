@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 // 자리가 다루는 재료. 고기와 야채의 구분은 규칙표(LunchLevel)의 두 목록을 그대로 쓴다
 public enum DeskZones { Both, MeatOnly, VegetableOnly }
 
-// 다가가 서면 왼쪽에 재료 판이 나오는 자리(도마, 재료 상점)의 공통 부분. 조리대에서 치는 그 키로 재료를 고르고, Enter로 고기와 야채를 뒤집는다.
+// 왼쪽에 재료 판이 나오는 자리(도마, 재료 상점)의 공통 부분. 도마는 다가가 서면, 상점은 E를 누르면 나온다. 조리대에서 치는 그 키로 재료를 고르고, Enter로 고기와 야채를 뒤집는다.
 // 같은 일을 하는 자리가 여럿이면 서로를 안다(others). 다른 코드는 그중 하나만 이어 두고 Group, Here, For로 나머지를 찾는다.
 // 고른 재료로 무엇을 하는지는 CuttingBoard와 IngredientMarket이 정한다. 보이는 것은 StockDeskView가 맡는다.
 public abstract class StockDesk : MonoBehaviour
@@ -20,7 +20,7 @@ public abstract class StockDesk : MonoBehaviour
     [SerializeField] private DeskZones zones = DeskZones.Both;
     [Tooltip("같은 일을 나눠 맡는 다른 자리(고기 도마와 야채 도마). 하나뿐이면 비워 둔다. 메뉴 \"재료 준비를 씬에 넣기\"가 서로 이어 준다")]
     [SerializeField] private StockDesk[] others = new StockDesk[0];
-    [Tooltip("이만큼 다가오면 판이 나온다(m)")]
+    [Tooltip("이만큼 다가오면 이 자리에 선 것이다(m)")]
     [SerializeField, Min(0.1f)] private float enterRadius = 0.8f;   // TODO(임시)
     [Tooltip("이만큼 멀어지면 판이 들어간다(m)")]
     [SerializeField, Min(0.1f)] private float leaveRadius = 1.1f;   // TODO(임시)
@@ -29,6 +29,7 @@ public abstract class StockDesk : MonoBehaviour
     private ZoneType flipped = ZoneType.Meat;   // Both일 때 보고 있는 쪽
 
     public bool IsHere { get; private set; }   // 주인공이 이 자리에 서 있다
+    public virtual bool IsOpen => IsHere;      // 재료 판이 나와 있다
     public bool CanFlip => zones == DeskZones.Both;
     public ZoneType Zone => CanFlip ? flipped : zones == DeskZones.MeatOnly ? ZoneType.Meat : ZoneType.Vegetable;
     public StockDesk[] Group => group ??= others.Prepend(this).Where(desk => desk != null).Distinct().ToArray();   // 나와, 일을 나눠 맡는 자리 모두
