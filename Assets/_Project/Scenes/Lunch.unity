@@ -12949,6 +12949,7 @@ MonoBehaviour:
   wayOut:
   - {fileID: 2060837879}
   - {fileID: 1869895378}
+  outsideZ: -28.6
   walkSpeed: 4.5
   angrySpeed: 6
   turnSpeed: 600
