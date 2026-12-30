@@ -55,7 +55,8 @@ public class ShopTodo : MonoBehaviour
     {
         run.Paid += OnPaid;
         run.Closed += OnClosed;
-        board.Accepted += OnSliced;
+        foreach (StockDesk desk in board.Group)
+            desk.Accepted += OnSliced;
     }
 
     private void Start()
@@ -71,8 +72,8 @@ public class ShopTodo : MonoBehaviour
             run.Paid -= OnPaid;
             run.Closed -= OnClosed;
         }
-        if (board != null)
-            board.Accepted -= OnSliced;
+        foreach (StockDesk desk in board.Group)
+            desk.Accepted -= OnSliced;
     }
 
     private void OnPaid(LunchGuest guest, int paid) => Finish(TodoStep.Serve);

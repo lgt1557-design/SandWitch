@@ -34,7 +34,8 @@ public static class StockDeskSetup
         var market = Place<IngredientMarket>(shop, "IngredientMarket", new Vector3(6.4f, 0.05f, -197f));
         var bed = Place<ShopBed>(shop, "ShopBed", new Vector3(-7.5f, 0.05f, -15.6f));   // 침대(Prop_Bed)의 왼쪽과 발치에서 닿는다
         PlaceBed(shop);
-        foreach (StockDesk desk in new StockDesk[] { board, market })
+        // 씬에서 도마나 상점을 복제해 두었으면 같은 일을 하는 자리끼리 서로 잇는다. 다루는 재료(zones)는 씬에서 고른다
+        foreach (StockDesk desk in LinkGroup<CuttingBoard>().Concat(LinkGroup<IngredientMarket>()))
             Link(desk, ("run", run), ("day", day), ("typingInput", input), ("player", player));
         Link(bed, ("run", run), ("player", player), ("day", day));
 
@@ -48,6 +49,22 @@ public static class StockDeskSetup
         Link(door, ("run", run), ("board", board), ("font", from.FindProperty("font").objectReferenceValue));
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[재료 준비] 씬에 넣었습니다. 씬을 저장하세요.");
+    }
+
+    private static StockDesk[] LinkGroup<T>() where T : StockDesk
+    {
+        StockDesk[] desks = Object.FindObjectsByType<T>(FindObjectsSortMode.None);
+        foreach (StockDesk desk in desks)
+        {
+            StockDesk[] rest = desks.Where(other => other != desk).ToArray();
+            using var edit = new SerializedObject(desk);
+            SerializedProperty others = edit.FindProperty("others");
+            others.arraySize = rest.Length;
+            for (int i = 0; i < rest.Length; i++)
+                others.GetArrayElementAtIndex(i).objectReferenceValue = rest[i];
+            edit.ApplyModifiedProperties();
+        }
+        return desks;
     }
 
     // 막는 크기는 모델을 잰 값이다 (Docs/이어하기/잠자리_넘겨주기.md)

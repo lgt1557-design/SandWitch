@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 도마: 덩어리 하나를 썰면 시간이 걸려 여러 장이 되고, 저절로 조리대에 들어간다. 써는 동안 주인공은 다른 일을 못 한다. (Docs/가게_초안.md 7장)
-// 키 하나는 그 재료 하나, Space는 모자란 것을 적은 것부터 모두. 여러 개를 써는 중에 방향키를 누르면 지금 것까지만 썬다.
+// 키 하나는 그 재료 하나, Space는 이 도마가 다루는 것 가운데 모자란 것을 적은 것부터 모두. 여러 개를 써는 중에 방향키를 누르면 지금 것까지만 썬다.
 public class CuttingBoard : StockDesk
 {
     private readonly Queue<IngredientData> waiting = new Queue<IngredientData>();
@@ -14,7 +14,7 @@ public class CuttingBoard : StockDesk
     public float Progress => Current != null ? Mathf.Clamp01(sliced / run.Rules.SliceSeconds) : 0f;
     public IReadOnlyCollection<IngredientData> Waiting => waiting;
     public bool IsLow(IngredientData item) => Stock.SlicesOf(item) <= run.Rules.LowSlices;
-    protected override bool IsBusy => Current != null;
+    protected override bool IsBusy => run.HandsBusy;   // 다른 도마에서 썰고 있어도 듣지 않는다
 
     protected override void Update()
     {
@@ -22,7 +22,7 @@ public class CuttingBoard : StockDesk
         Keyboard keyboard = Keyboard.current;
         if (Current != null)
             Slice(keyboard);
-        else if (IsHere && keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
+        else if (IsHere && !IsBusy && keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
             SliceAllLow();
     }
 

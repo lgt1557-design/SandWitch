@@ -56,7 +56,7 @@ public class VillageTrip : MonoBehaviour
             lastDay = day.Progress.Day;
             WakeUp();
         }
-        talk.enabled = run.IsWorking && !market.IsHere && !itemShop.IsHere;   // 정산이 시작되면 하던 대화를 끝낸다. 진열대 앞에서는 E를 재료 키와 물건 판이 써서 말을 걸지 않는다
+        talk.enabled = run.IsWorking && market.Here == null && !itemShop.IsHere;   // 정산이 시작되면 하던 대화를 끝낸다. 진열대 앞에서는 E를 재료 키와 물건 판이 써서 말을 걸지 않는다
         if (leaving)
         {
             Darkness = Mathf.MoveTowards(Darkness, 1f, Time.deltaTime / fadeSeconds);
