@@ -45,6 +45,7 @@ public class PlaytestView : MonoBehaviour
 
     private PlaytestSettings settings;
     private PlaytestNameField nameField;
+    private ShopSlotsView slots;
     private Button settingsButton;   // 플레이 중 위 왼쪽
     private Text backText;
     private Text hintText;   // "Press Enter to ..."
@@ -107,6 +108,7 @@ public class PlaytestView : MonoBehaviour
                 ("button.retry", PlaytestSettings.ButtonColor, run.Retry),
                 ("button.quit", PlaytestSettings.QuitColor, run.Quit),
             });
+        slots = ShopSlotsView.Create(panel.transform, font, 42, panelTextColor, art, run);
         nameField = PlaytestNameField.Create(panel.transform, font, 54, panelTextColor, run);
         nameField.gameObject.SetActive(false);
         BuildChoices();
@@ -200,12 +202,14 @@ public class PlaytestView : MonoBehaviour
             PlaytestState.Thanks => GameText.Get("thanks"),
             PlaytestState.Settings or PlaytestState.Playing => $"<b>{GameText.Get("settings.title")}</b>",
             PlaytestState.Naming => GameText.Get("name.title"),
+            PlaytestState.Saves => $"<b>{GameText.Get("button.saves")}</b>",
             PlaytestState.ChooseBins => GameText.Get("choose.bins"),
             PlaytestState.ChooseRound => GameText.Get("choose.round", run.Level.BinCount),
             PlaytestState.RoundResult or PlaytestState.Finished => BuildResult(),
             _ => ""
         };
         settings.gameObject.SetActive(run.State == PlaytestState.Settings || run.IsPaused);
+        slots.gameObject.SetActive(run.State == PlaytestState.Saves);
         nameField.gameObject.SetActive(run.State == PlaytestState.Naming);
         settings.ShowButtons(inGame: run.IsPaused);
         binChoice.SetActive(run.State == PlaytestState.ChooseBins);
