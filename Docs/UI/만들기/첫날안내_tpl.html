@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가게 첫날 안내 시안</title><style>
+@font-face{font-family:Jua;src:url(data:font/ttf;base64,%%FONT%%)}
+*{box-sizing:border-box}body{margin:0;background:#2b2320;color:#f4e9d2;font:18px/1.55 Jua,"Malgun Gothic",sans-serif;padding:20px}
+main{max-width:1280px;margin:auto}h1{font-size:28px;margin:0 0 4px;font-weight:400}h2{font-size:24px;margin:34px 0 6px;font-weight:400}h3{font-size:20px;font-weight:400;color:#ffd566;margin:0 0 6px}p{margin:0 0 8px;color:#d5c6aa}b{font-weight:400;color:#ffd566}
+button{font:inherit;cursor:pointer}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.bar button{padding:7px 16px;min-height:44px;border:3px solid #6b5746;border-radius:10px;background:#3d302a;color:#f4e9d2}.bar button.on{background:#ffd566;color:#3d2814;border-color:#ffd566}
+.bar button:focus-visible,#wrap:focus-visible{outline:3px solid #fff;outline-offset:2px}.bar button:disabled{opacity:.45;cursor:default}.bar .go{background:#4a8a2c;border-color:#4a8a2c;color:#fff}
+.moments button{padding:4px 11px;font-size:16px}.moments button.past{opacity:.6}.lab{color:#b5a486;font-size:16px;margin:0 2px 0 6px}
+#wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000;outline:none}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;color:#3d2814;line-height:1.25}
+#stage>*{position:absolute}#bg{inset:0;background-size:1920px 1080px}#ents{inset:0;z-index:0;isolation:isolate}#ents>*{position:absolute}
+.tbl{inset:0;background:url(data:image/jpeg;base64,%%SHOP%%) 0 0/1920px 1080px}
+.wit{width:200px;height:300px;background:url(data:image/png;base64,%%WITCH%%);transform-origin:100px 270px}.gst{width:200px;height:200px;background:url(data:image/png;base64,%%GUESTS%%);transform-origin:100px 200px;transition:opacity .4s}
+.foot{width:90px;height:34px;border-radius:50%;background:#0004}.sw{width:76px;height:50px;background:url(data:image/png;base64,%%SANDWICH%%) center/contain no-repeat}
+.cloud{width:132px;height:107px;background:url(data:image/png;base64,%%CLOUD%%) center/contain no-repeat}.cloud .sw{position:absolute;left:28px;top:19px}.pb{width:90px;height:18px;border:3px solid #3d2814;background:#8c785c}.pb i,.big i{display:block;height:100%;background:#6bad4d}
+.box{background:#fff1cf;border:6px solid #3d2814;height:86px;top:42px;font-size:36px;display:flex;align-items:center;justify-content:center;gap:26px}
+.co{display:inline-block;width:.95em;height:.95em;background-size:contain;vertical-align:-.12em;margin:0 3px 0 2px}
+#door{border:6px solid #3d2814;height:86px;width:262px;top:42px;font-size:36px;color:#fff1cf;transition:left .22s}#door small{font-size:22px;margin-left:8px}
+.panel{left:0;top:0;height:1080px;transition:transform .22s ease-out}.panel.out{transform:translateX(-101%)}.panel>*{position:absolute}
+#desk{width:495px;background:#784228;text-align:center}.note{left:27px;top:30px;width:440px;height:520px;background:#fff1cf;padding:20px 10px;font-size:26px}.note h4{margin:0;font-size:44px;font-weight:400}.dim{color:#8a6f4d}.mny{color:#b87a10;font-size:34px;margin:8px 0}.st{height:80px;font-size:30px;margin:8px 0}.red{color:#c23b22}
+.k{position:absolute;width:104px;height:116px;background:#4a2413;border:4px solid #3d2814;color:#fff;font-size:26px;text-align:left}.k>*{position:absolute}.k .ky{left:7px;top:2px}.k .ch{right:7px;top:2px;color:#ffd566;font-size:24px}.k .sl{left:7px;bottom:2px;font-size:24px}.k .ic{left:18px;top:24px;width:66px;height:66px}.k .pr{left:0;right:0;bottom:0;background:#fff1cf;color:#3d2814;font-size:23px;text-align:center}
+.k.buy .ic{left:38px;top:14px;width:50px;height:50px}.k.buy .sl{bottom:32px}.k.low{border-color:#e8543b}.k.low .sl{color:#ff8a72}.k.now,.k.want{border-color:#ffd566}.k.hit{transform:scale(1.14)}.k.no{animation:no .25s}
+.ic{display:inline-block;background-size:contain;background-repeat:no-repeat;background-position:center}
+#cnt{width:480px}#cnt .wood{left:0;top:560px;width:480px;height:520px;background:#a8683a;border-top:92px solid #f3c275;box-shadow:inset 0 6px #7b4a26}.big{left:70px;top:22px;width:360px;height:28px;border:4px solid #3d2814;background:#8c785c}
+.tick{left:14px;top:60px;width:452px;border:solid transparent;border-width:44px 72px 70px 56px;border-image:url(data:image/png;base64,%%TORN%%) 44 72 70 56 fill}.tick>div{margin:-22px -46px -34px -32px;font-size:28px}.tick h4{margin:0 0 6px;font-size:33px;font-weight:400;border-bottom:3px solid #3d2814}
+.ln{display:flex;align-items:center;height:56px;gap:4px}.ln .ic{width:46px;height:46px}.ln .ic.off{filter:grayscale(1);opacity:.5}.ln kbd{margin-right:8px}
+kbd{font:26px/1 Jua;display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 8px;border:14px solid transparent;border-image:url(data:image/png;base64,%%KEY%%) 16 fill;border-width:10px;color:#3d2814;vertical-align:middle;white-space:nowrap;filter:sepia(.5) brightness(.98)}kbd.s{font-size:22px;min-width:40px;height:40px;padding:0 3px}
+.hint{left:0;width:1920px;top:985px;text-align:center;font-size:38px;color:#fff1cf;-webkit-text-stroke:8px #3d2814;paint-order:stroke}.dh{font-size:32px;width:500px;margin-left:-250px;text-align:center;color:#fff1cf;-webkit-text-stroke:7px #3d2814;paint-order:stroke}
+#shade{left:0;top:0;width:1920px;height:1080px;background:#100a04e6;color:#fff;text-align:center;z-index:60}#shade>*{position:absolute;left:0;width:1920px}
+.kk{position:absolute;width:88px;height:88px;border:16px solid transparent;border-image:url(data:image/png;base64,%%KEY%%) 16 fill;color:#3d2814;font-size:40px;display:grid;place-items:center;filter:sepia(.5) brightness(.96)}.kk.d{filter:sepia(1) saturate(4) hue-rotate(-8deg);transform:scale(.88)}
+#black{inset:0;background:#000;opacity:0;transition:opacity .15s;pointer-events:none;z-index:80}
+/* 정산 */
+.rec{left:590px;top:100px;width:740px;height:880px;border:solid transparent;border-width:80px 90px 76px 50px;border-image:url(data:image/png;base64,%%WIDE%%) 80 90 76 50 fill;z-index:61}.rec>div{margin:-24px -30px 0 10px;font-size:36px;line-height:1.75}.rec p{display:flex;justify-content:space-between;margin:0;color:inherit}.rec h4{font-size:52px;font-weight:400;text-align:center;margin:0 0 16px}
+/* A 할 일 쪽지 */
+#todo{left:1436px;top:430px;width:460px;border:solid transparent;border-width:44px 72px 70px 56px;border-image:url(data:image/png;base64,%%TORN%%) 44 72 70 56 fill;z-index:50}#todo>div{margin:-14px -26px -14px -26px}#todo h4{font-weight:400;font-size:28px;margin:0 0 6px;color:#8a6f4d;display:flex;justify-content:space-between}
+#todo .p{font-size:25px;color:#8a6f4d;text-decoration:line-through}#todo .c{font-size:34px;margin:6px 0 4px;padding:8px 12px;background:#ffe39a;border-left:8px solid #d98a1c}#todo .c small{display:block;font-size:27px;line-height:1.45;margin-top:4px}#todo .n{font-size:25px;color:#a48c66}#todo i{font-style:normal;display:inline-block;width:32px}
+#todo.new{animation:pop .35s}
+/* B 자리 푯말 */
+.tag{z-index:55;border:solid transparent;border-width:40px 44px 36px 32px;border-image:url(data:image/png;base64,%%TAG%%) 40 44 36 32 fill;transform:translate(-50%,-100%);white-space:nowrap}.tag>div{margin:-18px 0 -12px -4px;font-size:32px;text-align:center}.tag small{display:block;font-size:25px;color:#7a5c38}
+.tag:after{content:"";position:absolute;left:50%;bottom:-80px;width:0;margin-left:-16px;border:16px solid transparent;border-top:24px solid #ffb52e;filter:drop-shadow(0 3px 0 #3d2814)}.tag.up{transform:translate(-50%,0)}.tag.up:after{bottom:auto;top:-84px;border-top:16px solid transparent;border-bottom:24px solid #ffb52e}.tag.left{transform:translate(0,-50%)}.tag.left:after{left:-74px;top:50%;bottom:auto;margin:-16px 0 0;border:16px solid transparent;border-right:24px solid #ffb52e}
+.tag>div{animation:bob 1.1s infinite}
+/* C 종이 한 장 */
+.pic{position:absolute!important;border:6px solid #f4e6c4;border-radius:10px;overflow:hidden;background-repeat:no-repeat}.pic>*{position:absolute}.pcap{position:absolute!important;width:420px!important;font-size:34px;line-height:1.35}.arr{font-size:70px;color:#ffe08a}
+.mk{position:absolute!important;width:auto!important;transform:translate(-50%,-100%);font-size:34px;color:#3d2814;background:#fff1cf;border:5px solid #3d2814;border-radius:10px;padding:4px 16px;white-space:nowrap}.ring{position:absolute!important;border:7px solid #ffd566;border-radius:50%;transform:translate(-50%,-50%)}
+#startup{inset:0;display:grid;place-items:center;background:#1008;z-index:90}#startup button{font-size:46px;padding:26px 60px;border:6px solid #3d2814;border-radius:14px;background:#ffd566;color:#3d2814}
+@keyframes bob{50%{transform:translateY(-7px)}}@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}}@keyframes no{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#cap{background:#3d302a;border-radius:8px;padding:12px 16px;margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;min-height:108px}#cap h3{grid-column:1/-1}#cap p{margin:0;font-size:17px}#cap span{color:#9fd86b}#cap span.x{color:#ff9d84}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:820px;font-size:17px;line-height:1.45;margin:8px 0}th,td{border:1px solid #6b5746;padding:8px 12px;text-align:left;font-weight:400;vertical-align:top}th{background:#3d302a;color:#ffd566}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cards section{background:#3d302a;border-radius:8px;padding:14px 16px;font-size:17px}.cards section.best{outline:3px solid #ffd566}.cards p{font-size:17px}.pick{background:#ffd566;color:#3d2814;border-radius:8px;padding:1px 9px;font-size:16px;margin-left:6px}
+li{color:#d5c6aa;margin:4px 0}@media(max-width:800px){.cards,#cap{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>가게 첫날 안내</h1>
+<p>처음 하는 사람이 첫날을 끝까지 할 수 있게 하는 방식 세 가지입니다. 규칙은 모두 지금 게임 그대로입니다. <b>지금 게임</b>을 먼저 해 보고, 같은 순간을 A, B, C로 바꿔 보세요.</p>
+<div class="bar" id="ways"></div>
+<div id="wrap" tabindex="0" aria-label="첫날을 해 보는 화면"><div id="stage"></div></div>
+<div class="bar"><button class="go" id="auto">이 순간 대신 해 주기 ▶</button><button id="again">처음부터</button><span class="lab">시계(A, B)</span><button id="flow">그대로 흐름</button><button id="stop">안내하는 동안 멈춤</button></div>
+<div class="bar moments" id="moments"></div>
+<div id="cap"></div>
+<p style="margin-top:10px;font-size:16px">화면을 한 번 누른 뒤 <b>방향키</b>로 걷거나 바닥을 눌러 걷습니다. 재료 키, Enter, Space, E, Tab도 게임과 같습니다. 시안이라 다르게 한 것: 손님이 떠나지 않고, 빨리 먹고, 한 번에 둘까지만 옵니다. 두 번 내주면 햄이 일부러 모자라집니다. 틀린 재료는 들어가지 않습니다.</p>
+
+<h2>세 방식</h2>
+<div class="cards">
+<section><h3>A. 할 일 쪽지</h3><p>오른쪽 종이에 지금 할 일 하나가 적히고, 하면 줄이 그어지고 다음 일이 나옵니다.</p><p><b>장점</b>: 하루의 흐름이 보입니다. 화면에 새로 생기는 것이 종이 하나라 만들기 쉽습니다.</p><p><b>단점</b>: 조리대는 왼쪽, 쪽지는 오른쪽이라 눈이 오갑니다. 도마나 나가는 곳의 자리를 글로만 알려 줍니다.</p><p><b>고칠 곳</b>: 쪽지를 그리는 스크립트 하나, 글 9줄(번역표), 씬에 놓기.</p></section>
+<section class="best"><h3>B. 자리 푯말<span class="pick">추천</span></h3><p>지금 가야 할 곳이나 눌러야 할 것 바로 위에 작은 푯말이 뜹니다. 한 번 해낸 일의 푯말은 다시 나오지 않습니다.</p><p><b>장점</b>: 어디인지와 무엇을 누를지를 한눈에 봅니다. 이미 있는 "E를 눌러 마을로"와 같은 방식이고, 하던 일을 끊지 않습니다.</p><p><b>단점</b>: 하루가 어떻게 흘러가는지는 보이지 않습니다. 푯말의 자리를 순간마다 맞춰야 해서 A보다 손이 더 갑니다.</p><p><b>고칠 곳</b>: 푯말을 그리는 스크립트 하나, 글 13줄쯤, 열기 버튼(ShopDoorButton)과 조리대 판(CounterPanel)이 자기 자리를 알려 주게, 씬에 놓기.</p></section>
+<section><h3>C. 종이 한 장씩</h3><p>처음 만나는 순간마다 화면을 어둡게 하고 그림으로 알려 줍니다. 지금 있는 "새 주문" 안내와 같은 모양입니다.</p><p><b>장점</b>: 여유 있게 읽고, 가게의 자리를 지도로 한 번에 봅니다.</p><p><b>단점</b>: 넘기고 나면 남는 것이 없어 잊으면 막힙니다. 영업 중에 끼어들고, 읽지 않고 Enter를 누르기 쉽습니다.</p><p><b>고칠 곳</b>: OrderGuideView를 그림도 보여 주게 넓히기, ShopDay의 안내 차례에 주문이 아닌 안내도 넣기, 그림 4장, 글 10줄쯤.</p></section>
+</div>
+<p style="margin-top:12px"><b>B를 추천하는 이유</b>: 코드에서 찾은 막힐 곳은 대부분 "어디로 가야 하는지"와 "지금 무엇을 누르는지"를 몰라서 생깁니다. B는 그 자리에서 둘 다 답하고, 읽는 양이 가장 적습니다. 흐름이 안 보이는 점이 걸리면 B에 A의 "지금 할 일" 한 줄만 섞을 수 있습니다.</p>
+<p><b>셋 다 같이 필요한 것</b>: 지금 어느 순간인지 정하는 스크립트 하나를 새로 만듭니다. 이미 본 안내는 새 주문을 기억하는 저장 칸(ShopProgress의 Learn과 Knows)을 그대로 쓰므로 저장 버전은 올리지 않아도 됩니다. 이 칸은 정산 때 저장되어서, 영업 중에 끄면 안내도 문을 열기 전부터 다시 나옵니다.</p>
+
+<h2>첫날에 만나는 순간</h2>
+<div class="scroll"><table id="table"></table></div>
+
+<h2>정해 주셔야 할 것</h2>
+<ul>
+<li><b>안내하는 동안의 시계</b>: 그대로 흐름(규칙이 그대로이고 만들 것이 적음) / 첫 손님에게 내줄 때까지 멈춤(천천히 배울 수 있지만, 멈춘 시계가 규칙과 다르게 보임). 위의 버튼으로 바꿔 볼 수 있습니다. C는 지금의 주문 안내처럼 읽는 동안 멈춥니다.</li>
+<li><b>다시 보기</b>: 두지 않음 / 해낼 때까지 다음 날에도 다시 나옴 / 처음부터 새로 시작할 때만 다시 나옴.</li>
+<li><b>마감을 알려 주는 때</b>: 손님을 몇 명 받은 뒤 / 정한 시각(예: 저녁 6시) / 재료가 모자랄 때. 시안은 재료를 채운 다음입니다.</li>
+<li><b>썰기를 알려 주는 때</b>: 첫날 아침(시안) / 처음 모자랄 때. 첫날은 재료마다 30장이 있어서 아침에 썰지 않아도 문을 열 수 있습니다.</li>
+</ul>
+<h2>시안에 넣지 않은 제안</h2>
+<p>안내와 별개이고, 정한 것을 바꾸거나 새로 만드는 일이라 따로 적습니다.</p>
+<ul>
+<li><b>도마와 나가는 곳이 눈에 보이게</b>: 씬에서 도마는 바 뒤의 빈자리이고, 나가는 두 자리는 앞벽을 그리지 않아 문이 없습니다. 바 위의 도마와 바닥 깔개 정도만 있어도 안내가 끝난 뒤에 찾기 쉽습니다.</li>
+<li><b>기본 주문 안내의 글</b>: "다 넣으면 Enter"는 한 번만 누르면 끝나는 것처럼 읽힙니다. 실제로는 고기에서 한 번, 야채에서 한 번입니다.</li>
+<li><b>문을 열기 전의 잠자기</b>: 침대 옆에서 E를 누르면 묻지 않고 하루를 건너뜁니다. 첫날만이라도 한 번 묻는 것이 안전합니다.</li>
+<li><b>일시정지 종이에 "안내 다시 보기"</b>: 버튼을 계속하기와 그만하기만 두기로 정해서 넣지 않았습니다.</li>
+</ul>
+</main><script>
+'use strict';
+const ICON=%%ICONS%%,U=s=>`url(data:image/png;base64,${s})`,SHOP='url(data:image/jpeg;base64,%%SHOP%%)',VILL='url(data:image/jpeg;base64,%%VILLAGE%%)',COIN={s:U('%%SILVER%%'),b:U('%%BRONZE%%')};
+const st=document.createElement('style');st.textContent=Object.entries(ICON).map(([n,d])=>`.i-${n}{background-image:${U(d)}}`).join('')+`.co.s{background-image:${COIN.s}}.co.b{background-image:${COIN.b}}`;document.head.append(st);
+const $=s=>document.querySelector(s),KEYS='QWERASDFZXCV',M='Ham Turkey Tuna American Cheddar EggMayo Bacon Pepperoni Salami Chicken Mozzarella RoastBeef'.split(' '),V='Lettuce Tomato Onion Cucumber Pickle Mayo GreenPepper HoneyMustard SweetChilli Olive Jalapeno Avocado'.split(' ');
+const KO={Ham:'햄',American:'아메리칸',EggMayo:'에그마요',Lettuce:'양상추',Tomato:'토마토',Onion:'양파',Cucumber:'오이',Pickle:'피클',Mayo:'마요네즈'};
+const MENU=[{n:'에그 샌드위치',p:50,m:{EggMayo:3,American:1},v:{Lettuce:2,Tomato:2,Onion:2,Mayo:1}},{n:'햄 샌드위치',p:70,m:{Ham:4,American:2},v:{Lettuce:2,Tomato:1,Onion:2,Cucumber:2,Pickle:3,Mayo:1}}];
+const WAYS=[['0','지금 게임'],['A','A. 할 일 쪽지'],['B','B. 자리 푯말 (추천)'],['C','C. 종이 한 장씩']];
+const MO=[
+['걷기','조리대 앞에서 시작하고 조리대 판이 나와 있다.','방향키로 걷는다는 말이 없다. 문을 열기 전이라 재료 키를 눌러도 아무 일이 없다.'],
+['도마에서 썰기','도마 앞에 서면 왼쪽 판에 "재료 키를 눌러 썰기"가 나온다. 모자란 재료는 붉다.','도마가 눈에 보이지 않아 바 뒤의 어디에 서야 하는지 모른다. 첫날에는 썰지 않아도 되는 것도 모른다.'],
+['문 열기','왼쪽 위에 초록 버튼 "가게 열기 Tab"이 있다. 누르면 기본 주문 안내가 나온다.','언제 눌러야 하는지, 하루에 한 번뿐인 것을 모른다.'],
+['조리대','"그림 하나에 키를 한 번씩", "다 넣으면 Enter". 주문서와 재료 칸에 키가 보인다.','떨어져서 문을 열면 조리대로 가야 하는 것을 모른다. Enter가 고기와 야채에서 한 번씩, 두 번인 것을 모른다.'],
+['집기와 서빙','손님 위에 샌드위치 말풍선이 뜬다. 들고 있으면 말풍선이 튄다.','글이 하나도 없다. 조리대에서 걸어 나가면 저절로 들고, 다가가면 저절로 내려놓는 것을 모르면 돈을 한 푼도 못 번다.'],
+['재료와 마을','도마에서 "덩어리가 없어요. 마을에서 사요". 문 자리 가까이에서 "E를 눌러 마을로". 진열대 앞에서 사는 법이 나온다.','나가는 자리에 문이 보이지 않는다. 산 덩어리를 도마에서 썰어야 쓸 수 있는 것을 모른다.'],
+['문 닫기','버튼이 붉은 "마감하기"로 바뀐다. 앉은 손님이 남으면 "마감 중"이다.','닫아야 하루가 끝나는 것을 아무도 말해 주지 않는다. 오늘은 다시 열 수 없는 것도 모른다.'],
+['정산','영수증이 나오고 "Enter를 눌러 계속"이 뜬다.','막힐 곳이 없다.'],
+['잠자기','"오늘 영업은 끝났어요. 잠자리에서 쉬어요", 가까이 가면 "E를 눌러 잠자기".','거의 막히지 않는다. 새벽 3시까지 안 자면 늦잠을 자는 것만 모른다.']];
+// 자리 (게임 씬의 좌표)
+const CNT=[-13.7,-15.1],BRD=[-11.6,-15.1],BED=[-7.5,-15.6],DOORS=[[-8.3,-24.2],[-19.7,-24.2]],MKT=[6.4,3],VDOOR=[-4.2,3],RAD=Math.PI/180,FO=540/Math.tan(17.5*RAD),S55=Math.sin(55*RAD),C55=Math.cos(55*RAD);
+const SEATS=[[-11.2,-19.9],[-17.2,-23.3],[-17.2,-19.9],[-11.2,-23.3]],LOOK=[0,2,1,3];
+const CAM={shop:[-14,15,-29.5],village:[0,22.117,-14.187]};
+function pj(x,y,z,pl=S.place){const c=CAM[pl],a=x-c[0],b=y-c[1],d=z-c[2],q=-b*S55+d*C55;return{x:960+a*FO/q,y:540-(b*C55+d*S55)*FO/q,q}}
+function floorAt(px,py){const c=CAM[S.place],u=(540-py)/FO,dy=u*C55-S55,dz=u*S55+C55,t=-c[1]/dy;return[c[0]+(px-960)/FO*t,c[2]+dz*t]}
+const SOLID={shop:[[-18.2,-9.2,-17.3,-15.7],[-7.75,-5.8,-16.6,-14.3],...SEATS.concat([[-14.2,-19.9],[-14.2,-23.3]]).map(([x,z])=>[x-.85,x+.85,z-1.25,z+.9])],village:[[-1.1,1.9,-1.9,.5]]},EDGE={shop:[-20.2,-6.5,-24.4,-13.2],village:[-10,10.5,-5.6,3.1]};
+const free=(x,z,p=S.place)=>{const e=EDGE[p],r=.24;return x>=e[0]&&x<=e[1]&&z>=e[2]&&z<=e[3]&&!SOLID[p].some(o=>x>o[0]-r&&x<o[1]+r&&z>o[2]-r&&z<o[3]+r)};
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+let S,way='B',freeze=false,run=0,keyDown={},auto=false,last=performance.now(),noteId='';
+
+function fresh(at=0){
+ const sl={},ch={};[...M,...V].forEach(n=>{sl[n]=30;ch[n]=1});
+ S={place:'shop',x:CNT[0],z:CNT[1],f:1,walk:false,door:'closed',min:360,money:0,earned:0,orders:0,sl,ch,zone:'M',cut:null,guests:[],nextIn:.6,got:{},wz:'M',carry:[],served:0,low:false,done:Array(9).fill(false),cards:[],cardAt:0,msg:'',msgAt:0,path:[],desk:null,atC:true,atMade:0,t:0,seat:0,seen:{},wait:0};
+ for(let i=0;i<at;i++)S.done[i]=true;
+ if(at>=1){S.x=-14.9;S.z=-14;S.atC=false}
+ if(at>=2){S.sl.Ham=60;S.ch.Ham=0}
+ if(at>=3){S.door='open';S.min=400;S.x=CNT[0];S.z=CNT[1];S.atC=true;come()}
+ if(at==4){S.guests[0].made=true;S.wz='M'}
+ if(at>=5){S.guests=[];S.money=S.earned=172;S.orders=2;S.served=2;S.min=470;S.atC=false;S.x=-9;S.z=-18.2;lack();S.nextIn=99}
+ if(at>=6){S.money=112;S.ch.Ham=0;S.sl.Ham=38;S.min=540}
+ if(at>=7){S.door='settle';S.min=600;S.cardAt=S.t}
+ if(at>=8)S.door='evening';
+ S.seen.map=at>0;S.seen.low=S.seen.close=S.seen.bed=false;run++;auto=false;
+ if(way=='C'&&at==0)S.cards.push('map');
+}
+function come(){const i=S.seat++%4,b=MENU[S.orders++%2];S.guests.push({i,b,made:false,served:false,pat:1,eat:0,born:S.t})}
+function lack(){S.low=true;S.sl.Ham=8;S.ch.Ham=0}
+const front=()=>S.guests.find(g=>!g.made);
+const need=()=>{const f=front();return f?f.b[S.wz=='M'?'m':'v']:{}};
+const full=()=>Object.entries(need()).every(([n,c])=>(S.got[n]||0)>=c);
+const say=m=>{S.msg=m;S.msgAt=S.t};
+// 지금 어느 순간인가. 9는 하루 끝, -1은 알려 줄 것이 없는 사이
+function moment(){const i=S.done.indexOf(false);if(i<0)return 9;if(i==5&&!S.low)return-1;return i}
+function finish(i){for(let k=0;k<=i;k++)S.done[k]=true}
+const busy=()=>S.cards.length||S.door=='settle'||S.door=='end'||S.cut;
+
+function key(k){
+ if(S.door=='end')return;
+ if(S.cards.length){if(k=='Enter'&&S.t-S.cardAt>.4){const c=S.cards.shift();S.cardAt=S.t;if(c=='basic'||c=='serve'){if(!S.cards.length){S.door='open';finish(2);S.nextIn=.5}}}return}
+ if(S.door=='settle'){if(k=='Enter'&&S.t-S.cardAt>1.2){S.door='evening';finish(7);if(way=='C')card('bed')}return}
+ if(S.cut)return;
+ if(k=='Tab'){if(!(S.desk=='board')&&!(S.atC&&S.door!='closed'))doorPress();return}
+ if(S.place=='shop'&&k=='E'){
+  if(near(BED,1.5)&&(S.door=='closed'||S.door=='evening')){if(S.door=='evening'){finish(8);fade(()=>{S.door='end'})}else say('시안에서는 하루를 건너뛰지 않아요');return}
+  if(DOORS.some(d=>near(d,1.3))){fade(()=>{S.place='village';S.x=VDOOR[0];S.z=VDOOR[1]-.6;S.path=[]});return}}
+ if(S.place=='village'&&k=='E'&&S.desk!='market'&&near(VDOOR,1.3)){fade(()=>{S.place='shop';S.x=DOORS[0][0];S.z=DOORS[0][1]+.7;S.path=[]});return}
+ const i=KEYS.indexOf(k);
+ if(S.desk){if(k=='Enter'){S.zone=S.zone=='M'?'V':'M';return}
+  if(k=='Space'&&S.desk=='board'){const l=[...M,...V].filter(n=>S.sl[n]<=20);const c=l.find(n=>S.ch[n]>0);c?startCut(c):say(l.length?'덩어리가 없어요. 마을에서 사요':'재료가 넉넉해요');return}
+  if(i<0||k.length>1)return;const n=(S.zone=='M'?M:V)[i];
+  if(S.desk=='board')S.ch[n]>0?startCut(n):(say('덩어리가 없어요. 마을에서 사요'),flash(k,'no'));
+  else{const p=S.zone=='M'?60:15;if(S.money<p){say('돈이 모자라요');flash(k,'no')}else{S.money-=p;S.ch[n]++;flash(k,'hit')}}return}
+ if(S.atC&&(S.door=='open'||S.door=='closing')&&front()){
+  if(k=='Enter'){if(!full()){return}if(S.wz=='M'){S.wz='V';S.got={}}else{const f=front();for(const o of[f.b.m,f.b.v])for(const n in o)S.sl[n]-=o[n];f.made=true;S.atMade=S.t;S.wz='M';S.got={};finish(3)}return}
+  if(i<0||k.length>1)return;const n=(S.wz=='M'?M:V)[i];if((S.got[n]||0)<(need()[n]||0)){S.got[n]=(S.got[n]||0)+1;flash(k,'hit')}else flash(k,'no')}
+}
+function startCut(n){S.path=[];S.cut={n,t:0}}
+function doorPress(){if(S.door=='closed'){S.cards.push('basic');if(way=='C')S.cards.push('serve');S.cardAt=S.t}else if(S.door=='open'){S.door='closing';finish(6)}}
+function card(c){if(S.seen[c])return;S.seen[c]=true;S.cards.push(c);S.cardAt=S.t}
+const near=(p,r)=>dist([S.x,S.z],p)<=r;
+function fade(f){const id=run;$('#black').style.opacity=1;S.cut={n:null,t:-1};setTimeout(()=>{if(id!=run)return;S.cut=null;f();$('#black').style.opacity=0},170)}
+function flash(k,c){const e=[...document.querySelectorAll('.k')].filter(e=>e.dataset.k==k&&!e.closest('.out'));e.forEach(e=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),c=='no'?260:90)})}
+
+function tick(dt){
+ S.t+=dt;const stopT=freeze&&(way=='A'||way=='B')&&S.served==0;
+ if(!S.cards.length&&S.door!='settle'&&S.door!='end'&&!stopT)S.min+=dt;
+ if(S.cut&&S.cut.n){S.cut.t+=dt;if(S.cut.t>=4){const n=S.cut.n;S.ch[n]--;S.sl[n]+=30;S.cut=null;if(moment()<=1&&S.door=='closed')finish(1);if(S.low&&n=='Ham')finish(5)}}
+ // 걷기
+ let dx=0,dz=0;if(!busy()){dx=(keyDown.ArrowRight?1:0)-(keyDown.ArrowLeft?1:0);dz=(keyDown.ArrowUp?1:0)-(keyDown.ArrowDown?1:0);
+  if(dx||dz){S.path=[];const l=Math.hypot(dx,dz);dx/=l;dz/=l}else if(S.path.length){const p=S.path[0],d=dist([S.x,S.z],p);if(d<.12){S.path.shift()}else{dx=(p[0]-S.x)/d;dz=(p[1]-S.z)/d}}}
+ S.walk=!!(dx||dz);if(S.walk){const s=6.5*dt,nx=S.x+dx*s,nz=S.z+dz*s;if(free(nx,S.z)||!free(S.x,S.z))S.x=nx;if(free(S.x,nz)||!free(S.x,S.z))S.z=nz;if(Math.abs(dx)>.2)S.f=dx>0?1:-1}
+ const sh=S.place=='shop',on=S.door!='settle'&&S.door!='end';
+ const was=S.atC;S.atC=sh&&on&&near(CNT,was?1.3:.9);
+ if(was&&!S.atC&&!S.done[0])finish(0);
+ if(S.atC&&!S.walk&&!busy()){S.x+=(CNT[0]-S.x)*Math.min(1,dt*6);S.z+=(CNT[1]-S.z)*Math.min(1,dt*6)}
+ S.desk=on&&!S.atC?(sh&&near(BRD,S.desk?1.1:.8)?'board':!sh&&near(MKT,S.desk?1.1:.8)?'market':null):null;
+ if(S.door=='open'||S.door=='closing'){
+  if(!S.cards.length){
+   if(S.door=='open'){S.nextIn-=dt;if(S.nextIn<=0&&S.guests.filter(g=>!g.served).length<(S.low?1:2)){come();S.nextIn=5}}
+   for(const g of S.guests){if(g.served)g.eat+=dt/7;else if(!stopT)g.pat=Math.max(.06,g.pat-dt/90)}
+   S.guests=S.guests.filter(g=>g.eat<1);
+  }
+  S.carry=S.carry.filter(g=>S.guests.includes(g)&&!g.served);
+  if(S.atC)S.carry=[];
+  else if(sh){if(was||(S.x>-19.4&&S.x<-8&&S.z>-18.5&&S.z<-14.5))for(const g of S.guests)if(g.made&&!g.served&&!S.carry.includes(g)&&S.carry.length<3)S.carry.push(g);
+   for(const g of[...S.carry])if(dist([S.x,S.z],[SEATS[g.i][0],SEATS[g.i][1]+.1])<=2.1){g.served=true;S.carry.splice(S.carry.indexOf(g),1);const pay=g.b.p+Math.round(g.b.p*.5*g.pat);g.pay=pay;S.money+=pay;S.earned+=pay;S.served++;if(!S.done[4])finish(4);if(S.served==2&&!S.low)lack()}}
+  if(way=='C'&&S.low&&!S.done[5]&&!S.atC&&sh&&S.t-S.wait>1)card('low');
+  if(way=='C'&&S.done[5]&&S.door=='open'&&!S.atC&&!S.desk)card('close');
+  if(S.door=='closing'&&!S.guests.some(g=>!g.served)){S.wait+=dt;if(S.wait>1.4){S.door='settle';S.cardAt=S.t;S.path=[]}}else S.wait=0;
+ }
+}
+
+/* ---------- 그리기 ---------- */
+const co=n=>{const s=Math.floor(n/100),b=n%100;return(s?`${s}<span class="co s"></span>`:'')+(b||!s?`${b}<span class="co b"></span>`:'')},kb=(t,c='')=>`<kbd class="${c}">${t}</kbd>`,ic=(n,c='')=>`<span class="ic i-${n} ${c}"></span>`,cells=f=>[...KEYS].map((k,i)=>f(k,i,12+(i%4)*110+Math.floor(i/4)*18,687+Math.floor(i/4)*126)).join('');
+const ARR=kb('←')+kb('↑')+kb('↓')+kb('→');
+const TOP=[[578,543,727,543,723,601,718,675,562,675,557,601],[866,543,1014,543,1021,601,1016,675,863,675,858,601],[1155,543,1302,543,1323,601,1319,675,1165,675,1163,601],[531,852,698,852,689,926,684,1002,509,1002,504,926],[855,852,1021,852,1029,926,1024,1002,850,1002,845,926],[1178,852,1345,852,1370,926,1366,1002,1190,1002,1187,926]];
+const TBL=TOP.map((p,i)=>`<div class="tbl" style="z-index:${i<3?640:960};clip-path:polygon(${p.map((v,j)=>v+'px'+(j%2?',':' ')).join('').slice(0,-1)})"></div>`).join('');
+function build(){$('#stage').innerHTML=`<div id="bg"></div><div id="ents"></div><div id="signs" style="inset:0"></div><div id="cnt" class="panel out"></div><div id="desk" class="panel out"></div><button id="door"></button><div id="hud"></div><div id="guide" style="inset:0;pointer-events:none"></div><div id="over"></div><div id="black"></div><div id="startup"><button>눌러서 해 보기</button></div>`;
+ $('#door').onclick=e=>{e.stopPropagation();$('#wrap').focus();if(!S.cut&&!S.cards.length)doorPress()};$('#startup').onclick=e=>{e.stopPropagation();$('#startup').style.display='none';$('#wrap').focus()}}
+const memo={};function put(id,h){if(memo[id]!==h){memo[id]=h;$(id).innerHTML=h}}
+function draw(){
+ const sh=S.place=='shop';$('#bg').style.backgroundImage!=(sh?'s':'v')&&memo.bg!==S.place&&($('#bg').style.backgroundImage=sh?SHOP:VILL,memo.bg=S.place);
+ // 사람
+ const w=pj(S.x,0,S.z),sc=3250/w.q/268,pose=S.door=='evening'||S.carry.length?2:S.walk&&Math.floor(S.t*8)%2?0:1;let e='';
+ e+=`<div class="foot" style="left:${w.x-45}px;top:${w.y-19}px;z-index:1"></div><div class="wit" style="left:${w.x-100}px;top:${w.y-270+(S.walk?-Math.abs(Math.sin(S.t*14))*8:0)}px;z-index:${Math.round(w.y)};background-position:${-200*pose}px 0;transform:scale(${sc*S.f},${sc})"></div>`;
+ S.carry.forEach((g,i)=>{const o=[[-62,-52],[62,-52],[0,-172]][i],r=20.5/w.q;e+=`<div class="sw" style="left:${w.x+o[0]*r-38}px;top:${w.y+o[1]*r-30}px;z-index:${Math.round(w.y)+1}"></div>`});
+ let g2='';
+ if(sh){e+=TBL;let n=0;for(const g of S.guests){const[x,z]=SEATS[g.i],p=pj(x,.5,z+.62),h=2750/p.q/190;e+=`<div class="gst" style="left:${p.x-100}px;top:${p.y-200}px;z-index:${Math.round(p.y)-6};background-position:${-200*LOOK[g.i]}px 0;transform:scale(${h})"></div>`;
+   if(g.served){const d=pj(x,.8,z+.1);e+=`<div class="sw" style="left:${d.x-38}px;top:${d.y-30}px;z-index:${z<-22?961:641};clip-path:inset(0 ${g.eat*75}% 0 0)"></div>`;if(g.eat<.14)g2+=`<div style="position:absolute;left:${p.x-150}px;width:300px;text-align:center;top:${p.y-250-g.eat*400}px;font-size:60px;color:#b87a10;-webkit-text-stroke:9px #fff1cf;paint-order:stroke">+${co(g.pay)}</div>`}
+   else{const c=S.carry.includes(g),t=p.y-2750/p.q-20;g2+=`<div class="pb" style="position:absolute;left:${p.x-45}px;top:${t}px"><i style="width:${g.pat*100}%"></i></div>`;if(g.made)g2+=`<div class="cloud" style="position:absolute;left:${p.x-66}px;top:${t-110-(c?26+Math.abs(Math.sin(S.t*6))*16:0)}px;transform:scale(${c?1.5:1})"><div class="sw"></div></div>`}
+   if(g.made&&!g.served&&!S.carry.includes(g)){const b=pj(-12.75+.45*n++,1.15,-16.65);e+=`<div class="sw" style="left:${b.x-38}px;top:${b.y-32}px;z-index:300"></div>`}}
+  for(const d of DOORS)if(near(d,1.3)&&!S.cards.length){const p=pj(d[0],3.1,d[1]);g2+=`<div class="dh" style="position:absolute;left:${Math.max(260,p.x)}px;top:${p.y-20}px">E를 눌러 마을로</div>`}
+ }else if(near(VDOOR,1.3)&&S.desk!='market'){const p=pj(VDOOR[0],3.1,VDOOR[1]);g2+=`<div class="dh" style="position:absolute;left:${p.x}px;top:${p.y-20}px">E를 눌러 가게로</div>`}
+ if(S.cut&&S.cut.n)g2+=`<div style="position:absolute;left:${w.x-89}px;top:${w.y-230}px;width:178px;height:30px;border:4px solid #3d2814;background:#8c785c"><div style="width:${S.cut.t/4*100}%;height:100%;background:#4dbf40"></div></div>`;
+ const hb=sh&&!S.cards.length?(near(BED,1.5)&&(S.door=='closed'||S.door=='evening')?(S.door=='closed'?'E를 눌러 오늘은 쉬고 잠자기':'E를 눌러 잠자기'):S.door=='evening'?'오늘 영업은 끝났어요. 잠자리에서 쉬어요':''):'';
+ g2+=`<div class="hint" style="position:absolute">${hb}</div>`;
+ put('#ents',e);put('#signs',g2);
+ // 조리대 판
+ const c=$('#cnt'),f=front(),work=f&&S.door!='closed';c.classList.toggle('out',!S.atC);
+ if(S.atC){const z=S.wz=='M'?M:V,nd=need();
+  const line=(n,c)=>`<div class="ln">${kb(KEYS[z.indexOf(n)],'s')}${Array.from({length:c},(_,i)=>ic(n,i<(S.got[n]||0)?'':'off')).join('')}</div>`;
+  put('#cnt',`<div class="wood"></div>${work?`<div class="big"><i style="width:${f.pat*100}%"></i></div><div class="tick"><div><h4>${f.b.n}</h4>${Object.entries(nd).map(([n,c])=>line(n,c)).join('')}</div></div>`:''}<div class="sw" style="left:150px;top:560px;width:180px;height:96px;opacity:${work&&(S.wz=='V'||Object.keys(S.got).length)?1:0}"></div>${cells((k,i,x,y)=>`<div class="k" data-k="${k}" style="left:${x}px;top:${y}px">${ic(z[i])}<span class="ky">${k}</span><span class="sl" style="left:auto;right:7px">${S.sl[z[i]]}</span></div>`)}`)}
+ // 도마와 상점
+ const d=$('#desk');d.classList.toggle('out',!S.desk);
+ if(S.desk){const b=S.desk=='board',z=S.zone=='M'?M:V,m=S.t-S.msgAt<1.4&&S.msg;put('#desk',`<div class="note"><h4>${b?'재료 준비':'재료 상점'}</h4><div class="dim">${S.zone=='M'?'고기와 치즈':'야채와 소스'}</div><div class="mny">가진 돈 ${co(S.money)}</div><div class="st">${S.cut&&S.cut.n?(KO[S.cut.n]||'재료')+' 써는 중':m?`<span class="red">${S.msg}</span>`:''}</div>${b?'재료 키를 눌러 썰기<br><br>Space를 눌러 모자란 것 모두':'재료 키를 눌러 하나 사기<br><br>'}<br><br>Enter를 눌러 ${S.zone=='M'?'야채와 소스':'고기와 치즈'}</div>`+cells((k,i,x,y)=>{const n=z[i];return`<div class="k ${b?'':'buy'} ${S.sl[n]<=20?'low':''} ${S.cut&&S.cut.n==n?'now':''}" data-k="${k}" style="left:${x}px;top:${y}px">${ic(n)}<span class="ky">${k}</span><span class="ch">${S.ch[n]?'+'+S.ch[n]:''}</span><span class="sl">${S.sl[n]}</span>${b?'':`<span class="pr">${co(S.zone=='M'?60:15)}</span>`}</div>`}))}
+ // 버튼, 시각
+ const off=S.atC||S.desk?495:0,D=$('#door');D.style.left=39+off+'px';D.style.display=sh&&['closed','guide','open','closing'].includes(S.door)?'':'none';D.style.background=S.door=='closed'?'#5c9942':S.door=='open'?'#c24d33':'#80705c';
+ const tab=!(S.desk=='board')&&!(S.atC&&S.door!='closed')&&S.door!='closing';if(memo.door!==S.door+tab){memo.door=S.door+tab;D.innerHTML=(S.door=='closed'?'가게 열기':S.door=='open'?'마감하기':'마감 중')+(tab?'<small>Tab</small>':'')}
+ const mm=Math.floor(S.min);put('#hud',(S.door=='settle'||S.door=='end'?'':`<div class="box" style="position:absolute;left:1534px;width:342px">${S.door=='closing'?'<span class="red">마감</span>':`${Math.floor(mm/60)%24}:${String(mm%60).padStart(2,0)}`}<span style="color:#b87a10;font-size:28px">${co(S.earned)}</span></div>`)+(!sh&&S.door!='evening'&&S.door!='closed'?`<div class="box" style="position:absolute;left:${39+off}px;width:302px;font-size:32px">기다리는 손님 ${S.guests.filter(g=>!g.served).length}명</div>`:''));
+ drawGuide();drawOver();drawPage()}
+
+/* 안내의 내용: 같은 순간을 방식마다 다르게 보여 준다 */
+function guideNow(){
+ const m=moment(),sh=S.place=='shop',at=(x,y,z)=>{const p=pj(x,y,z);return[p.x,p.y]};
+ const me=at(S.x,1,S.z),side=[me[0]+105,me[1]];const G=(t,how,tag)=>({m,t,how,tag});
+ if(m==0){return G('가게를 걸어 보기',ARR,{at:side,c:"left",h:ARR+'<small>걸어 보세요</small>'})}
+ if(m==1)return G('도마에서 햄 썰기',S.desk=='board'?`${kb('Q')} 를 누르세요`:'도마는 바 뒤, 조리대의 오른쪽에 있어요',S.desk=='board'?(S.cut?null:{at:[545,745],c:'left',h:`${kb('Q')} 햄 썰기`}):{at:at(BRD[0],1.6,BRD[1]),h:'도마<small>앞에 서면 재료를 썰어요</small>'});
+ if(m==2){const x=170+(S.atC||S.desk?495:0);return G('가게 문 열기',`왼쪽 위 버튼이나 ${kb('Tab')}<br>하루에 한 번만 열어요`,{at:[x+20,195],c:'up',h:`준비되면 문을 열어요<small>하루에 한 번</small>`})}
+ if(m==3||m==-1&&way=='A'&&!S.guests.some(g=>g.made&&!g.served)){
+  const t=m==3?'첫 샌드위치 만들기':'손님을 한 명 더 받기';
+  if(!S.atC)return G(t,'조리대 앞에 서면 시작돼요',{at:at(CNT[0],1.6,CNT[1]),h:'조리대<small>앞에 서면 만들기 시작</small>'});
+  if(!front())return G(t,'손님이 들어오고 있어요',null);
+  return full()?G(t,S.wz=='M'?`고기 끝! ${kb('Enter')} 로 야채`:`다 넣었어요! ${kb('Enter')} 로 완성`,{at:[545,330],c:'left',h:S.wz=='M'?`${kb('Enter')} 야채로 넘어가기`:`${kb('Enter')} 샌드위치 완성!`}):G(t,'주문서의 그림마다<br>키를 한 번씩 누르세요',{at:[545,260],c:'left',h:'그림마다 키 한 번<small>순서는 상관없어요</small>'})}
+ if(m==4||m==-1&&way=='A'){
+  const g=S.guests.find(g=>g.made&&!g.served);if(!g)return null;const t=m==4?'손님에게 가져다주기':'한 번 더 가져다주기';
+  if(!S.carry.length)return S.atC?G(t,`${kb('←')}${kb('→')} 로 걸어 나가면<br>저절로 들어요`,{at:side,c:"left",h:`${kb('←')} ${kb('→')} 걸어 나가기<small>샌드위치는 저절로 들어요</small>`}):G(t,'바에 다가가면 저절로 들어요',{at:at(-12.75,1.9,-16.65),h:'바에 다가가면 들어요'});
+  const s=SEATS[S.carry[0].i];const q=at(s[0]+1.35,1.1,s[1]);return G(t,'말풍선이 튀는 손님에게<br>다가가면 내려놓아요',{at:[q[0]+30,q[1]],c:'left',h:'다가가면 내려놓아요'})}
+ if(m==5){const t='햄 채우기';
+  if(S.ch.Ham>0)return sh?(S.desk=='board'?G(t,`${kb('Q')} 로 햄을 썰어요`,S.cut?null:{at:[545,745],c:'left',h:`${kb('Q')} 햄 썰기`}):G(t,'사 온 햄을 도마에서 썰어요',{at:at(BRD[0],1.6,BRD[1]),h:'사 온 햄을 썰어요'})):G(t,`가게로 돌아가요. 문 앞에서 ${kb('E')}`,near(VDOOR,1.3)?null:{at:at(VDOOR[0],3.3,VDOOR[1]),h:'가게로 돌아가기'});
+  if(sh){const p=at(DOORS[0][0],1.2,DOORS[0][1]);return G(t,`햄이 떨어져 가요. 화면 아래<br>오른쪽 끝에서 ${kb('E')} 로 마을에 가요`,near(DOORS[0],1.3)?null:{at:[p[0],p[1]-20],h:'햄이 떨어져 가요<small>여기로 나가면 마을</small>'})}
+  return S.desk=='market'?G(t,`${kb('Q')} 를 눌러 햄을 사요`,{at:[545,745],c:'left',h:`${kb('Q')} 햄 사기`}):G(t,'빨간 줄무늬 진열대에서 사요',{at:at(MKT[0],2.6,MKT[1]),h:'재료는 여기서 사요'})}
+ if(m==6){const x=170+(S.atC||S.desk?495:0);return G('그만하고 싶을 때 문 닫기',`왼쪽 위 버튼을 누르면 끝나요<br>오늘은 다시 열 수 없어요`,sh?{at:[x+20,195],c:'up',h:'오늘은 이만하려면 마감<small>다시 열 수 없어요</small>'}:null)}
+ if(m==7&&S.door=='closing')return G('남은 손님 마저 받기','앉은 손님까지 받으면<br>정산이 나와요',null);
+ if(m==8)return G('침대에서 잠자기',`침대 옆에서 ${kb('E')}<br>새벽 3시를 넘기면 늦잠을 자요`,near(BED,1.5)?null:{at:at(-6.8,2.1,-15.4),h:'하루 끝, 잠자기<small>새벽 3시를 넘기면 늦잠</small>'});
+ return null}
+const NAMES=['가게를 걸어 보기','도마에서 햄 썰기','가게 문 열기','첫 샌드위치 만들기','손님에게 가져다주기','햄 채우기','그만하고 싶을 때 문 닫기','남은 손님 마저 받기','침대에서 잠자기'];
+function drawGuide(){
+ let h='';const g=S.cards.length||S.door=='settle'||S.door=='end'?null:guideNow();
+ if(g&&way=='A'){const m=g.m<0?5:g.m,p=m>0?NAMES[m-1]:'',n=g.m<0?'':NAMES[m+1];const id=m+g.t;h=`<div id="todo" class="${id!=noteId?'new':''}" style="position:absolute"><div><h4><span>첫날 할 일</span><span>${m+1} / 9</span></h4>${p?`<div class="p">${p}</div>`:''}<div class="c">${g.t}<small>${g.how}</small></div>${n&&g.m!=6?`<div class="n">다음: ${n}</div>`:''}</div></div>`;if(memo['#guide']!==h.replace(' class="new"',' class=""'))noteId=id;h=h.replace('class="new"','class=""')}
+ if(g&&way=='B'&&g.tag){const[x,y]=g.tag.at,c=g.tag.c||'',cl=c?[x,y]:[Math.min(1680,Math.max(250,x)),Math.max(190,y-50)];h=`<div class="tag ${c}" style="position:absolute;left:${Math.round(cl[0])}px;top:${Math.round(cl[1])}px"><div>${g.tag.h}</div></div>`}
+ put('#guide',h)}
+const pic=(x,y,w,h,bg,px,py,z,inner='')=>`<div class="pic" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-image:${bg};background-size:${1920*z}px;background-position:${-px*z}px ${-py*z}px">${inner}</div>`;
+const cap=(x,t)=>`<div class="pcap" style="left:${x}px;top:655px">${t}</div>`,arr=x=>`<div class="arr" style="position:absolute;width:80px;left:${x}px;top:440px">→</div>`;
+const wit=(x,y,s,p=1)=>`<div class="wit" style="left:${x}px;top:${y}px;transform-origin:0 0;transform:scale(${s});background-position:${-200*p}px 0"></div>`,sw=(x,y,s=1)=>`<div class="sw" style="left:${x}px;top:${y}px;transform:scale(${s})"></div>`;
+const head=(a,b)=>`<div style="top:110px;font-size:40px;color:#f1e4c8">${a}</div><div style="top:170px;font-size:76px;color:#ffe08a">${b}</div>`;
+const three=(a,b,c)=>a+arr(605)+b+arr(1235)+c;
+function drawOver(){
+ let h='';const c=S.cards[0],go=t=>S.t-S.cardAt>.4?`<div style="top:930px;font-size:38px">${t}</div>`:'';
+ if(c=='basic'){const s=Math.floor((S.t-S.cardAt)/.38)%5;h=`<div id="shade" style="position:absolute"><div style="top:115px;font-size:40px;color:#f1e4c8">새 주문이 들어와요!</div><div style="top:180px;font-size:80px;color:#ffe08a">기본 주문</div>${[...KEYS].map((k,i)=>`<div class="kk ${'QWE'[s]==k?'d':''}" style="left:${766+(i%4)*100+(Math.floor(i/4)-1)*24}px;top:${331+Math.floor(i/4)*100}px;width:88px">${k}</div>`).join('')}<div style="top:680px;font-size:46px">그림 하나에 키를 한 번씩 누르세요</div><div style="top:755px;font-size:34px;color:#f1e4c8">순서는 상관없어요. 다 넣으면 Enter</div>${go(S.cards.length>1?'Enter를 눌러 다음':'Enter를 눌러 가게 열기')}</div>`}
+ else if(c=='map'){const q=[[CNT,'조리대: 샌드위치 만들기',-150,150],[BRD,'도마: 재료 썰기',150,150]].map(([p,t,dx])=>{const a=pj(p[0],.6,p[1],'shop');return`<div class="ring" style="left:${a.x}px;top:${a.y}px;width:130px;height:130px"></div><div class="mk" style="left:${a.x+dx}px;top:${a.y-80}px">${t}</div>`}).join('');
+  h=`<div id="shade" style="position:absolute;inset:0;background:#100a0499">${q}<div class="ring" style="left:1580px;top:250px;width:230px;height:260px"></div><div class="mk" style="left:1650px;top:470px">침대: 하루 끝에 잠자기</div><div class="ring" style="left:${pj(-8.3,0,-24.2,'shop').x}px;top:985px;width:190px;height:150px"></div><div class="mk" style="left:1560px;top:880px">나가는 곳: 마을</div><div class="mk" style="left:240px;top:215px">문을 여는 버튼은 여기</div><div style="top:500px;font-size:76px;color:#ffe08a;-webkit-text-stroke:12px #2a1808;paint-order:stroke">우리 가게예요!</div><div style="top:620px;font-size:46px;-webkit-text-stroke:9px #2a1808;paint-order:stroke">${ARR}　방향키로 걸어 다녀요</div>${go('Enter를 눌러 시작').replace('930px','770px').replace('38px','38px;-webkit-text-stroke:8px #2a1808;paint-order:stroke')}</div>`}
+ else if(c=='serve')h=`<div id="shade" style="position:absolute">${head('다 만들었으면','손님에게 가져다주세요!')}${three(pic(180,330,420,300,SHOP,820,170,1.25,wit(130,-8,.62)+sw(205,170)),pic(750,330,420,300,SHOP,1330,250,1.1,wit(130,60,.7,2)+sw(108,150)+sw(236,150)),pic(1320,330,420,300,SHOP,1080,400,1.2,`<div class="gst" style="left:80px;top:-20px;background-position:0 0"></div>`+sw(160,190)))}${cap(180,'조리대에서 만들고')}${cap(750,'걸어 나가면<br>저절로 들어요')}${cap(1320,'다가가면 내려놓고<br>돈을 받아요')}${go('Enter를 눌러 가게 열기')}</div>`;
+ else if(c=='low')h=`<div id="shade" style="position:absolute">${head('햄이 떨어져 가요','마을에서 사 와요!')}${three(pic(180,330,420,300,SHOP,1270,760,1,wit(150,90,.6)),pic(750,330,420,300,VILL,1120,190,1.05,wit(180,130,.5)),pic(1320,330,420,300,SHOP,1000,130,1.2,wit(120,20,.6)+`<span class="ic i-Ham" style="left:250px;top:170px;width:90px;height:90px"></span>`))}${cap(180,`화면 아래 끝에서 ${kb('E')}`)}${cap(750,'빨간 줄무늬<br>진열대에서 사고')}${cap(1320,'도마에서 썰면<br>조리대로 들어가요')}${go('Enter를 눌러 계속')}</div>`;
+ else if(c=='close')h=`<div id="shade" style="position:absolute">${head('오늘 충분히 벌었으면','문을 닫아요!')}<div style="left:810px;top:400px;width:300px;height:92px;background:#c24d33;border:6px solid #f4e6c4;font-size:40px;line-height:80px">마감하기</div><div style="top:560px;font-size:46px">왼쪽 위 버튼을 누르면 새 손님이 오지 않아요</div><div style="top:640px;font-size:34px;color:#f1e4c8">앉은 손님까지 받으면 정산해요. 오늘은 다시 열 수 없어요</div>${go('Enter를 눌러 계속')}</div>`;
+ else if(c=='bed')h=`<div id="shade" style="position:absolute">${head('영업이 끝났어요','침대에서 자면 내일이 와요')}${pic(710,320,500,340,SHOP,1330,90,1.4,wit(80,110,.75,3))}<div style="top:700px;font-size:46px">침대 옆에서 ${kb('E')}</div><div style="top:780px;font-size:34px;color:#f1e4c8">새벽 3시까지 안 자면 다음 날 늦잠을 자요</div>${go('Enter를 눌러 계속')}</div>`;
+ else if(S.door=='settle')h=`<div id="shade" style="position:absolute;background:#1f120880"></div><div class="rec" style="position:absolute"><div><h4>1일째 영업 끝</h4>${[['들어온 주문 '+S.served+'개',co(S.earned-Math.round(S.earned*.3))],['놓친 손님 0명',co(0)],['빨리 준 팁','+'+co(Math.round(S.earned*.3))]].map(r=>`<p><span>${r[0]}</span><span>${r[1]}</span></p>`).join('')}<p style="border-top:4px solid #8a6f4d;font-size:52px;margin-top:20px"><span>오늘 번 돈</span><span>${co(S.earned)}</span></p><p class="dim" style="font-size:33px"><span>가진 돈</span><span>${co(S.money)}</span></p><div style="text-align:center;font-size:32px;margin-top:60px">${S.t-S.cardAt>1.2?'Enter를 눌러 계속':'　'}</div></div></div>`;
+ else if(S.door=='end')h=`<div id="shade" style="position:absolute;inset:0;background:#000"><div style="top:400px;font-size:80px;color:#ffe08a">첫날 끝!</div><div style="top:530px;font-size:42px">위에서 다른 방식을 고르면 처음부터 다시 해 볼 수 있어요</div></div>`;
+ put('#over',h)}
+let capFor='';
+function drawPage(){let m=moment();if(m<0)m=4;const id=way+m+auto+freeze;if(id==capFor)return;capFor=id;
+ document.querySelectorAll('#ways button').forEach(b=>{b.classList.toggle('on',b.dataset.w==way);b.setAttribute('aria-pressed',b.dataset.w==way)});
+ document.querySelectorAll('#moments button').forEach((b,i)=>{b.classList.toggle('on',i==m);b.classList.toggle('past',i<m)});
+ $('#auto').disabled=auto||m>8;$('#flow').classList.toggle('on',!freeze);$('#stop').classList.toggle('on',freeze);
+ $('#cap').innerHTML=m>8?'<h3>첫날 끝</h3><p>다른 방식을 고르거나 순간을 눌러 다시 볼 수 있습니다.</p>':`<h3>${m+1}. ${MO[m][0]}</h3><p><span>지금도 알려 주는 것</span><br>${MO[m][1]}</p><p><span class="x">모르고 막힐 만한 것</span><br>${MO[m][2]}</p>`}
+
+/* ---------- 길 찾기와 대신 해 주기 ---------- */
+function route(tx,tz){const e=EDGE[S.place],q=.25,W=Math.round((e[1]-e[0])/q)+1,H=Math.round((e[3]-e[2])/q)+1,id=(x,z)=>[Math.max(0,Math.min(W-1,Math.round((x-e[0])/q))),Math.max(0,Math.min(H-1,Math.round((z-e[2])/q)))],pt=(i,j)=>[e[0]+i*q,e[2]+j*q];
+ const s=id(S.x,S.z),d=Array(W*H).fill(-1),from=[];let best=s,bd=1e9;d[s[1]*W+s[0]]=0;const Q=[s];
+ for(let n=0;n<Q.length;n++){const[i,j]=Q[n],p=pt(i,j),r=dist(p,[tx,tz]);if(r<bd-1e-6){bd=r;best=[i,j]}for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=i+a,y=j+b;if(x<0||y<0||x>=W||y>=H||d[y*W+x]>=0||!free(...pt(x,y)))continue;if(a&&b&&(!free(...pt(i+a,j))||!free(...pt(i,j+b))))continue;d[y*W+x]=1;from[y*W+x]=[i,j];Q.push([x,y])}}
+ const r=[];let c=best;while(c&&(c[0]!=s[0]||c[1]!=s[1])){r.unshift(pt(...c));c=from[c[1]*W+c[0]]}if(free(tx,tz)&&bd<.4)r.push([tx,tz]);return r}
+async function doIt(){if(auto)return;auto=true;const id=run,z=ms=>new Promise((ok,no)=>setTimeout(()=>id==run?ok():no('stop'),ms));
+ const until=async(f,max=20)=>{for(let i=0;i<max*20&&!f();i++)await z(50);if(!f())throw'late'};
+ const go=async(x,y)=>{S.path=route(x,y);await until(()=>!S.path.length,12);await z(150)};
+ const pass=async()=>{while(S.cards.length){await until(()=>S.t-S.cardAt>.9);key('Enter');await z(120)}};
+ const make=async()=>{await go(...CNT);await until(()=>front()&&S.atC);await z(300);for(let n=0;n<2;n++){for(const[a,c]of Object.entries(need()))for(let i=0;i<c;i++){key(KEYS[(S.wz=='M'?M:V).indexOf(a)]);await z(110)}await z(500);key('Enter');await z(250)}};
+ const serve=async()=>{while(S.guests.some(g=>g.made&&!g.served)){if(!S.carry.length&&S.atC)await go(-9,-14.2);if(!S.carry.length)await go(-8.6,-17.8);const g=S.carry[0];if(!g)break;const s=SEATS[g.i];await go(s[0]+(s[1]<-22?0:.9),s[1]+(s[1]<-22?1.55:1.4));await z(250)}};
+ try{$('#startup').style.display='none';const m=moment();
+  await pass();
+  if(m==0)await go(-15.6,-14);
+  if(m==1){await go(...BRD);await z(500);key('Q');await until(()=>S.done[1])}
+  if(m==2){await z(300);doorPress();await z(900);await pass()}
+  if(m==3)await make();
+  if(m==4)await serve();
+  if(m==-1){if(!S.guests.some(g=>g.made&&!g.served))await make();await serve();await z(500);await pass()}
+  if(m==5){if(!S.ch.Ham){if(S.place=='shop'){await go(DOORS[0][0],-23.7);await z(500);key('E');await z(500)}await go(MKT[0],2.9);await z(500);key('Q');await z(700)}
+   if(S.place=='village'){await go(VDOOR[0],2.7);await z(300);key('E');await z(500)}await go(...BRD);await z(400);if(S.zone!='M')key('Enter');key('Q');await until(()=>S.done[5]);await z(300);if(way=='C'){await go(-9.4,-14.2);await z(300);await pass()}}
+  if(m==6){await z(300);doorPress()}
+  if(m==7){while(S.door=='closing'&&S.guests.some(g=>!g.served)){if(!S.guests.some(g=>g.made&&!g.served))await make();await serve()}await until(()=>S.door=='settle');await until(()=>S.t-S.cardAt>1.8);key('Enter');await z(200)}
+  if(m==8){await pass();await go(-8.3,-15.4);await z(500);key('E');await z(300)}
+ }catch(e){if(e!='stop'&&e!='late')throw e}finally{if(id==run)auto=false}}
+
+/* ---------- 입력 ---------- */
+$('#ways').innerHTML=WAYS.map(([w,t])=>`<button data-w="${w}">${t}</button>`).join('');$('#moments').innerHTML='<span class="lab">순간</span>'+MO.map((m,i)=>`<button data-i="${i}">${i+1} ${m[0]}</button>`).join('');
+$('#table').innerHTML='<tr><th></th><th>지금도 알려 주는 것</th><th>모르고 막힐 만한 것</th></tr>'+MO.map((m,i)=>`<tr><td>${i+1}. ${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join('');
+const openUp=()=>{$('#startup').style.display='none';$('#wrap').focus({preventScroll:true})};
+$('#ways').onclick=e=>{const w=e.target.dataset.w;if(!w)return;const m=moment();way=w;fresh(m<0?4:m>8?0:m);openUp()};
+$('#moments').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;fresh(+i);openUp()};
+$('#again').onclick=()=>{fresh(0);openUp()};$('#auto').onclick=doIt;$('#flow').onclick=()=>{freeze=false};$('#stop').onclick=()=>{freeze=true};
+const W=$('#wrap');W.onkeydown=e=>{const c=e.code;if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey&&c=='Tab')return;if(e.target.id=='door'&&(c=='Enter'||c=='Space'))e.target.blur();
+ const k=c.startsWith('Key')?c.slice(3):c=='NumpadEnter'?'Enter':c;if(k.startsWith('Arrow')){keyDown[k]=true;e.preventDefault();return}if(k.length==1||['Enter','Space','Tab'].includes(k)){e.preventDefault();if(!e.repeat&&!auto)key(k)}};
+addEventListener('keyup',e=>{keyDown[e.code]=false});W.onblur=()=>{keyDown={}};
+W.onclick=e=>{W.focus({preventScroll:true});if(auto)return;if(S.cards.length||S.door=='settle'){key('Enter');return}if(busy())return;const r=W.getBoundingClientRect(),k=1920/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k,c=e.target.closest('.k');if(c){key(c.dataset.k);return}if((S.atC||S.desk)&&x<480)return;S.path=route(...floorAt(x,y))};
+const fit=()=>{$('#stage').style.transform=`scale(${W.clientWidth/1920})`};new ResizeObserver(fit).observe(W);
+build();fresh(0);fit();
+setInterval(()=>{const n=performance.now();let d=Math.min(1,(n-last)/1000);last=n;while(d>0){tick(Math.min(.033,d));d-=.033}draw()},16);
+const h=location.hash.slice(1).split('-');if(h[0]){way=h[0];fresh(+h[1]||0);openUp()}
+</script></body></html>
