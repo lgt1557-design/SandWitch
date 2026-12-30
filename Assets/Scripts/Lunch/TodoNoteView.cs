@@ -154,6 +154,9 @@ public class TodoNoteView : MonoBehaviour
         var button = label.GetComponentInParent<Button>();
         button.image.color = Color.white;   // 색은 버튼의 상태가 정한다
         var root = (RectTransform)button.transform;
+        ColorBlock colors = button.colors;
+        colors.normalColor = Color.clear;   // 처음 나올 때 하얗게 번쩍이지 않게
+        button.colors = colors;
         PutOnTop(root);
 
         float left = -rowSize.x / 2f + 8f, textLeft = left + boxSize + 12f, textWidth = rowSize.x / 2f - textLeft;

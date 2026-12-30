@@ -217,6 +217,8 @@ public class TodoSignView : MonoBehaviour
     // 번역표의 글에 줄이 둘이면 둘째 줄은 작게 쓴다
     private void Put(Vector2 at, Side side, string key, params object[] values)
     {
+        shown = true;
+        sign.gameObject.SetActive(true);   // 꺼져 있으면 글자의 크기를 화면에 맞게 재지 못한다
         string[] lines = GameText.Get(key, values).Split(new[] { '\n' }, 2);
         label.text = lines.Length < 2 ? lines[0]
             : $"{lines[0]}\n<size={smallFontSize}><color=#{ColorUtility.ToHtmlStringRGB(smallColor)}>{lines[1]}</color></size>";
@@ -238,6 +240,5 @@ public class TodoSignView : MonoBehaviour
             ? new Vector2(-size.x / 2f - away, Mathf.Clamp(at.y - place.y, -size.y / 2f, size.y / 2f))
             : new Vector2(Mathf.Clamp(at.x - place.x, -size.x / 2f + arrowSize.x, size.x / 2f - arrowSize.x), -way.y * (size.y / 2f + away));
         arrow.localRotation = Quaternion.Euler(0f, 0f, side == Side.Above ? 0f : side == Side.Below ? 180f : -90f);
-        shown = true;
     }
 }
