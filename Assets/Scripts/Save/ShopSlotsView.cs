@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 시작 화면의 "세이브 고르기" 종이의 내용: 칸마다 며칠째인지와 가진 돈, 지우기 버튼. 빈 칸을 누르면 새 가게로 시작한다.
+// 시작 화면의 "세이브 고르기" 종이의 내용: 칸마다 며칠째인지와 가진 돈, 지우기 버튼. 빈 칸을 누르면 새 가게로 시작한다. 더 새 게임의 세이브는 흐리게 보이고 눌리지 않는다. 지울 수는 있다.
 // PlaytestView가 만들고 그 화면일 때만 켠다. 가게를 여는 일은 PlaytestRun이, 칸은 ShopSlots가 맡는다.
 public class ShopSlotsView : MonoBehaviour
 {
@@ -13,6 +13,7 @@ public class ShopSlotsView : MonoBehaviour
     private static readonly Vector2 Size = new Vector2(SlotSize.x + Gap + EraseSize.x, RowStep * ShopSlots.Count + ButtonSize.y + Gap);   // 설정 종이보다 넓지 않게: 16:10 화면에서 잘린다
     private static readonly Color SlotTextColor = new Color(0.98f, 0.93f, 0.8f);   // PlaytestSettings의 버튼 글자와 같다
 
+    private readonly Button[] openButtons = new Button[ShopSlots.Count];
     private readonly Text[] emptyTexts = new Text[ShopSlots.Count];
     private readonly CoinText[] savedTexts = new CoinText[ShopSlots.Count];
     private readonly Button[] eraseButtons = new Button[ShopSlots.Count];
@@ -51,7 +52,7 @@ public class ShopSlotsView : MonoBehaviour
         {
             int slot = i;
             float y = Size.y / 2f - SlotSize.y / 2f - RowStep * i;
-            Button open = NewButton(list, new Vector2((SlotSize.x - Size.x) / 2f, y), SlotSize, PlaytestSettings.ButtonColor, () => run.OpenShop(slot));
+            Button open = openButtons[i] = NewButton(list, new Vector2((SlotSize.x - Size.x) / 2f, y), SlotSize, PlaytestSettings.ButtonColor, () => run.OpenShop(slot));
             emptyTexts[i] = open.GetComponentInChildren<Text>();
             savedTexts[i] = CoinText.Create(open.transform, "Saved", new Vector2(0f, 2f), SlotSize - new Vector2(60f, 0f), fontSize, 0.5f, font, SlotTextColor, art);
             eraseButtons[i] = NewButton(list, new Vector2((Size.x - EraseSize.x) / 2f, y), EraseSize, PlaytestSettings.QuitColor, () => AskErase(slot));
@@ -93,6 +94,7 @@ public class ShopSlotsView : MonoBehaviour
         {
             bool saved = ShopSlots.IsSaved(i);
             ShopProgress progress = ShopSlots.FileOf(i).Peek(out bool newer);
+            openButtons[i].interactable = !newer;
             eraseButtons[i].gameObject.SetActive(saved);
             eraseButtons[i].GetComponentInChildren<Text>(true).text = GameText.Get("button.erase");
             savedTexts[i].gameObject.SetActive(progress != null);
