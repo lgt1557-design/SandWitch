@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가게 확장, 가구, 직원 시안</title>
+<style>
+:root{--ink:#2b1c12;--sub:#6d5644;--paper:#f6ecd8;--card:#fffaf0;--line:#c9ae8b;--red:#b4443c;--wood:#9a6237;--ok:#4f7a3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:1280px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:28px;line-height:1.25;margin:0 0 4px}h2{font-size:20px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:72ch}.sub{color:var(--sub);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;min-height:40px}
+button:hover{border-color:var(--wood)}button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--wood);border-color:var(--ink);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
+.tabs{border-bottom:3px solid var(--wood);margin:16px 0 20px;gap:6px}.tabs button{border-radius:8px 8px 0 0;border-bottom:0;padding:8px 18px}
+.views{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.views,.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}figcaption{font-size:14px;color:var(--sub);margin-top:4px}
+canvas{width:100%;display:block;background:#000;border-radius:6px;touch-action:none}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:16px 0}
+dt{font-size:13px;color:var(--sub)}dd{margin:0;font-size:18px;font-variant-numeric:tabular-nums}
+ul{margin:0 0 12px;padding-left:20px}
+.list{display:flex;flex-direction:column;gap:8px}.list button{text-align:left;display:grid;grid-template-columns:1fr auto;gap:0 12px}
+.list small{grid-column:1/-1;font-size:14px}.list button[aria-pressed=false] small{color:var(--sub)}
+.note{border-top:2px solid var(--line);padding-top:12px;margin-top:16px}
+.warn{color:var(--red)}.good{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.hire{background:#e9d3a8;border:4px solid #6b4326;border-radius:12px;padding:14px 18px;box-shadow:inset 0 0 0 2px #f8e9c8}
+.hh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #6b4326;margin-bottom:10px}.hh h2{font-size:24px}
+.hv{margin:4px 0 10px}.two2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}@media(max-width:860px){.two2{grid-template-columns:minmax(0,1fr)}}
+.cd{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 8px;min-height:104px}
+.cd svg{width:84px;height:84px;background:#dcc9a2;border-radius:6px}.cd b{font-size:18px}.cd .st{display:grid;grid-template-columns:3.6em auto 1fr;gap:0 8px;font-size:14px;align-items:center}
+.cd .dots{letter-spacing:2px;color:var(--wood)}.cd .act{display:grid;gap:4px;text-align:center;font-size:14px}.cd.no{border-style:dashed;background:none;color:var(--sub);display:flex;justify-content:center;text-align:center}
+.cd .bad{border-color:var(--red);color:var(--red)}#hMsg{margin:4px 0 0;min-height:1.6em}.role{font-size:15px;margin:8px 0 4px}
+@media(max-width:480px){.cd{grid-template-columns:60px minmax(0,1fr)}.cd svg{width:60px;height:60px}.cd .act{grid-column:1/-1;grid-auto-flow:column;align-items:center}}
+.faces{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.faces svg{width:100%;max-height:260px;background:#cdbd9d;border-radius:6px}.faces h3{margin:6px 0 0;font-size:17px}.faces p{font-size:14px;margin:0}
+#cList button:disabled{opacity:.6;cursor:default}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>가게 확장, 가구, 직원 시안</h1>
+<p class="sub">2026-12-30. <b>1번과 2번 탭이 정한 방식</b>이고, 3번과 4번 탭은 고르기 전의 비교다. 값과 능력치는 [제안]이다. 설명은 <b>Docs/가게확장과_직원_제안.md</b>에 있다. 그림은 게임의 좌표와 카메라(기울기 55도, 화각 35도)로 그린 상자 모형이라 자리와 크기만 맞고, 그림체는 게임과 다르다. 돈은 어림 계산이다.</p>
+<div class="row tabs" role="tablist" id="tabs"></div>
+
+<section id="s3" hidden>
+  <p>목수에게서 사고, 자고 일어나면 가게가 바뀐다. 위아래 키로 고르고 Space로 산다. 눌러도 된다.</p>
+  <div class="two"><div><figure><canvas id="ccam" width="1280" height="720"></canvas><figcaption id="cCap"></figcaption></figure><div class="row" style="margin-top:12px"><button type="button" id="cDay"></button><button type="button" id="cAll">다 산 모습 보기</button><button type="button" id="cRst">처음부터</button></div><p id="cMsg" class="sub" aria-live="polite"></p></div>
+  <div><h2 id="cHead"></h2><div class="list" id="cList"></div></div></div>
+  <div class="note"><h2>목수의 모습: 비버로 정함</h2><p class="sub">생김새만 보는 어림 그림이다. 다른 이웃처럼 3D 모형으로 만든다.</p><div class="faces" id="faces"></div></div>
+  <div class="note"><h2>마을에서의 자리</h2><figure><canvas id="town" width="1200" height="520"></canvas><figcaption>위에서 본 광장. 붉은 테두리가 새로 놓을 목공대와 직원을 뽑는 알림판이다. 둘 다 이웃이 걷는 길과 1.4m 넘게 떨어져 있다</figcaption></figure></div>
+</section>
+
+<section id="s0">
+  <div class="row" id="plans"></div><p id="planText"></p>
+  <div class="row" id="stages"></div>
+  <div class="views"><div><figure><canvas id="cam" width="1280" height="720"></canvas><figcaption>게임 카메라로 본 앞쪽</figcaption></figure>
+  <dl id="facts"></dl><div class="note" id="art"></div></div>
+  <figure><canvas id="top" width="760" height="940"></canvas><figcaption>위에서 본 배치. 위쪽이 부엌과 마녀의 방, 아래쪽이 문. 눈금 한 칸은 1m</figcaption></figure></div>
+</section>
+
+<section id="s1" hidden>
+  <div class="row" id="fmodes"></div><p id="fText"></p>
+  <div class="two"><figure><canvas id="fur" width="860" height="720"></canvas><figcaption id="furCap"></figcaption></figure><div id="fSide"></div></div>
+</section>
+
+<section id="s2" hidden>
+  <p>마을의 알림판 앞에서 E를 누르면 열린다. 가게를 닫은 동안에만 뽑고 내보낸다. 새 지원자는 아침마다 바뀐다.</p>
+  <div class="row" id="hStage"></div>
+  <div class="hire"><div class="hh"><h2>직원 채용</h2><span id="hMoney"></span></div>
+    <div class="row tabs hv" id="hView"></div><p class="sub" id="hSub"></p><div id="hNow"></div><div id="hPool"></div>
+    <p id="hMsg" aria-live="polite"></p></div>
+  <div class="row" style="margin-top:12px"><button type="button" id="hDay">장사하고 자기</button></div>
+  <div class="note"><h2>조리 직원은 누구에게 도움이 되나</h2><p>직원은 마녀가 만들고 있는 것 말고, 아무도 맡지 않은 가장 오래된 주문을 만든다. 탁자 6개, 5분 영업, 서빙 직원이 하나 있을 때의 하루 매출이다(어림, 임금을 빼기 전).</p>
+  <div class="scroll"><table><tr><th>마녀의 손</th><th>조리 직원 없음</th><th>보통 하나 (18초)</th><th>가장 좋은 둘 (14초)</th></tr><tr><td>샌드위치 하나에 4초</td><td>44실버</td><td>43</td><td>44</td></tr><tr><td>6초</td><td>40</td><td>36</td><td>37</td></tr><tr><td>9초</td><td>28</td><td>33</td><td>34</td></tr><tr><td>12초</td><td>13</td><td>29</td><td>32</td></tr><tr><td>가게를 비움</td><td>0</td><td>12</td><td>32</td></tr></table></div></div>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+// ---------- 가게의 치수 (2026-12-30 메인 폴더의 Lunch.unity에서 읽은 월드 좌표, m) ----------
+const ROW1=-19.9, ROW2=-23.3, C1=-17.2, C2=-14.2, C3=-11.2, REAR=-14;
+const BAR={x0:-18.2,x1:-9.2,z0:-17.09,z1:-15.7};
+const T=(x,z)=>({x,z});
+const now=[T(C1,ROW1),T(C2,ROW1),T(C3,ROW1),T(C1,ROW2),T(C2,ROW2),T(C3,ROW2)];
+const PLANS=[
+ {name:'가: 벽이 물러난다',text:'앞쪽 홀이 좁은 채로 시작해서 벽이 두 번 물러난다. 부엌과 마녀의 방은 처음부터 지금 그대로라 카메라와 손질대, 침대를 건드리지 않는다.',tag:'추천',
+  st:[{x0:-20.4,x1:-7.6,z0:-22.4,doors:[-18.7,-9.3],tables:[T(C1,ROW1),T(C2,ROW1)],empty:[T(C3,ROW1)],old:1,g:'2명 → 3명',b:'12칸',p:'처음',m:'13 → 17실버'},
+      {x0:-20.4,x1:-7.6,z0:-24.3,doors:[-18.7,-9.3],tables:[T(C1,ROW1),T(C2,ROW1),T(C3,ROW1)],empty:[T(-15.7,ROW2),T(-12.7,ROW2)],g:'3명 → 5명',b:'12칸',p:'40실버',m:'17 → 26실버'},
+      {x0:-22,x1:-6,z0:-24.3,doors:[-19.7,-8.3],tables:now,g:'6명',b:'12칸',p:'90실버',m:'29실버, 토끼가 있으면 40실버'}],
+  art:['벽 두 벌과 문 앞 테두리 두 벌. 벽을 짓는 코드(<code>split.py</code>)와 문의 코드에 숫자만 바꿔 넣고 다시 뽑는다','바닥은 새로 만들지 않는다. 벽 밖을 검은 판으로 덮는다','낡은 모습: 벽과 바닥의 색을 바꾸고, 덧댄 판자, 금, 거미줄 조각 셋만 새로 만든다']},
+ {name:'나: 막아 둔 곳을 치운다',text:'건물은 처음부터 지금 크기다. 쓰지 못하는 자리에 상자 더미와 부서진 탁자가 쌓여 있고, 돈을 내면 치워진다. 벽을 새로 뽑지 않지만 좁은 느낌은 약하다.',
+  st:[{x0:-22,x1:-6,z0:-24.3,doors:[-19.7,-8.3],tables:[T(C1,ROW1),T(C2,ROW1)],empty:[T(C3,ROW1)],junk:[T(C1,ROW2),T(C2,ROW2),T(C3,ROW2)],old:1,g:'2명 → 3명',b:'12칸',p:'처음',m:'13 → 17실버'},
+      {x0:-22,x1:-6,z0:-24.3,doors:[-19.7,-8.3],tables:[T(C1,ROW1),T(C2,ROW1),T(C3,ROW1),T(C1,ROW2)],empty:[T(C2,ROW2)],junk:[T(C3,ROW2)],g:'4명 → 5명',b:'12칸',p:'40실버',m:'21 → 26실버'},
+      {x0:-22,x1:-6,z0:-24.3,doors:[-19.7,-8.3],tables:now,g:'6명',b:'12칸',p:'90실버',m:'29실버, 토끼가 있으면 40실버'}],
+  art:['상자 더미와 부서진 탁자 두세 가지를 새로 만든다. 장작 선반 같은 쓰지 않는 소품도 섞어 쓴다','낡은 모습은 가와 같다','벽, 문, 바닥은 그대로']},
+ {name:'다: 탁자와 낡음만',text:'가게의 크기는 끝까지 같다. 빈 바닥에 탁자가 늘고 벽과 바닥이 깨끗해진다. 만들 것이 가장 적지만 "가게를 넓혔다"는 느낌이 없다.',
+  st:[{x0:-22,x1:-6,z0:-24.3,doors:[-19.7,-8.3],tables:[T(C1,ROW1),T(C2,ROW1)],empty:[T(C3,ROW1)],old:1,g:'2명 → 3명',b:'12칸',p:'처음',m:'13 → 17실버'},
+      {x0:-22,x1:-6,z0:-24.3,doors:[-19.7,-8.3],tables:now.slice(0,5),g:'5명',b:'12칸',p:'탁자마다 15실버',m:'26실버'},
+      {x0:-22,x1:-6,z0:-24.3,doors:[-19.7,-8.3],tables:now,g:'6명',b:'12칸',p:'20실버',m:'29실버, 토끼가 있으면 40실버'}],
+  art:['낡은 모습의 색과 조각 셋만','벽, 문, 바닥은 그대로']}];
+const NAMES=['낡은 가게','고친 가게','지금 크기'];
+
+// ---------- 그리기 ----------
+const COL={ink:'#1c130e',floor:'#c99b63',floorLine:'#8d6238',oldFloor:'#8f7b62',oldLine:'#5b4a39',plaster:'#d9cba8',oldPlaster:'#a39880',tim:'#93603a',oldTim:'#6f5542',wood:'#a8602f',bench:'#96542a',rug:'#bf4b41',rugLine:'#f0cf8c'};
+const S55=Math.sin(55*Math.PI/180),C55=Math.cos(55*Math.PI/180),F=.5/Math.tan(17.5*Math.PI/180);
+function camera(cv){const H=cv.height,W=cv.width;return (x,y,z)=>{const X=x+14,Y=y-15,Z=z+30.2,d=-Y*S55+Z*C55;return [W/2+X/d*F*H,H/2-(Y*C55+Z*S55)/d*F*H]}}
+function plane(cv,x0,zTop,s){return (x,y,z)=>[(x-x0)*s,(zTop-z)*s]}
+function poly(c,P,pts,fill,stroke=COL.ink,w=1.5){c.beginPath();pts.forEach((p,i)=>{const q=P(...p);i?c.lineTo(...q):c.moveTo(...q)});c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}}
+function shade(h,k){const n=parseInt(h.slice(1),16);return 'rgb('+[n>>16,n>>8&255,n&255].map(v=>Math.min(255,Math.round(v*k))).join()+')'}
+function box(c,P,flat,x0,x1,y0,y1,z0,z1,col,side=col){
+  if(!flat){
+    if(x0>-14)poly(c,P,[[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]],shade(side,.72));
+    if(x1<-14)poly(c,P,[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],shade(side,.72));
+    poly(c,P,[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],shade(side,.86));
+  }
+  poly(c,P,[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],col);
+}
+function floor(c,P,x0,x1,z0,z1,old){
+  poly(c,P,[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],old?COL.oldFloor:COL.floor,null);
+  c.strokeStyle=old?COL.oldLine:COL.floorLine;c.lineWidth=1;c.beginPath();
+  for(let z=z0,i=0;z<z1;z+=.45,i++){c.moveTo(...P(x0,0,z));c.lineTo(...P(x1,0,z));const e=Math.min(z+.45,z1);for(let x=x0+(i*1.7)%3;x<x1;x+=3){c.moveTo(...P(x,0,z));c.lineTo(...P(x,0,e))}}
+  c.stroke();
+}
+function hall(c,P,flat,s){   // 앞쪽 홀 하나. 뒤에서 앞으로 그린다
+  floor(c,P,-22,-6,REAR,-4,s.oldRear);
+  const pl=s.old?COL.oldPlaster:COL.plaster,tm=s.old?COL.oldTim:COL.tim;
+  const wallX=(x,z0,z1,p,t)=>{box(c,P,flat,x-.18,x+.18,0,1.4,z0,z1,t,p)};
+  const wallZ=(z,x0,x1,p,t)=>{box(c,P,flat,x0,x1,0,1.4,z-.18,z+.18,t,p);if(!flat)for(let x=x0+1.4;x<x1-.3;x+=1.6)poly(c,P,[[x,0,z-.18],[x+.18,0,z-.18],[x+.18,1.3,z-.18],[x,1.3,z-.18]],t,null)};
+  wallZ(-4,-22,-6,COL.plaster,COL.tim);wallX(-22,REAR,-4,COL.plaster,COL.tim);wallX(-6,REAR,-4,COL.plaster,COL.tim);
+  box(c,P,flat,-9,-6.7,0,.6,-6.6,-4.2,'#48548a');box(c,P,flat,-9,-6.7,.6,.75,-4.9,-4.3,'#f3efe4');
+  wallX(-12,-11.4,-4,COL.plaster,COL.tim);
+  box(c,P,flat,-12.97,-12.23,0,.95,-8.57,-6.83,'#7fae4e',COL.wood);box(c,P,flat,-12.97,-12.23,0,.95,-10.77,-9.03,'#d98a86',COL.wood);
+  floor(c,P,s.x0,s.x1,s.z0,REAR,s.old);
+  if(s.old){for(const [x,z,w] of [[-19.3,-18.6,1.5],[-12.9,-21.7,1.8],[-9.9,-18.2,1.3]])poly(c,P,[[x,0,z],[x+w,0,z],[x+w,0,z+.45],[x,0,z+.45]],'#c3a375');for(const [x,z] of [[-16.2,-18.2],[-10.6,-21.4]])poly(c,P,[[x,0,z],[x+1,0,z+.05],[x+.9,0,z+.4],[x+.1,0,z+.34]],'#2c2119')}
+  wallZ(REAR,-22,-16.95,pl,tm);wallZ(REAR,-14.35,-6,pl,tm);
+  wallX(s.x0,s.z0-.18,REAR-.18,pl,tm);wallX(s.x1,s.z0-.18,REAR-.18,pl,tm);
+  if(s.old&&!flat){c.strokeStyle='#4c4335';c.lineWidth=2;for(const x of [-20.2,-11.5,-8.3]){c.beginPath();[[0,1.15],[.18,.9],[.05,.7],[.3,.4]].forEach(([a,y],i)=>{const q=P(x+a,y,REAR-.19);i?c.lineTo(...q):c.moveTo(...q)});c.stroke()}}
+  for(const d of s.doors){floor(c,P,d-.9,d+.9,s.z0-1.1,s.z0,s.old);const r=s.old?'#8d5a50':COL.rug,rl=s.z0>-24?1.4:2;poly(c,P,[[d-.7,0,s.z0-1],[d+.7,0,s.z0-1],[d+.7,0,s.z0+rl],[d-.7,0,s.z0+rl]],r);poly(c,P,[[d-.58,0,s.z0-.88],[d+.58,0,s.z0-.88],[d+.58,0,s.z0+rl-.12],[d-.58,0,s.z0+rl-.12]],null,COL.rugLine,2)}
+  bar(c,P,flat,s);
+}
+function bar(c,P,flat,s){
+  box(c,P,flat,BAR.x0,BAR.x1,0,1.1,BAR.z0,BAR.z1,'#d8a765',COL.wood);
+  const n=4;
+  for(let i=0;i<3;i++)box(c,P,flat,-18+i*.95,-17.2+i*.95,1.1,1.25,-16.6,-15.85,'#e09a45');
+  const m=['#e58d86','#efb23f','#f3d873','#c96a55'],v=['#7fae4e','#d9543f','#b48ac0','#5f9a49'];
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++)box(c,P,flat,-15.05+i*.7,-14.45+i*.7,1.1,1.16,-16.7+j*.33,-16.42+j*.33,i<n?(j%2?m[i]:v[i]):'#8b6b48');
+  for(let i=0;i<3;i++)box(c,P,flat,-11.8+i*.6,-11.45+i*.6,1.1,1.2,-16.75,-16.4,'#efd9a4');
+  box(c,P,flat,-9.68,-9.32,1.1,1.5,-16.84,-16.48,'#e8c65a','#b9cfd6');   // 팁 항아리
+}
+function table(c,P,flat,t,o={}){
+  const w=o.col||COL.wood;
+  if(!flat||!o.ghost){box(c,P,flat,t.x-.78,t.x+.78,.3,.42,t.z+.42,t.z+.78,shade2(w));box(c,P,flat,t.x-.8,t.x+.8,.6,.75,t.z-.4,t.z+.4,o.cloth||w,w);box(c,P,flat,t.x-.78,t.x+.78,.3,.42,t.z-.78,t.z-.42,shade2(w));const [x,y]=P(t.x+.5,.8,t.z+.1);c.fillStyle='#ffd777';c.beginPath();c.arc(x,y,4,0,7);c.fill();c.strokeStyle=COL.ink;c.lineWidth=1;c.stroke()}
+}
+const shade2=()=>COL.bench;
+function empty(c,P,t){c.setLineDash([7,5]);poly(c,P,[[t.x-.85,0,t.z-.85],[t.x+.85,0,t.z-.85],[t.x+.85,0,t.z+.85],[t.x-.85,0,t.z+.85]],'rgba(255,245,220,.25)','#fff3d6',2.5);c.setLineDash([]);const [x,y]=P(t.x,0,t.z);c.fillStyle='#fff3d6';c.font='bold 26px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('+',x,y)}
+function junk(c,P,flat,t){box(c,P,flat,t.x-.2,t.x+.8,0,.9,t.z,t.z+.8,'#8d7350','#7b6243');box(c,P,flat,t.x-.9,t.x-.1,0,.6,t.z-.4,t.z+.4,'#a08258','#86693f');box(c,P,flat,t.x+.05,t.x+.8,0,.45,t.z-.8,t.z-.15,'#7e6748','#6b5539')}
+function who(c,P,flat,x,z,k,opt={}){   // 사람과 동물. 키 1.56m
+  const [fx,fy]=P(x,0,z),[hx,hy]=flat?[fx,fy]:P(x,1.56,z),h=flat?34:Math.max(20,fy-hy),r=h*.3;
+  c.save();c.translate(fx,flat?fy+h*.35:fy);c.lineWidth=1.8;c.strokeStyle=COL.ink;
+  const st=opt.col||{witch:['#2e2b33','#f3d27a','#f8ddc6'],hare:['#f4efe6','#f4efe6','#f4efe6'],turtle:['#5f9a55','#9cc786','#9cc786'],farmer:['#4d8a72','#c8803f','#f1c9a5'],lady:['#b65a52','#f1ead9','#f3cfb0'],old:['#6b7390','#d8d5cc','#f0ccb0']}[k];
+  c.fillStyle='rgba(28,19,14,.3)';c.beginPath();c.ellipse(0,0,r*1.05,r*.4,0,0,7);c.fill();
+  c.fillStyle=st[0];c.beginPath();c.ellipse(0,-h*.24,r*.72,h*.25,0,0,7);c.fill();c.stroke();
+  if(k==='turtle'){c.fillStyle=opt.shell||'#8a6a3c';c.beginPath();c.ellipse(0,-h*.27,r*.5,h*.17,0,0,7);c.fill();c.stroke()}
+  if(k==='hare'){c.fillStyle=st[0];for(const s of[-1,1]){c.beginPath();c.ellipse(s*r*.4,-h*1.02,r*.2,r*.62,s*.15,0,7);c.fill();c.stroke()}}
+  c.fillStyle=st[1];c.beginPath();c.arc(0,-h*.66,r,0,7);c.fill();c.stroke();
+  c.fillStyle=st[2];c.beginPath();c.arc(0,-h*.6,r*.78,0,7);c.fill();
+  c.fillStyle=COL.ink;for(const s of[-1,1]){c.beginPath();c.arc(s*r*.32,-h*.6,Math.max(1.3,r*.1),0,7);c.fill()}
+  if(k==='witch'){c.fillStyle='#2e2b33';c.beginPath();c.ellipse(0,-h*.84,r*1.35,r*.3,0,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(-r*.7,-h*.86);c.lineTo(r*.25,-h*1.28);c.lineTo(r*.7,-h*.86);c.closePath();c.fill();c.stroke();c.fillStyle=COL.rug;c.fillRect(-r*.68,-h*.93,r*1.32,r*.2)}
+  if(opt.food){c.fillStyle='#efc06a';c.beginPath();c.roundRect(-r*.5,-h*.4,r,r*.5,3);c.fill();c.stroke()}
+  c.restore();
+}
+function rim(c,P,flat,s){const d=s.doors.slice().sort((a,b)=>a-b),t=s.old?COL.oldTim:COL.tim;[[s.x0-.18,d[0]-.9],[d[0]+.9,d[1]-.9],[d[1]+.9,s.x1+.18]].forEach(([a,b])=>box(c,P,flat,a,b,0,.35,s.z0-.15,s.z0+.15,t))}
+const FOLK=['farmer','lady','old','lady','farmer','old'];
+function draw(cv,P,flat,s,extra){
+  const c=cv.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height);
+  hall(c,P,flat,s);
+  const L=[{z:-15.1,f:()=>who(c,P,flat,-13.7,-15.1,'witch')}];
+  (s.tables||[]).forEach((t,i)=>{L.push({z:t.z,f:()=>table(c,P,flat,t,t)});if(!s.noGuests)L.push({z:t.z+.6,f:()=>who(c,P,flat,t.x,t.z+.75,FOLK[i%6])})});
+  (s.empty||[]).forEach(t=>L.push({z:t.z,f:()=>empty(c,P,t)}));(s.junk||[]).forEach(t=>L.push({z:t.z,f:()=>junk(c,P,flat,t)}));
+  (extra||[]).forEach(e=>L.push({z:e.z,f:()=>e.f(c,P,flat)}));
+  if(!flat)L.push({z:-16.4,f:()=>bar(c,P,flat,s)});   // 마녀보다 바가 앞이다
+  L.sort((a,b)=>b.z-a.z).forEach(o=>o.f());rim(c,P,flat,s);
+  return c;
+}
+function press(host,labels,i,on){host.replaceChildren(...labels.map((l,k)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute(host.id==='tabs'?'aria-selected':'aria-pressed',k===i);if(host.id==='tabs')b.setAttribute('role','tab');b.onclick=()=>on(k);return b}))}
+
+// ---------- 1. 단계 ----------
+let plan=0,stage=0;
+function showStage(){
+  const p=PLANS[plan],s=p.st[stage];
+  press($('plans'),PLANS.map(q=>q.name+(q.tag?' ('+q.tag+')':'')),plan,k=>{plan=k;showStage()});
+  press($('stages'),NAMES.map((n,i)=>(i+1)+'단계 '+n),stage,k=>{stage=k;showStage()});
+  $('planText').textContent=p.text;
+  draw($('cam'),camera($('cam')),false,s);
+  const cv=$('top'),P=plane(cv,-23.5,-3.2,40),c=draw(cv,P,true,s);
+  c.strokeStyle='rgba(255,255,255,.13)';c.lineWidth=1;c.beginPath();for(let x=-23;x<-4;x++){c.moveTo(...P(x,0,0));c.lineTo((x+23.5)*40,940)}for(let z=-4;z>-27;z--){c.moveTo(0,(-3.2-z)*40);c.lineTo(760,(-3.2-z)*40)}c.stroke();
+  c.font='bold 18px "Malgun Gothic",sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#fff6e0';c.fillStyle=COL.ink;
+  for(const [t,x,z] of [['부엌',-17.5,-8.5],['마녀의 방',-9.2,-9.5],['조리대',-13.7,-17.6]]){c.strokeText(t,...P(x,0,z));c.fillText(t,...P(x,0,z))}
+  c.fillStyle='#fff';c.fillText('홀 '+(s.x1-s.x0).toFixed(1)+'m × '+(REAR-s.z0).toFixed(1)+'m',380,930);
+  const n=(s.tables.length)+(s.empty&&s.empty.length?' → '+(s.tables.length+s.empty.length):'')+'개';
+  $('facts').innerHTML=[['탁자',n],['한 번에 있는 손님',s.g],['조리대 통 (고기, 야채 각각)',s.b],['벽과 바닥',s.old?'낡음 (20실버에 고침)':'깨끗함'],['이 단계의 값',s.p],['하루에 버는 돈 (어림)',s.m]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('art').innerHTML='<h2>이 안에서 새로 만들 아트</h2><ul>'+p.art.map(a=>`<li>${a}</li>`).join('')+'</ul><p class="sub">점선은 탁자를 사서 놓을 수 있는 빈자리다. 버는 돈은 하루 10분 가운데 5분을 열고 샌드위치 하나를 6초에 만들 때의 매출이고, 재료값(매출의 4분의 1쯤)은 빼지 않았다.</p>';
+}
+
+// ---------- 2. 가구 ----------
+const FM=['시안 1: 정해진 자리에 고르기 (추천)','시안 2: 자유 배치','시안 3: 업그레이드만'];
+const FT=['가게를 닫은 동안 번호가 붙은 자리를 누르고, 놓을 것을 고른다. 자리가 정해져 있어 길이 막히지 않는다.','탁자를 끌어서 옮겨 본다. 손님이 문에서 자리까지 못 가면 빨갛게 된다. 이런 검사와 길 찾기를 게임에도 새로 만들어야 한다.','목록에서 다음 등급을 산다. 자리는 고르지 않고 모양과 효과만 바뀐다.'];
+const ITEMS={
+ 탁자:[['지금 탁자','처음부터','효과 없음'],['천 깐 탁자','18실버','이 탁자 손님의 팁 +10%p'],['꽃무늬 천 탁자','35실버','이 탁자 손님의 팁 +20%p']],
+ 벽:[['비워 두기','',''],['그림 액자','8실버','장식'],['벽시계','15실버','장식'],['말린 꽃','8실버','장식']],
+ 구석:[['비워 두기','',''],['화분','10실버','장식'],['책장','20실버','장식'],['난로','60실버','손님 모두의 인내심 +8초']],
+ 바:[['비워 두기','',''],['보온 덮개','40실버','마르타가 판다. 만들어 둔 샌드위치의 팁이 절반 빠르기로 준다'],['음악 상자','45실버','마르타가 판다. 손님 모두의 인내심 +5초']]};
+const SLOTS=[...now.map((t,i)=>({k:'탁자',n:'탁자 '+(i+1),x:t.x,z:t.z})),{k:'벽',n:'왼쪽 벽',x:-21.6,z:-18.9},{k:'벽',n:'오른쪽 벽',x:-6.4,z:-18.9},{k:'구석',n:'왼쪽 구석',x:-20.9,z:-15.2},{k:'구석',n:'오른쪽 구석',x:-7.1,z:-15.2},{k:'바',n:'바 위',x:-16.6,z:-16.72}];
+const chosen=SLOTS.map(()=>0);let fmode=0,slot=1,free=now.map(t=>({...t})),drag=-1;
+const S3=PLANS[0].st[2],fcv=$('fur'),FP=plane(fcv,-22.6,-13.2,50.6);
+function drawFixed(){
+  const s={...S3,noGuests:1,tables:now.map((t,i)=>({...t,cloth:[null,'#d9e3ec','#e9b6bd'][chosen[i]]}))};
+  const ex=SLOTS.slice(6).map((q,j)=>({z:q.z,f:(c,P)=>{const v=chosen[j+6];if(!v)return;const col={벽:['#7d9cb8','#c9a24a','#b97aa0'],구석:['#5f9a49','#8a5a9b','#b4443c'],바:['#c9c4b8','#d2b36a']}[q.k][v-1];box(c,P,true,q.x-.35,q.x+.35,0,1,q.z-.35,q.z+.35,col)}}));
+  const c=draw(fcv,FP,true,s,ex);
+  SLOTS.forEach((q,i)=>{const [x,y]=FP(q.x,0,q.z);c.beginPath();c.arc(x,y+(q.k==='탁자'?0:26),15,0,7);c.fillStyle=i===slot?COL.rug:'#fffaf0';c.fill();c.strokeStyle=COL.ink;c.lineWidth=2;c.stroke();c.fillStyle=i===slot?'#fff':COL.ink;c.font='bold 16px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,x,y+(q.k==='탁자'?0:26))});
+}
+function paths(){   // 문에서 탁자 옆까지 걸어갈 수 있나. 0.25m 격자, 몸의 반지름 0.5m
+  const G=.25,X0=-21.75,Z0=-24.25,W=Math.round(15.5/G)+1,H=Math.round(10/G)+1,R=.5,bad=(x,z)=>x<-21.8+R||x>-6.2-R||z>REAR-.2-R||z<-24.3||(x>BAR.x0-R&&x<BAR.x1+R&&z>BAR.z0-R)||free.some(t=>Math.abs(x-t.x)<.8+R&&Math.abs(z-t.z)<.78+R);
+  const id=(x,z)=>Math.round((z-Z0)/G)*W+Math.round((x-X0)/G),pos=i=>[X0+(i%W)*G,Z0+Math.floor(i/W)*G],from=new Int32Array(W*H).fill(-2),Q=[];
+  for(const z of[-24.25,-23.75]){const i=id(-19.75,z);if(!bad(...pos(i))){from[i]=-1;Q.push(i);break}}
+  for(let q=0;q<Q.length;q++){const i=Q[q],a=i%W;for(const [d,ok] of[[1,a<W-1],[-1,a>0],[W,1],[-W,1]]){const j=i+d;if(!ok||j<0||j>=W*H||from[j]!==-2||bad(...pos(j)))continue;from[j]=i;Q.push(j)}}
+  return free.map((t,k)=>{const hit=free.some((u,m)=>m!==k&&Math.abs(u.x-t.x)<1.6&&Math.abs(u.z-t.z)<1.56);
+    for(const s of[-1,1])for(const dz of[.5,.25,.75]){const x=t.x+s*1.5,z=t.z+dz;if(x<-21.7||x>-6.3||z>-14.3)continue;let i=id(x,z);if(hit||from[i]===-2||i<0)continue;const L=[];while(i>=0){L.push(pos(i));i=from[i]}return L}return null});
+}
+function drawFree(){
+  const c=draw(fcv,FP,true,{...S3,noGuests:1,tables:free});const R=paths();
+  R.forEach((L,i)=>{const t=free[i];if(L){c.beginPath();L.forEach(([x,z],k)=>{const q=FP(x,0,z);k?c.lineTo(...q):c.moveTo(...q)});c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=3;c.setLineDash([3,7]);c.stroke();c.setLineDash([])}else poly(c,FP,[[t.x-.9,0,t.z-.9],[t.x+.9,0,t.z-.9],[t.x+.9,0,t.z+.9],[t.x-.9,0,t.z+.9]],'rgba(200,30,20,.5)','#ff5a48',4)});
+  const n=R.filter(r=>!r).length,m=$('freeMsg');if(m){m.className=n?'warn':'good';m.textContent=n?`손님이 갈 수 없는 탁자가 ${n}개다. 이대로는 저장할 수 없다.`:'모든 탁자에 손님이 걸어갈 수 있다.'}
+}
+function showFur(){
+  press($('fmodes'),FM,fmode,k=>{fmode=k;showFur()});$('fText').textContent=FT[fmode];const side=$('fSide');fcv.style.cursor=fmode===2?'default':'pointer';
+  if(fmode===0){
+    $('furCap').textContent='번호를 눌러 자리를 고른다. 색이 바뀐 것이 놓은 물건이다';drawFixed();const q=SLOTS[slot];
+    side.innerHTML=`<h2>${slot+1}. ${q.n}</h2><div class="list" id="items"></div><div class="note"><h2>지금 놓은 것</h2><ul id="sum"></ul></div>`;
+    $('items').append(...ITEMS[q.k].map(([n,p,e],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',chosen[slot]===i);b.innerHTML=`<span>${n}</span><span>${p}</span>${e?`<small>${e}</small>`:''}`;b.onclick=()=>{chosen[slot]=i;showFur()};return b}));
+    const on=SLOTS.map((s,i)=>chosen[i]?`<li>${s.n}: ${ITEMS[s.k][chosen[i]][0]}${ITEMS[s.k][chosen[i]][2]?' ('+ITEMS[s.k][chosen[i]][2]+')':''}</li>`:'').join('');$('sum').innerHTML=on||'<li>아직 없다</li>';
+  }else if(fmode===1){
+    $('furCap').textContent='탁자를 끌어 옮긴다. 점선은 왼쪽 문에서 오는 손님의 길';
+    side.innerHTML='<h2>막아 보기</h2><p id="freeMsg" aria-live="polite"></p><div class="row"><button type="button" id="blk">길이 막히는 예</button><button type="button" id="rst">처음으로</button></div><div class="note"><h2>게임에 새로 필요한 것</h2><ul><li>끌기, 돌리기, 격자에 맞추기, 놓을 수 있는지 보여 주기</li><li>길 찾기. 지금 손님은 손으로 찍어 둔 점을 따라 걷는다</li><li>길이 막혔는지, 탁자끼리 겹쳤는지의 검사</li><li>가구가 손님과 말풍선을 가리지 않게 하는 규칙</li></ul></div>';
+    $('blk').onclick=()=>{free=[T(-20.8,-21.6),T(-19.2,-20),T(-17.5,-20),T(-14.2,-19.9),T(-17.6,-23.3),T(-11.2,-23.3)];drawFree()};$('rst').onclick=()=>{free=now.map(t=>({...t}));drawFree()};drawFree();
+  }else{
+    $('furCap').textContent='자리는 지금과 같다';draw(fcv,FP,true,S3);
+    side.innerHTML='<h2>가게 고치기</h2><div class="scroll"><table><tr><th>무엇</th><th>지금</th><th>다음</th></tr><tr><td>탁자</td><td>2개</td><td>3개, 12실버</td></tr><tr><td>벽과 바닥</td><td>낡음</td><td>고침, 20실버</td></tr><tr><td>탁자보</td><td>없음</td><td>팁 +10%p, 60실버</td></tr><tr><td>칼</td><td>덩어리에 4초</td><td>3초, 30실버</td></tr></table></div><p class="note">만들기는 가장 쉽고 고장도 적다. 대신 "내가 꾸민 가게"라는 느낌은 거의 없다.</p>';
+  }
+}
+function at(e,cv){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*cv.width/50.6-22.6,-13.2-(e.clientY-r.top)/r.height*cv.height/50.6]}
+fcv.addEventListener('pointerdown',e=>{const [x,z]=at(e,fcv);
+  if(fmode===0){let b=-1,d=1.3;SLOTS.forEach((q,i)=>{const k=Math.hypot(q.x-x,q.z-z-(q.k==='탁자'?0:.5));if(k<d){d=k;b=i}});if(b>=0){slot=b;showFur()}}
+  if(fmode===1){drag=free.findIndex(t=>Math.abs(t.x-x)<.9&&Math.abs(t.z-z)<.9);if(drag>=0)fcv.setPointerCapture(e.pointerId)}});
+fcv.addEventListener('pointermove',e=>{if(drag<0||fmode!==1)return;const [x,z]=at(e,fcv),g=v=>Math.round(v*4)/4;free[drag]={x:Math.max(-20.9,Math.min(-7.1,g(x))),z:Math.max(-23.4,Math.min(-18,g(z)))};drawFree()});
+for(const n of['pointerup','pointercancel'])fcv.addEventListener(n,()=>drag=-1);
+
+// ---------- 정한 방식: 목수 상점과 고용 ----------
+const START={money:12,day:1,fix:0,stage:0,tables:2,cloth:0,pic:0,stove:0,plant:0,knife:0};
+let own={...START},next={...START},pickRow=0,cMsg='';
+const CAP=[3,5,6],DAY=[13,17,21,26,29];
+const SHOP=[
+  {n:'벽과 바닥 고치기',k:'fix',max:1,p:[10],e:'금 간 벽과 부서진 판자가 깨끗해진다'},
+  {n:'가게 넓히기',k:'stage',max:2,p:[25,45],e:o=>['앞쪽 벽이 물러난다. 탁자 자리 5개, 서빙과 조리 직원을 하나씩 뽑을 수 있다','양옆 벽이 물러난다. 탁자 자리 6개, 직원을 둘씩 뽑을 수 있다'][o.stage]||'가장 큰 가게',no:o=>o.fix?'':'벽과 바닥을 먼저 고쳐야 한다'},
+  {n:'탁자',k:'tables',max:6,p:[0,0,8,10,10,12],e:o=>o.tables>5?'자리가 모두 찼다':`지금 ${o.tables}개. 사면 ${o.tables+1}번 자리에 놓인다`,no:o=>o.tables<CAP[o.stage]?'':'자리가 없다. 가게를 먼저 넓혀야 한다'},
+  {n:'탁자 업그레이드',k:'cloth',max:2,p:[20,40],e:o=>['천 깐 탁자. 모든 탁자가 함께 바뀌고 팁 +10%p','꽃무늬 천. 팁 +20%p'][o.cloth]||'가장 좋은 탁자'},
+  {n:'벽 장식',k:'pic',max:2,p:[5,8],e:o=>['왼쪽 벽에 그림 액자','오른쪽 벽에 벽시계'][o.pic]||'벽 자리가 찼다'},
+  {n:'난로',k:'stove',max:2,p:[25,35],e:o=>['왼쪽 구석. 손님 모두의 인내심 +5초','큰 난로로 바꾼다. 인내심 +8초'][o.stove]||'가장 좋은 난로',no:o=>o.stage===2?'':'지금은 구석이 통로라 놓을 수 없다. 가장 큰 가게부터'},
+  {n:'좋은 칼',k:'knife',max:1,p:[15],e:'덩어리 하나를 써는 4초가 3초가 된다'}];
+const ccv=$('ccam');
+function shopScene(o,t){
+  const b=PLANS[0].st[o.stage],seat=o.stage===2?now:o.stage===1?[...PLANS[0].st[0].tables,...PLANS[0].st[0].empty,...PLANS[0].st[1].empty]:[...PLANS[0].st[0].tables,...PLANS[0].st[0].empty];
+  const cl=[null,'#d9e3ec','#e9b6bd'][o.cloth],s={...b,b:'12칸',old:!o.fix,tables:seat.slice(0,o.tables).map(q=>({...q,cloth:cl})),empty:seat.slice(o.tables)},ex=[];
+  const put=(on,x,z,w,h,col)=>on&&ex.push({z:z+.5,f:(c,P,f)=>box(c,P,f,x-w/2,x+w/2,h[0],h[1],z-.4,z+.4,col)});
+  put(o.pic>0,s.x0+.25,-18.6,.14,[.5,1.25],'#c9a24a');put(o.pic>1,s.x1-.25,-18.6,.14,[.5,1.25],'#7d9cb8');
+  put(o.stove,s.x0+.95,-15.1,o.stove>1?1.1:.8,[0,o.stove>1?1.15:.9],'#7a4038');
+  let nh=0,nt=0;
+  for(const w of staff){const op={col:w.hue.slice(0,3),shell:w.hue[3]};
+    if(w.role){const x=-10.6+1.5*nt++;ex.push({z:-15.05,f:(c,P,fl)=>who(c,P,fl,x,-14.95,'turtle',op)});continue}
+    const X=nh?-15.7:-12.7,L=[[-9.9,-18.2],[X,-18.2],[X,-21.4]],u=(t+1.3*nh++)%4,m=u<2?u:4-u,i=m<1?0:1,f=m-i,x=L[i][0]+(L[i+1][0]-L[i][0])*f,z=L[i][1]+(L[i+1][1]-L[i][1])*f;ex.push({z,f:(c,P,fl)=>who(c,P,fl,x,z,'hare',{...op,food:u<2})})}
+  draw(ccv,camera(ccv),false,s,ex);
+}
+function buy(i){
+  const it=SHOP[i],v=next[it.k];pickRow=i;
+  const no=v>=it.max?'더 살 것이 없다.':it.no&&it.no(own)?it.no(own)+'.':next.money<it.p[v]?`돈이 ${it.p[v]-next.money}실버 모자란다.`:'';
+  if(no)cMsg=no;else{next.money-=it.p[v];next[it.k]++;cMsg=`${it.n}을(를) 샀다. 자고 일어나면 바뀐다.`;cMsg=cMsg.replace(/(.)을\(를\)/,(m,ch)=>ch+((ch.charCodeAt(0)-0xac00)%28?'을':'를'))}
+  showShop(true);
+}
+function showShop(keep){
+  $('cHead').textContent=`가진 돈 ${next.money}실버`;$('cCap').textContent=`${own.day}일째 아침. ${NAMES[own.stage]}, 탁자 ${own.tables}개`;
+  $('cList').replaceChildren(...SHOP.map((it,i)=>{const v=next[it.k],end=v>=it.max,no=!end&&it.no?it.no(own):'',b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',i===pickRow);b.innerHTML=`<span>${it.n}${it.max>1&&it.k!=='tables'&&v?' '+v+'단계':''}</span><span>${end?'다 샀음':no?'아직':it.p[v]+'실버'}</span><small>${no||(typeof it.e==='function'?it.e(next):it.e)}</small>`;b.onclick=()=>buy(i);return b}));
+  const gain=dayGain(),wage=wages();
+  $('cDay').textContent=`장사하고 자기 (+${gain}실버${wage?', 임금 -'+wage:''})`;$('cDay').onclick=()=>{newDay();cMsg='아침이 되었다. 어제 산 것이 놓여 있다.';showShop()};
+  $('cMsg').textContent=cMsg||'버는 돈은 어림이고 재료값은 빼지 않았다.';
+  if(keep)$('cList').children[pickRow].focus();shopScene(own,0);
+}
+$('cList').addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const n=SHOP.length;pickRow=(pickRow+d+n)%n;showShop(true)});
+$('cAll').onclick=()=>{own={...own,fix:1,stage:2,tables:6,cloth:2,pic:2,stove:2,knife:1};next={...own};staff=[person(0,3),person(0,3),person(1,3),person(1,3)];fill();cMsg='끝까지 키운 가게다.';showShop()};
+$('cRst').onclick=()=>{own={...START};next={...START};staff=[];fill();pickRow=0;cMsg='';showShop()};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop(n){if(!$('s3').hidden&&staff.length&&!still)shopScene(own,n/1000);requestAnimationFrame(loop)})(0);
+
+// ---------- 직원 채용창 ----------
+const NAME=[['콩이','보리','토토','솜이','당근','모찌','밤톨','깡총'],['단단','느루','이끼','바위','연두','묵이','구름','조약']];
+const HUE=[[['#f4efe6','#f4efe6','#fffaf0'],['#c99464','#c99464','#f6e6cf'],['#b9b0a5','#b9b0a5','#e6dfd5'],['#8a6a54','#8a6a54','#d9c0a6']],[['#5f9a55','#9cc786','#9cc786','#4d6b4a'],['#c2a94a','#dcc870','#dcc870','#8a5a3c'],['#5b8f8a','#93c4bb','#93c4bb','#3f5f73'],['#8f9a55','#c3cd8c','#c3cd8c','#6b5a3c']]];
+const ROLE=['서빙','조리'],RUN=[8,6.5,5.5,4.5,3.5],COOK=[24,21,18,16,14],KIND=[0,5,10,15,20],HIT=[80,85,90,94,98];
+let staff=[],pool=[],firing=null,hMsg='',hView=0;
+const any=a=>a[Math.floor(Math.random()*a.length)];
+function person(role,lv){const used=[...staff,...pool].map(p=>p.name),lo=lv>1?2:1,hi=lv>1?5:3,star=()=>lo+Math.floor(Math.random()*(hi-lo+1)),a=star(),b=star(),pay=Math.round((a+b)/2);return {role,a,b,pay,fee:pay*4,name:any(NAME[role].filter(n=>!used.includes(n))),hue:any(HUE[role])}}
+function fill(){pool=[];for(const role of[0,0,1,1])pool.push(person(role,own.stage))}
+const wages=()=>staff.reduce((s,p)=>s+p.pay,0);
+function dayGain(){const sv=staff.filter(p=>!p.role);return DAY[own.tables-2]+(sv.length?Math.round(own.tables*(1+.28*Math.max(...sv.map(p=>p.a)))):0)}
+function newDay(){const m=next.money+dayGain()-wages();own={...next,money:m,day:own.day+1};next={...own};firing=null;fill()}
+function head(p){const [a,b,c,d]=p.hue;return face(p.role?`<ellipse cx="100" cy="176" rx="74" ry="42" fill="${d}"/><path d="M60 156l24 40M140 156l-24 40" fill="none"/><circle cx="100" cy="98" r="58" fill="${b}"/><circle cx="80" cy="94" r="7" fill="#1c130e"/><circle cx="120" cy="94" r="7" fill="#1c130e"/><path d="M86 122q14 9 28 0" fill="none"/>`:`<ellipse cx="72" cy="50" rx="15" ry="46" fill="${a}"/><ellipse cx="128" cy="50" rx="15" ry="46" fill="${a}"/><ellipse cx="72" cy="54" rx="6" ry="30" fill="#e8b5a5" stroke="none"/><ellipse cx="128" cy="54" rx="6" ry="30" fill="#e8b5a5" stroke="none"/><path d="M52 214q8-44 48-44t48 44z" fill="${a}"/><circle cx="100" cy="122" r="58" fill="${a}"/><ellipse cx="100" cy="146" rx="30" ry="20" fill="${c}" stroke="none"/><circle cx="78" cy="118" r="7" fill="#1c130e"/><circle cx="122" cy="118" r="7" fill="#1c130e"/><path d="M95 136h10l-5 6zM88 150q12 8 24 0" fill="#d98a86"/>`)}
+const dots=n=>'●'.repeat(n)+'○'.repeat(5-n);
+function card(p,mine){
+  const d=document.createElement('div');d.className='cd';
+  const rows=p.role?[['빠르기',p.a,`하나에 ${COOK[p.a-1]}초`],['정확함',p.b,`${HIT[p.b-1]}% 맞힘`]]:[['빠르기',p.a,`한 번에 ${RUN[p.a-1]}초`],['친절함',p.b,`팁 +${KIND[p.b-1]}%p`]];
+  d.innerHTML=head(p)+`<div><b>${p.name}</b>${rows.map(([n,v,t])=>`<div class="st"><span>${n}</span><span class="dots" aria-label="다섯 가운데 ${v}">${dots(v)}</span><span>${t}</span></div>`).join('')}<div class="st" style="display:block">일당 ${p.pay}실버</div></div><div class="act"></div>`;
+  const A=d.querySelector('.act'),B=(t,f,c)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(c)b.className=c;A.append(b);return b};
+  if(mine){if(firing===p){B('내보낸다',()=>{staff=staff.filter(q=>q!==p);firing=null;hMsg=`${p.name}을(를) 내보냈다.`;showHire()},'bad');B('그만둔다',()=>{firing=null;hMsg='';showHire()})}else B('해고',()=>{firing=p;hMsg=`${p.name}을(를) 내보낼까? 계약금은 돌려받지 못한다.`;showHire()})}
+  else{A.innerHTML=`<span>계약금 ${p.fee}실버</span>`;B('고용',()=>{const room=own.stage-staff.filter(q=>q.role===p.role).length;hMsg=room<1?(own.stage?`${ROLE[p.role]} 직원의 자리가 없다.`:'가게를 한 번 넓혀야 직원을 둘 수 있다.'):next.money<p.fee?`돈이 ${p.fee-next.money}실버 모자란다.`:'';if(!hMsg){next.money-=p.fee;pool=pool.filter(q=>q!==p);staff.push(p);hMsg=`${p.name}을(를) 고용했다. 다음에 문을 열면 바로 일한다.`}showHire()})}
+  return d;
+}
+function hole(t){const d=document.createElement('div');d.className='cd no';d.textContent=t;return d}
+function group(host,make){host.replaceChildren();for(const role of[0,1]){const h=document.createElement('div');h.className='role';h.textContent=ROLE[role]+' 직원';const g=document.createElement('div');g.className='two2';g.append(...make(role));host.append(h,g)}}
+function showHire(){
+  hMsg=hMsg.replace(/(.)을\(를\)/,(m,ch)=>ch+((ch.charCodeAt(0)-0xac00)%28?'을':'를'));
+  press($('hStage'),['1단계 가게','2단계 가게','3단계 가게'],own.stage,k=>{own.stage=next.stage=k;own.tables=next.tables=CAP[k];own.money=next.money=Math.max(next.money,60);for(const role of[0,1])staff=[...staff.filter(p=>p.role!==role),...staff.filter(p=>p.role===role).slice(0,k)];fill();firing=null;hMsg='시안에서만 되는 단계 바꾸기다.';showHire()});
+  $('hMoney').textContent=`가진 돈 ${next.money}실버`;press($('hView'),[`일하는 직원 ${staff.length}`,`오늘의 지원자 ${pool.length}`],hView,k=>{hView=k;firing=null;hMsg='';showHire()});
+  $('hNow').hidden=hView!==0;$('hPool').hidden=hView!==1;$('hSub').textContent=hView?`${own.day}일째의 지원자. 내일 아침에 바뀐다.`:`문을 연 날마다 일당 ${wages()}실버가 나간다.`;
+  group($('hNow'),role=>{const L=staff.filter(p=>p.role===role),o=L.map(p=>card(p,1));for(let i=L.length;i<2;i++)o.push(hole(i<own.stage?'빈자리':`가게를 ${i<1?'한':'두'} 번 넓히면 열리는 자리`));return o});
+  group($('hPool'),role=>{const L=pool.filter(p=>p.role===role),o=L.map(p=>card(p));for(let i=L.length;i<2;i++)o.push(hole('고용했다. 내일 새 지원자가 온다'));return o});
+  $('hMsg').textContent=hMsg;$('hDay').textContent=`장사하고 자기 (+${dayGain()}실버, 임금 -${wages()})`;
+}
+$('hDay').onclick=()=>{newDay();hMsg='아침이 되었다. 지원자가 새로 왔다.';showHire()};
+fill();
+
+function face(body){return '<svg viewBox="0 0 200 220" role="img" stroke="#1c130e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'+body+'</svg>'}
+const boots='<ellipse cx="78" cy="205" rx="18" ry="10" fill="#4a2e20"/><ellipse cx="122" cy="205" rx="18" ry="10" fill="#4a2e20"/>',
+ hammer='<path d="M150 178V136" stroke="#1c130e" stroke-width="10"/><path d="M150 177V137" stroke="#c9924c" stroke-width="5"/><rect x="134" y="122" width="32" height="16" rx="3" fill="#7f8a94"/>',
+ eyes='<circle cx="80" cy="92" r="5" fill="#1c130e"/><circle cx="120" cy="92" r="5" fill="#1c130e"/>',
+ apron='<path d="M78 138h44l6 48H72z" fill="#a8602f"/><path d="M86 160h28v14H86z" fill="#c07a42"/>',
+ pencil='<path d="M140 62l22-16 5 7-22 15z" fill="#f0c24b"/>';
+const FACES=[
+ ['A. 비버 목수 (정함)','나무를 갉는 앞니와 납작한 꼬리라 한눈에 목수다. 지금 이웃 넷이 모두 사람이라 "동물과 사람이 함께 사는 마을"도 보여 준다. 머리와 꼬리를 새로 만든다.',
+  '<path d="M150 178c30-6 44 4 42 18s-34 14-56 4z" fill="#6b4630"/>'+boots+'<path d="M58 140q42-24 84 0l8 54q-50 14-100 0z" fill="#9a6440"/>'+apron+'<circle cx="56" cy="50" r="13" fill="#7d4f33"/><circle cx="144" cy="50" r="13" fill="#7d4f33"/><ellipse cx="100" cy="88" rx="56" ry="50" fill="#9a6440"/>'+eyes+'<ellipse cx="100" cy="112" rx="27" ry="18" fill="#dcb68c"/><path d="M92 122h8v16h-8zM100 122h8v16h-8z" fill="#fff8e6"/><ellipse cx="100" cy="102" rx="9" ry="6" fill="#2b1c12"/>'+pencil+hammer],
+ ['B. 젊은 목수','두건과 귀에 꽂은 연필, 밝은 얼굴. 지금 이웃의 몸을 그대로 써서 가장 빨리 만든다. 대신 릴리, 피프와 느낌이 비슷하다.',
+  boots+'<path d="M60 140q40-22 80 0l8 54q-48 12-96 0z" fill="#5f86a8"/>'+apron+'<circle cx="100" cy="88" r="50" fill="#e3ad82"/><path d="M50 86q0-52 50-52t50 52q-50-26-100 0z" fill="#d06a3a"/><path d="M148 72l24 6-12 14z" fill="#d06a3a"/><path d="M54 90q-6 22 2 34M146 90q6 22-2 34" stroke="#5b3421" stroke-width="10" fill="none"/>'+eyes+'<path d="M86 114q14 12 28 0" fill="none"/>'+pencil+hammer],
+ ['C. 할머니 목수','흰 머리에 돋보기, 튼튼한 멜빵바지. 솜씨 좋은 어른이라는 느낌이 난다. 할아버지 손님과 섞여 보일 수 있다.',
+  boots+'<path d="M60 140q40-22 80 0l8 54q-48 12-96 0z" fill="#b65a52"/><path d="M74 146h52l8 46H66z" fill="#56698c"/><circle cx="100" cy="28" r="17" fill="#e9e5da"/><circle cx="100" cy="88" r="50" fill="#f0c9a6"/><path d="M50 88q2-50 50-50t50 50q-22-26-50-26t-50 26z" fill="#e9e5da"/>'+eyes+'<circle cx="80" cy="92" r="14" fill="none"/><circle cx="120" cy="92" r="14" fill="none"/><path d="M94 92h12M88 118q12 8 24 0" fill="none"/>'+pencil+hammer]];
+$('faces').innerHTML=FACES.map(([n,t,b])=>`<div>${face(b)}<h3>${n}</h3><p>${t}</p></div>`).join('');
+(function town(){
+  const cv=$('town'),c=cv.getContext('2d'),X=x=>(x+15)*40,Z=z=>(6.8-z)*40;c.fillStyle='#86a84c';c.fillRect(0,0,1200,520);c.fillStyle='#d2bd98';c.fillRect(X(-13),Z(5.6),26*40,11.4*40);
+  const B=(n,x0,x1,z0,z1,col,hi)=>{c.fillStyle=col;c.fillRect(X(x0),Z(z1),(x1-x0)*40,(z1-z0)*40);c.strokeStyle=hi?'#b4443c':'#1c130e';c.lineWidth=hi?6:2;c.strokeRect(X(x0),Z(z1),(x1-x0)*40,(z1-z0)*40);c.fillStyle='#1c130e';c.font='bold 17px "Malgun Gothic",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#fff6e0';c.strokeText(n,X((x0+x1)/2),Z((z0+z1)/2));c.fillText(n,X((x0+x1)/2),Z((z0+z1)/2))};
+  B('우리 가게',-8.65,.25,4.56,6.7,'#d9a765');B('집',-15,-9.96,5.56,6.7,'#c98d62');B('집',10.96,15,5.56,6.7,'#c98d62');B('야채',.7,4.9,3.46,5.57,'#7fae4e');B('고기',5.3,9.7,3.66,5.95,'#d98a86');
+  B('우물',-.8,1.6,-1.8,.6,'#8fc3c4');B('브루노',-11.1,-8.4,-2.78,-1.75,'#8a8f94');B('릴리',5.84,8.44,-3.53,-2.27,'#e79ab0');B('마르타',7.68,9.72,-.02,1.12,'#9a7bb5');B('목공대',10.6,12.8,-3.7,-2.7,'#c9924c',true);B('알림판',-6.9,-5.1,-5,-4.4,'#e9d3a8',true);
+  c.fillStyle='#b4443c';c.beginPath();c.arc(X(11.7),Z(-2),11,0,7);c.fill();c.strokeStyle='#1c130e';c.lineWidth=2;c.stroke();c.fillStyle='#1c130e';c.fillText('목수',X(11.7),Z(-1.4));
+})();
+
+// ---------- 탭 ----------
+const ORDER=[3,2,0,1];
+function tab(i){press($('tabs'),['1. 목수 상점','2. 직원 채용창','3. 가게 단계 비교','4. 가구 놓기 비교'],i,tab);ORDER.forEach((k,j)=>$('s'+k).hidden=j!==i);[showShop,showHire,showStage,showFur][i]()}
+tab(+location.hash.slice(1)||0);
+</script></body></html>
