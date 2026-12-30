@@ -6,16 +6,16 @@ import rooms as rm
 from rooms import SPLIT, DIV, BACKW, L_, R_, DOOR, PLASTER, FRAME, BOARD, seg, post
 HEIGHT, THICK, TOPW = 1.4, .2, .36                 # 윗판까지의 높이, 회벽 두께, 윗판 너비
 GAP = (-16.95, -14.35)                             # 앞에서 부엌으로 가는 길 (x)
-LAMPS, LAMP_H = (GAP[0]-.12, -7.73), 2.2           # 건물의 등불이 걸린 기둥 둘의 x와 높이. 시안 C와 같은 자리
-RUNS = ((1, L_, LAMPS[0]), (1, GAP[1]+.12, LAMPS[1]), (1, LAMPS[1], R_), (0, DOOR+.12, BACKW))      # (가로인가, 시작, 끝). 끝은 기둥 속에 묻는다
+POSTS = (GAP[0]-.12, -7.73, GAP[1]+.12)           # 앞줄 기둥 셋의 x. 모두 같은 높이다 (등불은 게임에서 꺼져 있어 높은 기둥이 필요 없다)
+RUNS = ((1, L_, POSTS[0]), (1, POSTS[2], POSTS[1]), (1, POSTS[1], R_), (0, DOOR+.12, BACKW))      # (가로인가, 시작, 끝). 끝은 기둥 속에 묻는다
 def build(b, h=HEIGHT):
     w = h-.08                                      # 회벽의 높이. 그 위가 판
     for s, a, c in RUNS:
         seg(b, s, a, c, THICK, 0, w, PLASTER, 1, 0); seg(b, s, a, c, .26, 0, .16, FRAME, .85); seg(b, s, a, c, TOPW, w, .08, BOARD, .92)
         n = max(1, round((c-a)/1.35))
         for i in range(1, n): q = a+(c-a)*i/n; seg(b, s, q-.07, q+.07, .25, .16, w-.16, FRAME, .88)
-    for x in LAMPS: post(b, x, SPLIT, LAMP_H)
-    post(b, GAP[1]+.12, SPLIT, h+.12); post(b, DIV, DOOR+.12, h+.12)
+    for x in POSTS: post(b, x, SPLIT, h+.12)
+    post(b, DIV, DOOR+.12, h+.12)
 def make(h=HEIGHT): return rm.make(lambda b, r: build(b, h))
 def boxes(h=HEIGHT):      # 막아야 할 상자: 이름, 가운데(x, y, z), 크기(x, y, z). 윗판의 너비로 잡는다
     out = []

@@ -12,8 +12,8 @@ def game(f, x, z, turn=0, skip=(), y=0):      # Env/Shop의 파일을 그대로 
         o.matrix_world = Matrix.Translation(U(x, y, z)) @ Matrix.Rotation(math.radians(-turn), 4, 'Z') @ o.matrix_world
 def person(who, x, z, t=0):
     r, m = guest(who, act='Idle', frame=1, color=1, face='Happy', w=.0115); r.location = U(x, .02, z); r.rotation_euler = (0, 0, math.radians(t+180)); r.scale = r.scale*1.5
-def shop():
-    game('Env_Shop', -14, -18.3, skip=('Wall_Front', 'Signs', 'Wall_Mid', 'Pickup')); game('Prop_ShopEntry', -14, -18.3)
+def shop(lamps=True):
+    game('Env_Shop', -14, -18.3, skip=('Wall_Front', 'Signs', 'Wall_Mid', 'Pickup')+(() if lamps else ('Lamps',))); game('Prop_ShopEntry', -14, -18.3)
     game('Prop_Bar', -13.7, -16.31); game('Prop_BreadShelf', -21.37, -15, 90)
     for x in (-16.8, -13.8, -10.8): game('Prop_GuestTable', x, -20.6)
 import rooms as rm
@@ -39,7 +39,7 @@ if JOB[0] == '방':
 if JOB[0] == '높이':      # 확정한 배치에서 칸막이의 높이를 견준다. '게임'은 뽑아 둔 파일을 읽는다. 가린 비율은 카메라에서 점마다 선을 쏘아 잰다
     import split as sp; from mathutils.bvhtree import BVHTree
     NEAR = sp.SPLIT+sp.TOPW/2+.5+.08      # 주인공(반지름 0.5, 틈 0.08)이 앞줄에 가장 가까이 설 수 있는 z
-    k = JOB[1]; H = sp.HEIGHT if k == '게임' else float(k); shop(); b = sp.make(H); wall = BVHTree.FromPolygons([Vector(v) for v in b.v], b.f)
+    k = JOB[1]; H = sp.HEIGHT if k == '게임' else float(k); shop(lamps=False); b = sp.make(H); wall = BVHTree.FromPolygons([Vector(v) for v in b.v], b.f)
     if k == '게임': game('Prop_BackSplit', 0, 0)
     else: put(b, '칸막이'+k, 0, 0, 2048, vg.WOOD, line=.0105)
     def pts(old):
