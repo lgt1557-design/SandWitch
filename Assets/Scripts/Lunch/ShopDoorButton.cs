@@ -35,7 +35,7 @@ public class ShopDoorButton : MonoBehaviour
 
     private bool CanPress => !run.HandsBusy && (run.IsPreparing || run.IsDoorOpen && Time.time >= closableAt);
     // Tab은 Q 옆이다. 재료 키를 치는 동안 잘못 눌러 하루 영업이 끝나지 않게 듣지 않는다. 마우스로는 언제든 된다.
-    private bool HearsTab => !board.IsHere && !(run.AtCounter && run.IsOpen);
+    private bool HearsTab => board.Here == null && !(run.AtCounter && run.IsOpen);
 
     private void Awake()
     {
@@ -68,7 +68,7 @@ public class ShopDoorButton : MonoBehaviour
     private void LateUpdate()
     {
         box.gameObject.SetActive(run.IsPreparing || run.IsOpen);   // 정산 뒤에는 오늘 다시 열 수 없다
-        aside = Mathf.MoveTowards(aside, board.IsHere || run.AtCounter ? 1f : 0f, Time.deltaTime / asideSeconds);
+        aside = Mathf.MoveTowards(aside, board.Here != null || run.AtCounter ? 1f : 0f, Time.deltaTime / asideSeconds);
         box.anchoredPosition = position + Vector2.right * asideDistance * (1f - (1f - aside) * (1f - aside));
         button.interactable = CanPress;
         button.image.color = run.IsPreparing ? openColor : run.IsDoorOpen ? closeColor : closingColor;

@@ -100,7 +100,7 @@ public class StockDeskView : MonoBehaviour
 
     private void Start()
     {
-        foreach (StockDesk desk in new StockDesk[] { board, market })
+        foreach (StockDesk desk in board.Group.Concat(market.Group))
         {
             desk.Accepted += OnAccepted;
             desk.Refused += OnRefused;
@@ -109,10 +109,8 @@ public class StockDeskView : MonoBehaviour
 
     private void OnDestroy()
     {
-        foreach (StockDesk desk in new StockDesk[] { board, market })
+        foreach (StockDesk desk in board.Group.Concat(market.Group))
         {
-            if (desk == null)
-                continue;
             desk.Accepted -= OnAccepted;
             desk.Refused -= OnRefused;
         }
@@ -122,7 +120,7 @@ public class StockDeskView : MonoBehaviour
 
     private void LateUpdate()
     {
-        StockDesk here = board.IsHere ? board : market.IsHere ? market : (StockDesk)null;
+        StockDesk here = board.Here != null ? board.Here : market.Here;
         if (here != null)
             shown = here;
         slid = Mathf.MoveTowards(slid, here != null ? 1f : 0f, Time.deltaTime / slideSeconds);
@@ -132,11 +130,12 @@ public class StockDeskView : MonoBehaviour
         if (slid > 0f)
             Refresh();
 
-        gauge.gameObject.SetActive(board.Current != null);
-        if (board.Current != null)
+        CuttingBoard cutter = board.Group.OfType<CuttingBoard>().FirstOrDefault(desk => desk.Current != null);
+        gauge.gameObject.SetActive(cutter != null);
+        if (cutter != null)
         {
             gauge.position = (Vector2)view.WorldToScreenPoint(player.position + Vector3.up * gaugeHeight);
-            gaugeFill.rectTransform.sizeDelta = new Vector2(gaugeSize.x * board.Progress, gaugeSize.y);
+            gaugeFill.rectTransform.sizeDelta = new Vector2(gaugeSize.x * cutter.Progress, gaugeSize.y);
         }
         hint.text = !view.enabled ? ""   // 마을에 나가 있다. 아래쪽은 대화창이 쓴다
             : bed.IsHere ? GameText.Get(bed.Hint)
@@ -145,18 +144,20 @@ public class StockDeskView : MonoBehaviour
 
     private void Refresh()
     {
-        bool cutting = shown == board;
+        var desk = shown as CuttingBoard;   // 상점이면 null
+        bool cutting = desk != null;
+        IngredientData current = cutting ? desk.Current : null;
         title.text = GameText.Get(cutting ? "prep.title" : "prep.market");
         zoneName.text = ZoneName(shown.Zone);
         money.Show(day.Progress.Money, GameText.Get("shop.receipt.money") + "  {0}");
-        state.text = !cutting || board.Current == null ? ""
-            : GameText.Get("prep.slicing", GameText.Name(board.Current.DisplayName))
-              + (board.Waiting.Count > 0 ? "\n" + GameText.Get("prep.next", board.Waiting.Count) : "");
+        state.text = current == null ? ""
+            : GameText.Get("prep.slicing", GameText.Name(current.DisplayName))
+              + (desk.Waiting.Count > 0 ? "\n" + GameText.Get("prep.next", desk.Waiting.Count) : "");
         if (Time.time >= messageUntil)
             message.text = "";
         howTo.text = GameText.Get(cutting ? "prep.slice" : "prep.buy");
         howToAll.text = cutting ? GameText.Get("prep.slice_all") : "";
-        flip.text = GameText.Get("prep.flip", ZoneName(shown.Zone == ZoneType.Meat ? ZoneType.Vegetable : ZoneType.Meat));
+        flip.text = !shown.CanFlip ? "" : GameText.Get("prep.flip", ZoneName(shown.Zone == ZoneType.Meat ? ZoneType.Vegetable : ZoneType.Meat));
 
         IReadOnlyList<IngredientData> items = shown.Items;
         for (int i = 0; i < cells.Count; i++)
@@ -177,7 +178,7 @@ public class StockDeskView : MonoBehaviour
             cell.Slices.rectTransform.anchoredPosition = cutting ? Vector2.zero : Vector2.up * priceHeight;
             cell.PriceTag.gameObject.SetActive(!cutting);
             cell.Price.Show(market.PriceOf(item));
-            cell.Edge.color = item == board.Current ? nowColor : board.IsLow(item) ? lowColor : inkColor;
+            cell.Edge.color = item == current ? nowColor : board.IsLow(item) ? lowColor : inkColor;
         }
     }
 

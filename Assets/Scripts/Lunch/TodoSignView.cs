@@ -111,11 +111,12 @@ public class TodoSignView : MonoBehaviour
     // item이 null이면 썰 수 있는 아무 재료나 알려 준다
     private void PointToBoard(IngredientData item)
     {
-        if (board.Current != null)
+        if (run.HandsBusy)   // 써는 중이다
             return;
-        if (!board.IsHere)
+        StockDesk desk = board.For(other => item == null ? HasChunk(other) : other == item);
+        if (!desk.IsHere)
         {
-            Vector3 at = board.transform.position + Vector3.up * 1.6f;
+            Vector3 at = desk.transform.position + Vector3.up * 1.6f;
             if (item == null)
                 Put(InWorld(at), Side.Above, "todo.sign.board");
             else
@@ -123,8 +124,8 @@ public class TodoSignView : MonoBehaviour
             return;
         }
         if (item == null)
-            item = board.Items.Where(HasChunk).OrderBy(board.Stock.SlicesOf).FirstOrDefault();
-        PointToKey(board, item, "todo.sign.slice");
+            item = desk.Items.Where(HasChunk).OrderBy(desk.Stock.SlicesOf).FirstOrDefault();
+        PointToKey(desk, item, "todo.sign.slice");
     }
 
     private bool HasChunk(IngredientData item) => board.Stock.ChunksOf(item) > 0;
@@ -175,14 +176,15 @@ public class TodoSignView : MonoBehaviour
     {
         IngredientData item = todo.ToFill;
         bool bought = HasChunk(item);
+        StockDesk shop = market.For(other => other == item);
         if (trip.IsOut)
         {
             if (bought)
                 PointToShop();
-            else if (market.IsHere)
-                PointToKey(market, item, "todo.sign.buy");
+            else if (shop.IsHere)
+                PointToKey(shop, item, "todo.sign.buy");
             else
-                Put(InWorld(market.transform.position + Vector3.up * 2.6f), Side.Above, "todo.sign.market");
+                Put(InWorld(shop.transform.position + Vector3.up * 2.6f), Side.Above, "todo.sign.market");
         }
         else if (bought)
             PointToBoard(item);
