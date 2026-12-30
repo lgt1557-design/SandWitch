@@ -4212,9 +4212,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PatienceView
   run: {fileID: 1868614933}
+  ticket: {fileID: 1536196257}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
-  position: {x: 16, y: 510}
-  size: {x: 350, y: 22}
+  thickness: 22
   edge: 4
   faceSize: 46
   edgeColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
@@ -12692,10 +12692,10 @@ MonoBehaviour:
   shiftColor: {r: 1, g: 0.85, b: 0.3, a: 1}
   pileFrom: 6
   paperWidth: 460
-  topMargin: 56
+  topMargin: 12
   leftX: -226
   rightLimit: 222
-  fitInto: {x: 446, y: 370}
+  fitInto: {x: 446, y: 414}
   iconSize: 56
   nameWidth: 150
   titleSize: 38

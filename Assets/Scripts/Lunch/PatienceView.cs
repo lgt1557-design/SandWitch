@@ -1,16 +1,16 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 맨 앞 손님의 인내심 막대. 왼쪽 판의 주문서와 샌드위치 사이에 있어서, 주문을 읽는 눈이 다른 데로 가지 않는다. 보여 주기만 한다.
+// 지금 주문의 인내심 막대. 영수증 종이의 맨 아래 줄이라 종이와 함께 걸리고 움직인다. 주문은 늘 맨 앞 손님의 것이다. 보여 주기만 한다.
 public class PatienceView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
+    [SerializeField] private TicketView ticket;
     [SerializeField] private UiArt art;
 
     [Header("모양")]
-    [Tooltip("막대의 한가운데 (판의 가운데가 0)")]
-    [SerializeField] private Vector2 position = new Vector2(20f, 20f);        // TODO(임시)
-    [SerializeField] private Vector2 size = new Vector2(350f, 22f);           // TODO(임시)
+    [Tooltip("막대의 두께. 길이는 종이의 너비를 따른다")]
+    [SerializeField, Min(1f)] private float thickness = 22f;                  // TODO(임시)
     [SerializeField, Min(0f)] private float edge = 4f;                        // TODO(임시)
     [SerializeField, Min(1f)] private float faceSize = 46f;                   // TODO(임시)
     [SerializeField] private Color edgeColor = new Color(0.24f, 0.157f, 0.078f);
@@ -21,29 +21,44 @@ public class PatienceView : MonoBehaviour
     [SerializeField, Min(0f)] private float beat = 0.18f;                     // TODO(임시)
     [SerializeField, Min(0f)] private float beatsPerSecond = 2.5f;            // TODO(임시)
 
-    private RectTransform bar;
     private Image fill;
     private Image face;
 
-    private void Awake()
+    // 종이는 TicketView가 Awake에서 만든다
+    private void Start()
     {
-        bar = TempUi.CreateImage(transform, "PatienceBar", position, size + Vector2.one * edge * 2f, edgeColor).rectTransform;
-        TempUi.CreateImage(bar, "Empty", Vector2.zero, size, emptyColor);
-        fill = TempUi.CreateImage(bar, "Fill", new Vector2(-size.x / 2f, 0f), size, calmColor);
-        fill.rectTransform.pivot = new Vector2(0f, 0.5f);
-        face = UiArt.NewPicture(bar, "Face", new Vector2(-size.x / 2f - faceSize / 2f, 0f), Vector2.one * faceSize, art.FaceHappy);
-        bar.gameObject.SetActive(false);
+        var row = (RectTransform)new GameObject("Patience", typeof(RectTransform)).transform;
+        row.SetParent(ticket.Paper, false);
+        row.gameObject.AddComponent<LayoutElement>().preferredHeight = faceSize;
+
+        Image bar = TempUi.CreateImage(row, "PatienceBar", Vector2.zero, Vector2.zero, edgeColor);
+        Stretch(bar.rectTransform, faceSize + edge, 0f, (faceSize - thickness) / 2f - edge);
+        RectTransform fillArea = TempUi.CreateImage(bar.transform, "Empty", Vector2.zero, Vector2.zero, emptyColor).rectTransform;
+        Stretch(fillArea, edge, edge, edge);
+        fill = TempUi.CreateImage(fillArea, "Fill", Vector2.zero, Vector2.zero, calmColor);
+        Stretch(fill.rectTransform, 0f, 0f, 0f);
+        face = UiArt.NewPicture(row, "Face", Vector2.zero, Vector2.one * faceSize, art.FaceHappy);
+        face.rectTransform.anchorMin = face.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+        face.rectTransform.anchoredPosition = new Vector2(faceSize / 2f, 0f);
+    }
+
+    // 부모를 가득 채우고 왼쪽, 오른쪽, 위아래를 이만큼 비운다
+    private static void Stretch(RectTransform rect, float left, float right, float upDown)
+    {
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = new Vector2(left, upDown);
+        rect.offsetMax = new Vector2(-right, -upDown);
     }
 
     private void LateUpdate()
     {
         LunchGuest front = run.Guests.Front;
-        bar.gameObject.SetActive(front != null);
         if (front == null)
             return;
 
         bool urgent = front.Patience < run.UrgentPatience;
-        fill.rectTransform.sizeDelta = new Vector2(size.x * front.Patience, size.y);
+        fill.rectTransform.anchorMax = new Vector2(front.Patience, 1f);
         fill.color = urgent ? urgentColor : calmColor;
         face.sprite = urgent ? art.FaceHungry : art.FaceHappy;
         float pulse = urgent ? Mathf.Abs(Mathf.Sin(Time.time * Mathf.PI * beatsPerSecond)) : 0f;
