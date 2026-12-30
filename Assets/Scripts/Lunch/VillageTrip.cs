@@ -50,7 +50,7 @@ public class VillageTrip : MonoBehaviour
         if (day.Progress.Day != lastDay)
         {
             lastDay = day.Progress.Day;
-            WakeAtHome();
+            WakeUp();
         }
         talk.enabled = run.IsWorking && !market.IsHere;   // 정산이 시작되면 하던 대화를 끝낸다. 진열대 앞에서는 E가 재료 키라 말을 걸지 않는다
         if (leaving)
@@ -98,11 +98,9 @@ public class VillageTrip : MonoBehaviour
         player.StandAt(IsOut ? villageDoor : usedDoor);
     }
 
-    // 마을에서 새벽 3시를 넘겼다: 늦잠을 자고 가게에서 깬다
-    private void WakeAtHome()
+    // 새 날이다. 침대에서 잤든 마을에서 새벽 3시를 넘겼든, 화면이 한 번 검어졌다가 조리대 앞에서 깬다
+    private void WakeUp()
     {
-        if (!IsOut && !leaving)
-            return;
         leaving = false;
         DoorHere = null;
         Show(false);   // 마을이 꺼지면서 하던 대화도 끝난다
