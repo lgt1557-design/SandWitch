@@ -1,6 +1,6 @@
 // 써는 동작과 소리. 바꿔 보려면 BEATS(박자: 초), poseOf(몸과 칼), soundOf(소리)를 고친다.
 const SECONDS=4,DESKS={meat:{z:-9.9,n:'고기 손질대'},veg:{z:-7.7,n:'야채 손질대'}},STAND=-13.85,TABLE=-12.6;
-const SAUCE=['HoneyMustard','SweetChilli','Mayo'];
+const POURED=['HoneyMustard','SweetChilli','Mayo','EggMayo'];   // 썰지 않고 담는 것. 에그마요는 고기 자리에 있지만 담는다(2026-12-30 사용자)
 const KO={Ham:'햄',Turkey:'칠면조',Tuna:'참치',American:'아메리칸 치즈',Bacon:'베이컨',Pepperoni:'페퍼로니',Salami:'살라미',Chicken:'닭고기',Cheddar:'체다 치즈',EggMayo:'에그마요',Mozzarella:'모차렐라',RoastBeef:'로스트비프',Lettuce:'양상추',Tomato:'토마토',Onion:'양파',Cucumber:'오이',GreenPepper:'피망',HoneyMustard:'허니머스터드',SweetChilli:'스위트칠리',Olive:'올리브',Pickle:'피클',Mayo:'마요네즈',Jalapeno:'할라피뇨',Avocado:'아보카도'};
 const TINT={Ham:'e88d92',Turkey:'e9cfa8',Tuna:'c98a72',American:'f7b733',Bacon:'b5453a',Pepperoni:'c43c2c',Salami:'a83a3a',Chicken:'e8c08a',Cheddar:'f39a2b',EggMayo:'f5e08a',Mozzarella:'f6efdc',RoastBeef:'9a4a3a',Lettuce:'8fd04a',Tomato:'d8362a',Onion:'e9d6e6',Cucumber:'6fae45',GreenPepper:'3f9a3a',HoneyMustard:'e6a91f',SweetChilli:'d8421f',Olive:'6a7a2c',Pickle:'8a9a35',Mayo:'f8f0d2',Jalapeno:'4f9a30',Avocado:'9cc05a'};
 const rgb=h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255);
@@ -10,7 +10,7 @@ const BEATS={meat:{bar:.8,hits:[.55]},veg:{bar:.8,hits:[.1,.22,.34,.46]},sauce:{
 const soundOf={meat:()=>[['Prep_Key',.72,.75],['Pack_Wrong',.75,.75]],veg:i=>[['Prep_Key',1.3,.36],...(i?[]:[['Forest_Bite_'+(1+Math.floor(Math.random()*3)),1.4,.34]])],sauce:()=>[['Eaten_Sauce',.92,.42]]};
 const START={Forest_Bite_1:.018,Forest_Bite_2:.02,Forest_Bite_3:.021,Eaten_Sauce:.083,Prep_Key:.006,Pack_Wrong:.005};   // 파일의 앞머리에서 소리가 날 때까지(초)
 const SHOWN={view:'near',desk:'meat'};
-const isSauce=i=>SAUCE.includes(i),kindOf=(desk,item)=>isSauce(item)?'sauce':desk;
+const isPoured=i=>POURED.includes(i),kindOf=(desk,item)=>isPoured(item)?'sauce':desk;
 const hitsOf=b=>Array.from({length:Math.round(SECONDS/b.bar)},(_,k)=>b.hits.map((h,i)=>({t:k*b.bar+h,i}))).flat();
 // 4초 동안 날 소리 전부: {t, clip, rate, vol}
 function soundsOf(desk,item){const out=[],kind=kindOf(desk,item),put=(t,l,wobble)=>{for(const[clip,rate,vol]of l)out.push({t,clip,rate:rate*(1+(Math.random()*2-1)*wobble),vol})};
@@ -55,7 +55,7 @@ function figure(desk,item,t,on,done){const table=deskAt(desk),place=all(table,sh
   k.small?(part([0,0,.02],[.045,.05,.17],WOOD),part([0,0,.25],[.018,.09,.32],STEEL)):(part([0,0,.02],[.055,.06,.2],WOOD),part([0,0,.29],[.025,.17,.36],STEEL))}
  thing('Can',[DISH[0],DISH[1]+.02,DISH[2]],[.44,.04,.44],WHITE);thing('Can',[DISH[0],DISH[1]+.038,DISH[2]],[.36,.012,.36],SHADE);
  if(!item)return out;const c=rgb(TINT[item]);
- if(isSauce(item)){const y=TOP[desk],to=[CUT+.04,FOOD];thing('Can',[to[0],y+.05,to[1]],[.3,.1,.3],WHITE);thing('Can',[to[0],y+.045+.06*done,to[1]],[.25,.02,.25],c);
+ if(isPoured(item)){const y=TOP[desk],to=[CUT+.04,FOOD];thing('Can',[to[0],y+.05,to[1]],[.3,.1,.3],WHITE);thing('Can',[to[0],y+.045+.06*done,to[1]],[.25,.02,.25],c);
   const j=p.jar,m=all(place,shift(...j.at),turnX(j.tip));for(const[o,s,k]of[[0,[.17,.22,.17],c],[.14,[.1,.07,.1],WHITE]])out.push({m:'Can',c:k,at:all(m,shift(0,o,0),size(...s))});
   if(j.flow){const q=at(all(shift(STEP[0],0,STEP[1]),shift(...j.at),turnX(j.tip)),[0,.18,0]);thing('Can',[q[0],(q[1]+y+.08)/2,q[2]],[.035,q[1]-y-.08,.035],c)}}
  else slices(desk,t,c,thing);
@@ -81,10 +81,10 @@ const stop=()=>{queue=[];job=null;hush()};
 
 // 화면
 const icon=i=>`<span class="ic i-${i}"></span>`;
-const pad=()=>ITEMS[SHOWN.desk].map((it,i)=>`<button class="k${job&&job.item==it?' now':''}" data-item="${it}" aria-label="${KO[it]} ${isSauce(it)?'담기':'썰기'}" style="--c:${i%4};--r:${Math.floor(i/4)}">${icon(it)}<i>${'QWERASDFZXCV'[i]}</i></button>`).join('');
-function strip(desk){const item=job&&job.desk==desk?job.item:ITEMS[desk][0],b=BEATS[kindOf(desk,item)];return`<div class="strip"><span>${desk=='meat'?'고기':isSauce(item)?'소스':'야채'}</span><div class="lane" data-desk="${desk}">${hitsOf(b).map(h=>`<b class="${desk}" style="left:${h.t/SECONDS*100}%"></b>`).join('')}<u></u></div></div>`}
+const pad=()=>ITEMS[SHOWN.desk].map((it,i)=>`<button class="k${job&&job.item==it?' now':''}" data-item="${it}" aria-label="${KO[it]} ${isPoured(it)?'담기':'썰기'}" style="--c:${i%4};--r:${Math.floor(i/4)}">${icon(it)}<i>${'QWERASDFZXCV'[i]}</i></button>`).join('');
+function strip(desk){const item=job&&job.desk==desk?job.item:ITEMS[desk][0],b=BEATS[kindOf(desk,item)];return`<div class="strip"><span>${isPoured(item)?'담기':desk=='meat'?'고기':'야채'}</span><div class="lane" data-desk="${desk}">${hitsOf(b).map(h=>`<b class="${desk}" style="left:${h.t/SECONDS*100}%"></b>`).join('')}<u></u></div></div>`}
 function paint(){for(const[id,k]of[['#b-view','view'],['#b-desk','desk']])document.querySelectorAll(id+' button').forEach(b=>{const on=b.dataset.v==SHOWN[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- $('#pad').innerHTML=pad();$('#side').innerHTML=`<h4>${SHOWN.desk=='meat'?'고기 손질':'야채 손질'}</h4><div>${job?KO[job.item]+(isSauce(job.item)?' 담는 중':' 써는 중')+(queue.length?`<br>다음 ${queue.length}개`:''):''}</div>`+pad();$('#side').hidden=SHOWN.view!='game';
+ $('#pad').innerHTML=pad();$('#side').innerHTML=`<h4>${SHOWN.desk=='meat'?'고기 손질':'야채 손질'}</h4><div>${job?KO[job.item]+(isPoured(job.item)?' 담는 중':' 써는 중')+(queue.length?`<br>다음 ${queue.length}개`:''):''}</div>`+pad();$('#side').hidden=SHOWN.view!='game';
  $('#beats').innerHTML=strip('meat')+strip('veg');}
 function frame(now){const t=job?(now-job.from)/1000:0,item=job&&job.item,tt=Math.min(SECONDS,Math.max(0,t)),on=item?(job.same?1:ease(t/.18))*(queue[0]&&queue[0].desk==job.desk?1:ease((SECONDS-t)/.14)):0,done=tt/SECONDS;
  const zoom=SHOWN.view=='game'?[1,960,540]:(()=>{const c=project([-13.3,1,DESKS[SHOWN.desk].z],[1,960,540]);return[3.1,c[0],c[1]]})();
