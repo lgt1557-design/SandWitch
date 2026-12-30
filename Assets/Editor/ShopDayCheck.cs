@@ -67,6 +67,9 @@ public static class ShopDayCheck
             Expect(file.TrySave(loaded, out _), "저장한다");
             ShopProgress again = file.Load(out _);
             Expect(again.Money == 4421 && again.TotalEarned == 4421 && again.Knows("basic") && !again.Knows("mixed") && again.Minute == VillageDay.Start + 300 && again.HasTraded, "다시 읽어도 돈과 시각이 같고, 그날은 또 열 수 없다");
+            Expect(file.Exists && file.Peek().Money == 4421, "세이브를 고르는 화면이 미리 본 돈도 같다");
+            Expect(file.TryDelete() && !file.Exists && file.Peek() == null && file.Load(out _) == null, "지운 칸은 빈 칸이다. 백업에서 되살아나지 않는다");
+            Expect(Directory.GetFiles(folder, "*.deleted-*").Length == 2, "지운 파일은 이름을 바꿔 남긴다");
         }
         finally
         {

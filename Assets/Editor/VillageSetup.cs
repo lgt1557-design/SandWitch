@@ -125,7 +125,7 @@ public static class VillageSetup
         var trip = Object.FindFirstObjectByType<VillageTrip>();
         if (trip == null)
             trip = NewObject("VillageTrip", null).AddComponent<VillageTrip>();
-        Link(trip, ("run", run), ("day", day), ("player", player), ("village", village), ("talk", talk), ("market", market), ("shopCamera", shopCamera),
+        Link(trip, ("run", run), ("day", day), ("player", player), ("village", village), ("talk", talk), ("market", market), ("itemShop", itemShop), ("shopCamera", shopCamera),
              ("villageCamera", villageCamera), ("villageDoor", village.transform.Find("ShopDoor")), ("morningSpot", counter.transform));
         LinkAll(trip, "shopDoors", right, left);
         LinkAll(trip, "shopScreens", ScreenOf<GuestSignView>(), ScreenOf<ShopDoorButton>(), ScreenOf<TipJarView>());

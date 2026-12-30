@@ -15,19 +15,14 @@ public class CounterSpot : MonoBehaviour
     [SerializeField, Min(0f)] private float turnSpeed = 720f;        // TODO(임시)
 
     private CharacterController body;
-    private bool wasMorning;
 
     private void Awake() => body = player.GetComponent<CharacterController>();
 
     private void Update()
     {
-        bool newDay = run.IsPreparing && !wasMorning;
-        wasMorning = run.IsPreparing;
         player.enabled = run.IsWorking && !run.HandsBusy;   // 정산에서, 그리고 재료를 써는 동안에는 걷지 않는다
         if (!run.IsWorking)
             return;
-        if (newDay)
-            player.StandAt(transform);   // 새 날은 어디에 서 있었든 조리대에서 시작한다
 
         Vector3 offset = Vector3.ProjectOnPlane(transform.position - player.transform.position, Vector3.up);
         bool near = offset.magnitude <= (run.AtCounter ? leaveRadius : enterRadius);

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 // 가게의 일시정지: Esc로 멈추고 이어 한다. 시간이 멈춰서 시계, 손님, 써는 일이 함께 멈추고, 키를 듣는 것들은 잠시 끈다. (Docs/가게_초안.md 8장)
 // 음악은 숲처럼 계속 나온다. 화면은 ShopPauseView가 보여 준다.
@@ -11,11 +12,15 @@ public class ShopPause : MonoBehaviour
     [Tooltip("멈춘 동안 끌 것: 키를 듣는 것들. 이웃과의 대화(VillageTalk)는 끄면 대화가 끝나므로 넣지 않는다. 시간이 멈추면 스스로 듣지 않는다")]
     [SerializeField] private Behaviour[] stopped = new Behaviour[0];
 
+    [Tooltip("시작 화면이 있는 씬")]
+    [SerializeField] private string titleScene = "PlaytestMaking";
+
+    private Action leave;   // 정말 나갈지 묻는 동안: 나가면 할 일 (시작 화면으로, 게임 끄기)
     private readonly List<Behaviour> wasOn = new List<Behaviour>();   // 이어 할 때 도로 켤 것
     private InputAction escAction;
 
     public bool IsPaused { get; private set; }
-    public bool IsAsking { get; private set; }   // 영업 중에 그만하려고 해서, 정말 나갈지 묻고 있다
+    public bool IsAsking { get; private set; }   // 영업 중에 나가려고 해서, 정말 나갈지 묻고 있다
 
     public event Action Changed;
 
@@ -38,7 +43,7 @@ public class ShopPause : MonoBehaviour
     private void OnEsc()
     {
         if (IsAsking)
-            CancelQuit();
+            CancelLeave();
         else if (IsPaused)
             Resume();
         else
@@ -72,18 +77,24 @@ public class ShopPause : MonoBehaviour
     }
 
     // 영업 중의 돈은 정산 때 저장된다. 그 전에 나가면 문을 열기 전으로 돌아가므로 한 번 묻는다.
-    public void Quit()
+    public void GoToTitle() => Leave(() => SceneManager.LoadScene(titleScene));   // 멈춘 시간은 OnDestroy가 되돌린다
+    public void Quit() => Leave(PlaytestRun.CloseGame);
+
+    private void Leave(Action go)
     {
-        if (!run.IsOpen || IsAsking)
+        if (!run.IsOpen)
         {
-            PlaytestRun.CloseGame();
+            go();
             return;
         }
+        leave = go;
         IsAsking = true;
         Changed?.Invoke();
     }
 
-    public void CancelQuit()
+    public void ConfirmLeave() => leave();
+
+    public void CancelLeave()
     {
         IsAsking = false;
         Changed?.Invoke();

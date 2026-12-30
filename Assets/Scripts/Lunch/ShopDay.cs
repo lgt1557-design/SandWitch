@@ -46,7 +46,7 @@ public class ShopDay : MonoBehaviour, IVillageClock
 
     private void Awake()
     {
-        file = new ShopSaveFile(Path.Combine(Application.persistentDataPath, "Shop"));
+        file = ShopSlots.FileOf(ShopSlots.Current);   // 시작 화면에서 고른 칸
         try
         {
             Progress = file.Load(out bool damaged);

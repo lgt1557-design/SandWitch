@@ -67,6 +67,7 @@ public class TypingMusic : MonoBehaviour
     public MusicLibrary.Genre Genre => library != null && GenreIndex < library.genres.Count ? library.genres[GenreIndex] : null;
     public MusicTrack Track => Genre != null && TrackIndex < Genre.tracks.Count ? Genre.tracks[TrackIndex] : null;
     public bool HasOtherTracks => Genre != null && Genre.tracks.Count > 1;   // 지금 장르에 고를 다른 곡이 있나
+    public bool HasPick => PlayerPrefs.HasKey(SaveTrackKey);   // 플레이어가 설정창에서 곡을 고른 적이 있다
     public int Stage => forceStage >= 0 ? forceStage : followedStage ?? tracker.Stage;
 
     public event Action Changed;

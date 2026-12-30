@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 제목 화면 (시안 B "숲과 마녀", Docs/UI/제목화면_시안.html). 숲에 앉은 마녀를 왼쪽에 크게, 오른쪽에 제목과 버튼을 보여 준다.
-//  - 하던 곳이 있으면 Continue와 New Game, 없으면 Start. 웹에서는 스스로 끌 수 없어 Quit이 없다
-//  - 설정창과 감사 인사가 뜬 동안에도 뒤의 장면은 그대로이고, 제목과 버튼만 숨는다 (판은 PlaytestView)
+//  - 가게의 세이브가 있으면 Continue와 Saves, 없으면 Start (숲을 여는 확인용에서는 Saves 대신 New Game). 웹에서는 스스로 끌 수 없어 Quit이 없다
+//  - 설정창과 세이브 고르기, 감사 인사가 뜬 동안에도 뒤의 장면은 그대로이고, 제목과 버튼만 숨는다 (판은 PlaytestView)
 //  - 게임으로 넘어갈 때 검은 화면이 걷힌다. 입력은 막지 않는다
 // 보여 주기만 한다. 누르면 할 일은 PlaytestRun이, 숲과 방은 StagePlace가, 얼굴은 WitchView가 맡는다.
 [DefaultExecutionOrder(10)]   // 대화가 끝나고 돌아가는 카메라(WitchTalkView)보다 나중에
@@ -56,6 +56,7 @@ public class TitleView : MonoBehaviour
 
     private GameObject menu;
     private Button start;
+    private Button saves;
     private Button newGame;
     private Button endless;
     private Button sprint;
@@ -76,6 +77,7 @@ public class TitleView : MonoBehaviour
         menu.transform.SetParent(transform, false);
         UiArt.NewPicture(menu.transform, "Logo", logoPosition, logoSize, logo).preserveAspect = true;
         start = NewButton("Start", PlaytestSettings.StartColor, run.Continue);
+        saves = NewButton("Saves", PlaytestSettings.ButtonColor, run.OpenSaves);
         newGame = NewButton("NewGame", PlaytestSettings.ButtonColor, run.NewGame);
         endless = NewButton("Endless", PlaytestSettings.ButtonColor, run.StartEndless);
         sprint = NewButton("Sprint", PlaytestSettings.ButtonColor, run.StartSprint);
@@ -114,10 +116,11 @@ public class TitleView : MonoBehaviour
         if (showing && !run.AtTitle)
             Finish();   // 알림을 받은 즉시: 바로 이어지는 대화(WitchTalkView)가 게임 카메라의 자리를 기억하게
         menu.SetActive(run.State == PlaytestState.Title);
-        bool saved = run.SavedRound > 0;
+        bool saved = run.CanContinue;
         int row = 0;
         Place(start, saved ? "button.continue" : "button.start", true);
-        Place(newGame, "button.new", saved);
+        Place(saves, "button.saves", saved && run.OpensShop);
+        Place(newGame, "button.new", saved && !run.OpensShop);
         Place(endless, "button.endless", PlaytestRun.EndlessOpen);
         Place(sprint, "button.sprint", PlaytestRun.EndlessOpen);
         Place(settings, "settings.title", true);

@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 가게를 멈췄을 때의 설정 종이. 숲과 같은 종이와 내용(PlaytestSettings)이고 버튼만 계속하기와 그만하기다. 영업 중에 그만하면 정말 나갈지 묻는다.
+// 가게를 멈췄을 때의 설정 종이. 숲과 같은 종이와 내용(PlaytestSettings)이고 버튼만 계속하기, 시작 화면, 게임 끄기다. 영업 중에 나가려고 하면 정말 나갈지 묻는다.
 // 보여 주기만 하고, 멈추고 나가는 일은 ShopPause가 한다. 캔버스의 맨 아래(가장 앞)에 둔다.
 [RequireComponent(typeof(RectTransform))]
 public class ShopPauseView : MonoBehaviour
@@ -50,9 +50,10 @@ public class ShopPauseView : MonoBehaviour
         title.horizontalOverflow = HorizontalWrapMode.Overflow;
 
         (string, Color, Action) resume = ("button.resume", PlaytestSettings.StartColor, pause.Resume);
-        (string, Color, Action) quit = ("button.quit", PlaytestSettings.QuitColor, pause.Quit);
+        (string, Color, Action) quit = ("button.close", PlaytestSettings.QuitColor, pause.Quit);
+        (string, Color, Action) toTitle = ("button.title", PlaytestSettings.ButtonColor, pause.GoToTitle);
         settings = PlaytestSettings.Create(paper.transform, font, textSize, textColor, art,
-            new (string, Color, Action)[0], PlaytestRun.CanClose ? new[] { resume, quit } : new[] { resume });
+            new (string, Color, Action)[0], PlaytestRun.CanClose ? new[] { resume, toTitle, quit } : new[] { resume, toTitle });
         settings.ShowButtons(inGame: true);
         BuildAskButtons(paper.transform);
     }
@@ -65,8 +66,8 @@ public class ShopPauseView : MonoBehaviour
         layout.preferredWidth = ButtonSize.x * 2f + ButtonGap;
         layout.preferredHeight = ButtonSize.y;
         float side = (ButtonSize.x + ButtonGap) / 2f;
-        backLabel = NewButton(-side, PlaytestSettings.StartColor, pause.CancelQuit);
-        leaveLabel = NewButton(side, PlaytestSettings.QuitColor, pause.Quit);
+        backLabel = NewButton(-side, PlaytestSettings.StartColor, pause.CancelLeave);
+        leaveLabel = NewButton(side, PlaytestSettings.QuitColor, pause.ConfirmLeave);
     }
 
     private Text NewButton(float x, Color color, Action click) =>
