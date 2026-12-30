@@ -14,6 +14,9 @@ if A2[1] == '모으기':
 K2 = int(A2[1]); sys.argv = ['x', '--', OUT2, '없음']; __file__ = os.path.join(HB, 'view.py'); exec(compile(open(__file__, encoding='utf-8').read(), '가게', 'exec'))
 sys.path.insert(0, os.path.join(HB, '../조리대바')); import lamps as lp, split as sp, small_walls as sw
 from bpy_extras.object_utils import world_to_camera_view
+if A2[2:]:      # 낡은 모습: 셋째 값의 폴더(old_shop.py의 결과)에 같은 이름의 그림이 있으면 그것을 쓴다
+    tex_new = tex
+    def tex(p): q = os.path.join(os.path.abspath(A2[2]), os.path.basename(p)); return bpy.data.images.load(q, check_existing=True) if os.path.exists(q) else tex_new(p)
 CAM = (-14, 15, -30.2); T2 = open(os.path.join(HB, '../조리대바/view2.py'), encoding='utf-8').read(); exec(T2[T2.index('def grab('):T2.index("if K2 == '지금'")]+T2[T2.index('def night('):T2.index('look(FRONT')])
 game('Env_Shop', -14, -18.3, skip=('Wall_Front', 'Signs', 'Wall_Mid', 'Pickup', 'Lamps', 'Wall_Left', 'Wall_Right', 'Wall_Back', 'Floor_Hall')); game('Prop_BackSplit', 0, 0)
 game('Prop_ShopWalls', 0, 0, skip=() if K2 == 3 else ('Prop_ShopWalls',))      # 바닥(Floor_Hall_Low)은 어느 크기에서나 큰 가게의 것
@@ -37,4 +40,4 @@ lp.place(globals()); person('Witch', -13.7, -15.1)
 r, m = guest('Farmer', act='SitIdle', frame=12, color=1, face='Happy', w=.0115); r.location = U(-17.2, .05, -19.28); r.rotation_euler = (0, 0, math.radians(180)); r.scale = r.scale*1.5
 look(CAM, f'작은벽_낮_{K2}'); night(f'{OUTD}/작은벽_낮_{K2}.png', f'{OUTD}/작은벽_밤_{K2}.png', (-13.7, -15.1))
 cam((left+4.6, 6.2, -26.6 if K2 != 1 else -24.7), 48, -30, 42); shot(f'{OUTD}/작은벽_문_{K2}.png')      # 왼쪽 문을 가까이
-cam((left+5, 7.5, -20.5), 48, -28, 42); shot(f'{OUTD}/작은벽_이음_{K2}.png'); print('RESULT 끝', K2)      # 옆벽과 안쪽 벽이 만나는 곳
+cam((left+5, 7.5, -20.5), 48, -28, 42); shot(f'{OUTD}/작은벽_이음_{K2}.png'); look(BACK, f'작은벽_뒤_{K2}'); print('RESULT 끝', K2)      # 옆벽과 안쪽 벽이 만나는 곳
