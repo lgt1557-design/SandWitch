@@ -66,6 +66,8 @@ public class LunchGuestsView : MonoBehaviour
 
     [Tooltip("받아서 나가는 포장 손님이 들어오는 포장 손님을 비켜 걷는 만큼(m). 나가는 쪽을 보고 오른쪽(왼쪽 벽)으로 비킨다")]
     [SerializeField, Min(0f)] private float takeoutAside = 0.8f;    // TODO(임시)
+    [Tooltip("문을 지날 때 비키는 만큼(m). 문이 좁아서 더 비키면 문틀에 닿는다")]
+    [SerializeField, Min(0f)] private float doorAside = 0.35f;      // TODO(임시)
 
     [Header("앉고 일어서기. 의자와 탁자 사이가 좁아서 의자 옆에서 뛰어 앉고 옆으로 뛰어내린다")]
     [Tooltip("의자 가운데에서 옆에 서는 곳까지(m)")]
@@ -231,11 +233,13 @@ public class LunchGuestsView : MonoBehaviour
         Transform[] way = seats.Of(walker.Guest).way;
         if (walker.Guest.IsTakeout)
         {
-            // 들어온 길의 옆으로 나간다. 바 앞의 모퉁이에서 비킨 채 문까지 곧장 걸으면, 벽에 닿지 않고 들어오는 손님과도 겹치지 않는다. 좁은 문에서는 다시 모인다
-            Vector3 corner = way[way.Length - 1].position;
-            Vector3 right = Vector3.Cross(Vector3.up, way[0].position - corner).normalized;
+            // 들어온 길의 옆으로 나간다. 통로까지는 넓게 비키고, 문에 닿기 전에 문틀에 걸리지 않을 만큼 모인다
+            Vector3 corner = way[way.Length - 1].position, aisle = way[0].position, door = wayIn[0].position;
+            Vector3 right = Vector3.Cross(Vector3.up, aisle - corner).normalized;
             walker.Path.Enqueue(corner + right * takeoutAside);
-            walker.Path.Enqueue(wayIn[0].position);
+            walker.Path.Enqueue(aisle + right * takeoutAside);
+            walker.Path.Enqueue(Vector3.Lerp(wayIn[wayIn.Length - 1].position, door, 0.2f) + right * doorAside);
+            walker.Path.Enqueue(door + right * doorAside);
             return;
         }
         foreach (Transform point in way.Reverse().Concat(wayOut))
