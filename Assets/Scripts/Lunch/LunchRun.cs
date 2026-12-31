@@ -228,9 +228,10 @@ public class LunchRun : MonoBehaviour
         LunchGuest next = Guests.Unclaimed;
         if (next == null || Guests.Mine != null || (HasCook && !AtCounter))
             return;
+        if (!line.TryAddOrder(next.Recipe, Array.Empty<IngredientData>(), null, out _, next.Order))
+            return;   // 조리대에 못 올린 주문을 맡으면, 그 손님이 떠날 때까지 다른 주문도 못 받는다
         Guests.Claim(next, OrderMaker.Me);
         requiredKeys = rightKeys = 0;
-        line.TryAddOrder(next.Recipe, Array.Empty<IngredientData>(), null, out _, next.Order);
     }
 
     // 손님이 지쳐 떠난다. 잃는 것은 그 손님뿐이고 콤보는 그대로다. 내가 맡은 손님일 때만 조리대를 비운다.
