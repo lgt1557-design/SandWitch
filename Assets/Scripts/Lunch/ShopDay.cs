@@ -36,6 +36,13 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     [Tooltip("조리 직원이 서는 자리. 앞에서부터 쓴다")]
     [SerializeField] private StaffCook[] cooks = Array.Empty<StaffCook>();
 
+    [Header("영주의 성")]
+    [SerializeField] private CastlePay castlePay = new CastlePay();
+    [Tooltip("성에서 돌아오는 시각 (0시부터 지난 분). 더 늦게 떠났으면 떠난 시각 그대로다")]
+    [SerializeField, Range(VillageDay.Start, VillageDay.End - 1)] private int castleReturnMinute = 18 * 60;   // TODO(임시)
+    [Tooltip("성의 라운드를 하는 씬")]
+    [SerializeField] private string castleScene = "PlaytestMaking";
+
     [Header("새 주문의 안내")]
     [Tooltip("안내가 나온 뒤 이만큼은 Enter를 듣지 않는다. 읽기 전에 넘기지 않게")]
     [SerializeField, Min(0f)] private float guideSeconds = 0.8f;   // TODO(임시)
@@ -48,6 +55,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     private bool hasReceipt;   // 오늘 영업을 마쳤고 정산을 아직 안 봤다. 저장하지 않으므로, 껐다 켜면 정산 없이 잔다
     private bool stockMoved;   // 재료의 수가 바뀌었는데 아직 저장하지 않았다
     private bool sleepsLate;   // 정산을 넘기면 늦잠을 잔다
+    private bool castlePaid;   // 성에서 받은 돈을 더했는데 아직 저장하지 못했다. 저장되면 쪽지를 지운다
 
     public event Action<ShopWorker, int> WagePaid;   // 직원에게 나간 시급. 돈이 없어서 못 준 직원은 알리지 않는다
 
@@ -80,12 +88,46 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
             CanSave = false;
             LoadNotice = e is NewerSaveException ? "shop.save.newer" : "shop.save.locked";
         }
+        bool loaded = Progress != null;
         Progress ??= new ShopProgress(startingMoney);
         if (Progress.Stock.IsEmpty)   // 첫날이거나, 재료 준비가 생기기 전의 저장
             foreach (IngredientData item in run.Rules.GoodsAt(Progress.Reputation).Items)
                 Progress.Stock.Add(item, run.Rules.FirstChunks, run.Rules.FirstSlices);
         Progress.Stock.Changed += MarkStock;
+        ReturnFromCastle(loaded);
         StartDay();
+        if (castlePaid)
+            Save();
+    }
+
+    // 성에서 돌아왔으면 쪽지를 돈으로 바꾼다. loaded: 저장을 읽었다. 못 읽어서 임시로 연 새 가게에는 더하지 않는다
+    private void ReturnFromCastle(bool loaded)
+    {
+        CastleVisit visit = CastleVisit.Now;
+        if (visit == null)
+            return;
+        castlePaid = loaded && visit.TryPay(ShopSlots.Current, Progress, castlePay, castleReturnMinute);
+        if (castlePaid)
+            Debug.Log($"[성] 돌아옴: {(visit.Won ? "이김" : "짐")}, 이긴 라운드 {visit.RoundsWon}, 먹인 샌드위치 {visit.SandwichesFed}, 받은 돈 {castlePay.For(visit)}브론즈");
+        else
+        {
+            Debug.LogWarning($"[성] 돈을 더하지 않음: 저장을 읽음 {loaded}, 끝난 방문 {visit.IsOver}, 떠난 칸 {visit.Slot}과 날 {visit.Day}, 지금 칸 {ShopSlots.Current}과 날 {Progress.Day}");
+            CastleVisit.Discard();
+        }
+    }
+
+    // 성으로 떠난다. 문을 열기 전에만 떠날 수 있고, 하루를 다 쓴다. 저장하지 못하면 돌아올 가게가 없으므로 떠나지 않고 false.
+    // 하인과 마차는 아직 없다. 지금은 에디터의 시험 메뉴(CastleVisitCheck)만 부른다.
+    public bool TryLeaveForCastle()
+    {
+        if (!run.IsPreparing || run.HandsBusy)
+            return false;
+        Save();
+        if (SaveFailed)
+            return false;
+        CastleVisit.Leave(ShopSlots.Current, Progress.Day);
+        SceneCurtain.Go(castleScene, 0f);
+        return true;
     }
 
     // 다른 프로그램이 파일을 잡고 있으면 잠깐씩 쉬며 다시 열어 본다. 끝까지 안 되면 그 오류를 그대로 낸다.
@@ -383,5 +425,10 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         SaveFailed = !CanSave || !file.TrySave(Progress, out error);
         if (SaveFailed)
             Debug.LogWarning($"[가게] 저장하지 못함: {error}");
+        else if (castlePaid)
+        {
+            castlePaid = false;
+            CastleVisit.Discard();
+        }
     }
 }
