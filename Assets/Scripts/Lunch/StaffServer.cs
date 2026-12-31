@@ -21,6 +21,7 @@ public class StaffServer : MonoBehaviour
     [SerializeField, Min(0f)] private float guestClearance = 0.9f;                 // TODO(임시)
 
     private bool running;
+    private float walkSpeed;   // 걷는 빠르기(m/초). 테이블과 직원이 하루 동안 그대로라 Assign에서 한 번만 잰다
 
     public ShopWorker Worker { get; private set; }     // 없으면 null이고 보이지 않는다
     public LunchGuest Carried { get; private set; }    // 들고 있는 샌드위치의 손님
@@ -41,6 +42,7 @@ public class StaffServer : MonoBehaviour
         body.gameObject.SetActive(worker != null);
         if (worker == null)
             return;
+        walkSpeed = MetersPerSecond();
         colors.Wear(body, worker.Color);
         body.speed = 1f;
         body.Play("StandIdle");   // 모형을 켜면 앉은 동작부터 시작한다
@@ -72,13 +74,12 @@ public class StaffServer : MonoBehaviour
                      : new Vector3(Feet.x, Home.y, Home.z);
         Vector3 ahead = next - Feet;
         bool moving = ahead != Vector3.zero;
-        float speed = MetersPerSecond();
-        body.transform.position = Vector3.MoveTowards(Feet, next, speed * Time.deltaTime);
+        body.transform.position = Vector3.MoveTowards(Feet, next, walkSpeed * Time.deltaTime);
         body.transform.rotation = Quaternion.RotateTowards(Facing, moving ? Quaternion.LookRotation(ahead) : transform.rotation, turnSpeed * Time.deltaTime);
         if (moving == running)
             return;
         running = moving;
-        body.speed = moving ? speed / strideSpeed : 1f;
+        body.speed = moving ? walkSpeed / strideSpeed : 1f;
         body.CrossFadeInFixedTime(moving ? "Run" : "StandIdle", 0.1f);
     }
 
