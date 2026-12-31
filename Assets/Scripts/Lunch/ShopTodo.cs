@@ -106,7 +106,7 @@ public class ShopTodo : MonoBehaviour
         wasAtCounter = run.AtCounter;
         if (run.IsDoorOpen)
             Finish(TodoStep.Open);
-        if (run.Guests.Here.Any(guest => guest.IsMade && !guest.IsBread))
+        if (run.Guests.Here.Any(guest => guest.IsMade && !guest.IsBread && guest.Maker != OrderMaker.Staff))
             Finish(TodoStep.Make);
         if (IsClosing && day.MinuteOfDay < VillageDay.End)   // 새벽 3시에 저절로 닫힌 것은 해 본 것이 아니다
             Finish(TodoStep.Close);

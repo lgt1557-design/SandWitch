@@ -24,6 +24,9 @@ public class GuestQueue
     public LunchGuest Mine => waiting.Find(guest => guest.Maker == OrderMaker.Me);           // 내가 맡은 주문의 손님. 한 번에 하나다
     public LunchGuest Unclaimed => waiting.Find(guest => guest.Maker == OrderMaker.None);    // 아무도 맡지 않은 가장 오래된 주문의 손님
 
+    // 조리 직원이 맡을 가장 오래된 주문의 손님. 포장은 주인공이 한가할 때 하라고 오는 것이라, 주인공이 조리대에 있으면 맡지 않는다
+    public LunchGuest NextForCook(bool atCounter) => waiting.Find(guest => guest.Maker == OrderMaker.None && !(atCounter && guest.IsTakeout));
+
     public GuestQueue(LunchRules rules, int seatCount)
     {
         this.rules = rules;

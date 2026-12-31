@@ -340,6 +340,26 @@ public static class StockDeskSetup
         one.OpenDoor(stock, open.Orders, open, rules.TakeoutAfter);
         one.Claim(one.Unclaimed, OrderMaker.Staff);
         Pass(one, rules.TakeoutAfter + 1f);
-        expect(one.Unclaimed != null && one.Unclaimed.IsTakeout, "직원이 만드는 주문만 있으면 나는 한가해서 포장 손님이 온다");
+        LunchGuest takeout = one.Unclaimed;
+        expect(takeout != null && takeout.IsTakeout, "직원이 만드는 주문만 있으면 나는 한가해서 포장 손님이 온다");
+        expect(one.NextForCook(true) == null && one.NextForCook(false) == takeout, "포장 주문은 내가 조리대에 없을 때만 조리 직원이 맡는다");
+        one.Finish(one.Waiting.First(guest => !guest.IsTakeout), 1f);
+        one.Serve(one.Ready[0]);
+        Pass(one, rules.EatSeconds + rules.ArriveSeconds + 1f);
+        LunchGuest seated = one.Waiting.FirstOrDefault(guest => !guest.IsTakeout);
+        expect(seated != null && one.Unclaimed == takeout && one.NextForCook(true) == seated, "포장이 먼저 와 있어도 조리 직원은 앉은 손님의 주문을 맡는다");
+        CheckAccuracy(takeout.Order, expect);
+    }
+
+    // 조리 직원은 재료의 종류마다 정확함만큼 맞히고, 틀리면 재료 하나가 다르다
+    private static void CheckAccuracy(OrderShape order, System.Action<bool, string> expect)
+    {
+        const int Times = 5000;
+        const float HitRate = 0.8f;
+        int total = order.Amounts.Values.Sum(), kinds = order.Amounts.Keys.Select(item => item.Category).Distinct().Count();
+        expect(StaffCook.RightOf(order.Amounts, 1f) == 1f, "늘 맞히면 주문대로다");
+        expect(Mathf.Approximately(StaffCook.RightOf(order.Amounts, 0f), (float)Mathf.Max(0, total - kinds) / total), "늘 틀리면 종류마다 재료 하나가 다르다");
+        float wrong = Enumerable.Range(0, Times).Average(_ => (1f - StaffCook.RightOf(order.Amounts, HitRate)) * total);
+        expect(Mathf.Abs(wrong - kinds * (1f - HitRate)) < 0.1f, "정확함만큼 맞힌다");
     }
 }
