@@ -4,7 +4,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 평판 게이지(시계 왼쪽)와, 단계가 오를 때 위에서 잠깐 내려오는 쪽지. 보여 주기만 하고 입력을 막지 않는다. (시안 Docs/UI/평판_시안.html 1번)
+// 평판 게이지(시계와 돈의 종이 아래쪽)와, 단계가 오를 때 위에서 잠깐 내려오는 쪽지. 보여 주기만 하고 입력을 막지 않는다. (시안 Docs/UI/평판_시안.html 1번)
 // 평판은 ShopProgress, 무엇이 언제 열리는지는 LunchRules에서 읽는다.
 public class ReputationView : MonoBehaviour
 {
@@ -15,7 +15,8 @@ public class ReputationView : MonoBehaviour
     [SerializeField] private BinFoodLook foodLook;   // 재료의 그림
 
     [Header("게이지 (화면 가운데가 0)")]
-    [SerializeField] private Vector2 position = new Vector2(400f, 455f);       // TODO(임시)
+    [Tooltip("시계와 돈의 종이(LunchHudView) 안의 아래쪽")]
+    [SerializeField] private Vector2 gaugeAt = new Vector2(741f, 407f);        // TODO(임시)
     [SerializeField] private Vector2 barSize = new Vector2(236f, 34f);         // TODO(임시)
     [SerializeField, Min(1f)] private float roundSize = 66f;                   // TODO(임시): 별과, 다음에 나올 것의 동그라미
     [SerializeField, Min(0f)] private float edge = 5f;                         // TODO(임시)
@@ -54,7 +55,7 @@ public class ReputationView : MonoBehaviour
     {
         gauge = (RectTransform)new GameObject("Gauge", typeof(RectTransform)).transform;
         gauge.SetParent(transform, false);
-        gauge.anchoredPosition = position;
+        gauge.anchoredPosition = gaugeAt;
         float side = barSize.x / 2f + 9f;
         bar = RoundBar.Create(gauge, "Bar", Vector2.zero, barSize, edge, inkColor);
         star = UiArt.NewPicture(gauge, "Star", new Vector2(-side, 0f), Vector2.one * roundSize, art.Star).rectTransform;
@@ -65,8 +66,7 @@ public class ReputationView : MonoBehaviour
         nextMark = TempUi.CreateText(nextRound.transform, "Mark", Vector2.zero, inside, 42, TextAnchor.MiddleCenter, font, inkColor);
         nextMark.text = "?";
 
-        note = TempUi.CreateRounded(transform, "Note", notePosition, noteSize, 14f, inkColor).rectTransform;
-        TempUi.CreateRounded(note, "Paper", Vector2.zero, noteSize - Vector2.one * 12f, 9f, paperColor);
+        note = art.NewCard(transform, "Note", notePosition, noteSize, Color.white).rectTransform;
         noteIcon = NewIcon(note, new Vector2(-noteSize.x / 2f + 49f, 0f), 62f);
         noteTitle = NewNoteText("Title", 17f, 27, inkColor);
         noteText = NewNoteText("Text", -19f, 21, dimColor);

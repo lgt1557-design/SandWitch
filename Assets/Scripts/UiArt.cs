@@ -46,6 +46,10 @@ public class UiArt : ScriptableObject
     [SerializeField] private Sprite coinSilver;
     [SerializeField] private Sprite coinBronze;
 
+    [Header("나무 판과 핀: 상점과 채용 창 (Docs/UI/만들기/나무판_그림.js)")]
+    [SerializeField] private Sprite woodBoard;
+    [SerializeField] private Sprite pin;
+
     [Header("평판 (Docs/UI/만들기/평판_별.py)")]
     [SerializeField] private Sprite star;
 
@@ -73,9 +77,47 @@ public class UiArt : ScriptableObject
     public Sprite CoinOf(Coin coin) => coin == Coin.Gold ? coinGold : coin == Coin.Silver ? coinSilver : coinBronze;
 
     private static readonly Color CordColor = new Color(0.39f, 0.26f, 0.12f);
+    private static readonly Color GrainColor = new Color(0.365f, 0.196f, 0.094f, 0.8f);
+    public static readonly Color WoodTextColor = new Color(1f, 0.953f, 0.839f);   // 나무 판에 바로 적는 글
+    private const float PlankHeight = 138f;
     public static readonly Vector2 ClipSize = new Vector2(32f, 46f);
 
     public Image NewClip(Transform parent, Vector2 position) => NewPicture(parent, "Clip", position, ClipSize, clip);
+
+    // 널빤지를 이은 나무 판. 위에 종이를 꽂아 쓴다. (시안 Docs/UI/가게화면_새단장_시안.html 2번)
+    public Image NewBoard(Transform parent, string name, Vector2 position, Vector2 size)
+    {
+        Image board = TempUi.CreateImage(parent, name, position, size, Color.white);
+        Slice(board, woodBoard);
+        int planks = Mathf.Max(1, Mathf.RoundToInt(size.y / PlankHeight));
+        for (int i = 0; i < planks; i++)
+        {
+            float top = size.y / 2f - size.y * i / planks, middle = top - size.y / planks / 2f;
+            if (i > 0)
+                Grain(0f, top, size.x - 26f, 9f);
+            // 널빤지마다 짧은 나뭇결 둘. 자리는 늘 같다
+            Grain(size.x * (0.31f - 0.17f * (i % 3)), middle + 24f, 74f, 6f);
+            Grain(size.x * (0.13f * (i % 4) - 0.37f), middle - 27f, 52f, 6f);
+        }
+        return board;
+
+        void Grain(float x, float y, float length, float thick)
+        {
+            Image line = NewPicture(board.transform, "Grain", new Vector2(x - 3f, y), new Vector2(length, thick), rule);
+            line.color = GrainColor;
+        }
+    }
+
+    // 펜 선으로 두른 작은 종이. 색은 종이에 물들인다: 흰색이면 종이 그대로다
+    public Image NewCard(Transform parent, string name, Vector2 position, Vector2 size, Color tint)
+    {
+        Image card = TempUi.CreateImage(parent, name, position, size, tint);
+        Slice(card, tag);
+        return card;
+    }
+
+    // 종이를 나무 판에 꽂은 핀. 종이의 위쪽 끝 가운데에 놓는다
+    public Image NewPin(Image paper) => NewPicture(paper.transform, "Pin", new Vector2(-3f, paper.rectTransform.sizeDelta.y / 2f - 6f), Vector2.one * 34f, pin);
 
     // 끈 두 개로 위에서 매단 큰 종이. 안에 넣은 것을 위에서부터 쌓고 그 크기에 맞춰 커지고 작아진다. (숲의 판, 가게의 설정)
     public Image NewHangingPaper(Transform parent, string name, Vector2Int padding)

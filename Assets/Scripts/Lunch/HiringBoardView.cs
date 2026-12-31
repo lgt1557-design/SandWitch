@@ -4,7 +4,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 채용창: 마을의 알림판을 가까이서 본 모습. 윗줄은 서빙 직원, 아랫줄은 조리 직원이다. 종이 한 장이 한 사람이고, 얼굴, 두 점수, 숙련도, 특성 둘, 계약금과 시급을 적는다. 뽑은 사람에게는 "내일부터", 영업 중에 내보낸 직원에게는 "오늘까지"가 붙는다. 보여 주기만 하고, 탭을 누르면 HiringBoard에 알린다. (시안 Docs/UI/채용창_시안.html 2번)
+// 채용창: 마을의 알림판을 가까이서 본 모습. 윗줄은 서빙 직원, 아랫줄은 조리 직원이다. 종이 한 장이 한 사람이고, 얼굴, 두 점수, 숙련도, 특성 둘, 계약금과 시급을 적는다. 뽑은 사람에게는 "내일부터", 영업 중에 내보낸 직원에게는 "오늘까지"가 붙는다. 보여 주기만 하고, 탭을 누르면 HiringBoard에 알린다. (시안 Docs/UI/가게화면_새단장_시안.html 2번)
 // 자리는 시안처럼 왼쪽 위에서 재서 적는다.
 public class HiringBoardView : MonoBehaviour
 {
@@ -16,7 +16,7 @@ public class HiringBoardView : MonoBehaviour
     private class Card
     {
         public RectTransform Root;
-        public Image Edge, Paper, Glow, Pin, Face;
+        public Image Paper, Glow, Pin, Face;
         public GameObject Person;
         public Text Name, Level, Role, SkillLabel, Good, Bad, When, EmptyTitle, EmptyText;
         public Text[] Values;
@@ -38,16 +38,17 @@ public class HiringBoardView : MonoBehaviour
     [SerializeField] private Vector2 position = new Vector2(0f, -40f);            // TODO(임시)
     [SerializeField] private Color shadeColor = new Color(0.12f, 0.07f, 0.03f, 0.45f);
     [SerializeField] private Color lineColor = new Color(0.13f, 0.075f, 0.043f);
-    [SerializeField] private Color frameColor = new Color(0.576f, 0.341f, 0.2f);
-    [SerializeField] private Color woodColor = new Color(0.757f, 0.463f, 0.255f);
-    [SerializeField] private Color cardColor = new Color(1f, 0.984f, 0.914f);
-    [SerializeField] private Color cookCardColor = new Color(0.992f, 0.933f, 0.612f);
-    [SerializeField] private Color cookPinColor = new Color(0.29f, 0.525f, 0.769f);
-    [SerializeField] private Color emptyColor = new Color(0.67f, 0.396f, 0.212f);
-    [SerializeField] private Color tabColor = new Color(0.788f, 0.655f, 0.478f);
-    [SerializeField] private Color paperColor = new Color(1f, 0.945f, 0.81f);
+    [Tooltip("종이에 물들이는 색: 서빙, 조리, 빈자리")]
+    [SerializeField] private Color serverTint = Color.white;
+    [SerializeField] private Color cookTint = new Color(1f, 0.98f, 0.74f);
+    [SerializeField] private Color emptyTint = new Color(0.8f, 0.64f, 0.48f);
+    [Tooltip("고르지 않은 탭의 종이")]
+    [SerializeField] private Color tabTint = new Color(0.82f, 0.74f, 0.64f);
+    [Tooltip("점수의 빈 동그라미")]
+    [SerializeField] private Color noPointColor = new Color(0.788f, 0.69f, 0.514f);
     [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
-    [SerializeField] private Color pickColor = new Color(0.91f, 0.255f, 0.169f);
+    [Tooltip("고른 종이의 둘레")]
+    [SerializeField] private Color glowColor = new Color(1f, 0.835f, 0.3f);
     [SerializeField] private Color pointColor = new Color(0.88f, 0.627f, 0.173f);
     [SerializeField] private Color priceColor = new Color(0.72f, 0.48f, 0.06f);
     [SerializeField] private Color shortColor = new Color(0.76f, 0.23f, 0.13f);
@@ -63,42 +64,35 @@ public class HiringBoardView : MonoBehaviour
     private void Awake()
     {
         shade = TempUi.CreateImage(transform, "HiringShade", Vector2.zero, new Vector2(4000f, 4000f), shadeColor);
-        RectTransform root = Box(TempUi.CreateRounded(shade.transform, "Board", position, BoardSize, 16f, lineColor), frameColor, 7f, 12f);
-        Box(TempUi.CreateImage(root, "Wood", Vector2.zero, BoardSize - Vector2.one * 68f, lineColor), woodColor, 6f, 0f);
-        for (float top = 34f + 138f; top < BoardSize.y - 40f; top += 138f)
-            TempUi.CreateImage(root, "Plank", Spot(BoardSize, 40f, top, BoardSize.x - 80f, 4f), new Vector2(BoardSize.x - 80f, 4f), lineColor);
+        RectTransform root = art.NewBoard(shade.transform, "Board", position, BoardSize).rectTransform;
 
         (workersTab, workersLabel) = Tab("Workers", 82f, 300f, true);
         (applicantsTab, applicantsLabel) = Tab("Applicants", 400f, 340f, false);
-        money = Coins(root, "Money", BoardSize, 842f, 50f, 460f, 36, 1f, paperColor);
-        wages = Coins(root, "Wages", BoardSize, 842f, 100f, 460f, 26, 1f, paperColor);
-        applicantsNote = Line(root, "ApplicantsNote", BoardSize, 842f, 100f, 460f, 26, TextAnchor.MiddleRight, paperColor);
+        money = Coins(root, "Money", BoardSize, 842f, 50f, 460f, 36, 1f, UiArt.WoodTextColor);
+        wages = Coins(root, "Wages", BoardSize, 842f, 100f, 460f, 26, 1f, UiArt.WoodTextColor);
+        applicantsNote = Line(root, "ApplicantsNote", BoardSize, 842f, 100f, 460f, 26, TextAnchor.MiddleRight, UiArt.WoodTextColor);
         for (int i = 0; i < HiringBoard.Rows.Length * HiringBoard.Columns; i++)
-            cards.Add(NewCard(root, HiringBoard.Rows[i / HiringBoard.Columns], 74f + i % HiringBoard.Columns * 622f, 176f + i / HiringBoard.Columns * RowHeight));
+            cards.Add(NewCard(root, 74f + i % HiringBoard.Columns * 622f, 176f + i / HiringBoard.Columns * RowHeight));
 
         RectTransform foot = Foot("Hint", 74f, 650f);
         hint = Line(foot, "Text", foot.sizeDelta, 14f, 12f, 622f, 32, TextAnchor.MiddleCenter, inkColor);
         missing = Coins(foot, "Missing", foot.sizeDelta, 14f, 12f, 622f, 32, 0.5f, shortColor);
         RectTransform help = Foot("Keys", 742f, 550f);
         keys = Line(help, "Text", help.sizeDelta, 10f, 16f, 530f, 27, TextAnchor.MiddleCenter, inkColor);
-        warning = Line(root, "Warning", BoardSize, 74f, BoardSize.y, 1218f, 28, TextAnchor.MiddleCenter, paperColor);
+        warning = Line(root, "Warning", BoardSize, 74f, BoardSize.y, 1218f, 28, TextAnchor.MiddleCenter, UiArt.WoodTextColor);
         shade.gameObject.SetActive(false);
 
         (Image, Text) Tab(string tabName, float left, float width, bool workers)
         {
             var size = new Vector2(width, 80f);
-            Image edge = TempUi.CreateImage(root, tabName, Spot(BoardSize, left, 60f, size.x, size.y), size, lineColor);
-            RectTransform paper = Box(edge, tabColor, 5f, 0f);
-            TempUi.MakeButton(edge, () => board.ClickTab(workers)).targetGraphic = paper.GetComponent<Image>();
-            return (paper.GetComponent<Image>(), Line(paper, "Text", size, 0f, 12f, width, 34, TextAnchor.MiddleCenter, inkColor));
+            Image paper = art.NewCard(root, tabName, Spot(BoardSize, left, 60f, size.x, size.y), size, tabTint);
+            TempUi.MakeButton(paper, () => board.ClickTab(workers));
+            return (paper, Line(paper.transform, "Text", size, 14f, 10f, width - 34f, 34, TextAnchor.MiddleCenter, inkColor));
         }
         RectTransform Foot(string footName, float left, float width)
         {
             var size = new Vector2(width, 82f);
-            Image edge = TempUi.CreateImage(root, footName, Spot(BoardSize, left, 758f, size.x, size.y), size, lineColor);
-            RectTransform paper = Box(edge, paperColor, 5f, 0f);
-            paper.sizeDelta = size - Vector2.one * 10f;
-            return paper;
+            return art.NewCard(root, footName, Spot(BoardSize, left, 758f, size.x, size.y), size, Color.white).rectTransform;
         }
     }
 
@@ -129,8 +123,8 @@ public class HiringBoardView : MonoBehaviour
     private void Refresh()
     {
         ShopStaff staff = day.Progress.Staff;
-        workersTab.color = board.ShowsWorkers ? paperColor : tabColor;
-        applicantsTab.color = board.ShowsWorkers ? tabColor : paperColor;
+        workersTab.color = board.ShowsWorkers ? Color.white : tabTint;
+        applicantsTab.color = board.ShowsWorkers ? tabTint : Color.white;
         workersLabel.text = GameText.Get("shop.staff.tab.workers", staff.Count);
         applicantsLabel.text = GameText.Get("shop.staff.tab.applicants", staff.Applicants.Count);
         money.Show(day.Progress.Money, GameText.Get("shop.staff.money"));
@@ -149,11 +143,10 @@ public class HiringBoardView : MonoBehaviour
     {
         bool someone = worker != null, cooks = HiringBoard.Rows[cell / HiringBoard.Columns] == ShopJob.Cook;
         int column = cell % HiringBoard.Columns;
-        Color paper = cooks ? cookCardColor : cardColor;
         card.Person.SetActive(someone);
         card.Pin.gameObject.SetActive(someone);
         card.Glow.enabled = someone && board.Selected == cell;
-        card.Paper.color = someone ? paper : emptyColor;
+        card.Paper.color = !someone ? emptyTint : cooks ? cookTint : serverTint;
         card.EmptyTitle.gameObject.SetActive(!someone);
         card.EmptyText.gameObject.SetActive(!someone);
         if (!someone)
@@ -175,8 +168,8 @@ public class HiringBoardView : MonoBehaviour
                                     : GameText.Get("shop.staff.tips", Signed(rules.TipOf(worker)));
         for (int i = 0; i < ShopStaffRules.MaxPoint; i++)
         {
-            card.Pips[0][i].color = i < worker.Speed ? pointColor : paper;
-            card.Pips[1][i].color = i < worker.Skill ? pointColor : paper;
+            card.Pips[0][i].color = i < worker.Speed ? pointColor : noPointColor;
+            card.Pips[1][i].color = i < worker.Skill ? pointColor : noPointColor;
         }
         int level = rules.LevelOf(worker);
         card.Level.text = worker.Job == ShopJob.Server ? GameText.Get("shop.staff.level.server", level, rules.CarryLimitOf(worker)) : GameText.Get("shop.staff.level", level);
@@ -248,19 +241,15 @@ public class HiringBoardView : MonoBehaviour
         card.DOShakeAnchorPos(0.25f, new Vector2(16f, 0f), 25, 0f);
     }
 
-    private Card NewCard(Transform parent, ShopJob job, float left, float top)
+    private Card NewCard(Transform parent, float left, float top)
     {
         var card = new Card { Root = (RectTransform)new GameObject("Card", typeof(RectTransform)).transform };
         card.Root.SetParent(parent, false);
         card.Root.sizeDelta = CardSize;
         card.Root.anchoredPosition = Spot(BoardSize, left, top, CardSize.x, CardSize.y);
-        TempUi.CreateImage(card.Root, "Shadow", new Vector2(7f, -8f), CardSize, new Color(lineColor.r, lineColor.g, lineColor.b, 0.35f));
-        card.Glow = TempUi.CreateImage(card.Root, "Picked", Vector2.zero, CardSize + Vector2.one * 20f, pickColor);
-        card.Edge = TempUi.CreateImage(card.Root, "Edge", Vector2.zero, CardSize, lineColor);
-        card.Paper = Box(card.Edge, cardColor, 5f, 0f).GetComponent<Image>();
-        card.Pin = TempUi.CreateImage(card.Root, "Pin", new Vector2(0f, CardSize.y / 2f), Vector2.one * 32f, lineColor);
-        card.Pin.sprite = TempUi.Circle;
-        TempUi.CreateImage(card.Pin.transform, "Head", Vector2.zero, Vector2.one * 22f, job == ShopJob.Cook ? cookPinColor : pickColor).sprite = TempUi.Circle;
+        card.Glow = TempUi.CreateImage(card.Root, "Picked", new Vector2(-3f, 4f), CardSize + new Vector2(10f, 8f), glowColor);
+        card.Paper = art.NewCard(card.Root, "Paper", Vector2.zero, CardSize, serverTint);
+        card.Pin = art.NewPin(card.Paper);
         card.EmptyTitle = Line(card.Root, "EmptyTitle", CardSize, 20f, 70f, 556f, 38, TextAnchor.MiddleCenter, inkColor);
         card.EmptyText = Line(card.Root, "EmptyText", CardSize, 20f, 124f, 556f, 28, TextAnchor.MiddleCenter, inkColor);
 
@@ -271,7 +260,7 @@ public class HiringBoardView : MonoBehaviour
         card.Face = UiArt.NewPicture(person, "Face", Spot(CardSize, 18f, 34f, 166f, 149f), new Vector2(166f, 149f), null);
         card.Role = Line(person, "Role", CardSize, 0f, 190f, 204f, 28, TextAnchor.MiddleCenter, inkColor);
         card.Name = Line(person, "Name", CardSize, 212f, 6f, 200f, 38, TextAnchor.MiddleLeft, inkColor);
-        card.Level = Line(person, "Level", CardSize, 416f, 14f, 166f, 24, TextAnchor.MiddleRight, inkColor);
+        card.Level = Line(person, "Level", CardSize, 404f, 14f, 160f, 24, TextAnchor.MiddleRight, inkColor);
         card.Values = new Text[2];
         card.Pips = new Image[2][];
         for (int row = 0; row < 2; row++)
@@ -282,29 +271,22 @@ public class HiringBoardView : MonoBehaviour
                 label.text = GameText.Get("shop.staff.speed");
             else
                 card.SkillLabel = label;
-            card.Values[row] = Line(person, "Value", CardSize, 420f, y, 162f, 25, TextAnchor.MiddleRight, inkColor);
+            card.Values[row] = Line(person, "Value", CardSize, 424f, y, 140f, 25, TextAnchor.MiddleRight, inkColor);
             card.Pips[row] = new Image[ShopStaffRules.MaxPoint];
             for (int i = 0; i < ShopStaffRules.MaxPoint; i++)
             {
                 Image rim = TempUi.CreateImage(person, "Point", Spot(CardSize, 306f + i * 24f, y + 9f, 22f, 22f), Vector2.one * 22f, lineColor);
                 rim.sprite = TempUi.Circle;
-                card.Pips[row][i] = TempUi.CreateImage(rim.transform, "Fill", Vector2.zero, Vector2.one * 16f, cardColor);
+                card.Pips[row][i] = TempUi.CreateImage(rim.transform, "Fill", Vector2.zero, Vector2.one * 16f, noPointColor);
                 card.Pips[row][i].sprite = TempUi.Circle;
             }
         }
         card.Good = Line(person, "Good", CardSize, 212f, 144f, 184f, 24, TextAnchor.MiddleLeft, goodColor);
-        card.Bad = Line(person, "Bad", CardSize, 400f, 144f, 184f, 24, TextAnchor.MiddleLeft, shortColor);
+        card.Bad = Line(person, "Bad", CardSize, 396f, 144f, 168f, 24, TextAnchor.MiddleLeft, shortColor);
         card.Fee = Coins(person, "Fee", CardSize, 212f, 190f, 180f, 30, 0f, priceColor);
         card.Wage = Coins(person, "Wage", CardSize, 404f, 190f, 180f, 30, 0f, priceColor);
-        card.When = Line(person, "When", CardSize, 392f, 192f, 190f, 28, TextAnchor.MiddleRight, inkColor);
+        card.When = Line(person, "When", CardSize, 384f, 192f, 180f, 28, TextAnchor.MiddleRight, inkColor);
         return card;
-    }
-
-    // 테두리 안에 색을 채운다. 채운 것을 돌려준다
-    private static RectTransform Box(Image edge, Color fill, float thick, float radius)
-    {
-        Vector2 size = edge.rectTransform.sizeDelta - Vector2.one * thick * 2f;
-        return (radius > 0f ? TempUi.CreateRounded(edge.transform, "Fill", Vector2.zero, size, radius, fill) : TempUi.CreateImage(edge.transform, "Fill", Vector2.zero, size, fill)).rectTransform;
     }
 
     // 왼쪽 위에서 잰 자리를 가운데에서 잰 자리로 바꾼다. within: 담는 것의 크기
