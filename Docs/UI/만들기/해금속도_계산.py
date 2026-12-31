@@ -12,8 +12,10 @@ ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT / 'Assets/_Project/Data'
 
 # ==== 1. 후보 (여기를 바꾸고 다시 돌린다) ====================================
-# 단계가 열리는 평판. 차례는 LunchRules의 steps와 같다. '지금'은 에셋에서 읽는다.
+# 단계가 열리는 평판. 차례는 LunchRules의 steps와 같다. 사용자가 '다'를 골라 에셋에 넣었다(2026-12-31). '가'는 그전의 숫자다.
+NOW = '가 지금 그대로'
 PLANS = {
+    NOW: [100, 250, 550, 900, 1300, 1750, 2250, 2800, 3400, 4050, 4750, 5500, 6250, 7000, 7750, 8500, 9250, 10000, 10750, 11500],
     '나 조금 늦추기': [100, 250, 550, 1000, 1500, 2050, 2700, 3450, 4250, 5100, 6000, 6900, 7800, 8750, 9700, 10650, 11600, 12550, 13500, 14450],
     '다 하루에 하나': [100, 250, 600, 1100, 1650, 2350, 3200, 4100, 4950, 5850, 6800, 7900, 9000, 10100, 11200, 12300, 13400, 14500, 15600, 16700],
 }
@@ -80,8 +82,8 @@ def load():
 G = load()
 CARPENTER = ['table_3', 'repair_floor', 'repair_wall', 'widen_1', 'table_4', 'table_5', 'widen_2', 'table_6']   # 씬의 목수가 파는 차례. 하루에 하나
 LATER = [s for s in G['steps'] if s[1] > 0]
-PLANS = {'가 지금 그대로': [s[1] for s in LATER], **PLANS}
-NOW = '가 지금 그대로'
+if [s[1] for s in LATER] not in PLANS.values():   # 에셋의 숫자를 새로 바꿨으면 그것도 함께 본다
+    PLANS['에셋의 숫자'] = [s[1] for s in LATER]
 KO = dict(zip([s[0] for s in LATER], '참치,섞인 순서*,베이컨,추가 재료*,터키,그림*,치킨,연타*,이탈리안,Shift*,야채,매운 이탈리안,스페셜*,로스트비프,바비큐 베이컨,버섯 치즈,새우 아보카도,게살,연어 루꼴라,바다 모둠'.split(',')))
 NEW = dict(pairs=True, line=3, stream=True, walk=True)     # 지금 규칙
 OLD = dict(pairs=False, line=1, stream=False, walk=False)  # 일행과 포장 줄이 들어오기 전
@@ -335,7 +337,7 @@ def career(seed, hand, staffed, plan, days=DAYS, rule=NEW, early=0, stop=False):
 # 사용자의 저장: 6일째 16시(번 돈 9479)에서 8일째 23시 51분(번 돈 30630)까지 쌓은 평판 1646 (레시피와_칸_제안.md 3장). 옛 규칙과 옛 메뉴 10개로 견준다.
 def real_days(seed, hand, staffed, mended):
     rng, out = random.Random(seed), [0, 0]
-    menus = [m for s in G['steps'] if s[1] <= 7000 for m in s[2]]
+    menus = [m for s in G['steps'][:16] for m in s[2]]   # 로스트비프까지
     for begin, end in ((300, 555), (105, 555), (105, 460)):
         r = trade(rng, hand, begin, end, 6, menus, [k for k, n in G['weight'].items() if n], dict.fromkeys(G['items'], 10 ** 6), 0, 1.4, .4 if mended else 0,
                   [4, 4] if staffed else [], [4, 4] if staffed else [], OLD)
