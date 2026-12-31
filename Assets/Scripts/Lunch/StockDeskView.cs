@@ -39,6 +39,9 @@ public class StockDeskView : MonoBehaviour
     [Tooltip("상점에서는 값 띠 때문에 썬 개수가 올라온다. 겹치지 않게 그림을 오른쪽으로 옮기고 줄인다")]
     [SerializeField] private Vector2 buyIconAt = new Vector2(19f, 6f);         // TODO(임시)
     [SerializeField, Min(1f)] private float buyIconSize = 50f;                 // TODO(임시)
+    [Tooltip("상점에서 담은 개수를 적는 표. 재료 그림의 오른쪽 아래에 걸친다")]
+    [SerializeField] private Vector2 cartAt = new Vector2(33f, -10f);          // TODO(임시)
+    [SerializeField] private Vector2 cartSize = new Vector2(34f, 30f);         // TODO(임시)
     [SerializeField, Min(0f)] private float messageSeconds = 1.4f;             // TODO(임시)
     [SerializeField] private Color cellColor = new Color(0.29f, 0.14f, 0.075f);
     [SerializeField] private Color paperColor = new Color(1f, 0.945f, 0.81f);
@@ -75,6 +78,8 @@ public class StockDeskView : MonoBehaviour
         public Text Slices;
         public Image PriceTag;   // 상점에서만 보인다
         public CoinText Price;
+        public Image CartTag;    // 담은 것이 있을 때만 보인다
+        public Text CartCount;
     }
 
     private const int KeyFontSize = 26;
@@ -82,7 +87,7 @@ public class StockDeskView : MonoBehaviour
     private readonly List<Cell> cells = new List<Cell>();
     private Vector2 panelSize;
     private RectTransform panel;
-    private CoinText money;
+    private CoinText money, cartTotal, cartLeft;   // 가진 돈, 담은 합계, 사고 남을 돈
     private Text title, zoneName, state, message, howTo, howToAll, flip, hint;
     private Text menuTip;   // 준비된 메뉴의 수와 팁
     private RectTransform gauge;
@@ -128,6 +133,11 @@ public class StockDeskView : MonoBehaviour
             desk.Accepted += OnAccepted;
             desk.Refused += OnRefused;
         }
+        foreach (IngredientMarket shop in market.Group)
+        {
+            shop.Removed += OnRemoved;
+            shop.Bought += OnBought;
+        }
     }
 
     private void OnDestroy()
@@ -137,6 +147,12 @@ public class StockDeskView : MonoBehaviour
             desk.Accepted -= OnAccepted;
             desk.Refused -= OnRefused;
         }
+        foreach (IngredientMarket shop in market.Group)
+        {
+            shop.Removed -= OnRemoved;
+            shop.Bought -= OnBought;
+        }
+        money.transform.DOKill();
         foreach (Cell cell in cells)
             cell.Root.DOKill();
     }
@@ -168,7 +184,8 @@ public class StockDeskView : MonoBehaviour
 
     private void Refresh()
     {
-        var desk = shown as CuttingBoard;   // 상점이면 null
+        var desk = shown as CuttingBoard;       // 상점이면 null
+        var shop = shown as IngredientMarket;   // 도마면 null
         bool cutting = desk != null, mixing = cutting && desk.IsMixing;
         IngredientData current = cutting ? desk.Current : null;
         title.text = GameText.Get(OwnKey(cutting ? "prep.title" : "prep.market"));
@@ -181,8 +198,9 @@ public class StockDeskView : MonoBehaviour
         if (Time.time >= messageUntil)
             message.text = "";
         howTo.text = GameText.Get(mixing ? "prep.mix" : cutting ? OwnKey("prep.slice") : "prep.buy");
-        howToAll.text = mixing ? GameText.Get("prep.mix_wait") : GameText.Get(cutting ? "prep.slice_all" : "window.close");
-        flip.text = !shown.CanFlip ? "" : GameText.Get("prep.flip", ZoneName(shown.Zone == ZoneType.Meat ? ZoneType.Vegetable : ZoneType.Meat));
+        howToAll.text = GameText.Get(mixing ? "prep.mix_wait" : cutting ? "prep.slice_all" : "prep.cart.keys");
+        ShowCart(shop);
+        flip.text = !cutting ? GameText.Get("window.close") : !shown.CanFlip ? "" : GameText.Get("prep.flip", ZoneName(shown.Zone == ZoneType.Meat ? ZoneType.Vegetable : ZoneType.Meat));
 
         for (int i = 0; i < cells.Count; i++)
         {
@@ -211,8 +229,24 @@ public class StockDeskView : MonoBehaviour
             cell.Slices.rectTransform.anchoredPosition = cutting ? Vector2.zero : Vector2.up * priceHeight;
             cell.PriceTag.gameObject.SetActive(!cutting);
             cell.Price.Show(market.PriceOf(item));
-            cell.Edge.color = item == current ? nowColor : board.IsLow(item) ? lowColor : inkColor;
+            int inCart = cutting ? 0 : shop.InCart(item);
+            cell.CartTag.gameObject.SetActive(inCart > 0);
+            cell.CartCount.text = inCart.ToString();
+            cell.Edge.color = item == current || inCart > 0 ? nowColor : board.IsLow(item) ? lowColor : inkColor;
         }
+    }
+
+    // 담은 것이 있을 때만 합계와 사고 남을 돈을 적는다
+    private void ShowCart(IngredientMarket shop)
+    {
+        bool filled = shop != null && !shop.IsCartEmpty;
+        cartTotal.gameObject.SetActive(filled);
+        cartLeft.gameObject.SetActive(filled);
+        if (!filled)
+            return;
+        int total = shop.CartTotal;
+        cartTotal.Show(total, GameText.Get("prep.cart.total") + "  {0}");
+        cartLeft.Show(Mathf.Max(0, day.Progress.Money - total), GameText.Get("prep.cart.left") + "  {0}");   // 담은 뒤에 시급이 나가면 모자랄 수 있다
     }
 
     // 섞는 동안에는 칸에 키만 크게 보인다. 끝나면 그림과 개수가 돌아온다
@@ -225,6 +259,7 @@ public class StockDeskView : MonoBehaviour
         {
             cell.Icon.enabled = false;
             cell.PriceTag.gameObject.SetActive(false);
+            cell.CartTag.gameObject.SetActive(false);
             return;
         }
         cell.Wood.color = cellColor;
@@ -233,15 +268,25 @@ public class StockDeskView : MonoBehaviour
 
     private Cell CellOf(IngredientData item) => cells.FirstOrDefault(cell => shown.ItemAt(cell.Key) == item);
 
-    private void OnAccepted(IngredientData item)
+    private void OnAccepted(IngredientData item) => Punch(item, 0.18f);
+    private void OnRemoved(IngredientData item) => Punch(item, -0.14f);   // 뺄 때는 움츠린다
+
+    // 산 칸들이 함께 튀고, 줄어든 돈도 튄다
+    private void OnBought(IngredientData[] items)
     {
-        if (shown == null)
-            return;
-        RectTransform cell = CellOf(item)?.Root;   // 뒤집힌 쪽의 재료면 없다
+        foreach (IngredientData item in items)
+            Punch(item, 0.18f);
+        money.transform.DOKill(true);
+        money.transform.DOPunchScale(Vector3.one * 0.18f, 0.25f, 1, 0f);
+    }
+
+    private void Punch(IngredientData item, float size)
+    {
+        RectTransform cell = shown == null ? null : CellOf(item)?.Root;   // 뒤집힌 쪽의 재료면 없다
         if (cell == null)
             return;
         cell.DOKill(true);
-        cell.DOPunchScale(Vector3.one * 0.18f, 0.25f, 1, 0f);
+        cell.DOPunchScale(Vector3.one * size, 0.25f, 1, 0f);
     }
 
     private void OnRefused(IngredientData item, string reason)
@@ -274,6 +319,8 @@ public class StockDeskView : MonoBehaviour
         money = CoinText.Create(note, "Money", new Vector2(0f, top - 142f), new Vector2(wide, 60f), 34, 0.5f, font, moneyColor, art);
         menuTip = Line("MenuTip", 187f, 25, dimColor);
         state = Line("State", 245f, 32, inkColor);
+        cartTotal = CoinText.Create(note, "CartTotal", new Vector2(0f, top - 232f), new Vector2(wide, 40f), 32, 0.5f, font, inkColor, art);   // 도마의 state와 같은 자리
+        cartLeft = CoinText.Create(note, "CartLeft", new Vector2(0f, top - 270f), new Vector2(wide, 36f), 26, 0.5f, font, dimColor, art);
         message = Line("Message", 310f, 30, lowColor);
         howTo = Line("HowTo", 365f, 25, inkColor);
         howToAll = Line("HowToAll", 415f, 25, inkColor);
@@ -301,6 +348,8 @@ public class StockDeskView : MonoBehaviour
         var tag = new Vector2(cellSize.x - 8f, priceHeight);
         cell.PriceTag = TempUi.CreateImage(cell.Root, "PriceTag", new Vector2(0f, (priceHeight - cellSize.y) / 2f + 4f), tag, paperColor);
         cell.Price = CoinText.Create(cell.PriceTag.transform, "Price", Vector2.zero, tag, 23, 0.5f, font, inkColor, art);
+        cell.CartTag = TempUi.CreateImage(cell.Root, "CartTag", cartAt, cartSize, nowColor);
+        cell.CartCount = TempUi.CreateText(cell.CartTag.transform, "Count", Vector2.zero, cartSize, 24, TextAnchor.MiddleCenter, font, inkColor);
         return cell;
     }
 }

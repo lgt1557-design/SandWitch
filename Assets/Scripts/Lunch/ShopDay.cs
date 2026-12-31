@@ -375,14 +375,8 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     // 지금 내가 사는 값. 스킬이 깎아 준다
     public int ChunkPriceOf(IngredientData item) => run.Rules.ChunkPriceOf(item, SkillOf(ShopSkill.Shopping));
 
-    // 재료 덩어리 하나를 산다. 돈이 모자라면 아무것도 바꾸지 않고 false.
-    public bool TryBuyChunk(IngredientData item)
-    {
-        if (!Progress.TrySpend(ChunkPriceOf(item)))
-            return false;
-        Progress.Stock.Add(item, 1, 0);
-        return true;
-    }
+    // 담아 둔 재료 덩어리를 한꺼번에 산다. 돈이 모자라면 아무것도 바꾸지 않고 false.
+    public bool TryBuyChunks(ShoppingCart cart) => cart.TryBuy(Progress, ChunkPriceOf);
 
     // 가게에 두는 물건을 산다. 다음 날부터 쓴다. 돈이 모자라면 아무것도 바꾸지 않고 false.
     public bool TryBuyItem(ShopItem item)

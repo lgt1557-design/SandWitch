@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 // 자리가 다루는 재료. 고기와 야채의 구분은 규칙표(LunchLevel)의 두 목록을 그대로 쓴다
 public enum DeskZones { Both, MeatOnly, VegetableOnly }
 
-// 왼쪽에 재료 판이 나오는 자리(도마, 재료 상점)의 공통 부분. 도마는 다가가 서면, 상점은 E를 누르면 나온다. 조리대에서 치는 그 키로 재료를 고르고, Enter로 고기와 야채를 뒤집는다.
+// 왼쪽에 재료 판이 나오는 자리(도마, 재료 상점)의 공통 부분. 도마는 다가가 서면, 상점은 E를 누르면 나온다. 조리대에서 치는 그 키로 재료를 고른다. Enter는 고기와 야채를 뒤집고, 상점에서는 담은 것을 산다.
 // 같은 일을 하는 자리가 여럿이면 서로를 안다(others). 다른 코드는 그중 하나만 이어 두고 Group, Here, For로 나머지를 찾는다.
 // 고른 재료로 무엇을 하는지는 CuttingBoard와 IngredientMarket이 정한다. 보이는 것은 StockDeskView가 맡는다.
 public abstract class StockDesk : MonoBehaviour
@@ -55,6 +55,7 @@ public abstract class StockDesk : MonoBehaviour
     {
         typingInput.KeyPressed += OnKey;
         typingInput.EnterPressed += OnEnter;
+        typingInput.BackspacePressed += OnBackspace;
     }
 
     protected virtual void OnDestroy()
@@ -63,6 +64,7 @@ public abstract class StockDesk : MonoBehaviour
             return;
         typingInput.KeyPressed -= OnKey;
         typingInput.EnterPressed -= OnEnter;
+        typingInput.BackspacePressed -= OnBackspace;
     }
 
     protected virtual void Update()
@@ -96,7 +98,9 @@ public abstract class StockDesk : MonoBehaviour
             Pick(item);
     }
 
-    private void OnEnter()
+    protected virtual void OnBackspace() { }
+
+    protected virtual void OnEnter()
     {
         if (IsHere && !IsBusy && CanFlip)
             flipped = flipped == ZoneType.Meat ? ZoneType.Vegetable : ZoneType.Meat;
