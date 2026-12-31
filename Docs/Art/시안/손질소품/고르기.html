@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>그릇, 소스 병, 재료 덩어리 고르기</title>
+<style>body{margin:0;background:#f3ede1;color:#2b211a;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1280px;margin:auto;padding:24px}h1{margin:0 0 4px;font-size:27px}h2{margin:44px 0 8px;font-size:22px}h3{margin:22px 0 6px;font-size:18px}.b{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}button{font:inherit;font-weight:700;padding:9px 18px;border:2px solid #4a3425;border-radius:8px;background:#fff;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#4a3425;color:#fff}img{display:block;max-width:100%;border-radius:8px}.w{width:100%}.g{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}figure{margin:0}figcaption{margin-top:6px;font-size:15px}p{margin:8px 0}.s{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff;margin-top:12px}td,th{border:1px solid #d9ccb6;padding:8px 12px;text-align:left;vertical-align:top}th{white-space:nowrap}#real{width:100%;height:390px;object-fit:none;object-position:55% 50%}@media(max-width:800px){.g{grid-template-columns:1fr}}</style>
+<main><h1>그릇, 소스 병, 재료 덩어리 고르기</h1>
+<p>고를 것은 셋입니다. 서로 따로 골라도 됩니다. 추천은 <b>① 그릇 B, ② 소스 병 B, ③ 덩어리 C</b>입니다.</p>
+<p>크기와 자리는 지금 게임의 임시 모양과 같습니다. 모두 Blender로 그린 그림이라 Unity 화면과는 조금 다를 수 있습니다.</p>
+
+<h2>게임 화면에서 보기</h2>
+<div class="b" id="k"><button data-k="지금">지금</button><button data-k="A">모두 A</button><button data-k="B">모두 B</button><button data-k="C">모두 C</button><button data-k="추천">추천 (B, B, C)</button></div>
+<div class="b" id="m"><button data-m="주방">썰기</button><button data-m="따르기">소스 담기</button><button data-m="섞기">섞기</button></div>
+<div class="g"><figure><img id="near" class="w" alt="손질대를 가까이 본 모습"><figcaption>같은 각도에서 가까이 본 것</figcaption></figure><figure><img id="real" alt="게임에서 보이는 크기"><figcaption>1920×1080 화면에서 보이는 실제 크기. 접시가 40픽셀, 덩어리가 길어야 38픽셀쯤이라 잔무늬보다 윤곽과 색이 중요합니다.</figcaption></figure></div>
+<p>썰기 화면에서 손질대 위쪽에 세운 병 셋은 보기로 놓은 것입니다. 게임에서는 소스를 담을 때만 나옵니다. 팔 동작은 넣지 않아 칼과 병이 떠 보입니다.</p>
+
+<h3>지금 있는 것과 나란히</h3>
+<img class="w" src="나란히.jpg" alt="바 위에 늘어놓은 후보 A, B, C와 손질대, 마녀">
+<p>바 위의 왼쪽부터 A, B, C입니다. 오른쪽 위 손질대 둘에는 추천 조합을 놓았습니다.</p>
+
+<h2>① 그릇 (썬 재료를 담는 접시와, 소스를 담고 섞는 볼)</h2>
+<img class="w" src="그릇.jpg" alt="그릇 후보: 지금, A 나무, B 띠 두른 도자기, C 양철">
+<div class="s"><table><tr><th>안<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A</b> 나무<td>가게의 가구, 나무 숟가락과 한 벌. 흰 소스가 또렷함<td>나무 손질대 위의 나무라 그릇이 묻힘. 고기와 야채 그릇이 같음</tr>
+<tr><td><b>B</b> 띠 두른 도자기 <b>(추천)</b><td>나무 위에서 가장 잘 보임. 띠가 손질대의 행주와 같은 빨강과 초록이라 두 자리가 구별됨. 지금 색과 가까워 낯설지 않음<td>모차렐라나 양파처럼 흰 재료는 바탕과 비슷함 (볼은 안쪽 띠로 나눔). 자리마다 하나씩, 모형이 두 벌 필요함</tr>
+<tr><td><b>C</b> 양철<td>차가운 색이라 모든 재료의 색이 살아남. 손잡이 덕분에 부엌 도구다움<td>따뜻한 가게에서 혼자 차가워 음식보다 먼저 눈에 들어올 수 있음</tr></table></div>
+
+<h2>② 소스 병</h2>
+<img class="w" src="병.jpg" alt="소스 병 후보: 지금, A 유리병, B 도자기 단지, C 나무 주전자">
+<p>윗줄은 마요네즈, 스위트칠리, 허니머스터드를 세운 모습, 아랫줄은 게임에서 따를 때의 방향입니다.</p>
+<div class="s"><table><tr><th>안<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A</b> 딱지 붙인 유리병<td>소스 색이 가장 넓게 보임. 딱지 가운데도 소스 색<td>지금 모양과 큰 차이가 없음. 윤곽이 물약병과 비슷해질 수 있음</tr>
+<tr><td><b>B</b> 흘러내린 도자기 단지 <b>(추천)</b><td>흘러내린 소스가 곧 표시라 글자 없이 읽힘. 푸른 단지는 소스 셋 어느 색과도 겹치지 않음. 그릇 B와 한 벌<td>기울이면 소스 색이 절반쯤만 보임</tr>
+<tr><td><b>C</b> 나무 주전자<td>손잡이와 주둥이가 있어 윤곽만으로 알아봄. 가게 가구와 어울림<td>소스 색이 좁은 띠뿐이라 작은 화면에서 구별이 약함. 두 손으로 옆을 잡는 지금 동작과 손잡이가 맞지 않음</tr></table></div>
+
+<h2>③ 재료 덩어리</h2>
+<h3>고기 손질대의 열둘</h3><img class="w" src="덩어리_고기.jpg" alt="고기 쪽 덩어리 열둘의 지금, A, B, C">
+<h3>야채 손질대의 아홉</h3><img class="w" src="덩어리_야채.jpg" alt="야채 쪽 덩어리 아홉의 지금, A, B, C">
+<div class="s"><table><tr><th>안<th>모형<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A</b> 모양 하나<td>1개<td>파일만 바꾸면 거의 끝. 단면이 생겨 써는 것이 보임<td>토마토도 치즈도 긴 통. 색으로만 구별됨</tr>
+<tr><td><b>B</b> 무리마다 하나<td>6개<td>적은 모형으로 고기, 소시지, 치즈, 야채가 나뉨<td>참치와 닭이 햄 모양이 되고, 올리브와 아보카도가 토마토 모양이 됨</tr>
+<tr><td><b>C</b> 재료마다 제 모양 <b>(추천)</b><td>21개<td>이름을 안 읽어도 무엇을 써는지 보임. 마을 상점의 햄, 양상추, 토마토와 같은 그림<td>재료마다 모형을 이어 주는 칸이 데이터에 하나 필요함 (B도 같음)</tr></table></div>
+<h3>C를 써는 동안의 모습</h3>
+<img class="w" src="덩어리_썰리는모습.jpg" alt="덩어리가 짧아지는 세 단계">
+<p>지금 게임처럼 길이만 줄인 모습입니다. 단면이 칼 쪽에 그대로 남아 어색함이 적습니다. 참치 꼬리와 달걀은 끝에 가서 납작해지지만 1초쯤이라 새 코드 없이 두는 것을 추천합니다.</p>
+</main>
+<script>
+let k='추천',m='주방';const q=s=>document.querySelector(s);
+function show(){const n=m=='주방'?k:k=='추천'?'B':k;q('#near').src=`${m}_${n}_가까이.jpg`;q('#real').src=`${m}_${n}_실제크기.jpg`;
+document.querySelectorAll('#k button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));document.querySelectorAll('#m button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m))}
+q('#k').onclick=e=>{if(e.target.dataset.k){k=e.target.dataset.k;show()}};q('#m').onclick=e=>{if(e.target.dataset.m){m=e.target.dataset.m;show()}};show()
+</script></html>
