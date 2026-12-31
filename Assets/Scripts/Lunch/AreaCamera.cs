@@ -33,15 +33,19 @@ public class AreaCamera : MonoBehaviour
     [SerializeField] private Vector3 counterAt = new Vector3(-14f, 16.92f, -32.69f);   // TODO(임시): 가게가 15% 작게 보이고(사용자가 정함 2026-12-30) 위쪽 끝이 거의 그대로인 자리를 계산한 값
     [Tooltip("앞으로 돌아올 때는 선을 이만큼 더 지나야 한다(m). 선 위에서 오가도 화면이 떨리지 않게")]
     [SerializeField, Min(0f)] private float returnBand = 0.5f;        // TODO(임시)
-    [Tooltip("옮겨 가는 시간(초)")]
-    [SerializeField, Min(0.01f)] private float moveSeconds = 0.4f;    // 사용자가 정함(2026-12-30)
+    [Tooltip("옮겨 가는 부드러움(초). 천천히 출발해 천천히 멈추고, 이 시간의 두 배 반쯤 지나면 거의 다 옮겨 간다")]
+    [SerializeField, Min(0.01f)] private float smoothSeconds = 0.26f;   // TODO(임시): 0.4초에 딱 멈추던 것이 급해 보여 바꿈(사용자의 요청 2026-12-31)
+    [Tooltip("갈 자리가 이만큼(초) 그대로일 때 옮기기 시작한다. 조리대나 구역의 선을 스쳐 지나가면 화면이 움직이지 않는다")]
+    [SerializeField, Min(0f)] private float holdSeconds = 0.08f;        // TODO(임시)
 
     private int here;
-    private Vector3 to;                // 가고 있는 자리
-    private int snapUntil;             // 이 프레임까지는 자리가 바뀌어도 바로 맞춘다
-    private Vector3 from, fromSpeed;   // 옮기기 시작한 자리와 그때의 빠르기
+    private Vector3 to;      // 가고 있는 자리
+    private int snapUntil;   // 이 프레임까지는 자리가 바뀌어도 바로 맞춘다
+    private Vector3 next;    // 새로 갈 자리와, 그 자리가 그대로인 시간(초)
+    private float held;
     private Vector3 speed;
-    private float passed;              // 옮기기 시작하고 지난 시간(초)
+
+    private const float CloseEnough = 0.002f;   // 이만큼(m) 남으면 다 온 것으로 본다
 
     public bool HidesGuests => areas[here].hidesGuests;
     public Vector3 Destination => to;   // 다 옮겨 갔을 때의 자리
@@ -67,18 +71,25 @@ public class AreaCamera : MonoBehaviour
                 Settle();
                 return;
             }
-            to = goal;
-            from = transform.position;
-            fromSpeed = speed;
-            passed = 0f;
+            held = goal == next ? held + Time.deltaTime : 0f;
+            next = goal;
+            if (held >= holdSeconds)
+                to = goal;
         }
-        if (passed >= moveSeconds)
+        else
+        {
+            next = to;
+            held = 0f;
+        }
+        if (transform.position == to || Time.deltaTime <= 0f)
             return;
-        // 움직이던 빠르기를 이어받아 천천히 멈춘다. 그래서 도중에 되돌아가도 튀지 않는다
-        passed = Mathf.Min(passed + Time.deltaTime, moveSeconds);
-        float t = passed / moveSeconds, left = 1f - t;
-        transform.position = to + (from - to) * ((1f + 2f * t) * left * left) + fromSpeed * (passed * left * left);
-        speed = (from - to) * (-6f * t * left / moveSeconds) + fromSpeed * (left * (1f - 3f * t));
+        // 움직이던 빠르기를 이어받고 지나치지 않는다. 그래서 도중에 되돌아가도 튀거나 흔들리지 않는다
+        transform.position = Vector3.SmoothDamp(transform.position, to, ref speed, smoothSeconds);
+        if ((transform.position - to).sqrMagnitude < CloseEnough * CloseEnough && speed.sqrMagnitude < 0.01f)
+        {
+            transform.position = to;
+            speed = Vector3.zero;
+        }
     }
 
     // 조리대가 나와 있는 때(CounterPanel)와 같다
@@ -108,8 +119,8 @@ public class AreaCamera : MonoBehaviour
 
     private void Settle()
     {
-        transform.position = to = Goal();
+        transform.position = to = next = Goal();
         speed = Vector3.zero;
-        passed = moveSeconds;
+        held = 0f;
     }
 }

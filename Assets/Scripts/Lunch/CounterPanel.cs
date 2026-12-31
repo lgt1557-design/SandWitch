@@ -29,7 +29,10 @@ public class CounterPanel : MonoBehaviour
     [SerializeField, Range(0f, 0.5f)] private float drop = 0.074f;        // TODO(임시): 시안의 80/1080
     [Tooltip("숨을 때 조리대는 아래로, 주문서는 위로 이만큼 간다")]
     [SerializeField, Range(0.1f, 1f)] private float hideDistance = 0.6f;  // TODO(임시)
-    [SerializeField, Min(0.01f)] private float slideSeconds = 0.22f;      // TODO(임시)
+    [Tooltip("나오는 부드러움(초). 이 시간의 두 배 반쯤 지나면 거의 다 나온다. 카메라(AreaCamera)와 함께 출발하되, 주문서를 빨리 읽게 먼저 닿는다")]
+    [SerializeField, Min(0.01f)] private float comeSmoothSeconds = 0.1f;  // TODO(임시): 0.22초에 확 나오던 것을 바꿈(사용자의 요청 2026-12-31)
+    [Tooltip("들어가는 부드러움(초)")]
+    [SerializeField, Min(0.01f)] private float goSmoothSeconds = 0.12f;   // TODO(임시)
 
     [Header("가리는 곳 (손님의 표시가 비켜난다). 메뉴 '가운데 조리대를 씬에 넣기'가 채운다")]
     [Tooltip("같은 자리에 겹친 조리대들")]
@@ -42,10 +45,12 @@ public class CounterPanel : MonoBehaviour
     private RenderTexture drawn;
     private TicketView ticket;
     private ComboView combo;
-    private float slid;    // 0 숨음, 1 다 나옴
-    private float hidden;  // 아직 덜 나온 만큼. 1 숨음, 0 다 나옴 (끝에서 느려진다)
+    private float hidden = 1f;   // 아직 덜 나온 만큼. 1 숨음, 0 다 나옴
+    private float speed;         // hidden이 바뀌는 빠르기. 나오다가 되돌아가도 튀지 않게 이어받는다
     private Rect? paper;   // 마지막으로 본 주문서의 자리. 주문이 바뀌는 사이에도 손님의 표시가 돌아오지 않게 기억한다
     private readonly Vector3[] corners = new Vector3[4];
+
+    private const float CloseEnough = 0.002f;   // 이만큼 남으면 다 움직인 것으로 본다
 
     private bool IsCalled => run.IsWorking && run.AtCounter;
 
@@ -77,16 +82,27 @@ public class CounterPanel : MonoBehaviour
     // 통의 글자(LateUpdate)보다 먼저 움직인다
     private void Update()
     {
-        slid = Mathf.MoveTowards(slid, IsCalled ? 1f : 0f, Time.deltaTime / slideSeconds);
+        Slide(IsCalled ? 0f : 1f);
         Place();
+    }
+
+    // 천천히 출발해 천천히 멈춘다
+    private void Slide(float goal)
+    {
+        if (hidden == goal || Time.deltaTime <= 0f)
+            return;
+        hidden = Mathf.SmoothDamp(hidden, goal, ref speed, goal > hidden ? goSmoothSeconds : comeSmoothSeconds);
+        if (Mathf.Abs(hidden - goal) > CloseEnough)
+            return;
+        hidden = goal;
+        speed = 0f;
     }
 
     private void Place()
     {
-        hidden = (1f - slid) * (1f - slid);   // 처음에 확 나오고 끝에서 느려진다
         Fill(content, ticketWidth);
         content.anchoredPosition = new Vector2(0f, hidden * hideDistance * content.rect.height);
-        picture.enabled = view.enabled = slid > 0f;
+        picture.enabled = view.enabled = hidden < 1f;
         if (!view.enabled)
             return;
 
@@ -128,7 +144,7 @@ public class CounterPanel : MonoBehaviour
     public void FindCovers(List<Rect> covers)
     {
         covers.Clear();
-        if (!IsCalled || slid <= 0f)
+        if (!IsCalled || hidden >= 1f)
         {
             paper = null;
             return;
