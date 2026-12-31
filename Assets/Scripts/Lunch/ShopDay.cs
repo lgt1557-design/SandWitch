@@ -383,13 +383,13 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         return Progress.Money < staffRules.FeeOf(applicant) ? HiringBlock.Money : HiringBlock.None;
     }
 
-    // 지금 뽑거나 내보내면 내일부터 듣는다. 앉은 손님을 받는 동안도 영업 중이다
-    public bool HiresForTomorrow => run.IsOpen;
+    // 지금 내보내면 오늘까지는 일한다. 앉은 손님을 받는 동안도 영업 중이다. 뽑은 사람은 언제나 내일부터 일한다
+    public bool FiresAfterToday => run.IsOpen;
 
-    // 계약금을 내고 뽑는다. 다음에 문을 열 때부터 일한다. 영업 중이면 내일부터
+    // 계약금을 내고 뽑는다. 언제 뽑았든 내일부터 일한다 (사용자, 2026-12-31)
     public bool TryHire(ShopWorker applicant)
     {
-        if (BlockOf(applicant) != HiringBlock.None || !Progress.TryHire(applicant, layout.Now, staffRules, HiresForTomorrow))
+        if (BlockOf(applicant) != HiringBlock.None || !Progress.TryHire(applicant, layout.Now, staffRules))
             return false;
         AfterStaffChange();
         return true;
@@ -398,7 +398,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     // 내보낸다. 영업 중이면 오늘까지는 일한다. 계약금은 돌려받지 못한다
     public bool TryFire(ShopWorker worker)
     {
-        if (!Progress.Staff.Fire(worker, HiresForTomorrow))
+        if (!Progress.Staff.Fire(worker, FiresAfterToday))
             return false;
         AfterStaffChange();
         return true;

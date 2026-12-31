@@ -4,7 +4,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 채용창: 마을의 알림판을 가까이서 본 모습. 윗줄은 서빙 직원, 아랫줄은 조리 직원이다. 종이 한 장이 한 사람이고, 얼굴, 두 점수, 계약금과 시급을 적는다. 영업 중에 뽑거나 내보낸 사람에게는 "내일부터", "오늘까지"가 붙는다. 보여 주기만 하고, 탭을 누르면 HiringBoard에 알린다. (시안 Docs/UI/채용창_시안.html 2번)
+// 채용창: 마을의 알림판을 가까이서 본 모습. 윗줄은 서빙 직원, 아랫줄은 조리 직원이다. 종이 한 장이 한 사람이고, 얼굴, 두 점수, 계약금과 시급을 적는다. 뽑은 사람에게는 "내일부터", 영업 중에 내보낸 직원에게는 "오늘까지"가 붙는다. 보여 주기만 하고, 탭을 누르면 HiringBoard에 알린다. (시안 Docs/UI/채용창_시안.html 2번)
 // 자리는 시안처럼 왼쪽 위에서 재서 적는다.
 public class HiringBoardView : MonoBehaviour
 {
@@ -214,7 +214,7 @@ public class HiringBoardView : MonoBehaviour
             : board.ShowsWorkers ? HintToFire(worker)
             : block == HiringBlock.Small ? ("shop.staff.small", shortColor)
             : block == HiringBlock.Full ? ("shop.staff.full", shortColor)
-            : (day.HiresForTomorrow ? "shop.staff.hire.tomorrow" : "shop.staff.hire", inkColor);
+            : ("shop.staff.hire.tomorrow", inkColor);
         hint.text = isShort ? "" : GameText.Get(id, board.NoticeId != "" ? board.NoticeName : worker?.Name);
         hint.color = color;
     }
@@ -224,7 +224,7 @@ public class HiringBoardView : MonoBehaviour
         ShopStaff staff = day.Progress.Staff;
         if (staff.IsLeaving(worker))
             return ("shop.staff.leaving", inkColor);
-        bool later = day.HiresForTomorrow && !staff.IsJoining(worker);
+        bool later = day.FiresAfterToday && !staff.IsJoining(worker);
         string id = board.AsksToFire ? "shop.staff.fire.ask" : "shop.staff.fire";
         return (later ? id + ".today" : id, board.AsksToFire ? shortColor : inkColor);
     }
