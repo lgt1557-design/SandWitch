@@ -25,7 +25,8 @@ public class SandwichesView : MonoBehaviour
     [Tooltip("다 먹기 직전에 남는 길이의 비율")]
     [SerializeField, Range(0f, 1f)] private float leftover = 0.25f;              // TODO(임시)
 
-    private const string EatenPart = "Bread";   // 모형 안에 이 이름이 있으면 먹는 동안 그것만 줄어든다(물컵은 그대로)
+    public const string TrayPart = "Tray";     // 모형 안의 쟁반. 포장 손님의 것에서는 끈다
+    public const string EatenPart = "Bread";   // 모형 안에 이 이름이 있으면 먹는 동안 그것만 줄어든다(쟁반과 물컵은 그대로)
 
     private readonly Dictionary<LunchGuest, Transform> models = new Dictionary<LunchGuest, Transform>();
 
@@ -67,6 +68,9 @@ public class SandwichesView : MonoBehaviour
             model = Instantiate(shape, position, rotation, transform).transform;
             model.localScale = Vector3.zero;   // 작게 생겨나 커진다
             models.Add(guest, model);
+            Transform tray = model.Find(TrayPart);
+            if (tray != null && guest.IsTakeout)   // 들고 나가므로 쟁반이 없다
+                tray.gameObject.SetActive(false);
         }
         float step = 1f - Mathf.Exp(-follow * Time.deltaTime);
         model.position = Vector3.Lerp(model.position, position, step);
