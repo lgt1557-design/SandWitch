@@ -3,7 +3,7 @@ using UnityEngine;
 // 손님의 주문을 만드는 사람
 public enum OrderMaker { None, Me, Staff }
 
-// 가게에 온 손님 하나와 그 손님이 시킬 샌드위치. 주문은 들어올 때 정해지고, 인내심도 그때부터 받을 때까지 닳는다.
+// 가게에 온 손님 하나와 그 손님이 시킬 샌드위치. 무엇을 시킬지는 들어올 때 정해지지만, 자리에 앉거나 바에 닿은 뒤에 주문한다. 인내심은 주문한 때부터 받을 때까지 닳는다.
 public class LunchGuest
 {
     private readonly float patienceSeconds;
@@ -18,6 +18,8 @@ public class LunchGuest
     public OrderShape Order { get; }        // 위와 같음
     public bool IsBread => Order == null;   // 재료가 없어서 물과 빵을 받는다. 만들 것이 없고 팁도 없다
     public int Price { get; }   // 주문대로 만들었을 때 내는 돈. 팁은 따로
+    public bool HasArrived { get; private set; }   // 자리에 앉았다. 포장 손님은 바 앞에 닿았다
+    public bool HasOrdered { get; private set; }   // 주문했다. 그전에는 주문서, 막대, 조리 직원, 나르기의 대상이 아니다. GuestQueue가 적는다
     public OrderMaker Maker { get; private set; }   // 누가 주문을 맡았나. GuestQueue가 적고 다른 곳은 읽기만 한다
     public bool IsMade { get; private set; }     // 샌드위치가 다 만들어졌다. 이때부터는 지쳐도 떠나지 않고 팁만 준다
     public float Right { get; private set; }     // 주문대로 만든 비율(0~1)
@@ -44,10 +46,12 @@ public class LunchGuest
     {
         if (IsServed)
             ate += seconds;
-        else
+        else if (HasOrdered)
             waited += seconds;
     }
 
+    public void Arrive() => HasArrived = true;
+    public void PlaceOrder() => HasOrdered = true;
     public void SetMaker(OrderMaker maker) => Maker = maker;
 
     public void Finish(float right)

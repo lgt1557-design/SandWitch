@@ -30,7 +30,7 @@ public class LunchRules : ScriptableObject
     [SerializeField, Min(1)] private int maxGuests = 6;            // TODO(임시)
     [Tooltip("자리가 있을 때 다음 손님이 올 때까지(초). 문이 열려 있는 동안 늘 같다")]
     [SerializeField, Min(0f)] private float arriveSeconds = 5f;    // TODO(임시)
-    [Tooltip("들어온 때부터 떠날 때까지(초). 모두 같아서 늘 먼저 온 손님이 가장 급하다. 샌드위치가 만들어지면 떠나지 않고 팁만 준다")]
+    [Tooltip("주문한 때부터 떠날 때까지(초). 모두 같아서 늘 먼저 주문한 손님이 가장 급하다. 샌드위치가 만들어지면 떠나지 않고 팁만 준다")]
     [SerializeField, Min(1f)] private float patienceSeconds = 40f; // TODO(임시): 줄을 서던 때는 22초였다. 서빙이 들어가 늘림(2026-12-29)
     [Tooltip("받은 뒤 먹고 일어날 때까지(초)")]
     [SerializeField, Min(0.1f)] private float eatSeconds = 30f;    // TODO(임시): 회전이 너무 빨라 8초에서 늘림(사용자의 생각, 2026-12-29)

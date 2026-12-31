@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 매장에 있는 손님의 머리 위에 뜨는 표시: 기다리는 손님은 남은 인내심, 떠나는 손님은 얼굴. 보여 주기만 한다.
+// 매장에 있는 손님의 머리 위에 뜨는 표시: 주문하고 기다리는 손님은 남은 인내심, 떠나는 손님은 얼굴. 보여 주기만 한다.
 // 샌드위치가 만들어진 손님에게는 구름 말풍선 안에 그 메뉴의 대표 재료(햄 샌드위치면 햄)가 뜨고, 그것을 들고 있으면 말풍선이 통통 튀어 갈 곳을 알려 준다.
 // 포장 손님은 기다리는 동안 봉투 그림이 함께 떠서 앉는 손님과 구별된다.
 // 조리 직원이 만들고 있는 손님은 막대 왼쪽에 그 직원의 얼굴이 붙고, 둘레의 고리가 만든 만큼 차오른다. 다 만들면 얼굴 대신 말풍선이 뜬다. (시안 Docs/UI/조리직원표시_시안.html B)
@@ -108,7 +108,7 @@ public class GuestSignView : MonoBehaviour
     {
         Vector2 away = aside.OffsetOf(walker);
         sign.Root.position = SpotOf(walker, at) + away;
-        bool hungry = !walker.IsLeaving && !walker.Guest.IsServed;
+        bool hungry = IsHungry(walker);
         sign.Bar.SetActive(hungry);
         sign.Bubble.gameObject.SetActive(hungry && walker.Guest.IsMade);
         sign.Bag.enabled = hungry && walker.Guest.IsTakeout;
@@ -127,6 +127,9 @@ public class GuestSignView : MonoBehaviour
         sign.Fill.rectTransform.sizeDelta = new Vector2(size.x * patience, size.y);
         sign.Fill.color = patience < run.UrgentPatience ? urgentColor : calmColor;
     }
+
+    // 주문하고 아직 받지 못했다. 자리로 걸어가는 동안에는 아무것도 띄우지 않는다
+    private static bool IsHungry(LunchGuestsView.Walker walker) => !walker.IsLeaving && walker.Guest.HasOrdered && !walker.Guest.IsServed;
 
     // 그 손님의 것을 만들고 있는 조리 직원. 없으면 null
     private StaffCook CookOf(LunchGuest guest)
@@ -160,7 +163,7 @@ public class GuestSignView : MonoBehaviour
     // 표시가 그 자리에서 차지하는 네모(픽셀)
     private Rect BoxOf(LunchGuestsView.Walker walker)
     {
-        bool hungry = !walker.IsLeaving && !walker.Guest.IsServed;
+        bool hungry = IsHungry(walker);
         bool bubble = hungry && walker.Guest.IsMade, takeout = hungry && walker.Guest.IsTakeout;
         float half = bubble ? bubbleSize.x / 2f : hungry ? size.x / 2f + edge : faceSize / 2f;
         float low = hungry ? size.y / 2f + edge : faceSize / 2f;

@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // 매장의 손님들: 문으로 걸어 들어와 테이블에 앉고, 다 먹거나 지치면 일어나 걸어 나간다. 포장 손님은 바 앞에 서 있다가 받아서 들어온 문으로 나간다.
-// 주문과 인내심은 손님이 자리에 닿기를 기다리지 않는다. 정산만 마지막 손님이 문을 나서기를 기다리므로, 매장에 손님이 보이는지를 LunchRun에 알린다.
+// 손님이 다 앉거나 바 앞에 닿으면 손님 줄(GuestQueue)에 알려서 그때 주문이 들어온다. 정산은 마지막 손님이 문을 나서기를 기다리므로, 매장에 손님이 보이는지를 LunchRun에 알린다.
 public class LunchGuestsView : MonoBehaviour
 {
     // 손님의 겉모습 하나
@@ -91,7 +91,7 @@ public class LunchGuestsView : MonoBehaviour
         for (int i = walkers.Count - 1; i >= 0; i--)
         {
             Walker walker = walkers[i];
-            if (!walker.IsLeaving && (!run.IsOpen || !run.Guests.Here.Contains(walker.Guest)) && (!walker.Guest.IsTakeout || !walker.IsHappy || walker.Standing))   // 받을 것을 두고 돌아서지 않게
+            if (!walker.IsLeaving && (!run.IsOpen || !run.Guests.Here.Contains(walker.Guest)))
                 Leave(walker);
             ShowMood(walker);
             if (Act(walker) || Walk(walker))
@@ -164,6 +164,7 @@ public class LunchGuestsView : MonoBehaviour
         }
         if (!walker.Seated || walker.IsLeaving)
             return false;
+        run.Guests.Arrive(walker.Guest);   // 앉는 동작까지 끝났다
         if (walker.Guest.IsServed && !walker.Eating)
         {
             walker.Eating = true;
@@ -216,6 +217,7 @@ public class LunchGuestsView : MonoBehaviour
         if (walker.Guest.IsTakeout && !walker.IsLeaving && walker.Path.Count == 0 && !walker.Standing)
         {
             walker.Standing = true;
+            run.Guests.Arrive(walker.Guest);
             walker.Figure.Play(GuestFigure.Idle);
         }
         else if (!walker.Guest.IsTakeout && !walker.IsLeaving && walker.Path.Count == 0 && Quaternion.Angle(walker.Body.rotation, walker.Facing) < 1f)
