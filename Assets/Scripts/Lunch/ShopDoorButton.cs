@@ -18,7 +18,7 @@ public class ShopDoorButton : MonoBehaviour
     [SerializeField] private Vector2 signSize = new Vector2(236f, 74f);        // TODO(임시)
     [SerializeField, Min(1)] private int letterSize = 32;                      // TODO(임시)
     [Tooltip("왼쪽 판이 나오면 오른쪽으로 비켜나는 거리와 걸리는 시간(초)")]
-    [SerializeField, Min(0f)] private float asideDistance = 495f;              // TODO(임시)
+    [SerializeField, Min(0f)] private float asideDistance = 700f;              // TODO(임시)
     [SerializeField, Min(0.01f)] private float asideSeconds = 0.22f;           // TODO(임시)
     [Tooltip("연 뒤 이만큼은 마감을 듣지 않는다(초). 두 번 누른 손이 열자마자 하루 영업을 끝내지 않게")]
     [SerializeField, Min(0f)] private float closeDelay = 1f;                   // TODO(임시)

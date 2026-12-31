@@ -2443,15 +2443,14 @@ MonoBehaviour:
   subtitleId: shop.carpenter.subtitle
   panelSize: {x: 495, y: 1080}
   slideSeconds: 0.22
-  noteSize: {x: 440, y: 650}
+  pictureCard: {x: 424, y: 250}
+  textCard: {x: 424, y: 226}
   pictureSize: {x: 210, y: 210}
   nextSlots: 0
   slotSize: 134
   slotStep: 149
-  woodColor: {r: 0.47, g: 0.26, b: 0.15, a: 1}
-  slotColor: {r: 0.4, g: 0.21, b: 0.12, a: 1}
-  slotTextColor: {r: 0.69, g: 0.48, b: 0.33, a: 1}
-  paperColor: {r: 1, g: 0.945, b: 0.81, a: 1}
+  priceTint: {r: 1, g: 0.9, b: 0.62, a: 1}
+  nextTint: {r: 0.93, g: 0.88, b: 0.8, a: 1}
   inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
   dimColor: {r: 0.5, g: 0.4, b: 0.27, a: 1}
   priceColor: {r: 0.72, g: 0.48, b: 0.06, a: 1}
@@ -2889,18 +2888,16 @@ MonoBehaviour:
   day: {fileID: 1868614934}
   board: {fileID: 1035667185}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
-  position: {x: -790, y: 455}
-  size: {x: 250, y: 74}
-  edge: 6
-  fontSize: 36
-  asideDistance: 495
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
+  signAt: {x: -808, y: 478}
+  signSize: {x: 236, y: 74}
+  letterSize: 32
+  asideDistance: 700
   asideSeconds: 0.22
   closeDelay: 1
-  openColor: {r: 0.36, g: 0.6, b: 0.26, a: 1}
-  closeColor: {r: 0.76, g: 0.3, b: 0.2, a: 1}
-  closingColor: {r: 0.5, g: 0.44, b: 0.36, a: 1}
-  edgeColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
-  textColor: {r: 1, g: 0.945, b: 0.81, a: 1}
+  openInk: {r: 0.25, g: 0.48, b: 0.11, a: 1}
+  closeInk: {r: 0.24, g: 0.157, b: 0.078, a: 1}
+  closingInk: {r: 0.5, g: 0.4, b: 0.27, a: 1}
 --- !u!1 &213308777
 GameObject:
   m_ObjectHideFlags: 0
@@ -14299,15 +14296,14 @@ MonoBehaviour:
   subtitleId: shop.subtitle
   panelSize: {x: 495, y: 1080}
   slideSeconds: 0.22
-  noteSize: {x: 440, y: 650}
+  pictureCard: {x: 424, y: 250}
+  textCard: {x: 424, y: 226}
   pictureSize: {x: 195, y: 234}
   nextSlots: 3
   slotSize: 134
   slotStep: 149
-  woodColor: {r: 0.47, g: 0.26, b: 0.15, a: 1}
-  slotColor: {r: 0.4, g: 0.21, b: 0.12, a: 1}
-  slotTextColor: {r: 0.69, g: 0.48, b: 0.33, a: 1}
-  paperColor: {r: 1, g: 0.945, b: 0.81, a: 1}
+  priceTint: {r: 1, g: 0.9, b: 0.62, a: 1}
+  nextTint: {r: 0.93, g: 0.88, b: 0.8, a: 1}
   inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
   dimColor: {r: 0.5, g: 0.4, b: 0.27, a: 1}
   priceColor: {r: 0.72, g: 0.48, b: 0.06, a: 1}
@@ -15878,9 +15874,9 @@ MonoBehaviour:
   guests: {fileID: 939918768}
   view: {fileID: 123578148}
   payLayer: {fileID: 750170004}
-  position: {x: 745, y: 455}
-  size: {x: 330, y: 74}
-  edge: 6
+  cardAt: {x: 745, y: 443}
+  cardSize: {x: 394, y: 164}
+  lineAt: 34
   paperColor: {r: 1, g: 0.945, b: 0.81, a: 1}
   inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
   moneyColor: {r: 0.72, g: 0.48, b: 0.06, a: 1}
@@ -16610,7 +16606,7 @@ MonoBehaviour:
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   foodLook: {fileID: 11400000, guid: 60a1ae8062a425c4d871bc89ba3eab2c, type: 2}
-  position: {x: 400, y: 455}
+  gaugeAt: {x: 741, y: 407}
   barSize: {x: 236, y: 34}
   roundSize: 66
   edge: 5
@@ -20733,7 +20729,6 @@ MonoBehaviour:
   buyIconAt: {x: 19, y: 6}
   buyIconSize: 50
   messageSeconds: 1.4
-  woodColor: {r: 0.47, g: 0.26, b: 0.15, a: 1}
   cellColor: {r: 0.29, g: 0.14, b: 0.075, a: 1}
   paperColor: {r: 1, g: 0.945, b: 0.81, a: 1}
   inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
@@ -20803,7 +20798,7 @@ MonoBehaviour:
   player: {fileID: 1891894410}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
-  position: {x: 745, y: 408}
+  topAt: {x: 745, y: 356}
   width: 394
   margin: {x: 24, y: 58}
   rowSize: {x: 346, y: 52}
@@ -23093,16 +23088,13 @@ MonoBehaviour:
   position: {x: 0, y: -40}
   shadeColor: {r: 0.12, g: 0.07, b: 0.03, a: 0.45}
   lineColor: {r: 0.13, g: 0.075, b: 0.043, a: 1}
-  frameColor: {r: 0.576, g: 0.341, b: 0.2, a: 1}
-  woodColor: {r: 0.757, g: 0.463, b: 0.255, a: 1}
-  cardColor: {r: 1, g: 0.984, b: 0.914, a: 1}
-  cookCardColor: {r: 0.992, g: 0.933, b: 0.612, a: 1}
-  cookPinColor: {r: 0.29, g: 0.525, b: 0.769, a: 1}
-  emptyColor: {r: 0.67, g: 0.396, b: 0.212, a: 1}
-  tabColor: {r: 0.788, g: 0.655, b: 0.478, a: 1}
-  paperColor: {r: 1, g: 0.945, b: 0.81, a: 1}
+  serverTint: {r: 1, g: 1, b: 1, a: 1}
+  cookTint: {r: 1, g: 0.98, b: 0.74, a: 1}
+  emptyTint: {r: 0.8, g: 0.64, b: 0.48, a: 1}
+  tabTint: {r: 0.82, g: 0.74, b: 0.64, a: 1}
+  noPointColor: {r: 0.788, g: 0.69, b: 0.514, a: 1}
   inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
-  pickColor: {r: 0.91, g: 0.255, b: 0.169, a: 1}
+  glowColor: {r: 1, g: 0.835, b: 0.3, a: 1}
   pointColor: {r: 0.88, g: 0.627, b: 0.173, a: 1}
   priceColor: {r: 0.72, g: 0.48, b: 0.06, a: 1}
   shortColor: {r: 0.76, g: 0.23, b: 0.13, a: 1}
