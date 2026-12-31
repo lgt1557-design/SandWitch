@@ -2,18 +2,12 @@
 #   blender -b --factory-startup -P Docs/Art/모델/만들기/물과빵/waterbread.py
 # Prop_WaterBread.fbx(Tray)와 그림 T_Food_WaterBread_Color.png를 만든다. 크기는 게임에서의 크기 그대로다. 빵을 얹는 일은 Unity의 메뉴 "Sandwich > 물과 빵을 씬에 넣기"가 한다
 import sys, os, uuid; ME = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [ME, os.path.join(ME, '../손질'), os.path.join(ME, '../마을')]; sys.dont_write_bytecode = True
-import bpy, numpy as np, props as pr, village as vg
+import bpy, numpy as np, props as pr, village as vg, meal
 from bar_export import export
-from goods import ic
 ROOT = os.path.abspath(ME+'/../../../../..'); OUT = ROOT+'/Assets/_Project/Art/Food/WaterBread'; SHOP = ROOT+'/Assets/_Project/Art/Env/Shop'
-WATER, SHINE, GLASS = map(ic, ('6DBDE6', 'A9DDF3', 'E4F4F8'))
 
-def tray():
-    b = pr.V(); b.box(0, 0, 0, .42, .28, .018, pr.FRAME, .8, .005)
-    for s in (1, -1): b.box(0, s*.133, .006, .42, .018, .028, pr.DARK, 1, .004); b.box(s*.203, 0, .006, .018, .26, .028, pr.DARK, 1, .004)
-    b.at(-.13, -.062, .018)      # 물컵: 화면 위쪽 구석. 앞자리는 빵의 자리다
-    b.turn(0, 0, [(.043, 0), (.05, .1)], WATER, 1, 20); pr.hoop(b, [(.05, .1), (.055, .15), (.047, .15), (.044, .1)], GLASS, 1, 20)
-    b.disc(.046, .108, SHINE, 1, 20, .006); pr.hoop(b, [(.0545, .146), (.0565, .152), (.0465, .152), (.0465, .146)], ic('FFFFFF'), 1, 20); b.at(); return b
+def tray():      # 샌드위치 쟁반과 같은 모양(2026-12-31 사용자). 물컵은 한쪽 끝, 나머지는 빵의 자리다
+    b = pr.V(); meal.tray(b); meal.at(b, meal.T((-.19, 0, .022)), meal.cup); return b
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); mat = bpy.data.materials.new('M_Food_WaterBread')
