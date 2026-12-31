@@ -201,6 +201,30 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7980661e3e3758ca9d2eee793d81adcd, type: 2}
     stage: 0
     demo: 
+  - id: shrimp_avocado
+    reputation: 9250
+    menus:
+    - {fileID: 11400000, guid: 6ec55070e81f51478cc785b9e378e6eb, type: 2}
+    stage: 0
+    demo: 
+  - id: crab
+    reputation: 10000
+    menus:
+    - {fileID: 11400000, guid: 3ad4f1200edf5a60b72b18592dd5c212, type: 2}
+    stage: 0
+    demo: 
+  - id: salmon_arugula
+    reputation: 10750
+    menus:
+    - {fileID: 11400000, guid: 4a9d48fac0705044b6938416c3e95f59, type: 2}
+    stage: 0
+    demo: 
+  - id: seafood
+    reputation: 11500
+    menus:
+    - {fileID: 11400000, guid: e6f1cac7396d5e6c8d6713b1da459afd, type: 2}
+    stage: 0
+    demo: 
   sliceSeconds: 4
   slicesPerChunk: 60
   lowSlices: 20

@@ -239,6 +239,14 @@ MonoBehaviour:
     depth: 0
     spacing: 0.188
     meltSpread: 1
+  - ingredient: {fileID: 11400000, guid: 5173f20c77d8509a94de80a8d92e42d8, type: 2}
+    mesh: {fileID: -1234346192229245179, guid: a56e10c685e333123f7fcab136813cd1, type: 3}
+    material: {fileID: 2100000, guid: 13942da22ef3582478a51f69d486291f, type: 2}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    height: 0.002
+    depth: 0
+    spacing: 0.188
+    meltSpread: 1
   - ingredient: {fileID: 11400000, guid: a1e5ed0626bd8f548a594a946572482f, type: 2}
     mesh: {fileID: -443886197551472878, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}

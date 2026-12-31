@@ -593,6 +593,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c295532529ca6c24eaaf2d14c8f97a37, type: 2}
     - {fileID: 11400000, guid: 2dc8b069f08ab5449a05afc3064dbc23, type: 2}
     - {fileID: 11400000, guid: 84c99e2422e3b874d9eba8f45ec21416, type: 2}
+    - {fileID: 11400000, guid: 5173f20c77d8509a94de80a8d92e42d8, type: 2}
     vegetableBins:
     - {fileID: 11400000, guid: 1199c55148b59dd42bca0c4b9e78032f, type: 2}
     - {fileID: 11400000, guid: a4461f113f835a743bbe5aea1c4ab690, type: 2}
