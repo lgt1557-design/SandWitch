@@ -12,6 +12,7 @@ public class StaffCook : MonoBehaviour
     [SerializeField] private ShopStaffRules rules;
     [Tooltip("움직이는 모형. Animator에 StandIdle이 있다")]
     [SerializeField] private Animator body;
+    [SerializeField] private StaffColors colors = new StaffColors();
 
     private LunchGuest making;   // 맡은 주문의 손님
     private float left;          // 다 만들 때까지 남은 시간(초)
@@ -24,8 +25,10 @@ public class StaffCook : MonoBehaviour
         PutDown();
         Worker = worker;
         body.gameObject.SetActive(worker != null);
-        if (worker != null)
-            body.Play("StandIdle");   // 모형을 켜면 앉은 동작부터 시작한다
+        if (worker == null)
+            return;
+        colors.Wear(body, worker.Color);
+        body.Play("StandIdle");   // 모형을 켜면 앉은 동작부터 시작한다
     }
 
     private void OnDisable() => PutDown();
