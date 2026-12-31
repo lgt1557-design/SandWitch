@@ -230,14 +230,30 @@ public static class ShopDayCheck
         }
         InRange(eating, rules.EatRange, "먹는 시간");
         InRange(arriving, rules.ArriveRange, "다음 일행이 오는 간격");
-        foreach (GuestQueue shop in pairs.Skip(1).Take(20))
+        if (pairs.Count > 1)   // 한 사람이 지쳐 떠났으면 남은 사람은 기다리지 않고 일어난다
+        {
+            GuestQueue shop = pairs[1];
+            LunchGuest left = shop.Here[0], stays = shop.Here[1];
+            shop.Arrive(left);
+            shop.Arrive(stays);
+            shop.Leave(left);
+            ServeAll(shop);
+            Until(shop, () => stays.IsFull);
+            expect(!shop.Here.Contains(stays), "혼자 남은 사람은 다 먹으면 일어난다");
+        }
+        foreach (GuestQueue shop in pairs.Skip(2).Take(20))
         {
             LunchGuest one = shop.Here[0], other = shop.Here[1];
             shop.Arrive(one);
             shop.Arrive(other);
+            shop.Finish(one, 1f);
+            shop.Serve(one);
+            Until(shop, () => one.IsFull);
+            shop.Tick(Step, false);
+            expect(shop.Here.Contains(one), "먼저 먹은 사람은 일행을 앉아서 기다린다");
             ServeAll(shop);
-            Until(shop, () => one.IsFull || other.IsFull);
-            expect(Until(shop, () => one.IsFull && other.IsFull) <= rules.PairEatGap + Step * 1.5f, "함께 온 두 사람은 몇 초 안에 함께 일어난다");
+            Until(shop, () => !shop.Here.Contains(one) || !shop.Here.Contains(other));
+            expect(one.IsFull && other.IsFull && !shop.Here.Contains(one) && !shop.Here.Contains(other), "일행은 둘 다 먹으면 같이 일어난다");
         }
     }
 

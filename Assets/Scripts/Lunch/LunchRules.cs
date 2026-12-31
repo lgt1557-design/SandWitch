@@ -40,8 +40,6 @@ public class LunchRules : ScriptableObject
     [SerializeField, Min(0.1f)] private float eatSeconds = 30f;    // TODO(임시): 회전이 너무 빨라 8초에서 늘림(사용자의 생각, 2026-12-29)
     [Tooltip("일행마다 평균에서 이만큼(초)까지 빠르거나 늦다. 여러 테이블이 한꺼번에 비지 않게")]
     [SerializeField, Min(0f)] private float eatSpread = 10f;       // TODO(임시)
-    [Tooltip("함께 온 두 사람이 먹는 시간의 차이는 이보다 크지 않다(초)")]
-    [SerializeField, Min(0f)] private float pairEatGap = 3f;       // TODO(임시)
     [Tooltip("인내심이 이만큼 아래로 남으면 급하다고 보여 준다")]
     [SerializeField, Range(0f, 1f)] private float urgentPatience = 0.35f;  // TODO(임시)
     [Tooltip("손님이 떠난 바로 뒤, 치던 손이 다음 주문에 없는 키를 눌러도 흘려보내는 시간(초)")]
@@ -102,11 +100,9 @@ public class LunchRules : ScriptableObject
     public float ArriveSeconds => ArriveRange.y;   // 가장 늦게 올 때. 에디터의 검사가 기다리는 시간이다
     public float PickArriveSeconds() => Random.Range(ArriveRange.x, ArriveRange.y);
     public float PatienceSeconds => patienceSeconds;
-    public Vector2 EatRange => new Vector2(eatSeconds - eatSpread, eatSeconds + eatSpread);   // 혼자이거나 먼저 정한 사람
-    public float PairEatGap => pairEatGap;
-    public float EatSeconds => EatRange.y + pairEatGap;   // 가장 오래 먹을 때. 위와 같다
+    public Vector2 EatRange => new Vector2(eatSeconds - eatSpread, eatSeconds + eatSpread);
+    public float EatSeconds => EatRange.y;   // 가장 오래 먹을 때. 위와 같다
     public float PickEatSeconds() => Random.Range(EatRange.x, EatRange.y);
-    public float PickPairEatSeconds(float first) => first + Random.Range(-pairEatGap, pairEatGap);   // 함께 온 사람. 평균은 그대로다
     public float UrgentPatience => urgentPatience;
     public bool IsBusyAt(int minute) => busyTimes.Any(time => minute >= time.x && minute < time.y);
     public float TakeoutSeconds(bool isBusy, bool hasCook) => (isBusy ? busyTakeoutSeconds : takeoutSeconds) * (hasCook ? 1f : aloneTakeoutRate);
