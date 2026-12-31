@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>조리 직원 거북이의 만드는 동작 고르기</title>
+<style>body{margin:0;background:#f3ede1;color:#2b211a;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1320px;margin:auto;padding:24px}h1{margin:0 0 4px;font-size:27px}h2{margin:40px 0 8px;font-size:22px}h3{margin:0 0 8px;font-size:19px}p{margin:8px 0}.g{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.c{background:#fff;border:2px solid #d9cbb5;border-radius:10px;padding:14px;min-width:0}.c.r{border-color:#b5552b}canvas,img{display:block;max-width:100%;height:auto;border-radius:6px}.m{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.n{width:363px}.s{margin-top:16px}button{font:inherit;font-weight:700;padding:8px 16px;border:2px solid #4a3425;border-radius:8px;background:#fff;color:inherit;cursor:pointer}.s{overflow-x:auto}table{border-collapse:collapse;background:#fff}th,td{border:1px solid #d9cbb5;padding:8px 12px;text-align:left;vertical-align:top}.p{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}</style>
+<main><h1>조리 직원 거북이의 만드는 동작 고르기</h1>
+<p>고를 것은 둘입니다. <b>① 동작</b>과 <b>② 서는 자리</b>. 추천은 <b>A 번갈아 휘젓기</b>와 <b>바에 바짝 붙어 발판에 서기</b>입니다.</p>
+<p>추천하는 까닭: A는 두 팔이 늘 반대로 움직여, 멀리서 봐도 쉬지 않고 양팔을 휘적이는 것으로 보입니다.</p>
+<h2>① 동작</h2>
+<p>왼쪽은 조리대에 설 때 게임에서 보이는 크기(1920×1080에서 잘라 냄), 오른쪽은 가까이서 본 것입니다. 두 거북이는 때를 어긋나게 했습니다. <button id="stop" aria-pressed="false">멈추기</button></p>
+<div class="g" id="g"></div>
+<h2>② 서는 자리</h2>
+<div class="p"><img src="바닥과발판.jpg" width="620" alt="옆에서 본 모습. 왼쪽은 바닥에 서서 팔이 바에 파묻히고, 오른쪽은 발판에 서서 손이 상판 위에 온다"><div style="flex:1;min-width:280px"><p><b>거북이의 키로는 바닥에 서서 바 위에 손을 얹을 수 없습니다.</b> 어깨가 상판보다 낮아 팔이 바를 뚫습니다(왼쪽). 높이 25cm쯤의 나무 발판에 올라서면 손이 상판 위로 오고 몸도 파묻히지 않습니다(오른쪽).</p></div></div>
+<div class="s"><table><tr><th>자리<th>어떻게<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>가 바짝 붙어 발판에</b> (추천)<td>z -15.70 → <b>-16.05</b>, 발판 25cm. 거북이 둘은 왼쪽으로 0.4~0.5m, 팁 항아리는 둘 사이, 완성한 쟁반은 바의 앞쪽에 가로로<td>손이 정말 바 위에서 움직임. 둘 다 바 안에 서고 항아리에 얼굴과 손이 가리지 않음. 쟁반, 항아리와 10cm 넘게 떨어짐<td>발판을 새로 만들고, 항아리와 쟁반의 자리도 바꿔야 함</tr>
+<tr><td><b>나 바짝 붙어 발판에, 나머지는 그대로</b><td>z와 발판만<td>고칠 것이 적음<td>손이 <b>항아리와 12cm</b>, 둘째와 셋째 <b>쟁반과 11~19cm 겹침</b>. 오른쪽 거북이는 반쯤 바의 끝 밖에 섬</tr>
+<tr><td><b>다 지금 자리에서 동작만</b><td>z -15.70 그대로, 바닥에<td>자리를 고치지 않음<td>손이 바에 못 미쳐 허공을 저음. "조리대 쪽으로 올 것"이 안 됨</tr></table></div>
+<p>위의 A, B, C는 모두 가의 자리에서 찍었습니다. 머리는 지금보다 별에서 더 멀어집니다(머리 끝 위에서 137px → 143~147px, 별의 아래 끝은 112px).</p>
+<h2>일이 없을 때</h2>
+<div class="p"><img src="쉬기.jpg" width="300" alt="두 손을 바에 얹고 선 거북이"><p style="flex:1;min-width:280px">지금의 서 있는 동작을 새 자리에서 그대로 틀면 팔이 바에 23cm 파묻힙니다. 그래서 가나 나를 고르면 <b>두 손을 바에 얹고 숨만 쉬는 자세</b>를 함께 넣습니다. 이것은 고르지 않아도 됩니다.</p></div>
+<p>가게는 낡기 전의 색이고, 발판은 자리를 보려고 놓은 상자입니다. 화면 위의 별과 주문서는 그리지 않았습니다.</p></main>
+<script>
+const L=[['A','A 번갈아 휘젓기 (추천)',11,'한 팔을 옆으로 크게 벌리면 다른 팔은 바를 쓴다. 0.7초마다 되풀이','쉬지 않고 움직여 가장 바빠 보임','오래 보면 단순함'],['B','B 섞고 톡톡',25,'두 팔을 함께 두 바퀴 돌려 섞고 두 번 톡톡 놓는다. 1.7초마다 되풀이','무엇을 만드는지가 가장 잘 읽힘','팔이 가운데로 모여, 멀리서는 움직임이 작아 보임'],['C','C 벌렸다 모으기',16,'두 팔을 양옆으로 활짝 벌렸다가 가운데로 모아 얹는다. 1.1초마다 되풀이','팔이 가장 넓게 보임','만드는 것보다 만세나 체조처럼 보일 수 있음'],['지금','지금 게임',24,'z -15.70에 비스듬히 서 있기만 함','','']];
+const P=[];g.innerHTML=L.map(([k,n,,d,a,b])=>`<div class="c${k=='A'?' r':''}"><h3>${n}</h3><div class="m"><canvas width="820" height="330" data-k="${k}" data-f="게임" role="img" aria-label="${n}, 게임 화면"></canvas><canvas class="n" width="440" height="400" data-k="${k}" data-f="가까이" role="img" aria-label="${n}, 가까이"></canvas></div><p>${d}</p>${a?`<p><b>좋은 점</b> ${a}<br><b>아쉬운 점</b> ${b}</p>`:''}</div>`).join('');
+document.querySelectorAll('canvas').forEach(c=>{const i=new Image;i.src=`${c.dataset.f}_${c.dataset.k}.jpg`;P.push([c,i,L.find(l=>l[0]==c.dataset.k)[2]])});
+let run=true,t=0,last=0;stop.onclick=()=>{run=!run;stop.textContent=run?'멈추기':'움직이기';stop.setAttribute('aria-pressed',!run)};
+function draw(now){if(now-last>=1000/15-2){last=now;if(run)t++;for(const[c,i,n]of P)if(i.naturalWidth)c.getContext('2d').drawImage(i,0,(t%n)*c.height,c.width,c.height,0,0,c.width,c.height)}requestAnimationFrame(draw)}requestAnimationFrame(draw);
+</script></html>
