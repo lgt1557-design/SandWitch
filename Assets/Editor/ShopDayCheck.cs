@@ -139,7 +139,7 @@ public static class ShopDayCheck
         Debug.Log($"[하루 검사] 틀림 {failed}개");
     }
 
-    // 해금을 느리게 한 버전 11: 옛 저장이 이미 연 단계는 닫히지 않고, 아직 안 연 단계가 저절로 열리지도 않는다 (Docs/레시피와_칸_제안.md 4장)
+    // 해금을 느리게 한 버전 11과 12: 옛 저장이 이미 연 단계는 닫히지 않고, 아직 안 연 단계가 저절로 열리지도 않는다 (Docs/레시피와_칸_제안.md 4장, Docs/해금속도_제안.md 5장)
     private static void CheckMovedReputation(Action<bool, string> expect, LunchRules rules)
     {
         // 버전 10까지의 숫자. 야채(veggie)가 열리면 매운 이탈리안도 함께 열렸다
@@ -157,8 +157,19 @@ public static class ShopDayCheck
                 foreach (int version in new[] { 7, 10 })
                     expect(LastOpen(Moved(version, reputation)) == olds[i].last, $"버전 {version}의 평판 {reputation}은 {olds[i].last}까지 열린 그대로다");
         }
-        expect(Moved(10, 200) == 200 && Moved(10, 6446) == 7000, "이미 맞는 평판은 줄지 않고, 다 열었던 저장은 로스트비프에서 이어진다");
+        expect(Moved(10, 200) == 200 && Moved(10, 6446) == 10100, "이미 맞는 평판은 줄지 않고, 다 열었던 저장은 로스트비프에서 이어진다");
         expect(LastOpen(Moved(6, 0)) == "roast_beef", "평판이 없던 저장은 그때 있던 메뉴가 모두 열려 있다");
+        // 버전 11의 숫자. 단계의 차례는 지금과 같다
+        int[] elevens = { 0, 100, 250, 550, 900, 1300, 1750, 2250, 2800, 3400, 4050, 4750, 5500, 6250, 7000, 7750, 8500, 9250, 10000, 10750, 11500 };
+        int OpenAt(int reputation) => rules.GoodsAt(reputation).StepCount;
+        int first = OpenAt(0);
+        for (int i = 0; i < elevens.Length; i++)
+        {
+            int end = i + 1 < elevens.Length ? elevens[i + 1] : 20000;
+            foreach (int reputation in new[] { elevens[i], (elevens[i] + end) / 2, end - 1 })
+                expect(OpenAt(Moved(11, reputation)) == first + i && Moved(11, reputation) >= reputation, $"버전 11의 평판 {reputation}은 연 단계가 그대로이고 줄지 않는다");
+        }
+        expect(Moved(11, 2500) == 3609 && Moved(11, 7700) == 11126, "버전 11의 저장은 막대가 찬 비율도 그대로다");
         expect(Moved(ShopSaveData.CurrentVersion, 540) == 540 && Moved(ShopSaveData.CurrentVersion, 4800) == 4800, "새 저장의 평판은 옮기지 않는다");
         var once = new ShopProgress(new ShopSaveData { version = 10, day = 3, reputation = 3900 });
         expect(new ShopProgress(once.ToSaveData()).Reputation == once.Reputation, "옮긴 저장을 다시 읽어도 두 번 옮기지 않는다");

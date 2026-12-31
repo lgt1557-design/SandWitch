@@ -20,6 +20,14 @@ public class ShopProgress
     };
     private const int NextStepAfterMoved = 7750;   // 버전 11에서 새로 생긴 첫 단계. 다 열었던 저장도 이것은 새로 열어야 한다
 
+    // 버전 11에서 단계가 열리던 평판과, 버전 12에서 같은 단계가 열리는 평판 (Docs/해금속도_제안.md 5장). 위의 표와 같이 나중에도 그대로 둔다.
+    private static readonly (int old, int now)[] SlowerSteps =
+    {
+        (0, 0), (100, 100), (250, 250), (550, 600), (900, 1100), (1300, 1650), (1750, 2350),
+        (2250, 3200), (2800, 4100), (3400, 4950), (4050, 5850), (4750, 6800), (5500, 7900), (6250, 9000),
+        (7000, 10100), (7750, 11200), (8500, 12300), (9250, 13400), (10000, 14500), (10750, 15600), (11500, 16700)
+    };
+
     private readonly List<string> ownedItems = new List<string>();
     private readonly List<string> boughtToday = new List<string>();
     private readonly List<string> knownOrders = new List<string>();
@@ -58,8 +66,9 @@ public class ShopProgress
             ownedItems.AddRange(OldSize);
         if (Owns("widen_1"))   // 고쳐야 넓힐 수 있다. 고치기를 팔기 전에 넓힌 가게는 고친 것으로 본다
             ownedItems.AddRange(Repairs.Where(id => !Owns(id)).ToList());
-        Reputation = data.version < 7 ? MovedSteps.Last().now   // 평판이 생기기 전의 저장. 그때 있던 메뉴를 빼앗지 않게 모두 연다
-                   : data.version < 11 ? MoveReputation(data.reputation) : Math.Max(0, data.reputation);
+        int reputation = data.version < 7 ? MovedSteps.Last().now   // 평판이 생기기 전의 저장. 그때 있던 메뉴를 빼앗지 않게 모두 연다
+                       : data.version < 11 ? MoveReputation(data.reputation) : Math.Max(0, data.reputation);
+        Reputation = data.version < 12 ? StretchReputation(reputation) : reputation;
         boughtToday.AddRange(data.boughtToday);
         knownOrders.AddRange(data.knownOrders);
         Stock = new LunchStock(data.stock);
@@ -94,6 +103,17 @@ public class ShopProgress
             return 0;
         int from = MovedSteps[step].now, next = step + 1 < MovedSteps.Length ? MovedSteps[step + 1].now : NextStepAfterMoved;
         return old >= from && old < next ? old : from;
+    }
+
+    // 버전 11의 평판을 버전 12의 숫자로 옮긴다. 연 단계와 함께, 다음 단계까지 막대가 찬 비율도 지킨다. 버리는 소수점 때문에 다음 단계가 저절로 열리는 일은 없다
+    private static int StretchReputation(int old)
+    {
+        int step = Array.FindLastIndex(SlowerSteps, each => each.old <= old);
+        (int old, int now) from = SlowerSteps[step];
+        if (step == SlowerSteps.Length - 1)
+            return Math.Max(old, from.now);
+        (int old, int now) next = SlowerSteps[step + 1];
+        return from.now + (old - from.old) * (next.now - from.now) / (next.old - from.old);
     }
 
     public bool Owns(string itemId) => ownedItems.Contains(itemId);

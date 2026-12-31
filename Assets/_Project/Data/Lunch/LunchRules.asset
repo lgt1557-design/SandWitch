@@ -130,104 +130,104 @@ MonoBehaviour:
     stage: 2
     demo: QEQWE
   - id: bacon
-    reputation: 550
+    reputation: 600
     menus:
     - {fileID: 11400000, guid: 23dcba530e6f1eb418896cccf35af463, type: 2}
     stage: 0
     demo: 
   - id: extra
-    reputation: 900
+    reputation: 1100
     menus: []
     stage: 3
     demo: QWER
   - id: turkey
-    reputation: 1300
+    reputation: 1650
     menus:
     - {fileID: 11400000, guid: c4fc5fb93e24fd4459afbad5d8978688, type: 2}
     stage: 0
     demo: 
   - id: picture
-    reputation: 1750
+    reputation: 2350
     menus: []
     stage: 5
     demo: ZAWEFVCXZ
   - id: chicken
-    reputation: 2250
+    reputation: 3200
     menus:
     - {fileID: 11400000, guid: ffb98417b93edd9409ac64797eda298c, type: 2}
     stage: 0
     demo: 
   - id: burst
-    reputation: 2800
+    reputation: 4100
     menus: []
     stage: 6
     demo: WWWWWWWW
   - id: italian
-    reputation: 3400
+    reputation: 4950
     menus:
     - {fileID: 11400000, guid: 41dc2a55b47f449a9801e3d1ee319eca, type: 2}
     stage: 0
     demo: 
   - id: thick
-    reputation: 4050
+    reputation: 5850
     menus: []
     stage: 7
     demo: WE
   - id: veggie
-    reputation: 4750
+    reputation: 6800
     menus:
     - {fileID: 11400000, guid: 95c1a3d0fe100be438833bb3dc46e509, type: 2}
     stage: 0
     demo: 
   - id: spicy_italian
-    reputation: 5500
+    reputation: 7900
     menus:
     - {fileID: 11400000, guid: 077e599be1fffe6478a848d47b34dcf2, type: 2}
     stage: 0
     demo: 
   - id: special
-    reputation: 6250
+    reputation: 9000
     menus: []
     stage: 4
     demo: RADFW
   - id: roast_beef
-    reputation: 7000
+    reputation: 10100
     menus:
     - {fileID: 11400000, guid: d298d8570299d294eb13eac894009a4c, type: 2}
     stage: 0
     demo: 
   - id: bbq_bacon
-    reputation: 7750
+    reputation: 11200
     menus:
     - {fileID: 11400000, guid: c8f641e6ec2c519ea7b0f75bc34042aa, type: 2}
     stage: 0
     demo: 
   - id: mushroom_cheese
-    reputation: 8500
+    reputation: 12300
     menus:
     - {fileID: 11400000, guid: 7980661e3e3758ca9d2eee793d81adcd, type: 2}
     stage: 0
     demo: 
   - id: shrimp_avocado
-    reputation: 9250
+    reputation: 13400
     menus:
     - {fileID: 11400000, guid: 6ec55070e81f51478cc785b9e378e6eb, type: 2}
     stage: 0
     demo: 
   - id: crab
-    reputation: 10000
+    reputation: 14500
     menus:
     - {fileID: 11400000, guid: 3ad4f1200edf5a60b72b18592dd5c212, type: 2}
     stage: 0
     demo: 
   - id: salmon_arugula
-    reputation: 10750
+    reputation: 15600
     menus:
     - {fileID: 11400000, guid: 4a9d48fac0705044b6938416c3e95f59, type: 2}
     stage: 0
     demo: 
   - id: seafood
-    reputation: 11500
+    reputation: 16700
     menus:
     - {fileID: 11400000, guid: e6f1cac7396d5e6c8d6713b1da459afd, type: 2}
     stage: 0
