@@ -1,4 +1,4 @@
-# 손질에 쓰는 그릇(접시·볼) 셋, 소스 병 셋, 재료 덩어리 셋의 모양 후보. 부품과 칠하기는 마을·진열대와 같다. 게임용 파일은 고른 뒤에 뽑는다
+# 손질에 쓰는 그릇(접시·볼) 셋, 소스 병 셋, 재료 덩어리 셋의 모양 후보. 부품과 칠하기는 마을·진열대와 같다. 사용자가 그릇 B, 병 B, 덩어리 C를 골랐고(2026-12-31) props_export.py가 게임용으로 뽑는다
 # 자리와 크기는 지금 게임의 임시 모형(prep.py의 Dish·Bowl·Jar·JarCap·Chunk)과 같다. 그래서 PrepWorkView의 자리 값을 바꾸지 않아도 된다
 #   접시: 바닥 가운데가 원점, 지름 0.44, 담는 바닥 0.018 / 볼: 지름 0.3, 높이 0.1, 안쪽 소스 반지름 0.11~0.135
 #   병: 가운데가 원점, 몸통 반지름 0.085, 입은 z 0.19~0.2 (소스 줄기가 여기서 나온다)
@@ -118,13 +118,13 @@ def tomato(b, r): half(b, .08, .12, TOM); cut(b, .08, TOM, ic('F47A5E')); [on(b,
 def onion(b, r): half(b, .08, .12, ONI); cut(b, .08, ONI, ONIC); xt(b, [(.042, -.0095), (.042, -.002)], ONI, 1, 14); xt(b, [(.034, -.0115), (.034, -.003)], ONIC, 1, 14); xt(b, [(.03, .162), (.075, .2), (.08, .25), (.06, .31), (.02, .35), (.012, .42)], ONI, 1.04)
 def cucumber(b, r): xt(b, [(.066, 0), (.07, .12), (.066, .32), (.045, .39), (.015, .42)], CUC); cut(b, .066, CUC, CUCC); [on(b, 0, .03*math.cos(TAU*i/6), .03*math.sin(TAU*i/6), lambda b: xt(b, [(.0075, -.0105), (.0075, -.004)], LEAF, 1, 7)) for i in range(6)]; [b.rod((.03, .068*math.cos(t), .068*math.sin(t)), (.33, .066*math.cos(t), .066*math.sin(t)), .006, CUCC, .85, 5) for t in (.7, 1.57, 2.44)]
 def pickle(b, r):      # 짧고 오돌토돌한 오이 셋
-    for y, z, L in ((-.045, -.04, .36), (.045, -.04, .33), (0, .035, .3)): on(b, 0, y, z, lambda b: (xt(b, [(.04, 0), (.047, .1), (.044, L*.7), (.028, L*.92), (.01, L)], PIC, 1, 10), cut(b, .04, PIC, PICC), [b.ball(.05+.06*i, .02*(-1)**i, .043, .009, PIC, 1.15) for i in range(4)]))
+    for y, z, L in ((-.045, -.04, .36), (.045, -.04, .33), (0, .035, .3)): on(b, 0, y, z, lambda b: (xt(b, [(.04, 0), (.047, .1), (.044, L*.7), (.028, L*.92), (.01, L)], PIC, 1, 10), cut(b, .04, PIC, PICC), [b.turn(.05+.06*i, .02*(-1)**i, [(.008, .037), (.0085, .044), (.004, .0515)], PIC, 1.15, 6) for i in range(4)]))
 def lobes(b, X, c, k=1., n=24, m=4): v = [(x, q*(1+.12*math.cos(m*TAU*i/n))*math.cos(TAU*i/n), q*(1+.12*math.cos(m*TAU*i/n))*math.sin(TAU*i/n)) for x, q in X for i in range(n)]; h = len(X); b.add(v, [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for j in range(h-1) for i in range(n)]+[tuple(range(n))[::-1], tuple((h-1)*n+i for i in range(n))], c, k)
 def pepper(b, r): lobes(b, [(0, .076), (.12, .08), (.24, .076), (.31, .05), (.3, .02)], BELL); lobes(b, [(-.004, .064), (.003, .064)], INK); lobes(b, [(-.007, .058), (0, .058)], CUCC); lobes(b, [(-.0095, .046), (0, .046)], BELL, .62); b.rod((.29, 0, 0), (.4, 0, .03), .014, LEAF, .75, 6)
 def jalapeno(b, r):
     for y, z, L in ((-.042, -.03, .35), (.042, -.035, .37), (.0, .035, .33)): on(b, 0, y, z, lambda b: (xt(b, [(.034, 0), (.042, .1), (.044, L*.6), (.036, L*.84), (.012, L*.88)], JAL, 1, 10), cut(b, .034, JAL, CUCC), b.rod((L*.86, 0, 0), (L*.86+.06, 0, .012), .008, BOARD, .85, 5)))
 def olives(b, r):
-    for i, (x, y, z) in enumerate([(.045+.085*i, (j-.5)*.082, -.043) for i in range(4) for j in (0, 1)]+[(.09+.09*i, 0, .025) for i in range(3)]): on(b, x, y, z, lambda b: (ballx(b, 0, .041, OLI, r.choice([.93, 1, 1.07]), .047, 12), xt(b, [(.014, -.05), (.014, -.043)], TOM, 1, 7)))
+    for i, (x, y, z) in enumerate([(.045+.085*i, (j-.5)*.082, -.043) for i in range(4) for j in (0, 1)]+[(.09+.09*i, 0, .025) for i in range(3)]): on(b, x, y, z, lambda b: (ballx(b, 0, .042, OLI, r.choice([.93, 1, 1.07]), .047, 8), xt(b, [(.014, -.05), (.014, -.043)], TOM, 1, 6)))
 def avocado(b, r): xt(b, [(.078, 0), (.08, .06), (.07, .14), (.045, .2), (.02, .22)], AVO); cut(b, .078, AVO, AVOC); half(b, .034, -.02, PIT, 1, 12); on(b, .33, 0, -.004, lambda b: xt(b, [(.03, -.1), (.07, -.055), (.076, 0), (.058, .055), (.03, .085), (.01, .09)], AVO, 1.06))
 # 이름: (C의 모양, 무리, 지금 게임의 덩어리 색, 자리)
 FOODS = {'Ham': (ham, '햄', '통고기', 'E88D92'), 'Turkey': (turkey, '칠면조', '통고기', 'E9CFA8'), 'Chicken': (chicken, '닭고기', '통고기', 'E8C08A'), 'RoastBeef': (beef, '로스트비프', '통고기', '9A4A3A'),
