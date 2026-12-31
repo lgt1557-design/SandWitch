@@ -1,6 +1,7 @@
+using System.Linq;
 using UnityEngine;
 
-// 가게의 소리: 돈을 받음, 샌드위치를 내려놓음, 조리대 판, 영수증, 물건 사기와 고용, 손님이 들어올 때의 문 종. 읽고 들려주기만 한다. (듣고 고른 후보 Docs/Sound/가게/듣기_가게.html)
+// 가게의 소리: 돈을 받음, 샌드위치를 내려놓음, 조리대 판, 영수증, 물건 사기와 고용, 손님이 들어올 때의 문 종, 앉은 손님들의 웅성거림. 읽고 들려주기만 한다. (듣고 고른 후보 Docs/Sound/가게/듣기_가게.html)
 public class LunchSounds : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -50,9 +51,23 @@ public class LunchSounds : MonoBehaviour
     [SerializeField] private AudioClip lidPop;
     [SerializeField, Range(0f, 1f)] private float lidVolume = 1f;               // TODO(임시)
 
+    [Header("웅성웅성: 앉은 손님이 많을수록 커진다. 비어 있으면 나지 않는다")]
+    [Tooltip("이어 붙여도 티가 안 나는 소리. TODO(임시): 아직 파일이 없다 (Docs/이어하기/손님과화면_넘겨주기.md)")]
+    [SerializeField] private AudioClip murmur;
+    [Tooltip("가게가 가득 찼을 때의 크기")]
+    [SerializeField, Range(0f, 1f)] private float murmurVolume = 0.35f;         // TODO(임시)
+    [Tooltip("앉은 손님이 이만큼이면 가장 크다. 혼자 앉아 있으면 조용하다")]
+    [SerializeField, Min(2)] private int murmurFullAt = 8;                      // TODO(임시)
+    [Tooltip("크기가 끝에서 끝까지 바뀌는 시간(초)")]
+    [SerializeField, Min(0.01f)] private float murmurFadeSeconds = 2f;          // TODO(임시)
+    [Tooltip("마을에 나가 있으면 들리지 않게 한다")]
+    [SerializeField] private VillageTrip trip;
+
     private AudioSource source;
     private AudioSource registerSource;
     private AudioSource panelSource;     // 판이 금방 다시 들어가면 나오던 소리를 끊는다
+    private AudioSource murmurSource;
+    private float murmurLevel;           // 지금 나는 웅성거림(0~1)
     private AudioSource[] coinSources;   // 높이가 서로 달라서 하나씩 따로 낸다
     private LunchLedger ledger;          // 날마다 새것이다
     private int heardTips;
@@ -65,6 +80,8 @@ public class LunchSounds : MonoBehaviour
         source = NewSource();
         registerSource = NewSource();
         panelSource = NewSource();
+        murmurSource = NewSource();
+        murmurSource.loop = true;
         coinSources = new AudioSource[moreCoinsFrom.Length + 1];
         for (int i = 0; i < coinSources.Length; i++)
             coinSources[i] = NewSource();
@@ -118,6 +135,7 @@ public class LunchSounds : MonoBehaviour
     {
         HearPanel();
         HearDoor();
+        HearMurmur();
     }
 
     private void OnLidRattle() => source.PlayOneShot(lidRattle, lidVolume);
@@ -144,6 +162,22 @@ public class LunchSounds : MonoBehaviour
             return;
         bellAt = Time.time;
         source.PlayOneShot(doorBell, bellVolume);
+    }
+
+    private void HearMurmur()
+    {
+        if (murmur == null)
+            return;
+        int seated = trip != null && trip.IsOut ? 0 : run.Guests.Here.Count(guest => guest.HasArrived && !guest.IsTakeout);
+        murmurLevel = Mathf.MoveTowards(murmurLevel, Mathf.InverseLerp(1f, murmurFullAt, seated), Time.deltaTime / murmurFadeSeconds);
+        murmurSource.volume = murmurLevel * murmurVolume;
+        if (murmurLevel > 0f == murmurSource.isPlaying)
+            return;
+        murmurSource.clip = murmur;
+        if (murmurLevel > 0f)
+            murmurSource.Play();
+        else
+            murmurSource.Stop();
     }
 
     // paid: 팁까지 받은 돈. 장부에는 이미 적혀 있다.

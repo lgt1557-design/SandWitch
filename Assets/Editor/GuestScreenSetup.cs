@@ -16,13 +16,17 @@ public static class GuestScreenSetup
         var signs = Object.FindFirstObjectByType<GuestSignView>(FindObjectsInactive.Include);
         var ticket = Object.FindFirstObjectByType<TicketView>(FindObjectsInactive.Include);
         var hud = Object.FindFirstObjectByType<LunchHudView>(FindObjectsInactive.Include);
-        if (run == null || signs == null || ticket == null || hud == null)
+        var sounds = Object.FindFirstObjectByType<LunchSounds>();
+        var trip = Object.FindFirstObjectByType<VillageTrip>();
+        if (run == null || signs == null || ticket == null || hud == null || sounds == null || trip == null)
         {
             Debug.LogError("[손님과 화면] Lunch 씬을 먼저 열어 주세요.");
             return;
         }
 
         AddWrongEnter(run, signs, ticket, hud);
+        AddChats(run, signs, hud);
+        Link(sounds, ("trip", trip));
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[손님과 화면] 씬에 넣었습니다. 씬을 저장하세요.");
     }
@@ -34,6 +38,21 @@ public static class GuestScreenSetup
             wrong = Undo.AddComponent<WrongEnterView>(ticket.gameObject);
         Link(wrong, ("controller", Read(run, "controller")), ("ticket", ticket), ("look", Read(signs, "foodLook")), ("art", Read(signs, "art")), ("font", Read(hud, "font")));
         LinkIfEmpty(wrong, "sound", AssetDatabase.LoadAssetAtPath<AudioClip>(WrongSound));
+    }
+
+    // 손님의 일상 대화. 머리 위 표시의 바로 뒤에 그려지게 그 앞에 둔다
+    private static void AddChats(LunchRun run, GuestSignView signs, LunchHudView hud)
+    {
+        var chats = Object.FindFirstObjectByType<GuestChatView>(FindObjectsInactive.Include);
+        if (chats == null)
+        {
+            var made = new GameObject("GuestChats", typeof(RectTransform));
+            Undo.RegisterCreatedObjectUndo(made, "GuestChats");
+            made.transform.SetParent(signs.transform.parent, false);
+            made.transform.SetSiblingIndex(signs.transform.GetSiblingIndex());
+            chats = made.AddComponent<GuestChatView>();
+        }
+        Link(chats, ("run", run), ("guests", Read(signs, "guests")), ("view", Read(signs, "view")), ("panel", Read(signs, "panel")), ("font", Read(hud, "font")));
     }
 
     private static Object Read(Object from, string field)
