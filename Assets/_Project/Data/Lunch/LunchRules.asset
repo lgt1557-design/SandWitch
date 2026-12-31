@@ -15,7 +15,7 @@ MonoBehaviour:
   kitchen: {fileID: 11400000, guid: d6d91fd872166c641babce5178b71854, type: 2}
   orders:
     id: lunch
-    bins: 1
+    bins: 9
     ordersByStage: 0200000000000000020000000100000001000000030000000200000002000000
     scoreRate: 1
     handKeys: 
