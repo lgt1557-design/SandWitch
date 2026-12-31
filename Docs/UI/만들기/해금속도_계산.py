@@ -1,4 +1,4 @@
-# 해금 평판을 지금 규칙으로 다시 맞춰 보는 모의 계산. 실제 플레이가 아니라 어림이다. (Docs/해금속도_제안.md)
+# 해금 평판을 지금 규칙으로 다시 맞춰 보는 모의 계산. 실제 플레이가 아니라 어림이다. (Docs/해금속도_제안.md, 18칸으로 다시 짠 것은 Docs/조리대와_메뉴_계획.md)
 # 실행(1분 안): & "C:/Program Files/Blender Foundation/Blender 5.1/5.1/python/bin/python.exe" -X utf8 Docs/UI/만들기/해금속도_계산.py
 #
 # 숫자는 데이터 에셋(LunchRules, ShopStaffRules, ShopItem, 메뉴, 재료)에서 바로 읽는다. 에셋을 바꾸고 다시 돌리면 된다.
@@ -12,12 +12,13 @@ ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT / 'Assets/_Project/Data'
 
 # ==== 1. 후보 (여기를 바꾸고 다시 돌린다) ====================================
-# 단계가 열리는 평판. 차례는 LunchRules의 steps와 같다. 사용자가 '다'를 골라 에셋에 넣었다(2026-12-31). '가'는 그전의 숫자다.
-NOW = '가 지금 그대로'
+# 단계가 열리는 평판. 차례는 LunchRules의 steps와 같다. 비우면(None) 에셋의 숫자다.
+# 단계 20개일 때의 후보(가, 나, 다)와 옛 저장에 견준 것은 커밋 4ed6116의 이 파일에 있다.
+NOW = '에셋의 숫자'
+SLOW = '하루에 하나 (마지막 21,100)'
 PLANS = {
-    NOW: [100, 250, 550, 900, 1300, 1750, 2250, 2800, 3400, 4050, 4750, 5500, 6250, 7000, 7750, 8500, 9250, 10000, 10750, 11500],
-    '나 조금 늦추기': [100, 250, 550, 1000, 1500, 2050, 2700, 3450, 4250, 5100, 6000, 6900, 7800, 8750, 9700, 10650, 11600, 12550, 13500, 14450],
-    '다 하루에 하나': [100, 250, 600, 1100, 1650, 2350, 3200, 4100, 4950, 5850, 6800, 7900, 9000, 10100, 11200, 12300, 13400, 14500, 15600, 16700],
+    NOW: None,
+    SLOW: [100, 250, 600, 1100, 1650, 2350, 3200, 4100, 4950, 5850, 6800, 7900, 9000, 10100, 11200, 12300, 13400, 14500, 15600, 16700, 17800, 18900, 20000, 21100],
 }
 
 # ==== 2. 어림한 것 (재어 본 값이 아니다) =====================================
@@ -58,7 +59,7 @@ def load():
     g['items'], id_of = {}, {}
     for zone, part in (('M', 'meatBins'), ('V', 'vegetableBins')):
         block = re.search(rf'{part}:\n((?:    - .*\n)+)', level).group(1)
-        for key, guid in zip('QWEASDZXCRFVTGB', re.findall(r'guid: (\w+)', block)):
+        for key, guid in zip('QWEASDZXCRFVTGBYHN', re.findall(r'guid: (\w+)', block)):
             id_of[guid] = where[guid].stem
             g['items'][where[guid].stem] = (number(read(where[guid]), 'price') / unit, zone, key)
     # 단계와 메뉴
@@ -82,9 +83,10 @@ def load():
 G = load()
 CARPENTER = ['table_3', 'repair_floor', 'repair_wall', 'widen_1', 'table_4', 'table_5', 'widen_2', 'table_6']   # 씬의 목수가 파는 차례. 하루에 하나
 LATER = [s for s in G['steps'] if s[1] > 0]
-if [s[1] for s in LATER] not in PLANS.values():   # 에셋의 숫자를 새로 바꿨으면 그것도 함께 본다
-    PLANS['에셋의 숫자'] = [s[1] for s in LATER]
-KO = dict(zip([s[0] for s in LATER], '참치,섞인 순서*,베이컨,추가 재료*,터키,그림*,치킨,연타*,이탈리안,Shift*,야채,매운 이탈리안,스페셜*,로스트비프,바비큐 베이컨,버섯 치즈,새우 아보카도,게살,연어 루꼴라,바다 모둠'.split(',')))
+PLANS[NOW] = [s[1] for s in LATER]
+KO = {'caprese': '카프레제', 'mixed': '섞인 순서*', 'spicy_tuna': '매운 참치', 'extra': '추가 재료*', 'turkey_avocado': '터키 아보카도', 'picture': '그림*', 'chicken': '치킨', 'burst': '연타*',
+      'roast_beef': '로스트비프', 'thick': 'Shift*', 'spicy_italian': '매운 이탈리안', 'veggie': '야채', 'special': '스페셜*', 'bbq_bacon': '바비큐 베이컨', 'mushroom_cheese': '버섯 치즈',
+      'shrimp_avocado': '새우 아보카도', 'crab': '게살', 'salmon_arugula': '연어 루콜라', 'deli': '델리', 'cuban': '쿠바', 'banh_mi': '반미', 'philly': '필리 치즈', 'seafood': '바다 모둠', 'meatball': '미트볼'}
 NEW = dict(pairs=True, line=3, stream=True, walk=True)     # 지금 규칙
 OLD = dict(pairs=False, line=1, stream=False, walk=False)  # 일행과 포장 줄이 들어오기 전
 
@@ -327,23 +329,11 @@ def career(seed, hand, staffed, plan, days=DAYS, rule=NEW, early=0, stop=False):
             purse -= G['goods'][todo[0]]['price']
             have.add(todo[0])
             bought.append(todo.pop(0))
-        log.append(dict(day=day, rep=r['rep'], total=rep, money=r['money'], net=r['money'] - cost - wages, wages=wages, seated=r['seated'], takeout=r['takeout'], lost=r['lost'],
+        log.append(dict(used=r['used'], day=day, rep=r['rep'], total=rep, money=r['money'], net=r['money'] - cost - wages, wages=wages, seated=r['seated'], takeout=r['takeout'], lost=r['lost'],
                         idle=r['idle'] / (end - start), opened=opened, bought=bought, purse=purse, team=len(team), start=start, left=len(todo)))
         if stop and step == len(steps):
             break
     return log
-
-
-# 사용자의 저장: 6일째 16시(번 돈 9479)에서 8일째 23시 51분(번 돈 30630)까지 쌓은 평판 1646 (레시피와_칸_제안.md 3장). 옛 규칙과 옛 메뉴 10개로 견준다.
-def real_days(seed, hand, staffed, mended):
-    rng, out = random.Random(seed), [0, 0]
-    menus = [m for s in G['steps'][:16] for m in s[2]]   # 로스트비프까지
-    for begin, end in ((300, 555), (105, 555), (105, 460)):
-        r = trade(rng, hand, begin, end, 6, menus, [k for k, n in G['weight'].items() if n], dict.fromkeys(G['items'], 10 ** 6), 0, 1.4, .4 if mended else 0,
-                  [4, 4] if staffed else [], [4, 4] if staffed else [], OLD)
-        out[0] += r['rep']
-        out[1] += r['money']
-    return out
 
 
 # ==== 7. 보여 주기 ===========================================================
@@ -357,17 +347,19 @@ NAME = {(h, s): f"{h}, {'직원 있음' if s else '혼자'}" for h, s in COLUMNS
 
 def main():
     with ProcessPoolExecutor(6) as pool:
-        print('## 1. 옛 규칙으로 돌려 실제 저장과 견주기: 평판 1646, 번 돈 21151')
-        for h in ('보통', '빠름'):
-            for s, m in ((False, True), (True, True)):
-                rows = list(pool.map(partial(real_days, hand=h, staffed=s, mended=m), range(RUNS)))
-                print(f"  {NAME[h, s]}, 고친 가게: 평판 {mean([r[0] for r in rows]):.0f}, 번 돈 {mean([r[1] for r in rows]):.0f}")
         jobs = {(p, c): [pool.submit(career, n, c[0], c[1], p) for n in range(RUNS)] for p in PLANS for c in COLUMNS}
         old = {c: [pool.submit(career, n, c[0], c[1], NOW, 14, OLD) for n in range(RUNS)] for c in COLUMNS}
         less = {(p, c, e): [pool.submit(career, n, c[0], c[1], p, early=e, stop=True) for n in range(RUNS)] for p in PLANS for c in COLUMNS if c[1] for e in (45, 90)}
         less = {k: [f.result() for f in v] for k, v in less.items()}
         runs = {k: [f.result() for f in v] for k, v in jobs.items()}
         old = {k: [f.result() for f in v] for k, v in old.items()}
+
+    print('## 1. 첫날에 준 재료: 재료마다 쓴 장 수와 남은 것')
+    for c in COLUMNS:
+        rows = [run[0]['used'] for run in runs[NOW, c]]
+        first = G['firstSlices'] + G['firstChunks'] * G['slicesPerChunk']
+        much = sorted(((mean([r[i] for r in rows]), i) for i in rows[0] if any(r[i] for r in rows)), reverse=True)
+        print(f"  {NAME[c]}: 모두 {sum(n for n, _ in much):.0f}장 (준 것 {first * len(much):.0f}), 가장 많이 " + ', '.join(f'{i} {n:.0f}' for n, i in much[:5]) + ', 가장 적게 ' + ', '.join(f'{i} {n:.0f}' for n, i in much[-3:]) + f", 남은 덩어리의 값 {sum(max(0, first - n) * G['items'][i][0] * G['chunkPriceRate'] for n, i in much):.0f}브론즈")
 
     print('\n## 2. 하루에 쌓이는 평판과 돈 (지금 숫자)')
     for c in COLUMNS:

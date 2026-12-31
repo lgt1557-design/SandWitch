@@ -33,9 +33,7 @@ MonoBehaviour:
     amount: 1
   - ingredient: {fileID: 11400000, guid: 87c16d87952d6f84f9ec947cf454e159, type: 2}
     amount: 1
-  - ingredient: {fileID: 11400000, guid: 0a0fe30597acef6469629afc85459b90, type: 2}
-    amount: 1
-  - ingredient: {fileID: 11400000, guid: 2a5886e210c1b134cb9b3bd653ebbaea, type: 2}
-    amount: 1
+  - ingredient: {fileID: 11400000, guid: a839daf3d313ef443a98f8285807d726, type: 2}
+    amount: 2
   price: 19000
-  mainIngredient: {fileID: 11400000, guid: 2dc8b069f08ab5449a05afc3064dbc23, type: 2}
+  mainIngredient: {fileID: 11400000, guid: a839daf3d313ef443a98f8285807d726, type: 2}

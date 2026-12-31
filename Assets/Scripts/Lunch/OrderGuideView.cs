@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 새로 들어오는 주문의 방법을 문을 열기 전에 알려 준다. 화면을 어둡게 하고, 왼손 15칸에서 키가 눌리는 모습을 되풀이해 보여 준다. 보여 주기만 한다.
+// 새로 들어오는 주문의 방법을 문을 열기 전에 알려 준다. 화면을 어둡게 하고, 조리대의 18칸(Q부터 N까지)에서 키가 눌리는 모습을 되풀이해 보여 준다. 보여 주기만 한다.
 // 무엇을 언제 알려 줄지는 ShopDay가 정한다. 모양은 예전의 라운드 안내(PlaytestGuideView)를 따른다.
 public class OrderGuideView : MonoBehaviour
 {
-    private static readonly string[] Rows = { "QWERT", "ASDFG", "ZXCVB" };
+    private static readonly string[] Rows = { "QWERTY", "ASDFGH", "ZXCVBN" };
 
     [SerializeField] private ShopDay day;
     [SerializeField] private Font font;
