@@ -185,6 +185,23 @@ def arugula(b, r):      # 끈으로 묶은 다발. 줄기가 앞이라 칼이 �
     for i in range(7): t = TAU*i/6; y, z = (.024*math.cos(t), .02*math.sin(t)) if i < 6 else (0, 0); b.rod((0, y*1.35, z*1.2-.03), (.14, y, z-.03), .0125, VEIN, 1, 7)
     xt_ = [(.043, .1), (.046, .108), (.046, .122), (.043, .13)]; on(b, 0, 0, -.03, lambda b: xt(b, xt_, ROPE, 1, 12))
     for a, z, s, c, l in ((-34, -.052, 1.05, ARU, .02), (34, -.052, 1.05, ARU, .02), (-14, -.04, 1.2, ARU, .03), (16, -.036, 1.2, ARU, .03), (-24, -.016, 1.0, ARU2, .045), (25, -.012, 1.0, ARU2, .045), (0, .004, 1.12, ARU2, .06)): on(b, .125, 0, z, leaf, s, c, l, rz=a)
+# 가게 18칸의 새 재료 (2026-12-31). 색은 통에 담긴 모습(deli.py)과 같다
+BALL, BALLC, CHAR, PROV, PROVC, SWIS, SWIC, SWIH, CARR, CARRC, CARRO = map(ic, ('B5622F', 'D08A5A', '6E3119', 'EBC878', 'FFF3C8', 'EBCF6E', 'FFF3A8', 'C99E3A', 'F27A1E', 'FF9E3C', 'FFC96A'))
+def meatball(b, r):      # 구운 완자 더미. 앞의 둘은 잘려 속이 보인다
+    for y in (-.05, .05): on(b, 0, y, -.045, lambda b: (half(b, .05, .055, BALL, 1, 14), cut(b, .05, CHAR, BALLC), dots(b, .05, BALL, 5, .008)))
+    for x, y, z in ((.108, -.05, -.045), (.112, .052, -.045), (.212, -.048, -.045), (.216, .05, -.045), (.312, -.03, -.045), (.36, .03, -.045), (.075, 0, .04), (.17, .002, .042), (.265, 0, .036)):
+        on(b, x, y, z, lambda b: (ballx(b, 0, .052, BALL, r.choice([.94, 1, 1.06]), .052, 14), [b.box(.052*math.cos(a)*.62, .052*math.sin(a)*.62, .037, .022, .012, .007, CHAR, 1, .002) for a in (.6+x*9, 3.4+x*9)]))
+def provolone(b, r):      # 끈으로 묶은 둥근 통치즈. 껍질은 갈색, 속은 연한 크림색
+    xt(b, [(.095, 0), (.098, .12), (.098, .28), (.08, .37), (.035, .41)], PROV); cut(b, .095, PROV, PROVC); ropes(b, (.09, .19, .29), lambda x: .098, ROPE); xt(b, [(.014, .4), (.02, .42)], ROPE, 1, 10)
+def swiss(b, r):      # 구멍 뚫린 네모 덩어리
+    b.box(.21, 0, -.09, .42, .19, .18, SWIS, 1, .012); b.box(-.001, 0, -.078, .006, .166, .156, INK, 1, 0); b.box(-.003, 0, -.071, .006, .152, .142, SWIC, 1, 0); b.box(.21, 0, .086, .39, .165, .01, SWIC, 1, .003)
+    for y, z, q in ((-.038, .03, .021), (.036, .012, .027), (-.024, -.038, .016), (.05, -.046, .012)): on(b, 0, y, z, lambda b: xt(b, [(q, -.0085), (q, -.002)], SWIH, 1, 14))
+    for x, y, q in ((.07, -.035, .021), (.14, .04, .027), (.215, -.03, .017), (.275, .035, .02), (.33, -.04, .027), (.375, .045, .014)): b.turn(x, y, [(q, .094), (q, .0985)], SWIH, 1, 14)
+def carrot(b, r):      # 당근 세 뿌리. 굵은 쪽부터 썬다
+    def root(b):
+        xt(b, [(.05, 0), (.052, .1), (.043, .2), (.028, .3), (.008, .35)], CARR); cut(b, .05, CARR, CARRC); xt(b, [(.022, -.011), (.022, -.004)], CARRO, 1, 12)
+        for x, a in ((.06, .4), (.12, -.5), (.18, .3), (.24, -.2)): q = (.052 if x < .1 else .048 if x < .15 else .044 if x < .2 else .037); b.rod((x, q*math.sin(a-.35), q*math.cos(a-.35)), (x, q*math.sin(a+.35), q*math.cos(a+.35)), .0035, CARRO, .8, 5)
+    on(b, 0, -.052, -.03, root); on(b, .012, .052, -.03, root); on(b, .03, 0, .042, root)
 # 이름: (C의 모양, 무리, 지금 게임의 덩어리 색, 자리)
 FOODS = {'Ham': (ham, '햄', '통고기', 'E88D92'), 'Turkey': (turkey, '칠면조', '통고기', 'E9CFA8'), 'Chicken': (chicken, '닭고기', '통고기', 'E8C08A'), 'RoastBeef': (beef, '로스트비프', '통고기', '9A4A3A'),
          'Bacon': (bacon, '베이컨', '네모', 'B5453A'), 'Pepperoni': (pepperoni, '페퍼로니', '소시지', 'C43C2C'), 'Salami': (salami, '살라미', '소시지', 'A83A3A'), 'Tuna': (tuna, '참치', '통고기', 'C98A72'),
@@ -192,8 +209,9 @@ FOODS = {'Ham': (ham, '햄', '통고기', 'E88D92'), 'Turkey': (turkey, '칠면�
          'Lettuce': (lettuce, '양상추', '잎', '8FD04A'), 'Tomato': (tomato, '토마토', '둥근 야채', 'D8362A'), 'Onion': (onion, '양파', '둥근 야채', 'E9D6E6'), 'Cucumber': (cucumber, '오이', '긴 야채', '6FAE45'),
          'Pickle': (pickle, '피클', '긴 야채', '8A9A35'), 'GreenPepper': (pepper, '피망', '둥근 야채', '3F9A3A'), 'Jalapeno': (jalapeno, '할라피뇨', '긴 야채', '4F9A30'), 'Olive': (olives, '올리브', '둥근 야채', '6A7A2C'), 'Avocado': (avocado, '아보카도', '둥근 야채', '9CC05A'),
          # 새 재료는 맨 뒤에 더한다. 차례가 바뀌면 그림의 칸이 밀린다
-         'Shrimp': (shrimp, '새우', '통고기', 'F29973'), 'Crab': (crab, '게살', '통고기', 'DB523B'), 'SmokedSalmon': (salmon, '훈제연어', '통고기', 'F08054'), 'Mushroom': (mushroom, '버섯', '둥근 야채', 'CCB291'), 'Arugula': (arugula, '루꼴라', '잎', '5C9438')}
-MEATS = list(FOODS)[:12]+['Shrimp', 'Crab', 'SmokedSalmon']; SAUCE = {'Mayo': ('마요네즈', 'F8F0D2'), 'SweetChilli': ('스위트칠리', 'D8421F'), 'HoneyMustard': ('허니머스터드', 'E6A91F')}
+         'Shrimp': (shrimp, '새우', '통고기', 'F29973'), 'Crab': (crab, '게살', '통고기', 'DB523B'), 'SmokedSalmon': (salmon, '훈제연어', '통고기', 'F08054'), 'Mushroom': (mushroom, '버섯', '둥근 야채', 'CCB291'), 'Arugula': (arugula, '루꼴라', '잎', '5C9438'),
+         'Meatball': (meatball, '미트볼', '통고기', 'B5622F'), 'Provolone': (provolone, '프로볼로네', '소시지', 'FFEDB0'), 'Swiss': (swiss, '스위스', '네모', 'FFF0A0'), 'Carrot': (carrot, '당근', '긴 야채', 'F58A2A')}
+MEATS = list(FOODS)[:12]+['Shrimp', 'Crab', 'SmokedSalmon', 'Meatball', 'Provolone', 'Swiss']; SAUCE = {'Mayo': ('마요네즈', 'F8F0D2'), 'SweetChilli': ('스위트칠리', 'D8421F'), 'HoneyMustard': ('허니머스터드', 'E6A91F')}
 def chunk(k, name, b=None, r=None):
     b = b or V(); r = r or random.Random(3); f, _, fam, c = FOODS[name]; meat = name in MEATS
     if k == 'A': one(b, ic(c), .1 if meat else .08)

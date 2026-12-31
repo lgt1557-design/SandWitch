@@ -100,11 +100,11 @@ MonoBehaviour:
     chunkColor: {r: 0.56078434, g: 0.8156863, b: 0.2901961, a: 1}
     chunkMesh: {fileID: 4217508695872437647, guid: d781da5bd6575b11a2bed01f6ea1f053, type: 3}
   - ingredient: {fileID: 11400000, guid: a839daf3d313ef443a98f8285807d726, type: 2}
-    mesh: {fileID: 4945071806621182867, guid: 321f7b400879fe640a949ec8e1bcf97c, type: 3}
-    material: {fileID: 0}
+    mesh: {fileID: 7374779069335653121, guid: 0e89d317f10c5aa6aa7c8506c6bdd595, type: 3}
+    material: {fileID: 2100000, guid: e89ef3f62af45ee49aae49e4f0b9f7e8, type: 2}
     icon: {fileID: 2663563634852271853, guid: d8a4d25ed94f2784eae2a2e43b7421fd, type: 3}
     tint: {r: 1, g: 1, b: 1, a: 1}
-    chunkColor: {r: 1, g: 1, b: 1, a: 1}
+    chunkColor: {r: 0.7215686, g: 0.1490196, b: 0.1019608, a: 1}
     chunkMesh: {fileID: 0}
   - ingredient: {fileID: 11400000, guid: 2a5886e210c1b134cb9b3bd653ebbaea, type: 2}
     mesh: {fileID: 6598440881218862857, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
@@ -114,12 +114,12 @@ MonoBehaviour:
     chunkColor: {r: 0.972549, g: 0.9411765, b: 0.8235294, a: 1}
     chunkMesh: {fileID: 0}
   - ingredient: {fileID: 11400000, guid: 4299c72bf2521504fb379b44a23777d0, type: 2}
-    mesh: {fileID: -3453999068721003373, guid: 321f7b400879fe640a949ec8e1bcf97c, type: 3}
-    material: {fileID: 0}
+    mesh: {fileID: -6810708717947500970, guid: 0e89d317f10c5aa6aa7c8506c6bdd595, type: 3}
+    material: {fileID: 2100000, guid: e89ef3f62af45ee49aae49e4f0b9f7e8, type: 2}
     icon: {fileID: 1296812840038589827, guid: b8b4f02aa719fe1458bdf409394349b5, type: 3}
     tint: {r: 1, g: 1, b: 1, a: 1}
-    chunkColor: {r: 1, g: 1, b: 1, a: 1}
-    chunkMesh: {fileID: 0}
+    chunkColor: {r: 0.7098039, g: 0.3843137, b: 0.1843137, a: 1}
+    chunkMesh: {fileID: -2462009256962702738, guid: d781da5bd6575b11a2bed01f6ea1f053, type: 3}
   - ingredient: {fileID: 11400000, guid: c8fb85a88fcf21c46b4d5243d5ec608d, type: 2}
     mesh: {fileID: -5420912445787078708, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 2100000, guid: a73a8b85d4484ea40b154c20465b323f, type: 2}
@@ -135,11 +135,11 @@ MonoBehaviour:
     chunkColor: {r: 0.8, g: 0.7, b: 0.57, a: 1}
     chunkMesh: {fileID: 1732038290563369264, guid: d781da5bd6575b11a2bed01f6ea1f053, type: 3}
   - ingredient: {fileID: 11400000, guid: 12c741ef8b98b514186f41788efddd23, type: 2}
-    mesh: {fileID: -6696122157200844240, guid: 321f7b400879fe640a949ec8e1bcf97c, type: 3}
-    material: {fileID: 0}
+    mesh: {fileID: 7477781620141153905, guid: 0e89d317f10c5aa6aa7c8506c6bdd595, type: 3}
+    material: {fileID: 2100000, guid: e89ef3f62af45ee49aae49e4f0b9f7e8, type: 2}
     icon: {fileID: -3553221814854125284, guid: edded3c680bb3414c979b5694512da09, type: 3}
     tint: {r: 1, g: 1, b: 1, a: 1}
-    chunkColor: {r: 1, g: 1, b: 1, a: 1}
+    chunkColor: {r: 1, g: 0.8980392, b: 0.2039216, a: 1}
     chunkMesh: {fileID: 0}
   - ingredient: {fileID: 11400000, guid: 8a4b0e6757faa744f96d7aa257c3d50f, type: 2}
     mesh: {fileID: 5197373114874609749, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
@@ -170,12 +170,12 @@ MonoBehaviour:
     chunkColor: {r: 0.5411765, g: 0.6039216, b: 0.20784314, a: 1}
     chunkMesh: {fileID: -4551285789061178565, guid: d781da5bd6575b11a2bed01f6ea1f053, type: 3}
   - ingredient: {fileID: 11400000, guid: 020c9c7f04bf8a848aece1ba7202c1af, type: 2}
-    mesh: {fileID: -2534074304147934184, guid: 321f7b400879fe640a949ec8e1bcf97c, type: 3}
-    material: {fileID: 0}
+    mesh: {fileID: -9022996746016045247, guid: 0e89d317f10c5aa6aa7c8506c6bdd595, type: 3}
+    material: {fileID: 2100000, guid: e89ef3f62af45ee49aae49e4f0b9f7e8, type: 2}
     icon: {fileID: 5303041019239916673, guid: d5be20042a17e294cab7af92c75357b9, type: 3}
     tint: {r: 1, g: 1, b: 1, a: 1}
-    chunkColor: {r: 1, g: 1, b: 1, a: 1}
-    chunkMesh: {fileID: 0}
+    chunkColor: {r: 1, g: 0.9294118, b: 0.6901961, a: 1}
+    chunkMesh: {fileID: -413856615877109098, guid: d781da5bd6575b11a2bed01f6ea1f053, type: 3}
   - ingredient: {fileID: 11400000, guid: c295532529ca6c24eaaf2d14c8f97a37, type: 2}
     mesh: {fileID: -3414675082462935394, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 2100000, guid: 53c854c10d681f54393c3c927b7ed1f3, type: 2}
@@ -198,12 +198,12 @@ MonoBehaviour:
     chunkColor: {r: 0.84705883, g: 0.25882354, b: 0.12156863, a: 1}
     chunkMesh: {fileID: 0}
   - ingredient: {fileID: 11400000, guid: 5fd79fba0c33c5548acf18f3897cae82, type: 2}
-    mesh: {fileID: -2277234259851827868, guid: 321f7b400879fe640a949ec8e1bcf97c, type: 3}
-    material: {fileID: 0}
+    mesh: {fileID: 5133666760047005655, guid: 0e89d317f10c5aa6aa7c8506c6bdd595, type: 3}
+    material: {fileID: 2100000, guid: e89ef3f62af45ee49aae49e4f0b9f7e8, type: 2}
     icon: {fileID: 4332589466560129177, guid: 3a5751e0aab0c7948a38ee4094ed3a5c, type: 3}
     tint: {r: 1, g: 1, b: 1, a: 1}
-    chunkColor: {r: 1, g: 1, b: 1, a: 1}
-    chunkMesh: {fileID: 0}
+    chunkColor: {r: 1, g: 0.9411765, b: 0.627451, a: 1}
+    chunkMesh: {fileID: 6774793674441200304, guid: d781da5bd6575b11a2bed01f6ea1f053, type: 3}
   - ingredient: {fileID: 11400000, guid: a4461f113f835a743bbe5aea1c4ab690, type: 2}
     mesh: {fileID: -6622173732184754447, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 2100000, guid: 53c854c10d681f54393c3c927b7ed1f3, type: 2}
@@ -443,12 +443,12 @@ MonoBehaviour:
     chunkColor: {r: 1, g: 1, b: 1, a: 1}
     chunkMesh: {fileID: 0}
   - ingredient: {fileID: 11400000, guid: ae619670ed6cb304aaad4d2d92d453e4, type: 2}
-    mesh: {fileID: -1584463538638453333, guid: 321f7b400879fe640a949ec8e1bcf97c, type: 3}
-    material: {fileID: 0}
-    icon: {fileID: -183389361471567507, guid: 2ad868eb29045014391fdf3519526caf, type: 3}
-    tint: {r: 1, g: 0.55, b: 0.2, a: 1}
-    chunkColor: {r: 1, g: 1, b: 1, a: 1}
-    chunkMesh: {fileID: 0}
+    mesh: {fileID: 9099820777096123049, guid: 0e89d317f10c5aa6aa7c8506c6bdd595, type: 3}
+    material: {fileID: 2100000, guid: e89ef3f62af45ee49aae49e4f0b9f7e8, type: 2}
+    icon: {fileID: 2854844636733124488, guid: bea0ebb4ef2b534da1bd84facd91b47d, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    chunkColor: {r: 0.9607843, g: 0.5411765, b: 0.1647059, a: 1}
+    chunkMesh: {fileID: 8161817989101435783, guid: d781da5bd6575b11a2bed01f6ea1f053, type: 3}
   - ingredient: {fileID: 11400000, guid: 398fc871d42a58440830ad2550522e60, type: 2}
     mesh: {fileID: 8834780022900611129, guid: 321f7b400879fe640a949ec8e1bcf97c, type: 3}
     material: {fileID: 0}
