@@ -210,9 +210,9 @@ public static class ShopDayCheck
         expect(both.Staff.WagesDue(rules) == both.Staff.Workers.Sum(rules.WageOf) && both.Staff.Workers.Count == 2, "시급은 서빙과 조리 직원의 것을 더한다");
 
         int due = rules.WageOf(first), before = shop.Money;
-        expect(shop.PayWages(rules) == due && shop.Money == before - due, "시급을 준다");
+        expect(shop.PayWage(first, rules) == due && shop.Money == before - due, "시급을 준다");
         shop.TrySpend(shop.Money - 1);
-        expect(shop.PayWages(rules) == 1 && shop.Money == 0 && shop.PayWages(rules) == 0, "돈이 모자라면 있는 만큼만 주고 빚은 없다");
+        expect(shop.PayWage(first, rules) == 1 && shop.Money == 0 && shop.PayWage(first, rules) == 0, "돈이 모자라면 있는 만큼만 주고 빚은 없다");
         var ledger = new LunchLedger();
         ledger.Serve(500, 1f, 0f);
         ledger.PayWages(due);

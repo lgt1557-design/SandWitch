@@ -142,10 +142,10 @@ public class ShopProgress
         return true;
     }
 
-    // 한 시간의 시급을 준다. 모자라면 있는 만큼만 주고 빚은 남지 않는다. 준 돈을 돌려준다.
-    public int PayWages(ShopStaffRules rules)
+    // 직원 한 사람에게 한 시간의 시급을 준다. 모자라면 있는 만큼만 주고 빚은 남지 않는다. 준 돈을 돌려준다.
+    public int PayWage(ShopWorker worker, ShopStaffRules rules)
     {
-        int paid = Math.Min(Money, Staff.WagesDue(rules));
+        int paid = Math.Min(Money, rules.WageOf(worker));
         Money -= paid;
         return paid;
     }

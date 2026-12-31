@@ -48,6 +48,8 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     private bool hasReceipt;   // 오늘 영업을 마쳤고 정산을 아직 안 봤다. 저장하지 않으므로, 껐다 켜면 정산 없이 잔다
     private bool sleepsLate;   // 정산을 넘기면 늦잠을 잔다
 
+    public event Action<ShopWorker, int> WagePaid;   // 직원에게 나간 시급. 돈이 없어서 못 준 직원은 알리지 않는다
+
     public ShopProgress Progress { get; private set; }
     public Weekday Today => Progress.Today;
     public int MinuteOfDay => (int)Progress.Minute;
@@ -184,7 +186,23 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     private void PayWages()
     {
         for (int hours = wageClock.HoursUntil(Progress.Minute); hours > 0; hours--)
-            run.Ledger.PayWages(Progress.PayWages(staffRules));
+            foreach (ShopWorker worker in Progress.Staff.Workers)
+            {
+                int paid = Progress.PayWage(worker, staffRules);
+                run.Ledger.PayWages(paid);
+                if (paid > 0)
+                    WagePaid?.Invoke(worker, paid);
+            }
+    }
+
+    // 일하는 직원이 서 있는 곳. 몸이 없으면 null
+    public Vector3? FeetOf(ShopWorker worker)
+    {
+        StaffServer server = Array.Find(servers, each => each.Worker == worker);
+        if (server != null)
+            return server.Feet;
+        StaffCook cook = Array.Find(cooks, each => each.Worker == worker);
+        return cook != null ? cook.Feet : (Vector3?)null;
     }
 
     // 가게를 떠난다: 시작 화면으로 가거나 게임을 끈다. 걸어 다닌 시각도 남게 저장한다.
