@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 점심 영업의 진행: 먼저 온 손님의 주문부터 조리대에 올리고, 만든 샌드위치를 가져다주면 돈을 받는다. 만들기 전에 인내심이 다 닳은 손님은 그냥 떠난다. (Docs/가게_초안.md)
+// 점심 영업의 진행: 아무도 안 맡은 주문 가운데 먼저 온 손님의 것부터 조리대에 올리고, 만든 샌드위치를 가져다주면 돈을 받는다. 만들기 전에 인내심이 다 닳은 손님은 그냥 떠난다. (Docs/가게_초안.md)
 // 만드는 일(조리하는 손, 제조 라인)은 스테이지 방식과 같은 부품이고, 이 씬에는 PlaytestRun이 없다.
 [DefaultExecutionOrder(10)]   // 조리하는 손의 Start 뒤에 조리대로 들어간다
 public class LunchRun : MonoBehaviour
@@ -19,11 +19,11 @@ public class LunchRun : MonoBehaviour
     [SerializeField] private TypingMusic music;
     [SerializeField] private MusicTrack startTrack;
 
-    private LunchGuest ordered;   // 조리대에 주문이 올라간 손님
     private float forgiveUntil;   // 이때까지 주문에 없는 키는 떠난 손님의 주문을 치던 것으로 본다
     private int requiredKeys;     // 지금 샌드위치의 주문에 적힌 재료 수와, 그 가운데 맞게 넣은 수(더 넣은 것은 뺀다)
     private int rightKeys;
     private ZoneType stopped = ZoneType.Meat;   // 조리대에서 떨어져 있는 동안, 돌아오면 이어서 할 조리대
+    private float leftAt;         // 조리대를 떠난 시각
 
     public bool AtCounter { get; private set; }   // 조리대 앞에 서 있나. 떨어져 있어도 손님은 오고 인내심은 닳는다
     public LunchRules Rules => rules;
@@ -35,6 +35,7 @@ public class LunchRun : MonoBehaviour
     public bool IsWorking => IsPreparing || IsOpen || IsEvening;   // 걸어 다닐 수 있는 동안. 정산이 아니다
     public bool IsDoorOpen { get; private set; }      // 새 손님이 온다
     public bool HandsBusy { get; set; }               // 재료를 썰고 있어서 걷지 못한다. 도마가 정한다
+    public bool HasCook { get; set; }                 // 조리 직원이 일하는 날. 조리대를 떠나면 주문을 놓아 직원이 맡게 한다. 없으면 떠나 있어도 주문은 내 것이다
     public bool GuestsInside { get; set; }            // 걸어 나가는 손님까지, 매장에 손님이 보인다. LunchGuestsView가 정한다
     public GuestQueue Guests { get; private set; }
     public LunchLedger Ledger { get; private set; }
@@ -50,7 +51,6 @@ public class LunchRun : MonoBehaviour
     {
         Guests = new GuestQueue(rules, seats.Count);
         Ledger = new LunchLedger();
-        ordered = null;
         forgiveUntil = 0f;
     }
 
@@ -83,8 +83,23 @@ public class LunchRun : MonoBehaviour
     public void StepAway()
     {
         AtCounter = false;
+        leftAt = Time.time;
         stopped = controller.CurrentZone;
         controller.LeaveZone();
+        if (HasCook && !HasStarted)
+            PutOrderDown();
+    }
+
+    // 맡은 주문에 재료를 넣었나. 고기 조리대를 확정했으면 야채를 안 넣었어도 만들던 것이다. 조리대를 떠난 뒤에 본다(빈 자리는 떠날 때 비워진다)
+    private bool HasStarted => controller.StationOf(ZoneType.Meat).Current != null || line.QueueOf(ZoneType.Vegetable).Count > 0;
+
+    // 맡은 주문을 놓는다. 만들던 것은 치우고, 손님은 그대로 기다린다.
+    private void PutOrderDown()
+    {
+        if (Guests.Mine == null)
+            return;
+        ClearCounter();
+        Guests.PutDown(Guests.Mine);
     }
 
     // 고기 조리대부터 새로 시작한다. 떨어져 있으면 돌아왔을 때.
@@ -184,8 +199,10 @@ public class LunchRun : MonoBehaviour
         if (!IsOpen)
             return;
         Guests.Tick(Time.deltaTime, AtCounter);
-        if (Guests.Front != null && Guests.Front.IsFedUp)
-            LoseFront();
+        foreach (LunchGuest guest in Guests.Waiting.Where(guest => guest.IsFedUp).ToList())
+            Lose(guest);
+        if (HasCook && !AtCounter && Time.time - leftAt >= line.Rules.AbandonSeconds)
+            PutOrderDown();
         TakeOrder();
         CloseIfDone();
     }
@@ -199,17 +216,33 @@ public class LunchRun : MonoBehaviour
         Closed?.Invoke();
     }
 
+    // 손이 비었으면 아무도 안 맡은 가장 오래된 주문을 맡아 조리대에 올린다.
     private void TakeOrder()
     {
-        if (ordered != null || Guests.Front == null)
+        LunchGuest next = Guests.Unclaimed;
+        if (next == null || Guests.Mine != null || (HasCook && !AtCounter))
             return;
-        ordered = Guests.Front;
+        Guests.Claim(next, OrderMaker.Me);
         requiredKeys = rightKeys = 0;
-        line.TryAddOrder(ordered.Recipe, Array.Empty<IngredientData>(), null, out _, ordered.Order);
+        line.TryAddOrder(next.Recipe, Array.Empty<IngredientData>(), null, out _, next.Order);
     }
 
-    // 맨 앞 손님이 떠난다. 만들던 것은 치우고 고기 조리대부터 다음 주문을 시작한다. 잃는 것은 그 손님뿐이고 콤보는 그대로다.
-    private void LoseFront()
+    // 손님이 지쳐 떠난다. 잃는 것은 그 손님뿐이고 콤보는 그대로다. 내가 맡은 손님일 때만 조리대를 비운다.
+    private void Lose(LunchGuest guest)
+    {
+        if (guest == Guests.Mine)
+        {
+            ClearCounter();
+            controller.WaitsForFirstKey = true;   // 떠난 손님의 것을 확정하려던 Enter로 빈 샌드위치가 나가지 않게
+            forgiveUntil = Time.time + rules.ForgiveSeconds;
+        }
+        Stock.Release(guest.Order.Amounts);
+        Ledger.Lose(guest.Price);
+        Guests.Leave(guest);
+    }
+
+    // 만들던 것을 치우고 고기 조리대로 돌아간다.
+    private void ClearCounter()
     {
         foreach (ZoneType zone in new[] { ZoneType.Meat, ZoneType.Vegetable })
         {
@@ -218,13 +251,6 @@ public class LunchRun : MonoBehaviour
                 line.CancelOrder(sandwich);
         }
         StartFromMeat();
-        controller.WaitsForFirstKey = true;   // 떠난 손님의 것을 확정하려던 Enter로 빈 샌드위치가 나가지 않게
-        forgiveUntil = Time.time + rules.ForgiveSeconds;
-        Stock.Release(ordered.Order.Amounts);
-        Ledger.Lose(ordered.Price);
-        ordered = null;
-        Guests.ReleaseFront();
-        TakeOrder();
     }
 
     // 손님이 떠난 바로 뒤, 지금 주문에 없는 키는 떠난 손님의 것을 치던 손이다. 틀린 키로 치지 않고 흘려보낸다.
@@ -246,11 +272,11 @@ public class LunchRun : MonoBehaviour
 
     private void OnSandwichCompleted(SandwichResult result)
     {
-        Stock.Use(ordered.Order.Amounts);
-        Guests.FinishFront(requiredKeys > 0 ? (float)rightKeys / requiredKeys : 1f);
-        if (ordered.IsTakeout)   // 바 앞에 서 있어서 나르지 않는다
-            Serve(ordered);
-        ordered = null;
+        LunchGuest guest = Guests.Mine;
+        Stock.Use(guest.Order.Amounts);
+        Guests.Finish(guest, requiredKeys > 0 ? (float)rightKeys / requiredKeys : 1f);
+        if (guest.IsTakeout)   // 바 앞에 서 있어서 나르지 않는다
+            Serve(guest);
         TakeOrder();   // 다음 Update를 기다리면 Enter 바로 뒤에 친 재료 키가 사라진다
     }
 

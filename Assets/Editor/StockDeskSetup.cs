@@ -250,6 +250,7 @@ public static class StockDeskSetup
         Expect(orders.Next(0).IsBread, "썬 것이 없으면 물과 빵이다");
         Expect(orders.NextTakeout() == null, "썬 것이 없으면 포장 손님은 오지 않는다");
         CheckTakeout(rules, StockOf(_ => 100000), start, Expect);
+        CheckClaims(rules, StockOf(_ => 100000), start, Expect);
         Debug.Log($"[재료 검사] 틀림 {failed}개. 썬 것 {rules.FirstSlices}장씩이면 첫 물과 빵까지 주문 {made}개");
     }
 
@@ -268,8 +269,8 @@ public static class StockDeskSetup
 
         Pass(rules.TakeoutAfter + 1f, true);
         expect(queue.Here.Count == 1 && Takeouts() == 0, "만들 주문이 있으면 포장 손님은 오지 않는다");
-        LunchGuest seated = queue.Front;
-        queue.FinishFront(1f);
+        LunchGuest seated = queue.Unclaimed;
+        queue.Finish(seated, 1f);
         queue.Serve(seated);
         Pass(rules.TakeoutAfter + 1f, false);
         expect(Takeouts() == 0, "조리대에 없으면 포장 손님은 오지 않는다");
@@ -277,15 +278,68 @@ public static class StockDeskSetup
         expect(Takeouts() == 1, "만들 주문이 없었으면 조리대에 섰을 때 포장 손님이 온다");
         Pass(rules.TakeoutAfter + 1f, true);
         expect(Takeouts() == 1, "포장 손님은 한 번에 한 명이다");
-        LunchGuest takeout = queue.Front;
+        LunchGuest takeout = queue.Unclaimed;
         int full = LunchLedger.Tidy((float)SandwichOrder.PriceOf(takeout.Recipe, takeout.Order) / rules.PriceUnit);
         expect(Mathf.Abs(takeout.Price - full * rules.TakeoutRate) <= 1f, "포장은 값이 싸다");
         Pass(rules.EatSeconds, true);
         expect(queue.Here.Count(guest => !guest.IsTakeout) == 1 && !queue.Here.Contains(seated), "포장 손님이 있어도 빈자리에 손님이 앉는다");
         queue.CloseDoor();
-        while (queue.Front != null)
-            queue.ReleaseFront();
+        foreach (LunchGuest guest in queue.Waiting.ToList())
+            queue.Leave(guest);
         Pass(rules.TakeoutAfter + 1f, true);
         expect(queue.Here.Count == 0, "문을 닫으면 포장 손님도 오지 않는다");
+    }
+
+    // 주문은 맨 앞 손님의 것이 아니라 맡은 손님의 것이다. 직원이 맨 앞 손님을 맡아도 나는 둘째 손님의 것을 만든다
+    private static void CheckClaims(LunchRules rules, LunchStock stock, OpenGoods open, System.Action<bool, string> expect)
+    {
+        const float Step = 0.1f;
+        void Pass(GuestQueue queue, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Step)
+                queue.Tick(Step, true);
+        }
+
+        var two = new GuestQueue(rules, 2);
+        two.OpenDoor(stock, open.Orders, open, 0f);
+        LunchGuest first = two.Unclaimed;
+        expect(first != null && two.Mine == null, "들어온 주문은 아무도 맡지 않았다");
+        two.Claim(first, OrderMaker.Staff);
+        expect(two.Unclaimed == null && two.Mine == null, "직원이 맡은 주문은 내 것도, 남은 것도 아니다");
+        Pass(two, rules.ArriveSeconds + 1f);
+        LunchGuest second = two.Unclaimed;
+        expect(second != null && second != first, "직원이 맨 앞 손님을 맡으면 둘째 손님의 주문이 남는다");
+        two.Claim(second, OrderMaker.Me);
+        expect(two.Mine == second && two.Unclaimed == null, "내가 맡은 손님은 둘째 손님이다");
+        two.PutDown(second);
+        expect(two.Mine == null && two.Unclaimed == second, "놓은 주문은 다시 아무도 맡지 않은 것이 된다");
+        two.Claim(second, OrderMaker.Me);
+        two.Finish(second, 1f);
+        expect(two.Mine == null && two.Ready.Contains(second) && !first.IsMade && two.Waiting.Contains(first), "내가 다 만들면 내 손님만 끝난다");
+        Pass(two, rules.PatienceSeconds);
+        expect(!first.IsFedUp, "직원이 만들고 있는 손님은 지쳐 떠나지 않는다");
+        two.PutDown(first);
+        expect(first.IsFedUp && two.Unclaimed == first, "직원이 놓으면 기다린 만큼 지쳐 있다");
+        two.Finish(first, 1f);
+        expect(!first.IsFedUp, "다 만든 뒤에는 지쳐 떠나지 않는다");
+
+        // 둘째 손님만 지쳐도 떠난다. 맨 앞 손님은 직원이 만들고 있다
+        two = new GuestQueue(rules, 2);
+        two.OpenDoor(stock, open.Orders, open, 0f);
+        first = two.Unclaimed;
+        two.Claim(first, OrderMaker.Staff);
+        Pass(two, rules.ArriveSeconds + 1f);
+        second = two.Unclaimed;
+        Pass(two, rules.PatienceSeconds);
+        expect(two.Waiting.Where(guest => guest.IsFedUp).SequenceEqual(new[] { second }), "직원이 맨 앞 손님을 맡아도 둘째 손님은 지친다");
+        two.Leave(second);
+        expect(two.Here.Contains(first) && !two.Here.Contains(second), "지친 손님만 떠난다");
+
+        // 자리가 하나라 직원이 맡은 주문뿐이다
+        var one = new GuestQueue(rules, 1);
+        one.OpenDoor(stock, open.Orders, open, rules.TakeoutAfter);
+        one.Claim(one.Unclaimed, OrderMaker.Staff);
+        Pass(one, rules.TakeoutAfter + 1f);
+        expect(one.Unclaimed != null && one.Unclaimed.IsTakeout, "직원이 만드는 주문만 있으면 나는 한가해서 포장 손님이 온다");
     }
 }
