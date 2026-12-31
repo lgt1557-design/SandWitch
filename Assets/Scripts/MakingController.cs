@@ -111,6 +111,8 @@ public class MakingController : MonoBehaviour
         GameText.Changed += RedrawGrid;
         BuildStations();
         currentGrid = grid;   // 하루 동안 구역에 한 번도 안 들어가도 다음 날을 시작할 수 있게 한다
+        if (!IsInZone)
+            grid.Show(false);   // 구역에 들어가야 보인다. 성에서 막 돌아온 영수증처럼 아무 구역에도 안 들어간 화면에 비치지 않게
         typingInput.KeyPressed += OnKey;
         typingInput.BackspacePressed += OnBackspace;
         typingInput.EnterPressed += OnEnter;
