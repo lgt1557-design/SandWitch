@@ -46,6 +46,8 @@ public class WitchView : MonoBehaviour
     [SerializeField] private Texture2D chewOtherTexture;
     [Tooltip("라운드를 깼을 때의 신난 얼굴")]
     [SerializeField] private Texture2D joyTexture;
+    [Tooltip("성에서 마녀 대신 앉는 영주. 비우면 성에서도 마녀다")]
+    [SerializeField] private LordBody lord;
     [Tooltip("눈을 깜빡이는 사이(초): 가장 짧을 때, 가장 길 때")]
     [SerializeField] private Vector2 blinkEvery = new Vector2(2.5f, 5f); // TODO(임시)
     [Tooltip("재촉하거나 만족하는 모습은 게이지가 경계를 이만큼 더 넘어와야 풀린다. 경계에서 팔이 오르락내리락하지 않게 (0~1)")]
@@ -195,6 +197,8 @@ public class WitchView : MonoBehaviour
 
     private void Awake()
     {
+        if (lord != null && CastleVisit.IsUnderway)
+            SeatLord();
         face = TempUi.CreateImage(transform, "Face", new Vector2(0f, 210f), faceSize, Color.white);
         face.preserveAspect = true;
         face.enabled = model == null;
@@ -219,6 +223,23 @@ public class WitchView : MonoBehaviour
         // 라운드가 끝나면 이 화면은 꺼져서 Update가 돌지 않는다. 3D 마녀는 이 화면 밖에 있어 알림을 받아 켜고 끈다.
         run.Changed += ShowWitch;
         ShowWitch();
+    }
+
+    // 성이다: 몸과 얼굴 그림을 영주의 것으로 바꾼다. 뼈와 동작은 마녀의 것을 함께 쓴다
+    private void SeatLord()
+    {
+        model = lord.TakeSeat();
+        hungryTexture = lord.Hungry;
+        normalTexture = lord.Normal;
+        happyTexture = lord.Happy;
+        sleepTexture = lord.Sleep;
+        wakeTexture = lord.Wake;
+        yuckTexture = lord.Yuck;
+        blinkTexture = lord.Blink;
+        biteTexture = lord.Bite;
+        chewTexture = lord.Chew;
+        chewOtherTexture = lord.ChewOther;
+        joyTexture = lord.Joy;
     }
 
     // 물약병: 뒤 유리 → 병 모양으로 잘린 물약(물결, 거품, 그늘) → 눈금 → 앞 유리. 오른쪽에 두 얼굴과 소화 속도 화살표
