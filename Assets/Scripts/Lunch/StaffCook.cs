@@ -15,10 +15,14 @@ public class StaffCook : MonoBehaviour
     [SerializeField] private StaffColors colors = new StaffColors();
 
     private LunchGuest making;   // 맡은 주문의 손님
+    private float whole;         // 이번 주문을 만드는 데 걸리는 시간(초)
     private float left;          // 다 만들 때까지 남은 시간(초)
 
     public ShopWorker Worker { get; private set; }     // 없으면 null이고 보이지 않는다
     public Vector3 Feet => body.transform.position;
+    public LunchGuest Making => making;                // 지금 누구의 것을 만드나. 없으면 null
+    public float MakingFor => whole - left;            // 만들기 시작한 지 몇 초
+    public float Progress => whole > 0f ? Mathf.Clamp01(MakingFor / whole) : 0f;   // 만든 만큼(0~1)
 
     public void Assign(ShopWorker worker)
     {
@@ -51,7 +55,7 @@ public class StaffCook : MonoBehaviour
             if (making == null)
                 return;
             run.Guests.Claim(making, OrderMaker.Staff);
-            left = rules.CookSecondsOf(Worker.Speed);
+            left = whole = rules.CookSecondsOf(Worker.Speed);
         }
         left -= Time.deltaTime;
         if (left > 0f)
