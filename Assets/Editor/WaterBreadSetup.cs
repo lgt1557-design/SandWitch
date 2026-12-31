@@ -14,9 +14,7 @@ public static class WaterBreadSetup
     private const string SourcePaintPath = "Assets/_Project/Art/Env/Shop/Materials/M_Shop_MeatPrep.mat";   // 빛과 외곽선은 손질대와 같다
     private const string PrefabPath = "Assets/_Project/Prefabs/WaterBread.prefab";
 
-    // 쟁반의 긴 쪽이 바를 따라 놓이고 물컵이 빵의 뒤에 선다. 바의 놓는 자리가 옆으로 돌아 있어 여기서 되돌린다
-    private static readonly Quaternion Turn = Quaternion.Euler(0f, -90f, 0f);
-    private static readonly Vector3 BreadSpot = new Vector3(0f, 0.018f, -0.048f);   // 쟁반 위, 물컵의 앞
+    private static readonly Vector3 BreadSpot = new Vector3(-0.115f, 0.022f, 0f);   // 쟁반 위, 물컵의 옆. 쟁반은 샌드위치의 것과 같은 쪽으로 놓인다
     private const float BreadSize = 0.58f;      // 샌드위치의 빵에 견준 크기
     private const float ClosedHeight = 0.05f;   // 속이 없을 때 위쪽 빵이 덮이는 높이(줄이기 전)
 
@@ -42,11 +40,10 @@ public static class WaterBreadSetup
         AssetDatabase.SaveAssetIfDirty(paint);
 
         var root = new GameObject("WaterBread");
-        AddPart(root.transform, "Tray", tray, Vector3.zero, Turn, 1f, paint);
+        AddPart(root.transform, "Tray", tray, Vector3.zero, Quaternion.identity, 1f, paint);
         var bread = new GameObject("Bread").transform;   // 이름은 SandwichesView가 찾는다. 먹는 동안 이것의 길이가 줄어서 크기는 1로 두고 조각을 줄인다
         bread.SetParent(root.transform, false);
-        bread.localPosition = Turn * BreadSpot;
-        bread.localRotation = Turn;
+        bread.localPosition = BreadSpot;
         AddPart(bread, "BreadBottom", bottom, Vector3.zero, Quaternion.identity, BreadSize, crust);
         AddPart(bread, "BreadTop", top, Vector3.up * (ClosedHeight * BreadSize), Quaternion.Euler(180f, 0f, 0f), BreadSize, crust);   // 뒤집어 덮는다
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);

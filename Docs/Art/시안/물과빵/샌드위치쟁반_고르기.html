@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>샌드위치의 쟁반과 크기 고르기</title>
+<style>body{margin:0;background:#f3ede1;color:#2b211a;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1200px;margin:auto;padding:24px}h1{margin:0 0 4px;font-size:27px}h2{margin:44px 0 8px;font-size:22px}p{margin:8px 0}.b{display:flex;gap:8px;padding:12px 0;flex-wrap:wrap;position:sticky;top:0;background:#f3ede1;z-index:1}button{font:inherit;font-weight:700;padding:9px 18px;border:2px solid #4a3425;border-radius:8px;background:#fff;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#4a3425;color:#fff}img{display:block;max-width:100%;height:auto;border-radius:8px}.r{overflow-x:auto}.r img{max-width:none}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}figure{margin:0}figcaption{font-size:15px}.s{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff;margin-top:12px}td,th{border:1px solid #d9ccb6;padding:8px 12px;text-align:left;vertical-align:top}@media(max-width:700px){.two{grid-template-columns:1fr}}</style>
+<main><h1>샌드위치의 쟁반과 크기 고르기</h1>
+<p><b>2026-12-31 사용자가 나 조금 작게로 정했습니다.</b></p>
+<p>고를 것은 하나입니다. <b>쟁반에 얹은 샌드위치를 얼마나 줄일지</b>입니다. 추천은 <b>나 조금 작게</b>입니다. 물과 빵은 이미 고른 나무 쟁반입니다.</p>
+
+<h2>게임에서 보이는 크기</h2>
+<div class="b" id="k"><button data-k="지금">지금 (쟁반 없음)</button><button data-k="가">가 작게</button><button data-k="나">나 조금 작게 (추천)</button><button data-k="다">다 지금 크기</button></div>
+<div class="r"><img id="real" width="900" height="640" alt="가게 안의 바, 테이블, 주인공과 토끼의 손에 놓인 샌드위치와 물과 빵"></div>
+<p>1920×1080 화면에서 잘라 낸 실제 크기입니다. 아래 줄의 두 손님은 반쯤 먹은 모습입니다.</p>
+<div class="two"><figure><img id="hand" width="1200" height="800" alt="주인공의 손과 머리를 가까이 본 모습"><figcaption>주인공의 손과 머리 (가까이)</figcaption></figure><figure><img id="bar" width="1200" height="800" alt="바 위를 가까이 본 모습"><figcaption>바 위 (가까이)</figcaption></figure></div>
+
+<h2>장단점</h2>
+<div class="s"><table><tr><th>안<th>샌드위치 길이<th>쟁반 길이<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>가 작게</b><td>0.56m (지금의 67%)<td>0.64m<td>물과 빵과 똑같은 쟁반이라 가장 깔끔함. 바 위와 손에서 자리를 가장 적게 차지함<td>주인공인 샌드위치가 작아 보임. 쟁반의 크기가 같아서 물과 빵과 가장 덜 구별됨</tr>
+<tr><td><b>나 조금 작게</b> (추천)<td>0.69m (지금의 83%)<td>0.78m<td>샌드위치가 여전히 먹음직스럽게 큼. 쟁반도 물과 빵보다 길어 구별이 쉬움. 바 위에 거의 들어맞음<td>쟁반의 크기가 두 가지가 됨</tr>
+<tr><td><b>다 지금 크기</b><td>0.84m (그대로)<td>0.94m<td>샌드위치가 가장 잘 보임<td>쟁반이 바의 폭을 넘어 삐져나오고, 토끼의 몸보다 커서 토끼를 가림</tr></table></div>
+
+<h2>나란히</h2>
+<img src="쟁반모양.jpg" width="1600" height="900" alt="지금과 가, 나, 다. 윗줄은 처음, 가운뎃줄은 반쯤 먹은 모습, 아랫줄은 물과 빵">
+<p>윗줄은 처음, 가운뎃줄은 반쯤 먹은 모습, 아랫줄은 물과 빵입니다. 먹는 동안 쟁반은 그대로 있고 음식만 줄어듭니다.</p>
+<h2>함께 정해지는 것</h2>
+<p><b>포장 손님의 샌드위치에는 쟁반을 붙이지 않기</b>를 추천합니다. 들고 나가는 손님에게 쟁반을 주면 어색하고, 매장 손님의 것과 구별도 됩니다. 크기는 고른 안과 같게 합니다.</p>
+</main>
+<script>
+const q=s=>document.querySelector(s);function show(k){const n=k=='지금';q('#real').src=n?'가게_A_실제크기.jpg':`쟁반_${k}_실제크기.jpg`;for(const [i,p] of [['hand','손'],['bar','바']])q('#'+i).src=`가까이_${p}_${n?'A':'쟁반'+k}.jpg`;document.querySelectorAll('#k button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k))}
+q('#k').onclick=e=>{if(e.target.dataset.k)show(e.target.dataset.k)};show('나');
+</script></html>
