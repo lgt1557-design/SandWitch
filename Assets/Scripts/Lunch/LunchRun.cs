@@ -60,9 +60,7 @@ public class LunchRun : MonoBehaviour
 
     private void Start()
     {
-        PlaytestLevel level = rules.Level;
-        prepTable.ApplyLayout(ZoneType.Meat, OnlyOpen(level.MeatBins), level.Keys);
-        prepTable.ApplyLayout(ZoneType.Vegetable, OnlyOpen(level.VegetableBins), level.Keys);
+        LayBins();
         controller.EraseWrongOnly = true;
         controller.ClaimKey = IsMeantForLost;
         controller.ZoneSubmitted += CountKeys;
@@ -131,21 +129,25 @@ public class LunchRun : MonoBehaviour
         controller.ThickOpen = OpenOrders.Any(order => order.Stage == OrderShape.ThickStage);
     }
 
-    // 새 메뉴와 재료가 열렸다. 새 재료의 통을 채우고, 다음 손님부터 시킬 수 있다.
+    // 새 메뉴와 재료가 열렸다. 새 재료의 칸을 열고, 다음 손님부터 시킬 수 있다.
     public void SetOpen(OpenGoods open)
     {
         Open = open;
         Guests.SetOpen(open);
-        PlaytestLevel level = rules.Level;
-        foreach (IReadOnlyList<IngredientData> bins in new[] { level.MeatBins, level.VegetableBins })
-            for (int i = 0; i < bins.Count; i++)
-                if (open.Has(bins[i]) && prepTable.GetZone(bins[i].Zone).TryGetBin(level.Keys[i], out IngredientBin bin) && !bin.HasIngredient)
-                    bin.Assign(bins[i]);
+        LayBins();
         controller.RedrawGrid();
     }
 
-    // 아직 안 나온 재료의 자리는 null. 통은 있지만 비어 있다
-    private List<IngredientData> OnlyOpen(IEnumerable<IngredientData> bins) => bins.Select(item => Open.Has(item) ? item : null).ToList();
+    // 나온 재료의 칸만 연다. 나머지 칸은 뚜껑으로 덮인다. 재료마다 제 키가 있어서 늦게 나와도 자리가 바뀌지 않는다
+    private void LayBins()
+    {
+        PlaytestLevel level = rules.Level;
+        foreach ((ZoneType zone, IReadOnlyList<IngredientData> bins) in new[] { (ZoneType.Meat, level.MeatBins), (ZoneType.Vegetable, level.VegetableBins) })
+        {
+            List<int> open = Enumerable.Range(0, bins.Count).Where(i => Open.Has(bins[i])).ToList();
+            prepTable.ApplyLayout(zone, open.Select(i => bins[i]).ToList(), open.Select(i => level.Keys[i]).ToList());
+        }
+    }
 
     // 다음 날 아침. SetDay 다음에 부른다. 씬은 그대로 쓴다. 문은 플레이어가 연다 (ShopDay.OpenShop).
     public void StartMorning()

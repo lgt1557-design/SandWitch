@@ -44,6 +44,12 @@ public class LunchSounds : MonoBehaviour
     [Tooltip("이 시간에 한 번까지만 울린다(초)")]
     [SerializeField, Min(0f)] private float bellGap = 3f;                       // 사용자가 정함(2026-12-29)
 
+    [Header("새 재료의 뚜껑이 덜컹거리고 튀어 오름 (숲과 같은 소리)")]
+    [SerializeField] private CounterLidOpener lids;
+    [SerializeField] private AudioClip lidRattle;
+    [SerializeField] private AudioClip lidPop;
+    [SerializeField, Range(0f, 1f)] private float lidVolume = 1f;               // TODO(임시)
+
     private AudioSource source;
     private AudioSource registerSource;
     private AudioSource panelSource;     // 판이 금방 다시 들어가면 나오던 소리를 끊는다
@@ -67,6 +73,8 @@ public class LunchSounds : MonoBehaviour
     private void Start()
     {
         run.Paid += OnPaid;
+        lids.Rattled += OnLidRattle;
+        lids.Popped += OnLidPop;
         receipt.LinePrinted += OnLine;
         receipt.CountStarted += OnCount;
         hiringBoard.Hired += OnBought;
@@ -82,6 +90,11 @@ public class LunchSounds : MonoBehaviour
     {
         if (run != null)
             run.Paid -= OnPaid;
+        if (lids != null)
+        {
+            lids.Rattled -= OnLidRattle;
+            lids.Popped -= OnLidPop;
+        }
         if (receipt != null)
         {
             receipt.LinePrinted -= OnLine;
@@ -106,6 +119,9 @@ public class LunchSounds : MonoBehaviour
         HearPanel();
         HearDoor();
     }
+
+    private void OnLidRattle() => source.PlayOneShot(lidRattle, lidVolume);
+    private void OnLidPop() => source.PlayOneShot(lidPop, lidVolume);
 
     // 판이 나와 있는 때는 CounterPanel과 같다
     private void HearPanel()

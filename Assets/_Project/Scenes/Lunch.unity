@@ -19695,6 +19695,68 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1377943688}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1383543501
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1383543503}
+  - component: {fileID: 1383543502}
+  m_Layer: 0
+  m_Name: CounterLids
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1383543502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383543501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbf3f1a3c0cb6534ab08ee766c748141, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShopLidOpener
+  counters:
+  - {fileID: 228391249}
+  - {fileID: 230927227}
+  viewCamera: {fileID: 1738715916}
+  rattleSeconds: 0.45
+  flySeconds: 0.8
+  stagger: 0.12
+  maxSpread: 1.3
+  rattles: 3
+  rattleDegrees: 8
+  rattleHeight: 0.02
+  jump: 0.22
+  fall: 1.6
+  sideways: 0.16
+  towardCamera: 0.6
+  spinDegrees: 300
+  run: {fileID: 1868614933}
+  arriveDelay: 0.35
+--- !u!4 &1383543503
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383543501}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1385516174
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24348,6 +24410,10 @@ MonoBehaviour:
   doorBell: {fileID: 8300000, guid: d634c64ac6ce41b8852fe74f60e00c5a, type: 3}
   bellVolume: 1
   bellGap: 3
+  lids: {fileID: 1383543502}
+  lidRattle: {fileID: 8300000, guid: dc50a65db6039eb39c36d132d9c1f800, type: 3}
+  lidPop: {fileID: 8300000, guid: 43691c8006258b7059f6d842da8458bc, type: 3}
+  lidVolume: 1
 --- !u!1001 &1703457816
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -29820,3 +29886,4 @@ SceneRoots:
   - {fileID: 912322491}
   - {fileID: 829906295}
   - {fileID: 25945171}
+  - {fileID: 1383543503}
