@@ -37,10 +37,10 @@ public class SandwichBoard : MonoBehaviour
     [SerializeField, Min(0f)] private float handOverSeconds = 0.5f;
     [Tooltip("야채 구역: 비키거나 날리지 않고, 제자리에서 덮은 다음 비키는 방향과 거리만큼 미끄러져 나간다 (가게)")]
     [SerializeField] private bool leaveInPlace;
-    [Tooltip("고기 구역: 같은 자리의 이 도마에서 다 만든 것이 나갈 때까지 새 빵을 놓지 않는다. 비워 두면 바로 놓는다")]
+    [Tooltip("제자리에서 덮고 나갈 때, Enter부터 다 나갈 때까지(초). 재료가 많아도 같다")]
+    [SerializeField, Min(0.05f)] private float leaveSeconds = 0.5f;   // TODO(임시)
+    [Tooltip("고기 구역: 같은 자리의 이 도마에서 다 만든 것이 나갈 때까지 새 빵을 놓지 않는다. 그동안 친 재료는 빵과 함께 나타난다. 비워 두면 바로 놓는다")]
     [SerializeField] private SandwichBoard waitFor;
-    [Tooltip("기다리는 동안 다음 재료를 치면 나가던 것이 이만큼 빨라지고 새 빵이 바로 놓인다")]
-    [SerializeField, Min(1f)] private float hurryRate = 5f;   // TODO(임시)
 
     // 플레이어 도마: 다음에 보낼 샌드위치 하나에만 쓰고 비운다.
     public Vector3? SendTo { get; set; }        // packTarget 대신 날아갈 곳 (4라운드: 경주하는 동물, 튜토리얼: 화면 밖)
@@ -51,7 +51,7 @@ public class SandwichBoard : MonoBehaviour
 
     private Sandwich shown;
     private SandwichModel model;
-    private SandwichModel leaving;   // 제자리에서 덮이는 중인 것. 나가기 시작하면 null
+    private SandwichModel leaving;   // 제자리에서 덮고 나가는 중인 것. 다 나가면 null
     private readonly List<IngredientData> staffPieces = new List<IngredientData>();   // 기본 레시피의 이 구역 재료, 쌓는 순서
     private readonly Dictionary<IngredientData, int> staffAmounts = new Dictionary<IngredientData, int>();
     private readonly List<IngredientData> staffShown = new List<IngredientData>();
@@ -96,19 +96,13 @@ public class SandwichBoard : MonoBehaviour
         model.SyncFloating(staffShown);
     }
 
-    // 앞의 것이 같은 자리에서 덮이고 있다. 플레이어가 치기 시작했으면 기다리지 않고 앞의 것을 서두르게 한다.
+    // 앞의 것이 같은 자리에서 아직 다 나가지 않았다. 보이는 것만 기다리고 키는 그대로 들어간다.
     private bool MustWait(Sandwich next)
     {
         if (waitFor == null || next == null || model != null)
             return false;
         waitFor.Update();   // 막 완성한 것을 아직 보내지 않았으면 먼저 보내게 한다 (Update 순서는 정해져 있지 않다)
-        if (waitFor.leaving == null)
-            return false;
-        if (next.Floating.Count == 0)
-            return true;
-        waitFor.leaving.Hurry(waitFor.hurryRate);
-        waitFor.leaving = null;
-        return false;
+        return waitFor.leaving != null;
     }
 
     private MakingStation Station()
@@ -187,7 +181,7 @@ public class SandwichBoard : MonoBehaviour
             slide = Vector3.zero;
             leaving = model;
             SlideOut = true;
-            TookOff = gone => leaving = leaving == gone ? null : leaving;
+            Delivered += gone => leaving = leaving == gone ? null : leaving;
         }
         target = SendTo ?? target;
         System.Action<SandwichModel> delivered = Delivered;
@@ -201,6 +195,6 @@ public class SandwichBoard : MonoBehaviour
         Sauce = null;
         model.Send(player ? slide : Vector3.zero,
                    player ? shown.Confirmed : staffAmounts,
-                   close: !meat, target, delivered, slideOut, tookOff);
+                   close: !meat, target, delivered, slideOut, tookOff, leaveInPlace ? leaveSeconds : 0f);
     }
 }

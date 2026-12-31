@@ -14,6 +14,8 @@ public class SandwichModel : MonoBehaviour
 {
     private enum PieceState { Floating, Landing, Landed }
 
+    private const float RushOutPart = 0.25f;   // 서둘러 보낼 때 덮인 뒤 미끄러져 나가는 데 쓰는 시간의 비율
+
     private class PieceView
     {
         public IngredientData Ingredient;
@@ -539,8 +541,9 @@ public class SandwichModel : MonoBehaviour
 
     // Enter 뒤: 빵과 재료가 slide만큼 옆으로 비키고 → 잠깐 멈췄다가 → 쌓이고(close면 덮이고) → 90도 돌며 작아지고 → target으로 날아간다.
     // slideOut이면 돌거나 날지 않고, 살짝 움츠렸다가 target까지 바닥을 미끄러진다.
+    // within이 있으면 이 모든 것을 그 시간(초)에 맞춰 빠르게 한다. 재료가 많아도 같은 시간에 끝난다 (slideOut일 때).
     // 다 날아가면 delivered로 이 모형을 넘긴다. 그 뒤에도 아무도 맡지 않았으면(Holder) 사라진다.
-    public void Send(Vector3 slide, IReadOnlyDictionary<IngredientData, int> confirmed, bool close, Vector3 target, System.Action<SandwichModel> delivered = null, bool slideOut = false, System.Action<SandwichModel> tookOff = null)
+    public void Send(Vector3 slide, IReadOnlyDictionary<IngredientData, int> confirmed, bool close, Vector3 target, System.Action<SandwichModel> delivered = null, bool slideOut = false, System.Action<SandwichModel> tookOff = null, float within = 0f)
     {
         Moving = true;
         transform.DOKill();
@@ -555,7 +558,8 @@ public class SandwichModel : MonoBehaviour
             Vector3 from = transform.position + slide;
             go.Append(transform.DOMove(from - (target - from).normalized * look.SlideOutPullBack, look.SlideOutPullSeconds).SetEase(Ease.OutQuad));
             go.AppendCallback(() => tookOff?.Invoke(this));
-            go.Append(transform.DOMove(target, look.SlideOutSeconds).SetEase(Ease.InQuad));
+            float outSeconds = within > 0f ? go.Duration() * RushOutPart / (1f - RushOutPart) : look.SlideOutSeconds;
+            go.Append(transform.DOMove(target, outSeconds).SetEase(Ease.InQuad));
         }
         else
         {
@@ -571,10 +575,12 @@ public class SandwichModel : MonoBehaviour
             if (Holder == null)
                 Vanish();
         });
+        if (within > 0f)
+            Hurry(go.Duration() / within);
     }
 
-    // 보내는 움직임을 rate배로 빠르게 감는다 (다음 샌드위치의 자리를 비울 때)
-    public void Hurry(float rate)
+    // 보내는 움직임을 rate배로 빠르게 감는다
+    private void Hurry(float rate)
     {
         SpeedUp(this);
         foreach (PieceView piece in pieces)
