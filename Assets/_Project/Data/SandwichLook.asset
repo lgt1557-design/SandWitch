@@ -250,7 +250,7 @@ MonoBehaviour:
   - ingredient: {fileID: 11400000, guid: 2ccefdd8d0e3a984eb710f3ab62277f5, type: 2}
     mesh: {fileID: 2941483621156725904, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
     material: {fileID: 0}
-    tint: {r: 0.21, g: 0.05, b: 0.026, a: 1}
+    tint: {r: 0.659, g: 0.283, b: 0.124, a: 1}
     height: 0.129
     depth: 0.012
     size: {x: 1.1, y: 1, z: 1.6}
