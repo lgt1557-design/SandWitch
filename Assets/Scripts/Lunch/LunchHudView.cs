@@ -27,6 +27,8 @@ public class LunchHudView : MonoBehaviour
     [Header("받은 돈과 나간 시급")]
     [Tooltip("직원의 발에서 머리까지(m)")]
     [SerializeField, Min(0f)] private float staffHeight = 1.6f;               // TODO(임시)
+    [Tooltip("여러 직원의 시급은 이만큼씩 늦게 차례로 떠오른다(초). 직원이 붙어 서 있어도 숫자가 겹치지 않게")]
+    [SerializeField, Min(0f)] private float wageGap = 0.4f;                   // TODO(임시)
     [Tooltip("머리에서 이만큼 위에서 떠오른다")]
     [SerializeField, Min(0f)] private float payAbove = 30f;                   // TODO(임시)
     [SerializeField, Min(0f)] private float payRise = 70f;                    // TODO(임시)
@@ -38,6 +40,7 @@ public class LunchHudView : MonoBehaviour
     private Text clock;
     private CoinText money;
     private Text notice;
+    private float nextWageAt;   // 다음 직원의 시급이 떠오를 수 있는 때
 
     private void Awake()
     {
@@ -83,8 +86,15 @@ public class LunchHudView : MonoBehaviour
 
     private void OnWagePaid(ShopWorker worker, int amount)
     {
-        if (day.FeetOf(worker) is Vector3 feet)
-            Float(feet + Vector3.up * staffHeight, amount, "-{0}", lateColor);
+        float at = Mathf.Max(Time.time, nextWageAt);
+        nextWageAt = at + wageGap;
+        DOVirtual.DelayedCall(at - Time.time, Show, false).SetLink(gameObject);
+
+        void Show()
+        {
+            if (day.FeetOf(worker) is Vector3 feet)
+                Float(feet + Vector3.up * staffHeight, amount, "-{0}", lateColor);
+        }
     }
 
     // 머리 위로 돈이 떠오르고, 오른쪽 위의 돈이 튄다
