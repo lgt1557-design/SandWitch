@@ -206,7 +206,7 @@ public class LunchRun : MonoBehaviour
     // 직원이 모두 자리에 섰으면 첫 손님을 부른다. 그전에 문을 닫으면 오늘은 손님이 없다
     private void WelcomeWhenReady()
     {
-        Guests.ExtraPatience = SkillOf(ShopSkill.Patience);
+        Guests.ApplySkills(SkillOf(ShopSkill.Patience), SkillOf(ShopSkill.Welcome), SkillOf(ShopSkill.Takeout));
         if (welcomed || !IsDoorOpen || StaffComing && Time.time < welcomeBy)
             return;
         welcomed = true;

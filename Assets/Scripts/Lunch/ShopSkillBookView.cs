@@ -10,7 +10,7 @@ public class ShopSkillBookView : MonoBehaviour
     // 종이의 왼쪽 위에서 잰 자리. 시안의 숫자 그대로다
     private static readonly Vector2 PaperSize = new Vector2(1500f, 880f);
     private static readonly Vector2 RowSize = new Vector2(560f, 100f);
-    private const float RowLeft = 64f, RowsTop = 146f, RowsHeight = 648f, RowPitch = 108f;
+    private const float RowLeft = 64f, RowsTop = 132f, RowsHeight = 680f, RowPitch = 108f;
     private const float PipSize = 26f, PipPitch = 33f;
     private const float DetailLeft = 690f, DetailWidth = 740f;
 
@@ -141,6 +141,7 @@ public class ShopSkillBookView : MonoBehaviour
     {
         float scale = Mathf.Min(1f, RowsHeight / (count * RowPitch));
         var size = new Vector2(RowSize.x / scale, RowSize.y);   // 줄여도 너비는 그대로다
+        int nameSize = Mathf.RoundToInt(Mathf.Min(48f, 36f / scale));      // 낮아진 줄에서도 이름은 되도록 크게
         Image back = TempUi.CreateRounded(root, "Row", Spot(PaperSize, RowLeft, RowsTop + index * RowPitch * scale, RowSize.x, size.y * scale), size, 18f, Color.clear);
         back.transform.localScale = Vector3.one * scale;
         TempUi.MakeButton(back, () => book.Click(index));
@@ -150,7 +151,7 @@ public class ShopSkillBookView : MonoBehaviour
         var row = new Row
         {
             Back = back,
-            Name = Line(back.transform, "Name", size, 108f, 23f, pipsLeft - 118f, 36, TextAnchor.MiddleLeft, inkColor),
+            Name = Line(back.transform, "Name", size, 108f, (size.y - nameSize * 1.5f) / 2f, pipsLeft - 118f, nameSize, TextAnchor.MiddleLeft, inkColor),
             Rims = new Image[skill.MaxLevel],
             Fills = new Image[skill.MaxLevel]
         };

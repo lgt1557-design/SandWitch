@@ -120,7 +120,7 @@ public class LunchRules : ScriptableObject
     public int FirstChunks => firstChunks;
     public int FirstSlices => firstSlices;
     public int BreadPrice => breadPrice;
-    public int ChunkPriceOf(IngredientData item) => LunchLedger.Tidy((float)item.Price * slicesPerChunk * chunkPriceRate / priceUnit);
+    public int ChunkPriceOf(IngredientData item, float discount = 0f) => Mathf.Max(1, LunchLedger.Tidy((float)item.Price * slicesPerChunk * chunkPriceRate / priceUnit * (1f - discount)));   // discount: 깎아 주는 비율
     public OrderGuest Regular => regular;
     public IReadOnlyList<ShopStep> Steps => steps;
     public int FullReputation => steps.Max(step => step.Reputation);   // 모두 열리는 평판

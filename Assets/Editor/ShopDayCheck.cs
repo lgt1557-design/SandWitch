@@ -156,7 +156,11 @@ public static class ShopDayCheck
         var none = new ShopSkills();
         expect(skills.Skills.Select(skill => skill.Id).Distinct().Count() == skills.Skills.Count && skills.Skills.All(skill => !string.IsNullOrEmpty(skill.Id)), "스킬마다 이름이 다르다");
         expect(skills.Skills.All(skill => skill.Icon != null && skill.MaxLevel > 0), "스킬마다 그림과 올릴 단계가 있다");
-        expect(skills.TotalPoints <= steps, $"단계를 모두 열면({steps}) 스킬을 끝까지 올릴 수 있다({skills.TotalPoints})");
+        expect(skills.TotalPoints >= steps, $"받는 포인트({steps})를 모두 쓸 곳이 있다({skills.TotalPoints})");
+        expect(Enum.GetValues(typeof(ShopSkill)).Cast<ShopSkill>().All(kind => skills.Skills.Count(skill => skill.Kind == kind) == 1), "스킬의 종류마다 하나씩 있다");
+        IngredientData chunk = rules.Level.MeatBins[0];
+        expect(rules.ChunkPriceOf(chunk, 0.2f) < rules.ChunkPriceOf(chunk), "깎아 주면 덩어리가 싸진다");
+        expect(rules.ReputationFor(1f, 0.1f) > rules.ReputationFor(1f), "소문은 한 단계만 올려도 평판이 는다");
         foreach (ShopSkillData skill in skills.Skills)
         {
             expect(Enumerable.Range(0, skill.MaxLevel).All(level => skill.AmountAt(level + 1) > skill.AmountAt(level)), $"{skill.Id}는 올릴 때마다 는다");

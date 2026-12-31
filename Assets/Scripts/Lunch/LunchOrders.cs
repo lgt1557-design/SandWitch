@@ -21,6 +21,7 @@ public class LunchOrders
     private readonly Queue<int> stages = new Queue<int>();
 
     public float ExtraPatience { get; set; }   // 플레이어의 스킬이 인내심에 더하는 초
+    public float ExtraTakeoutPrice { get; set; }   // 플레이어의 스킬이 포장 값에 더하는 비율
 
     public LunchOrders(LunchRules rules, LunchStock stock, IEnumerable<ShopStep> orders, OpenGoods open)
     {
@@ -50,7 +51,7 @@ public class LunchOrders
         TryNext(table, isAcross, 1f, eatSeconds) ?? new LunchGuest(rules.Regular, table, isAcross, null, null, rules.BreadPrice, rules.PatienceSeconds + ExtraPatience, eatSeconds);
 
     // 포장 손님. 있는 재료로 만들 것이 없으면 null
-    public LunchGuest NextTakeout() => TryNext(-1, false, rules.TakeoutRate, rules.PickUpSeconds);
+    public LunchGuest NextTakeout() => TryNext(-1, false, rules.TakeoutRate * (1f + ExtraTakeoutPrice), rules.PickUpSeconds);
 
     private LunchGuest TryNext(int table, bool isAcross, float priceRate, float eatSeconds)
     {
