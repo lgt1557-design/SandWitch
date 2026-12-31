@@ -726,3 +726,26 @@ name.DeliSandwich,델리 샌드위치,Deli Sandwich
 name.CubanSandwich,쿠바 샌드위치,Cuban Sandwich
 name.BanhMiSandwich,반미 샌드위치,Banh Mi
 name.PhillyCheeseSandwich,필리 치즈 샌드위치,Philly Cheese Sandwich
+skill.title,스킬,Skills
+skill.points,남은 포인트 {0},Points left: {0}
+skill.keys,<b>방향키</b> 고르기   <b>Space</b> 올리기   <b>Esc</b> 닫기,<b>Arrows</b> choose   <b>Space</b> raise   <b>Esc</b> close
+skill.full,{0} · 끝까지,{0} · Max
+skill.same,그대로,No bonus
+skill.carry.name,한 번에 들기,Carry more
+skill.carry.text,한 번에 나르는 샌드위치가 늘어요,Carry more sandwiches at once
+skill.carry.value,{0}개,{0} at once
+skill.extra_slices.name,덤 썰기,Extra slices
+skill.extra_slices.text,한 덩어리를 썰면 몇 장 더 나와요,Each chunk gives a few more slices
+skill.extra_slices.value,{0}장 더,{0} more
+skill.tip.name,팁,Tips
+skill.tip.text,빨리 갖다주면 받는 팁이 늘어요,Fast service earns bigger tips
+skill.tip.value,{0}% 더,{0}% more
+skill.prep.name,손질,Prep
+skill.prep.text,재료를 더 빨리 썰고 섞어요,Slice and mix faster
+skill.prep.value,{0}% 빨리,{0}% faster
+skill.walk.name,걸음,Footwork
+skill.walk.text,가게와 마을에서 더 빨리 걸어요,Walk faster in the shop and village
+skill.walk.value,{0}% 빨리,{0}% faster
+skill.patience.name,느긋한 손님,Patient guests
+skill.patience.text,손님이 더 오래 기다려 줘요,Guests wait a little longer
+skill.patience.value,{0}초 더,{0}s longer

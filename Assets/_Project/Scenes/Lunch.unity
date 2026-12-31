@@ -5095,6 +5095,7 @@ RectTransform:
   - {fileID: 192582627}
   - {fileID: 491274363}
   - {fileID: 1695437893}
+  - {fileID: 1746199627}
   - {fileID: 1287231385}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -16606,6 +16607,7 @@ MonoBehaviour:
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   foodLook: {fileID: 11400000, guid: 60a1ae8062a425c4d871bc89ba3eab2c, type: 2}
+  skillBook: {fileID: 1746199629}
   gaugeAt: {x: 741, y: 407}
   barSize: {x: 236, y: 34}
   roundSize: 66
@@ -16613,6 +16615,9 @@ MonoBehaviour:
   paperColor: {r: 1, g: 0.945, b: 0.81, a: 1}
   inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
   dimColor: {r: 0.5, g: 0.4, b: 0.27, a: 1}
+  pointsAt: {x: 27, y: 24}
+  pointsSize: 38
+  pointsColor: {r: 0.76, g: 0.23, b: 0.13, a: 1}
   fillSeconds: 0.35
   notePosition: {x: 40, y: 458}
   noteAtCounter: {x: -442, y: 458}
@@ -25871,6 +25876,7 @@ MonoBehaviour:
   - {fileID: 1531436556}
   hiringBoard: {fileID: 1097271729}
   receipt: {fileID: 139483323}
+  skillBook: {fileID: 1746199629}
   coin: {fileID: 8300000, guid: 4930522d4dbf4e24bf2dbd2044218745, type: 3}
   coinVolume: 0.75
   moreCoinsFrom:
@@ -26464,6 +26470,87 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 5.68, y: 4, z: 5.2400002}
   m_Center: {x: 0, y: 2, z: 2.18}
+--- !u!1 &1746199626
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1746199627}
+  - component: {fileID: 1746199629}
+  - component: {fileID: 1746199628}
+  m_Layer: 0
+  m_Name: SkillBook
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1746199627
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1746199626}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1746199628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1746199626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ad40e71120f27d5f38efad4d4ecf457, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShopSkillBookView
+  book: {fileID: 1746199629}
+  day: {fileID: 1868614934}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
+  position: {x: 0, y: 0}
+  shadeColor: {r: 0.12, g: 0.07, b: 0.03, a: 0.5}
+  inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
+  dimColor: {r: 0.42, g: 0.32, b: 0.188, a: 1}
+  lineColor: {r: 0.5, g: 0.4, b: 0.247, a: 1}
+  pickedInk: {r: 1, g: 0.945, b: 0.81, a: 1}
+  noPointColor: {r: 1, g: 0.973, b: 0.894, a: 1}
+  pointColor: {r: 0.88, g: 0.627, b: 0.173, a: 1}
+  nextPointColor: {r: 0.96, g: 0.82, b: 0.53, a: 1}
+  leftColor: {r: 1, g: 0.835, b: 0.4, a: 1}
+  nextColor: {r: 0.25, g: 0.478, b: 0.11, a: 1}
+  fullColor: {r: 0.66, g: 0.415, b: 0.03, a: 1}
+--- !u!114 &1746199629
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1746199626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41f313e2c333b222717fbf7825296b1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShopSkillBook
+  run: {fileID: 1868614933}
+  day: {fileID: 1868614934}
+  player: {fileID: 1891894412}
+  pause: {fileID: 912322490}
 --- !u!1 &1749989080
 GameObject:
   m_ObjectHideFlags: 0
@@ -27572,7 +27659,6 @@ MonoBehaviour:
   run: {fileID: 1868614933}
   seats: {fileID: 995680609}
   player: {fileID: 1891894412}
-  carryLimit: 3
   reach: 2.1
   bar: {fileID: 286478208}
   barReach: 1.6
@@ -28064,6 +28150,7 @@ MonoBehaviour:
   cooks:
   - {fileID: 1953756296}
   - {fileID: 918065686}
+  skillRules: {fileID: 11400000, guid: 53e0c7fa5d965ee92a4fe3df020dd231, type: 2}
   castle: {fileID: 11400000, guid: 49cc2ca327754de3b0376d8eff913b03, type: 2}
   castleScene: PlaytestMaking
   castleReceiptSeconds: 1.4
