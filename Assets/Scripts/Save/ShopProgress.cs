@@ -11,6 +11,15 @@ public class ShopProgress
     private static readonly string[] OldSize = { "widen_1", "widen_2" };   // 저장 버전 7까지는 가게가 처음부터 크고 깨끗했다
     private static readonly string[] Repairs = { "repair_floor", "repair_wall" };
 
+    // 저장 버전 10까지 단계가 열리던 평판과, 버전 11에서 같은 단계가 열리는 평판. 옛 저장을 읽는 데만 쓰므로 나중에 LunchRules의 숫자를 바꿔도 여기는 그대로 둔다.
+    // LunchRules의 숫자를 다시 올리면 열었던 메뉴가 닫힌다. 그때는 저장 버전을 올리고 표를 하나 더 만든다.
+    private static readonly (int old, int now)[] MovedSteps =
+    {
+        (0, 0), (100, 100), (250, 250), (500, 550), (800, 900), (1150, 1300), (1550, 1750), (1950, 2250),
+        (2400, 2800), (2850, 3400), (3300, 4050), (3800, 5500), (4300, 6250), (4800, 7000)
+    };
+    private const int NextStepAfterMoved = 7750;   // 버전 11에서 새로 생긴 첫 단계. 다 열었던 저장도 이것은 새로 열어야 한다
+
     private readonly List<string> ownedItems = new List<string>();
     private readonly List<string> boughtToday = new List<string>();
     private readonly List<string> knownOrders = new List<string>();
@@ -22,7 +31,6 @@ public class ShopProgress
     public int Money { get; private set; }        // 브론즈 (Coins)
     public int TotalEarned { get; private set; }  // 지금까지 번 돈. 써도 줄지 않는다
     public int Reputation { get; private set; }   // 평판. 줄지 않는다. 메뉴와 재료와 주문이 이것으로 열린다 (LunchRules)
-    public bool LacksReputation { get; private set; }   // 평판이 생기기 전의 저장이다. ShopDay가 모두 열린 만큼 준다
     public IReadOnlyList<string> OwnedItems => ownedItems;   // 산 물건의 id. 산 순서대로
     public LunchStock Stock { get; }           // 재료 덩어리와 썬 재료
     public ShopStaff Staff { get; }            // 고용한 직원과 오늘의 지원자
@@ -50,8 +58,8 @@ public class ShopProgress
             ownedItems.AddRange(OldSize);
         if (Owns("widen_1"))   // 고쳐야 넓힐 수 있다. 고치기를 팔기 전에 넓힌 가게는 고친 것으로 본다
             ownedItems.AddRange(Repairs.Where(id => !Owns(id)).ToList());
-        Reputation = Math.Max(0, data.reputation);
-        LacksReputation = data.version < 7;
+        Reputation = data.version < 7 ? MovedSteps.Last().now   // 평판이 생기기 전의 저장. 그때 있던 메뉴를 빼앗지 않게 모두 연다
+                   : data.version < 11 ? MoveReputation(data.reputation) : Math.Max(0, data.reputation);
         boughtToday.AddRange(data.boughtToday);
         knownOrders.AddRange(data.knownOrders);
         Stock = new LunchStock(data.stock);
@@ -76,6 +84,16 @@ public class ShopProgress
         };
         Staff.SaveTo(data);
         return data;
+    }
+
+    // 옛 평판으로 열었던 단계가 새 숫자에서도 열려 있고, 그다음 단계는 아직 닫혀 있게 옮긴다. 이미 그 사이면 그대로 둔다
+    private static int MoveReputation(int old)
+    {
+        int step = Array.FindLastIndex(MovedSteps, each => each.old <= old);
+        if (step < 0)
+            return 0;
+        int from = MovedSteps[step].now, next = step + 1 < MovedSteps.Length ? MovedSteps[step + 1].now : NextStepAfterMoved;
+        return old >= from && old < next ? old : from;
     }
 
     public bool Owns(string itemId) => ownedItems.Contains(itemId);
@@ -119,7 +137,6 @@ public class ShopProgress
         if (amount < 0)
             throw new ArgumentOutOfRangeException(nameof(amount));
         Reputation += amount;
-        LacksReputation = false;
     }
 
     // 재료처럼 여러 번 사는 것에 쓴다. 모자라면 아무것도 바꾸지 않고 false.
