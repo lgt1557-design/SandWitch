@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // 스킬이 바꾸는 것. 새 것을 더하면 그 값을 읽는 곳에서 ShopDay.SkillOf(또는 LunchRun.SkillOf)를 부른다. 에셋에 번호로 적히므로 끝에만 더한다
-public enum ShopSkill { Carry, ExtraSlices, Tip, Prep, Walk, Patience }
+public enum ShopSkill { Carry, ExtraSlices, Tip, Prep, Walk, Patience, Shopping, Fame, Welcome, Takeout }
 
 // 스킬 하나: 단계마다의 값. 이름과 설명은 번역표의 skill.{id}.name, .text, .value
 [Serializable]
@@ -43,7 +43,7 @@ public class ShopSkillData
 [CreateAssetMenu(menuName = "SandWitch/Shop Skill Rules")]
 public class ShopSkillRules : ScriptableObject
 {
-    [Tooltip("수첩에 적히는 차례. 여기에 더하면 수첩에도 나온다. 모두 올리는 데 드는 포인트가 평판의 단계 수(LunchRules, 처음의 것은 빼고)를 넘지 않게 한다")]
+    [Tooltip("수첩에 적히는 차례. 여기에 더하면 수첩에도 나온다. 모두 올리는 데 드는 포인트가 평판의 단계 수(LunchRules, 처음의 것은 빼고)보다 많으면 무엇을 키울지 고르게 된다")]
     [SerializeField] private List<ShopSkillData> skills = new List<ShopSkillData>();   // TODO(임시): 숫자 모두
 
     public IReadOnlyList<ShopSkillData> Skills => skills;

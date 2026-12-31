@@ -70,3 +70,40 @@ MonoBehaviour:
     - 6
     - 8
     shownAs: 1
+  - id: shopping
+    kind: 6
+    icon: {fileID: 21300000, guid: 22664fae79b500266a5b7e59c4c1b143, type: 3}
+    atStart: 0
+    amounts:
+    - 0.05
+    - 0.1
+    - 0.15
+    - 0.2
+    shownAs: 100
+  - id: fame
+    kind: 7
+    icon: {fileID: 21300000, guid: 4bd096e9d4a45680bd6240e335a3f52f, type: 3}
+    atStart: 0
+    amounts:
+    - 0.1
+    - 0.2
+    - 0.3
+    shownAs: 100
+  - id: welcome
+    kind: 8
+    icon: {fileID: 21300000, guid: 5acca9cebbf875d39ec83982962f21da, type: 3}
+    atStart: 0
+    amounts:
+    - 0.1
+    - 0.2
+    - 0.3
+    shownAs: 100
+  - id: takeout
+    kind: 9
+    icon: {fileID: 21300000, guid: 80ba4a2fb67274fb46b6e7d8a8512258, type: 3}
+    atStart: 0
+    amounts:
+    - 0.1
+    - 0.2
+    - 0.3
+    shownAs: 100

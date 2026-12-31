@@ -363,18 +363,22 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         if (guest.IsBread)
             return;
         float right = guest.Right * (guest.IsTakeout ? run.Rules.TakeoutRate : 1f);
-        int gained = run.Rules.ReputationFor(right, extraReputation);
+        float skilled = SkillOf(ShopSkill.Fame);
+        int gained = run.Rules.ReputationFor(right, extraReputation + skilled);
         Progress.GainReputation(gained);
-        run.Ledger.AddReputation(gained, gained - run.Rules.ReputationFor(right));   // 평판을 더하는 물건은 고치기뿐이다
+        run.Ledger.AddReputation(gained, gained - run.Rules.ReputationFor(right, skilled));   // 평판을 더하는 물건은 고치기뿐이다
         OpenGoods open = run.Rules.GoodsAt(Progress.Reputation);
         if (open.StepCount > run.Open.StepCount)
             run.SetOpen(open);
     }
 
+    // 지금 내가 사는 값. 스킬이 깎아 준다
+    public int ChunkPriceOf(IngredientData item) => run.Rules.ChunkPriceOf(item, SkillOf(ShopSkill.Shopping));
+
     // 재료 덩어리 하나를 산다. 돈이 모자라면 아무것도 바꾸지 않고 false.
     public bool TryBuyChunk(IngredientData item)
     {
-        if (!Progress.TrySpend(run.Rules.ChunkPriceOf(item)))
+        if (!Progress.TrySpend(ChunkPriceOf(item)))
             return false;
         Progress.Stock.Add(item, 1, 0);
         return true;

@@ -18,7 +18,9 @@ public class GuestQueue
     private float quiet;   // 내가 만들 주문이 없은 지(초). 직원이 맡은 것은 세지 않는다
     private bool doorOpen;
     private float takeoutAfter;
-    private float extraPatience;
+    private float extraPatience;     // 플레이어의 스킬이 바꾸는 셋 (ApplySkills)
+    private float extraTakeoutPrice;
+    private float comeRate = 1f;     // 손님이 오는 빠르기에 곱하는 비율
 
     public IReadOnlyList<LunchGuest> Here => here;         // 가게에 있는 모두. 먹고 있는 손님과 포장 손님까지
     public IReadOnlyList<LunchGuest> Waiting => waiting;   // 주문한 손님 가운데 샌드위치가 아직 만들어지지 않은 손님. 주문한 순서대로
@@ -44,20 +46,21 @@ public class GuestQueue
     public void OpenDoor(LunchStock stock, IEnumerable<ShopStep> kinds, OpenGoods open, float takeoutAfter)
     {
         this.takeoutAfter = takeoutAfter;
-        orders = new LunchOrders(rules, stock, kinds, open) { ExtraPatience = extraPatience };
+        orders = new LunchOrders(rules, stock, kinds, open) { ExtraPatience = extraPatience, ExtraTakeoutPrice = extraTakeoutPrice };
         doorOpen = true;
         Welcome();
     }
 
-    // 지금부터 오는 손님이 이만큼(초) 더 기다린다. 이미 온 손님은 그대로다
-    public float ExtraPatience
+    // 플레이어의 스킬. 이미 온 손님은 그대로다. patience: 더 기다리는 초, welcome: 더 빨리 오는 비율, takeout: 포장 값에 더하는 비율
+    public void ApplySkills(float patience, float welcome, float takeout)
     {
-        set
-        {
-            extraPatience = value;
-            if (orders != null)
-                orders.ExtraPatience = value;
-        }
+        extraPatience = patience;
+        extraTakeoutPrice = takeout;
+        comeRate = 1f + welcome;
+        if (orders == null)
+            return;
+        orders.ExtraPatience = patience;
+        orders.ExtraTakeoutPrice = takeout;
     }
 
     // 영업 중에 새 메뉴가 열렸다. 문을 열기 전이면 할 일이 없다
@@ -75,7 +78,7 @@ public class GuestQueue
             return;
         if (FreeTables().Any())
         {
-            untilNext -= deltaTime;
+            untilNext -= deltaTime * comeRate;
             if (untilNext <= 0f)
                 Welcome();
         }
@@ -89,7 +92,7 @@ public class GuestQueue
         if (takeoutAfter <= 0f)
             return;
         quiet = waiting.Any(guest => guest.Maker != OrderMaker.Staff) ? 0f : quiet + deltaTime;
-        takeoutPart += deltaTime / takeoutSeconds;
+        takeoutPart += deltaTime * comeRate / takeoutSeconds;
         bool isIdle = atCounter && quiet >= takeoutAfter;
         if (takeoutPart >= 1f || isIdle)
             WelcomeTakeout();

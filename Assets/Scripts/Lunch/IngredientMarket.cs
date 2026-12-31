@@ -8,7 +8,7 @@ public class IngredientMarket : StockDesk, IEscWindow
     private bool opened;
 
     public override bool IsOpen => IsHere && opened;
-    public int PriceOf(IngredientData item) => run.Rules.ChunkPriceOf(item);
+    public int PriceOf(IngredientData item) => day.ChunkPriceOf(item);
 
     public void Close() => opened = false;
 
