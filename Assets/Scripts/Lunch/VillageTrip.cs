@@ -54,6 +54,8 @@ public class VillageTrip : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f)   // 일시정지. 검어지던 화면은 그대로 두고 키만 듣지 않는다
+            return;
         if (day.Progress.Day != lastDay)
         {
             lastDay = day.Progress.Day;
