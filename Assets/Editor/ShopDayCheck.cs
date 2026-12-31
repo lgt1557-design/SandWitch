@@ -409,6 +409,13 @@ public static class ShopDayCheck
         expect(rules.LevelOf(server) == rules.MaxLevel && rules.CarryLimitOf(server) == 3, "끝까지 오르면 세 개를 나른다");
         expect(rules.WageOf(server) > wage && rules.FeeOf(server) == fee, "숙련도가 오르면 시급이 오르고 계약금은 그대로다");
         expect(rules.CookSecondsOf(cook) < seconds, "숙련된 조리 직원은 더 빨리 만든다");
+        float slice = rules.SliceSecondsOf(cook);
+        cook.SetTraits(ShopTrait.Prep, ShopTrait.Cook);
+        expect(rules.SliceSecondsOf(cook) < slice, "손질 특성이 있으면 더 빨리 썬다");
+        cook.SwitchDuty();
+        var data = new ShopSaveData { version = ShopSaveData.CurrentVersion, day = 2, staff = { server, cook } };
+        ShopWorker[] saved = new ShopProgress(JsonUtility.FromJson<ShopSaveData>(JsonUtility.ToJson(data))).Staff.Workers.ToArray();
+        expect(saved[0].Experience == server.Experience && !saved[0].Preps && saved[1].Preps && saved[1].Good == ShopTrait.Prep, "숙련도와 특성과 맡은 일이 저장된다");
         ShopWorker quick = new ShopWorker(ShopJob.Server, 0, 0, 3, 3), slow = new ShopWorker(ShopJob.Server, 0, 0, 3, 3);
         quick.SetTraits(ShopTrait.Learn, ShopTrait.Tip);
         slow.SetTraits(ShopTrait.Tip, ShopTrait.Learn);
@@ -488,7 +495,7 @@ public static class ShopDayCheck
         shop.Staff.DrawApplicants(shop.Day, 1, rules);
         expect(shop.Staff.Workers.Single() == first && shop.Staff.Applicants.Count == 4 && !shop.Staff.Applicants.Contains(first), "자고 나면 직원은 그대로이고 지원자는 새로 온다");
         ShopProgress Reopen(ShopSaveData data) => new ShopProgress(JsonUtility.FromJson<ShopSaveData>(JsonUtility.ToJson(data)));
-        string People(IEnumerable<ShopWorker> people) => string.Join(" ", people.Select(who => $"{who.Job}{who.NameNumber}-{who.Color}-{who.Speed}-{who.Skill}-{who.Good}-{who.Bad}-{who.Experience}"));
+        string People(IEnumerable<ShopWorker> people) => string.Join(" ", people.Select(who => $"{who.Job}{who.NameNumber}-{who.Color}-{who.Speed}-{who.Skill}-{who.Good}-{who.Bad}-{who.Experience}-{who.Preps}"));
         ShopProgress again = Reopen(shop.ToSaveData());
         expect(People(again.Staff.Workers) == People(shop.Staff.Workers) && People(again.Staff.Applicants) == People(shop.Staff.Applicants), "껐다 켜도 직원과 지원자가 그대로다");
         again.Staff.DrawApplicants(shop.Staff.ApplicantDay, 1, rules);

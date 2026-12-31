@@ -42,7 +42,7 @@ public class LunchRun : MonoBehaviour
     public bool IsWorking => IsPreparing || IsOpen || IsEvening;   // 걸어 다닐 수 있는 동안. 정산이 아니다
     public bool IsDoorOpen { get; private set; }      // 새 손님이 온다
     public bool HandsBusy { get; set; }               // 재료를 썰고 있어서 걷지 못한다. 도마가 정한다
-    public bool HasCook { get; set; }                 // 조리 직원이 일하는 날. 조리대를 떠나면 주문을 놓아 직원이 맡게 한다. 없으면 떠나 있어도 주문은 내 것이다. ShopDay가 정한다
+    public bool HasCook { get; set; }                 // 주문을 만드는 조리 직원이 있다. 조리대를 떠나면 주문을 놓아 직원이 맡게 한다. 없거나 모두 재료 준비를 맡았으면 떠나 있어도 주문은 내 것이다. 영업 중에도 바뀐다. ShopDay가 정한다
     public bool StaffComing { get; set; }             // 직원이 문에서 자리로 걸어오는 중이다. 첫 손님은 그 뒤에 온다. ShopDay가 정한다
     public bool GuestsInside { get; set; }            // 걸어 나가는 손님까지, 매장에 손님이 보인다. LunchGuestsView가 정한다
     public GuestQueue Guests { get; private set; }
@@ -228,7 +228,8 @@ public class LunchRun : MonoBehaviour
         Guests.Tick(Time.deltaTime, AtCounter, rules.TakeoutSeconds(IsBusy, HasCook));
         foreach (LunchGuest guest in Guests.Waiting.Where(guest => guest.IsFedUp).ToList())
             Lose(guest);
-        if (HasCook && !AtCounter && Time.time - leftAt >= line.Rules.AbandonSeconds)
+        // 떠나 있는 동안 직원이 재료 준비에서 만들기로 돌아왔으면, 시작하지 않은 주문은 바로 넘긴다
+        if (HasCook && !AtCounter && (!HasStarted || Time.time - leftAt >= line.Rules.AbandonSeconds))
             PutOrderDown();
         TakeOrder();
         CloseIfDone();

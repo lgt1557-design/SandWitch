@@ -32,6 +32,9 @@ public class ShopStaffRules : ScriptableObject
     [Tooltip("정확함: 재료의 종류마다 맞힐 확률. 틀리면 재료 하나가 다르다")]
     [SerializeField] private float[] hitRates = { 0.8f, 0.85f, 0.9f, 0.94f, 0.98f };  // TODO(임시)
 
+    [Tooltip("재료 준비를 맡았을 때 덩어리 하나를 써는 시간(초). 점수는 빠르기다")]
+    [SerializeField] private float[] sliceSeconds = { 8f, 7f, 6f, 5.5f, 5f };         // TODO(임시)
+
     [Header("특성: 직원마다 긍정 하나와 부정 하나. 종류가 서로 다르다")]
     [Tooltip("0.2면 20%다. 팁과 정확함은 비율에 바로 더하고, 빠르기는 그만큼 빨라진다")]
     [SerializeField] private ShopTraitRule[] traits =                                 // TODO(임시): 숫자 모두
@@ -92,6 +95,7 @@ public class ShopStaffRules : ScriptableObject
     public float CarrySecondsOf(ShopWorker worker) => carrySeconds[worker.Speed - 1] / (1f + EffectOf(worker, ShopTrait.Walk));
     public float TipOf(ShopWorker worker) => tips[worker.Kindness - 1] + EffectOf(worker, ShopTrait.Tip);   // 덜 친절하면 0보다 작을 수 있다
     public float CookSecondsOf(ShopWorker worker) => cookSeconds[worker.Speed - 1] / (1f + EffectOf(worker, ShopTrait.Cook)) / HandOf(worker);
+    public float SliceSecondsOf(ShopWorker worker) => sliceSeconds[worker.Speed - 1] / (1f + EffectOf(worker, ShopTrait.Prep)) / HandOf(worker);
     public float HitRateOf(ShopWorker worker) => Mathf.Clamp01(hitRates[worker.Accuracy - 1] + EffectOf(worker, ShopTrait.Accuracy));
     public int CarryLimitOf(ShopWorker worker) => carryLimits[LevelOf(worker) - 1];
     private float HandOf(ShopWorker worker) => 1f + cookFasterPerLevel * (LevelOf(worker) - 1);   // 숙련된 조리 직원의 손은 몇 배 빠른가

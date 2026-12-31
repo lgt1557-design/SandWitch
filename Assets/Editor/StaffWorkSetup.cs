@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using static SetupLink;
 
 // 직원의 새 일을 씬 Lunch에 넣고 잇는다(메뉴 Sandwich > 직원의 새 일을 씬에 넣기). 게임 중에는 쓰이지 않는다. (Docs/제출전_작업.md 1장)
 // 조리 직원의 자리가 먼저 있어야 한다("조리 직원을 씬에 넣기"). 있는 것은 다시 만들지 않고 아래의 숫자로 맞추므로 여러 번 눌러도 결과가 같다.
@@ -21,9 +22,15 @@ public static class StaffWorkSetup
     {
         var day = Object.FindFirstObjectByType<ShopDay>();
         var counter = Object.FindFirstObjectByType<CounterSpot>();
+        var run = Object.FindFirstObjectByType<LunchRun>();
+        var player = Object.FindFirstObjectByType<PlayerMover>();
+        var waiter = Object.FindFirstObjectByType<Waiter>();
+        var trip = Object.FindFirstObjectByType<VillageTrip>();
+        var tripView = Object.FindFirstObjectByType<VillageTripView>(FindObjectsInactive.Include);
+        var board = Object.FindFirstObjectByType<CuttingBoard>();
         var guests = Object.FindFirstObjectByType<LunchGuestsView>(FindObjectsInactive.Include);
         Object[] servers = day != null ? AllOf(day, "servers") : new Object[0], cooks = day != null ? AllOf(day, "cooks") : new Object[0];
-        if (day == null || counter == null || guests == null || servers.Length == 0 || cooks.Length == 0 || servers.Concat(cooks).Any(each => each == null))
+        if (run == null || player == null || waiter == null || trip == null || tripView == null || board == null || day == null || counter == null || guests == null || servers.Length == 0 || cooks.Length == 0 || servers.Concat(cooks).Any(each => each == null))
         {
             Debug.LogError("[직원의 새 일] Lunch 씬을 먼저 열어 주세요. 열려 있다면 \"조리 직원을 씬에 넣기\"를 먼저 눌러 주세요.");
             return;
@@ -40,6 +47,18 @@ public static class StaffWorkSetup
         Transform shop = counter.transform.parent;
 
         LinkWays(shop, wayIn, wayOut, servers, cooks);
+
+        foreach (Object cook in cooks)
+            Link(cook, ("playerBoard", board));
+        var chores = Object.FindFirstObjectByType<ShopChores>();
+        if (chores == null)
+            chores = Undo.AddComponent<ShopChores>(Child(shop, "ShopChores", shop.position).gameObject);
+        Link(chores, ("run", run), ("player", player), ("waiter", waiter), ("trip", trip), ("board", board));
+        LinkAll(chores, "cooks", cooks);
+        ShopChoresView view = ViewBefore(tripView);
+        using (var look = new SerializedObject(tripView))
+            Link(view, ("chores", chores), ("trip", trip), ("font", look.FindProperty("font").objectReferenceValue));
+        LinkAll(view, "cooks", cooks);
 
         Undo.CollapseUndoOperations(group);
         EditorSceneManager.MarkSceneDirty(day.gameObject.scene);
@@ -66,6 +85,23 @@ public static class StaffWorkSetup
             edit.FindProperty("commute.startAfter").floatValue = NextStaff * (onRight ? right++ : left++);
             edit.ApplyModifiedProperties();
         }
+    }
+
+    // 화면 전체를 덮는 빈 자리. 오갈 때 검어지는 화면(VillageTripView)보다 뒤에 그린다
+    private static ShopChoresView ViewBefore(VillageTripView front)
+    {
+        var found = Object.FindFirstObjectByType<ShopChoresView>(FindObjectsInactive.Include);
+        if (found != null)
+            return found;
+        var go = new GameObject(nameof(ShopChoresView), typeof(RectTransform));
+        Undo.RegisterCreatedObjectUndo(go, UndoName);
+        var rect = (RectTransform)go.transform;
+        rect.SetParent(front.transform.parent, false);
+        rect.SetSiblingIndex(front.transform.GetSiblingIndex());
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        return go.AddComponent<ShopChoresView>();
     }
 
     // 이름이 같은 것이 있으면 그것을 옮긴다

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// 조리 직원의 몸: 바 안쪽의 발판에 서서, 아무도 안 맡은 가장 오래된 주문을 맡고, 점수로 정한 초가 지나면 바에 올린다. 누가 일하고 언제 오고 가는지는 ShopDay가 알려 준다.
+// 조리 직원의 몸: 바 안쪽의 발판에 서서, 아무도 안 맡은 가장 오래된 주문을 맡고, 점수로 정한 초가 지나면 바에 올린다. 재료 준비를 맡으면 주문 대신 가진 덩어리를 썬다. 누가 일하고 언제 오고 가는지는 ShopDay가 알려 준다.
 // 하나하나 치지 않고 시간과 확률만 잰다. 제조 라인(MakingLine)과 조리대의 타이핑은 건드리지 않는다. 충돌체가 없어서 주인공을 막지 않는다. (Docs/직원_계획.md 3장)
 // 만드는 동안에는 바 위에서 섞고 톡톡 놓고(Cook), 일이 없으면 두 손을 바에 얹고 쉰다(CookRest). (Docs/이어하기/거북이동작_넘겨주기.md)
 [DefaultExecutionOrder(15)]   // LunchRun(10)의 뒤: 같은 순간에 손이 비면 주인공이 먼저 맡는다
@@ -27,16 +27,22 @@ public class StaffCook : MonoBehaviour
     [Tooltip("문을 열면 걸어 들어오고 영업이 끝나면 걸어 나가는 길")]
     [SerializeField] private StaffCommute commute = new StaffCommute();
 
+    [Tooltip("주인공의 도마 하나. 주인공이 썰려고 고른 덩어리는 건드리지 않는다. 비어 있으면 모두 쓴다 (메뉴 Sandwich > 직원의 새 일을 씬에 넣기)")]
+    [SerializeField] private CuttingBoard playerBoard;
+
     private LunchGuest making;   // 맡은 주문의 손님
-    private float whole;         // 이번 주문을 만드는 데 걸리는 시간(초)
-    private float left;          // 다 만들 때까지 남은 시간(초)
+    private Dictionary<IngredientData, int> mix;   // 써는 재료에 섞으려고 맡아 둔 것. 섞지 않는 재료면 null
+    private float whole;         // 이번 주문을 만들거나 덩어리를 써는 데 걸리는 시간(초)
+    private float left;          // 다 할 때까지 남은 시간(초)
     private bool cooking;        // 만드는 동작을 하고 있나
 
     public ShopWorker Assigned { get; private set; }   // 오늘 이 자리에서 일하는 직원. 아직 안 왔거나 돌아갔어도 있다
     public ShopWorker Worker => commute.IsSeen ? Assigned : null;   // 가게에 나와 있는 직원. 없으면 null이고 보이지 않는다
+    public bool IsAtWork => Assigned != null && commute.Place == StaffPlace.AtWork;   // 자리에 서서 일한다
     public bool IsComing => commute.Place == StaffPlace.Coming;
     public Vector3 Feet => body.transform.position;
     public LunchGuest Making => making;                // 지금 누구의 것을 만드나. 없으면 null
+    public IngredientData Slicing { get; private set; }   // 지금 써는 재료. 없으면 null
     public LunchGuest LastMade { get; private set; }   // 마지막으로 다 만든 것의 손님. 만들다 놓은 것은 아니다
     public Transform Board => board;
     public float MakingFor => whole - left;            // 만들기 시작한 지 몇 초
@@ -110,14 +116,27 @@ public class StaffCook : MonoBehaviour
         body.CrossFadeInFixedTime("Walk", blendSeconds);
     }
 
-    private void OnDisable() => PutDown();
+    // 만들기와 재료 준비를 바꾼다. 하던 주문이나 덩어리는 마치고 바꾼다
+    public void SwitchDuty() => Worker?.SwitchDuty();
 
-    // 만들던 주문을 놓는다. 놓지 않으면 그 손님은 받지도 떠나지도 않아 영업이 끝나지 않는다. 어제의 손님이면 아무 일도 없다
+    private void OnDisable()
+    {
+        if (gameObject.scene.isLoaded)   // 씬을 떠날 때는 재료를 돌려놓을 가게도 없다
+            PutDown();
+    }
+
+    // 만들던 주문과 썰던 덩어리를 놓는다. 덩어리와 섞을 것은 그대로 돌아온다. 놓지 않으면 그 손님은 받지도 떠나지도 않아 영업이 끝나지 않는다. 어제의 손님이면 아무 일도 없다
     private void PutDown()
     {
         if (making != null)
             run.Guests.PutDown(making);
         making = null;
+        if (Slicing == null)
+            return;
+        if (mix != null)
+            run.Stock.Release(mix);
+        run.Stock.Add(Slicing, 1, 0);
+        Slicing = null;
     }
 
     private void Update()
@@ -131,14 +150,24 @@ public class StaffCook : MonoBehaviour
             return;
         }
         commute.Turn(body.transform, transform.rotation);
-        if (making == null && run.IsOpen)
-            TakeNext();
-        ShowCooking(making != null);   // 다음 주문을 맡아 본 뒤에 정한다: 이어서 만들면 동작이 끊기지 않는다
-        if (making == null || !run.IsOpen)
+        if (making == null && Slicing == null && run.IsOpen)
+        {
+            if (Worker.Preps)
+                TakeChunk();
+            else
+                TakeNext();
+        }
+        ShowCooking(making != null || Slicing != null);   // 다음 주문을 맡아 본 뒤에 정한다: 이어서 만들면 동작이 끊기지 않는다
+        if (making == null && Slicing == null || !run.IsOpen)
             return;
         left -= Time.deltaTime;
         if (left > 0f)
             return;
+        if (Slicing != null)
+        {
+            FinishSlicing();
+            return;
+        }
         run.Finish(making, RightOf(making.Order.Amounts, rules.HitRateOf(Worker)));
         rules.Practice(Worker, StaffWork.Cook);
         LastMade = making;
@@ -152,6 +181,37 @@ public class StaffCook : MonoBehaviour
             return;
         run.Guests.Claim(making, OrderMaker.Staff);
         left = whole = rules.CookSecondsOf(Worker);
+    }
+
+    // 썬 것이 가장 모자란 재료의 덩어리를 하나 집는다. 덩어리는 집을 때 줄고, 썬 것은 다 썬 뒤에 는다: 그사이 주인공이나 다른 직원이 같은 덩어리를 썰지 않게
+    private void TakeChunk()
+    {
+        LunchStock stock = run.Stock;
+        IngredientData item = run.Open.Items.Where(each => stock.ChunksOf(each) > WantedByPlayer(each) && stock.HasMixFor(each)).OrderBy(stock.FreeOf).FirstOrDefault();
+        if (item == null)
+            return;
+        Slicing = item;
+        mix = item.NeedsMix ? new Dictionary<IngredientData, int> { [item.MixWith] = item.MixAmount } : null;
+        stock.Add(item, -1, 0);
+        if (mix != null)
+            stock.Hold(mix);
+        left = whole = rules.SliceSecondsOf(Worker);
+    }
+
+    // 주인공이 썰고 있거나 썰려고 고른 덩어리의 수. 그 덩어리는 다 썬 뒤에 줄어든다
+    private int WantedByPlayer(IngredientData item)
+    {
+        CuttingBoard busy = playerBoard != null ? playerBoard.Cutter : null;
+        return busy == null ? 0 : (busy.Current == item ? 1 : 0) + busy.Waiting.Count(each => each == item);
+    }
+
+    private void FinishSlicing()
+    {
+        if (mix != null)
+            run.Stock.Use(mix);
+        run.Stock.Add(Slicing, 0, run.Rules.SlicesPerChunk);
+        Slicing = null;
+        rules.Practice(Worker, StaffWork.Slice);
     }
 
     private void ShowCooking(bool now)

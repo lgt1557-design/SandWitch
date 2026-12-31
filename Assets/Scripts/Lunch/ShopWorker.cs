@@ -26,6 +26,8 @@ public class ShopWorker
     [SerializeField] private ShopTrait bad = ShopTrait.None;
     [Tooltip("자기 일을 한 만큼 쌓인 경험. 이것으로 숙련도의 단계를 정한다")]
     [SerializeField, Min(0f)] private float experience;
+    [Tooltip("조리 직원이 만들지 않고 재료를 준비한다. 다음 날에도 그대로다")]
+    [SerializeField] private bool preps;
 
     public ShopWorker(ShopJob job, int nameNumber, int color, int speed, int skill)
     {
@@ -47,9 +49,13 @@ public class ShopWorker
     public ShopTrait Good => good;
     public ShopTrait Bad => bad;
     public float Experience => experience;
+    public bool Preps => preps;   // 재료 준비를 맡았다
 
     // 일을 했다. 얼마나 쌓이는지는 ShopStaffRules.Practice가 정한다
     public void Learn(float amount) => experience += amount;
+
+    // 만들기와 재료 준비를 바꾼다. 하던 것을 마치고 바꾸는 일은 StaffCook이 한다
+    public void SwitchDuty() => preps = !preps;
 
     // 특성은 뽑을 때 한 번 정한다. 특성이 생기기 전의 저장에서 온 직원은 켤 때 받는다 (ShopStaff.GiveTraits)
     public void SetTraits(ShopTrait good, ShopTrait bad)

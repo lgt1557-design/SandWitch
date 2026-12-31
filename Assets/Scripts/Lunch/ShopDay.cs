@@ -250,11 +250,11 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         run.OpenShop(cooks.Any(cook => cook.Assigned != null) || servers.Any(server => server.Assigned != null) ? staffRules.TakeoutAfter : run.Rules.TakeoutAfter);
     }
 
-    // 직원이 오는 중인지, 만드는 직원이 있는지를 LunchRun에 알린다
+    // 직원이 오는 중인지, 만드는 직원이 있는지를 LunchRun에 알린다. 영업 중에 재료 준비로 바꾸면 만드는 직원이 없을 수 있다
     private void WatchStaff()
     {
         run.StaffComing = servers.Any(server => server.IsComing) || cooks.Any(cook => cook.IsComing);
-        run.HasCook = cooks.Any(cook => cook.Assigned != null);
+        run.HasCook = cooks.Any(cook => cook.Assigned != null && !cook.Assigned.Preps);
     }
 
     // 오늘 일할 직원을 자리마다 정한다. 문을 열어야 걸어 들어온다
