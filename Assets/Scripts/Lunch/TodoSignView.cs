@@ -191,6 +191,8 @@ public class TodoSignView : MonoBehaviour
         {
             if (bought)
                 PointToShop();
+            else if (shop.IsOpen && ((IngredientMarket)shop).InCart(item) > 0)   // 담았다. 이제 사면 된다
+                Put(BesidePanel, Side.Right, "todo.sign.buy_all");
             else if (shop.IsOpen)
                 PointToKey(shop, item, "todo.sign.buy");
             else if (!shop.IsHere)   // 앞에 서면 "E를 눌러 물건 보기"가 같은 자리에 뜬다

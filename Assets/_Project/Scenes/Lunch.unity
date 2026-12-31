@@ -10114,7 +10114,10 @@ MonoBehaviour:
   rugInside: 1.8
   fadeMeters: 0.6
   height: 2.6
-  knocks: []
+  knocks:
+  - {fileID: 8300000, guid: 0b98b6b452ccb3d7ebaaeb8abaf3b28e, type: 3}
+  knockVolume: 0.6
+  knockPitch: 1.3
   knockAt: 0.78
 --- !u!1001 &563522862
 PrefabInstance:
@@ -20774,6 +20777,8 @@ MonoBehaviour:
   iconSize: 66
   buyIconAt: {x: 19, y: 6}
   buyIconSize: 50
+  cartAt: {x: 33, y: -10}
+  cartSize: {x: 34, y: 30}
   messageSeconds: 1.4
   cellColor: {r: 0.29, g: 0.14, b: 0.075, a: 1}
   paperColor: {r: 1, g: 0.945, b: 0.81, a: 1}
@@ -25898,6 +25903,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1702934412}
   - component: {fileID: 1702934413}
+  - component: {fileID: 1702934414}
   m_Layer: 0
   m_Name: LunchSounds
   m_TagString: Untagged
@@ -25970,6 +25976,88 @@ MonoBehaviour:
   murmurFullAt: 8
   murmurFadeSeconds: 2
   trip: {fileID: 1073354205}
+--- !u!114 &1702934414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1702934411}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73fdbd1cf4970644198de315cc41eac2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShopCueSounds
+  day: {fileID: 1868614934}
+  board: {fileID: 1035667185}
+  market: {fileID: 76506896}
+  waiter: {fileID: 1825104980}
+  chores: {fileID: 1156573967}
+  bed: {fileID: 1113242872}
+  reputation: {fileID: 1081002043}
+  talk: {fileID: 829906293}
+  pick:
+    clip: {fileID: 8300000, guid: 49c1a34ba6d23ec49acbeff8d4a21eac, type: 3}
+    volume: 0.6
+    pitch: 1.15
+  bought:
+    clip: {fileID: 8300000, guid: 3dba9418008a4725b2074a2d004ba8a2, type: 3}
+    volume: 1
+    pitch: 1
+  refused:
+    clip: {fileID: 8300000, guid: ee665b9405c8479f95612aa33ad7695d, type: 3}
+    volume: 1
+    pitch: 1
+  panelOpen:
+    clip: {fileID: 8300000, guid: 7622ffaf6c4c6efd709cce6d442cfeb4, type: 3}
+    volume: 0.6
+    pitch: 1
+  panelClose:
+    clip: {fileID: 8300000, guid: 30f9974276abe6fcab4f07626a45f0b3, type: 3}
+    volume: 0.6
+    pitch: 1
+  grab:
+    clip: {fileID: 8300000, guid: 9ca3cfc51783cb5dc1df7e8ddb0fc9c9, type: 3}
+    volume: 0.6
+    pitch: 1.25
+  grabGap: 0.09
+  newStep:
+    clip: {fileID: 8300000, guid: 85ea1fddf0fea2643b60c84c6d84faef, type: 3}
+    volume: 0.7
+    pitch: 1
+  cleaned:
+    clip: {fileID: 8300000, guid: fa39874fa611d8a43b50da7267497148, type: 3}
+    volume: 0.4
+    pitch: 1.2
+  wage:
+    clip: {fileID: 8300000, guid: 4930522d4dbf4e24bf2dbd2044218745, type: 3}
+    volume: 0.4
+    pitch: 0.75
+  morning:
+    clip: {fileID: 8300000, guid: 8c2e37069cf664f4cb25a8fd59ce0e5a, type: 3}
+    volume: 0.6
+    pitch: 1
+  letters:
+  - clip: {fileID: 8300000, guid: 7a4f2225562f16e45a5d4bd1f63c481f, type: 3}
+    volume: 0.5
+    pitch: 1
+  - clip: {fileID: 8300000, guid: 70721693ac93a7743b1416aefbd17e2d, type: 3}
+    volume: 0.5
+    pitch: 1
+  - clip: {fileID: 8300000, guid: 8b2202fd39c64c34ba256df8598588ee, type: 3}
+    volume: 0.5
+    pitch: 1
+  voices:
+  - id: bruno
+    pitch: 0.8
+  - id: marta
+    pitch: 0.95
+  - id: lily
+    pitch: 1.1
+  - id: pip
+    pitch: 1.3
+  lettersEach: 2
+  shake: 0.06
 --- !u!1001 &1703457816
 PrefabInstance:
   m_ObjectHideFlags: 0

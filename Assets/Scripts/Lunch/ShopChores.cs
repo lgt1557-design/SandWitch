@@ -25,6 +25,8 @@ public class ShopChores : MonoBehaviour
     public StaffCook CookHere { get; private set; }   // 지금 E로 일을 바꿀 수 있는 조리 직원. 없으면 null
     public ShopLitter.Piece LitterHere { get; private set; }   // 지금 E로 치울 수 있는 쓰레기. 없으면 null
 
+    public event Action Cleaned;   // 주인공이 쓰레기를 치웠다
+
     private bool IsFree => Time.timeScale > 0f && run.IsOpen && !run.AtCounter && !run.HandsBusy && !player.Held && !trip.IsOut && trip.DoorHere == null
                         && waiter.HintSpot == null && (board == null || board.Here == null);
 
@@ -40,6 +42,7 @@ public class ShopChores : MonoBehaviour
         else if (LitterHere != null)
         {
             litter.Clean(LitterHere);
+            Cleaned?.Invoke();
             LitterHere = null;
         }
     }

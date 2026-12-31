@@ -394,7 +394,10 @@ prep.slice,재료 키를 눌러 썰기,Press an ingredient key to slice
 prep.slice_meat,재료 키를 눌러 썰기,Press an ingredient key to slice
 prep.slice_vegetable,"재료 키를 눌러 썰기, 소스는 담기",Press a key to slice or fill sauces
 prep.slice_all,<b>Space</b>를 눌러 모자란 것 모두,<b>Space</b>: everything running low
-prep.buy,재료 키를 눌러 하나 사기,Press an ingredient key to buy one
+prep.buy,재료 키를 눌러 담기,Press an ingredient key to add one
+prep.cart.total,담은 것,In cart
+prep.cart.left,사고 남는 돈,Left after
+prep.cart.keys,<b>Enter</b> 사기  ·  <b>Backspace</b> 빼기,<b>Enter</b> Buy  ·  <b>Backspace</b> Undo
 prep.flip,<b>Enter</b>를 눌러 {0},<b>Enter</b>: {0}
 prep.slicing,{0} 써는 중,Slicing {0}
 prep.slicing_sauce,{0} 담는 중,Filling {0}
@@ -492,7 +495,8 @@ todo.sign.bar,바에 다가가서 <b>E</b>로 들어요,Walk up to the bar and p
 todo.sign.serve,다가가면 내려놓아요,Walk up to serve it
 todo.sign.exit,{0} 거의 다 썼어요\n여기로 나가면 마을,Almost out of {0}\nThis way to the village
 todo.sign.market,재료는 여기서 사요,Buy ingredients here
-todo.sign.buy,<b>{0}</b>  {1} 사기,<b>{0}</b>  Buy {1}
+todo.sign.buy,<b>{0}</b>  {1} 담기,<b>{0}</b>  Add {1}
+todo.sign.buy_all,<b>Enter</b>  담은 것 사기,<b>Enter</b>  Buy what you picked
 todo.sign.back,가게로 돌아가기,Back to the shop
 todo.sign.close,오늘은 이만하려면 마감\n다시 열 수 없어요,Close when you are done for today\nYou cannot open again
 todo.sign.sleep,"하루 끝, 잠자기\n새벽 3시를 넘기면 늦잠","End of the day, time to sleep\nStay up past 3 AM and you oversleep"

@@ -108,6 +108,8 @@ public class ReputationView : MonoBehaviour
         star.DOKill();
     }
 
+    public event System.Action StepTold;   // 새 단계의 쪽지가 내려온다
+
     private void LateUpdate()
     {
         gauge.gameObject.SetActive(run.IsWorking);
@@ -164,6 +166,7 @@ public class ReputationView : MonoBehaviour
 
     private void Tell(ShopStep step)
     {
+        StepTold?.Invoke();
         noteIcon.sprite = IconOf(step);
         noteTitle.text = GameText.Get(step.IsOrder ? "shop.step.order" : "shop.step.menu", step.Title);
         noteText.text = step.IsOrder ? GameText.Get("shop.step.tomorrow") : NewItemsOf(step);

@@ -75,8 +75,10 @@ public class BeaverMorning : MonoBehaviour
     [SerializeField, Min(0.1f)] private float height = 2.6f;                 // TODO(임시)
 
     [Header("소리")]
-    [Tooltip("내려칠 때마다 낸다. 여러 개면 아무거나 하나. 정하지 않아서 비워 둔다")]
-    [SerializeField] private AudioClip[] knocks = Array.Empty<AudioClip>();   // TODO(임시)
+    [Tooltip("내려칠 때마다 낸다. 여러 개면 아무거나 하나")]
+    [SerializeField] private AudioClip[] knocks = Array.Empty<AudioClip>();   // 소리는 사용자가 정함(2026-12-31)
+    [SerializeField, Range(0f, 1f)] private float knockVolume = 0.6f;
+    [SerializeField, Range(0.5f, 2f)] private float knockPitch = 1.3f;
     [Tooltip("동작 한 바퀴에서 망치가 닿는 때(0~1)")]
     [SerializeField, Range(0f, 1f)] private float knockAt = 0.78f;            // TODO(임시)
 
@@ -100,6 +102,7 @@ public class BeaverMorning : MonoBehaviour
         lastDay = day.Progress.Day;
         voice = gameObject.AddComponent<AudioSource>();
         voice.playOnAwake = false;
+        voice.pitch = knockPitch;
         carpenter.Bought += Remember;
         Remember();   // 사고 나서 껐다 켠 저녁
         Hide();
@@ -261,7 +264,7 @@ public class BeaverMorning : MonoBehaviour
             return;
         knocked = hits;
         if (knocks.Length > 0 && !trip.IsOut)
-            voice.PlayOneShot(knocks[UnityEngine.Random.Range(0, knocks.Length)]);
+            voice.PlayOneShot(knocks[UnityEngine.Random.Range(0, knocks.Length)], knockVolume);
     }
 
     private static Quaternion Turned(float turn) => Quaternion.Euler(0f, 180f - turn, 0f);

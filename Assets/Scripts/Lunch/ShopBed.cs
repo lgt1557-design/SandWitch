@@ -36,6 +36,8 @@ public class ShopBed : MonoBehaviour
     public float Shade => rest == Rest.LyingDown && !day.HasReceipt ? Mathf.Clamp01((Time.time - since - lieSeconds) / dozeSeconds) : 0f;   // 잠들며 어두워진 정도(0~1)
     public string Hint => run.IsPreparing ? "shop.sleep.skip" : "shop.sleep";   // 안내 글의 번역표 이름
 
+    public event System.Action Woke;   // 새 날에 침대에서 깼다
+
     private bool CanSleep => run.IsPreparing || run.IsEvening;
 
     private void Update()
@@ -71,6 +73,7 @@ public class ShopBed : MonoBehaviour
     {
         Turn(Rest.GettingUp);
         since += wakeSeconds;
+        Woke?.Invoke();
     }
 
     private void Turn(Rest next)
