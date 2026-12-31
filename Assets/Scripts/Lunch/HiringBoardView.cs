@@ -4,7 +4,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 채용창: 마을의 알림판을 가까이서 본 모습. 윗줄은 서빙 직원, 아랫줄은 조리 직원이다. 종이 한 장이 한 사람이고, 얼굴, 두 점수, 계약금과 일당을 적는다. 보여 주기만 하고, 탭을 누르면 HiringBoard에 알린다. (시안 Docs/UI/채용창_시안.html 2번)
+// 채용창: 마을의 알림판을 가까이서 본 모습. 윗줄은 서빙 직원, 아랫줄은 조리 직원이다. 종이 한 장이 한 사람이고, 얼굴, 두 점수, 계약금과 시급을 적는다. 영업 중에 뽑거나 내보낸 사람에게는 "내일부터", "오늘까지"가 붙는다. 보여 주기만 하고, 탭을 누르면 HiringBoard에 알린다. (시안 Docs/UI/채용창_시안.html 2번)
 // 자리는 시안처럼 왼쪽 위에서 재서 적는다.
 public class HiringBoardView : MonoBehaviour
 {
@@ -18,14 +18,13 @@ public class HiringBoardView : MonoBehaviour
         public RectTransform Root;
         public Image Edge, Paper, Glow, Pin, Face;
         public GameObject Person;
-        public Text Name, Role, SkillLabel, EmptyTitle, EmptyText;
+        public Text Name, Role, SkillLabel, When, EmptyTitle, EmptyText;
         public Text[] Values;
         public Image[][] Pips;
         public CoinText Fee, Wage;
     }
 
     [SerializeField] private HiringBoard board;
-    [SerializeField] private LunchRun run;
     [SerializeField] private ShopDay day;
     [SerializeField] private ShopStaffRules rules;
     [SerializeField] private Font font;
@@ -132,7 +131,7 @@ public class HiringBoardView : MonoBehaviour
         ShopStaff staff = day.Progress.Staff;
         workersTab.color = board.ShowsWorkers ? paperColor : tabColor;
         applicantsTab.color = board.ShowsWorkers ? tabColor : paperColor;
-        workersLabel.text = GameText.Get("shop.staff.tab.workers", staff.Workers.Count);
+        workersLabel.text = GameText.Get("shop.staff.tab.workers", staff.Count);
         applicantsLabel.text = GameText.Get("shop.staff.tab.applicants", staff.Applicants.Count);
         money.Show(day.Progress.Money, GameText.Get("shop.staff.money"));
         wages.gameObject.SetActive(board.ShowsWorkers);
@@ -183,6 +182,22 @@ public class HiringBoardView : MonoBehaviour
         card.Fee.Show(rules.FeeOf(worker), GameText.Get("shop.staff.fee"));
         card.Wage.Show(rules.WageOf(worker), GameText.Get("shop.staff.wage"));
         ((RectTransform)card.Wage.transform).anchoredPosition = Spot(CardSize, board.ShowsWorkers ? 212f : 404f, 182f, 180f, 48f);
+        ShowWhen(card, worker);
+    }
+
+    // 내일부터 일하거나 오늘까지 일하는 사람
+    private void ShowWhen(Card card, ShopWorker worker)
+    {
+        ShopStaff staff = day.Progress.Staff;
+        bool leaves = staff.IsLeaving(worker);
+        card.When.enabled = board.ShowsWorkers && (leaves || staff.IsJoining(worker));
+        if (!card.When.enabled)
+            return;
+        ShopWorker instead = staff.Seats(worker.Job, day.StaffSlots).Find(seat => seat.worker == worker).instead;
+        card.When.text = leaves ? GameText.Get("shop.staff.until_today")
+            : instead != null ? GameText.Get("shop.staff.from_tomorrow.instead", instead.Name)
+            : GameText.Get("shop.staff.from_tomorrow");
+        card.When.color = leaves ? shortColor : goodColor;
     }
 
     // 고른 사람에게 할 수 있는 일이나 할 수 없는 까닭
@@ -196,13 +211,22 @@ public class HiringBoardView : MonoBehaviour
             missing.Show(rules.FeeOf(worker) - day.Progress.Money, GameText.Get("shop.staff.short"));
         (string id, Color color) = board.NoticeId != "" ? (board.NoticeId, goodColor)
             : worker == null ? (board.ShowsWorkers ? "shop.staff.none" : "shop.staff.no_applicants", inkColor)
-            : run.IsOpen ? ("shop.staff.open", inkColor)
-            : board.ShowsWorkers ? (board.AsksToFire ? ("shop.staff.fire.ask", shortColor) : ("shop.staff.fire", inkColor))
+            : board.ShowsWorkers ? HintToFire(worker)
             : block == HiringBlock.Small ? ("shop.staff.small", shortColor)
             : block == HiringBlock.Full ? ("shop.staff.full", shortColor)
-            : ("shop.staff.hire", inkColor);
+            : (day.HiresForTomorrow ? "shop.staff.hire.tomorrow" : "shop.staff.hire", inkColor);
         hint.text = isShort ? "" : GameText.Get(id, board.NoticeId != "" ? board.NoticeName : worker?.Name);
         hint.color = color;
+    }
+
+    private (string id, Color color) HintToFire(ShopWorker worker)
+    {
+        ShopStaff staff = day.Progress.Staff;
+        if (staff.IsLeaving(worker))
+            return ("shop.staff.leaving", inkColor);
+        bool later = day.HiresForTomorrow && !staff.IsJoining(worker);
+        string id = board.AsksToFire ? "shop.staff.fire.ask" : "shop.staff.fire";
+        return (later ? id + ".today" : id, board.AsksToFire ? shortColor : inkColor);
     }
 
     private void OnHired() => cards[0].Root.parent.DOPunchScale(Vector3.one * 0.03f, 0.3f, 2, 0.3f);
@@ -259,6 +283,7 @@ public class HiringBoardView : MonoBehaviour
         }
         card.Fee = Coins(person, "Fee", CardSize, 212f, 182f, 180f, 30, 0f, priceColor);
         card.Wage = Coins(person, "Wage", CardSize, 404f, 182f, 180f, 30, 0f, priceColor);
+        card.When = Line(person, "When", CardSize, 352f, 184f, 230f, 28, TextAnchor.MiddleRight, inkColor);
         return card;
     }
 

@@ -3,14 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using Random = UnityEngine.Random;
 
-// 고용한 직원과 오늘의 지원자. ShopProgress가 가지고 함께 저장한다. 계약금과 일당을 내는 것은 ShopProgress가 한다.
-// 영업 중인지는 모른다: 문을 닫은 동안에만 고용하고 내보내는 것은 ShopDay가 지킨다. (Docs/직원_계획.md)
+// 고용한 직원과 오늘의 지원자. ShopProgress가 가지고 함께 저장한다. 계약금과 시급을 내는 것은 ShopProgress가 한다.
+// 영업 중에 고용한 사람은 내일부터 일하고, 영업 중에 내보낸 직원은 오늘까지 일한다. 영업 중인지는 ShopDay가 알려 준다. (Docs/직원_계획.md)
 public class ShopStaff
 {
     private readonly List<ShopWorker> workers = new List<ShopWorker>();
+    private readonly List<ShopWorker> leaving = new List<ShopWorker>();
+    private readonly List<ShopWorker> joining = new List<ShopWorker>();
     private readonly List<ShopWorker> applicants = new List<ShopWorker>();
 
-    public IReadOnlyList<ShopWorker> Workers => workers;         // 고용한 순서대로
+    public IReadOnlyList<ShopWorker> Workers => workers;         // 오늘 일하는 직원. 고용한 순서대로. 오늘까지인 직원도 들어 있다
+    public IReadOnlyList<ShopWorker> Joining => joining;         // 내일부터 일할 사람
+    public int Count => workers.Count + joining.Count;
     public IReadOnlyList<ShopWorker> Applicants => applicants;   // 오늘 아직 고용하지 않은 지원자
     public int ApplicantDay { get; private set; }                // 지원자를 뽑은 날. 0이면 뽑은 적이 없다
 
@@ -19,8 +23,31 @@ public class ShopStaff
     public ShopStaff(ShopSaveData data)
     {
         workers.AddRange(data.staff);
+        leaving.AddRange(data.leavingStaff.Distinct().Where(i => i >= 0 && i < workers.Count).Select(i => workers[i]));
+        joining.AddRange(data.joiningStaff);
         applicants.AddRange(data.applicants);
         ApplicantDay = data.applicantDay;
+    }
+
+    public void SaveTo(ShopSaveData data)
+    {
+        data.staff = new List<ShopWorker>(workers);
+        data.leavingStaff = leaving.Select(worker => workers.IndexOf(worker)).ToList();
+        data.joiningStaff = new List<ShopWorker>(joining);
+        data.applicants = new List<ShopWorker>(applicants);
+        data.applicantDay = ApplicantDay;
+    }
+
+    public bool IsLeaving(ShopWorker worker) => leaving.Contains(worker);   // 오늘까지만 일한다
+    public bool IsJoining(ShopWorker worker) => joining.Contains(worker);   // 내일부터 일한다
+
+    // 자고 일어났다. 오늘까지이던 직원은 없고, 어제 영업 중에 뽑은 사람이 일을 시작한다
+    public void StartNextDay()
+    {
+        workers.RemoveAll(IsLeaving);
+        leaving.Clear();
+        workers.AddRange(joining);
+        joining.Clear();
     }
 
     // 오늘의 지원자를 새로 뽑는다. 오늘 이미 뽑았으면 그대로 둔다: 껐다 켜서 다시 뽑을 수 없다.
@@ -39,7 +66,7 @@ public class ShopStaff
     // 같은 일을 하는 직원, 지원자와 이름과 색이 겹치지 않게 뽑는다
     private ShopWorker Draw(ShopJob job, ShopStaffRules.PointRange points, ShopStaffRules rules)
     {
-        List<ShopWorker> others = workers.Concat(applicants).Where(other => other.Job == job).ToList();
+        List<ShopWorker> others = workers.Concat(joining).Concat(applicants).Where(other => other.Job == job).ToList();
         return new ShopWorker(job,
                               PickFree(rules.NamesPerJob, others.Select(other => other.NameNumber)),
                               PickFree(rules.ColorsPerJob, others.Select(other => other.Color)),
@@ -54,20 +81,51 @@ public class ShopStaff
         return free.Count > 0 ? free[Random.Range(0, free.Count)] : Random.Range(0, count);
     }
 
-    // 이 일을 할 사람을 몇 명 더 뽑을 수 있나
-    public int FreeSlots(ShopJob job, int size, ShopStaffRules rules) => Math.Max(0, rules.SlotsAt(size) - workers.Count(worker => worker.Job == job));
+    // 이 일을 할 사람을 몇 명 더 뽑을 수 있나. 오늘까지인 직원의 자리는 빈 것으로 센다
+    public int FreeSlots(ShopJob job, int size, ShopStaffRules rules) =>
+        Math.Max(0, rules.SlotsAt(size) - workers.Concat(joining).Count(worker => worker.Job == job && !IsLeaving(worker)));
 
-    // 지원자를 직원으로 옮긴다. 자리와 돈은 ShopProgress.TryHire가 먼저 본다
-    public void Hire(ShopWorker applicant)
+    // 이 일의 자리에 앉은 사람을 차례대로. 오늘까지인 직원의 자리에 새 사람을 뽑았으면 그 자리에는 새 사람이 보이고, instead가 떠나는 직원이다
+    public List<(ShopWorker worker, ShopWorker instead)> Seats(ShopJob job, int slots)
+    {
+        List<(ShopWorker worker, ShopWorker instead)> seats = workers.Concat(joining).Where(worker => worker.Job == job).Select(worker => (worker, (ShopWorker)null)).ToList();
+        while (seats.Count > slots)
+        {
+            int left = seats.FindIndex(seat => IsLeaving(seat.worker));
+            if (left < 0)
+                break;
+            ShopWorker newcomer = seats[seats.Count - 1].worker;
+            if (IsLeaving(newcomer))   // 새 사람이 없다
+                break;
+            seats[left] = (newcomer, seats[left].worker);
+            seats.RemoveAt(seats.Count - 1);
+        }
+        return seats;
+    }
+
+    // 지원자를 직원으로 옮긴다. 자리와 돈은 ShopProgress.TryHire가 먼저 본다. fromTomorrow: 영업 중이라 내일부터 일한다
+    public void Hire(ShopWorker applicant, bool fromTomorrow = false)
     {
         if (!applicants.Remove(applicant))
             throw new ArgumentException("오늘의 지원자가 아니다", nameof(applicant));
-        workers.Add(applicant);
+        (fromTomorrow ? joining : workers).Add(applicant);
     }
 
-    // 내보낸다. 계약금은 돌려받지 못한다. 일하는 직원이 아니면 false
-    public bool Fire(ShopWorker worker) => workers.Remove(worker);
+    // 내보낸다. 계약금은 돌려받지 못한다. 직원이 아니거나 이미 내보냈으면 false.
+    // untilTonight: 영업 중이라 오늘까지는 일한다. 아직 일을 시작하지 않은 사람은 언제나 바로 없어진다
+    public bool Fire(ShopWorker worker, bool untilTonight = false)
+    {
+        if (joining.Remove(worker))
+            return true;
+        if (!workers.Contains(worker) || IsLeaving(worker))
+            return false;
+        if (untilTonight)
+            leaving.Add(worker);
+        else
+            workers.Remove(worker);
+        return true;
+    }
 
-    // 문을 연 날에 줄 일당의 합
+    // 한 시간마다 줄 시급의 합. 오늘 일하는 직원의 것만
     public int WagesDue(ShopStaffRules rules) => workers.Sum(rules.WageOf);
 }

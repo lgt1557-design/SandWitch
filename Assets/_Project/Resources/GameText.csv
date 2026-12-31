@@ -523,9 +523,9 @@ shop.staff.tab.workers,일하는 직원 {0},Staff {0}
 shop.staff.tab.applicants,오늘의 지원자 {0},Today's applicants {0}
 shop.staff.money,가진 돈 {0},Money {0}
 shop.staff.day,{0}일째. 내일 아침에 바뀌어요,Day {0}. New faces tomorrow morning
-shop.staff.wages,문을 연 날마다 일당 {0},Wages per open day {0}
+shop.staff.wages,한 시간마다 시급 {0},Wages per hour {0}
 shop.staff.fee,계약금 {0},Signing fee {0}
-shop.staff.wage,일당 {0},Daily wage {0}
+shop.staff.wage,시급 {0},Hourly {0}
 shop.staff.job.server,서빙 직원,Server
 shop.staff.job.cook,조리 직원,Cook
 shop.staff.speed,빠르기,Speed
@@ -540,7 +540,14 @@ shop.staff.hired,{0} 직원이 다음에 문을 열 때부터 일해요!,{0} sta
 shop.staff.fire,<b>Space</b>를 눌러 내보내기,Press <b>Space</b> to let go
 shop.staff.fire.ask,<b>Space</b>를 한 번 더 누르면 내보내요,Press <b>Space</b> again to let go
 shop.staff.fired,{0} 직원을 내보냈어요,{0} has left the shop
-shop.staff.open,영업 중에는 볼 수만 있어요,Look only while the shop is open
+shop.staff.hire.tomorrow,<b>Space</b>를 눌러 {0} 고용하기 (내일부터),Press <b>Space</b> to hire {0} (from tomorrow)
+shop.staff.hired.tomorrow,{0} 직원이 내일부터 일해요!,{0} starts tomorrow!
+shop.staff.fire.today,<b>Space</b>를 눌러 내보내기 (오늘까지),Press <b>Space</b> to let go (works until today)
+shop.staff.fire.ask.today,<b>Space</b>를 한 번 더 누르면 오늘까지만 일해요,Press <b>Space</b> again. Today is the last day
+shop.staff.leaving,{0} 직원은 오늘까지 일하고 떠나요,Today is the last day for {0}
+shop.staff.until_today,오늘까지,Last day
+shop.staff.from_tomorrow,내일부터,From tomorrow
+shop.staff.from_tomorrow.instead,내일부터 ({0} 자리),From tomorrow (for {0})
 shop.staff.small,가게를 넓히면 뽑을 수 있어요,Make the shop bigger to hire
 shop.staff.full,자리가 다 찼어요,No free spot
 shop.staff.short,{0} 더 모으면 뽑을 수 있어요,{0} more to hire
@@ -554,7 +561,7 @@ shop.staff.slot.locked.2,가게를 두 번 넓히면 열려요,Opens when you ma
 shop.staff.slot.hired,고용했어요,Hired
 shop.staff.slot.hired.text,내일 새 지원자가 와요,Someone new comes tomorrow
 shop.staff.keys,<b>방향키</b> 고르기   <b>Tab</b> 탭 바꾸기   <b>Esc</b> 닫기,<b>Arrows</b> choose   <b>Tab</b> switch tab   <b>Esc</b> close
-shop.receipt.wages,직원 일당,Staff wages
+shop.receipt.wages,직원 시급,Hourly staff wages
 shop.staff.name.server.0,콩이,Bean
 shop.staff.name.server.1,보리,Barley
 shop.staff.name.server.2,토토,Toto

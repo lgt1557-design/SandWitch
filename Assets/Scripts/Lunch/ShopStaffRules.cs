@@ -29,10 +29,10 @@ public class ShopStaffRules : ScriptableObject
     [SerializeField] private float[] hitRates = { 0.8f, 0.85f, 0.9f, 0.94f, 0.98f };  // TODO(임시)
 
     [Header("돈 (브론즈)")]
-    [Tooltip("두 점수의 평균 1점마다의 일당. 평균의 반은 올린다")]
-    [SerializeField, Min(0)] private int wagePerPoint = Coins.Silver;                 // TODO(임시)
-    [Tooltip("계약금은 일당의 몇 배인가")]
-    [SerializeField, Min(0)] private int feeTimes = 4;                                // TODO(임시)
+    [Tooltip("두 점수의 평균 1점마다의 시급. 문을 연 뒤 게임 속 한 시간이 찰 때마다 준다. 평균의 반은 올린다")]
+    [SerializeField, Min(0)] private int hourlyPerPoint = 7;                          // TODO(임시): 15시간쯤 열면 전의 일당(1실버)과 비슷하다
+    [Tooltip("두 점수의 평균 1점마다의 계약금")]
+    [SerializeField, Min(0)] private int feePerPoint = 4 * Coins.Silver;              // TODO(임시)
 
     [Header("자리와 지원자")]
     [Tooltip("가게 크기마다 하는 일 하나에 둘 수 있는 직원의 수. 작은 가게부터")]
@@ -61,8 +61,9 @@ public class ShopStaffRules : ScriptableObject
     public float HitRateOf(int accuracy) => hitRates[accuracy - 1];
     public float TakeoutAfter => takeoutAfter;
 
-    public int WageOf(ShopWorker worker) => (worker.Speed + worker.Skill + 1) / 2 * wagePerPoint;
-    public int FeeOf(ShopWorker worker) => WageOf(worker) * feeTimes;
+    public int WageOf(ShopWorker worker) => PointOf(worker) * hourlyPerPoint;   // 시급
+    public int FeeOf(ShopWorker worker) => PointOf(worker) * feePerPoint;
+    private static int PointOf(ShopWorker worker) => (worker.Speed + worker.Skill + 1) / 2;
 
     // size: 가게의 크기 (ShopLayout.Now)
     public int SlotsAt(int size) => slotsBySize[size];

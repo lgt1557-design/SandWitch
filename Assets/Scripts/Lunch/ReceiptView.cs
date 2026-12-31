@@ -5,7 +5,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 하루의 정산. 영업한 날 잠자리에 들면 나온다. 영수증에 줄이 하나씩 찍히고 오늘 번 돈이 차오른다. 그 아래에 직원에게 준 일당을 적는다. 보여 주기만 한다. (시안 Docs/UI/정산_시안.html 1번)
+// 하루의 정산. 영업한 날 잠자리에 들면 나온다. 영수증에 줄이 하나씩 찍히고 오늘 번 돈이 차오른다. 그 아래에 직원에게 준 시급의 합을 적는다. 보여 주기만 한다. (시안 Docs/UI/정산_시안.html 1번)
 // 숫자는 장부(LunchLedger)와 가게의 진행(ShopProgress)에서 읽는다. 위에서부터 더하고 빼면 오늘 번 돈이 된다.
 // 돈 아래에 오늘 쌓은 평판과 오늘 열린 것을 덧붙인다. (시안 Docs/UI/평판_시안.html 1번)
 public class ReceiptView : MonoBehaviour
