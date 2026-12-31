@@ -12,6 +12,8 @@ public class ShopChoresView : MonoBehaviour
     [SerializeField] private Font font;
     [Tooltip("발에서 안내까지의 높이(m)")]
     [SerializeField, Min(0f)] private float hintHeight = 3.1f;    // TODO(임시)
+    [Tooltip("쓰레기에서 안내까지의 높이(m)")]
+    [SerializeField, Min(0f)] private float litterHeight = 1f;    // TODO(임시)
     [Tooltip("조리 직원의 발에서 하는 일의 글까지의 높이(m)")]
     [SerializeField, Min(0f)] private float dutyHeight = 2.4f;    // TODO(임시)
     [SerializeField, Min(1)] private int hintSize = 32;           // TODO(임시)
@@ -44,6 +46,8 @@ public class ShopChoresView : MonoBehaviour
             Show(duties[i], here == cooks[i] ? "" : DutyOf(cooks[i]), cooks[i].Feet + Vector3.up * dutyHeight);   // 안내가 뜬 동안에는 겹치지 않게 비운다
         if (here != null)
             Show(hint, GameText.Get(here.Assigned.Preps ? "shop.staff.duty.make" : "shop.staff.duty.prep", here.Assigned.Name), here.Feet + Vector3.up * hintHeight);
+        else if (chores.LitterHere != null)
+            Show(hint, GameText.Get("shop.clean"), chores.LitterHere.At + Vector3.up * litterHeight);
         else
             hint.enabled = false;
     }

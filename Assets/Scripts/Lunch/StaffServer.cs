@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// 서빙 직원의 몸: 바 앞에서 기다리다가, 만들어 둔 샌드위치를 숙련도만큼(하나부터 셋까지) 집어 손님의 테이블마다 놓고 돌아온다. 누가 일하고 언제 오고 가는지는 ShopDay가 알려 준다.
+// 서빙 직원의 몸: 바 앞에서 기다리다가, 만들어 둔 샌드위치를 숙련도만큼(하나부터 셋까지) 집어 손님의 테이블마다 놓고 돌아온다. 나를 것이 없으면 바닥의 쓰레기를 치운다. 누가 일하고 언제 오고 가는지는 ShopDay가 알려 준다.
 // 기다리는 자리는 이 물체의 자리다. 충돌체가 없어서 주인공을 막지 않는다. 포장은 바에서 바로 받아 가므로 나르지 않는다.
 public class StaffServer : MonoBehaviour
 {
@@ -27,6 +27,11 @@ public class StaffServer : MonoBehaviour
     [Tooltip("문을 열면 걸어 들어오고 영업이 끝나면 걸어 나가는 길")]
     [SerializeField] private StaffCommute commute = new StaffCommute();
 
+    [Tooltip("바닥의 쓰레기. 비어 있으면 치우지 않는다 (메뉴 Sandwich > 직원의 새 일을 씬에 넣기)")]
+    [SerializeField] private ShopLitter litter;
+
+    private ShopLitter.Piece cleaning;   // 치우러 가거나 치우고 있는 것. 없으면 null
+    private float cleaned;               // 그 앞에 서서 치운 지(초)
     private readonly List<LunchGuest> carried = new List<LunchGuest>();   // 놓을 차례대로
     private bool running;
     private bool backHome;     // 나가기 전에 제자리로 돌아왔다. 문까지의 길은 제자리에서 시작한다
@@ -52,6 +57,7 @@ public class StaffServer : MonoBehaviour
         foreach (LunchGuest guest in carried)
             run.Guests.PutBack(guest);   // 들고 있던 것은 바에 도로 올려놓는다. 어제의 손님이면 아무 일도 없다
         carried.Clear();
+        StopCleaning();
         running = false;
         body.transform.SetPositionAndRotation(transform.position, transform.rotation);
         body.gameObject.SetActive(false);
@@ -73,6 +79,7 @@ public class StaffServer : MonoBehaviour
     // 영업이 끝났다. 걸어 나간다. 손님이 모두 나간 뒤라 들고 있는 것은 없다
     public void GoHome()
     {
+        StopCleaning();
         backHome = commute.Place != StaffPlace.AtWork;
         commute.Leave();
         ShowBody();   // 길이 없으면 바로 사라진다
@@ -118,10 +125,45 @@ public class StaffServer : MonoBehaviour
         }
         if (run.IsOpen && Carried == null && Feet == Home)
             PickUp();
+        if (Carried == null && Clean())
+            return;
         Vector3 goal = Carried != null ? SpotOf(seats.At(Carried.Table)) : Home;
         Walk(goal);
         if (Carried != null && Feet == goal)
             PutDownHere();
+    }
+
+    // 한가하면 쓰레기를 치운다. 바에 나를 것이 생기면 바로 그만두고 돌아간다. 치우는 동안은 참
+    private bool Clean()
+    {
+        if (cleaning != null && (!litter.Has(cleaning) || run.Guests.OnBar.Any()))   // 주인공이 먼저 치웠거나 나를 것이 생겼다
+            StopCleaning();
+        if (cleaning == null && litter != null && run.IsOpen && !run.Guests.OnBar.Any())
+            cleaning = litter.ClaimFor(this);
+        if (cleaning == null)
+            return false;
+        Walk(cleaning.Stand);
+        if (Feet != cleaning.Stand)
+            return true;
+        Vector3 toLitter = cleaning.At - Feet;
+        if (toLitter != Vector3.zero)
+            body.transform.rotation = Quaternion.RotateTowards(Facing, Quaternion.LookRotation(toLitter), 2f * turnSpeed * Time.deltaTime);   // Walk가 바 쪽으로 돌리는 것보다 빨리
+        cleaned += Time.deltaTime;
+        if (cleaned < rules.CleanSecondsOf(Worker))
+            return true;
+        litter.Clean(cleaning);
+        cleaning = null;
+        cleaned = 0f;
+        rules.Practice(Worker, StaffWork.Clean);
+        return true;
+    }
+
+    private void StopCleaning()
+    {
+        if (cleaning != null)
+            litter.Release(cleaning);
+        cleaning = null;
+        cleaned = 0f;
     }
 
     // 바에 있는 것을 오래된 것부터 들 수 있는 만큼 든다
@@ -184,6 +226,8 @@ public class StaffServer : MonoBehaviour
         float fromAisle = Mathf.Sign(sit.z - seat.way[0].position.z);
         return new Vector3(Mathf.Min(2f * sit.x - GuestSide(seat).x, lastGap), Home.y, sit.z + fromAisle * guestClearance);
     }
+
+    public float LaneOf(int table) => SpotOf(seats.At(table)).x;   // 이 테이블에 갈 때 지나는 탁자 사이의 줄(x)
 
     private static Vector3 GuestSide(GuestSeats.Seat seat) => seat.way[seat.way.Length - 1].position;
 }

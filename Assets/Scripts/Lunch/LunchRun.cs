@@ -51,7 +51,8 @@ public class LunchRun : MonoBehaviour
     public float ExtraTip { get; private set; }       // 산 물건이 팁의 최대 비율에 더하는 만큼
     public float ShopTip { get; private set; }        // 그 가운데 가게를 고치고 넓힌 몫
     // 앉은 손님이 인내심을 하나도 잃지 않았을 때의 팁의 비율. 팁을 늘리거나 줄이는 것은 모두 여기에 더한다
-    public float TipRate(float staffTip) => Mathf.Max(0f, rules.MaxTip + ExtraTip + staffTip);
+    public float TipRate(float staffTip) => Mathf.Max(0f, rules.MaxTip + ExtraTip + staffTip - LitterTipLoss);
+    public float LitterTipLoss { get; set; }          // 바닥의 쓰레기가 팁의 최대 비율에서 빼는 만큼. ShopLitter가 정한다
     public bool IsBusy => day != null && rules.IsBusyAt(day.MinuteOfDay);   // 점심이나 저녁이라 포장 손님이 더 자주 온다
     public float UrgentPatience => rules.UrgentPatience;
 
@@ -319,7 +320,8 @@ public class LunchRun : MonoBehaviour
     public void Serve(LunchGuest guest, float staffTip = 0f)
     {
         float tipPart = guest.IsBread || guest.IsTakeout ? 0f : guest.Patience;   // 최대 팁 가운데 얼마나 주나
-        int paid = Ledger.Serve(guest.Price, guest.Right, TipRate(staffTip) * tipPart, ShopTip * tipPart);
+        float tip = TipRate(staffTip);
+        int paid = Ledger.Serve(guest.Price, guest.Right, tip * tipPart, Mathf.Min(tip, ShopTip) * tipPart);   // 깎여서 가게의 몫보다 작아지면 그만큼만 가게 덕분이다
         Guests.Serve(guest);
         Paid?.Invoke(guest, paid);
     }

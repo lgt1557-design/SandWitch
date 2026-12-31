@@ -17,6 +17,15 @@ public static class StaffWorkSetup
     private static readonly Vector3 LeftHall = new Vector3(-19.25f, 0.05f, -18.2f), LeftBar = new Vector3(-19.25f, 0.05f, -15.43f);   // TODO(임시)
     private const float NextStaff = 0.5f;   // 같은 문으로 들어오는 다음 직원까지(초). TODO(임시)
 
+    private const string Paints = "Assets/_Project/Art/Env/Shop/Materials/";
+    // 쓰레기의 임시 모양: 구긴 종이, 빈 컵, 빵 부스러기. at은 바닥에서 잰 가운데
+    private static readonly (string name, PrimitiveType shape, Vector3 at, Vector3 turn, Vector3 size, Color32 color)[] Litters =   // TODO(임시): 기본 도형
+    {
+        ("Litter_Paper", PrimitiveType.Sphere, new Vector3(0f, 0.1f, 0f), new Vector3(20f, 0f, 35f), new Vector3(0.32f, 0.2f, 0.26f), new Color32(0xF4, 0xEC, 0xD8, 255)),
+        ("Litter_Cup", PrimitiveType.Cylinder, new Vector3(0f, 0.09f, 0f), new Vector3(90f, 0f, 0f), new Vector3(0.18f, 0.15f, 0.18f), new Color32(0xC9, 0x5B, 0x3C, 255)),
+        ("Litter_Crumb", PrimitiveType.Cube, new Vector3(0f, 0.05f, 0f), new Vector3(0f, 25f, 0f), new Vector3(0.24f, 0.1f, 0.18f), new Color32(0xC8, 0x92, 0x4E, 255)),
+    };
+
     [MenuItem("Sandwich/직원의 새 일을 씬에 넣기")]
     private static void AddToScene()
     {
@@ -30,7 +39,14 @@ public static class StaffWorkSetup
         var board = Object.FindFirstObjectByType<CuttingBoard>();
         var guests = Object.FindFirstObjectByType<LunchGuestsView>(FindObjectsInactive.Include);
         Object[] servers = day != null ? AllOf(day, "servers") : new Object[0], cooks = day != null ? AllOf(day, "cooks") : new Object[0];
-        if (run == null || player == null || waiter == null || trip == null || tripView == null || board == null || day == null || counter == null || guests == null || servers.Length == 0 || cooks.Length == 0 || servers.Concat(cooks).Any(each => each == null))
+        var seats = Object.FindFirstObjectByType<GuestSeats>();
+        var source = AssetDatabase.LoadAssetAtPath<Material>(Paints + "M_Shop_MeatPrep.mat");   // 빛과 외곽선은 손질대와 같다
+        if (source == null)
+        {
+            Debug.LogError($"[직원의 새 일] 재질을 찾지 못했습니다: {Paints}M_Shop_MeatPrep.mat");
+            return;
+        }
+        if (seats == null || run == null || player == null || waiter == null || trip == null || tripView == null || board == null || day == null || counter == null || guests == null || servers.Length == 0 || cooks.Length == 0 || servers.Concat(cooks).Any(each => each == null))
         {
             Debug.LogError("[직원의 새 일] Lunch 씬을 먼저 열어 주세요. 열려 있다면 \"조리 직원을 씬에 넣기\"를 먼저 눌러 주세요.");
             return;
@@ -55,6 +71,7 @@ public static class StaffWorkSetup
             chores = Undo.AddComponent<ShopChores>(Child(shop, "ShopChores", shop.position).gameObject);
         Link(chores, ("run", run), ("player", player), ("waiter", waiter), ("trip", trip), ("board", board));
         LinkAll(chores, "cooks", cooks);
+        Link(chores, ("litter", PlaceLitter(shop, source, run, seats, servers)));
         ShopChoresView view = ViewBefore(tripView);
         using (var look = new SerializedObject(tripView))
             Link(view, ("chores", chores), ("trip", trip), ("font", look.FindProperty("font").objectReferenceValue));
@@ -85,6 +102,38 @@ public static class StaffWorkSetup
             edit.FindProperty("commute.startAfter").floatValue = NextStaff * (onRight ? right++ : left++);
             edit.ApplyModifiedProperties();
         }
+    }
+
+    // 쓰레기의 모양을 꺼 둔 채로 놓는다. 게임이 이것을 베껴 바닥에 놓는다. 나중에 모형으로 바꾸면 shapes 칸만 다시 잇는다
+    private static ShopLitter PlaceLitter(Transform shop, Material source, LunchRun run, GuestSeats seats, Object[] servers)
+    {
+        var litter = Object.FindFirstObjectByType<ShopLitter>();
+        if (litter == null)
+            litter = Undo.AddComponent<ShopLitter>(Child(shop, "ShopLitter", shop.position).gameObject);
+        Link(litter, ("run", run), ("seats", seats), ("guide", servers[0]));
+        if (AllOf(litter, "shapes").All(shape => shape == null))   // 이미 이은 모양은 건드리지 않는다
+            LinkAll(litter, "shapes", Litters.Select(each => (Object)ShapeOf(litter.transform, each, source)).ToArray());
+        foreach (Object server in servers)
+            Link(server, ("litter", litter));
+        return litter;
+    }
+
+    private static GameObject ShapeOf(Transform parent, (string name, PrimitiveType shape, Vector3 at, Vector3 turn, Vector3 size, Color32 color) look, Material source)
+    {
+        GameObject whole = Child(parent, look.name, parent.position).gameObject;
+        if (whole.transform.childCount == 0)
+        {
+            GameObject part = GameObject.CreatePrimitive(look.shape);
+            Undo.RegisterCreatedObjectUndo(part, UndoName);
+            Object.DestroyImmediate(part.GetComponent<Collider>());   // 아무도 막지 않는다
+            part.transform.SetParent(whole.transform, false);
+            part.transform.localPosition = look.at;
+            part.transform.localRotation = Quaternion.Euler(look.turn);
+            part.transform.localScale = look.size;
+            part.GetComponent<MeshRenderer>().sharedMaterial = StaffCookSetup.PaintOf($"{Paints}M_Shop_{look.name}.mat", source, null, look.color);
+        }
+        whole.SetActive(false);
+        return whole;
     }
 
     // 화면 전체를 덮는 빈 자리. 오갈 때 검어지는 화면(VillageTripView)보다 뒤에 그린다

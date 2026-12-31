@@ -407,6 +407,9 @@ public static class ShopDayCheck
         }
         expect(rises, "일해서 줄어드는 것은 없다");
         expect(rules.LevelOf(server) == rules.MaxLevel && rules.CarryLimitOf(server) == 3, "끝까지 오르면 세 개를 나른다");
+        float clean = rules.CleanSecondsOf(server);
+        server.SetTraits(ShopTrait.Clean, ShopTrait.Tip);
+        expect(rules.CleanSecondsOf(server) < clean, "청소 특성이 있으면 더 빨리 치운다");
         expect(rules.WageOf(server) > wage && rules.FeeOf(server) == fee, "숙련도가 오르면 시급이 오르고 계약금은 그대로다");
         expect(rules.CookSecondsOf(cook) < seconds, "숙련된 조리 직원은 더 빨리 만든다");
         float slice = rules.SliceSecondsOf(cook);

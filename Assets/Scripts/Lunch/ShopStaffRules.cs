@@ -26,6 +26,9 @@ public class ShopStaffRules : ScriptableObject
     [Tooltip("친절함: 나른 손님의 팁의 최대 비율에 더하는 만큼")]
     [SerializeField] private float[] tips = { 0f, 0.05f, 0.1f, 0.15f, 0.2f };         // TODO(임시)
 
+    [Tooltip("쓰레기 하나를 치우는 시간(초). 그 앞에 선 다음부터")]
+    [SerializeField, Min(0.1f)] private float cleanSeconds = 2.5f;                    // TODO(임시)
+
     [Header("조리 직원 (1점부터 5점까지)")]
     [Tooltip("빠르기: 주문을 맡아 바에 올릴 때까지(초)")]
     [SerializeField] private float[] cookSeconds = { 24f, 21f, 18f, 16f, 14f };       // TODO(임시)
@@ -93,6 +96,7 @@ public class ShopStaffRules : ScriptableObject
 
     // 점수에 특성과 숙련도를 더한 값. 화면과 일하는 몸이 모두 이것을 읽는다
     public float CarrySecondsOf(ShopWorker worker) => carrySeconds[worker.Speed - 1] / (1f + EffectOf(worker, ShopTrait.Walk));
+    public float CleanSecondsOf(ShopWorker worker) => cleanSeconds / (1f + EffectOf(worker, ShopTrait.Clean));
     public float TipOf(ShopWorker worker) => tips[worker.Kindness - 1] + EffectOf(worker, ShopTrait.Tip);   // 덜 친절하면 0보다 작을 수 있다
     public float CookSecondsOf(ShopWorker worker) => cookSeconds[worker.Speed - 1] / (1f + EffectOf(worker, ShopTrait.Cook)) / HandOf(worker);
     public float SliceSecondsOf(ShopWorker worker) => sliceSeconds[worker.Speed - 1] / (1f + EffectOf(worker, ShopTrait.Prep)) / HandOf(worker);

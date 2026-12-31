@@ -164,7 +164,7 @@ public static class StaffCookSetup
     }
 
     // 그림이 없으면 한 가지 색이다
-    private static Material PaintOf(string path, Material source, Texture2D picture, Color color)
+    internal static Material PaintOf(string path, Material source, Texture2D picture, Color color)
     {
         var paint = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (paint == null)
