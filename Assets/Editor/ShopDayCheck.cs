@@ -144,7 +144,41 @@ public static class ShopDayCheck
         {
             Directory.Delete(folder, true);
         }
+        CheckSkills(Expect, rules);
         Debug.Log($"[하루 검사] 틀림 {failed}개");
+    }
+
+    // 플레이어의 스킬: 포인트는 연 단계의 수이고, 올린 것은 저장에 남는다
+    private static void CheckSkills(Action<bool, string> expect, LunchRules rules)
+    {
+        var skills = AssetDatabase.LoadAssetAtPath<ShopSkillRules>("Assets/_Project/Data/Lunch/ShopSkillRules.asset");
+        int steps = rules.StepsBetween(0, rules.FullReputation).Count();
+        var none = new ShopSkills();
+        expect(skills.Skills.Select(skill => skill.Id).Distinct().Count() == skills.Skills.Count && skills.Skills.All(skill => !string.IsNullOrEmpty(skill.Id)), "스킬마다 이름이 다르다");
+        expect(skills.Skills.All(skill => skill.Icon != null && skill.MaxLevel > 0), "스킬마다 그림과 올릴 단계가 있다");
+        expect(skills.TotalPoints <= steps, $"단계를 모두 열면({steps}) 스킬을 끝까지 올릴 수 있다({skills.TotalPoints})");
+        foreach (ShopSkillData skill in skills.Skills)
+        {
+            expect(Enumerable.Range(0, skill.MaxLevel).All(level => skill.AmountAt(level + 1) > skill.AmountAt(level)), $"{skill.Id}는 올릴 때마다 는다");
+            foreach (string part in new[] { "name", "text", "value" })
+                expect(GameText.Has($"skill.{skill.Id}.{part}"), $"{skill.Id}의 글({part})이 있다");
+        }
+        foreach (string key in new[] { "title", "points", "keys", "full", "same" })
+            expect(GameText.Has($"skill.{key}"), $"수첩의 글({key})이 있다");
+
+        expect(skills.PointsLeft(0, none) == 0 && skills.PointsLeft(3, none) == 3, "단계가 하나 열릴 때마다 포인트를 하나 받는다");
+        expect(skills.AmountOf(ShopSkill.Carry, none) == 1f && skills.AmountOf(ShopSkill.Walk, none) == 0f, "처음에는 하나씩 들고, 나머지는 그대로다");
+        var progress = new ShopProgress(0);
+        foreach (ShopSkillData skill in skills.Skills)
+            for (int i = 0; i < skill.MaxLevel; i++)
+                progress.Skills.Raise(skill.Id);
+        expect(skills.PointsLeft(steps, progress.Skills) == 0, "모두 올리면 포인트가 남지 않는다");
+        expect(skills.AmountOf(ShopSkill.Carry, progress.Skills) == 3f, "끝까지 올리면 셋을 든다");
+        ShopSaveData saved = JsonUtility.FromJson<ShopSaveData>(JsonUtility.ToJson(progress.ToSaveData()));
+        ShopSkills again = new ShopProgress(saved).Skills;
+        expect(skills.Skills.All(skill => again.LevelOf(skill.Id) == skill.MaxLevel), "저장했다가 다시 읽어도 올린 단계가 같다");
+        ShopSaveData old = JsonUtility.FromJson<ShopSaveData>("{\"version\":14,\"day\":3,\"reputation\":700}");
+        expect(skills.PointsLeft(rules.StepsBetween(0, new ShopProgress(old).Reputation).Count(), new ShopProgress(old).Skills) == 3, "스킬이 없던 저장은 이미 연 단계만큼 포인트를 받는다");
     }
 
     // 손님의 줄: 일행, 포장 줄, 주문을 맡는 사람, 먹는 시간과 오는 간격. 화면 없이 시간을 빨리 보낸다

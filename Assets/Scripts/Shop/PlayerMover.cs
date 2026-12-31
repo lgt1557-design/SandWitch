@@ -21,6 +21,8 @@ public class PlayerMover : MonoBehaviour
     public bool IsWalking => walking;
     public bool Held { get; set; }   // 이웃과 말하거나 문을 나서는 동안. 선 채로 방향키를 듣지 않는다
 
+    public float SpeedRate { get; set; } = 1f;   // 걷는 빠르기에 곱하는 비율. 가게의 스킬이 정한다
+
     private void Awake()
     {
         body = GetComponent<CharacterController>();
@@ -57,7 +59,7 @@ public class PlayerMover : MonoBehaviour
     {
         Vector3 direction = Quaternion.Euler(0f, viewCamera.eulerAngles.y, 0f) * new Vector3(input.x, 0f, input.y);
         // SimpleMove는 가구에 비스듬히 닿아 떠 있다고 판정되면 앞의 속도를 이어 가서, 키를 놓아도 계속 미끄러졌다
-        body.Move((direction * speed + Physics.gravity) * Time.deltaTime);
+        body.Move((direction * (speed * SpeedRate) + Physics.gravity) * Time.deltaTime);
         if (direction != Vector3.zero)
             transform.forward = direction;
         SetWalking(direction != Vector3.zero);
@@ -68,7 +70,7 @@ public class PlayerMover : MonoBehaviour
         if (model == null || on == walking)
             return;
         walking = on;
-        model.speed = on ? walkAnimRate : 1f;
+        model.speed = on ? walkAnimRate * SpeedRate : 1f;
         model.CrossFadeInFixedTime(on ? "Walk" : "Idle", 0.15f);
     }
 }

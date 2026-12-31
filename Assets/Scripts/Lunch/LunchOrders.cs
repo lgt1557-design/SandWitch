@@ -20,6 +20,8 @@ public class LunchOrders
     private KeyPlan keyPlan;   // 모든 키가 골고루 나오게 고른다. 꺼 두었으면 null
     private readonly Queue<int> stages = new Queue<int>();
 
+    public float ExtraPatience { get; set; }   // 플레이어의 스킬이 인내심에 더하는 초
+
     public LunchOrders(LunchRules rules, LunchStock stock, IEnumerable<ShopStep> orders, OpenGoods open)
     {
         kinds = orders.Select(order => order.Stage).Where(kind => rules.Orders.OrdersByStage[kind] > 0).ToList();
@@ -45,7 +47,7 @@ public class LunchOrders
     // table: 이 손님이 앉을 테이블. isAcross: 일행의 맞은편 자리다. eatSeconds: 먹는 시간. 일행끼리 비슷해야 해서 GuestQueue가 정한다
     public LunchGuest Next(int table) => Next(table, false, rules.PickEatSeconds());
     public LunchGuest Next(int table, bool isAcross, float eatSeconds) =>
-        TryNext(table, isAcross, 1f, eatSeconds) ?? new LunchGuest(rules.Regular, table, isAcross, null, null, rules.BreadPrice, rules.PatienceSeconds, eatSeconds);
+        TryNext(table, isAcross, 1f, eatSeconds) ?? new LunchGuest(rules.Regular, table, isAcross, null, null, rules.BreadPrice, rules.PatienceSeconds + ExtraPatience, eatSeconds);
 
     // 포장 손님. 있는 재료로 만들 것이 없으면 null
     public LunchGuest NextTakeout() => TryNext(-1, false, rules.TakeoutRate, rules.PickUpSeconds);
@@ -64,7 +66,7 @@ public class LunchOrders
                 continue;
             stock.Hold(order.Amounts);
             int price = LunchLedger.Tidy((float)SandwichOrder.PriceOf(recipe, order) / rules.PriceUnit * priceRate);
-            return new LunchGuest(rules.GuestFor(stage), table, isAcross, recipe, order, price, rules.PatienceSeconds, eatSeconds);
+            return new LunchGuest(rules.GuestFor(stage), table, isAcross, recipe, order, price, rules.PatienceSeconds + ExtraPatience, eatSeconds);
         }
         return null;
     }

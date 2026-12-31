@@ -52,6 +52,10 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     [Tooltip("조리 직원이 서는 자리. 앞에서부터 쓴다")]
     [SerializeField] private StaffCook[] cooks = Array.Empty<StaffCook>();
 
+    [Header("플레이어의 스킬")]
+    [Tooltip("비어 있으면 스킬이 없고 수첩도 열리지 않는다 (메뉴 Sandwich > 손님과 화면을 씬에 넣기)")]
+    [SerializeField] private ShopSkillRules skillRules;
+
     [Header("영주의 성")]
     [Tooltip("하인이 오는 날, 보수, 어려움. 비어 있으면 하인이 오지 않는다 (메뉴 Sandwich > 성의 하인을 씬에 넣기)")]
     [SerializeField] private CastleRules castle;
@@ -381,6 +385,24 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     {
         if (!Progress.TryBuy(item.Id, item.Price))
             return false;
+        SaveIfClosed();
+        return true;
+    }
+
+    public ShopSkillRules SkillRules => skillRules;
+
+    // 아직 쓰지 않은 스킬 포인트. 평판의 단계가 하나 열릴 때마다 하나씩 는다
+    public int SkillPoints => skillRules == null ? 0 : skillRules.PointsLeft(run.Rules.StepsBetween(0, Progress.Reputation).Count(), Progress.Skills);
+
+    // 스킬이 지금 주는 값. 올린 것은 바로 듣는다
+    public float SkillOf(ShopSkill kind) => skillRules == null ? 0f : skillRules.AmountOf(kind, Progress.Skills);
+
+    // 포인트 하나로 스킬을 한 단계 올린다. 포인트가 없거나 끝까지 올렸으면 아무것도 바꾸지 않고 false. 영업 중에 올린 것은 번 돈처럼 영업이 끝날 때 저장된다
+    public bool TryRaiseSkill(ShopSkillData skill)
+    {
+        if (SkillPoints == 0 || skillRules.LevelOf(skill, Progress.Skills) >= skill.MaxLevel)
+            return false;
+        Progress.Skills.Raise(skill.Id);
         SaveIfClosed();
         return true;
     }

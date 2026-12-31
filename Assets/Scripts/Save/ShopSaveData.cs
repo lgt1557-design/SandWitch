@@ -6,7 +6,7 @@ using System.Collections.Generic;
 [Serializable]
 public class ShopSaveData
 {
-    public const int CurrentVersion = 14;   // 2: 이웃 손님(없앰), 3: 재료, 4: 시계와 브론즈 단위의 돈, 5: 번 돈의 합과 알려 준 주문, 6: 사는 탁자(ownedItems), 7: 평판과 오늘 산 물건, 8: 가게의 크기(ownedItems), 9: 직원과 지원자, 10: 오늘까지인 직원과 내일부터인 직원, 11: 더 느리게 열리는 평판, 12: 하루에 하나씩 열리게 한 번 더 늦춘 평판, 13: 영주의 성과 최근의 벌이, 14: 직원의 특성과 숙련도와 맡은 일
+    public const int CurrentVersion = 15;   // 2: 이웃 손님(없앰), 3: 재료, 4: 시계와 브론즈 단위의 돈, 5: 번 돈의 합과 알려 준 주문, 6: 사는 탁자(ownedItems), 7: 평판과 오늘 산 물건, 8: 가게의 크기(ownedItems), 9: 직원과 지원자, 10: 오늘까지인 직원과 내일부터인 직원, 11: 더 느리게 열리는 평판, 12: 하루에 하나씩 열리게 한 번 더 늦춘 평판, 13: 영주의 성과 최근의 벌이, 14: 직원의 특성과 숙련도와 맡은 일, 15: 플레이어의 스킬
 
     // version과 day에는 기본값을 주지 않는다. 0이면 칸이 빠진 파일이라는 뜻이다.
     public int version;
@@ -31,6 +31,14 @@ public class ShopSaveData
     public bool castleWon;                                         // 성에서 한 번이라도 이겼다
     public bool castleWonLast;                                     // 지난번에 성에서 이겼다
     public List<string> castleGuides = new List<string>();         // 성에서 이미 본 안내 (PlaytestGuide의 이름)
+    public List<Skill> skills = new List<Skill>();                 // 플레이어가 올린 스킬. 받은 포인트는 평판으로 센다
+
+    [Serializable]
+    public class Skill
+    {
+        public string id;    // ShopSkillData의 id
+        public int level;    // 올린 횟수
+    }
 
     [Serializable]
     public class Ingredient

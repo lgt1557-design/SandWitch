@@ -18,6 +18,7 @@ public class GuestQueue
     private float quiet;   // 내가 만들 주문이 없은 지(초). 직원이 맡은 것은 세지 않는다
     private bool doorOpen;
     private float takeoutAfter;
+    private float extraPatience;
 
     public IReadOnlyList<LunchGuest> Here => here;         // 가게에 있는 모두. 먹고 있는 손님과 포장 손님까지
     public IReadOnlyList<LunchGuest> Waiting => waiting;   // 주문한 손님 가운데 샌드위치가 아직 만들어지지 않은 손님. 주문한 순서대로
@@ -43,9 +44,20 @@ public class GuestQueue
     public void OpenDoor(LunchStock stock, IEnumerable<ShopStep> kinds, OpenGoods open, float takeoutAfter)
     {
         this.takeoutAfter = takeoutAfter;
-        orders = new LunchOrders(rules, stock, kinds, open);
+        orders = new LunchOrders(rules, stock, kinds, open) { ExtraPatience = extraPatience };
         doorOpen = true;
         Welcome();
+    }
+
+    // 지금부터 오는 손님이 이만큼(초) 더 기다린다. 이미 온 손님은 그대로다
+    public float ExtraPatience
+    {
+        set
+        {
+            extraPatience = value;
+            if (orders != null)
+                orders.ExtraPatience = value;
+        }
     }
 
     // 영업 중에 새 메뉴가 열렸다. 문을 열기 전이면 할 일이 없다

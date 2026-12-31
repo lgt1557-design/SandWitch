@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 평판 게이지(시계와 돈의 종이 아래쪽)와, 단계가 오를 때 위에서 잠깐 내려오는 쪽지. 보여 주기만 하고 입력을 막지 않는다. (시안 Docs/UI/평판_시안.html 1번)
+// 쓰지 않은 스킬 포인트가 있으면 별에 그 수가 붙고, 별을 누르면 스킬 수첩이 열린다.
 // 평판은 ShopProgress, 무엇이 언제 열리는지는 LunchRules에서 읽는다.
 public class ReputationView : MonoBehaviour
 {
@@ -13,6 +14,7 @@ public class ReputationView : MonoBehaviour
     [SerializeField] private Font font;
     [SerializeField] private UiArt art;
     [SerializeField] private BinFoodLook foodLook;   // 재료의 그림
+    [SerializeField] private ShopSkillBook skillBook;
 
     [Header("게이지 (화면 가운데가 0)")]
     [Tooltip("시계와 돈의 종이(LunchHudView) 안의 아래쪽")]
@@ -23,6 +25,10 @@ public class ReputationView : MonoBehaviour
     [SerializeField] private Color paperColor = new Color(1f, 0.945f, 0.81f);
     [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color dimColor = new Color(0.5f, 0.4f, 0.27f);
+    [Tooltip("쓰지 않은 스킬 포인트의 수가 적히는 동그라미. 별의 오른쪽 위다")]
+    [SerializeField] private Vector2 pointsAt = new Vector2(27f, 24f);         // TODO(임시)
+    [SerializeField, Min(1f)] private float pointsSize = 38f;                  // TODO(임시)
+    [SerializeField] private Color pointsColor = new Color(0.76f, 0.23f, 0.13f);
     [SerializeField, Min(0.01f)] private float fillSeconds = 0.35f;            // TODO(임시)
 
     [Header("쪽지")]
@@ -38,6 +44,8 @@ public class ReputationView : MonoBehaviour
     private RectTransform gauge;
     private RectTransform star;
     private RoundBar bar;
+    private GameObject points;
+    private Text pointsText;
     private Image nextRound;
     private Image nextIcon;
     private Text nextMark;
@@ -58,7 +66,17 @@ public class ReputationView : MonoBehaviour
         gauge.anchoredPosition = gaugeAt;
         float side = barSize.x / 2f + 9f;
         bar = RoundBar.Create(gauge, "Bar", Vector2.zero, barSize, edge, inkColor);
-        star = UiArt.NewPicture(gauge, "Star", new Vector2(-side, 0f), Vector2.one * roundSize, art.Star).rectTransform;
+        Image starPicture = UiArt.NewPicture(gauge, "Star", new Vector2(-side, 0f), Vector2.one * roundSize, art.Star);
+        star = starPicture.rectTransform;
+        if (skillBook != null)
+        {
+            TempUi.MakeButton(starPicture, skillBook.Toggle);
+            skillBook.Changed += ShowPoints;
+        }
+        Image rim = TempUi.CreateRounded(star, "SkillPoints", pointsAt, Vector2.one * pointsSize, pointsSize / 2f, paperColor);
+        points = rim.gameObject;
+        TempUi.CreateRounded(rim.transform, "Red", Vector2.zero, Vector2.one * (pointsSize - 6f), pointsSize / 2f - 3f, pointsColor);
+        pointsText = TempUi.CreateText(rim.transform, "Text", Vector2.zero, Vector2.one * pointsSize, 25, TextAnchor.MiddleCenter, font, Color.white);
         nextRound = TempUi.CreateRounded(gauge, "Next", new Vector2(side, 0f), Vector2.one * roundSize, roundSize / 2f, inkColor);
         Vector2 inside = Vector2.one * (roundSize - edge * 2f);
         TempUi.CreateRounded(nextRound.transform, "Paper", Vector2.zero, inside, inside.y / 2f, paperColor);
@@ -78,10 +96,13 @@ public class ReputationView : MonoBehaviour
         shown = day.Progress.Reputation;
         bar.Value = PartOf(shown);
         ShowNext();
+        ShowPoints();
     }
 
     private void OnDestroy()
     {
+        if (skillBook != null)
+            skillBook.Changed -= ShowPoints;
         filling?.Kill();
         telling?.Kill();
         star.DOKill();
@@ -103,6 +124,7 @@ public class ReputationView : MonoBehaviour
         List<ShopStep> opened = run.Rules.StepsBetween(shown, now).ToList();
         opened.ForEach(waiting.Enqueue);
         shown = now;
+        ShowPoints();
 
         star.DOKill(true);
         star.DOPunchScale(Vector3.one * 0.22f, 0.3f, 1, 0f);
@@ -115,6 +137,13 @@ public class ReputationView : MonoBehaviour
                 ShowNext();
             });
         filling.Append(FillTo(PartOf(now)));
+    }
+
+    private void ShowPoints()
+    {
+        int left = skillBook != null ? day.SkillPoints : 0;
+        points.SetActive(left > 0);
+        pointsText.text = left.ToString();
     }
 
     private Tween FillTo(float part) => DOTween.To(() => bar.Value, value => bar.Value = value, part, fillSeconds).SetEase(Ease.OutCubic);
