@@ -11,6 +11,8 @@ public class LunchHudView : MonoBehaviour
     [SerializeField] private UiArt art;
     [SerializeField] private LunchGuestsView guests;
     [SerializeField] private Camera view;
+    [Tooltip("떠오르는 돈이 놓이는 층. 주문서와 조리대보다 뒤라서 그 위로 비치지 않는다 (손님 표시와 같은 GuestSigns)")]
+    [SerializeField] private RectTransform payLayer;
 
     [Header("모양 (화면 가운데가 0)")]
     [SerializeField] private Vector2 position = new Vector2(-745f, 455f);     // TODO(임시)
@@ -65,8 +67,6 @@ public class LunchHudView : MonoBehaviour
         if (day != null)
             day.WagePaid -= OnWagePaid;
         money.transform.DOKill();
-        foreach (Transform child in transform)
-            child.DOKill();
     }
 
     private void LateUpdate()
@@ -101,14 +101,14 @@ public class LunchHudView : MonoBehaviour
     // 머리 위로 돈이 떠오르고, 오른쪽 위의 돈이 튄다
     private void Float(Vector3 head, int amount, string format, Color color)
     {
-        CoinText pay = CoinText.Create(transform, "Pay", Vector2.zero, new Vector2(400f, 90f), 66, 0.5f, font, color, art);
+        CoinText pay = CoinText.Create(payLayer, "Pay", Vector2.zero, new Vector2(400f, 90f), 66, 0.5f, font, color, art);
         pay.Show(amount, format);
         foreach (Text text in pay.GetComponentsInChildren<Text>())
             Rim(text, paperColor);
         var fade = pay.gameObject.AddComponent<CanvasGroup>();
         var rect = (RectTransform)pay.transform;
         Rise(0f);
-        DOTween.Sequence().SetTarget(rect).SetUpdate(UpdateType.Late)   // 카메라가 옮겨 간 다음에 자리를 잡는다
+        DOTween.Sequence().SetTarget(rect).SetLink(rect.gameObject).SetUpdate(UpdateType.Late)   // 카메라가 옮겨 간 다음에 자리를 잡는다
                .Append(DOTween.To(Rise, 0f, payRise, paySeconds).SetEase(Ease.OutCubic))
                .Insert(paySeconds * 0.6f, fade.DOFade(0f, paySeconds * 0.4f))
                .OnComplete(() => Destroy(rect.gameObject));

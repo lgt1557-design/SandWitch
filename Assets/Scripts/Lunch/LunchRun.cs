@@ -21,7 +21,7 @@ public class LunchRun : MonoBehaviour
     [SerializeField] private TypingMusic music;
     [SerializeField] private MusicTrack startTrack;
     [Tooltip("문을 연 뒤 첫 손님은 직원이 자리에 설 때까지 기다린다. 직원이 늦어도 이만큼(초) 지나면 온다")]
-    [SerializeField, Min(0f)] private float staffWaitSeconds = 6f;   // TODO(임시)
+    [SerializeField, Min(0f)] private float staffWaitSeconds = 8f;   // TODO(임시)
 
     private float forgiveUntil;   // 이때까지 주문에 없는 키는 떠난 손님의 주문을 치던 것으로 본다
     private int requiredKeys;     // 지금 샌드위치의 주문에 적힌 재료 수와, 그 가운데 맞게 넣은 수(더 넣은 것은 뺀다)

@@ -64,9 +64,9 @@ public class SandwichesView : MonoBehaviour
             else if (guest.IsMade)
             {
                 int hold = IndexOf(waiter.Carried, guest);
-                StaffServer server = System.Array.Find(servers, each => each.Carried == guest);
+                StaffServer server = System.Array.Find(servers, each => each.Holds(guest));
                 if (server != null)
-                    Place(guest, server.Hold, server.Facing, 1f);
+                    Place(guest, server.HoldOf(guest), server.Facing, 1f);
                 else if (hold >= 0)
                     Place(guest, holds[hold % holds.Length].position + player.rotation * holdOffsets[hold % holdOffsets.Length], player.rotation, 1f);
                 else
