@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0950dadd15cc4c1478827e921e355664, type: 3}
+  m_Name: Menu_BanhMi
+  m_EditorClassIdentifier: Assembly-CSharp::SandwichRecipe
+  displayName: BanhMiSandwich
+  bread: {fileID: 11400000, guid: fd69b6d24bc9f46419c1fcea347e723f, type: 2}
+  items:
+  - ingredient: {fileID: 11400000, guid: d317f8fa7f190e042a2f43cb5a8b19d4, type: 2}
+    amount: 3
+  - ingredient: {fileID: 11400000, guid: 335c3e6f9954b0f46b09322a47070b72, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: ae619670ed6cb304aaad4d2d92d453e4, type: 2}
+    amount: 4
+  - ingredient: {fileID: 11400000, guid: 78f4d7dbab1e4ee4894bdc196db148d6, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 87c16d87952d6f84f9ec947cf454e159, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: e878bc73fa267c747af3b765a6efd740, type: 2}
+    amount: 1
+  - ingredient: {fileID: 11400000, guid: 2a5886e210c1b134cb9b3bd653ebbaea, type: 2}
+    amount: 1
+  - ingredient: {fileID: 11400000, guid: 0a0fe30597acef6469629afc85459b90, type: 2}
+    amount: 1
+  price: 16500
+  mainIngredient: {fileID: 11400000, guid: ae619670ed6cb304aaad4d2d92d453e4, type: 2}
