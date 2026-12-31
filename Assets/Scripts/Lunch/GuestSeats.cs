@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// 매장의 손님 자리들. 어디에 있고 몇 개를 쓰는지만 알고, 누가 앉았는지는 손님(LunchGuest.Seat)이 안다.
+// 매장의 손님 자리들. 어디에 있고 몇 개를 쓰는지만 알고, 누가 앉았는지는 손님(LunchGuest.Table)이 안다.
 public class GuestSeats : MonoBehaviour
 {
     [Serializable]
@@ -17,14 +17,21 @@ public class GuestSeats : MonoBehaviour
         public GameObject[] furniture = Array.Empty<GameObject>();
     }
 
+    [Tooltip("테이블마다 바 쪽의 자리. 혼자 온 손님은 여기 앉아 얼굴이 보인다")]
     [SerializeField] private Seat[] seats = Array.Empty<Seat>();
-    [Tooltip("포장 손님이 서는 자리(sit)와 받아 가는 바 위(dish). 앉지 않는다")]
+    [Tooltip("테이블마다 일행이 마주 앉는 문 쪽의 자리. 위와 같은 차례. 비어 있으면 손님은 늘 혼자 온다 (메뉴 Sandwich > 손님 일행과 줄을 씬에 넣기)")]
+    [SerializeField] private Seat[] across = Array.Empty<Seat>();
+    [Tooltip("포장 손님이 줄의 맨 앞에서 서는 자리(sit)와 받아 가는 바 위(dish). 앉지 않는다")]
     [SerializeField] private Seat takeout = new Seat();
+    [Tooltip("그 뒤에 서는 자리들. 앞에서부터. 비어 있으면 한 명만 선다 (메뉴 Sandwich > 손님 일행과 줄을 씬에 넣기)")]
+    [SerializeField] private Seat[] takeoutBehind = Array.Empty<Seat>();
 
-    public int Count { get; private set; }   // 오늘 쓰는 자리의 수. 앞에서부터 쓴다
-    public Seat Of(LunchGuest guest) => guest.IsTakeout ? takeout : seats[guest.Seat];
+    public int Count { get; private set; }   // 오늘 쓰는 테이블의 수. 앞에서부터 쓴다
+    public bool HasPairs => across.Length >= seats.Length && across.Length > 0;   // 마주 앉을 자리가 있다
+    public int LineLength => 1 + takeoutBehind.Length;   // 바 앞에 서는 포장 손님의 수
+    public Seat Of(LunchGuest guest) => guest.IsTakeout ? guest.LinePlace == 0 ? takeout : takeoutBehind[guest.LinePlace - 1] : guest.IsAcross ? across[guest.Table] : seats[guest.Table];
 
-    public Seat At(int number) => seats[number];
+    public Seat At(int table) => seats[table];   // 그 테이블의 바 쪽 자리
 
     // 탁자를 앞에서부터 이만큼만 놓는다. 하루를 시작할 때 LunchRun이 부른다.
     public void SetTables(int tables)

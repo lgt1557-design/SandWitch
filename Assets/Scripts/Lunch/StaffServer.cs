@@ -56,7 +56,7 @@ public class StaffServer : MonoBehaviour
             if (Carried != null)
                 run.Guests.PickUp(Carried, true);
         }
-        Vector3 goal = Carried != null ? SpotOf(seats.Of(Carried)) : Home;
+        Vector3 goal = Carried != null ? SpotOf(seats.At(Carried.Table)) : Home;
         Walk(goal);
         if (Carried == null || Feet != goal)
             return;
@@ -87,7 +87,7 @@ public class StaffServer : MonoBehaviour
 
     private float WayTo(Vector3 spot) => Mathf.Abs(spot.x - Home.x) + Mathf.Abs(spot.z - Home.z);
 
-    // 샌드위치를 놓으러 서는 곳. 손님이 앉고 일어서는 쪽의 맞은편, 옆 탁자와의 사이다. 바 앞에 선 포장 손님은 지나치지 않는다.
+    // 샌드위치를 놓으러 서는 곳. 마주 앉은 두 손님의 것을 같은 곳에서 놓는다. seat는 바 쪽의 자리. 손님이 앉고 일어서는 쪽의 맞은편, 옆 탁자와의 사이다. 바 앞에 선 포장 손님은 지나치지 않는다.
     // 그 사이는 옆자리 손님이 드나드는 곳이라, 두 줄 사이의 통로에서 더 먼 쪽(바 쪽 줄은 바 쪽, 문 쪽 줄은 문 쪽)으로 비켜 선다.
     // 맨 오른쪽 자리는 옆 탁자가 없고 나가는 손님들이 지나는 곳이라, 왼쪽 사이에 선다.
     private Vector3 SpotOf(GuestSeats.Seat seat)

@@ -11,6 +11,8 @@ public class LunchRun : MonoBehaviour
 {
     [SerializeField] private LunchRules rules;
     [SerializeField] private GuestSeats seats;
+    [Tooltip("붐비는 시간인지 알려고 시각만 읽는다. 비어 있으면 늘 한산하다")]
+    [SerializeField] private ShopDay day;
     [SerializeField] private PrepTable prepTable;
     [SerializeField] private MakingLine line;
     [SerializeField] private MakingController controller;
@@ -42,6 +44,7 @@ public class LunchRun : MonoBehaviour
     public bool IsOpen { get; private set; }          // 영업 중. 문을 닫고 마지막 손님이 먹고 나갈 때까지 참
     public float ExtraTip { get; private set; }       // 산 물건이 팁의 최대 비율에 더하는 만큼
     public float ShopTip { get; private set; }        // 그 가운데 가게를 고치고 넓힌 몫
+    public bool IsBusy => day != null && rules.IsBusyAt(day.MinuteOfDay);   // 점심이나 저녁이라 포장 손님이 더 자주 온다
     public float UrgentPatience => rules.UrgentPatience;
 
     public event Action<LunchGuest, int> Paid;   // 샌드위치를 받은 손님이 낸 돈 (팁까지)
@@ -49,7 +52,7 @@ public class LunchRun : MonoBehaviour
 
     private void ResetDay()
     {
-        Guests = new GuestQueue(rules, seats.Count);
+        Guests = new GuestQueue(rules, seats.Count, seats.HasPairs, seats.LineLength);
         Ledger = new LunchLedger();
         forgiveUntil = 0f;
     }
@@ -166,7 +169,7 @@ public class LunchRun : MonoBehaviour
     // 새 주문의 안내나 정산을 읽는다. 그동안 걷지 못하고 시계도 멈춘다.
     public void StopWorking() => IsPreparing = IsEvening = false;
 
-    // takeoutAfter: 만들 주문이 이만큼(초) 없었으면 포장 손님이 온다
+    // takeoutAfter: 만들 주문이 이만큼(초) 없었으면 다음 포장 손님이 바로 온다
     public void OpenShop(float takeoutAfter)
     {
         IsPreparing = false;
@@ -198,7 +201,7 @@ public class LunchRun : MonoBehaviour
             counterFlip.Show(AtCounter ? controller.CurrentZone : stopped);
         if (!IsOpen)
             return;
-        Guests.Tick(Time.deltaTime, AtCounter);
+        Guests.Tick(Time.deltaTime, AtCounter, rules.TakeoutSeconds(IsBusy, HasCook));
         foreach (LunchGuest guest in Guests.Waiting.Where(guest => guest.IsFedUp).ToList())
             Lose(guest);
         if (HasCook && !AtCounter && Time.time - leftAt >= line.Rules.AbandonSeconds)

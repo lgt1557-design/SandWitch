@@ -75,11 +75,18 @@ MonoBehaviour:
   maxTip: 0.5
   firstTables: 2
   maxGuests: 6
+  pairChance: 0.8
   arriveSeconds: 5
   patienceSeconds: 40
   eatSeconds: 30
   urgentPatience: 0.35
   forgiveSeconds: 0.6
+  takeoutSeconds: 12
+  busyTakeoutSeconds: 6
+  aloneTakeoutRate: 2
+  busyTimes:
+  - {x: 690, y: 810}
+  - {x: 1050, y: 1170}
   takeoutAfter: 5
   takeoutRate: 0.5
   pickUpSeconds: 0.8

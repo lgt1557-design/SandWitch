@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 매장에 있는 손님의 머리 위에 뜨는 표시: 기다리는 손님은 남은 인내심, 떠나는 손님은 얼굴. 보여 주기만 한다.
+// 매장에 있는 손님의 머리 위에 뜨는 표시: 주문하고 기다리는 손님은 남은 인내심, 떠나는 손님은 얼굴. 보여 주기만 한다.
 // 샌드위치가 만들어진 손님에게는 구름 말풍선 안에 그 메뉴의 대표 재료(햄 샌드위치면 햄)가 뜨고, 그것을 들고 있으면 말풍선이 통통 튀어 갈 곳을 알려 준다.
 // 포장 손님은 기다리는 동안 봉투 그림이 함께 떠서 앉는 손님과 구별된다.
 // 조리 직원이 만들고 있는 손님은 막대 왼쪽에 그 직원의 얼굴이 붙고, 둘레의 고리가 만든 만큼 차오른다. 다 만들면 얼굴 대신 말풍선이 뜬다. (시안 Docs/UI/조리직원표시_시안.html B)
@@ -50,6 +50,10 @@ public class GuestSignView : MonoBehaviour
     [SerializeField, Min(0f)] private float cookOverlap = 5f;                 // TODO(임시)
     [Tooltip("주문을 맡을 때 한 번 커졌다 돌아오는 시간(초)")]
     [SerializeField, Min(0.01f)] private float cookPopSeconds = 0.25f;        // TODO(임시)
+
+    [Header("마주 앉은 일행")]
+    [Tooltip("화면에 등을 보이고 앉은 손님의 표시는 옆으로 이만큼 옮긴다. 제자리에 두면 맞은편에 앉은 손님의 얼굴을 덮는다")]
+    [SerializeField] private Vector2 acrossAt = new Vector2(115f, -60f);      // TODO(임시): 카메라의 자리로 계산한 값
 
     [Header("비켜나기 (주문서나 조리대에 가려질 때)")]
     [SerializeField] private GuestSignAside aside = new GuestSignAside();
@@ -108,7 +112,7 @@ public class GuestSignView : MonoBehaviour
     {
         Vector2 away = aside.OffsetOf(walker);
         sign.Root.position = SpotOf(walker, at) + away;
-        bool hungry = !walker.IsLeaving && !walker.Guest.IsServed;
+        bool hungry = IsHungry(walker);
         sign.Bar.SetActive(hungry);
         sign.Bubble.gameObject.SetActive(hungry && walker.Guest.IsMade);
         sign.Bag.enabled = hungry && walker.Guest.IsTakeout;
@@ -120,13 +124,16 @@ public class GuestSignView : MonoBehaviour
         RectTransform bubble = sign.Bubble.rectTransform;
         bubble.anchoredPosition = new Vector2(0f, size.y + bubbleSize.y * scale / 2f + up);
         bubble.localScale = Vector3.one * scale;
-        PointTail(sign, walker, away.magnitude > AsideFrom * sign.Root.lossyScale.y);
+        PointTail(sign, walker, IsBeside(walker) || away.magnitude > AsideFrom * sign.Root.lossyScale.y);
         sign.Face.enabled = walker.IsLeaving;
         sign.Face.sprite = walker.IsHappy ? art.FaceHappy : art.FaceHungry;
         float patience = walker.Guest.Patience;
         sign.Fill.rectTransform.sizeDelta = new Vector2(size.x * patience, size.y);
         sign.Fill.color = patience < run.UrgentPatience ? urgentColor : calmColor;
     }
+
+    // 주문하고 아직 받지 못했다. 자리로 걸어가는 동안에는 아무것도 띄우지 않는다
+    private static bool IsHungry(LunchGuestsView.Walker walker) => !walker.IsLeaving && walker.Guest.HasOrdered && !walker.Guest.IsServed;
 
     // 그 손님의 것을 만들고 있는 조리 직원. 없으면 null
     private StaffCook CookOf(LunchGuest guest)
@@ -154,13 +161,18 @@ public class GuestSignView : MonoBehaviour
     private Vector2 SpotOf(LunchGuestsView.Walker walker, Vector2 head)
     {
         float room = (size.y + (walker.Guest.IsMade && !walker.Guest.IsServed ? bubbleSize.y * carriedScale + hop : 0f)) * transform.lossyScale.y;
+        if (IsBeside(walker))
+            head += acrossAt * transform.lossyScale.y;
         return new Vector2(head.x, Mathf.Min(head.y, Screen.height - room));
     }
+
+    // 맞은편에 앉아 있어서 표시를 옆에 둔다. 걸어 다닐 때는 머리 위다
+    private static bool IsBeside(LunchGuestsView.Walker walker) => walker.Guest.IsAcross && walker.IsSitting;
 
     // 표시가 그 자리에서 차지하는 네모(픽셀)
     private Rect BoxOf(LunchGuestsView.Walker walker)
     {
-        bool hungry = !walker.IsLeaving && !walker.Guest.IsServed;
+        bool hungry = IsHungry(walker);
         bool bubble = hungry && walker.Guest.IsMade, takeout = hungry && walker.Guest.IsTakeout;
         float half = bubble ? bubbleSize.x / 2f : hungry ? size.x / 2f + edge : faceSize / 2f;
         float low = hungry ? size.y / 2f + edge : faceSize / 2f;

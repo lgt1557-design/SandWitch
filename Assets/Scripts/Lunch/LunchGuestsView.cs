@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// 매장의 손님들: 문으로 걸어 들어와 테이블에 앉고, 다 먹거나 지치면 일어나 걸어 나간다. 포장 손님은 바 앞에 서 있다가 받아서 들어온 문으로 나간다.
-// 주문과 인내심은 손님이 자리에 닿기를 기다리지 않는다. 정산만 마지막 손님이 문을 나서기를 기다리므로, 매장에 손님이 보이는지를 LunchRun에 알린다.
+// 매장의 손님들: 문으로 걸어 들어와 테이블에 앉고, 다 먹거나 지치면 일어나 걸어 나간다. 포장 손님은 바 앞에 줄을 서서 앞사람이 떠나면 당겨 서고, 받으면 들어온 문으로 나간다.
+// 손님이 다 앉거나 바 앞에 닿으면 손님 줄(GuestQueue)에 알려서 그때 주문이 들어온다. 정산은 마지막 손님이 문을 나서기를 기다리므로, 매장에 손님이 보이는지를 LunchRun에 알린다.
 public class LunchGuestsView : MonoBehaviour
 {
     // 손님의 겉모습 하나
@@ -67,8 +67,13 @@ public class LunchGuestsView : MonoBehaviour
     [SerializeField, Min(0.1f)] private float angrySpeed = 6f;      // TODO(임시)
     [SerializeField, Min(1f)] private float turnSpeed = 600f;       // TODO(임시)
 
+    [Tooltip("함께 들어오는 손님 사이의 거리(m)")]
+    [SerializeField, Min(0.1f)] private float followGap = 1.1f;     // TODO(임시)
+
     [Tooltip("받아서 나가는 포장 손님이 들어오는 포장 손님을 비켜 걷는 만큼(m). 나가는 쪽을 보고 오른쪽(왼쪽 벽)으로 비킨다")]
     [SerializeField, Min(0f)] private float takeoutAside = 0.8f;    // TODO(임시)
+    [Tooltip("나가는 포장 손님이 줄에서 뒤로 물러나 서 있는 사람들을 지나가는 만큼(m). 더 물러나면 바 쪽 탁자에 앉은 손님에게 닿는다")]
+    [SerializeField, Min(0f)] private float lineAside = 0.65f;      // TODO(임시)
     [Tooltip("문을 지날 때 비키는 만큼(m). 문이 좁아서 더 비키면 문틀에 닿는다")]
     [SerializeField, Min(0f)] private float doorAside = 0.35f;      // TODO(임시)
 
@@ -84,15 +89,16 @@ public class LunchGuestsView : MonoBehaviour
 
     private void Update()
     {
-        if (run.IsOpen)
-            foreach (LunchGuest guest in run.Guests.Here)
-                if (Find(guest) == null)
-                    Enter(guest);
+        if (run.IsOpen)   // 함께 온 일행은 안쪽에 앉을 사람이 앞장선다. 앞사람이 앉은 뒤를 지나가지 않게
+            foreach (LunchGuest guest in run.Guests.Here.Where(guest => Find(guest) == null).OrderByDescending(guest => LengthOf(seats.Of(guest))).ToList())
+                Enter(guest);
         for (int i = walkers.Count - 1; i >= 0; i--)
         {
             Walker walker = walkers[i];
-            if (!walker.IsLeaving && (!run.IsOpen || !run.Guests.Here.Contains(walker.Guest)) && (!walker.Guest.IsTakeout || !walker.IsHappy || walker.Standing))   // 받을 것을 두고 돌아서지 않게
+            if (!walker.IsLeaving && (!run.IsOpen || !run.Guests.Here.Contains(walker.Guest)))
                 Leave(walker);
+            if (walker.Guest.IsTakeout && !walker.IsLeaving)
+                MoveUp(walker);
             ShowMood(walker);
             if (Act(walker) || Walk(walker))
                 continue;
@@ -106,11 +112,36 @@ public class LunchGuestsView : MonoBehaviour
 
     public Vector3 HeadOf(LunchGuest guest) => Find(guest)?.Head ?? seats.Of(guest).sit.position;
 
+    // 줄에서 설 자리가 바뀌었으면 거기까지 이어서 걷는다
+    private void MoveUp(Walker walker)
+    {
+        Transform spot = seats.Of(walker.Guest).sit;
+        if (walker.Beside == spot.position)
+            return;
+        walker.Beside = spot.position;
+        walker.Facing = spot.rotation;
+        walker.Path.Enqueue(spot.position);
+        if (walker.Standing)
+            walker.Standing = walker.Walking = false;
+    }
+
+    // 통로에서 자리까지의 길이
+    private static float LengthOf(GuestSeats.Seat seat)
+    {
+        float length = 0f;
+        for (int i = 0; i < seat.way.Length; i++)
+            length += Vector3.Distance(seat.way[i].position, i + 1 < seat.way.Length ? seat.way[i + 1].position : seat.sit.position);
+        return length;
+    }
+
     private void Enter(LunchGuest guest)
     {
+        Vector3 start = Outside(wayIn[0].position);
+        while (walkers.Any(walker => !walker.IsLeaving && Vector3.Distance(walker.Feet, start) < followGap * 0.99f))
+            start += Vector3.back * followGap;   // 함께 온 사람은 뒤에서 따라 걷는다
         Look look = looks.Find(each => each.id == guest.Who.Id) ?? looks[0];
         GuestSeats.Seat seat = seats.Of(guest);
-        GuestFigure figure = Instantiate(look.prefabs[look.Entered % look.prefabs.Length], Outside(wayIn[0].position), wayIn[0].rotation, transform);
+        GuestFigure figure = Instantiate(look.prefabs[look.Entered % look.prefabs.Length], start, wayIn[0].rotation, transform);
         figure.transform.localScale *= look.scale;
         figure.Wear(look.Entered++ / look.prefabs.Length);   // 모델이 한 바퀴 돌 때마다 옷을 바꾼다
         var walker = new Walker
@@ -164,6 +195,7 @@ public class LunchGuestsView : MonoBehaviour
         }
         if (!walker.Seated || walker.IsLeaving)
             return false;
+        run.Guests.Arrive(walker.Guest);   // 앉는 동작까지 끝났다
         if (walker.Guest.IsServed && !walker.Eating)
         {
             walker.Eating = true;
@@ -216,6 +248,7 @@ public class LunchGuestsView : MonoBehaviour
         if (walker.Guest.IsTakeout && !walker.IsLeaving && walker.Path.Count == 0 && !walker.Standing)
         {
             walker.Standing = true;
+            run.Guests.Arrive(walker.Guest);
             walker.Figure.Play(GuestFigure.Idle);
         }
         else if (!walker.Guest.IsTakeout && !walker.IsLeaving && walker.Path.Count == 0 && Quaternion.Angle(walker.Body.rotation, walker.Facing) < 1f)
@@ -239,10 +272,12 @@ public class LunchGuestsView : MonoBehaviour
         Transform[] way = seats.Of(walker.Guest).way;
         if (walker.Guest.IsTakeout)
         {
-            // 들어온 길의 옆으로 나간다. 통로까지는 넓게 비키고, 문에 닿기 전에 문틀에 걸리지 않을 만큼 모인다
+            // 줄에서 한 걸음 물러나 뒤에 선 사람들을 지나고, 들어온 길의 옆으로 나간다. 통로까지는 넓게 비키고, 문에 닿기 전에 문틀에 걸리지 않을 만큼 모인다
             Vector3 corner = way[way.Length - 1].position, aisle = way[0].position, door = wayIn[0].position;
             Vector3 right = Vector3.Cross(Vector3.up, aisle - corner).normalized;
-            walker.Path.Enqueue(corner + right * takeoutAside);
+            Vector3 back = (aisle - corner).normalized * lineAside;
+            walker.Path.Enqueue(walker.Body.position + back);
+            walker.Path.Enqueue(corner + right * takeoutAside + back);
             walker.Path.Enqueue(aisle + right * takeoutAside);
             walker.Path.Enqueue(Vector3.Lerp(wayIn[wayIn.Length - 1].position, door, 0.2f) + right * doorAside);
             walker.Path.Enqueue(door + right * doorAside);
