@@ -18,7 +18,8 @@ public static class GuestScreenSetup
         var hud = Object.FindFirstObjectByType<LunchHudView>(FindObjectsInactive.Include);
         var sounds = Object.FindFirstObjectByType<LunchSounds>();
         var trip = Object.FindFirstObjectByType<VillageTrip>();
-        if (run == null || signs == null || ticket == null || hud == null || sounds == null || trip == null)
+        var door = Object.FindFirstObjectByType<ShopDoorButton>(FindObjectsInactive.Include);
+        if (run == null || signs == null || ticket == null || hud == null || sounds == null || trip == null || door == null)
         {
             Debug.LogError("[손님과 화면] Lunch 씬을 먼저 열어 주세요.");
             return;
@@ -27,6 +28,7 @@ public static class GuestScreenSetup
         AddWrongEnter(run, signs, ticket, hud);
         AddChats(run, signs, hud);
         Link(sounds, ("trip", trip));
+        Link(door, ("art", Read(signs, "art")));
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[손님과 화면] 씬에 넣었습니다. 씬을 저장하세요.");
     }

@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 지금 시각과 가진 돈(오른쪽 위), 돈을 받을 때 손님 위로 떠오르는 "+92", 시급이 나갈 때 직원 위로 떠오르는 "-21". 보여 주기만 한다. (시안 Docs/UI/정산_시안.html)
+// 지금 시각과 가진 돈을 적은 종이(오른쪽 위. 아래쪽에는 ReputationView의 평판 막대가 놓인다), 돈을 받을 때 손님 위로 떠오르는 "+92", 시급이 나갈 때 직원 위로 떠오르는 "-21". 보여 주기만 한다. (시안 Docs/UI/가게화면_새단장_시안.html 2번)
 public class LunchHudView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -15,9 +15,11 @@ public class LunchHudView : MonoBehaviour
     [SerializeField] private RectTransform payLayer;
 
     [Header("모양 (화면 가운데가 0)")]
-    [SerializeField] private Vector2 position = new Vector2(-745f, 455f);     // TODO(임시)
-    [SerializeField] private Vector2 size = new Vector2(330f, 74f);           // TODO(임시)
-    [SerializeField, Min(0f)] private float edge = 6f;                        // TODO(임시)
+    [Tooltip("종이의 자리와 크기. 할 일 쪽지(TodoNoteView)와 너비가 같다")]
+    [SerializeField] private Vector2 cardAt = new Vector2(745f, 443f);        // TODO(임시)
+    [SerializeField] private Vector2 cardSize = new Vector2(394f, 164f);      // TODO(임시)
+    [Tooltip("시각과 돈이 놓이는 높이. 종이의 가운데가 0")]
+    [SerializeField] private float lineAt = 34f;                              // TODO(임시)
     [SerializeField] private Color paperColor = new Color(1f, 0.945f, 0.81f);
     [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color moneyColor = new Color(0.72f, 0.48f, 0.06f);
@@ -46,10 +48,11 @@ public class LunchHudView : MonoBehaviour
 
     private void Awake()
     {
-        box = TempUi.CreateImage(transform, "LunchHud", position, size + Vector2.one * edge * 2f, inkColor).rectTransform;
-        TempUi.CreateImage(box, "Paper", Vector2.zero, size, paperColor);
-        clock = TempUi.CreateText(box, "Clock", new Vector2(-size.x / 4f, 0f), new Vector2(size.x / 2f, size.y), 42, TextAnchor.MiddleCenter, font, inkColor);
-        money = CoinText.Create(box, "Money", new Vector2(size.x / 4f - 8f, 0f), new Vector2(size.x / 2f, size.y), moneyFontSize, 0.5f, font, moneyColor, art);
+        box = art.NewCard(transform, "LunchHud", cardAt, cardSize, Color.white).rectTransform;
+        float left = -cardSize.x / 2f + 26f, clockWidth = 126f, moneyWidth = cardSize.x - clockWidth - 70f;   // 종이의 그늘이 오른쪽에 있다
+        clock = TempUi.CreateText(box, "Clock", new Vector2(left + clockWidth / 2f, lineAt), new Vector2(clockWidth, 60f), 44, TextAnchor.MiddleLeft, font, inkColor);
+        clock.Shrink(20);
+        money = CoinText.Create(box, "Money", new Vector2(left + clockWidth + 8f + moneyWidth / 2f, lineAt), new Vector2(moneyWidth, 60f), moneyFontSize, 1f, font, moneyColor, art);
         notice = TempUi.CreateText(transform, "Notice", new Vector2(0f, 500f), new Vector2(1500f, 60f), 32, TextAnchor.MiddleCenter, font, paperColor);
         Rim(notice, inkColor);
     }

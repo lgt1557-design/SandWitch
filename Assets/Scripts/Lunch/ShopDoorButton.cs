@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 화면 왼쪽 위의 가게 열기/마감 버튼. 마우스로 누르거나 Tab을 누른다. 하루에 한 번 열고, 마감하면 새 손님만 안 온다. (Docs/가게_초안.md 8장)
+// 작은 종이 문패다. 빨강은 급한 손님과 틀림에만 쓴다. (시안 Docs/UI/가게화면_새단장_시안.html 2번)
 // 왼쪽 판(손질대)이 나와 있으면 가리지 않게 그 오른쪽으로 비켜난다. 조리대는 화면 가운데에 나와서 비켜날 필요가 없다.
 public class ShopDoorButton : MonoBehaviour
 {
@@ -10,22 +11,21 @@ public class ShopDoorButton : MonoBehaviour
     [SerializeField] private ShopDay day;
     [SerializeField] private CuttingBoard board;
     [SerializeField] private Font font;
+    [SerializeField] private UiArt art;
 
     [Header("모양 (화면 가운데가 0)")]
-    [SerializeField] private Vector2 position = new Vector2(-790f, 455f);      // TODO(임시)
-    [SerializeField] private Vector2 size = new Vector2(250f, 74f);            // TODO(임시)
-    [SerializeField, Min(0f)] private float edge = 6f;                         // TODO(임시)
-    [SerializeField, Min(1)] private int fontSize = 36;                        // TODO(임시)
+    [SerializeField] private Vector2 signAt = new Vector2(-808f, 478f);        // TODO(임시)
+    [SerializeField] private Vector2 signSize = new Vector2(236f, 74f);        // TODO(임시)
+    [SerializeField, Min(1)] private int letterSize = 32;                      // TODO(임시)
     [Tooltip("왼쪽 판이 나오면 오른쪽으로 비켜나는 거리와 걸리는 시간(초)")]
     [SerializeField, Min(0f)] private float asideDistance = 495f;              // TODO(임시)
     [SerializeField, Min(0.01f)] private float asideSeconds = 0.22f;           // TODO(임시)
     [Tooltip("연 뒤 이만큼은 마감을 듣지 않는다(초). 두 번 누른 손이 열자마자 하루 영업을 끝내지 않게")]
     [SerializeField, Min(0f)] private float closeDelay = 1f;                   // TODO(임시)
-    [SerializeField] private Color openColor = new Color(0.36f, 0.6f, 0.26f);
-    [SerializeField] private Color closeColor = new Color(0.76f, 0.3f, 0.2f);
-    [SerializeField] private Color closingColor = new Color(0.5f, 0.44f, 0.36f);
-    [SerializeField] private Color edgeColor = new Color(0.24f, 0.157f, 0.078f);
-    [SerializeField] private Color textColor = new Color(1f, 0.945f, 0.81f);
+    [Tooltip("글자의 색: 열기, 마감하기, 마감 중")]
+    [SerializeField] private Color openInk = new Color(0.25f, 0.48f, 0.11f);
+    [SerializeField] private Color closeInk = new Color(0.24f, 0.157f, 0.078f);
+    [SerializeField] private Color closingInk = new Color(0.5f, 0.4f, 0.27f);
 
     private RectTransform box;
     private Button button;
@@ -39,11 +39,11 @@ public class ShopDoorButton : MonoBehaviour
 
     private void Awake()
     {
-        box = TempUi.CreateImage(transform, "ShopDoorButton", position, size + Vector2.one * edge * 2f, edgeColor).rectTransform;
-        label = TempUi.CreateButton(box, "Door", Vector2.zero, size, fontSize, Press);
-        label.font = font;
-        label.color = textColor;
-        button = label.GetComponentInParent<Button>();
+        Image sign = art.NewCard(transform, "ShopDoorButton", signAt, signSize, Color.white);
+        box = sign.rectTransform;
+        button = TempUi.MakeButton(sign, Press);
+        label = TempUi.CreateText(box, "Label", new Vector2(-3f, 3f), signSize - new Vector2(34f, 12f), letterSize, TextAnchor.MiddleCenter, font, closeInk);
+        label.Shrink(18);
     }
 
     private void Update()
@@ -71,9 +71,9 @@ public class ShopDoorButton : MonoBehaviour
     {
         box.gameObject.SetActive(run.IsPreparing || run.IsOpen);   // 정산 뒤에는 오늘 다시 열 수 없다
         aside = Mathf.MoveTowards(aside, board.Here != null ? 1f : 0f, Time.deltaTime / asideSeconds);
-        box.anchoredPosition = position + Vector2.right * asideDistance * (1f - (1f - aside) * (1f - aside));
+        box.anchoredPosition = signAt + Vector2.right * asideDistance * (1f - (1f - aside) * (1f - aside));
         button.interactable = CanPress;
-        button.image.color = run.IsPreparing ? openColor : run.IsDoorOpen ? closeColor : closingColor;
+        label.color = run.IsPreparing ? openInk : run.IsDoorOpen ? closeInk : closingInk;
         label.text = GameText.Get(run.IsPreparing ? "shop.door.open" : run.IsDoorOpen ? "shop.door.close" : "shop.door.closing")
                    + (CanPress && HearsTab ? "  <size=22>Tab</size>" : "");
     }

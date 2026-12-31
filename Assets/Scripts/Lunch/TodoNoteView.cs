@@ -15,7 +15,7 @@ public class TodoNoteView : MonoBehaviour
 
     [Header("모양 (화면 가운데가 0)")]
     [Tooltip("쪽지의 위쪽 가운데. 시계와 동전 상자의 바로 아래")]
-    [SerializeField] private Vector2 position = new Vector2(745f, 408f);     // TODO(임시)
+    [SerializeField] private Vector2 topAt = new Vector2(745f, 356f);        // TODO(임시)
     [SerializeField, Min(1f)] private float width = 394f;                    // TODO(임시)
     [Tooltip("종이의 위쪽과 아래쪽 여백. 아래에는 찢긴 자리와 그늘이 있다")]
     [SerializeField] private Vector2 margin = new Vector2(24f, 58f);         // TODO(임시)
@@ -57,7 +57,7 @@ public class TodoNoteView : MonoBehaviour
 
     private void Awake()
     {
-        Image paper = TempUi.CreateImage(transform, "TodoNote", position, new Vector2(width, 0f), Color.white);
+        Image paper = TempUi.CreateImage(transform, "TodoNote", topAt, new Vector2(width, 0f), Color.white);
         UiArt.Slice(paper, art.TornPaper);
         note = paper.rectTransform;
         note.pivot = new Vector2(0.5f, 1f);

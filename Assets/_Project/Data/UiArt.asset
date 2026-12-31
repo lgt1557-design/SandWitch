@@ -35,4 +35,6 @@ MonoBehaviour:
   coinGold: {fileID: 21300000, guid: 2a4687bc7f5911b46bc50e20f17b2a16, type: 3}
   coinSilver: {fileID: 21300000, guid: 9bc493cd3731e9c49b7624c443b349d2, type: 3}
   coinBronze: {fileID: 21300000, guid: 72e30b95d48fd9e428b20e31d05be94e, type: 3}
+  woodBoard: {fileID: 21300000, guid: fe527edb759461154ddd9c5581766c15, type: 3}
+  pin: {fileID: 21300000, guid: f0fd5ed7206b7db3c0e961bc5521c8a7, type: 3}
   star: {fileID: 21300000, guid: debfcf84d97c357449d9e65063461bdd, type: 3}
