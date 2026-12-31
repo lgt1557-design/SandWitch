@@ -1382,14 +1382,17 @@ MonoBehaviour:
   servers:
   - {fileID: 1643309218}
   - {fileID: 1910478924}
+  cooks:
+  - {fileID: 1953756296}
+  - {fileID: 918065686}
   seats: {fileID: 995680609}
   prefab: {fileID: 4608476239063523819, guid: 9ec3e456ac7316c479c43545d6df1aa2, type: 3}
   waterBread: {fileID: 5582798994940958996, guid: 5987dd80d6ca15a4c9d61dffd7aa4a4c, type: 3}
   counterTop: {fileID: 800073825}
   counterSpots:
   - {x: 0, y: 0, z: 0}
-  - {x: 0.83, y: 0, z: 0}
-  - {x: 2.35, y: 0, z: 0}
+  - {x: 0.45, y: 0, z: 0}
+  - {x: 0.9, y: 0, z: 0}
   sandwichHeight: 0.16
   breadHeight: 0.25
   holds:
@@ -1402,6 +1405,8 @@ MonoBehaviour:
   - {x: 0, y: 0.94, z: -0.3}
   player: {fileID: 1891894410}
   follow: 18
+  flySeconds: 0.5
+  flyHeight: 0.8
   leftover: 0.25
 --- !u!1 &106313418
 GameObject:
@@ -7920,6 +7925,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 829906295}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &437992027 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7501159032641147860, guid: d68e09290bd459f98e87b75c5df091ba, type: 3}
+  m_PrefabInstance: {fileID: 286478204}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &438145828
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12210,8 +12220,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 800073824}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -11.95, y: 1.15, z: -16.86}
+  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -11.95, y: 1.15, z: -16.67}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12476,6 +12486,96 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &810206987
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 810206988}
+  - component: {fileID: 810206990}
+  - component: {fileID: 810206989}
+  m_Layer: 0
+  m_Name: CookBoard
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &810206988
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810206987}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.8575, z: 0.73}
+  m_LocalScale: {x: 0.82, y: 0.045, z: 0.36}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 918065685}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &810206989
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810206987}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a080ac4ddea938c46ae92f27aa41ad54, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &810206990
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810206987}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &814358057 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 209314883694422591, guid: fb3e5414839a07444affe625fe317a01, type: 3}
@@ -13144,6 +13244,37 @@ Transform:
   - {fileID: 1161388753}
   m_Father: {fileID: 1355289071}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &856938344
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 856938345}
+  m_Layer: 0
+  m_Name: CookBoardTop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &856938345
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 856938344}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.88, z: 0.73}
+  m_LocalScale: {x: 1.12, y: 1.12, z: 1.12}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1953756295}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &859276828
 GameObject:
   m_ObjectHideFlags: 0
@@ -13621,6 +13752,7 @@ GameObject:
   m_Component:
   - component: {fileID: 918065685}
   - component: {fileID: 918065686}
+  - component: {fileID: 918065687}
   m_Layer: 0
   m_Name: StaffCook_2
   m_TagString: Untagged
@@ -13637,12 +13769,15 @@ Transform:
   m_GameObject: {fileID: 918065684}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
-  m_LocalPosition: {x: -9.6, y: 0.3, z: -16.05}
+  m_LocalPosition: {x: -17.61, y: 0.3, z: -15.43}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 611603238}
   - {fileID: 1638356752}
+  - {fileID: 810206988}
+  - {fileID: 1528473145}
+  - {fileID: 1039540302}
   m_Father: {fileID: 293150800}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &918065686
@@ -13660,7 +13795,13 @@ MonoBehaviour:
   run: {fileID: 1868614933}
   rules: {fileID: 11400000, guid: 8009fb83c22ae7841a1f48e8a30d5722, type: 2}
   body: {fileID: 611603240}
-  stool: {fileID: 1638356753}
+  board: {fileID: 1039540302}
+  gear:
+  - {fileID: 1638356753}
+  - {fileID: 810206987}
+  - {fileID: 1528473144}
+  putAway:
+  - {fileID: 437992027}
   startSeconds: 0.6
   blendSeconds: 0.15
   colors:
@@ -13677,6 +13818,21 @@ MonoBehaviour:
     - materials:
       - {fileID: 2100000, guid: 4d2e6eea6e4233140967f205e32a4ced, type: 2}
       - {fileID: 2100000, guid: f43a611f48119e747a422bc780cc1abe, type: 2}
+--- !u!114 &918065687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918065684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c1d5a9e42b84f36a0e3c8d95b6f2147, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StaffStackView
+  cook: {fileID: 918065686}
+  look: {fileID: 11400000, guid: 1e9ed624341dcd944b665510fd208d96, type: 2}
+  recipe: {fileID: 11400000, guid: 1e06657d2a7a25d41be1ccf11162b698, type: 2}
 --- !u!1 &922628056
 GameObject:
   m_ObjectHideFlags: 0
@@ -14707,6 +14863,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1778365877}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1039540301
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1039540302}
+  m_Layer: 0
+  m_Name: CookBoardTop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1039540302
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1039540301}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.88, z: 0.73}
+  m_LocalScale: {x: 1.12, y: 1.12, z: 1.12}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 918065685}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1045651765
 GameObject:
   m_ObjectHideFlags: 0
@@ -15086,6 +15273,96 @@ Transform:
   - {fileID: 621515337}
   m_Father: {fileID: 1691834727}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1072393487
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1072393488}
+  - component: {fileID: 1072393490}
+  - component: {fileID: 1072393489}
+  m_Layer: 0
+  m_Name: CookBoard
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1072393488
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072393487}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.8575, z: 0.73}
+  m_LocalScale: {x: 0.82, y: 0.045, z: 0.36}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1953756295}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1072393489
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072393487}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a080ac4ddea938c46ae92f27aa41ad54, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1072393490
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072393487}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1073354204
 GameObject:
   m_ObjectHideFlags: 0
@@ -18562,7 +18839,7 @@ Transform:
   m_GameObject: {fileID: 1291389383}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -10.3, y: 1.14, z: -16.8}
+  m_LocalPosition: {x: -9.5, y: 1.14, z: -16.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -21692,6 +21969,96 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.6, y: 1, z: 1.26}
   m_Center: {x: -0.26, y: 0.5, z: 0}
+--- !u!1 &1528473144
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1528473145}
+  - component: {fileID: 1528473147}
+  - component: {fileID: 1528473146}
+  m_Layer: 0
+  m_Name: CookBlock
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1528473145
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1528473144}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.02, y: 0.6185, z: 0.7425}
+  m_LocalScale: {x: 1.02, y: 0.437, z: 0.945}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 918065685}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1528473146
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1528473144}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 57ea370c98a199b4db339047a25b60bb, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1528473147
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1528473144}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1531436554
 GameObject:
   m_ObjectHideFlags: 0
@@ -27265,6 +27632,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1953756295}
   - component: {fileID: 1953756296}
+  - component: {fileID: 1953756297}
   m_Layer: 0
   m_Name: StaffCook
   m_TagString: Untagged
@@ -27281,12 +27649,14 @@ Transform:
   m_GameObject: {fileID: 1953756294}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
-  m_LocalPosition: {x: -11, y: 0.3, z: -16.05}
+  m_LocalPosition: {x: -10.15, y: 0.3, z: -16.05}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 65891963}
   - {fileID: 504696496}
+  - {fileID: 1072393488}
+  - {fileID: 856938345}
   m_Father: {fileID: 293150800}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1953756296
@@ -27304,7 +27674,11 @@ MonoBehaviour:
   run: {fileID: 1868614933}
   rules: {fileID: 11400000, guid: 8009fb83c22ae7841a1f48e8a30d5722, type: 2}
   body: {fileID: 65891965}
-  stool: {fileID: 504696497}
+  board: {fileID: 856938345}
+  gear:
+  - {fileID: 504696497}
+  - {fileID: 1072393487}
+  putAway: []
   startSeconds: 0
   blendSeconds: 0.15
   colors:
@@ -27321,6 +27695,21 @@ MonoBehaviour:
     - materials:
       - {fileID: 2100000, guid: 4d2e6eea6e4233140967f205e32a4ced, type: 2}
       - {fileID: 2100000, guid: f43a611f48119e747a422bc780cc1abe, type: 2}
+--- !u!114 &1953756297
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1953756294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c1d5a9e42b84f36a0e3c8d95b6f2147, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StaffStackView
+  cook: {fileID: 1953756296}
+  look: {fileID: 11400000, guid: 1e9ed624341dcd944b665510fd208d96, type: 2}
+  recipe: {fileID: 11400000, guid: 1e06657d2a7a25d41be1ccf11162b698, type: 2}
 --- !u!1 &1957986501
 GameObject:
   m_ObjectHideFlags: 0
