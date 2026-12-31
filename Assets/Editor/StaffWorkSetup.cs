@@ -12,7 +12,7 @@ public static class StaffWorkSetup
     private const string UndoName = "직원의 새 일";
     private const float Middle = -14f;   // 이보다 오른쪽 자리의 직원은 오른쪽 문으로, 왼쪽 자리는 왼쪽 문으로 드나든다(x)
 
-    // 바의 양 끝을 돌아가는 곳. 바는 x -18.2에서 -9.2까지고, 매장의 벽은 가장 큰 가게에서 x -20.3과 -7.7이다
+    // 바의 양 끝을 돌아가는 곳. 바는 x -18.2에서 -9.2까지고, 벽의 안쪽은 넓히기 전의 가게에서 x -20.3과 -7.7이다(가장 넓은 가게는 더 멀다)
     private static readonly Vector3 RightHall = new Vector3(-8.5f, 0.05f, -18.2f), RightBar = new Vector3(-8.5f, 0.05f, -15.7f);      // TODO(임시)
     private static readonly Vector3 LeftHall = new Vector3(-19.25f, 0.05f, -18.2f), LeftBar = new Vector3(-19.25f, 0.05f, -15.43f);   // TODO(임시)
     private const float NextStaff = 0.5f;   // 같은 문으로 들어오는 다음 직원까지(초). TODO(임시)
