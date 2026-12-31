@@ -287,7 +287,7 @@ public class PlaytestGuideView : MonoBehaviour
         PointAtGauge(0, OnGauge(gauge, 0.92f), GameText.Get("guide.gauge.fill"), GameText.Get("guide.gauge.fill_detail"));
         PointAtGauge(1, OnGauge(gauge, 0.37f), GameText.Get("guide.gauge.drop"), GameText.Get("guide.gauge.drop_detail"));
         Rect time = ToLocal(witch.TimeLabel);
-        int seconds = Mathf.RoundToInt(run.Rules.Witch.TimeLimit);
+        int seconds = Mathf.RoundToInt(run.WitchNumbers.TimeLimit);
         PointAtGauge(2, new Vector2(time.xMax + 6f, time.center.y),
                      seconds % 60 == 0 ? GameText.Get("guide.gauge.minutes", seconds / 60) : GameText.Get("guide.gauge.seconds", seconds), "");
         ShowKey("Enter", "key.start", BottomRowY);

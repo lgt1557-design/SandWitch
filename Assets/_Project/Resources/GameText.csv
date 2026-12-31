@@ -474,7 +474,7 @@ shop.short,{0} 더 모으면 살 수 있어요,{0} more to go
 shop.bought,샀어요! 내일부터 써요,Yours! Ready tomorrow
 shop.using,가게에서 쓰고 있어요,In use at your shop
 shop.one_a_day,목수는 하루에 하나만 만들어요,The carpenter does one job a day
-shop.carpenter.title,목수,Carpenter
+shop.carpenter.title,목수 토비,Toby the Carpenter
 shop.carpenter.subtitle,가구와 가게 공사,Furniture and building work
 shop.item.table_3.name,세 번째 탁자,Third table
 shop.item.table_3.text,손님이 한 명 더 앉아요,Seats one more guest
@@ -584,3 +584,28 @@ shop.staff.name.cook.4,연두,Fern
 shop.staff.name.cook.5,묵이,Mooki
 shop.staff.name.cook.6,구름,Cloud
 shop.staff.name.cook.7,조약,Pebble
+castle.servant.look,<b>E</b>를 눌러 초대장 보기,Press <b>E</b> to see the letter
+castle.invite.title,성에서 온 초대장,A letter from the castle
+castle.invite.from,구스토 영주님의 하인 프레스토,"Presto, Lord Gusto's servant"
+castle.invite.ask,영주님이 배고프세요.\n내일 성으로 와 주세요!,The lord is hungry.\nPlease come to the castle tomorrow!
+castle.invite.closed,내일은 가게를 쉬어요,Your shop stays closed tomorrow
+castle.invite.once,한 번 지면 바로 돌아와요,Lose once and you come straight home
+castle.invite.prize,배불리 먹이면 {0}쯤 받아요,Fill him up to earn about {0}
+castle.invite.yes,갈래요,I'll go
+castle.invite.no,다음에 갈래요,Maybe later
+castle.invite.keys,<b>방향키</b> 고르기   <b>Space</b> 정하기   <b>Esc</b> 다음에 갈래요,<b>Arrows</b> choose   <b>Space</b> pick   <b>Esc</b> maybe later
+castle.invite.accepted,내일 아침에 마차가 와요!,The carriage comes in the morning!
+castle.invite.refused,하인이 돌아갔어요,The servant went home
+castle.receipt.won,영주님이 배불러요!,The lord is full!
+castle.receipt.lost,성에서 쫓겨났어요,Kicked out of the castle
+castle.receipt.fed,먹인 샌드위치,Sandwiches fed
+castle.receipt.count,{0}개,{0}
+castle.receipt.reward,영주님의 보수,The lord's reward
+castle.receipt.tip,수고비,For your trouble
+castle.receipt.next,<b>Enter</b> 계속,<b>Enter</b> Go on
+castle.result.turtle,<color=#3f7a1c>거북이가 이겼어요! 영주님이 푹 잠들었어요!</color>,<color=#3f7a1c>The turtle wins! The lord is fast asleep!</color>
+castle.result.hare,<color=#b03a2e>토끼가 경주에서 이겼어요...</color>,<color=#b03a2e>The hare won the race...</color>
+castle.result.full,<color=#3f7a1c>영주님이 배불러요!</color>,<color=#3f7a1c>The lord is full!</color>
+castle.result.starved,<color=#b03a2e>영주님이 너무 배고파요...</color>,<color=#b03a2e>The lord is starving...</color>
+castle.result.time,<color=#b03a2e>시간 끝! 영주님이 아직 배고파요...</color>,<color=#b03a2e>Time's up! The lord is still hungry...</color>
+castle.quit,지금 끄면 성으로 떠나기 전 아침으로 돌아가요,"If you quit now, you go back to the morning before the trip"

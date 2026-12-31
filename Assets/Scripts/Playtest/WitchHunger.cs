@@ -44,6 +44,14 @@ public class WitchHungerNumbers
     public float[] DigestSteps => digestSteps;
     public IReadOnlyList<float> DigestPerSecond => digestPerSecond;
 
+    // 제한 시간만 다른 사본. 원래 것은 그대로다 (영주의 성)
+    public WitchHungerNumbers WithTimeLimit(float seconds)
+    {
+        var copy = (WitchHungerNumbers)MemberwiseClone();
+        copy.timeLimit = seconds;
+        return copy;
+    }
+
     public int StepOf(float fullness)
     {
         int step = 0;

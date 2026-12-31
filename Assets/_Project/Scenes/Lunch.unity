@@ -2668,6 +2668,7 @@ MonoBehaviour:
   cooks:
   - {fileID: 1953756296}
   - {fileID: 918065686}
+  servant: {fileID: 1128000658}
   shape: {fileID: 21300000, guid: 28d2ec7d717038046aaeb90a161ebc4f, type: 3}
   color: {r: 0.1, g: 0.05, b: 0.03, a: 0.75}
   size: {x: 1.6, y: 1.3}
@@ -5023,6 +5024,8 @@ RectTransform:
   - {fileID: 1081002042}
   - {fileID: 1521673246}
   - {fileID: 139483322}
+  - {fileID: 795016019}
+  - {fileID: 2063201039}
   - {fileID: 192582627}
   - {fileID: 1695437893}
   - {fileID: 1287231385}
@@ -6165,6 +6168,7 @@ Transform:
   - {fileID: 1953756295}
   - {fileID: 918065685}
   - {fileID: 562377225}
+  - {fileID: 1128000657}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &312630356
@@ -12213,6 +12217,79 @@ CapsuleCollider:
   m_Height: 5
   m_Direction: 1
   m_Center: {x: 0, y: 1, z: 0}
+--- !u!1001 &779555846
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1128000657}
+    m_Modifications:
+    - target: {fileID: 4688626691218741628, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+      propertyPath: m_Name
+      value: Guest_OldMan
+      objectReference: {fileID: 0}
+    - target: {fileID: 5357745952980616134, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5357745952980616134, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5357745952980616134, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5357745952980616134, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5357745952980616134, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5357745952980616134, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5357745952980616134, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5357745952980616134, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5357745952980616134, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5357745952980616134, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+--- !u!4 &779555847 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5357745952980616134, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+  m_PrefabInstance: {fileID: 779555846}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &779555848 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 38465627580598303, guid: f6d9a0cf43e68344eb745efff56a072f, type: 3}
+  m_PrefabInstance: {fileID: 779555846}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79cfc78243d622f4692036567b5750fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestFigure
 --- !u!1 &780231560
 GameObject:
   m_ObjectHideFlags: 0
@@ -12395,6 +12472,75 @@ Transform:
   - {fileID: 893591450}
   m_Father: {fileID: 116838362}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &795016018
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 795016019}
+  - component: {fileID: 795016020}
+  m_Layer: 0
+  m_Name: CastleInviteView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &795016019
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 795016018}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &795016020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 795016018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0d7c5af63c64bf9bede81737f5c5592, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CastleInviteView
+  servant: {fileID: 1128000658}
+  day: {fileID: 1868614934}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
+  castlePicture: {fileID: 21300000, guid: 9e968c895c8371884f3058454afefa88, type: 3}
+  housePicture: {fileID: 21300000, guid: 6a0435d449e2a894c9d6ed20cb41114b, type: 3}
+  paperPosition: {x: 0, y: -5}
+  paperSize: {x: 920, y: 850}
+  comeSeconds: 0.3
+  buttonSize: {x: 320, y: 92}
+  shadeColor: {r: 0.12, g: 0.07, b: 0.03, a: 0.5}
+  inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
+  dimColor: {r: 0.5, g: 0.4, b: 0.27, a: 1}
+  paperColor: {r: 1, g: 0.945, b: 0.81, a: 1}
+  pickedColor: {r: 0.784, g: 0.282, b: 0.184, a: 1}
+  pickedTextColor: {r: 1, g: 0.973, b: 0.902, a: 1}
+  pickedEdgeColor: {r: 1, g: 0.835, b: 0.4, a: 1}
+  notePosition: {x: 40, y: 458}
+  noteSize: {x: 384, y: 96}
+  noteSeconds: 0.35
+  noteStaySeconds: 3
 --- !u!1 &799003874
 GameObject:
   m_ObjectHideFlags: 0
@@ -16668,6 +16814,57 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8232514069862048719, guid: c4630d0484ccc714085ecf4a3caa64f5, type: 3}
   m_PrefabInstance: {fileID: 1127917978}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1128000656
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1128000657}
+  - component: {fileID: 1128000658}
+  m_Layer: 0
+  m_Name: CastleServant
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1128000657
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1128000656}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.9659258, z: -0, w: 0.25881907}
+  m_LocalPosition: {x: -19.2, y: 0.05, z: -19.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 779555847}
+  m_Father: {fileID: 293150800}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1128000658
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1128000656}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c967acbcbd1f478498dc893869a3ce97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CastleServant
+  run: {fileID: 1868614933}
+  day: {fileID: 1868614934}
+  player: {fileID: 1891894412}
+  trip: {fileID: 1073354205}
+  body: {fileID: 779555848}
+  radius: 1.7
 --- !u!1 &1137561718
 GameObject:
   m_ObjectHideFlags: 0
@@ -24754,6 +24951,7 @@ MonoBehaviour:
   - {fileID: 185342837}
   hiringPanel: {fileID: 1521673245}
   waiter: {fileID: 1825104980}
+  servant: {fileID: 1128000658}
   areas: {fileID: 123578154}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   hintHeight: 3.1
@@ -27092,12 +27290,9 @@ MonoBehaviour:
   cooks:
   - {fileID: 1953756296}
   - {fileID: 918065686}
-  castlePay:
-    perSandwich: 100
-    winBonus: 2000
-    consolation: 500
-  castleReturnMinute: 1080
+  castle: {fileID: 11400000, guid: 49cc2ca327754de3b0376d8eff913b03, type: 2}
   castleScene: PlaytestMaking
+  castleReceiptSeconds: 1.4
   guideSeconds: 0.8
 --- !u!1 &1869260456
 GameObject:
@@ -29671,6 +29866,70 @@ Transform:
   m_Children: []
   m_Father: {fileID: 84125380}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2063201038
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2063201039}
+  - component: {fileID: 2063201040}
+  m_Layer: 0
+  m_Name: CastleReceiptView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2063201039
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2063201038}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2063201040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2063201038}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6968c49bf77945b086bb9e5263a616f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CastleReceiptView
+  day: {fileID: 1868614934}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
+  castlePicture: {fileID: 21300000, guid: 9e968c895c8371884f3058454afefa88, type: 3}
+  paperPosition: {x: 0, y: 10}
+  paperSize: {x: 780, y: 760}
+  lineWidth: 620
+  shadeColor: {r: 0.12, g: 0.07, b: 0.03, a: 0.5}
+  inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
+  dimColor: {r: 0.5, g: 0.4, b: 0.27, a: 1}
+  payColor: {r: 0.72, g: 0.48, b: 0.06, a: 1}
+  lossColor: {r: 0.76, g: 0.23, b: 0.13, a: 1}
+  sealColor: {r: 0.784, g: 0.282, b: 0.184, a: 1}
+  waitSeconds: 0.3
+  countSeconds: 0.5
+  sealSeconds: 0.45
 --- !u!1 &2064240380
 GameObject:
   m_ObjectHideFlags: 0
