@@ -6,6 +6,7 @@ using UnityEngine.UI;
 // 매장에 있는 손님의 머리 위에 뜨는 표시: 기다리는 손님은 남은 인내심, 떠나는 손님은 얼굴. 보여 주기만 한다.
 // 샌드위치가 만들어진 손님에게는 구름 말풍선 안에 그 메뉴의 대표 재료(햄 샌드위치면 햄)가 뜨고, 그것을 들고 있으면 말풍선이 통통 튀어 갈 곳을 알려 준다.
 // 포장 손님은 기다리는 동안 봉투 그림이 함께 떠서 앉는 손님과 구별된다.
+// 조리 직원이 만들고 있는 손님은 막대 왼쪽에 그 직원의 얼굴이 붙고, 둘레의 고리가 만든 만큼 차오른다. 다 만들면 얼굴 대신 말풍선이 뜬다. (시안 Docs/UI/조리직원표시_시안.html B)
 // 재료가 없어서 물과 빵을 받는 손님에게는 물과 빵이 뜬다. 스페셜처럼 메뉴가 없는 주문은 샌드위치 그림이다.
 // 가운데에 나온 주문서나 조리대에 가려지는 표시는 빈 곳으로 비켜 나온다. 어디로 비킬지는 GuestSignAside가 정하고, 여기는 옮기고 말풍선의 꼬리를 그 손님 쪽으로 돌린다.
 public class GuestSignView : MonoBehaviour
@@ -22,6 +23,10 @@ public class GuestSignView : MonoBehaviour
     [SerializeField] private Sprite sandwich;     // TODO(임시)
     [SerializeField] private Sprite waterBread;   // TODO(임시)
     [SerializeField] private Sprite bag;          // TODO(임시): 포장 손님
+    [Tooltip("조리 직원들. 비어 있으면 얼굴이 뜨지 않는다")]
+    [SerializeField] private StaffCook[] cooks = new StaffCook[0];
+    [Tooltip("조리 직원의 얼굴. 등딱지의 색 번호 차례")]
+    [SerializeField] private Sprite[] cookFaces = new Sprite[0];
 
     [Header("모양")]
     [SerializeField] private Vector2 size = new Vector2(84f, 12f);            // TODO(임시)
@@ -36,6 +41,16 @@ public class GuestSignView : MonoBehaviour
     [SerializeField, Min(0f)] private float hop = 16f;                        // TODO(임시)
     [SerializeField, Min(0f)] private float hopsPerSecond = 2f;               // TODO(임시)
     [SerializeField, Min(1f)] private float carriedScale = 1.5f;              // TODO(임시)
+    [Header("만들고 있는 조리 직원")]
+    [Tooltip("얼굴 동그라미의 전체 크기, 고리 안쪽의 크기, 얼굴 그림의 크기")]
+    [SerializeField, Min(1f)] private float cookSize = 54f;                   // TODO(임시)
+    [SerializeField, Min(1f)] private float cookInside = 33f;                 // TODO(임시)
+    [SerializeField, Min(1f)] private float cookFaceSize = 30f;               // TODO(임시)
+    [Tooltip("막대의 왼쪽 끝을 이만큼 덮어 붙은 것처럼 보이게 한다")]
+    [SerializeField, Min(0f)] private float cookOverlap = 5f;                 // TODO(임시)
+    [Tooltip("주문을 맡을 때 한 번 커졌다 돌아오는 시간(초)")]
+    [SerializeField, Min(0.01f)] private float cookPopSeconds = 0.25f;        // TODO(임시)
+
     [Header("비켜나기 (주문서나 조리대에 가려질 때)")]
     [SerializeField] private GuestSignAside aside = new GuestSignAside();
     [Tooltip("꼬리의 동그라미들. 말풍선에서 손님 쪽으로 차례로")]
@@ -50,6 +65,9 @@ public class GuestSignView : MonoBehaviour
     [SerializeField] private Color emptyColor = new Color(0.55f, 0.47f, 0.36f);
     [SerializeField] private Color calmColor = new Color(0.42f, 0.68f, 0.3f);
     [SerializeField] private Color urgentColor = new Color(0.84f, 0.16f, 0.1f);
+    [SerializeField] private Color cookColor = new Color(0.29f, 0.525f, 0.769f);        // 채용창의 조리 핀과 같은 파랑
+    [SerializeField] private Color cookEmptyColor = new Color(0.85f, 0.765f, 0.604f);
+    [SerializeField] private Color cookPaperColor = new Color(1f, 0.965f, 0.875f);
 
     private class Sign
     {
@@ -60,6 +78,9 @@ public class GuestSignView : MonoBehaviour
         public Image Bubble;        // 그림이 든 구름 말풍선
         public Image Picture;
         public Image Bag;
+        public RectTransform Cook;  // 만들고 있는 조리 직원의 얼굴과 고리
+        public Image CookRing;
+        public Image CookFace;
         public Image[] Tail;        // 비켜난 말풍선에서 손님 쪽으로 가는 작은 동그라미
     }
 
@@ -91,6 +112,7 @@ public class GuestSignView : MonoBehaviour
         sign.Bar.SetActive(hungry);
         sign.Bubble.gameObject.SetActive(hungry && walker.Guest.IsMade);
         sign.Bag.enabled = hungry && walker.Guest.IsTakeout;
+        ShowCook(sign, hungry ? CookOf(walker.Guest) : null);
         sign.Picture.sprite = PictureOf(walker.Guest);
         bool carried = waiter.Carried.Contains(walker.Guest);
         float up = carried ? Mathf.Abs(Mathf.Sin(Time.time * Mathf.PI * hopsPerSecond)) * hop : 0f;
@@ -104,6 +126,28 @@ public class GuestSignView : MonoBehaviour
         float patience = walker.Guest.Patience;
         sign.Fill.rectTransform.sizeDelta = new Vector2(size.x * patience, size.y);
         sign.Fill.color = patience < run.UrgentPatience ? urgentColor : calmColor;
+    }
+
+    // 그 손님의 것을 만들고 있는 조리 직원. 없으면 null
+    private StaffCook CookOf(LunchGuest guest)
+    {
+        foreach (StaffCook cook in cooks)
+            if (cook.Making == guest)
+                return cook;
+        return null;
+    }
+
+    private void ShowCook(Sign sign, StaffCook cook)
+    {
+        sign.Cook.gameObject.SetActive(cook != null);
+        if (cook == null)
+            return;
+        sign.CookRing.fillAmount = cook.Progress;
+        sign.CookFace.enabled = cookFaces.Length > 0;
+        if (cookFaces.Length > 0)
+            sign.CookFace.sprite = cookFaces[cook.Worker.Color % cookFaces.Length];
+        float pop = Mathf.Clamp01(cook.MakingFor / cookPopSeconds);
+        sign.Cook.localScale = Vector3.one * (Mathf.Lerp(0.3f, 1f, pop) + 0.25f * Mathf.Sin(pop * Mathf.PI));
     }
 
     // 비켜나지 않았을 때 표시의 자리(픽셀). 뒷줄 손님의 표시도 화면 위로 넘어가지 않게, 말풍선이 뜰 때만 그만큼 더 내린다
@@ -121,8 +165,15 @@ public class GuestSignView : MonoBehaviour
         float half = bubble ? bubbleSize.x / 2f : hungry ? size.x / 2f + edge : faceSize / 2f;
         float low = hungry ? size.y / 2f + edge : faceSize / 2f;
         float high = bubble ? size.y + bubbleSize.y : takeout ? size.y + bagSize : low;
+        float left = half;
+        if (hungry && !bubble && CookOf(walker.Guest) != null)
+        {
+            left += cookSize - cookOverlap;
+            low = Mathf.Max(low, cookSize / 2f);
+            high = Mathf.Max(high, cookSize / 2f);
+        }
         float scale = transform.lossyScale.y;
-        return Rect.MinMaxRect(-half * scale, -low * scale, half * scale, high * scale);
+        return Rect.MinMaxRect(-left * scale, -low * scale, half * scale, high * scale);
     }
 
     // 비켜난 말풍선은 아래의 작은 구름 대신 손님의 얼굴 쪽으로 동그라미를 잇는다
@@ -182,6 +233,17 @@ public class GuestSignView : MonoBehaviour
         sign.Fill.rectTransform.pivot = new Vector2(0f, 0.5f);
         sign.Face = UiArt.NewPicture(sign.Root, "Face", Vector2.zero, Vector2.one * faceSize, art.FaceHappy);
         sign.Bag = UiArt.NewPicture(sign.Root, "Bag", new Vector2(0f, size.y + bagSize / 2f), Vector2.one * bagSize, bag);
+        Image cook = NewRound(sign.Root, "Cook", cookSize, edgeColor);
+        sign.Cook = cook.rectTransform;
+        sign.Cook.anchoredPosition = new Vector2(cookOverlap - size.x / 2f - edge - cookSize / 2f, 0f);
+        NewRound(cook.transform, "RingEmpty", cookSize - edge * 2f, cookEmptyColor);
+        sign.CookRing = NewRound(cook.transform, "Ring", cookSize - edge * 2f, cookColor);
+        sign.CookRing.type = Image.Type.Filled;
+        sign.CookRing.fillMethod = Image.FillMethod.Radial360;
+        sign.CookRing.fillOrigin = (int)Image.Origin360.Top;
+        NewRound(cook.transform, "Paper", cookInside, cookPaperColor);
+        sign.CookFace = UiArt.NewPicture(cook.transform, "Face", Vector2.zero, Vector2.one * cookFaceSize, null);
+        sign.CookFace.preserveAspect = true;
         Image bubble = UiArt.NewPicture(sign.Root, "Bubble", Vector2.zero, bubbleSize, art.CloudBubble);
         sign.Picture = UiArt.NewPicture(bubble.transform, "Picture", pictureAt, pictureSize, sandwich);
         sign.Picture.preserveAspect = true;
@@ -194,10 +256,16 @@ public class GuestSignView : MonoBehaviour
 
         Image NewDot(float round)
         {
-            Image dot = UiArt.NewPicture(sign.Root, "Tail", Vector2.zero, Vector2.one * round, TempUi.Circle);
-            dot.color = edgeColor;
-            UiArt.NewPicture(dot.transform, "Inside", Vector2.zero, Vector2.one * Mathf.Max(0f, round - edge * 2f), TempUi.Circle).color = tailColor;
+            Image dot = NewRound(sign.Root, "Tail", round, edgeColor);
+            NewRound(dot.transform, "Inside", Mathf.Max(0f, round - edge * 2f), tailColor);
             return dot;
         }
+    }
+
+    private static Image NewRound(Transform parent, string name, float round, Color color)
+    {
+        Image image = UiArt.NewPicture(parent, name, Vector2.zero, Vector2.one * round, TempUi.Circle);
+        image.color = color;
+        return image;
     }
 }
