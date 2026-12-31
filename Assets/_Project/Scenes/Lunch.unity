@@ -21456,7 +21456,7 @@ MonoBehaviour:
   extraColor: {r: 0.25, g: 0.48, b: 0.11, a: 1}
   stripPerRow: 5
   arrowSize: 22
-  twoColumnsFrom: 99
+  twoColumnsFrom: 6
   columnGap: 28
   pictureStep: 24
   pictureLineColor: {r: 0.69, g: 0.54, b: 0.31, a: 1}
@@ -21465,9 +21465,8 @@ MonoBehaviour:
   pileFrom: 6
   paperWidth: 460
   topMargin: 12
-  leftX: -226
-  rightLimit: 222
-  fitInto: {x: 446, y: 414}
+  leftX: -242
+  rightLimit: 242
   iconSize: 56
   nameWidth: 150
   titleSize: 38
