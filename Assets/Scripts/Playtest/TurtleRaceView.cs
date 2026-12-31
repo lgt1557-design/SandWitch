@@ -133,7 +133,7 @@ public class TurtleRaceView : MonoBehaviour
         turtleDrool = NewDrool();
 
         caption = NewText("Caption", transform, new Vector2(0f, -350f), 44);
-        herbs = new HerbCard(transform, font, art, herbPictures);
+        herbs = new HerbCard(transform, font, art, herbPictures, run);
         witchBubble = new WakeBubble(transform, "WitchBubble", font, witchBubbleRadius);
         hareBubble = new WakeBubble(transform, "HareBubble", font, animalBubbleRadius);
         turtleBubble = new WakeBubble(transform, "TurtleBubble", font, animalBubbleRadius);

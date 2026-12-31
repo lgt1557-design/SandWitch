@@ -283,9 +283,9 @@ public class PlaytestGuideView : MonoBehaviour
     {
         holes.Add(witchArea);
         Rect gauge = ToLocal(witch.Gauge);
-        SetTitle(GameText.Get("guide.gauge.title"), new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f), new Vector2(0f, 0.5f));
+        SetTitle(run.TextOf("guide.gauge.title"), new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f), new Vector2(0f, 0.5f));
         PointAtGauge(0, OnGauge(gauge, 0.92f), GameText.Get("guide.gauge.fill"), GameText.Get("guide.gauge.fill_detail"));
-        PointAtGauge(1, OnGauge(gauge, 0.37f), GameText.Get("guide.gauge.drop"), GameText.Get("guide.gauge.drop_detail"));
+        PointAtGauge(1, OnGauge(gauge, 0.37f), run.TextOf("guide.gauge.drop"), GameText.Get("guide.gauge.drop_detail"));
         Rect time = ToLocal(witch.TimeLabel);
         int seconds = Mathf.RoundToInt(run.WitchNumbers.TimeLimit);
         PointAtGauge(2, new Vector2(time.xMax + 6f, time.center.y),
@@ -301,7 +301,7 @@ public class PlaytestGuideView : MonoBehaviour
         var titleAt = new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f);
         SetTitle(GameText.Get("guide.penalty.title"), titleAt, new Vector2(0f, 0.5f));
         ShowTitleKey("Backspace", Time.time - witch.LessonPressTime < KeyPressSeconds);
-        PointAtGauge(0, OnGauge(gauge, 0.78f), GameText.Get("guide.penalty.text"), GameText.Get("guide.penalty.detail", run.Round.BackspacePenalty));
+        PointAtGauge(0, OnGauge(gauge, 0.78f), run.TextOf("guide.penalty.text"), GameText.Get("guide.penalty.detail", run.Round.BackspacePenalty));
         SetNote(NextNote(), GameText.Get("guide.penalty.wrong"), GameText.Get("guide.penalty.wrong_detail"), GaugeNoteAt(1), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
         ShowKey("Enter", "key.start", BottomRowY);
     }
@@ -330,7 +330,7 @@ public class PlaytestGuideView : MonoBehaviour
         Rect pond = PondArea();
         holes.Add(pond);
         SetTitle(GameText.Get("guide.race.title"), new Vector2(pond.center.x, pond.yMax + 220f), new Vector2(0.5f, 0.5f));
-        SetNote(NextNote(), GameText.Get("guide.race.text", run.Race.Laps), GameText.Get("guide.race.detail"), new Vector2(pond.center.x, pond.yMax + 100f), new Vector2(0.5f, 0.5f), TextAnchor.MiddleCenter);
+        SetNote(NextNote(), GameText.Get("guide.race.text", run.Race.Laps), GameText.Get(run.Race.HareIsFaster ? "guide.race.detail" : "guide.race.detail_turtle"), new Vector2(pond.center.x, pond.yMax + 100f), new Vector2(0.5f, 0.5f), TextAnchor.MiddleCenter);
         ShowKey("Enter", "key.go", BottomRowY);
     }
 
@@ -338,12 +338,12 @@ public class PlaytestGuideView : MonoBehaviour
     private void ShowNap()
     {
         float start = run.Rules.Witch.StartFullness;
-        string wakes = Mathf.Approximately(start, 0.5f) ? GameText.Get("guide.nap.half") : GameText.Get("guide.nap.percent", start * 100f);
+        string wakes = Mathf.Approximately(start, 0.5f) ? run.TextOf("guide.nap.half") : run.TextOf("guide.nap.percent", start * 100f);
         holes.Add(witchArea);
         Rect gauge = ToLocal(witch.Gauge);
-        SetTitle(GameText.Get("guide.nap.title"), new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f), new Vector2(0f, 0.5f));
-        PointAtGauge(0, OnGauge(gauge, 0.92f), GameText.Get("guide.nap.text"), wakes);
-        SetNote(NextNote(), GameText.Get("guide.nap.leader"), GameText.Get("guide.nap.leader_detail"), GaugeNoteAt(1), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
+        SetTitle(run.TextOf("guide.nap.title"), new Vector2(witchArea.xMax + 54f, witchArea.yMax - 60f), new Vector2(0f, 0.5f));
+        PointAtGauge(0, OnGauge(gauge, 0.92f), run.TextOf("guide.nap.text"), wakes);
+        SetNote(NextNote(), run.TextOf("guide.nap.leader"), GameText.Get("guide.nap.leader_detail"), GaugeNoteAt(1), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
         ShowKey("Enter", "key.go", BottomRowY);
     }
 
@@ -356,8 +356,8 @@ public class PlaytestGuideView : MonoBehaviour
         float left = card.xMin - 635f;   // 주문서 옆의 병과 겹치지 않게
         SetTitle(GameText.Get("guide.herbs.title"), new Vector2(left, card.yMax - 70f), new Vector2(0f, 0.5f));
         SetNote(NextNote(), GameText.Get("guide.herbs.text"), GameText.Get("guide.herbs.detail"), new Vector2(left, card.yMax - 185f), new Vector2(0f, 0.5f), TextAnchor.MiddleLeft);
-        PointAtHerb(Herb.Sleepy, card, GameText.Get("guide.herbs.sleepy"), GameText.Get("guide.herbs.sleepy_witch"));
-        PointAtHerb(Herb.Zippy, card, GameText.Get("guide.herbs.zippy"), GameText.Get("guide.herbs.zippy_witch"));
+        PointAtHerb(Herb.Sleepy, card, GameText.Get("guide.herbs.sleepy"), run.TextOf("guide.herbs.sleepy_witch"));
+        PointAtHerb(Herb.Zippy, card, GameText.Get("guide.herbs.zippy"), run.TextOf("guide.herbs.zippy_witch"));
         ShowKey("Enter", "key.start", BottomRowY);
     }
 

@@ -83,6 +83,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     public Weekday Today => Progress.Today;
     public int MinuteOfDay => (int)Progress.Minute;
     public float OversleptAt { get; private set; } = float.NegativeInfinity;   // 늦잠에서 깬 때(Time.time). 화면이 알린다
+    public float MissedCastleAt { get; private set; } = float.NegativeInfinity;   // 저장하지 못해 성에 못 간 때(Time.time). 화면이 알린다
     public bool IsSettling { get; private set; }
     public ShopStep Guiding => guides.Count > 0 ? guides.Peek() : null;   // 지금 방법을 알려 주는 주문
     public int GuidesLeft => guides.Count;
@@ -162,6 +163,8 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         int tripDay = Progress.Castle.TripDay;
         if (tripDay == 0 || tripDay > Progress.Day || tripDay == Progress.Day && TryLeaveForCastle())
             return;
+        if (SaveFailed)
+            MissedCastleAt = Time.time;
         Progress.Castle.Miss();
         Save();
     }
@@ -175,7 +178,9 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         Save();
         if (SaveFailed)
             return false;
-        CastleVisit.Leave(ShopSlots.Current, Progress.Day, run.Open, run.Rules.Orders.Bins, castle.HardnessAfter(Progress.Castle.WonLast), Progress.Castle.Guides);
+        // 주문서 읽는 법(Basics)은 가게를 하는 사람이면 모두 안다
+        IEnumerable<string> known = run.OpenOrders.Where(order => Progress.Knows(order.Id)).Select(order => PlaytestRun.LessonOf(order.Stage)).Append(PlaytestGuide.Basics).Select(guide => guide.ToString());
+        CastleVisit.Leave(ShopSlots.Current, Progress.Day, run.Open, run.Rules.Orders.Bins, castle.HardnessAfter(Progress.Castle.WonLast), Progress.Castle, known);
         SceneCurtain.Go(castleScene, 0f);
         return true;
     }
