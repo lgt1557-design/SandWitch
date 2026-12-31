@@ -2,6 +2,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using static SetupLink;
 
 // 화면 가운데의 조리대에 필요한 연결을 씬 Lunch에 넣는다(메뉴 Sandwich > 가운데 조리대를 씬에 넣기). 게임 중에는 쓰이지 않는다. (Docs/가게_초안.md 7장)
 // 연결만 고치고 Inspector에서 바꾼 값과 조리대 모델은 그대로 둔다. 여러 번 눌러도 결과가 같다. 조리대 모델을 바꾼 뒤에도 다시 누른다.
@@ -42,13 +43,5 @@ public static class CounterCenterSetup
     {
         using var read = new SerializedObject(board);
         return read.FindProperty("maker").objectReferenceValue != null && read.FindProperty("zone").intValue == (int)ZoneType.Meat;
-    }
-
-    private static void Link(Object target, params (string field, Object value)[] links)
-    {
-        using var edit = new SerializedObject(target);
-        foreach ((string field, Object value) in links)
-            edit.FindProperty(field).objectReferenceValue = value;
-        edit.ApplyModifiedProperties();
     }
 }

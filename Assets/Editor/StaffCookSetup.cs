@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using static SetupLink;
 
 // 조리 직원(거북이) 둘의 자리를 씬 Lunch에 넣고 잇는다(메뉴 Sandwich > 조리 직원을 씬에 넣기). 게임 중에는 쓰이지 않는다. (Docs/직원_계획.md 조각 4)
 // 둘은 마녀의 양옆에 하나씩 선다. 올라서는 발판과 샌드위치가 쌓이는 도마를 놓고, 왼쪽은 맨 왼쪽 빵 칸을 덮어 상판으로 쓴다. 바 위의 팁 항아리와 완성한 샌드위치의 자리도 비켜 놓는다. (Docs/이어하기/거북이동작_넘겨주기.md)
@@ -269,14 +270,6 @@ public static class StaffCookSetup
 
         Link(cook, ("body", animator));
         return cook;
-    }
-
-    private static void Link(Object target, params (string field, Object value)[] links)
-    {
-        using var edit = new SerializedObject(target);
-        foreach ((string field, Object value) in links)
-            edit.FindProperty(field).objectReferenceValue = value;
-        edit.ApplyModifiedProperties();
     }
 
     private static Object[] AllOf(Object target, string field)
