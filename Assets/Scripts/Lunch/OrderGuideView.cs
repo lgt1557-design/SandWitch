@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 새로 들어오는 주문의 방법을 문을 열기 전에 알려 준다. 화면을 어둡게 하고, 왼손 12칸에서 키가 눌리는 모습을 되풀이해 보여 준다. 보여 주기만 한다.
+// 새로 들어오는 주문의 방법을 문을 열기 전에 알려 준다. 화면을 어둡게 하고, 왼손 15칸에서 키가 눌리는 모습을 되풀이해 보여 준다. 보여 주기만 한다.
 // 무엇을 언제 알려 줄지는 ShopDay가 정한다. 모양은 예전의 라운드 안내(PlaytestGuideView)를 따른다.
 public class OrderGuideView : MonoBehaviour
 {
-    private static readonly string[] Rows = { "QWER", "ASDF", "ZXCV" };
+    private static readonly string[] Rows = { "QWERT", "ASDFG", "ZXCVB" };
 
     [SerializeField] private ShopDay day;
     [SerializeField] private Font font;
@@ -54,8 +54,8 @@ public class OrderGuideView : MonoBehaviour
         float step = keySize + keyGap;
         for (int row = 0; row < Rows.Length; row++)
             for (int column = 0; column < Rows[row].Length; column++)
-                keys[Rows[row][column]] = NewKey(Rows[row][column].ToString(), new Vector2((column - 1.5f) * step + (row - 1) * rowShift, 65f + (1 - row) * step), keySize);
-        shift = NewKey("Shift", new Vector2(-3.3f * step, 65f - step), keySize * 1.7f);
+                keys[Rows[row][column]] = NewKey(Rows[row][column].ToString(), new Vector2((column - (Rows[row].Length - 1) / 2f) * step + (row - 1) * rowShift, 65f + (1 - row) * step), keySize);
+        shift = NewKey("Shift", new Vector2(-(Rows[0].Length / 2f + 1.3f) * step, 65f - step), keySize * 1.7f);
         shade.gameObject.SetActive(false);
         GameText.Changed += Write;
     }
