@@ -40,7 +40,6 @@ public class StockDeskView : MonoBehaviour
     [SerializeField] private Vector2 buyIconAt = new Vector2(19f, 6f);         // TODO(임시)
     [SerializeField, Min(1f)] private float buyIconSize = 50f;                 // TODO(임시)
     [SerializeField, Min(0f)] private float messageSeconds = 1.4f;             // TODO(임시)
-    [SerializeField] private Color woodColor = new Color(0.47f, 0.26f, 0.15f);
     [SerializeField] private Color cellColor = new Color(0.29f, 0.14f, 0.075f);
     [SerializeField] private Color paperColor = new Color(1f, 0.945f, 0.81f);
     [SerializeField] private Color inkColor = new Color(0.24f, 0.157f, 0.078f);
@@ -99,7 +98,10 @@ public class StockDeskView : MonoBehaviour
         // 조리대와 같은 키가 같은 자리에 놓인다. 칸이 늘면 판도 넓어진다
         Key[][] rows = TypingKeyLayout.Rows.Take(Rows).Select(row => row.Where(run.Rules.Level.Keys.Contains).ToArray()).ToArray();
         panelSize = new Vector2(sideMargin * 2f + cellSize.x + (rows.Max(row => row.Length) - 1) * cellStep.x + (Rows - 1) * rowShift, panelHeight);
-        panel = TempUi.CreateImage(transform, "StockPanel", Vector2.zero, panelSize, woodColor).rectTransform;
+        panel = (RectTransform)new GameObject("StockPanel", typeof(RectTransform)).transform;
+        panel.SetParent(transform, false);
+        panel.sizeDelta = panelSize;
+        art.NewBoard(panel, "Board", new Vector2(6f, 0f), panelSize + new Vector2(12f, 0f));   // 오른쪽 테두리는 칸의 바깥에 있다
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0f, 0.5f);   // 화면 왼쪽 끝에 붙는다
         BuildNote();
         for (int row = 0; row < Rows; row++)
@@ -261,7 +263,9 @@ public class StockDeskView : MonoBehaviour
 
     private void BuildNote()
     {
-        RectTransform note = TempUi.CreateImage(panel, "Note", new Vector2(0f, panelSize.y / 2f - noteSize.y / 2f - 30f), noteSize, paperColor).rectTransform;
+        Image paper = art.NewCard(panel, "Note", new Vector2(0f, panelSize.y / 2f - noteSize.y / 2f - 30f), noteSize, Color.white);
+        art.NewPin(paper);
+        RectTransform note = paper.rectTransform;
         float top = noteSize.y / 2f, wide = noteSize.x - 40f;
         title = Line("Title", 45f, 44, inkColor);
         zoneName = Line("Zone", 95f, 28, dimColor);
