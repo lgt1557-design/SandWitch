@@ -18,7 +18,7 @@ paint(body, V+'/T_Guest_Beaver_Color_1.png'); paint(body, V+'/T_Guest_Beaver_Fac
 print('RESULT 새 파일', [(o.name, o.type) for o in N], '뼈 차이', max((a.matrix_local-rn.data.bones[a.name].matrix_local).to_translation().length+math.degrees(a.matrix_local.to_quaternion().rotation_difference(rn.data.bones[a.name].matrix_local.to_quaternion()).angle)*.001 for a in rig.data.bones), len(rig.data.bones), len(rn.data.bones), 'scale', rig.scale[:], rn.scale[:]); rn.hide_render = True
 P = NEW+'/Props/BeaverWork'; H = {}
 for k in ('Hammer', 'Toolbox'):
-    o = load(f'{P}/Prop_Beaver{k}_Hand.fbx')[0]; o.data.transform(C @ o.matrix_world); o.matrix_world = Matrix(); paint(o, f'{P}/T_BeaverWork_{k}_Color.png'); H[k] = o      # 파일에 적힌 점 그대로
+    o = load(f'{P}/Prop_Beaver{k}.fbx')[0]; o.data.transform(C @ o.matrix_world); o.matrix_world = Matrix(); paint(o, f'{P}/T_BeaverWork_{k}_Color.png'); H[k] = o      # 파일에 적힌 점 그대로
 floor = bpy.data.meshes.new('f'); floor.from_pydata([(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], [], [(0, 1, 2, 3)]); fo = bpy.data.objects.new('f', floor); sc.collection.objects.link(fo); fo.color = (.62, .42, .22, 1); fm = bpy.data.materials.new('f'); fm.diffuse_color = (.62, .42, .22, 1); floor.materials.append(fm)
 c = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', c); sc.collection.objects.link(co); sc.camera = co; c.type = 'ORTHO'; c.ortho_scale = 1.75
 sc.render.engine = 'BLENDER_WORKBENCH'; sh = sc.display.shading; sh.light = 'STUDIO'; sh.color_type = 'TEXTURE'; sh.show_object_outline = True; sh.show_shadows = False; sh.studio_light = 'Default'; sc.view_settings.view_transform = 'Standard'; sc.render.resolution_x = sc.render.resolution_y = 400

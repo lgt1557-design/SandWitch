@@ -1,6 +1,6 @@
 # 고른 비버의 아침 장면(2026-12-31, 3번)을 게임용 파일로 저장한다. 저장소 맨 위에서: blender -b --factory-startup -P 이파일 -- 동작|소품 [Assets/_Project/Art 대신 둘 폴더]
 #   동작: Characters/Villagers/Anim_Beaver_Work.fbx (뼈대와 동작 넷만. 모형 없음) / 소품: Props/BeaverWork/ 아래의 FBX, 그림, 재질
-# 손에 드는 소품(_Hand)은 오른손 뼈(RightHand)의 자식으로 자리 0, 회전 0, 크기 1에 두면 맞게 구워 둔다
+# 손에 드는 소품(Prop_BeaverHammer, Prop_BeaverToolbox)은 오른손 뼈(RightHand)의 자식으로 자리 0, 회전 0, 크기 1에 두면 맞게 구워 둔다
 import bpy, sys, os, re, math, random, uuid; HG = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HG, HG+'/..']; sys.dont_write_bytecode = True
 import work as wk; from poser import Body; from unity_id import fid; from mathutils import Matrix, Vector
 ARG = sys.argv[sys.argv.index('--')+1:]; ART = os.path.abspath(HG+'/../../../../../Assets/_Project/Art'); TO = os.path.abspath(ARG[1]) if len(ARG) > 1 else ART
@@ -69,8 +69,7 @@ def props():
     for n, f, size, style, grip_ in (('Hammer', wk.hammer, 512, PLAIN, K[0]), ('Toolbox', wk.toolbox, 512, PLAIN, K[1]), ('Planks', lambda b: wk.stack(b, r3, 2), 1024, vg.WOOD, None), ('Shavings', lambda b: wk.chips(b, r3), 256, PLAIN, None)):
         b = vg.V(); f(b); o, im = vg.bake(b, n, size, style); t, mat = f'T_BeaverWork_{n}_Color', 'M_BeaverWork_'+n; im.filepath_raw = f'{OUT}/{t}.png'; im.file_format = 'PNG'; im.save(); meta('T_Shop_Bar_Color.png.meta', t+'.png.meta', (TEX, gid(t)))
         meta('Materials/M_Shop_Bar.mat', f'Materials/{mat}.mat', ('M_Shop_Bar', mat), (TEX, gid(t))); meta('Materials/M_Shop_Bar.mat.meta', f'Materials/{mat}.mat.meta', (MAT, gid(mat)))
-        if grip_: h = o.copy(); h.data = o.data.copy(); h.data.transform(C.inverted() @ grip_); bpy.context.scene.collection.objects.link(h); h.data.calc_loop_triangles(); out(h, f'Prop_Beaver{n}_Hand', mat)
-        if n == 'Toolbox': o.data.transform(Matrix.Scale(1.5, 4))      # 바닥에 놓는 것은 실제 크기
-        if n != 'Hammer': o.data.calc_loop_triangles(); out(o, 'Prop_Beaver'+n, mat)
+        if grip_: h = o.copy(); h.data = o.data.copy(); h.data.transform(C.inverted() @ grip_); bpy.context.scene.collection.objects.link(h); h.data.calc_loop_triangles(); out(h, f'Prop_Beaver{n}', mat)
+        if n != 'Hammer': o.data.calc_loop_triangles(); out(o, 'Prop_Beaver'+n+('Floor' if n == 'Toolbox' else ''), mat)      # 바닥의 연장통도 비버와 같은 크기 칸이라 게임에서 1.5배로 놓는다
     for d in ('', '/Materials'): text(f'{OUT}{d}.meta', f'fileFormatVersion: 2\nguid: {gid("폴더"+d)}\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {{}}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n')
 moves() if ARG[0] == '동작' else props(); print('RESULT 끝', ARG[0])
