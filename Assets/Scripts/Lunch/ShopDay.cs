@@ -80,8 +80,6 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
             LoadNotice = e is NewerSaveException ? "shop.save.newer" : "shop.save.locked";
         }
         Progress ??= new ShopProgress(startingMoney);
-        if (Progress.LacksReputation)   // 평판이 생기기 전의 저장. 하던 재료와 메뉴를 빼앗지 않게 모두 연다
-            Progress.GainReputation(run.Rules.FullReputation);
         if (Progress.Stock.IsEmpty)   // 첫날이거나, 재료 준비가 생기기 전의 저장
             foreach (IngredientData item in run.Rules.GoodsAt(Progress.Reputation).Items)
                 Progress.Stock.Add(item, run.Rules.FirstChunks, run.Rules.FirstSlices);

@@ -22,7 +22,10 @@ public class StockDeskView : MonoBehaviour
     [SerializeField] private UiArt art;
 
     [Header("판")]
-    [SerializeField] private Vector2 panelSize = new Vector2(495f, 1080f);     // TODO(임시)
+    [Tooltip("판의 너비는 조리대의 칸 수를 따라 저절로 정해진다 (15칸이면 605)")]
+    [SerializeField, Min(1f)] private float panelHeight = 1080f;
+    [Tooltip("재료 칸에서 판의 왼쪽과 오른쪽 끝까지")]
+    [SerializeField, Min(0f)] private float sideMargin = 12.5f;                // TODO(임시)
     [SerializeField, Min(0.01f)] private float slideSeconds = 0.22f;           // TODO(임시)
     [SerializeField] private Vector2 noteSize = new Vector2(440f, 520f);       // TODO(임시)
     [Tooltip("재료 칸의 크기, 칸 사이, 줄마다 오른쪽으로 밀리는 만큼 (키보드 모양)")]
@@ -76,7 +79,9 @@ public class StockDeskView : MonoBehaviour
     }
 
     private const int KeyFontSize = 26;
+    private const int Rows = 3;   // 고기와 야채의 통은 세 줄이다
     private readonly List<Cell> cells = new List<Cell>();
+    private Vector2 panelSize;
     private RectTransform panel;
     private CoinText money;
     private Text title, zoneName, state, message, howTo, howToAll, flip, hint;
@@ -91,12 +96,15 @@ public class StockDeskView : MonoBehaviour
 
     private void Awake()
     {
+        // 조리대와 같은 키가 같은 자리에 놓인다. 칸이 늘면 판도 넓어진다
+        Key[][] rows = TypingKeyLayout.Rows.Take(Rows).Select(row => row.Where(run.Rules.Level.Keys.Contains).ToArray()).ToArray();
+        panelSize = new Vector2(sideMargin * 2f + cellSize.x + (rows.Max(row => row.Length) - 1) * cellStep.x + (Rows - 1) * rowShift, panelHeight);
         panel = TempUi.CreateImage(transform, "StockPanel", Vector2.zero, panelSize, woodColor).rectTransform;
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0f, 0.5f);   // 화면 왼쪽 끝에 붙는다
         BuildNote();
-        foreach (Key[] row in new[] { new[] { Key.Q, Key.W, Key.E, Key.R }, new[] { Key.A, Key.S, Key.D, Key.F }, new[] { Key.Z, Key.X, Key.C, Key.V } })
-            foreach (Key key in row)
-                cells.Add(NewCell(key, cells.Count % 4, cells.Count / 4));
+        for (int row = 0; row < Rows; row++)
+            for (int column = 0; column < rows[row].Length; column++)
+                cells.Add(NewCell(rows[row][column], column, row));
 
         gauge = TempUi.CreateImage(transform, "SliceGauge", Vector2.zero, gaugeSize + Vector2.one * gaugeEdge * 2f, inkColor).rectTransform;
         TempUi.CreateImage(gauge, "Empty", Vector2.zero, gaugeSize, gaugeEmptyColor);
@@ -270,9 +278,9 @@ public class StockDeskView : MonoBehaviour
 
     private Cell NewCell(Key key, int column, int row)
     {
-        float left = -panelSize.x / 2f + 12f + cellSize.x / 2f;
+        float left = -panelSize.x / 2f + sideMargin + cellSize.x / 2f;
         float bottom = -panelSize.y / 2f + 25f + cellSize.y / 2f;
-        var at = new Vector2(left + column * cellStep.x + row * rowShift, bottom + (2 - row) * cellStep.y);
+        var at = new Vector2(left + column * cellStep.x + row * rowShift, bottom + (Rows - 1 - row) * cellStep.y);
         var cell = new Cell { Key = key, Edge = TempUi.CreateImage(panel, $"Cell_{key}", at, cellSize, inkColor) };
         cell.Root = cell.Edge.rectTransform;
         cell.Wood = TempUi.CreateImage(cell.Root, "Wood", Vector2.zero, cellSize - Vector2.one * 8f, cellColor);

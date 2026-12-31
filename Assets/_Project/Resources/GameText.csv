@@ -162,6 +162,7 @@ name.Chorizo,초리소,Chorizo
 name.Lamb,양고기,Lamb
 name.Duck,오리고기,Duck
 name.Crab,게살,Crab
+name.SmokedSalmon,훈제연어,Smoked Salmon
 name.BlueCheese,블루치즈,Blue Cheese
 name.Feta,페타,Feta
 name.Gouda,고다,Gouda
@@ -218,6 +219,11 @@ name.PastramiSandwich,파스트라미 샌드위치,Pastrami Sandwich
 name.ProsciuttoSandwich,프로슈토 샌드위치,Prosciutto Sandwich
 name.PulledPorkSandwich,풀드포크 샌드위치,Pulled Pork Sandwich
 name.RoastBeefSandwich,로스트비프 샌드위치,Roast Beef Sandwich
+name.BbqBaconSandwich,바비큐 베이컨 샌드위치,BBQ Bacon Sandwich
+name.MushroomCheeseSandwich,버섯 치즈 샌드위치,Mushroom Cheese Sandwich
+name.ShrimpAvocadoSandwich,새우 아보카도 샌드위치,Shrimp Avocado Sandwich
+name.SalmonArugulaSandwich,연어 루콜라 샌드위치,Salmon Arugula Sandwich
+name.SeafoodSandwich,바다 모둠 샌드위치,Seafood Sandwich
 name.SausageSandwich,소시지 샌드위치,Sausage Sandwich
 name.ShrimpSandwich,새우 샌드위치,Shrimp Sandwich
 name.SteakSandwich,스테이크 샌드위치,Steak Sandwich

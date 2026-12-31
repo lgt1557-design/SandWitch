@@ -40,6 +40,9 @@ public static class ShopDayCheck
         Expect(start.Orders.Count == 1 && start.Orders[0].Id == "basic", "처음에는 기본 주문만 들어온다");
         Expect(start.Menus.Count == 2 && start.Items.Count == 9 && start.Fresh.Count == 0, "처음에는 메뉴 둘과 재료 아홉이다");
         Expect(rules.Level.MeatBins.Concat(rules.Level.VegetableBins).All(all.Has) && all.StepCount == rules.Steps.Count, "끝에는 모든 재료가 나온다");
+        Expect(rules.Level.Keys.Count == 15 && rules.Level.Keys.Distinct().Count() == 15, "가게의 조리대는 구역마다 15칸이다 (LunchRules의 Orders > Bins)");
+        Expect(rules.Steps.SelectMany(step => step.Menus).SelectMany(menu => menu.Items).All(item => rules.Level.MeatBins.Concat(rules.Level.VegetableBins).Contains(item.Ingredient)), "여는 메뉴의 재료는 모두 가게의 조리대에 있다");
+        Expect(rules.Level.HasOwnKeys, "가게의 판은 숲의 칸 수 고르기에 나오지 않는다");
         Expect(rules.Steps.Select(step => step.Reputation).SequenceEqual(rules.Steps.Select(step => step.Reputation).OrderBy(value => value)), "단계는 평판이 작은 것부터 적혀 있다");
         Expect(rules.Steps.Select(step => step.Id).Distinct().Count() == rules.Steps.Count, "단계마다 이름이 다르다");
         Expect(rules.ReputationFor(1f) == 10 && rules.ReputationFor(0.5f) == 5 && rules.ReputationFor(0f) == 0, "틀린 만큼 평판을 덜 받는다");
@@ -50,7 +53,7 @@ public static class ShopDayCheck
         {
             OpenGoods before = rules.GoodsAt(step.Reputation - 1), after = rules.GoodsAt(step.Reputation);
             Expect(after.StepCount == before.StepCount + 1, $"{step.Id}은 정한 평판에 닿을 때 하나만 열린다");
-            Expect(step.IsOrder ? after.Items.Count == before.Items.Count : after.Items.Count > before.Items.Count, $"{step.Id}: 메뉴를 열면 새 재료가 나온다");
+            Expect(step.IsOrder ? after.Items.Count == before.Items.Count : after.Menus.Count == before.Menus.Count + 1, $"{step.Id}: 메뉴 단계는 메뉴 하나를, 주문 단계는 재료 없이 주문만 연다");
         }
         foreach (ShopStep unlock in all.Orders)
             foreach (string part in new[] { "title", "text", "detail" })
@@ -67,7 +70,7 @@ public static class ShopDayCheck
         Expect(rules.FirstTables + tables.Sum(item => item.Tables) == rules.MaxGuests, "탁자를 다 사면 손님이 가장 많이 온다");
         var oldShop = new ShopProgress(new ShopSaveData { version = 5, day = 3 });
         Expect(tables.All(item => oldShop.Owns(item.Id)), "탁자를 팔기 전의 저장은 탁자가 모두 있다");
-        Expect(oldShop.LacksReputation && !newShop.LacksReputation && !new ShopProgress(newShop.ToSaveData()).LacksReputation, "평판이 없던 저장을 알아본다");
+        CheckMovedReputation(Expect, rules);
         var buyer = new ShopProgress(500);
         buyer.TryBuy("table_3", 100);
         buyer.GainReputation(40);
@@ -134,6 +137,31 @@ public static class ShopDayCheck
             Directory.Delete(folder, true);
         }
         Debug.Log($"[하루 검사] 틀림 {failed}개");
+    }
+
+    // 해금을 느리게 한 버전 11: 옛 저장이 이미 연 단계는 닫히지 않고, 아직 안 연 단계가 저절로 열리지도 않는다 (Docs/레시피와_칸_제안.md 4장)
+    private static void CheckMovedReputation(Action<bool, string> expect, LunchRules rules)
+    {
+        // 버전 10까지의 숫자. 야채(veggie)가 열리면 매운 이탈리안도 함께 열렸다
+        (int reputation, string last)[] olds =
+        {
+            (0, "basic"), (100, "tuna"), (250, "mixed"), (500, "bacon"), (800, "extra"), (1150, "turkey"), (1550, "picture"), (1950, "chicken"),
+            (2400, "burst"), (2850, "italian"), (3300, "thick"), (3800, "spicy_italian"), (4300, "special"), (4800, "roast_beef")
+        };
+        int Moved(int version, int reputation) => new ShopProgress(new ShopSaveData { version = version, day = 3, reputation = reputation }).Reputation;
+        string LastOpen(int reputation) => rules.Steps.Last(step => step.Reputation <= reputation).Id;
+        for (int i = 0; i < olds.Length; i++)
+        {
+            int end = i + 1 < olds.Length ? olds[i + 1].reputation : 20000;
+            foreach (int reputation in new[] { olds[i].reputation, (olds[i].reputation + end) / 2, end - 1 })
+                foreach (int version in new[] { 7, 10 })
+                    expect(LastOpen(Moved(version, reputation)) == olds[i].last, $"버전 {version}의 평판 {reputation}은 {olds[i].last}까지 열린 그대로다");
+        }
+        expect(Moved(10, 200) == 200 && Moved(10, 6446) == 7000, "이미 맞는 평판은 줄지 않고, 다 열었던 저장은 로스트비프에서 이어진다");
+        expect(LastOpen(Moved(6, 0)) == "roast_beef", "평판이 없던 저장은 그때 있던 메뉴가 모두 열려 있다");
+        expect(Moved(ShopSaveData.CurrentVersion, 540) == 540 && Moved(ShopSaveData.CurrentVersion, 4800) == 4800, "새 저장의 평판은 옮기지 않는다");
+        var once = new ShopProgress(new ShopSaveData { version = 10, day = 3, reputation = 3900 });
+        expect(new ShopProgress(once.ToSaveData()).Reputation == once.Reputation, "옮긴 저장을 다시 읽어도 두 번 옮기지 않는다");
     }
 
     // 고치면 평판이, 넓히면 팁이 20%씩 는다. 장부는 가게 덕분인 몫을 따로 센다 (Docs/가게_효과_제안.md)
