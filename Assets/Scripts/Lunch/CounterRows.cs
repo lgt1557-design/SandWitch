@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 // 몸통은 한 모형을 자른 조각들(왼쪽 9칸, 한 줄씩, 계단 모양의 오른쪽 끝)이다. 열린 줄까지의 조각과 끝을 한 메시로 이어 붙여 "Body"에 끼운다. 그래서 몸통은 언제나 하나다.
 // 고기와 야채 조리대는 같은 자리에서 뒤집히므로 너비가 늘 같다. 안 열린 줄의 통과 뚜껑은 그리지 않고, 열린 줄 안의 안 열린 칸은 전처럼 뚜껑이 덮는다.
 // 넓어지면 빵과 카메라가 새 가운데로 간다. 조리대를 떠나 있으면 바로, 서 있으면 미끄러지듯이. 왼쪽 끝 Q의 자리는 그대로다.
+[RequireComponent(typeof(CounterPanel))]
 public class CounterRows : MonoBehaviour
 {
     private const int FirstColumns = 3;   // Start 조각에 든 줄
@@ -43,9 +44,12 @@ public class CounterRows : MonoBehaviour
     private readonly Dictionary<int, Mesh> shapes = new Dictionary<int, Mesh>();          // 줄의 수마다 이어 붙인 몸통
     private readonly List<(Renderer part, int column)> parts = new List<(Renderer, int)>();   // 통과 뚜껑
     private OpenGoods seen;
+    private CounterPanel panel;   // 같은 물체에 있다
 
     public int Columns { get; private set; }                                              // 지금 보이는 한 줄의 칸 수 (3~6)
     public float ScreenWidth => firstWidth + widthPerRow * (Columns - FirstColumns);      // CounterPanel의 너비로 알맞은 값
+
+    private void Awake() => panel = GetComponent<CounterPanel>();
 
     // 통과 뚜껑은 CounterKeyGrid가 Awake에서 다 갖춘 뒤에 찾는다
     private void Start()
@@ -108,6 +112,9 @@ public class CounterRows : MonoBehaviour
         Vector3 eye = view.transform.position;
         if (eye.x != boards[0].position.x)
             view.transform.position = new Vector3(boards[0].position.x, eye.y, eye.z);
+        // 아직 옮겨 가는 동안에는 오른쪽 끝이 잘리지 않게 그만큼 더 넓게 보인다. 화면의 너비는 가운데에서 양쪽으로 늘어나 두 배
+        float left = Mathf.Abs(boards[0].localPosition.x - x) / columnGap;
+        panel.Width = ScreenWidth + 2f * left * widthPerRow;
     }
 
     private Mesh ShapeOf(int columns)

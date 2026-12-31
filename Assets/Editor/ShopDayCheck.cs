@@ -38,9 +38,9 @@ public static class ShopDayCheck
         var rules = AssetDatabase.LoadAssetAtPath<LunchRules>("Assets/_Project/Data/Lunch/LunchRules.asset");
         OpenGoods start = rules.GoodsAt(0), all = rules.GoodsAt(rules.FullReputation);
         Expect(start.Orders.Count == 1 && start.Orders[0].Id == "basic", "처음에는 기본 주문만 들어온다");
-        Expect(start.Menus.Count == 2 && start.Items.Count == 9 && start.Fresh.Count == 0, "처음에는 메뉴 둘과 재료 아홉이다");
+        Expect(start.Menus.Count == 6 && start.Items.Count == 18 && start.Fresh.Count == 0, "처음에는 메뉴 여섯과 재료 열여덟이다");
         Expect(rules.Level.MeatBins.Concat(rules.Level.VegetableBins).All(all.Has) && all.StepCount == rules.Steps.Count, "끝에는 모든 재료가 나온다");
-        Expect(rules.Level.Keys.Count == 15 && rules.Level.Keys.Distinct().Count() == 15, "가게의 조리대는 구역마다 15칸이다 (LunchRules의 Orders > Bins)");
+        Expect(rules.Level.Keys.Count == 18 && rules.Level.Keys.Distinct().Count() == 18, "가게의 조리대는 구역마다 18칸이다 (LunchRules의 Orders > Bins)");
         Expect(rules.Steps.SelectMany(step => step.Menus).SelectMany(menu => menu.Items).All(item => rules.Level.MeatBins.Concat(rules.Level.VegetableBins).Contains(item.Ingredient)), "여는 메뉴의 재료는 모두 가게의 조리대에 있다");
         Expect(rules.Level.HasOwnKeys, "가게의 판은 숲의 칸 수 고르기에 나오지 않는다");
         Expect(rules.Steps.Select(step => step.Reputation).SequenceEqual(rules.Steps.Select(step => step.Reputation).OrderBy(value => value)), "단계는 평판이 작은 것부터 적혀 있다");
@@ -70,7 +70,7 @@ public static class ShopDayCheck
         Expect(rules.FirstTables + tables.Sum(item => item.Tables) == rules.MaxGuests, "탁자를 다 사면 손님이 가장 많이 온다");
         var oldShop = new ShopProgress(new ShopSaveData { version = 5, day = 3 });
         Expect(tables.All(item => oldShop.Owns(item.Id)), "탁자를 팔기 전의 저장은 탁자가 모두 있다");
-        CheckMovedReputation(Expect, rules);
+        CheckMovedReputation(Expect);
         var fullStock = new LunchStock();
         foreach (IngredientData item in rules.Level.MeatBins.Concat(rules.Level.VegetableBins))
             fullStock.Add(item, 1, 1000000);
@@ -261,35 +261,35 @@ public static class ShopDayCheck
         }
     }
 
-    // 해금을 느리게 한 버전 11과 12: 옛 저장이 이미 연 단계는 닫히지 않고, 아직 안 연 단계가 저절로 열리지도 않는다 (Docs/레시피와_칸_제안.md 4장, Docs/해금속도_제안.md 5장)
-    private static void CheckMovedReputation(Action<bool, string> expect, LunchRules rules)
+    // 옛 저장의 평판이 지금의 자로 옮겨질 때 앞뒤 단계로 넘어가지 않는다. 그 평판에서 무엇이 열려 있어야 하는지는 CounterMenuCheck가 본다 (Docs/해금속도_제안.md)
+    private static void CheckMovedReputation(Action<bool, string> expect)
     {
-        // 버전 10까지의 숫자. 야채(veggie)가 열리면 매운 이탈리안도 함께 열렸다
-        (int reputation, string last)[] olds =
-        {
-            (0, "basic"), (100, "tuna"), (250, "mixed"), (500, "bacon"), (800, "extra"), (1150, "turkey"), (1550, "picture"), (1950, "chicken"),
-            (2400, "burst"), (2850, "italian"), (3300, "thick"), (3800, "spicy_italian"), (4300, "special"), (4800, "roast_beef")
-        };
+        // 버전 12부터의 자에서 단계가 열리던 평판
+        int[] now = { 0, 100, 250, 600, 1100, 1650, 2350, 3200, 4100, 4950, 5850, 6800, 7900, 9000, 10100, 11200, 12300, 13400, 14500, 15600, 16700 };
+        int StepAt(int reputation) => Array.FindLastIndex(now, each => each <= reputation);
         int Moved(int version, int reputation) => new ShopProgress(new ShopSaveData { version = version, day = 3, reputation = reputation }).Reputation;
-        string LastOpen(int reputation) => rules.Steps.Last(step => step.Reputation <= reputation).Id;
-        for (int i = 0; i < olds.Length; i++)
+        // 버전 10까지의 숫자와, 그 단계가 지금 열리는 평판. 야채(6800)가 열리면 매운 이탈리안(7900)도 함께 열렸다
+        (int old, int moved)[] tens =
         {
-            int end = i + 1 < olds.Length ? olds[i + 1].reputation : 20000;
-            foreach (int reputation in new[] { olds[i].reputation, (olds[i].reputation + end) / 2, end - 1 })
+            (0, 0), (100, 100), (250, 250), (500, 600), (800, 1100), (1150, 1650), (1550, 2350), (1950, 3200),
+            (2400, 4100), (2850, 4950), (3300, 5850), (3800, 7900), (4300, 9000), (4800, 10100)
+        };
+        for (int i = 0; i < tens.Length; i++)
+        {
+            int end = i + 1 < tens.Length ? tens[i + 1].old : 20000;
+            foreach (int reputation in new[] { tens[i].old, (tens[i].old + end) / 2, end - 1 })
                 foreach (int version in new[] { 7, 10 })
-                    expect(LastOpen(Moved(version, reputation)) == olds[i].last, $"버전 {version}의 평판 {reputation}은 {olds[i].last}까지 열린 그대로다");
+                    if (i + 1 < tens.Length)   // 마지막은 아래에서 따로 본다
+                        expect(StepAt(Moved(version, reputation)) == StepAt(tens[i].moved), $"버전 {version}의 평판 {reputation}은 {tens[i].moved}의 단계까지 열린 그대로다");
         }
-        expect(Moved(10, 200) == 200 && Moved(10, 6446) == 10100, "이미 맞는 평판은 줄지 않고, 다 열었던 저장은 로스트비프에서 이어진다");
-        expect(LastOpen(Moved(6, 0)) == "roast_beef", "평판이 없던 저장은 그때 있던 메뉴가 모두 열려 있다");
-        // 버전 11의 숫자. 단계의 차례는 지금과 같다
+        expect(Moved(10, 200) == 200 && Moved(10, 6446) == 10100, "이미 맞는 평판은 줄지 않고, 다 열었던 저장은 그 자리에서 이어진다");
+        expect(StepAt(Moved(6, 0)) == StepAt(10100), "평판이 없던 저장은 그때 있던 메뉴가 모두 열려 있다");
         int[] elevens = { 0, 100, 250, 550, 900, 1300, 1750, 2250, 2800, 3400, 4050, 4750, 5500, 6250, 7000, 7750, 8500, 9250, 10000, 10750, 11500 };
-        int OpenAt(int reputation) => rules.GoodsAt(reputation).StepCount;
-        int first = OpenAt(0);
         for (int i = 0; i < elevens.Length; i++)
         {
             int end = i + 1 < elevens.Length ? elevens[i + 1] : 20000;
             foreach (int reputation in new[] { elevens[i], (elevens[i] + end) / 2, end - 1 })
-                expect(OpenAt(Moved(11, reputation)) == first + i && Moved(11, reputation) >= reputation, $"버전 11의 평판 {reputation}은 연 단계가 그대로이고 줄지 않는다");
+                expect(StepAt(Moved(11, reputation)) == i && Moved(11, reputation) >= reputation, $"버전 11의 평판 {reputation}은 연 단계가 그대로이고 줄지 않는다");
         }
         expect(Moved(11, 2500) == 3609 && Moved(11, 7700) == 11126, "버전 11의 저장은 막대가 찬 비율도 그대로다");
         expect(Moved(ShopSaveData.CurrentVersion, 540) == 540 && Moved(ShopSaveData.CurrentVersion, 4800) == 4800, "새 저장의 평판은 옮기지 않는다");

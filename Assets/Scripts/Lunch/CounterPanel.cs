@@ -53,6 +53,9 @@ public class CounterPanel : MonoBehaviour
 
     private bool IsCalled => run.IsWorking && run.AtCounter;
 
+    // 조리대가 화면에서 차지하는 너비. 열린 줄만큼 CounterRows가 정한다
+    public float Width { set => width = value; }
+
     // 조리대와 주문서가 있는 칸의 오른쪽 끝과 왼쪽 끝 (화면의 너비가 1)
     public float Right => center + Mathf.Max(width, ticketWidth) / 2f;
     public float Left => center - Mathf.Max(width, ticketWidth) / 2f;
