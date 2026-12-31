@@ -84,7 +84,7 @@ const keysLine=()=>`${key('Space')}${t('choose')} &nbsp;&nbsp;&nbsp; ${key('Esc'
 const goOn=()=>`${key('Enter')}${t('next')}`;
 
 const invite=[
- {n:'1. 초대장 (추천)',d:'하인이 건넨 편지를 펼친 모습이에요. 정산의 영수증과 같은 종이에 성의 도장이 찍혀 있어요.',
+ {n:'1. 초대장 (정함)',d:'하인이 건넨 편지를 펼친 모습이에요. 정산의 영수증과 같은 종이에 성의 도장이 찍혀 있어요.',
   g:'장점: 하인의 그림이 없어도 완성된 화면이에요. 알아야 할 세 가지가 한 줄씩 있어서 바로 읽혀요.',b:'단점: 하인이 말한다는 느낌은 약해요. 가게가 가운데에서 가려져요.',
   f:s=>`<div class="shade"></div><div class="paper ${s.anim}" style="left:500px;top:120px;width:920px;height:850px">
    <div class="a seal" style="left:365px;top:-74px;width:140px;height:140px"><i style="width:86px;height:86px"></i></div>
@@ -112,7 +112,7 @@ const invite=[
    <div class="a c night" style="left:0;right:0;top:884px;font-size:32px;color:#fff1cf">${key('Space')}${t('choose')} &nbsp;&nbsp;&nbsp; ${key('Esc')}${t('open')}</div></div>`}},
 ];
 const pay=[
- {n:'1. 성의 영수증 (추천)',d:'하루의 정산과 같은 종이예요. 줄이 짧아서 한눈에 읽히고, 보수가 차오른 뒤 도장이 찍혀요.',
+ {n:'1. 성의 영수증 (정함)',d:'하루의 정산과 같은 종이예요. 줄이 짧아서 한눈에 읽히고, 보수가 차오른 뒤 도장이 찍혀요.',
   g:'장점: 돈을 받는 화면이 늘 같은 모습이라 배울 것이 없어요. 새 그림이 필요 없어요.',b:'단점: 세 안 가운데 가장 익숙한 모습이라 성만의 느낌은 도장뿐이에요.',
   f:s=>{const r=res();return `<div class="shade"></div><div class="paper ${s.anim}" style="left:570px;top:150px;width:780px;height:760px">
    <div class="a c ${S.win?'':'red'}" style="left:0;right:0;top:44px;font-size:${S.lang=='ko'?56:50}px">${t(S.win?'winT':'loseT')}</div>
