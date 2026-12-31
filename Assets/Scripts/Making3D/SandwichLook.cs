@@ -18,12 +18,24 @@ public class SandwichLook : ScriptableObject
         public Material material;
         [Tooltip("TODO(임시): 모형이 없는 재료는 비슷한 모형에 색만 입힌다")]
         public Color tint = Color.white;
-        [Tooltip("빵 자른 면에서 이 재료 층까지의 높이(m)")]
+        [Tooltip("낮을수록 아래에 놓는 재료. 직원이 쌓는 차례에 쓴다")]
         public float height;
         [Tooltip("앞뒤 자리(m). +가 앞")]
         public float depth;
-        [Tooltip("같은 재료끼리의 간격(m). 많으면 좁아진다")]
-        [Min(0f)] public float spacing = 0.15f;
+        [Tooltip("한 몫을 빵에 맞게 키우는 정도 (길이, 두께, 폭)")]
+        public Vector3 size = Vector3.one;
+        [Tooltip("한 몫에 모형을 몇 개 이어 놓나")]
+        [Min(1)] public int copies = 1;
+        [Tooltip("이어 놓은 모형 사이의 거리(m)")]
+        [Min(0f)] public float copyGap = 0.14f;
+        [Tooltip("다음에 올라오는 재료를 이만큼 띄운다(m)")]
+        [Min(0f)] public float thickness = 0.012f;
+        [Tooltip("아래 재료의 울퉁불퉁한 윗면에 파묻히지 않게 띄우는 높이(m)")]
+        [Min(0f)] public float lift;
+        [Tooltip("놓지 않고 왼쪽부터 발린다 (에그마요, 참치, 소스)")]
+        public bool smear;
+        [Tooltip("한 몫이 빵 전체를 지난다 (소스 줄)")]
+        public bool wholeBread;
         [Tooltip("다 구우면 넓게 퍼지는 정도 (치즈가 녹음)")]
         [Min(0.5f)] public float meltSpread = 1f;
     }
@@ -35,6 +47,9 @@ public class SandwichLook : ScriptableObject
         public Mesh bottom;
         public Mesh top;
     }
+
+    private const float CopyWobble = 0.003f;
+    private readonly Dictionary<(Piece piece, bool whole), Mesh> portions = new Dictionary<(Piece, bool), Mesh>();
 
     [Header("모형")]
     [Tooltip("빵 종류마다의 모형. 목록에 없는 빵은 첫 번째 모형을 쓴다")]
@@ -56,22 +71,20 @@ public class SandwichLook : ScriptableObject
     [Tooltip("두 빵이 겹치는 폭. 잇는 띠 없이 바로 맞닿는다 (2026-12-24)")]
     [SerializeField] private float joinOverlap = 0.006f;
     [SerializeField] private float vegBase = 0.054f;
-    [SerializeField] private float maxSpan = 0.44f;
     [Tooltip("덮은 뒤 흘러내리는 약초 소스의 위쪽 끝 높이(m). 아래 빵 자른 면에서 잰다")]
     [SerializeField] private float dripTop = 0.066f;
 
     [Header("움직임")]
-    [Tooltip("떠 있는 재료 중 가장 낮은 줄의 높이(m). 그 구역 맨 위 층에서 잰다")]
-    [SerializeField] private float floatHeight = 0.06f;
-    [Tooltip("떠 있는 재료는 종류마다 한 줄씩 높이가 다르다. 줄 사이 간격(m)")]
-    // TODO(임시): 사용자 확인 전
-    [SerializeField] private float floatTierGap = 0.035f;
-    [Tooltip("순서가 있는 주문(1·2단계)은 누른 순서대로 쌓인다. 한 장마다 올라가는 높이(m)")]
-    // TODO(임시): 사용자 확인 전
-    [SerializeField] private float orderedLayerGap = 0.004f;
+    [Tooltip("같은 재료를 몇 번 치면 빵 한 줄이 차나. 왼쪽부터 채우고, 넘으면 윗줄로 올라간다 (사용자가 고름 2026-12-31)")]
+    [SerializeField, Min(1)] private int columns = 2;
+    [Tooltip("한 자리에서 옆자리까지(m)")]
+    [SerializeField, Min(0f)] private float columnGap = 0.27f;                // TODO(임시)
+    [Tooltip("재료가 아무리 많아도 이보다 높이 쌓지 않는다(m): 위 빵(고기) / 아래 빵(야채)")]
+    [SerializeField] private Vector2 highest = new Vector2(0.05f, 0.075f);    // TODO(임시)
+    [Tooltip("재료가 이만큼 위에서 떨어져 놓인다(m)")]
+    [SerializeField, Min(0f)] private float dropHeight = 0.12f;               // TODO(임시)
     [SerializeField] private float popSeconds = 0.14f;
-    [Tooltip("Enter 때 재료끼리 떨어지는 시간차")]
-    [SerializeField] private float dropStagger = 0.05f;
+    [Tooltip("재료 하나가 떨어져 놓이거나 발리는 시간")]
     [SerializeField] private float dropSeconds = 0.24f;
     [Tooltip("위 빵이 접혀 덮이는 시간 (기획서 4.2: 약 0.4초)")]
     [SerializeField] private float foldSeconds = 0.4f;
@@ -121,13 +134,12 @@ public class SandwichLook : ScriptableObject
     public float ClosedAngle => closedAngle;
     public float JoinOverlap => joinOverlap;
     public float VegBase => vegBase;
-    public float MaxSpan => maxSpan;
     public float DripTop => dripTop;
-    public float FloatHeight => floatHeight;
-    public float FloatTierGap => floatTierGap;
-    public float OrderedLayerGap => orderedLayerGap;
+    public int Columns => columns;
+    public float ColumnGap => columnGap;
+    public float HighestOf(ZoneType zone) => zone == ZoneType.Meat ? highest.x : highest.y;
+    public float DropHeight => dropHeight;
     public float PopSeconds => popSeconds;
-    public float DropStagger => dropStagger;
     public float DropSeconds => dropSeconds;
     public float FoldSeconds => foldSeconds;
     public float SettleSeconds => settleSeconds;
@@ -149,13 +161,27 @@ public class SandwichLook : ScriptableObject
 
     public Piece Find(IngredientData ingredient) => pieces.Find(piece => piece.ingredient == ingredient);
 
-    // 그 구역 재료 중 가장 높은 층의 높이 (빵 자른 면 기준)
-    public float TopOf(ZoneType zone)
+    private void OnValidate() => portions.Clear();   // 크기를 고치면 다시 만든다
+
+    // 한 몫의 모형: 재료 모형을 빵에 맞게 키우고 이어 붙인 것. 가운데가 0이다. 한 번 만들어 돌려쓴다.
+    // whole: 빵 한 줄을 다 덮게 자리 수만큼 더 이어 붙인다.
+    public Mesh PortionOf(Piece piece, bool whole)
     {
-        float top = 0f;
-        foreach (Piece piece in pieces)
-            if (piece.ingredient != null && piece.ingredient.Zone == zone)
-                top = Mathf.Max(top, piece.height);
-        return top;
+        if (portions.TryGetValue((piece, whole), out Mesh portion) && portion != null)
+            return portion;
+        Bounds one = piece.mesh.bounds;
+        var parts = new CombineInstance[whole ? piece.copies * columns : piece.copies];
+        float gap = whole ? columnGap / piece.copies : piece.copyGap;
+        for (int i = 0; i < parts.Length; i++)
+        {
+            float x = ((parts.Length - 1) * 0.5f - i) * gap;
+            float z = (i % 2 == 0 ? 1f : -1f) * (parts.Length > 1 ? CopyWobble : 0f);   // 겹친 자리가 깜빡이지 않게
+            parts[i].mesh = piece.mesh;
+            parts[i].transform = Matrix4x4.TRS(new Vector3(x, 0f, z), Quaternion.identity, piece.size)
+                                 * Matrix4x4.Translate(new Vector3(-one.center.x, 0f, -one.center.z));
+        }
+        portion = new Mesh { name = piece.mesh.name + " (한 몫)", hideFlags = HideFlags.DontSave };
+        portion.CombineMeshes(parts, mergeSubMeshes: true);
+        return portions[(piece, whole)] = portion;
     }
 }

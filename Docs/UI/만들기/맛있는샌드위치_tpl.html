@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>더 맛있는 샌드위치 시안</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#f3e6c8;color:#3d2814;font-family:"Jua","Malgun Gothic",sans-serif}
+h1{font-size:24px;margin:0 0 6px}p{margin:0 0 12px;line-height:1.5}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{font:inherit;font-size:16px;padding:8px 14px;background:#c8482f;color:#fff;border:3px solid #3d2814;cursor:pointer}button.sub{background:#fff8e6;color:#3d2814}
+#now{font-size:17px;margin-left:6px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.card{background:#fff8e6;border:3px solid #3d2814;padding:10px;min-width:0}.card h2{font-size:18px;margin:0 0 8px}.card p{font-size:14px;margin:8px 0 0}
+.fit{position:relative;width:100%;aspect-ratio:498/301;overflow:hidden;background:#dba35f;container-type:inline-size}
+.stage{position:absolute;left:0;top:0;width:900px;height:640px;transform-origin:0 0}
+.stage img{position:absolute;max-width:none}
+</style></head><body>
+<h1>조리 중인 샌드위치를 더 맛있게</h1>
+<p>같은 주문을 세 가지로 만듭니다. <b>다음 키</b>를 누르거나 스페이스를 치면 재료가 하나씩 올라갑니다. 재료 모형은 지금 게임의 것과 같고, 놓는 자리와 크기만 바꿨습니다.</p>
+<div class="bar"><button id="next">다음 키</button><button id="auto" class="sub">자동으로 보기</button><button id="reset" class="sub">처음부터</button><span id="now"></span></div>
+<div class="row" id="row"></div>
+<script>
+const P=/*PICS*/null;
+const ORDER=[['에그마요','EggMayo',0],['에그마요','EggMayo',1],['베이컨','Bacon',0],['치즈','American',0],['양상추','Lettuce',0],['양상추','Lettuce',1],['토마토','Tomato',0],['토마토','Tomato',1],['오이','Cucumber',0],['양파','Onion',0],['마요네즈','Mayo',0],['Enter: 덮기','close',0]];
+const CARDS=[['지금 게임','now','한 몫씩 가운데에 떠 있다가 Enter를 치면 쌓입니다. 빵이 거의 비어 보입니다.'],
+['1. 한 키에 빵 한 줄 (추천)','row','소스와 에그마요는 칠 때마다 빵 끝까지 쓱 발리고, 두 번 치면 도톰해집니다. 채소는 빵 폭에 맞는 크기로 한 줄이 깔리고, 두 번 치면 사이사이를 덮습니다.'],
+['2. 한 키에 한 자리씩','part','왼쪽부터 조금씩 발리고 한두 장씩 놓입니다. 칠수록 채워지지만, 조금만 넣는 주문은 빵이 비어 보입니다. (덮은 모습은 1번과 같은 그림을 썼습니다)']];
+row.innerHTML=CARDS.map(([t,k,d])=>`<div class="card"><h2>${t}</h2><div class="fit"><div class="stage" id="s_${k}"></div></div><p>${d}</p></div>`).join('');
+const fit=()=>document.querySelectorAll('.fit').forEach(f=>f.firstChild.style.transform=`scale(${f.clientWidth/498}) translate(-201px,-142px)`);addEventListener('resize',fit);fit();
+const put=(k,n)=>{const[x,y,w,h,s]=P[n],i=new Image(w,h);i.src=s;i.style.cssText=`left:${x}px;top:${y}px`;i.dataset.n=n;document.getElementById("s_"+k).append(i);return i};
+const E='cubic-bezier(.3,1.5,.5,1)';
+const drop=(i,d=0)=>i.animate([{transform:'translateY(-90px)',opacity:0},{opacity:1,offset:.25},{transform:'translateY(0) scale(1.05,.8)',offset:.7},{transform:'none',opacity:1}],{duration:230,delay:d,fill:'both',easing:'ease-in'});
+const pop=i=>i.animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:140,easing:E,fill:'both'});
+const wipe=(i,a,b,ms=260)=>i.animate([{clipPath:`inset(-20% ${100-a}% -20% 0)`},{clipPath:`inset(-20% ${100-b}% -20% 0)`}],{duration:ms,easing:'cubic-bezier(.3,.6,.3,1)',fill:'both'});
+const names=(k,r)=>Object.keys(P).filter(n=>n.startsWith(k+(r||'')+'_'));
+const has=(k,n)=>document.querySelector(`#s_${k} [data-n="${n}"]`);
+let at=0,timer=0;
+function step(){if(at>=ORDER.length)return stop();const[label,k,r]=ORDER[at++];now.textContent=`${at}/${ORDER.length}  ${label}`;
+ if(k=='close'){for(const[c,n]of[['now','shut_now'],['row','shut_new'],['part','shut_new']]){const s=document.getElementById("s_"+c);const show=()=>{s.innerHTML='';const i=put(c,n);i.animate([{transform:'translateY(-14px) scale(1,1.1)'},{transform:'scale(1.05,.86)',offset:.45},{transform:'none'}],{duration:320,easing:'ease-out'})};
+  if(c=='now'){s.querySelectorAll('img:not([data-n=bread])').forEach(i=>i.animate([{transform:'none'},{transform:'translateY(60px)'}],{duration:200,easing:'ease-in',fill:'both'}));setTimeout(show,230)}else show()}return}
+ if(k=='Mayo'){for(const c of['row','part'])wipe(put(c,'mayo1'),0,100,300);return}   // 지금 게임의 소스는 Enter 때 뿌려진다
+ pop(put('now',`now_${k}_${r}`));
+ if(k=='EggMayo'){if(r){const i=put('row','egg2');wipe(i,0,100)}else wipe(put('row','egg1'),0,100);
+  const i=has('part','egg2')||put('part','egg2');wipe(i,r?50:0,r?100:50);return}
+ names(k,r).forEach((n,i)=>drop(put('row',n),i*28));
+ const all=names(k,0),half=ORDER.filter(o=>o[1]==k).length>1?Math.ceil(all.length/2):Math.min(2,all.length);
+ (r?all.slice(half):all.slice(0,half)).forEach((n,i)=>drop(put('part',n),i*40));
+}
+function stop(){clearInterval(timer);timer=0;auto.textContent='자동으로 보기'}
+function start(){stop();at=0;now.textContent='빵만 놓인 상태';for(const c of CARDS){document.getElementById("s_"+c[1]).innerHTML='';put(c[1],'bread')}}
+next.onclick=()=>{stop();if(at>=ORDER.length)start();else step()};reset.onclick=start;
+auto.onclick=()=>{if(timer)return stop();if(at>=ORDER.length)start();auto.textContent='멈추기';timer=setInterval(step,480)};
+addEventListener('keydown',e=>{if(e.code=='Space'){e.preventDefault();next.onclick()}});start();
+</script></body></html>

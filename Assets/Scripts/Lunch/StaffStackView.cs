@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // 조리 직원 앞의 도마에서 샌드위치가 만들어지는 모습. 보여 주기만 한다. 모형과 움직임은 조리대의 것(SandwichModel)을 그대로 쓴다.
-// 손님의 주문과 상관없이 늘 기본 레시피다: 빵이 놓이고 → 고기가 하나씩 떠올랐다가 쌓이고 → 야채와 소스가 떠올랐다가 쌓이고 → 위 빵이 덮인다. (예전 직원 도마, SandwichBoard의 Staff와 같은 방식)
+// 손님의 주문과 상관없이 늘 기본 레시피다: 빵이 놓이고 → 고기가 하나씩 놓이고 → 야채와 소스가 놓이고 → 위 빵이 덮인다. (예전 직원 도마, SandwichBoard의 Staff와 같은 방식)
 // 덮는 것까지가 직원이 만드는 시간 안에 끝난다. 다 만들면 여기서는 사라지고, SandwichesView가 같은 자리에서 바의 쟁반 자리로 날린다.
 public class StaffStackView : MonoBehaviour
 {
@@ -28,7 +28,7 @@ public class StaffStackView : MonoBehaviour
         meatAmounts = amounts.Where(pair => pair.Key.Zone == ZoneType.Meat).ToDictionary(pair => pair.Key, pair => pair.Value);
         foreach (KeyValuePair<IngredientData, int> pair in amounts.OrderBy(pair => look.Find(pair.Key)?.height ?? 0f))
             (pair.Key.Zone == ZoneType.Meat ? meat : green).AddRange(Enumerable.Repeat(pair.Key, pair.Value));
-        closeSeconds = green.Count * look.DropStagger + look.DropSeconds + look.FoldSeconds + look.SettleSeconds;
+        closeSeconds = look.DropSeconds + look.FoldSeconds + look.SettleSeconds;
     }
 
     private void LateUpdate()
