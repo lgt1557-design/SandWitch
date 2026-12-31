@@ -37,11 +37,11 @@ MonoBehaviour:
     chunkColor: {r: 0.70980394, g: 0.27058825, b: 0.22745098, a: 1}
     chunkMesh: {fileID: 4747368456748889657, guid: d781da5bd6575b11a2bed01f6ea1f053, type: 3}
   - ingredient: {fileID: 11400000, guid: 2ccefdd8d0e3a984eb710f3ab62277f5, type: 2}
-    mesh: {fileID: 2469497240638516825, guid: 321f7b400879fe640a949ec8e1bcf97c, type: 3}
-    material: {fileID: 0}
-    icon: {fileID: 7880729172651254347, guid: c4ab5ea09f29d1f47adf56e28091c80b, type: 3}
+    mesh: {fileID: 6699151566202132311, guid: 0a46a385889a51cd968d716b57ea4f9b, type: 3}
+    material: {fileID: 2100000, guid: 9ad669dfe3105af893380b214f56c724, type: 2}
+    icon: {fileID: 5264263779079640392, guid: d7cb570645745d60ab92469009163ee6, type: 3}
     tint: {r: 1, g: 1, b: 1, a: 1}
-    chunkColor: {r: 0.36, g: 0.13, b: 0.07, a: 1}
+    chunkColor: {r: 0.65882355, g: 0.27450982, b: 0.10980392, a: 1}
     chunkMesh: {fileID: 0}
   - ingredient: {fileID: 11400000, guid: 42e456d661e1e904696479acfa242175, type: 2}
     mesh: {fileID: -7985162394498538902, guid: 8c3e9b2cbb749e948b2d7a301be68834, type: 3}
