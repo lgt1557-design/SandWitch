@@ -16,6 +16,8 @@ public class ShopBed : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f)   // 일시정지. 보여 주던 안내는 그대로 두고 키만 듣지 않는다
+            return;
         IsHere = (run.IsPreparing || run.IsEvening) && !run.HandsBusy && player.DistanceTo(transform.position) <= radius;
         if (IsHere && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
             day.Sleep();

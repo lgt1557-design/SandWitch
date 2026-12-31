@@ -48,6 +48,8 @@ public class ShopDoorButton : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f)   // 일시정지. 키를 듣지 않는다
+            return;
         if (!run.IsDoorOpen)
             closableAt = Time.time + closeDelay;   // 안내를 읽고 나서 열릴 때도 있어서, 열린 때부터 센다
         Keyboard keyboard = Keyboard.current;
