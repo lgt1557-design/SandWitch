@@ -35,7 +35,7 @@ public class LunchRun : MonoBehaviour
     public bool IsWorking => IsPreparing || IsOpen || IsEvening;   // 걸어 다닐 수 있는 동안. 정산이 아니다
     public bool IsDoorOpen { get; private set; }      // 새 손님이 온다
     public bool HandsBusy { get; set; }               // 재료를 썰고 있어서 걷지 못한다. 도마가 정한다
-    public bool HasCook { get; set; }                 // 조리 직원이 일하는 날. 조리대를 떠나면 주문을 놓아 직원이 맡게 한다. 없으면 떠나 있어도 주문은 내 것이다
+    public bool HasCook { get; set; }                 // 조리 직원이 일하는 날. 조리대를 떠나면 주문을 놓아 직원이 맡게 한다. 없으면 떠나 있어도 주문은 내 것이다. ShopDay가 정한다
     public bool GuestsInside { get; set; }            // 걸어 나가는 손님까지, 매장에 손님이 보인다. LunchGuestsView가 정한다
     public GuestQueue Guests { get; private set; }
     public LunchLedger Ledger { get; private set; }
@@ -272,12 +272,17 @@ public class LunchRun : MonoBehaviour
 
     private void OnSandwichCompleted(SandwichResult result)
     {
-        LunchGuest guest = Guests.Mine;
+        Finish(Guests.Mine, requiredKeys > 0 ? (float)rightKeys / requiredKeys : 1f);
+        TakeOrder();   // 다음 Update를 기다리면 Enter 바로 뒤에 친 재료 키가 사라진다
+    }
+
+    // 손님의 샌드위치를 다 만들어 바에 올렸다. 내가 만든 것은 여기서, 직원이 만든 것은 StaffCook이 부른다. right: 주문대로 만든 비율(0~1)
+    public void Finish(LunchGuest guest, float right)
+    {
         Stock.Use(guest.Order.Amounts);
-        Guests.Finish(guest, requiredKeys > 0 ? (float)rightKeys / requiredKeys : 1f);
+        Guests.Finish(guest, right);
         if (guest.IsTakeout)   // 바 앞에 서 있어서 나르지 않는다
             Serve(guest);
-        TakeOrder();   // 다음 Update를 기다리면 Enter 바로 뒤에 친 재료 키가 사라진다
     }
 
     // 만들어 둔 샌드위치를 손님 앞에 내려놓았다. 들고 가는 일은 Waiter와 직원(StaffServer)이 한다. staffTip: 나른 직원의 친절함이 팁의 최대 비율에 더하는 만큼

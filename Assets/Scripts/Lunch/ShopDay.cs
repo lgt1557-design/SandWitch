@@ -31,8 +31,10 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
 
     [Header("직원")]
     [SerializeField] private ShopStaffRules staffRules;
-    [Tooltip("직원이 서는 자리. 앞에서부터 쓴다")]
+    [Tooltip("서빙 직원이 서는 자리. 앞에서부터 쓴다")]
     [SerializeField] private StaffServer[] servers = Array.Empty<StaffServer>();
+    [Tooltip("조리 직원이 서는 자리. 앞에서부터 쓴다")]
+    [SerializeField] private StaffCook[] cooks = Array.Empty<StaffCook>();
 
     [Header("새 주문의 안내")]
     [Tooltip("안내가 나온 뒤 이만큼은 Enter를 듣지 않는다. 읽기 전에 넘기지 않게")]
@@ -139,14 +141,17 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     private void StartTrading()
     {
         PlaceStaff();
-        run.OpenShop(servers.Any(server => server.Worker != null) ? staffRules.TakeoutAfter : run.Rules.TakeoutAfter);
+        run.OpenShop(run.HasCook || servers.Any(server => server.Worker != null) ? staffRules.TakeoutAfter : run.Rules.TakeoutAfter);
     }
 
     private void PlaceStaff()
     {
-        List<ShopWorker> hired = Progress.Staff.Workers.Where(worker => worker.Job == ShopJob.Server).ToList();
+        ShopWorker Hired(ShopJob job, int number) => Progress.Staff.Workers.Where(worker => worker.Job == job).ElementAtOrDefault(number);
         for (int i = 0; i < servers.Length; i++)
-            servers[i].Assign(i < hired.Count ? hired[i] : null);
+            servers[i].Assign(Hired(ShopJob.Server, i));
+        for (int i = 0; i < cooks.Length; i++)
+            cooks[i].Assign(Hired(ShopJob.Cook, i));
+        run.HasCook = cooks.Any(cook => cook.Worker != null);
     }
 
     private void Start()

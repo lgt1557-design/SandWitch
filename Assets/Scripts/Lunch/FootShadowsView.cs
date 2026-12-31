@@ -8,6 +8,7 @@ public class FootShadowsView : MonoBehaviour
     [SerializeField] private Transform player;
     [SerializeField] private LunchGuestsView guests;
     [SerializeField] private StaffServer[] servers = new StaffServer[0];
+    [SerializeField] private StaffCook[] cooks = new StaffCook[0];
     [Tooltip("가장자리가 부드러운 하얀 동그라미. 크기는 1m로 가져온다")]
     [SerializeField] private Sprite shape;
     [SerializeField] private Color color = new Color(0.1f, 0.05f, 0.03f, 0.75f);   // TODO(임시)
@@ -22,11 +23,13 @@ public class FootShadowsView : MonoBehaviour
     private readonly List<LunchGuestsView.Walker> gone = new List<LunchGuestsView.Walker>();
     private SpriteRenderer playerMark;
     private SpriteRenderer[] serverMarks;
+    private SpriteRenderer[] cookMarks;
 
     private void Awake()
     {
         playerMark = NewMark(color.a);
         serverMarks = System.Array.ConvertAll(servers, _ => NewMark(0f));
+        cookMarks = System.Array.ConvertAll(cooks, _ => NewMark(0f));
     }
 
     private void LateUpdate()
@@ -34,6 +37,8 @@ public class FootShadowsView : MonoBehaviour
         Place(playerMark, player.position, true);
         for (int i = 0; i < servers.Length; i++)
             Place(serverMarks[i], servers[i].Feet, servers[i].Worker != null);
+        for (int i = 0; i < cooks.Length; i++)
+            Place(cookMarks[i], cooks[i].Feet, cooks[i].Worker != null);
         foreach (LunchGuestsView.Walker walker in guests.Walkers)
         {
             if (!marks.TryGetValue(walker, out SpriteRenderer mark))

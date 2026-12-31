@@ -15,7 +15,7 @@ public class ShopWorker
     [SerializeField, Min(0)] private int nameNumber;
     [Tooltip("털이나 등딱지의 색 번호")]
     [SerializeField, Min(0)] private int color;
-    [Tooltip("빠르기 점수. 한 번 나르는 데 걸리는 시간")]
+    [Tooltip("빠르기 점수. 한 번 나르거나 하나 만드는 데 걸리는 시간")]
     [SerializeField, Range(1, ShopStaffRules.MaxPoint)] private int speed = 1;
     [Tooltip("솜씨 점수. 서빙 직원은 친절함(나른 손님의 팁), 조리 직원은 정확함")]
     [FormerlySerializedAs("kindness")]
@@ -37,4 +37,5 @@ public class ShopWorker
     public int Speed => speed;
     public int Skill => skill;
     public int Kindness => skill;   // 서빙 직원의 솜씨
+    public int Accuracy => skill;   // 조리 직원의 솜씨
 }

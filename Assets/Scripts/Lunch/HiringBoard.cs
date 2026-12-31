@@ -8,6 +8,9 @@ using UnityEngine.InputSystem;
 // 마을은 나가 있을 때만 켜지므로 ItemShop처럼 마을 밖(Shop 아래)에 두고 자리만 맞춘다. 돈, 자리, 저장은 ShopDay가 맡고 여기는 무엇을 골랐는지만 안다.
 public class HiringBoard : MonoBehaviour, IEscWindow
 {
+    public const int Columns = 2;   // 한 줄에 두 사람. 하는 일마다 한 줄이고 차례는 ShopJob과 같다
+    public static readonly ShopJob[] Rows = { ShopJob.Server, ShopJob.Cook };
+
     [SerializeField] private LunchRun run;
     [SerializeField] private ShopDay day;
     [SerializeField] private PlayerMover player;
@@ -25,8 +28,24 @@ public class HiringBoard : MonoBehaviour, IEscWindow
     public bool AsksToFire { get; private set; }        // 내보낼지 한 번 더 묻는 중
     public string NoticeId { get; private set; } = "";  // 방금 한 일의 알림(번역표 이름). 떠 있는 동안의 첫 Space는 이것만 지운다
     public string NoticeName { get; private set; } = "";
-    public ShopWorker Picked => Selected < Cells.Count ? Cells[Selected] : null;   // 빈칸이면 null
-    public IReadOnlyList<ShopWorker> Cells => ShowsWorkers ? day.Progress.Staff.Workers : day.Progress.Staff.Applicants;
+    public ShopWorker Picked => Cells[Selected];   // 빈칸이면 null
+
+    // 보고 있는 탭의 칸 모두. 윗줄부터 왼쪽에서 오른쪽으로, 빈칸은 null
+    public IReadOnlyList<ShopWorker> Cells
+    {
+        get
+        {
+            IReadOnlyList<ShopWorker> people = ShowsWorkers ? day.Progress.Staff.Workers : day.Progress.Staff.Applicants;
+            var cells = new ShopWorker[Rows.Length * Columns];
+            for (int row = 0; row < Rows.Length; row++)
+            {
+                int column = 0;
+                foreach (ShopWorker worker in people.Where(worker => worker.Job == Rows[row]).Take(Columns))
+                    cells[row * Columns + column++] = worker;
+            }
+            return cells;
+        }
+    }
 
     public event Action Hired;
     public event Action Refused;   // 지금은 고용하거나 내보낼 수 없다
@@ -57,9 +76,13 @@ public class HiringBoard : MonoBehaviour, IEscWindow
         if (keyboard.tabKey.wasPressedThisFrame && !keyboard.altKey.isPressed)   // Alt+Tab은 창을 바꾸는 키다
             ShowTab(!ShowsWorkers);
         else if (keyboard.leftArrowKey.wasPressedThisFrame)
-            Pick(Selected - 1);
+            Move(-1, 0);
         else if (keyboard.rightArrowKey.wasPressedThisFrame)
-            Pick(Selected + 1);
+            Move(1, 0);
+        else if (keyboard.upArrowKey.wasPressedThisFrame)
+            Move(0, -1);
+        else if (keyboard.downArrowKey.wasPressedThisFrame)
+            Move(0, 1);
         else if (keyboard.spaceKey.wasPressedThisFrame)
             Act();
     }
@@ -91,11 +114,18 @@ public class HiringBoard : MonoBehaviour, IEscWindow
         PickSomeone();
     }
 
-    // 사람이 있는 칸만 고른다
-    private void Pick(int cell)
+    // 사람이 있는 칸만 고른다. 줄을 옮길 때 바로 위아래가 비었으면 그 줄의 옆 칸으로 간다
+    private void Move(int right, int down)
     {
         Forget();
-        if (cell >= 0 && cell < Cells.Count && Cells[cell] != null)
+        int column = Selected % Columns + right, row = Selected / Columns + down;
+        if (column < 0 || column >= Columns || row < 0 || row >= Rows.Length)
+            return;
+        IReadOnlyList<ShopWorker> cells = Cells;
+        int cell = row * Columns + column;
+        if (cells[cell] == null && down != 0)
+            cell = Enumerable.Range(row * Columns, Columns).FirstOrDefault(other => cells[other] != null);
+        if (cells[cell] != null)
             Selected = cell;
     }
 
