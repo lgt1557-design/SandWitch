@@ -27293,6 +27293,7 @@ MonoBehaviour:
   castle: {fileID: 11400000, guid: 49cc2ca327754de3b0376d8eff913b03, type: 2}
   castleScene: PlaytestMaking
   castleReceiptSeconds: 1.4
+  servantNoteSeconds: 4
   guideSeconds: 0.8
 --- !u!1 &1869260456
 GameObject:
