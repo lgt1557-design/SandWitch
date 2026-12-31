@@ -750,3 +750,15 @@ skill.patience.name,느긋한 손님,Patient guests
 skill.patience.text,손님이 더 오래 기다려 줘요,Guests wait a little longer
 skill.patience.value,{0}초 더,{0}s longer
 shop.menu_tip,준비된 메뉴 {0}개 · 팁 +{1}%,Menus ready: {0} · Tip +{1}%
+skill.shopping.name,장보기,Bargains
+skill.shopping.text,재료를 더 싸게 사요,Buy ingredients for less
+skill.shopping.value,{0}% 싸게,{0}% off
+skill.fame.name,소문,Word of mouth
+skill.fame.text,평판이 더 많이 올라요,Earn more reputation
+skill.fame.value,{0}% 더,{0}% more
+skill.welcome.name,손님 부르기,Busy shop
+skill.welcome.text,손님이 더 빨리 찾아와요,Guests arrive sooner
+skill.welcome.value,{0}% 빨리,{0}% faster
+skill.takeout.name,포장,Takeout
+skill.takeout.text,포장 샌드위치를 더 비싸게 팔아요,Takeout sandwiches sell for more
+skill.takeout.value,{0}% 더,{0}% more
