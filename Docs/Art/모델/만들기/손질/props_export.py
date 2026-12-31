@@ -1,6 +1,6 @@
 # 고른 그릇(B), 소스 병(B), 재료 덩어리(C)를 게임용 파일로 저장한다. 저장소 맨 위에서:
 #   blender -b --factory-startup -P Docs/Art/모델/만들기/손질/props_export.py
-# Prop_PrepWare.fbx(그릇 넷, 병 둘), Prop_PrepChunks.fbx(덩어리 21개), 함께 쓰는 그림 T_Shop_PrepWare_Color.png. 재질 만들기와 씬에 잇기는 Unity의 메뉴 "Sandwich > 손질 소품을 씬에 넣기"가 한다.
+# Prop_PrepWare.fbx(그릇 넷, 병 둘), Prop_PrepChunks.fbx(덩어리 26개), 함께 쓰는 그림 T_Shop_PrepWare_Color.png. 재질 만들기와 씬에 잇기는 Unity의 메뉴 "Sandwich > 손질 소품을 씬에 넣기"가 한다.
 # 크기와 원점은 임시 모형(Prop_PrepTools.fbx)과 같다. 덩어리는 게임이 길이와 두께를 곱하므로 길이 0.42, 두께 0.2(고기)와 0.16(야채)으로 나눠 둔다. 재료를 더하면 이름을 Chunk_<재료 에셋 이름>으로 한다.
 import sys, os, uuid; ME = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [ME, os.path.join(ME, '../마을')]; sys.dont_write_bytecode = True
 import bpy, numpy as np, props as pr, village as vg

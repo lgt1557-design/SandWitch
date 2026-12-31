@@ -126,13 +126,74 @@ def jalapeno(b, r):
 def olives(b, r):
     for i, (x, y, z) in enumerate([(.045+.085*i, (j-.5)*.082, -.043) for i in range(4) for j in (0, 1)]+[(.09+.09*i, 0, .025) for i in range(3)]): on(b, x, y, z, lambda b: (ballx(b, 0, .042, OLI, r.choice([.93, 1, 1.07]), .047, 8), xt(b, [(.014, -.05), (.014, -.043)], TOM, 1, 6)))
 def avocado(b, r): xt(b, [(.078, 0), (.08, .06), (.07, .14), (.045, .2), (.02, .22)], AVO); cut(b, .078, AVO, AVOC); half(b, .034, -.02, PIT, 1, 12); on(b, .33, 0, -.004, lambda b: xt(b, [(.03, -.1), (.07, -.055), (.076, 0), (.058, .055), (.03, .085), (.01, .09)], AVO, 1.06))
+# 바다 재료 셋과 버섯, 루꼴라 (2026-12-31 사용자가 고름. 고르지 않은 안은 Docs/UI/만들기/새재료덩어리.py)
+SHR, SHR2, TAIL, CRAB, CRAB2, CRABW, SALM, SALM2, SKIN, SBELLY, CAP, CAP2, STEM, GILL, ARU, ARU2, VEIN = map(ic, ('FFC3A0', 'F0713F', 'E2371F', 'E8412B', 'B52A1C', 'FFF1DE', 'FF8A4F', 'FFD9B0', '5F6F78', 'D9DEDC', 'D9AE7C', 'C79A68', 'FFF3DC', 'B98E63', '4F8F2E', '74B13C', 'CFE3A0'))
+def tube(b, P, q, c, k=1., n=8, up=(0, 0, 1)):      # 휜 길 P를 따라가는 둥근 몸. q는 점마다의 반지름
+    P = [Vector(p) for p in P]; up = Vector(up); v = []; h = len(P)
+    for i, p in enumerate(P):
+        d = (P[min(i+1, h-1)]-P[max(i-1, 0)]).normalized(); s = d.cross(up).normalized(); u = s.cross(d)
+        v += [p+(s*math.cos(TAU*j/n)+u*math.sin(TAU*j/n))*q[i] for j in range(n)]
+    b.add(v, [(i*n+j, i*n+(j+1) % n, (i+1)*n+(j+1) % n, (i+1)*n+j) for i in range(h-1) for j in range(n)]+[tuple(range(n))[::-1], tuple((h-1)*n+j for j in range(n))], c, k)
+def slab(b, P, z0, z1, c, k=1.):      # 위에서 본 테두리 P를 세운 판. z1은 숫자거나 점마다의 높이
+    n = len(P); top = z1 if isinstance(z1, (list, tuple)) else [z1]*n
+    b.add([(x, y, z0) for x, y in P]+[(x, y, z) for (x, y), z in zip(P, top)], [tuple(range(n))[::-1], tuple(range(n, 2*n))]+[(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)], c, k)
+def prawn(b, s=1., flip=1):      # 껍질을 벗기고 꼬리만 남긴 새우 하나. 조리대의 새우와 같은 모양
+    R_, T_ = .044*s, [math.radians(a) for a in (-20, 20, 60, 100, 140, 180, 215)]; P = [(R_*math.cos(t), flip*R_*math.sin(t), 0) for t in T_]; Q = [.018, .027, .029, .028, .025, .021, .016]; Q = [q*s for q in Q]
+    tube(b, P, Q, SHR)
+    for i in (2, 3, 4, 5): a, p = Vector(P[i]), Vector(P[i-1]); m = a.lerp(p, .5); d = (a-p)*.17; q = (Q[i]+Q[i-1])/2+.002; tube(b, [m-d, m+d], [q, q], SHR2)
+    e, d = Vector(P[-1]), (Vector(P[-1])-Vector(P[-2])).normalized(); w = Vector((-d.y, d.x, 0))
+    F = [e-w*.011*s, e+d*.022*s-w*.026*s, e+d*.044*s-w*.017*s, e+d*.036*s, e+d*.044*s+w*.017*s, e+d*.022*s+w*.026*s, e+w*.011*s]; slab(b, [(p.x, p.y) for p in F], -.009*s, .011*s, TAIL)
+def shrimp(b, r):      # 새우 무더기. 줄면 겹겹이 모인다
+    for x, y, z, a, s, f in ((.06, -.05, -.068, 20, 1.12, 1), (.07, .056, -.068, 150, 1.12, -1), (.185, -.056, -.068, 200, 1.12, 1), (.2, .05, -.068, -30, 1.12, 1), (.32, -.012, -.068, 80, 1.12, 1), (.125, .004, -.018, 95, 1.12, 1), (.245, .0, -.018, -70, 1.12, -1)): on(b, x, y, z, prawn, s, f, rz=a)
+def stick(b, L, q=.034):      # 게맛살 한 줄. 위는 붉고 옆과 단면은 희다. 조리대의 게살과 같은 색
+    P = lambda s, d=0.: [((q*s)*math.cos(TAU*i/10), (q*s)*math.sin(TAU*i/10)) for i in range(10)]
+    b.add([(x, y*1.15, z) for x in (0, L) for y, z in P(1)], [(i, (i+1) % 10, 10+(i+1) % 10, 10+i) for i in range(10)]+[tuple(range(10))[::-1], tuple(range(10, 20))], CRABW)
+    A = [math.radians(a) for a in (48, 68, 90, 112, 132)]; n = 5; x0, x1 = .012, L-.012; v = [(x, 1.15*q*g*math.cos(t), q*g*math.sin(t)) for g in (.9, 1.07) for x in (x0, x1) for t in A]
+    b.add(v, [(i, i+1, n+i+1, n+i) for i in range(n-1)]+[(2*n+i, 2*n+i+1, 3*n+i+1, 3*n+i) for i in range(n-1)]+[(i, i+1, 2*n+i+1, 2*n+i) for i in range(n-1)]+[(n+i, n+i+1, 3*n+i+1, 3*n+i) for i in range(n-1)]+[(0, n, 3*n, 2*n), (n-1, 2*n-1, 4*n-1, 3*n-1)], CRAB)
+def crab(b, r):      # 게맛살을 두 층으로 쌓은 것. 흰 옆이 보여야 한 줄씩 나뉘어 보인다 (끈으로 묶으면 폭약처럼 보인다)
+    for x, y, z, L in ((0, -.076, -.063, .37), (.012, 0, -.063, .4), (0, .076, -.063, .385), (.02, -.039, .0, .36), (.008, .039, .0, .4)): on(b, x, y, z, stick, L)
+def salmon(b, r):      # 연어 옆살 한 쪽. 껍질을 깔고 누운 도톰한 살에 흰 결
+    W = [(0, .1), (.1, .102), (.2, .092), (.3, .074), (.37, .056), (.415, .036)]; H = lambda x: .048-.075*(x/.42)**2
+    edge = lambda g: [(x, -w*g) for x, w in W]+[(x, w*g) for x, w in W[::-1]]
+    slab(b, edge(1.03), -.1, -.082, SKIN)
+    Y = (-1, -.72, -.25, .25, .72, 1); D = (.45, .9, 1, 1, .9, .45); n = 6; v = []      # 살: 옆으로 볼록하다
+    for x, w in W: v += [(x, w*y, -.084+(H(x)+.084)*d) for y, d in zip(Y, D)]+[(x, w, -.084), (x, -w, -.084)]
+    m = 8; h = len(W); b.add(v, [(i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j) for i in range(h-1) for j in range(m)]+[tuple(range(m))[::-1], tuple((h-1)*m+j for j in range(m))], SALM)
+    def wid(x): i = max(k for k in range(h-1) if W[k][0] <= x); (a, p), (c, q) = W[i], W[i+1]; return p+(q-p)*(x-a)/(c-a)
+    top = lambda px, y: -.084+(H(px)+.084)*(1 if abs(y) < .25 else 1-.1*(abs(y)-.25)/.47 if abs(y) < .72 else .9-.45*(abs(y)-.72)/.28)
+    for x in (.07, .145, .22, .29):      # 흰 결: 가운데가 앞으로 나온 V자
+        P = [(x+.055, -.92), (x+.035, -.72), (x, 0), (x+.035, .72), (x+.055, .92)]; k = 5; v = [(px+d, y*wid(px), top(px+d, y)+e) for e in (-.02, .003) for d in (0, .016) for px, y in P]
+        b.add(v, [(2*k+i, 2*k+i+1, 3*k+i+1, 3*k+i) for i in range(k-1)]+[(i, i+1, k+i+1, k+i) for i in range(k-1)]+[(i, i+1, 2*k+i+1, 2*k+i) for i in range(k-1)]+[(k+i, k+i+1, 3*k+i+1, 3*k+i) for i in range(k-1)]+[(0, k, 3*k, 2*k), (k-1, 2*k-1, 4*k-1, 3*k-1)], SALM2)
+    for g, x0, x1, c in ((.94, -.003, .002, INK), (.87, -.006, .0, ic('FFB184'))):      # 단면
+        P = [(-.1, -.08), (-.1, -.03), (-.072, .036), (-.025, .048), (.025, .048), (.072, .036), (.1, -.03), (.1, -.08)]; n = 8; b.add([(x, y*g, -.018+(z+.018)*g) for x in (x0, x1) for y, z in P], [(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)]+[tuple(range(n))[::-1], tuple(range(n, 2*n))], c)
+    for y, h in ((-.05, .07), (0, .092), (.05, .07)): b.box(-.0065, y, -.068, .006, .009, h, SALM2, 1, 0)      # 단면의 결
+def mushroom(b, r):      # 누운 큰 버섯 하나. 잘린 대가 앞, 넓은 갓이 뒤
+    o = b.m.copy(); b.m = o @ Matrix.Diagonal((1, 1, .85, 1)); xt(b, [(.052, 0), (.046, .08), (.044, .2), (.05, .26)], STEM, 1, 14); xt(b, [(.053, .002), (.053, .008)], INK, 1, 14); xt(b, [(.046, -.004), (.046, 0)], ic('FFFBF0'), 1, 14)
+    xt(b, [(.05, .235), (.076, .232)], GILL, 1, 16); xt(b, [(.085, .23), (.094, .25), (.092, .3), (.074, .35), (.042, .385), (.015, .395)], CAP, 1, 16); b.m = o
+LOBE = [(0, .006), (.03, .008), (.052, .034), (.066, .038), (.076, .013), (.1, .036), (.118, .042), (.131, .015), (.155, .044), (.185, .046), (.21, .032), (.228, .008)]
+def leaf(b, s, c, lift=.03, k=1.):      # 톱니처럼 깊게 파인 잎 하나. +x가 잎끝, 가운데가 솟고 잎끝이 처진다
+    z = lambda x: lift*math.sin(math.pi*min(1, x/.228)*.85); E = LOBE; n = len(E); v = []
+    for d in (0, -.013):
+        v += [(x*s, w*s, (z(x)-w*.25)*s+d) for x, w in E]+[(x*s, 0, z(x)*s+d) for x, w in E]+[(x*s, -w*s, (z(x)-w*.25)*s+d) for x, w in E]
+    m = 3*n; f = []
+    for i in range(n-1):
+        for q in (0, n): f += [(q+i, q+i+1, q+n+i+1, q+n+i), (m+q+n+i, m+q+n+i+1, m+q+i+1, m+q+i)]
+        f += [(i, m+i, m+i+1, i+1), (2*n+i, 2*n+i+1, m+2*n+i+1, m+2*n+i)]
+    f += [(0, n, m+n, m), (n, 2*n, m+2*n, m+n), (n-1, m+n-1, m+2*n-1, 2*n-1), (2*n-1, m+2*n-1, m+3*n-1, 3*n-1)]; b.add(v, f, c, k)
+    b.add([(x*s, y*s, z(x)*s+e) for e in (-.003, .003) for x, y in ((0, -.005), (.09, -.0045), (.19, -.001), (.19, .001), (.09, .0045), (0, .005))], [(5, 4, 3, 2, 1, 0), tuple(range(6, 12))]+[(i, (i+1) % 6, 6+(i+1) % 6, 6+i) for i in range(6)], VEIN)
+def arugula(b, r):      # 끈으로 묶은 다발. 줄기가 앞이라 칼이 줄기부터 들어간다
+    for i in range(7): t = TAU*i/6; y, z = (.024*math.cos(t), .02*math.sin(t)) if i < 6 else (0, 0); b.rod((0, y*1.35, z*1.2-.03), (.14, y, z-.03), .0125, VEIN, 1, 7)
+    xt_ = [(.043, .1), (.046, .108), (.046, .122), (.043, .13)]; on(b, 0, 0, -.03, lambda b: xt(b, xt_, ROPE, 1, 12))
+    for a, z, s, c, l in ((-34, -.052, 1.05, ARU, .02), (34, -.052, 1.05, ARU, .02), (-14, -.04, 1.2, ARU, .03), (16, -.036, 1.2, ARU, .03), (-24, -.016, 1.0, ARU2, .045), (25, -.012, 1.0, ARU2, .045), (0, .004, 1.12, ARU2, .06)): on(b, .125, 0, z, leaf, s, c, l, rz=a)
 # 이름: (C의 모양, 무리, 지금 게임의 덩어리 색, 자리)
 FOODS = {'Ham': (ham, '햄', '통고기', 'E88D92'), 'Turkey': (turkey, '칠면조', '통고기', 'E9CFA8'), 'Chicken': (chicken, '닭고기', '통고기', 'E8C08A'), 'RoastBeef': (beef, '로스트비프', '통고기', '9A4A3A'),
          'Bacon': (bacon, '베이컨', '네모', 'B5453A'), 'Pepperoni': (pepperoni, '페퍼로니', '소시지', 'C43C2C'), 'Salami': (salami, '살라미', '소시지', 'A83A3A'), 'Tuna': (tuna, '참치', '통고기', 'C98A72'),
          'American': (american, '아메리칸', '네모', 'F7B733'), 'Cheddar': (cheddar, '체다', '네모', 'F39A2B'), 'Mozzarella': (mozza, '모차렐라', '네모', 'F6EFDC'), 'EggMayo': (eggs, '에그마요', '둥근 야채', 'F5E08A'),
          'Lettuce': (lettuce, '양상추', '잎', '8FD04A'), 'Tomato': (tomato, '토마토', '둥근 야채', 'D8362A'), 'Onion': (onion, '양파', '둥근 야채', 'E9D6E6'), 'Cucumber': (cucumber, '오이', '긴 야채', '6FAE45'),
-         'Pickle': (pickle, '피클', '긴 야채', '8A9A35'), 'GreenPepper': (pepper, '피망', '둥근 야채', '3F9A3A'), 'Jalapeno': (jalapeno, '할라피뇨', '긴 야채', '4F9A30'), 'Olive': (olives, '올리브', '둥근 야채', '6A7A2C'), 'Avocado': (avocado, '아보카도', '둥근 야채', '9CC05A')}
-MEATS = list(FOODS)[:12]; SAUCE = {'Mayo': ('마요네즈', 'F8F0D2'), 'SweetChilli': ('스위트칠리', 'D8421F'), 'HoneyMustard': ('허니머스터드', 'E6A91F')}
+         'Pickle': (pickle, '피클', '긴 야채', '8A9A35'), 'GreenPepper': (pepper, '피망', '둥근 야채', '3F9A3A'), 'Jalapeno': (jalapeno, '할라피뇨', '긴 야채', '4F9A30'), 'Olive': (olives, '올리브', '둥근 야채', '6A7A2C'), 'Avocado': (avocado, '아보카도', '둥근 야채', '9CC05A'),
+         # 새 재료는 맨 뒤에 더한다. 차례가 바뀌면 그림의 칸이 밀린다
+         'Shrimp': (shrimp, '새우', '통고기', 'F29973'), 'Crab': (crab, '게살', '통고기', 'DB523B'), 'SmokedSalmon': (salmon, '훈제연어', '통고기', 'F08054'), 'Mushroom': (mushroom, '버섯', '둥근 야채', 'CCB291'), 'Arugula': (arugula, '루꼴라', '잎', '5C9438')}
+MEATS = list(FOODS)[:12]+['Shrimp', 'Crab', 'SmokedSalmon']; SAUCE = {'Mayo': ('마요네즈', 'F8F0D2'), 'SweetChilli': ('스위트칠리', 'D8421F'), 'HoneyMustard': ('허니머스터드', 'E6A91F')}
 def chunk(k, name, b=None, r=None):
     b = b or V(); r = r or random.Random(3); f, _, fam, c = FOODS[name]; meat = name in MEATS
     if k == 'A': one(b, ic(c), .1 if meat else .08)

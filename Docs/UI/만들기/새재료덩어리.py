@@ -2,35 +2,17 @@
 #   blender -b --factory-startup -P Docs/UI/만들기/새재료덩어리.py -- 결과폴더 할일
 # 할일: 후보 | 줄기 | 나란히 | 주방:Shrimp_A:Mushroom_A (고기 쪽:야채 쪽) | 크기 (삼각형 수와 크기만 적는다) | 시안 (찍은 그림을 모아 Docs/UI/새재료덩어리_시안.html을 쓴다)
 # 주방은 KITCHEN의 여섯 쌍을 결과폴더/주방1 ~ 주방6에 하나씩 찍는다. 할일 하나는 1분 안에 끝나고, 셋까지 함께 돌려도 된다. 시안은 맨 나중에.
+# 2026-12-31 사용자가 새우 A, 게살 A, 훈제연어 A, 버섯 B, 루꼴라 A를 골랐다. 고른 것은 props.py에 있고 여기에는 나머지와 비교 그림만 있다.
 # 부품, 색, 먹선, 카메라는 이미 게임에 있는 덩어리 21개(Docs/Art/모델/만들기/손질/props.py와 props_view.py)의 것을 그대로 쓴다.
 # 칼이 닿는 면이 x=0이고 +x로 뻗는다. 길이 0.42 안, 두께는 고기 0.2, 야채 0.16. 게임은 길이만 줄인다.
 import sys, os, math, random
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..')); PREP = os.path.join(ROOT, 'Docs/Art/모델/만들기/손질')
 sys.path[:0] = [PREP, os.path.join(PREP, '../마을')]; sys.dont_write_bytecode = True
 import props as pr
-from props import xt, on, cut, half, ropes, ic, INK, FAT, ROPE, LEAF, LEAF2, TAU
+from props import tube, slab, prawn, stick, leaf, SHR, SHR2, TAIL, CRAB, CRAB2, CRABW, SALM, SALM2, SBELLY, CAP, STEM, GILL, ARU, ARU2, xt, on, cut, half, ropes, ic, INK, FAT, ROPE, LEAF, LEAF2, TAU
 from mathutils import Matrix, Vector
-SHR, SHR2, TAIL, CRAB, CRAB2, CRABW, SAL, SAL2, SKIN, BELLY, CAP, CAP2, STEM, GILL, ARU, ARU2, VEIN = map(ic, ('FFC3A0', 'F0713F', 'E2371F', 'E8412B', 'B52A1C', 'FFF1DE', 'FF8A4F', 'FFD9B0', '5F6F78', 'D9DEDC', 'D9AE7C', 'C79A68', 'FFF3DC', 'B98E63', '4F8F2E', '74B13C', 'CFE3A0'))
-
-def tube(b, P, q, c, k=1., n=8, up=(0, 0, 1)):      # 휜 길 P를 따라가는 둥근 몸. q는 점마다의 반지름
-    P = [Vector(p) for p in P]; up = Vector(up); v = []; h = len(P)
-    for i, p in enumerate(P):
-        d = (P[min(i+1, h-1)]-P[max(i-1, 0)]).normalized(); s = d.cross(up).normalized(); u = s.cross(d)
-        v += [p+(s*math.cos(TAU*j/n)+u*math.sin(TAU*j/n))*q[i] for j in range(n)]
-    b.add(v, [(i*n+j, i*n+(j+1) % n, (i+1)*n+(j+1) % n, (i+1)*n+j) for i in range(h-1) for j in range(n)]+[tuple(range(n))[::-1], tuple((h-1)*n+j for j in range(n))], c, k)
-def slab(b, P, z0, z1, c, k=1.):      # 위에서 본 테두리 P를 세운 판. z1은 숫자거나 점마다의 높이
-    n = len(P); top = z1 if isinstance(z1, (list, tuple)) else [z1]*n
-    b.add([(x, y, z0) for x, y in P]+[(x, y, z) for (x, y), z in zip(P, top)], [tuple(range(n))[::-1], tuple(range(n, 2*n))]+[(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)], c, k)
 
 # ---------- 새우 ----------
-def prawn(b, s=1., flip=1):      # 껍질을 벗기고 꼬리만 남긴 새우 하나. 조리대의 새우와 같은 모양
-    R_, T_ = .044*s, [math.radians(a) for a in (-20, 20, 60, 100, 140, 180, 215)]; P = [(R_*math.cos(t), flip*R_*math.sin(t), 0) for t in T_]; Q = [.018, .027, .029, .028, .025, .021, .016]; Q = [q*s for q in Q]
-    tube(b, P, Q, SHR)
-    for i in (2, 3, 4, 5): a, p = Vector(P[i]), Vector(P[i-1]); m = a.lerp(p, .5); d = (a-p)*.17; q = (Q[i]+Q[i-1])/2+.002; tube(b, [m-d, m+d], [q, q], SHR2)
-    e, d = Vector(P[-1]), (Vector(P[-1])-Vector(P[-2])).normalized(); w = Vector((-d.y, d.x, 0))
-    F = [e-w*.011*s, e+d*.022*s-w*.026*s, e+d*.044*s-w*.017*s, e+d*.036*s, e+d*.044*s+w*.017*s, e+d*.022*s+w*.026*s, e+w*.011*s]; slab(b, [(p.x, p.y) for p in F], -.009*s, .011*s, TAIL)
-def shrimp_A(b, r):      # 새우 무더기. 줄면 겹겹이 모인다
-    for x, y, z, a, s, f in ((.06, -.05, -.068, 20, 1.12, 1), (.07, .056, -.068, 150, 1.12, -1), (.185, -.056, -.068, 200, 1.12, 1), (.2, .05, -.068, -30, 1.12, 1), (.32, -.012, -.068, 80, 1.12, 1), (.125, .004, -.018, 95, 1.12, 1), (.245, .0, -.018, -70, 1.12, -1)): on(b, x, y, z, prawn, s, f, rz=a)
 def shrimp_B(b, r):      # 큰 새우 하나. 앞은 잘린 속살, 뒤는 부채 꼬리
     q = lambda x: .092-.05*(x/.32)**1.6
     X = [0, .065, .125, .18, .23, .275, .31]
@@ -40,13 +22,6 @@ def shrimp_B(b, r):      # 큰 새우 하나. 앞은 잘린 속살, 뒤는 부�
     for a, L, k in ((-34, .11, .92), (34, .11, .92), (0, .125, 1)): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); slab(b, [(.295+u*c-v*s, u*s+v*c) for u, v in ((0, -.016), (L*.6, -.031), (L, -.018), (L, .018), (L*.6, .031), (0, .016))], -.014, .014 if a else .022, TAIL, k)
 
 # ---------- 게살 ----------
-def stick(b, L, q=.034):      # 게맛살 한 줄. 위는 붉고 옆과 단면은 희다. 조리대의 게살과 같은 색
-    P = lambda s, d=0.: [((q*s)*math.cos(TAU*i/10), (q*s)*math.sin(TAU*i/10)) for i in range(10)]
-    b.add([(x, y*1.15, z) for x in (0, L) for y, z in P(1)], [(i, (i+1) % 10, 10+(i+1) % 10, 10+i) for i in range(10)]+[tuple(range(10))[::-1], tuple(range(10, 20))], CRABW)
-    A = [math.radians(a) for a in (48, 68, 90, 112, 132)]; n = 5; x0, x1 = .012, L-.012; v = [(x, 1.15*q*g*math.cos(t), q*g*math.sin(t)) for g in (.9, 1.07) for x in (x0, x1) for t in A]
-    b.add(v, [(i, i+1, n+i+1, n+i) for i in range(n-1)]+[(2*n+i, 2*n+i+1, 3*n+i+1, 3*n+i) for i in range(n-1)]+[(i, i+1, 2*n+i+1, 2*n+i) for i in range(n-1)]+[(n+i, n+i+1, 3*n+i+1, 3*n+i) for i in range(n-1)]+[(0, n, 3*n, 2*n), (n-1, 2*n-1, 4*n-1, 3*n-1)], CRAB)
-def crab_A(b, r):      # 게맛살을 두 층으로 쌓은 것. 흰 옆이 보여야 한 줄씩 나뉘어 보인다 (끈으로 묶으면 폭약처럼 보인다)
-    for x, y, z, L in ((0, -.076, -.063, .37), (.012, 0, -.063, .4), (0, .076, -.063, .385), (.02, -.039, .0, .36), (.008, .039, .0, .4)): on(b, x, y, z, stick, L)
 def crab_B(b, r):      # 커다란 집게발. 앞은 잘린 흰 속살, 뒤로 집게가 벌어진다
     o = b.m.copy(); b.m = o @ Matrix.Translation((0, 0, -.02)) @ Matrix.Diagonal((1, 1, .8, 1))
     xt(b, [(.058, 0), (.066, .03), (.06, .055)], CRAB, 1, 14); cut(b, .058, CRAB, CRABW); xt(b, [(.045, .05), (.045, .075)], CRAB2, 1, 12)
@@ -57,24 +32,9 @@ def crab_B(b, r):      # 커다란 집게발. 앞은 잘린 흰 속살, 뒤로 �
     for x, y in ((.13, -.03), (.165, .02), (.13, .045), (.2, -.02)): b.ball(x, y, .052, .011, CRABW, 1, .8)
 
 # ---------- 훈제연어 ----------
-def salmon_A(b, r):      # 연어 옆살 한 쪽. 껍질을 깔고 누운 도톰한 살에 흰 결
-    W = [(0, .1), (.1, .102), (.2, .092), (.3, .074), (.37, .056), (.415, .036)]; H = lambda x: .048-.075*(x/.42)**2
-    edge = lambda g: [(x, -w*g) for x, w in W]+[(x, w*g) for x, w in W[::-1]]
-    slab(b, edge(1.03), -.1, -.082, SKIN)
-    Y = (-1, -.72, -.25, .25, .72, 1); D = (.45, .9, 1, 1, .9, .45); n = 6; v = []      # 살: 옆으로 볼록하다
-    for x, w in W: v += [(x, w*y, -.084+(H(x)+.084)*d) for y, d in zip(Y, D)]+[(x, w, -.084), (x, -w, -.084)]
-    m = 8; h = len(W); b.add(v, [(i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j) for i in range(h-1) for j in range(m)]+[tuple(range(m))[::-1], tuple((h-1)*m+j for j in range(m))], SAL)
-    def wid(x): i = max(k for k in range(h-1) if W[k][0] <= x); (a, p), (c, q) = W[i], W[i+1]; return p+(q-p)*(x-a)/(c-a)
-    top = lambda px, y: -.084+(H(px)+.084)*(1 if abs(y) < .25 else 1-.1*(abs(y)-.25)/.47 if abs(y) < .72 else .9-.45*(abs(y)-.72)/.28)
-    for x in (.07, .145, .22, .29):      # 흰 결: 가운데가 앞으로 나온 V자
-        P = [(x+.055, -.92), (x+.035, -.72), (x, 0), (x+.035, .72), (x+.055, .92)]; k = 5; v = [(px+d, y*wid(px), top(px+d, y)+e) for e in (-.02, .003) for d in (0, .016) for px, y in P]
-        b.add(v, [(2*k+i, 2*k+i+1, 3*k+i+1, 3*k+i) for i in range(k-1)]+[(i, i+1, k+i+1, k+i) for i in range(k-1)]+[(i, i+1, 2*k+i+1, 2*k+i) for i in range(k-1)]+[(k+i, k+i+1, 3*k+i+1, 3*k+i) for i in range(k-1)]+[(0, k, 3*k, 2*k), (k-1, 2*k-1, 4*k-1, 3*k-1)], SAL2)
-    for g, x0, x1, c in ((.94, -.003, .002, INK), (.87, -.006, .0, ic('FFB184'))):      # 단면
-        P = [(-.1, -.08), (-.1, -.03), (-.072, .036), (-.025, .048), (.025, .048), (.072, .036), (.1, -.03), (.1, -.08)]; n = 8; b.add([(x, y*g, -.018+(z+.018)*g) for x in (x0, x1) for y, z in P], [(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)]+[tuple(range(n))[::-1], tuple(range(n, 2*n))], c)
-    for y, h in ((-.05, .07), (0, .092), (.05, .07)): b.box(-.0065, y, -.068, .006, .009, h, SAL2, 1, 0)      # 단면의 결
 def salmon_B(b, r):      # 통연어 토막. 참치와 같은 짜임, 단면이 주황색
-    o = b.m.copy(); b.m = o @ Matrix.Translation((0, 0, -.015)) @ Matrix.Diagonal((1, 1, .8, 1)); xt(b, [(.1, 0), (.1, .1), (.082, .22), (.045, .32), (.034, .36)], ic('8FA3A0')); cut(b, .1, BELLY, SAL)
-    xt(b, [(.056, -.0095), (.056, -.002)], SAL2, 1, 14); xt(b, [(.044, -.0115), (.044, -.003)], SAL, 1, 14); xt(b, [(.014, -.0135), (.014, -.004)], SAL2, 1, 8)
+    o = b.m.copy(); b.m = o @ Matrix.Translation((0, 0, -.015)) @ Matrix.Diagonal((1, 1, .8, 1)); xt(b, [(.1, 0), (.1, .1), (.082, .22), (.045, .32), (.034, .36)], ic('8FA3A0')); cut(b, .1, SBELLY, SALM)
+    xt(b, [(.056, -.0095), (.056, -.002)], SALM2, 1, 14); xt(b, [(.044, -.0115), (.044, -.003)], SALM, 1, 14); xt(b, [(.014, -.0135), (.014, -.004)], SALM2, 1, 8)
     q = lambda x: .1 if x < .1 else .1-.018*(x-.1)/.12 if x < .22 else .082-.037*(x-.22)/.1
     for x, a in ((.05, -10), (.075, 28), (.115, -32), (.14, 8), (.185, 36), (.195, -14), (.245, 14)): t = math.radians(a); b.ball(x, (q(x)-.002)*math.sin(t), (q(x)-.002)*math.cos(t), .0085, ic('4B5A60'), 1, .7)      # 등의 점
     b.m = o; P = ((.33, 0), (.42, .095), (.4, 0), (.42, -.095)); slab(b, P, -.035, -.005, ic('8FA3A0'), .82)
@@ -90,30 +50,11 @@ def halved(b, s=1.):      # 반으로 가른 버섯. 잘린 면이 칼 쪽을 �
 def mushroom_A(b, r):      # 양송이 무더기. 앞의 둘은 잘려 속이 보인다
     for y in (-.054, .054): on(b, .03, y, -.012, halved, 1.05, ry=38)      # 비스듬히 누워야 위에서 속이 보인다
     for x, y, z, s, a, t in ((.125, -.05, -.03, 1.1, 0, 0), (.13, .053, -.03, 1.1, 0, 0), (.225, -.047, -.03, 1.05, 0, 0), (.235, .052, -.03, 1.1, 0, 0), (.325, .0, -.032, 1.1, 0, 0), (.185, .0, .022, 1.1, 30, -48)): on(b, x, y, z, shroom, s, rz=a, ry=t)      # 맨 위의 하나는 기울어 대가 보인다
-def mushroom_B(b, r):      # 누운 큰 버섯 하나. 잘린 대가 앞, 넓은 갓이 뒤
-    o = b.m.copy(); b.m = o @ Matrix.Diagonal((1, 1, .85, 1)); xt(b, [(.052, 0), (.046, .08), (.044, .2), (.05, .26)], STEM, 1, 14); xt(b, [(.053, .002), (.053, .008)], INK, 1, 14); xt(b, [(.046, -.004), (.046, 0)], ic('FFFBF0'), 1, 14)
-    xt(b, [(.05, .235), (.076, .232)], GILL, 1, 16); xt(b, [(.085, .23), (.094, .25), (.092, .3), (.074, .35), (.042, .385), (.015, .395)], CAP, 1, 16); b.m = o
-
 # ---------- 루꼴라 ----------
-LOBE = [(0, .006), (.03, .008), (.052, .034), (.066, .038), (.076, .013), (.1, .036), (.118, .042), (.131, .015), (.155, .044), (.185, .046), (.21, .032), (.228, .008)]
-def leaf(b, s, c, lift=.03, k=1.):      # 톱니처럼 깊게 파인 잎 하나. +x가 잎끝, 가운데가 솟고 잎끝이 처진다
-    z = lambda x: lift*math.sin(math.pi*min(1, x/.228)*.85); E = LOBE; n = len(E); v = []
-    for d in (0, -.013):
-        v += [(x*s, w*s, (z(x)-w*.25)*s+d) for x, w in E]+[(x*s, 0, z(x)*s+d) for x, w in E]+[(x*s, -w*s, (z(x)-w*.25)*s+d) for x, w in E]
-    m = 3*n; f = []
-    for i in range(n-1):
-        for q in (0, n): f += [(q+i, q+i+1, q+n+i+1, q+n+i), (m+q+n+i, m+q+n+i+1, m+q+i+1, m+q+i)]
-        f += [(i, m+i, m+i+1, i+1), (2*n+i, 2*n+i+1, m+2*n+i+1, m+2*n+i)]
-    f += [(0, n, m+n, m), (n, 2*n, m+2*n, m+n), (n-1, m+n-1, m+2*n-1, 2*n-1), (2*n-1, m+2*n-1, m+3*n-1, 3*n-1)]; b.add(v, f, c, k)
-    b.add([(x*s, y*s, z(x)*s+e) for e in (-.003, .003) for x, y in ((0, -.005), (.09, -.0045), (.19, -.001), (.19, .001), (.09, .0045), (0, .005))], [(5, 4, 3, 2, 1, 0), tuple(range(6, 12))]+[(i, (i+1) % 6, 6+(i+1) % 6, 6+i) for i in range(6)], VEIN)
-def arugula_A(b, r):      # 끈으로 묶은 다발. 줄기가 앞이라 칼이 줄기부터 들어간다
-    for i in range(7): t = TAU*i/6; y, z = (.024*math.cos(t), .02*math.sin(t)) if i < 6 else (0, 0); b.rod((0, y*1.35, z*1.2-.03), (.14, y, z-.03), .0125, VEIN, 1, 7)
-    xt_ = [(.043, .1), (.046, .108), (.046, .122), (.043, .13)]; on(b, 0, 0, -.03, lambda b: xt(b, xt_, ROPE, 1, 12))
-    for a, z, s, c, l in ((-34, -.052, 1.05, ARU, .02), (34, -.052, 1.05, ARU, .02), (-14, -.04, 1.2, ARU, .03), (16, -.036, 1.2, ARU, .03), (-24, -.016, 1.0, ARU2, .045), (25, -.012, 1.0, ARU2, .045), (0, .004, 1.12, ARU2, .06)): on(b, .125, 0, z, leaf, s, c, l, rz=a)
 def arugula_B(b, r):      # 수북이 쌓은 잎. 잎끝이 앞뒤로 엇갈린다
     for x, y, z, a, s, c in ((.24, -.05, -.054, 176, 1., ARU), (.24, .05, -.054, 186, 1., ARU), (.18, -.04, -.052, -12, 1., ARU), (.18, .045, -.052, 14, 1., ARU), (.2, .02, -.046, 62, .62, ARU), (.2, -.02, -.046, -62, .62, ARU), (.27, .0, -.02, 181, 1.05, ARU2), (.15, .03, -.004, 10, 1.05, ARU2), (.16, -.03, .008, -22, .95, ARU2)): on(b, x, y, z, leaf, s, c, .03, rz=a)
 
-NEW = {'Shrimp': ('새우', 'F29973', (shrimp_A, shrimp_B)), 'Crab': ('게살', 'DB523B', (crab_A, crab_B)), 'SmokedSalmon': ('훈제연어', 'F08054', (salmon_A, salmon_B)), 'Mushroom': ('버섯', 'CCB291', (mushroom_A, mushroom_B)), 'Arugula': ('루꼴라', '5C9438', (arugula_A, arugula_B))}
+NEW = {'Shrimp': ('새우', 'F29973', (pr.shrimp, shrimp_B)), 'Crab': ('게살', 'DB523B', (pr.crab, crab_B)), 'SmokedSalmon': ('훈제연어', 'F08054', (pr.salmon, salmon_B)), 'Mushroom': ('버섯', 'CCB291', (mushroom_A, pr.mushroom)), 'Arugula': ('루꼴라', '5C9438', (pr.arugula, arugula_B))}
 for en, (ko, col, F) in NEW.items():
     for k, f in zip('AB', F):
         pr.FOODS[f'{en}_{k}'] = (f, ko, '통고기', col)
