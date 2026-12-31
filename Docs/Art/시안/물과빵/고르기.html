@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>물과 빵의 모형 고르기</title>
+<style>body{margin:0;background:#f3ede1;color:#2b211a;font:17px/1.6 "Malgun Gothic",sans-serif}main{max-width:1200px;margin:auto;padding:24px}h1{margin:0 0 4px;font-size:27px}h2{margin:44px 0 8px;font-size:22px}p{margin:8px 0}.b{display:flex;gap:8px;padding:12px 0;flex-wrap:wrap;position:sticky;top:0;background:#f3ede1;z-index:1}button{font:inherit;font-weight:700;padding:9px 18px;border:2px solid #4a3425;border-radius:8px;background:#fff;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#4a3425;color:#fff}img{display:block;max-width:100%;height:auto;border-radius:8px}.r{overflow-x:auto}.r img{max-width:none}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}figure{margin:0}figcaption{font-size:15px}.s{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff;margin-top:12px}td,th{border:1px solid #d9ccb6;padding:8px 12px;text-align:left;vertical-align:top}@media(max-width:700px){.two{grid-template-columns:1fr}}</style>
+<main><h1>물과 빵의 모형 고르기</h1>
+<p>고를 것은 하나입니다. <b>재료가 떨어진 손님이 받는 "물과 빵"을 A, B, C 가운데 어떤 모형으로 할지</b>입니다. 추천은 <b>A 나무 쟁반</b>입니다. 지금처럼 샌드위치 모형을 그대로 써도 됩니다.</p>
+<p>셋 다 이미 고른 말풍선 그림(식빵 한 장과 위가 넓은 물컵)의 모양과 색을 따랐고, 담는 방법만 다릅니다.</p>
+
+<h2>게임에서 보이는 크기</h2>
+<div class="b" id="k"><button data-k="지금">지금</button><button data-k="A">A 나무 쟁반 (추천)</button><button data-k="B">B 기대 세운 식빵</button><button data-k="C">C 컵 위에 얹은 식빵</button></div>
+<div class="r"><img id="real" width="900" height="640" alt="가게 안의 바, 테이블, 주인공과 토끼의 손에 놓인 물과 빵"></div>
+<p>1920×1080 화면에서 잘라 낸 실제 크기입니다. 견주려고 물과 빵 사이에 보통 샌드위치를 섞어 놓았습니다. 아래 줄 가운데 손님은 반쯤 먹은 모습입니다.</p>
+<div class="two"><figure><img id="hand" width="1200" height="800" alt="주인공의 손과 머리를 가까이 본 모습"><figcaption>주인공의 손과 머리 (가까이)</figcaption></figure><figure><img id="bar" width="1200" height="800" alt="바 위를 가까이 본 모습"><figcaption>바 위 (가까이)</figcaption></figure></div>
+
+<h2>장단점</h2>
+<div class="s"><table><tr><th>안<th>좋은 점<th>아쉬운 점</tr>
+<tr><td><b>A 나무 쟁반</b> (추천)<td>바, 손, 머리, 테이블 어디서나 식빵과 물컵이 둘 다 보임. 네모난 쟁반이라 길쭉한 샌드위치와 윤곽부터 다름. 두 가지를 한 손에 드는 것이 자연스럽고, 먹는 동안에도 쟁반이 남음<td>셋 가운데 가장 크고, 쟁반의 나무색이 바와 테이블의 색과 비슷함. 공짜로 급히 내주는 것치고는 잘 차린 느낌</tr>
+<tr><td><b>B 기대 세운 식빵</b><td>테이블에서 말풍선 그림과 가장 똑같이 보임. 쟁반이 없어 소박함<td><b>바 위와 옆으로 가는 토끼의 손에서는 식빵이 얇은 옆면만 보여 물컵 하나로 보임.</b> 손에 들면 식빵이 공중에 떠 보임</tr>
+<tr><td><b>C 컵 위에 얹은 식빵</b><td>가장 작고 한 덩어리라 한 손에 들기 좋음. 컵의 파란색이 커서 눈에 잘 띔<td>식빵이 물을 가려 무엇인지 알아보기가 가장 늦음. 식빵이 줄어들수록 컵 가장자리에 걸려 떠 보임</tr></table></div>
+
+<h2>나란히</h2>
+<img src="모양.jpg" width="1600" height="900" alt="보통 샌드위치와 A, B, C. 윗줄은 테이블에서, 아랫줄은 바 위에서의 방향">
+<p>윗줄은 테이블과 손에서의 방향, 아랫줄은 바 위에서의 방향입니다.</p>
+
+<h2>먹는 동안</h2>
+<img src="먹기.jpg" width="1600" height="1000" alt="왼쪽은 식빵만 줄어드는 모습, 오른쪽은 전체가 눌리는 모습">
+<p>지금은 샌드위치 전체의 길이를 줄여 먹는 모습을 냅니다. 물과 빵에 그대로 쓰면 오른쪽처럼 컵까지 납작해집니다. 그래서 넣을 때는 왼쪽처럼 <b>식빵만 줄어들게</b> 합니다. 이것은 고르지 않아도 됩니다.</p>
+</main>
+<script>
+const q=s=>document.querySelector(s);function show(k){q('#real').src=`가게_${k}_실제크기.jpg`;q('#hand').src=`가까이_손_${k}.jpg`;q('#bar').src=`가까이_바_${k}.jpg`;document.querySelectorAll('#k button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k))}
+q('#k').onclick=e=>{if(e.target.dataset.k)show(e.target.dataset.k)};show('A');
+</script></html>
