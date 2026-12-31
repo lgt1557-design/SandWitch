@@ -41,6 +41,7 @@ public static class ShopDayCheck
         Expect(start.Menus.Count == 2 && start.Items.Count == 9 && start.Fresh.Count == 0, "처음에는 메뉴 둘과 재료 아홉이다");
         Expect(rules.Level.MeatBins.Concat(rules.Level.VegetableBins).All(all.Has) && all.StepCount == rules.Steps.Count, "끝에는 모든 재료가 나온다");
         Expect(rules.Level.Keys.Count == 15 && rules.Level.Keys.Distinct().Count() == 15, "가게의 조리대는 구역마다 15칸이다 (LunchRules의 Orders > Bins)");
+        Expect(rules.Steps.SelectMany(step => step.Menus).SelectMany(menu => menu.Items).All(item => rules.Level.MeatBins.Concat(rules.Level.VegetableBins).Contains(item.Ingredient)), "여는 메뉴의 재료는 모두 가게의 조리대에 있다");
         Expect(rules.Level.HasOwnKeys, "가게의 판은 숲의 칸 수 고르기에 나오지 않는다");
         Expect(rules.Steps.Select(step => step.Reputation).SequenceEqual(rules.Steps.Select(step => step.Reputation).OrderBy(value => value)), "단계는 평판이 작은 것부터 적혀 있다");
         Expect(rules.Steps.Select(step => step.Id).Distinct().Count() == rules.Steps.Count, "단계마다 이름이 다르다");

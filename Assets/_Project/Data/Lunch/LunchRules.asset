@@ -189,6 +189,18 @@ MonoBehaviour:
     - {fileID: 11400000, guid: d298d8570299d294eb13eac894009a4c, type: 2}
     stage: 0
     demo: 
+  - id: bbq_bacon
+    reputation: 7750
+    menus:
+    - {fileID: 11400000, guid: c8f641e6ec2c519ea7b0f75bc34042aa, type: 2}
+    stage: 0
+    demo: 
+  - id: mushroom_cheese
+    reputation: 8500
+    menus:
+    - {fileID: 11400000, guid: 7980661e3e3758ca9d2eee793d81adcd, type: 2}
+    stage: 0
+    demo: 
   sliceSeconds: 4
   slicesPerChunk: 60
   lowSlices: 20
