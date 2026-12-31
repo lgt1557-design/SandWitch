@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// 가게의 진행 상태: 며칠째 몇 시인가, 오늘 영업을 마쳤나, 가진 돈, 산 물건, 재료, 직원. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
+// 가게의 진행 상태: 며칠째 몇 시인가, 오늘 영업을 마쳤나, 가진 돈, 산 물건, 재료, 직원, 성에 다녀오는 일. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
 // 파일은 모른다. 저장과 불러오기는 ShopSaveFile이 한다.
 public class ShopProgress
 {
@@ -33,7 +33,8 @@ public class ShopProgress
     private readonly List<string> knownOrders = new List<string>();
 
     public int Day { get; private set; } = 1;   // 지금 며칠째. 자고 일어나면 다음 날이 된다
-    public Weekday Today => (Weekday)(1 << (Day - 1) % 7);   // 첫날은 월요일
+    public Weekday Today => WeekdayOf(Day);
+    public static Weekday WeekdayOf(int day) => (Weekday)(1 << (day - 1) % 7);   // 첫날은 월요일
     public float Minute { get; private set; } = VillageDay.Start;   // 0시부터 지난 분. 새벽 1시는 25시로 센다
     public bool HasTraded { get; private set; }   // 오늘 영업을 마쳤다. 하루에 한 번만 연다
     public int Money { get; private set; }        // 브론즈 (Coins)
@@ -42,6 +43,7 @@ public class ShopProgress
     public IReadOnlyList<string> OwnedItems => ownedItems;   // 산 물건의 id. 산 순서대로
     public LunchStock Stock { get; }           // 재료 덩어리와 썬 재료
     public ShopStaff Staff { get; }            // 고용한 직원과 오늘의 지원자
+    public CastleCalendar Castle { get; }      // 하인이 오는 날, 성에 가는 날, 최근의 벌이
 
     public ShopProgress(int startingMoney)
     {
@@ -50,6 +52,7 @@ public class ShopProgress
         Money = startingMoney;
         Stock = new LunchStock();
         Staff = new ShopStaff();
+        Castle = new CastleCalendar();
     }
 
     public ShopProgress(ShopSaveData data)
@@ -73,6 +76,7 @@ public class ShopProgress
         knownOrders.AddRange(data.knownOrders);
         Stock = new LunchStock(data.stock);
         Staff = new ShopStaff(data);
+        Castle = new CastleCalendar(data);
     }
 
     public ShopSaveData ToSaveData()
@@ -92,6 +96,7 @@ public class ShopProgress
             stock = Stock.ToSaveData(),
         };
         Staff.SaveTo(data);
+        Castle.SaveTo(data);
         return data;
     }
 

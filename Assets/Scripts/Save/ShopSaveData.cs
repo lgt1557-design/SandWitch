@@ -6,7 +6,7 @@ using System.Collections.Generic;
 [Serializable]
 public class ShopSaveData
 {
-    public const int CurrentVersion = 12;   // 2: 이웃 손님(없앰), 3: 재료, 4: 시계와 브론즈 단위의 돈, 5: 번 돈의 합과 알려 준 주문, 6: 사는 탁자(ownedItems), 7: 평판과 오늘 산 물건, 8: 가게의 크기(ownedItems), 9: 직원과 지원자, 10: 오늘까지인 직원과 내일부터인 직원, 11: 더 느리게 열리는 평판, 12: 하루에 하나씩 열리게 한 번 더 늦춘 평판
+    public const int CurrentVersion = 13;   // 2: 이웃 손님(없앰), 3: 재료, 4: 시계와 브론즈 단위의 돈, 5: 번 돈의 합과 알려 준 주문, 6: 사는 탁자(ownedItems), 7: 평판과 오늘 산 물건, 8: 가게의 크기(ownedItems), 9: 직원과 지원자, 10: 오늘까지인 직원과 내일부터인 직원, 11: 더 느리게 열리는 평판, 12: 하루에 하나씩 열리게 한 번 더 늦춘 평판, 13: 영주의 성과 최근의 벌이
 
     // version과 day에는 기본값을 주지 않는다. 0이면 칸이 빠진 파일이라는 뜻이다.
     public int version;
@@ -25,6 +25,11 @@ public class ShopSaveData
     public List<ShopWorker> joiningStaff = new List<ShopWorker>(); // 내일부터 일할 사람. staff에는 없다
     public List<ShopWorker> applicants = new List<ShopWorker>();   // 오늘 남은 지원자
     public int applicantDay;                                       // 지원자를 뽑은 날. 0이면 뽑은 적이 없다
+    public List<int> recentEarnings = new List<int>();             // 최근에 장사한 날마다 번 돈. 브론즈. 오래된 것부터
+    public int castleTripDay;                                      // 영주의 성에 가기로 한 날. 0이면 없다
+    public int castleServantDay;                                   // 하인이 이날 저녁부터 온다. 0이면 아직 정해지지 않았다
+    public bool castleWon;                                         // 성에서 한 번이라도 이겼다
+    public bool castleWonLast;                                     // 지난번에 성에서 이겼다
 
     [Serializable]
     public class Ingredient

@@ -101,6 +101,7 @@ public static class ShopDayCheck
 
         CheckEffects(Expect, rules, repairs, widens);
         CheckStaff(Expect);
+        CheckCastleSave(Expect);
 
         string folder = Path.Combine(Path.GetTempPath(), "ShopDayCheck-" + Guid.NewGuid().ToString("N"));
         try
@@ -402,6 +403,40 @@ public static class ShopDayCheck
         foreach (ShopJob job in Enum.GetValues(typeof(ShopJob)))
             for (int i = 0; i < rules.NamesPerJob; i++)
                 expect(!new ShopWorker(job, i, 0, 1, 1).Name.StartsWith("shop."), $"{job} {i}번의 이름이 있다");
+    }
+
+    // 버전 13에서 더한 것: 성의 일정과 최근의 벌이. 버전 12와 그 전의 저장도 잃는 것 없이 읽는다
+    private static void CheckCastleSave(Action<bool, string> expect)
+    {
+        ShopProgress Read(string text) => new ShopProgress(JsonUtility.FromJson<ShopSaveData>(text));
+        // 버전 12의 게임이 쓴 그대로. 새 칸이 없다
+        const string twelve = "{\"version\":12,\"day\":6,\"money\":1200,\"totalEarned\":20000,\"ownedItems\":[\"table_3\",\"tip_jar\"],\"reputation\":640,\"boughtToday\":[\"tip_jar\"],\"knownOrders\":[\"basic\",\"mixed\"],\"minute\":1100.0,\"traded\":true,\"stock\":[],\"staff\":[],\"leavingStaff\":[],\"joiningStaff\":[],\"applicants\":[],\"applicantDay\":6}";
+        ShopProgress old = Read(twelve);
+        expect(old.Day == 6 && old.Money == 1200 && old.TotalEarned == 20000 && old.Reputation == 640 && old.HasTraded && old.Minute == 1100f, "버전 12의 저장은 날짜, 돈, 평판, 시각이 그대로다");
+        expect(old.Owns("table_3") && !old.IsInUse("tip_jar") && old.Knows("mixed"), "버전 12의 저장은 산 물건과 알려 준 주문이 그대로다");
+        expect(!old.Castle.HasWon && !old.Castle.WonLast && old.Castle.TripDay == 0 && old.Castle.BestDay == 20000 / 6, "버전 12의 저장은 성에 간 적이 없고, 하루 벌이는 장사한 날의 평균으로 어림한다");
+        expect(old.Castle.ServantComes(6, new CastleSchedule()), "버전 12의 저장도 켠 날 저녁부터 하인이 온다");
+        expect(Read(twelve.Replace("\"traded\":true", "\"traded\":false")).Castle.BestDay == 20000 / 5, "오늘 아직 장사하지 않았으면 어제까지로 나눈다");
+        for (int version = 1; version <= 12; version++)
+        {
+            ShopProgress each = Read($"{{\"version\":{version},\"day\":1,\"money\":0,\"ownedItems\":[]}}");
+            expect(each.Day == 1 && each.Castle.BestDay == 0 && each.Castle.TripDay == 0, $"버전 {version}의 첫날 저장도 읽는다");
+        }
+
+        var schedule = new CastleSchedule();
+        var shop = new ShopProgress(0);
+        foreach (int earned in new[] { 100, 5000, 2000, 1000 })
+            shop.Castle.RecordDay(earned);
+        shop.Castle.Return(3, true, schedule);
+        shop.Castle.Accept(9);
+        ShopProgress again = Read(JsonUtility.ToJson(shop.ToSaveData()));
+        expect(again.Castle.HasWon && again.Castle.WonLast && again.Castle.TripDay == 10 && again.Castle.BestDay == 5000, "껐다 켜도 이긴 기록, 떠날 날, 최근의 벌이가 그대로다");
+        again.Castle.RecordDay(10);
+        again.Castle.RecordDay(10);
+        expect(again.Castle.BestDay == 1000, "껐다 켠 뒤에도 사흘까지만 센다");
+        again.Castle.Return(10, false, schedule);
+        ShopProgress lost = Read(JsonUtility.ToJson(again.ToSaveData()));
+        expect(lost.Castle.HasWon && !lost.Castle.WonLast && !lost.Castle.ServantComes(15, schedule) && lost.Castle.ServantComes(16, schedule), "껐다 켜도 진 기록과 하인이 다시 올 날이 그대로다");
     }
 
     // 시급은 문을 연 때부터 꽉 찬 시간마다 한 번 (Docs/가게_다음작업.md 3장)

@@ -99,6 +99,8 @@ public class PlaytestRun : MonoBehaviour
     private const string OpeningKey = "PlaytestOpening";     // 첫 대화를 이미 봤으면 1
 
     private CastleVisit castle;    // 성에서 하는 중이면 그 쪽지. 숲이면 null
+    private WitchHungerNumbers castleWitch;   // 성의 게이지와 경주의 수치. 숲이면 null
+    private TurtleRaceNumbers castleRace;
     private bool leavingCastle;
     private ScorePace pace;   // 최근 초당 점수와 단계. 음악과 풍경이 같이 따른다
     private KeyPlan keyPlan;  // 이 칸 수의 키 연습 계획. 규칙을 끄면 null (완전 무작위)
@@ -181,7 +183,8 @@ public class PlaytestRun : MonoBehaviour
     public EndlessRun Endless { get; private set; }   // 끝없는 배고픔의 경험치와 선물. 스토리 모드와 제목 화면이면 null
     public OrderGuest Guest { get; private set; }       // 끝없는 배고픔: 지금 주문을 한 손님. 주문이 없는 사이에는 null
     public OrderGuest LastGuest { get; private set; }   // 마지막에 완성한 샌드위치를 주문한 손님
-    public WitchHungerNumbers WitchNumbers => Endless?.Rules.OwnWitch ?? rules.Witch;   // 지금 모드의 게이지 수치
+    public WitchHungerNumbers WitchNumbers => castleWitch ?? Endless?.Rules.OwnWitch ?? rules.Witch;   // 지금 모드의 게이지 수치
+    public IReadOnlyList<PlaytestRound> Rounds => castle != null ? castle.Hardness.Rounds : rules.Rounds;   // 차례로 할 라운드들
     public bool Choosing => Endless != null && Endless.Choosing;   // 선물을 고르는 중. 시간과 타이핑이 멈춘다
     public bool Announcing { get; private set; }     // 끝없는 배고픔: 새 라운드의 이름과 쓸 키를 알리는 중. 시간과 타이핑이 멈춘다
     private float announceUntil;
@@ -190,8 +193,8 @@ public class PlaytestRun : MonoBehaviour
     public bool IsReady(Key key) => readyKeys.Contains(key);
     public bool StartsInForest => Endless != null || RoundIndex > 0;   // 방이 숲으로 바뀌는 것은 스토리의 1라운드뿐이다
     public static bool EndlessOpen => Application.isEditor || Debug.isDebugBuild;   // TODO(임시): 시험용이라 공모전 빌드에는 보이지 않는다
-    public PlaytestRound Round => Endless != null ? Endless.Stage.Rule : rules.Rounds[RoundIndex];
-    public PlaytestRound NextRound => InTutorial ? rules.Rounds[0] : RoundIndex + 1 < rules.Rounds.Count ? rules.Rounds[RoundIndex + 1] : null;
+    public PlaytestRound Round => Endless != null ? Endless.Stage.Rule : Rounds[RoundIndex];
+    public PlaytestRound NextRound => InTutorial ? Rounds[0] : RoundIndex + 1 < Rounds.Count ? Rounds[RoundIndex + 1] : null;
     public IReadOnlyList<PlaytestRecord> Records => records;
     public int Attempt => Endless != null ? endlessTries : attempts.TryGetValue((LevelIndex, RoundNumber), out int n) ? n : 0;   // 지금 칸 수의 지금 라운드에 몇 번째 도전인가
     public float BestTime => bestTimes.TryGetValue((LevelIndex, RoundNumber), out float s) ? s : float.MaxValue;   // 아직 못 깼으면 MaxValue
@@ -237,7 +240,12 @@ public class PlaytestRun : MonoBehaviour
     private void Awake()
     {
         if (CastleVisit.IsUnderway)
+        {
             castle = CastleVisit.Now;
+            castleWitch = rules.Witch.WithTimeLimit(castle.Hardness.TimeLimit);
+            castleRace = rules.Race.WithHareSpeed(castle.Hardness.HareSpeed);
+            LevelIndex = castle.Bins;   // 첫 화면부터 가게의 통
+        }
         else
             CastleVisit.Discard();   // 시작 화면이다. 남은 쪽지는 버린다
         pace = new ScorePace(rules.PaceStages, rules.PaceWindowSeconds, rules.PaceMinSeconds);
@@ -523,7 +531,7 @@ public class PlaytestRun : MonoBehaviour
 
     private void StartStage(int roundIndex)
     {
-        LevelIndex = rules.StageLevel;
+        LevelIndex = InCastle ? castle.Bins : rules.StageLevel;   // 성의 키는 가게와 같다
         PlanKeys();
         StartRound(roundIndex);
     }
@@ -578,13 +586,15 @@ public class PlaytestRun : MonoBehaviour
         IReadOnlyList<Key> open = Level.Keys;
         foreach (IReadOnlyList<IngredientData> bins in new[] { Level.MeatBins, Level.VegetableBins })
             for (int i = 0; i < bins.Count; i++)
-                keyOf[bins[i]] = open[i];
-        foreach (IngredientData item in Level.NewItems)
+                if (IsOpen(bins[i]))
+                    keyOf[bins[i]] = open[i];
+        List<IngredientData> newItems = Level.NewItems.Where(IsOpen).ToList();
+        foreach (IngredientData item in newItems)
             newKeys.Add(keyOf[item]);
         keyPlan = null;
         if (!rules.KeyPlan.On || keyPlans.TryGetValue(LevelIndex, out keyPlan))
             return;
-        keyPlan = new KeyPlan(rules.KeyPlan, new Dictionary<IngredientData, Key>(keyOf), Level.NewItems);
+        keyPlan = new KeyPlan(rules.KeyPlan, new Dictionary<IngredientData, Key>(keyOf), newItems);
         keyPlans[LevelIndex] = keyPlan;
     }
 
@@ -715,7 +725,7 @@ public class PlaytestRun : MonoBehaviour
         roundSeconds = tutorialSeconds = 0f;
         roundPressed = roundWrong = roundBackspaces = roundLostStars = roundBugs = roundChased = 0;
         Bug = null;
-        Race = !tutorial && Round.Race ? new TurtleRace(rules.Race) : null;
+        Race = !tutorial && Round.Race ? new TurtleRace(castleRace ?? rules.Race) : null;
         racePhase = RacePhase.Running;
         Herb = Race != null ? Herb.Sleepy : Herb.None;   // 마녀부터 재워야 하므로 켜 둔 채로 시작한다
         LastToRace = LastBite = false;
@@ -763,8 +773,8 @@ public class PlaytestRun : MonoBehaviour
     {
         if (roundNumber == 0 || Endless != null)
             yield break;   // 튜토리얼과 끝없는 배고픔
-        PlaytestRound round = rules.Rounds[roundNumber - 1];
-        bool isNew(Func<PlaytestRound, bool> has) => has(round) && !rules.Rounds.Take(roundNumber - 1).Any(has);
+        PlaytestRound round = Rounds[roundNumber - 1];
+        bool isNew(Func<PlaytestRound, bool> has) => has(round) && !Rounds.Take(roundNumber - 1).Any(has);
         if (roundNumber == 1)
         {
             yield return PlaytestGuide.NewBins;
@@ -978,8 +988,12 @@ public class PlaytestRun : MonoBehaviour
 
     private void FillBins()
     {
-        prepTable.ApplyLayout(ZoneType.Meat, Level.MeatBins, Level.Keys);
-        prepTable.ApplyLayout(ZoneType.Vegetable, Level.VegetableBins, Level.Keys);
+        IReadOnlyList<Key> keys = Level.Keys;
+        foreach ((ZoneType zone, IReadOnlyList<IngredientData> bins) in new[] { (ZoneType.Meat, Level.MeatBins), (ZoneType.Vegetable, Level.VegetableBins) })
+        {
+            List<int> open = Enumerable.Range(0, bins.Count).Where(i => IsOpen(bins[i])).ToList();   // 닫힌 재료의 칸은 비우고, 나머지는 제 키에 둔다
+            prepTable.ApplyLayout(zone, open.Select(i => bins[i]).ToList(), open.Select(i => keys[i]).ToList());
+        }
     }
 
     private bool BlockMistake(Key key)
@@ -1095,6 +1109,8 @@ public class PlaytestRun : MonoBehaviour
     {
         // 0단계가 맨 앞이므로, 섞기 전에 앞에서 떼어 낸 만큼이 몸풀기 주문이다.
         IReadOnlyList<int> ordersByStage = Endless != null ? Endless.Round.OrdersByStage : rules.OrdersByStage;
+        if (InCastle)   // 가게에서 열린 주문만. 기본(0)은 처음부터 열려 있다
+            ordersByStage = ordersByStage.Select((count, stage) => castle.Goods.Orders.Any(order => order.Stage == stage) ? count : 0).ToList();
         List<int> stages = ordersByStage.SelectMany((count, stage) => Enumerable.Repeat(stage, count)).ToList();
         int warmup = Mathf.Min(warmupOrders, ordersByStage[0]);
         stageOrder.AddRange(stages.Take(warmup));
@@ -1104,8 +1120,8 @@ public class PlaytestRun : MonoBehaviour
     private void AddOrder()
     {
         // 주문 난이도 단계(기획서 4.3)는 고기·야채 구역 모두에 같이 적용한다 (구현 중 결정 2026-12-21).
-        SandwichRecipe recipe = keyPlan != null ? keyPlan.PickRecipe(Level.Menu)
-                                                : Level.Menu[UnityEngine.Random.Range(0, Level.Menu.Count)];
+        SandwichRecipe recipe = keyPlan != null ? keyPlan.PickRecipe(Menu)
+                                                : Menu[UnityEngine.Random.Range(0, Menu.Count)];
         OrderShape shape = Stage > OrderShape.SpecialStage ? roundOrders.Make(Stage, Endless.Round, keyOf, keyPlan)
                                                            : OrderShape.Make(Stage, recipe, OpenIngredients, rules.StageNumbers, keyPlan);
         keyLog.StartZone(Time.time);
@@ -1120,7 +1136,11 @@ public class PlaytestRun : MonoBehaviour
     }
 
     private IEnumerable<IngredientData> OpenIngredients(ZoneType zone) =>
-        zone == ZoneType.Meat ? Level.MeatBins : Level.VegetableBins;
+        (zone == ZoneType.Meat ? Level.MeatBins : Level.VegetableBins).Where(IsOpen);
+
+    // 성에서는 떠나는 날 가게에서 열려 있던 것만 쓴다
+    private bool IsOpen(IngredientData item) => castle == null || castle.Goods.Has(item);
+    private IReadOnlyList<SandwichRecipe> Menu => castle != null ? castle.Goods.Menus : Level.Menu;
 
     private void OnKeyJudged(Key key, KeyResult result)
     {
@@ -1288,7 +1308,7 @@ public class PlaytestRun : MonoBehaviour
             Debug.Log($"[플레이테스트] 끝없는 배고픔 끝: {line}");
             return;
         }
-        string digest = string.Join("/", rules.Witch.DigestPerSecond.Select(d => F(InTutorial ? 0f : d * DigestRate, "F1")));
+        string digest = string.Join("/", WitchNumbers.DigestPerSecond.Select(d => F(InTutorial ? 0f : d * DigestRate, "F1")));
         string row = string.Join(",", RoundNumber, Level.BinCount, Attempt, result,
                                  F(Elapsed, "F1"), F(InTutorial ? 0f : Witch.Fullness, "F2"), InTutorial ? Served : SandwichesFed, RoundScore,
                                  F(roundSeconds > 0f ? roundKeys / roundSeconds : 0f, "F2"),
