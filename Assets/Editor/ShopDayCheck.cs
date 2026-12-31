@@ -71,6 +71,10 @@ public static class ShopDayCheck
         var oldShop = new ShopProgress(new ShopSaveData { version = 5, day = 3 });
         Expect(tables.All(item => oldShop.Owns(item.Id)), "탁자를 팔기 전의 저장은 탁자가 모두 있다");
         CheckMovedReputation(Expect, rules);
+        var fullStock = new LunchStock();
+        foreach (IngredientData item in rules.Level.MeatBins.Concat(rules.Level.VegetableBins))
+            fullStock.Add(item, 1, 1000000);
+        CheckGuests(Expect, rules, fullStock);
         var buyer = new ShopProgress(500);
         buyer.TryBuy("table_3", 100);
         buyer.GainReputation(40);
@@ -137,6 +141,104 @@ public static class ShopDayCheck
             Directory.Delete(folder, true);
         }
         Debug.Log($"[하루 검사] 틀림 {failed}개");
+    }
+
+    // 손님의 줄: 일행, 포장 줄, 주문을 맡는 사람, 먹는 시간과 오는 간격. 화면 없이 시간을 빨리 보낸다
+    private static void CheckGuests(Action<bool, string> expect, LunchRules rules, LunchStock stock)
+    {
+        const float Step = 0.1f;
+        const int LineLength = 3, Times = 200;
+        OpenGoods open = rules.GoodsAt(0);
+        GuestQueue OpenShop(bool hasPairs, float takeoutAfter)
+        {
+            var shop = new GuestQueue(rules, 1, hasPairs, LineLength);
+            shop.OpenDoor(stock, open.Orders, open, takeoutAfter);
+            return shop;
+        }
+        void ServeAll(GuestQueue shop)
+        {
+            foreach (LunchGuest guest in shop.Waiting.ToList())
+            {
+                shop.Finish(guest, 1f);
+                shop.Serve(guest);
+            }
+        }
+
+        // 한 가게에 한 일행씩. 둘이 온 가게만 본다
+        List<GuestQueue> pairs = Enumerable.Range(0, Times).Select(_ => OpenShop(true, 0f)).Where(shop => shop.Here.Count == 2).ToList();
+        expect(pairs.Count > 0 || rules.PairChance == 0f, "둘이 온 일행이 있다");
+        if (pairs.Count > 0)
+        {
+            GuestQueue shop = pairs[0];
+            LunchGuest first = shop.Here[0], second = shop.Here[1];
+            shop.Arrive(first);
+            expect(shop.Waiting.Count == 0, "일행은 둘 다 앉아야 주문한다");
+            shop.Arrive(second);
+            expect(shop.Waiting.Count == 2, "둘 다 앉으면 함께 주문한다");
+
+            shop.Claim(first, OrderMaker.Staff);
+            shop.Claim(second, OrderMaker.Staff);
+            shop.PutDown(first);
+            expect(shop.Unclaimed == first, "직원이 놓은 주문은 내가 맡을 수 있다");
+            shop.Claim(first, OrderMaker.Me);
+            expect(shop.Mine == first && shop.NextForCook(false) == null, "내가 맡은 주문은 직원이 맡지 않는다");
+            shop.PutDown(first);
+            expect(shop.Mine == null && shop.NextForCook(true) == first, "내가 놓은 주문은 직원이 맡을 수 있다");
+
+            shop.Leave(first);
+            ServeAll(shop);
+            expect(second.IsServed && shop.Here.SequenceEqual(new[] { second }), "한 사람이 떠나도 남은 사람은 받는다");
+        }
+
+        GuestQueue line = OpenShop(false, rules.TakeoutAfter);
+        for (float t = 0f; t < LineLength * 2f; t += Step)
+            line.Tick(Step, false, 1f);
+        List<LunchGuest> takeouts = line.Here.Where(guest => guest.IsTakeout).ToList();
+        expect(takeouts.Count == LineLength, "포장 줄은 정한 수까지만 선다");
+        while (takeouts.Count > 0)
+        {
+            expect(takeouts.Select(guest => guest.LinePlace).SequenceEqual(Enumerable.Range(0, takeouts.Count)), "포장 줄은 앞사람이 떠나면 한 칸씩 당겨진다");
+            line.Leave(takeouts[0]);
+            takeouts.RemoveAt(0);
+        }
+
+        // 먹는 시간과 오는 간격은 불규칙하지만 평균은 그대로다. 평균이 바뀌면 돈과 평판의 속도가 달라진다
+        void InRange(List<float> seconds, Vector2 range, string what)
+        {
+            float middle = (range.x + range.y) / 2f, wide = range.y - range.x;
+            expect(range.x > 0f && seconds.All(each => each >= range.x - Step * 1.5f && each <= range.y + Step * 1.5f), $"{what}이 정한 범위 안이다");
+            expect(Mathf.Abs(seconds.Average() - middle) < wide * 0.1f + Step, $"{what}의 평균이 맞는다");
+            expect(seconds.Max() - seconds.Min() > wide * 0.5f, $"{what}이 저마다 다르다");
+        }
+        float Until(GuestQueue shop, Func<bool> isDone)   // 끝날 때까지 걸린 초
+        {
+            float seconds = 0f;
+            for (; !isDone() && seconds < 600f; seconds += Step)
+                shop.Tick(Step, false);
+            return seconds;
+        }
+        var eating = new List<float>();
+        var arriving = new List<float>();
+        for (int i = 0; i < Times; i++)
+        {
+            GuestQueue shop = OpenShop(false, 0f);
+            LunchGuest guest = shop.Here[0];
+            shop.Arrive(guest);
+            ServeAll(shop);
+            eating.Add(Until(shop, () => guest.IsFull));
+            arriving.Add(Until(shop, () => shop.Here.Any(each => each != guest)));
+        }
+        InRange(eating, rules.EatRange, "먹는 시간");
+        InRange(arriving, rules.ArriveRange, "다음 일행이 오는 간격");
+        foreach (GuestQueue shop in pairs.Skip(1).Take(20))
+        {
+            LunchGuest one = shop.Here[0], other = shop.Here[1];
+            shop.Arrive(one);
+            shop.Arrive(other);
+            ServeAll(shop);
+            Until(shop, () => one.IsFull || other.IsFull);
+            expect(Until(shop, () => one.IsFull && other.IsFull) <= rules.PairEatGap + Step * 1.5f, "함께 온 두 사람은 몇 초 안에 함께 일어난다");
+        }
     }
 
     // 해금을 느리게 한 버전 11과 12: 옛 저장이 이미 연 단계는 닫히지 않고, 아직 안 연 단계가 저절로 열리지도 않는다 (Docs/레시피와_칸_제안.md 4장, Docs/해금속도_제안.md 5장)

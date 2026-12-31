@@ -39,6 +39,7 @@ public class LunchGuestsView : MonoBehaviour
         internal bool Standing;        // 포장 손님이 바 앞에 닿았다
         internal bool Eating;
         internal bool Vented;          // 지쳐서 떠나며 화를 냈다
+        internal float Shown;          // 문에서 나타난 만큼(0~1)
 
         internal Transform Body => Figure.transform;
         public LunchGuest Guest { get; internal set; }
@@ -46,6 +47,7 @@ public class LunchGuestsView : MonoBehaviour
         public bool IsHappy => Guest.IsServed;   // 먹고 떠나나, 지쳐서 떠나나
         public Vector3 Head => Body.position + Vector3.up * Look.height;
         public Vector3 Feet => Body.position;
+        public bool IsVanishing { get; internal set; }   // 문밖에 거의 닿아 사라지는 중이다
         public bool IsSitting => Seated && !IsLeaving;
     }
 
@@ -58,8 +60,11 @@ public class LunchGuestsView : MonoBehaviour
     [SerializeField] private Transform[] wayIn = Array.Empty<Transform>();
     [SerializeField] private Transform[] wayOut = Array.Empty<Transform>();
 
-    [Tooltip("손님이 나타나고 사라지는 z. 조리대에 서서 카메라가 물러나도 화면 아래로 벗어나 있다. 문은 가게 크기마다 옮겨지므로 문에서 이 선까지 곧게 걷는다")]
-    [SerializeField] private float outsideZ = -28.6f;   // TODO(임시): 카메라의 자리(AreaCamera)로 계산한 값
+    [Header("나타나고 사라지기. 문밖으로 나온 깔개의 바깥 끝에서")]
+    [Tooltip("길의 문 자리(In_Door, Out_Door)에서 가게 쪽으로 이만큼(m) 들어온 곳. 깔개의 끝은 어느 가게 크기에서나 1.56m이고, 두 발이 깔개 위에 있게 조금 더 들어온다")]
+    [SerializeField, Min(0f)] private float rugInside = 1.8f;       // TODO(임시)
+    [Tooltip("스르르 나타나고 사라지는 시간(초). 걸으면서 한다")]
+    [SerializeField, Min(0.01f)] private float appearSeconds = 0.25f;   // TODO(임시)
 
     [Header("빠르기")]
     [SerializeField, Min(0.1f)] private float walkSpeed = 4.5f;     // TODO(임시)
@@ -67,7 +72,7 @@ public class LunchGuestsView : MonoBehaviour
     [SerializeField, Min(0.1f)] private float angrySpeed = 6f;      // TODO(임시)
     [SerializeField, Min(1f)] private float turnSpeed = 600f;       // TODO(임시)
 
-    [Tooltip("함께 들어오는 손님 사이의 거리(m)")]
+    [Tooltip("앞사람이 문에서 이만큼(m) 멀어지면 다음 손님이 나타난다")]
     [SerializeField, Min(0.1f)] private float followGap = 1.1f;     // TODO(임시)
 
     [Tooltip("받아서 나가는 포장 손님이 들어오는 포장 손님을 비켜 걷는 만큼(m). 나가는 쪽을 보고 오른쪽(왼쪽 벽)으로 비킨다")]
@@ -89,9 +94,13 @@ public class LunchGuestsView : MonoBehaviour
 
     private void Update()
     {
-        if (run.IsOpen)   // 함께 온 일행은 안쪽에 앉을 사람이 앞장선다. 앞사람이 앉은 뒤를 지나가지 않게
-            foreach (LunchGuest guest in run.Guests.Here.Where(guest => Find(guest) == null).OrderByDescending(guest => LengthOf(seats.Of(guest))).ToList())
-                Enter(guest);
+        if (run.IsOpen && walkers.All(walker => Vector3.Distance(walker.Feet, Doorstep(wayIn[0])) >= followGap))   // 문 앞이 비면 한 사람씩
+        {
+            // 함께 온 일행은 안쪽에 앉을 사람이 앞장선다. 앞사람이 앉은 뒤를 지나가지 않게
+            LunchGuest next = run.Guests.Here.Where(guest => Find(guest) == null).OrderByDescending(guest => LengthOf(seats.Of(guest))).FirstOrDefault();
+            if (next != null)
+                Enter(next);
+        }
         for (int i = walkers.Count - 1; i >= 0; i--)
         {
             Walker walker = walkers[i];
@@ -100,7 +109,9 @@ public class LunchGuestsView : MonoBehaviour
             if (walker.Guest.IsTakeout && !walker.IsLeaving)
                 MoveUp(walker);
             ShowMood(walker);
-            if (Act(walker) || Walk(walker))
+            bool stays = Act(walker) || Walk(walker);
+            Reveal(walker);
+            if (stays)
                 continue;
             Destroy(walker.Body.gameObject);
             walkers.RemoveAt(i);
@@ -136,12 +147,9 @@ public class LunchGuestsView : MonoBehaviour
 
     private void Enter(LunchGuest guest)
     {
-        Vector3 start = Outside(wayIn[0].position);
-        while (walkers.Any(walker => !walker.IsLeaving && Vector3.Distance(walker.Feet, start) < followGap * 0.99f))
-            start += Vector3.back * followGap;   // 함께 온 사람은 뒤에서 따라 걷는다
         Look look = looks.Find(each => each.id == guest.Who.Id) ?? looks[0];
         GuestSeats.Seat seat = seats.Of(guest);
-        GuestFigure figure = Instantiate(look.prefabs[look.Entered % look.prefabs.Length], start, wayIn[0].rotation, transform);
+        GuestFigure figure = Instantiate(look.prefabs[look.Entered % look.prefabs.Length], Doorstep(wayIn[0]), wayIn[0].rotation, transform);
         figure.transform.localScale *= look.scale;
         figure.Wear(look.Entered++ / look.prefabs.Length);   // 모델이 한 바퀴 돌 때마다 옷을 바꾼다
         var walker = new Walker
@@ -150,14 +158,25 @@ public class LunchGuestsView : MonoBehaviour
             Beside = guest.IsTakeout ? seat.sit.position : Vector3.MoveTowards(seat.sit.position, seat.way[seat.way.Length - 1].position, besideSeat),
             OnSeat = seat.sit.TransformPoint(figure.SitFrom)
         };
-        foreach (Transform point in wayIn.Concat(seat.way))
+        foreach (Transform point in wayIn.Skip(1).Concat(seat.way))
             walker.Path.Enqueue(point.position);
         walker.Path.Enqueue(walker.Beside);
         walkers.Add(walker);
     }
 
-    // 그 문에서 곧게 나간 화면 밖
-    private Vector3 Outside(Vector3 door) => new Vector3(door.x, door.y, Mathf.Min(door.z, outsideZ));
+    // 그 문의 깔개 바깥 끝. 문은 가게 크기마다 옮겨진다
+    private Vector3 Doorstep(Transform door) => door.position + Vector3.forward * rugInside;
+
+    // 들어오며 나타나고, 나가는 길의 끝에 닿으며 사라진다
+    private void Reveal(Walker walker)
+    {
+        walker.Shown = Mathf.MoveTowards(walker.Shown, 1f, Time.deltaTime / appearSeconds);
+        float left = walker.IsLeaving && walker.Path.Count <= 1
+            ? walker.Path.Sum(end => Vector3.Distance(walker.Feet, end)) / (SpeedOf(walker) * appearSeconds)
+            : 1f;
+        walker.IsVanishing = left < 1f;
+        walker.Figure.Reveal(Mathf.Min(walker.Shown, left), walker.Look.height);
+    }
 
     private void ShowMood(Walker walker)
     {
@@ -280,12 +299,11 @@ public class LunchGuestsView : MonoBehaviour
             walker.Path.Enqueue(corner + right * takeoutAside + back);
             walker.Path.Enqueue(aisle + right * takeoutAside);
             walker.Path.Enqueue(Vector3.Lerp(wayIn[wayIn.Length - 1].position, door, 0.2f) + right * doorAside);
-            walker.Path.Enqueue(door + right * doorAside);
-            walker.Path.Enqueue(Outside(door + right * doorAside));
+            walker.Path.Enqueue(Doorstep(wayIn[0]) + right * doorAside);
             return;
         }
-        foreach (Transform point in way.Reverse().Concat(wayOut))
+        foreach (Transform point in way.Reverse().Concat(wayOut.SkipLast(1)))
             walker.Path.Enqueue(point.position);
-        walker.Path.Enqueue(Outside(wayOut[wayOut.Length - 1].position));
+        walker.Path.Enqueue(Doorstep(wayOut[wayOut.Length - 1]));
     }
 }

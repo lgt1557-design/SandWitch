@@ -154,14 +154,15 @@ public class GuestQueue
     {
         List<int> free = FreeTables().ToList();
         int table = free[Random.Range(0, free.Count)];
-        here.Add(orders.Next(table));
+        float eatSeconds = rules.PickEatSeconds();   // 일행마다 달라서 여러 테이블이 한꺼번에 비지 않는다
+        here.Add(orders.Next(table, false, eatSeconds));
         CameCount++;
         if (hasPairs && Random.value < rules.PairChance)
         {
-            here.Add(orders.Next(table, true));
+            here.Add(orders.Next(table, true, rules.PickPairEatSeconds(eatSeconds)));
             CameCount++;
         }
-        untilNext = rules.ArriveSeconds;
+        untilNext = rules.PickArriveSeconds();
     }
 
     private void WelcomeTakeout()

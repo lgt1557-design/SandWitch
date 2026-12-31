@@ -43,7 +43,7 @@ public class FootShadowsView : MonoBehaviour
         {
             if (!marks.TryGetValue(walker, out SpriteRenderer mark))
                 marks.Add(walker, mark = NewMark(0f));
-            Place(mark, walker.Feet, !walker.IsSitting);
+            Place(mark, walker.Feet, !walker.IsSitting && !walker.IsVanishing);
         }
         if (marks.Count > guests.Walkers.Count)
             RemoveGone();

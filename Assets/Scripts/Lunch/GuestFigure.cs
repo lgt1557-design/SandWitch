@@ -8,7 +8,8 @@ public class GuestFigure : MonoBehaviour
     public const string Idle = "Idle", SitDown = "SitDown", SitEat = "SitEat", StandUp = "StandUp", Angry = "Angry";   // AC_Guest의 상태 이름
     private const string Walk = "Walk";
     private const int FaceSlot = 1;   // 재질 0번은 몸, 1번은 얼굴
-    private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+    private const float NoCut = -1000f;
+    private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap"), CutHeightId = Shader.PropertyToID("_CutHeight");
 
     [SerializeField] private Animator moves;
     [SerializeField] private SkinnedMeshRenderer body;
@@ -28,7 +29,9 @@ public class GuestFigure : MonoBehaviour
     [SerializeField, Min(1f)] private float maxStride = 1.8f;   // TODO(임시)
 
     private MaterialPropertyBlock paint;
+    private MaterialPropertyBlock bodyPaint;
     private Mood? shown;
+    private float revealed = 1f;
 
     public Vector3 SitFrom => sitFrom;
 
@@ -49,6 +52,21 @@ public class GuestFigure : MonoBehaviour
         paint ??= new MaterialPropertyBlock();
         paint.SetTexture(BaseMapId, mood == Mood.Happy ? happy : mood == Mood.Angry ? angry : mood == Mood.Eat ? eat : normal);
         body.SetPropertyBlock(paint, FaceSlot);
+    }
+
+    // 머리부터 발까지 part(0~1)만큼만 보인다. 문에서 스르르 나타나고 사라질 때. height: 발에서 머리 위까지(m)
+    public void Reveal(float part, float height)
+    {
+        if (revealed == part)
+            return;
+        revealed = part;
+        float cut = part < 1f ? transform.position.y + height * (1f - part) : NoCut;   // 셰이더가 이 높이 아래를 그리지 않는다
+        paint ??= new MaterialPropertyBlock();
+        paint.SetFloat(CutHeightId, cut);
+        body.SetPropertyBlock(paint, FaceSlot);
+        bodyPaint ??= new MaterialPropertyBlock();
+        bodyPaint.SetFloat(CutHeightId, cut);
+        body.SetPropertyBlock(part < 1f ? bodyPaint : null, 0);
     }
 
     public void PlayWalk(float speed) => Play(Walk, Mathf.Min(speed / strideSpeed, maxStride));
