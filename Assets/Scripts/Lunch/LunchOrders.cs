@@ -42,9 +42,10 @@ public class LunchOrders
             keyPlan = new KeyPlan(rules.Kitchen.KeyPlan, keyOf, open.Fresh);
     }
 
-    // table: 이 손님이 앉을 테이블. isAcross: 일행의 맞은편 자리다
-    public LunchGuest Next(int table, bool isAcross = false) =>
-        TryNext(table, isAcross, 1f, rules.EatSeconds) ?? new LunchGuest(rules.Regular, table, isAcross, null, null, rules.BreadPrice, rules.PatienceSeconds, rules.EatSeconds);
+    // table: 이 손님이 앉을 테이블. isAcross: 일행의 맞은편 자리다. eatSeconds: 먹는 시간. 일행끼리 비슷해야 해서 GuestQueue가 정한다
+    public LunchGuest Next(int table) => Next(table, false, rules.PickEatSeconds());
+    public LunchGuest Next(int table, bool isAcross, float eatSeconds) =>
+        TryNext(table, isAcross, 1f, eatSeconds) ?? new LunchGuest(rules.Regular, table, isAcross, null, null, rules.BreadPrice, rules.PatienceSeconds, eatSeconds);
 
     // 포장 손님. 있는 재료로 만들 것이 없으면 null
     public LunchGuest NextTakeout() => TryNext(-1, false, rules.TakeoutRate, rules.PickUpSeconds);
