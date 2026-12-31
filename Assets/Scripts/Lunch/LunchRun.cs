@@ -20,12 +20,17 @@ public class LunchRun : MonoBehaviour
     [SerializeField] private CounterFlip counterFlip;
     [SerializeField] private TypingMusic music;
     [SerializeField] private MusicTrack startTrack;
+    [Tooltip("문을 연 뒤 첫 손님은 직원이 자리에 설 때까지 기다린다. 직원이 늦어도 이만큼(초) 지나면 온다")]
+    [SerializeField, Min(0f)] private float staffWaitSeconds = 6f;   // TODO(임시)
 
     private float forgiveUntil;   // 이때까지 주문에 없는 키는 떠난 손님의 주문을 치던 것으로 본다
     private int requiredKeys;     // 지금 샌드위치의 주문에 적힌 재료 수와, 그 가운데 맞게 넣은 수(더 넣은 것은 뺀다)
     private int rightKeys;
     private ZoneType stopped = ZoneType.Meat;   // 조리대에서 떨어져 있는 동안, 돌아오면 이어서 할 조리대
     private float leftAt;         // 조리대를 떠난 시각
+    private bool welcomed;        // 오늘의 첫 손님을 불렀다
+    private float welcomeBy;      // 직원이 다 오지 않았어도 이때는 첫 손님을 부른다
+    private float takeoutAfter;
 
     public bool AtCounter { get; private set; }   // 조리대 앞에 서 있나. 떨어져 있어도 손님은 오고 인내심은 닳는다
     public LunchRules Rules => rules;
@@ -38,6 +43,7 @@ public class LunchRun : MonoBehaviour
     public bool IsDoorOpen { get; private set; }      // 새 손님이 온다
     public bool HandsBusy { get; set; }               // 재료를 썰고 있어서 걷지 못한다. 도마가 정한다
     public bool HasCook { get; set; }                 // 조리 직원이 일하는 날. 조리대를 떠나면 주문을 놓아 직원이 맡게 한다. 없으면 떠나 있어도 주문은 내 것이다. ShopDay가 정한다
+    public bool StaffComing { get; set; }             // 직원이 문에서 자리로 걸어오는 중이다. 첫 손님은 그 뒤에 온다. ShopDay가 정한다
     public bool GuestsInside { get; set; }            // 걸어 나가는 손님까지, 매장에 손님이 보인다. LunchGuestsView가 정한다
     public GuestQueue Guests { get; private set; }
     public LunchLedger Ledger { get; private set; }
@@ -178,6 +184,18 @@ public class LunchRun : MonoBehaviour
         IsPreparing = false;
         IsOpen = IsDoorOpen = true;
         controller.HandsOff = false;
+        this.takeoutAfter = takeoutAfter;
+        welcomed = false;
+        welcomeBy = Time.time + staffWaitSeconds;
+        WelcomeWhenReady();
+    }
+
+    // 직원이 모두 자리에 섰으면 첫 손님을 부른다. 그전에 문을 닫으면 오늘은 손님이 없다
+    private void WelcomeWhenReady()
+    {
+        if (welcomed || !IsDoorOpen || StaffComing && Time.time < welcomeBy)
+            return;
+        welcomed = true;
         Guests.OpenDoor(Stock, OpenOrders, Open, takeoutAfter);
     }
 
@@ -204,6 +222,7 @@ public class LunchRun : MonoBehaviour
             counterFlip.Show(AtCounter ? controller.CurrentZone : stopped);
         if (!IsOpen)
             return;
+        WelcomeWhenReady();
         Guests.Tick(Time.deltaTime, AtCounter, rules.TakeoutSeconds(IsBusy, HasCook));
         foreach (LunchGuest guest in Guests.Waiting.Where(guest => guest.IsFedUp).ToList())
             Lose(guest);

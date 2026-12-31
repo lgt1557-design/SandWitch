@@ -240,10 +240,23 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     private void StartTrading()
     {
         PlaceStaff();
+        foreach (StaffServer server in servers)
+            server.Come();
+        foreach (StaffCook cook in cooks)
+            cook.Come();
+        WatchStaff();
         wageClock.Open(Progress.Minute);
-        run.OpenShop(run.HasCook || servers.Any(server => server.Worker != null) ? staffRules.TakeoutAfter : run.Rules.TakeoutAfter);
+        run.OpenShop(cooks.Any(cook => cook.Assigned != null) || servers.Any(server => server.Assigned != null) ? staffRules.TakeoutAfter : run.Rules.TakeoutAfter);
     }
 
+    // 직원이 오는 중인지, 만드는 직원이 있는지를 LunchRun에 알린다
+    private void WatchStaff()
+    {
+        run.StaffComing = servers.Any(server => server.IsComing) || cooks.Any(cook => cook.IsComing);
+        run.HasCook = cooks.Any(cook => cook.Assigned != null);
+    }
+
+    // 오늘 일할 직원을 자리마다 정한다. 문을 열어야 걸어 들어온다
     private void PlaceStaff()
     {
         ShopWorker Hired(ShopJob job, int number) => Progress.Staff.Workers.Where(worker => worker.Job == job).ElementAtOrDefault(number);
@@ -251,7 +264,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
             servers[i].Assign(Hired(ShopJob.Server, i));
         for (int i = 0; i < cooks.Length; i++)
             cooks[i].Assign(Hired(ShopJob.Cook, i));
-        run.HasCook = cooks.Any(cook => cook.Worker != null);
+        WatchStaff();
     }
 
     private void Start()
@@ -275,6 +288,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         Keyboard keyboard = Keyboard.current;
         if (CastleResult != null && Time.timeScale > 0f && keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
             OnEnter();   // 성의 영수증은 Space로도 넘긴다
+        WatchStaff();
         if (!run.IsWorking)
             return;
         Progress.Pass(Time.deltaTime * run.Rules.MinutesPerSecond);
@@ -423,6 +437,10 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     // 마지막 손님이 나갔다. 저장한다. 시급은 문을 연 동안 이미 주었다. 정산은 잘 때 보여 준다 (사용자, 2026-12-30)
     private void Settle()
     {
+        foreach (StaffServer server in servers)   // 걸어 나가는 동안에도 하루는 그대로 넘어간다. 잠들면 남은 길은 건너뛴다
+            server.GoHome();
+        foreach (StaffCook cook in cooks)
+            cook.GoHome();
         Progress.FinishTrading();   // 번 돈은 받을 때마다 더했다
         Progress.Castle.RecordDay(run.Ledger.Earned);
         hasReceipt = true;

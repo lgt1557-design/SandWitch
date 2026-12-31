@@ -1,7 +1,7 @@
 using System.Linq;
 using UnityEngine;
 
-// 서빙 직원의 몸: 바 앞에서 기다리다가, 만들어 둔 샌드위치를 하나 집어 손님의 테이블에 놓고 돌아온다. 누가 일하는지는 ShopDay가 알려 준다.
+// 서빙 직원의 몸: 바 앞에서 기다리다가, 만들어 둔 샌드위치를 하나 집어 손님의 테이블에 놓고 돌아온다. 누가 일하고 언제 오고 가는지는 ShopDay가 알려 준다.
 // 기다리는 자리는 이 물체의 자리다. 충돌체가 없어서 주인공을 막지 않는다. 포장은 바에서 바로 받아 가므로 나르지 않는다.
 public class StaffServer : MonoBehaviour
 {
@@ -20,10 +20,16 @@ public class StaffServer : MonoBehaviour
     [Tooltip("놓으러 서는 곳이 손님이 앉으려고 서는 줄에서 떨어진 만큼(m)")]
     [SerializeField, Min(0f)] private float guestClearance = 0.9f;                 // TODO(임시)
 
+    [Tooltip("문을 열면 걸어 들어오고 영업이 끝나면 걸어 나가는 길")]
+    [SerializeField] private StaffCommute commute = new StaffCommute();
+
     private bool running;
+    private bool backHome;     // 나가기 전에 제자리로 돌아왔다. 문까지의 길은 제자리에서 시작한다
     private float walkSpeed;   // 걷는 빠르기(m/초). 테이블과 직원이 하루 동안 그대로라 Assign에서 한 번만 잰다
 
-    public ShopWorker Worker { get; private set; }     // 없으면 null이고 보이지 않는다
+    public ShopWorker Assigned { get; private set; }   // 오늘 이 자리에서 일하는 직원. 아직 안 왔거나 돌아갔어도 있다
+    public ShopWorker Worker => commute.IsSeen ? Assigned : null;   // 가게에 나와 있는 직원. 없으면 null이고 보이지 않는다
+    public bool IsComing => commute.Place == StaffPlace.Coming;
     public LunchGuest Carried { get; private set; }    // 들고 있는 샌드위치의 손님
     public Vector3 Feet => body.transform.position;
     public Vector3 Hold => body.transform.position + body.transform.rotation * holdOffset;
@@ -31,27 +37,78 @@ public class StaffServer : MonoBehaviour
 
     private Vector3 Home => transform.position;
 
+    // 오늘 일할 직원을 정한다. 몸은 Come을 부를 때 나타난다
     public void Assign(ShopWorker worker)
     {
-        Worker = worker;
+        Assigned = worker;
+        commute.Reset();
         if (Carried != null)
             run.Guests.PutBack(Carried);   // 들고 있던 것은 바에 도로 올려놓는다. 어제의 손님이면 아무 일도 없다
         Carried = null;
         running = false;
         body.transform.SetPositionAndRotation(transform.position, transform.rotation);
-        body.gameObject.SetActive(worker != null);
+        body.gameObject.SetActive(false);
         if (worker == null)
             return;
         walkSpeed = MetersPerSecond();
         colors.Wear(body, worker.Color);
+    }
+
+    // 문을 열었다. 문에서 걸어 들어온다
+    public void Come()
+    {
+        if (Assigned == null)
+            return;
+        commute.Come(body.transform, transform);
+        running = false;
+    }
+
+    // 영업이 끝났다. 걸어 나간다. 손님이 모두 나간 뒤라 들고 있는 것은 없다
+    public void GoHome()
+    {
+        backHome = commute.Place != StaffPlace.AtWork;
+        commute.Leave();
+        ShowBody();   // 길이 없으면 바로 사라진다
+    }
+
+    // 문과 자리 사이를 걷는다
+    private void Commute()
+    {
+        if (commute.Place == StaffPlace.Leaving && !backHome)
+        {
+            Walk(Home);
+            backHome = Feet == Home;
+            return;
+        }
+        commute.Walk(body.transform, Home);
+        ShowBody();
+        if (body.gameObject.activeSelf)
+            Run(commute.Place != StaffPlace.AtWork, commute.MoveRate);
+    }
+
+    // 모형을 켜면 앉은 동작부터 시작하므로 켤 때마다 선 동작으로 바꾼다
+    private void ShowBody()
+    {
+        if (body.gameObject.activeSelf == commute.IsSeen)
+            return;
+        body.gameObject.SetActive(commute.IsSeen);
+        running = false;
+        if (!commute.IsSeen)
+            return;
         body.speed = 1f;
-        body.Play("StandIdle");   // 모형을 켜면 앉은 동작부터 시작한다
+        body.Play("StandIdle");
     }
 
     private void Update()
     {
-        if (Worker == null)
+        if (Assigned == null || commute.Place == StaffPlace.Away)
             return;
+        ShowBody();   // 길이 없으면 자리에 바로 나타난다
+        if (commute.Place != StaffPlace.AtWork)
+        {
+            Commute();
+            return;
+        }
         if (run.IsOpen && Carried == null && Feet == Home)
         {
             Carried = run.Guests.OnBar.FirstOrDefault();
@@ -76,10 +133,16 @@ public class StaffServer : MonoBehaviour
         bool moving = ahead != Vector3.zero;
         body.transform.position = Vector3.MoveTowards(Feet, next, walkSpeed * Time.deltaTime);
         body.transform.rotation = Quaternion.RotateTowards(Facing, moving ? Quaternion.LookRotation(ahead) : transform.rotation, turnSpeed * Time.deltaTime);
+        Run(moving, walkSpeed / strideSpeed);
+    }
+
+    // 달리는 동작과 서 있는 동작을 바꾼다. rate: 달리는 동작의 빠르기 배율
+    private void Run(bool moving, float rate)
+    {
+        body.speed = moving ? rate : 1f;
         if (moving == running)
             return;
         running = moving;
-        body.speed = moving ? walkSpeed / strideSpeed : 1f;
         body.CrossFadeInFixedTime(moving ? "Run" : "StandIdle", 0.1f);
     }
 
