@@ -208,6 +208,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         layout.SetMended(inUse.Aggregate(ShopPart.None, (mended, item) => mended | item.Repairs));
         extraReputation = inUse.Sum(item => item.ExtraReputation);
         run.SetDay(Progress.Stock, inUse.Sum(item => item.ExtraTip), inUse.Where(item => item.ImprovesShop).Sum(item => item.ExtraTip), run.Rules.FirstTables + inUse.Sum(item => item.Tables), run.Rules.GoodsAt(Progress.Reputation));
+        Progress.Staff.GiveTraits(staffRules);
         Progress.Staff.DrawApplicants(Progress.Day, layout.Now, staffRules);
         PlaceStaff();
     }
@@ -423,7 +424,8 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     {
         if (run.IsOpen)
             return;
-        PlaceStaff();
+        if (run.IsPreparing)   // 저녁에는 걸어 나가는 직원을 그대로 둔다. 자리는 아침에 다시 정한다
+            PlaceStaff();
         Save();
     }
 

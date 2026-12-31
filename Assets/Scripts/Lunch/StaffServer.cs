@@ -119,7 +119,7 @@ public class StaffServer : MonoBehaviour
         Walk(goal);
         if (Carried == null || Feet != goal)
             return;
-        run.Serve(Carried, rules.TipOf(Worker.Kindness));
+        run.Serve(Carried, rules.TipOf(Worker));
         Carried = null;
     }
 
@@ -147,7 +147,7 @@ public class StaffServer : MonoBehaviour
     }
 
     // 오늘 쓰는 테이블까지 다녀오는 평균 거리를 점수의 초에 맞춘다
-    private float MetersPerSecond() => 2f * Enumerable.Range(0, seats.Count).Average(number => WayTo(SpotOf(seats.At(number)))) / rules.CarrySecondsOf(Worker.Speed);
+    private float MetersPerSecond() => 2f * Enumerable.Range(0, seats.Count).Average(number => WayTo(SpotOf(seats.At(number)))) / rules.CarrySecondsOf(Assigned);
 
     private float WayTo(Vector3 spot) => Mathf.Abs(spot.x - Home.x) + Mathf.Abs(spot.z - Home.z);
 

@@ -50,6 +50,13 @@ public class ShopStaff
         joining.Clear();
     }
 
+    // 특성이 생기기 전의 저장에서 온 사람에게도 특성을 준다. 이미 맞는 특성이 있으면 그대로다
+    public void GiveTraits(ShopStaffRules rules)
+    {
+        foreach (ShopWorker worker in workers.Concat(joining).Concat(applicants).Where(worker => !rules.HasTraits(worker)))
+            rules.GiveTraits(worker);
+    }
+
     // 오늘의 지원자를 새로 뽑는다. 오늘 이미 뽑았으면 그대로 둔다: 껐다 켜서 다시 뽑을 수 없다.
     // size: 가게의 크기 (ShopLayout.Now)
     public void DrawApplicants(int day, int size, ShopStaffRules rules)
@@ -67,11 +74,13 @@ public class ShopStaff
     private ShopWorker Draw(ShopJob job, ShopStaffRules.PointRange points, ShopStaffRules rules)
     {
         List<ShopWorker> others = workers.Concat(joining).Concat(applicants).Where(other => other.Job == job).ToList();
-        return new ShopWorker(job,
-                              PickFree(rules.NamesPerJob, others.Select(other => other.NameNumber)),
-                              PickFree(rules.ColorsPerJob, others.Select(other => other.Color)),
-                              Random.Range(points.min, points.max + 1),
-                              Random.Range(points.min, points.max + 1));
+        var worker = new ShopWorker(job,
+                                    PickFree(rules.NamesPerJob, others.Select(other => other.NameNumber)),
+                                    PickFree(rules.ColorsPerJob, others.Select(other => other.Color)),
+                                    Random.Range(points.min, points.max + 1),
+                                    Random.Range(points.min, points.max + 1));
+        rules.GiveTraits(worker);
+        return worker;
     }
 
     // 0부터 count - 1까지에서 아직 안 쓴 번호 하나. 다 썼으면 아무 번호나

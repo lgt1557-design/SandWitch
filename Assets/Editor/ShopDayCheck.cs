@@ -102,6 +102,7 @@ public static class ShopDayCheck
 
         CheckEffects(Expect, rules, repairs, widens);
         CheckStaff(Expect);
+        CheckTraits(Expect);
         CheckCastleSave(Expect);
 
         string folder = Path.Combine(Path.GetTempPath(), "ShopDayCheck-" + Guid.NewGuid().ToString("N"));
@@ -356,6 +357,37 @@ public static class ShopDayCheck
         return furniture;
     }
 
+    // 특성: 하는 일에 맞는 긍정 하나와 부정 하나. 긍정이 부정보다 크고, 옛 저장의 직원도 받는다
+    private static void CheckTraits(Action<bool, string> expect)
+    {
+        var rules = AssetDatabase.LoadAssetAtPath<ShopStaffRules>("Assets/_Project/Data/Lunch/ShopStaffRules.asset");
+        foreach (ShopTraitRule rule in rules.Traits)
+        {
+            expect(rule.good * rule.bad < 0f && Mathf.Abs(rule.good) > Mathf.Abs(rule.bad), $"{rule.kind}: 긍정과 부정이 반대이고 긍정이 더 크다");
+            expect(rule.kind == ShopTrait.Wage ? rule.good < 0f : rule.good > 0f, $"{rule.kind}: 긍정이 이로운 쪽이다");
+            foreach (string side in new[] { "good", "bad" })
+            {
+                string id = $"shop.staff.trait.{rule.kind.ToString().ToLowerInvariant()}.{side}";
+                expect(GameText.Get(id, 1) != id, $"번역표에 {id}가 있다");
+            }
+        }
+        foreach (ShopJob job in Enum.GetValues(typeof(ShopJob)))
+        {
+            ShopWorker[] many = Enumerable.Range(0, 300).Select(_ => new ShopWorker(job, 0, 0, 3, 3)).ToArray();
+            expect(many.All(who => !rules.HasTraits(who)), "만들기만 한 사람은 특성이 없다");
+            foreach (ShopWorker who in many)
+                rules.GiveTraits(who);
+            expect(many.All(rules.HasTraits), $"{job}: 특성은 하는 일에 맞고, 같은 종류가 함께 나오지 않는다");
+        }
+        var old = new ShopProgress(new ShopSaveData { version = 13, day = 3, money = 100, staff = { new ShopWorker(ShopJob.Server, 0, 0, 3, 3) }, joiningStaff = { new ShopWorker(ShopJob.Cook, 1, 0, 3, 3) } });
+        old.Staff.GiveTraits(rules);
+        ShopWorker kept = old.Staff.Workers.Single();
+        ShopTrait good = kept.Good, bad = kept.Bad;
+        expect(rules.HasTraits(kept) && old.Staff.Joining.All(rules.HasTraits), "특성이 생기기 전의 저장에서 온 직원도 특성을 받는다");
+        old.Staff.GiveTraits(rules);
+        expect(kept.Good == good && kept.Bad == bad, "이미 있는 특성은 바뀌지 않는다");
+    }
+
     // 직원: 지원자, 자리, 계약금, 시급, 저장 (Docs/직원_계획.md)
     private static void CheckStaff(Action<bool, string> expect)
     {
@@ -427,7 +459,7 @@ public static class ShopDayCheck
         shop.Staff.DrawApplicants(shop.Day, 1, rules);
         expect(shop.Staff.Workers.Single() == first && shop.Staff.Applicants.Count == 4 && !shop.Staff.Applicants.Contains(first), "자고 나면 직원은 그대로이고 지원자는 새로 온다");
         ShopProgress Reopen(ShopSaveData data) => new ShopProgress(JsonUtility.FromJson<ShopSaveData>(JsonUtility.ToJson(data)));
-        string People(IEnumerable<ShopWorker> people) => string.Join(" ", people.Select(who => $"{who.Job}{who.NameNumber}-{who.Color}-{who.Speed}-{who.Skill}"));
+        string People(IEnumerable<ShopWorker> people) => string.Join(" ", people.Select(who => $"{who.Job}{who.NameNumber}-{who.Color}-{who.Speed}-{who.Skill}-{who.Good}-{who.Bad}"));
         ShopProgress again = Reopen(shop.ToSaveData());
         expect(People(again.Staff.Workers) == People(shop.Staff.Workers) && People(again.Staff.Applicants) == People(shop.Staff.Applicants), "껐다 켜도 직원과 지원자가 그대로다");
         again.Staff.DrawApplicants(shop.Staff.ApplicantDay, 1, rules);

@@ -139,7 +139,7 @@ public class StaffCook : MonoBehaviour
         left -= Time.deltaTime;
         if (left > 0f)
             return;
-        run.Finish(making, RightOf(making.Order.Amounts, rules.HitRateOf(Worker.Accuracy)));
+        run.Finish(making, RightOf(making.Order.Amounts, rules.HitRateOf(Worker)));
         LastMade = making;
         making = null;
     }
@@ -150,7 +150,7 @@ public class StaffCook : MonoBehaviour
         if (making == null)
             return;
         run.Guests.Claim(making, OrderMaker.Staff);
-        left = whole = rules.CookSecondsOf(Worker.Speed);
+        left = whole = rules.CookSecondsOf(Worker);
     }
 
     private void ShowCooking(bool now)
