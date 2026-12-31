@@ -60,7 +60,7 @@ public class ShopProgress
 
     public ShopSaveData ToSaveData()
     {
-        return new ShopSaveData
+        var data = new ShopSaveData
         {
             version = ShopSaveData.CurrentVersion,
             day = Day,
@@ -73,10 +73,9 @@ public class ShopProgress
             knownOrders = new List<string>(knownOrders),
             ownedItems = new List<string>(ownedItems),
             stock = Stock.ToSaveData(),
-            staff = new List<ShopWorker>(Staff.Workers),
-            applicants = new List<ShopWorker>(Staff.Applicants),
-            applicantDay = Staff.ApplicantDay,
         };
+        Staff.SaveTo(data);
+        return data;
     }
 
     public bool Owns(string itemId) => ownedItems.Contains(itemId);
@@ -103,6 +102,7 @@ public class ShopProgress
         Minute = wakeMinute;
         HasTraded = false;
         boughtToday.Clear();
+        Staff.StartNextDay();
     }
 
     // 영업 중에 받은 돈
@@ -133,16 +133,16 @@ public class ShopProgress
         return true;
     }
 
-    // 계약금을 내고 오늘의 지원자를 고용한다. 지원자가 아니거나, 자리가 없거나, 돈이 모자라면 아무것도 바꾸지 않고 false.
-    public bool TryHire(ShopWorker applicant, int size, ShopStaffRules rules)
+    // 계약금을 내고 오늘의 지원자를 고용한다. 지원자가 아니거나, 자리가 없거나, 돈이 모자라면 아무것도 바꾸지 않고 false. fromTomorrow: 영업 중이라 내일부터 일한다
+    public bool TryHire(ShopWorker applicant, int size, ShopStaffRules rules, bool fromTomorrow = false)
     {
         if (!Staff.Applicants.Contains(applicant) || Staff.FreeSlots(applicant.Job, size, rules) == 0 || !TrySpend(rules.FeeOf(applicant)))
             return false;
-        Staff.Hire(applicant);
+        Staff.Hire(applicant, fromTomorrow);
         return true;
     }
 
-    // 문을 연 날의 일당을 준다. 모자라면 있는 만큼만 주고 빚은 남지 않는다. 준 돈을 돌려준다.
+    // 한 시간의 시급을 준다. 모자라면 있는 만큼만 주고 빚은 남지 않는다. 준 돈을 돌려준다.
     public int PayWages(ShopStaffRules rules)
     {
         int paid = Math.Min(Money, Staff.WagesDue(rules));

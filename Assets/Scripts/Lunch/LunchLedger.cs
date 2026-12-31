@@ -13,7 +13,7 @@ public class LunchLedger
     public int ShopTips { get; private set; }       // 그 가운데 가게를 넓힌 덕분에 더 받은 것. 항아리와 직원의 몫은 넣지 않는다
     public int Reputation { get; private set; }     // 오늘 쌓은 평판
     public int ShopReputation { get; private set; } // 그 가운데 가게를 고친 덕분에 더 쌓은 것
-    public int Wages { get; private set; }          // 직원에게 준 일당. 오늘 번 돈에서는 빼지 않는다
+    public int Wages { get; private set; }          // 직원에게 준 시급의 합. 오늘 번 돈에서는 빼지 않는다
     public int Earned => OrderValue - LostValue - MistakeValue + Tips;
 
     // right: 주문대로 만든 비율(0~1), tipRate: 받은 값에 붙는 팁의 비율, shopTipRate: 그 가운데 가게 덕분인 비율. 손님이 낸 돈을 돌려준다.

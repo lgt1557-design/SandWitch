@@ -162,14 +162,14 @@ public static class ShopDayCheck
         expect(ledger.ShopTips == 20 && ledger.Earned == 280 && ledger.Reputation == 19 && ledger.ShopReputation == 4, "팁이 없는 손님은 가게 덕분도 없고, 번 돈은 두 번 세지 않는다");
     }
 
-    // 직원: 지원자, 자리, 계약금, 일당, 저장 (Docs/직원_계획.md)
+    // 직원: 지원자, 자리, 계약금, 시급, 저장 (Docs/직원_계획.md)
     private static void CheckStaff(Action<bool, string> expect)
     {
         var rules = AssetDatabase.LoadAssetAtPath<ShopStaffRules>("Assets/_Project/Data/Lunch/ShopStaffRules.asset");
         expect(rules.SlotsAt(0) == 0 && rules.SlotsAt(1) == 1 && rules.SlotsAt(2) == 2, "직원의 자리는 가게 크기마다 0, 1, 2명이다");
         ShopWorker Server(int speed, int skill) => new ShopWorker(ShopJob.Server, 0, 0, speed, skill);
-        expect(rules.WageOf(Server(1, 1)) == Coins.Silver && rules.WageOf(Server(2, 3)) == 3 * Coins.Silver && rules.WageOf(Server(5, 5)) == 5 * Coins.Silver, "일당은 두 점수의 평균(반은 올림)으로 1~5실버다");
-        expect(rules.FeeOf(Server(1, 1)) == 4 * Coins.Silver && rules.FeeOf(Server(5, 5)) == 20 * Coins.Silver, "계약금은 일당의 네 배다");
+        expect(rules.WageOf(Server(1, 1)) == 7 && rules.WageOf(Server(2, 3)) == 21 && rules.WageOf(Server(5, 5)) == 35, "시급은 두 점수의 평균(반은 올림) 1점에 7브론즈다");
+        expect(rules.FeeOf(Server(1, 1)) == 4 * Coins.Silver && rules.FeeOf(Server(5, 5)) == 20 * Coins.Silver, "계약금은 1점에 4실버다");
 
         for (int size = 0; size <= 2; size++)
         {
@@ -207,16 +207,17 @@ public static class ShopDayCheck
         both.Staff.DrawApplicants(both.Day, 1, rules);
         ShopWorker[] cooks = both.Staff.Applicants.Where(who => who.Job == ShopJob.Cook).ToArray();
         expect(both.TryHire(both.Staff.Applicants[0], 1, rules) && both.TryHire(cooks[0], 1, rules) && !both.TryHire(cooks[1], 1, rules), "서빙과 조리 직원의 자리는 따로다");
-        expect(both.Staff.WagesDue(rules) == both.Staff.Workers.Sum(rules.WageOf) && both.Staff.Workers.Count == 2, "일당은 서빙과 조리 직원의 것을 더한다");
+        expect(both.Staff.WagesDue(rules) == both.Staff.Workers.Sum(rules.WageOf) && both.Staff.Workers.Count == 2, "시급은 서빙과 조리 직원의 것을 더한다");
 
         int due = rules.WageOf(first), before = shop.Money;
-        expect(shop.PayWages(rules) == due && shop.Money == before - due, "일당을 준다");
+        expect(shop.PayWages(rules) == due && shop.Money == before - due, "시급을 준다");
         shop.TrySpend(shop.Money - 1);
         expect(shop.PayWages(rules) == 1 && shop.Money == 0 && shop.PayWages(rules) == 0, "돈이 모자라면 있는 만큼만 주고 빚은 없다");
         var ledger = new LunchLedger();
         ledger.Serve(500, 1f, 0f);
         ledger.PayWages(due);
-        expect(ledger.Wages == due && ledger.Earned == 500, "장부는 일당을 따로 적는다");
+        ledger.PayWages(due);
+        expect(ledger.Wages == 2 * due && ledger.Earned == 500, "장부는 시급을 따로 적는다");
 
         var poor = new ShopProgress(0);
         poor.Staff.DrawApplicants(1, 1, rules);
@@ -238,8 +239,56 @@ public static class ShopDayCheck
         old.Staff.DrawApplicants(old.Day, 1, rules);
         expect(old.Staff.Applicants.Count == 4, "직원이 생기기 전의 저장도 켜면 지원자가 온다");
 
+        CheckWageClock(expect);
+        CheckHiringWhileOpen(expect, rules, Reopen);
+
         foreach (ShopJob job in Enum.GetValues(typeof(ShopJob)))
             for (int i = 0; i < rules.NamesPerJob; i++)
                 expect(!new ShopWorker(job, i, 0, 1, 1).Name.StartsWith("shop."), $"{job} {i}번의 이름이 있다");
+    }
+
+    // 시급은 문을 연 때부터 꽉 찬 시간마다 한 번 (Docs/가게_다음작업.md 3장)
+    private static void CheckWageClock(Action<bool, string> expect)
+    {
+        var clock = new WageClock();
+        clock.Open(605.5f);
+        expect(clock.HoursUntil(605.5f + 59f) == 0, "59분에 마감하면 시급이 없다");
+        expect(clock.HoursUntil(605.5f + 60f) == 1 && clock.HoursUntil(605.5f + 61f) == 0, "60분이면 한 번만 준다");
+        expect(clock.HoursUntil(605.5f + 185f) == 2, "한꺼번에 많이 지나도 빠뜨리지 않는다");
+        clock.Open(VillageDay.End - 90f);
+        expect(clock.HoursUntil(VillageDay.End) == 1, "다시 열면 처음부터 세고, 새벽 3시에 닫혀도 꽉 찬 시간만 준다");
+        clock.Open(VillageDay.End - 120f);
+        expect(clock.HoursUntil(VillageDay.End) == 2, "새벽 3시에 딱 찬 시간도 준다");
+    }
+
+    // 영업 중의 고용은 내일부터, 해고는 오늘까지 (Docs/가게_다음작업.md 4장)
+    private static void CheckHiringWhileOpen(Action<bool, string> expect, ShopStaffRules rules, Func<ShopSaveData, ShopProgress> reopen)
+    {
+        ShopWorker Server(int name) => new ShopWorker(ShopJob.Server, name, name, 3, 3);
+        ShopWorker old = Server(0), next = Server(1), other = Server(2);
+        var shop = new ShopProgress(new ShopSaveData { version = 9, day = 3, money = 100 * Coins.Silver, staff = { old }, applicants = { next, other }, applicantDay = 3 });
+        expect(shop.Staff.Workers.Single() == old && !shop.Staff.IsLeaving(old) && shop.Staff.Joining.Count == 0, "버전 9의 저장은 직원이 그대로 일한다");
+        string atOpening = JsonUtility.ToJson(shop.ToSaveData());   // 문을 열 때의 저장
+        int wage = rules.WageOf(old), money = shop.Money;
+
+        expect(!shop.TryHire(next, 1, rules, true), "자리가 찼으면 영업 중에도 뽑을 수 없다");
+        expect(shop.Staff.Fire(old, true) && shop.Staff.Workers.Contains(old) && shop.Staff.IsLeaving(old) && !shop.Staff.Fire(old, true), "영업 중에 내보낸 직원은 오늘까지 일하고, 두 번 내보낼 수 없다");
+        expect(shop.TryHire(next, 1, rules, true) && shop.Money == money - rules.FeeOf(next), "오늘까지인 직원의 자리에 바로 새 사람을 뽑고, 계약금은 바로 낸다");
+        expect(!shop.Staff.Workers.Contains(next) && shop.Staff.IsJoining(next) && shop.Staff.WagesDue(rules) == wage, "영업 중에 뽑은 사람은 오늘 일하지 않고 시급도 없다");
+        expect(!shop.TryHire(other, 1, rules, true), "내일부터인 사람도 자리를 차지한다");
+        (ShopWorker worker, ShopWorker instead) seat = shop.Staff.Seats(ShopJob.Server, 1).Single();
+        expect(seat.worker == next && seat.instead == old, "채용창의 자리에는 새 사람이 보이고 누구의 자리인지 안다");
+
+        ShopProgress evening = reopen(shop.ToSaveData());
+        expect(evening.Money == shop.Money && evening.Staff.Workers.Count == 1 && evening.Staff.IsLeaving(evening.Staff.Workers[0]) && evening.Staff.Joining.Single().NameNumber == next.NameNumber, "저녁에 껐다 켜도 오늘까지와 내일부터가 그대로다");
+        evening.StartNextDay(VillageDay.Start);
+        expect(evening.Staff.Workers.Single().NameNumber == next.NameNumber && evening.Staff.Joining.Count == 0 && !evening.Staff.IsLeaving(evening.Staff.Workers[0]), "자고 나면 오늘까지인 직원은 없고 새 사람이 일한다");
+
+        ShopProgress rewound = reopen(JsonUtility.FromJson<ShopSaveData>(atOpening));
+        expect(rewound.Money == money && rewound.Staff.Workers.Single().NameNumber == old.NameNumber && !rewound.Staff.IsLeaving(rewound.Staff.Workers[0]) && rewound.Staff.Applicants.Count == 2, "영업하다가 끄면 고용과 해고와 계약금이 함께 문을 연 때로 돌아간다");
+
+        expect(shop.Staff.Fire(next, true) && shop.Staff.Joining.Count == 0 && shop.Staff.Seats(ShopJob.Server, 1).Single().worker == old, "내일부터인 사람은 내보내면 바로 없어지고 계약금은 돌려받지 못한다");
+        shop.StartNextDay(VillageDay.Start);
+        expect(shop.Staff.Workers.Count == 0, "해고만 했으면 다음 날 직원이 없다");
     }
 }
