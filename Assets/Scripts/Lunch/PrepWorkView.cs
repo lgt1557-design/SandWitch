@@ -12,16 +12,22 @@ public class PrepWorkView : MonoBehaviour
     [Tooltip("주인공의 모형(Player/Hero). 뼈 이름은 손님과 같다")]
     [SerializeField] private Transform hero;
     [SerializeField] private SandwichLook sandwichLook;   // 썬 조각의 모형
-    [SerializeField] private BinFoodLook foodLook;        // 덩어리의 색
+    [SerializeField] private BinFoodLook foodLook;        // 덩어리의 모형과 색, 소스의 색
 
-    [Header("모형 (Prop_PrepTools.fbx)")]
+    [Header("모형 (Prop_PrepTools.fbx, 그릇과 병은 Prop_PrepWare.fbx)")]
     [SerializeField] private Mesh cleaver;
     [SerializeField] private Mesh knife;
-    [SerializeField] private Mesh dish;     // TODO(임시): 그릇, 병, 덩어리의 모양
+    [SerializeField] private Mesh dish;
     [SerializeField] private Mesh bowl;
+    [Tooltip("야채 손질대의 그릇(초록 띠). 비우면 위의 것을 함께 쓴다")]
+    [SerializeField] private Mesh vegetableDish;
+    [SerializeField] private Mesh vegetableBowl;
     [SerializeField] private Mesh fill;
+    [Tooltip("병에서 소스의 색을 입히는 부분")]
     [SerializeField] private Mesh jar;
+    [Tooltip("병에서 제 색이 있는 부분")]
     [SerializeField] private Mesh jarCap;
+    [Tooltip("소스 줄기, 그리고 BinFoodLook에 제 모형이 없는 재료의 덩어리")]
     [SerializeField] private Mesh chunk;
     [Tooltip("젓는 나무 숟가락. 쥐는 곳이 원점이고 아래(-y)로 뻗는다. 비우면 손만 돈다")]
     [SerializeField] private Mesh spoon;
@@ -29,7 +35,9 @@ public class PrepWorkView : MonoBehaviour
     [SerializeField] private Material knifeMaterial;
     [Tooltip("흰 재질. 덩어리와 소스는 여기에 재료의 색을 입힌다")]
     [SerializeField] private Material plainMaterial;
-    [SerializeField] private Color dishColor = new Color(0.86f, 0.82f, 0.72f);   // TODO(임시)
+    [Tooltip("그릇과 병의 색 그림이 있는 재질. 비우면 흰 재질에 아래의 색을 입힌다")]
+    [SerializeField] private Material wareMaterial;
+    [SerializeField] private Color dishColor = new Color(0.86f, 0.82f, 0.72f);
     [SerializeField] private Color spoonColor = new Color(0.62f, 0.37f, 0.18f);
 
     [Header("움직임")]
@@ -98,15 +106,13 @@ public class PrepWorkView : MonoBehaviour
         right = NewArm("Right");
         left = NewArm("Left");
         chunkPart = Part("Chunk", chunk, plainMaterial);
-        bowlPart = Part("Bowl", bowl, plainMaterial);
+        bowlPart = Ware("Bowl", bowl);
         fillPart = Part("Fill", fill, plainMaterial);
         jarPart = Part("Jar", jar, plainMaterial);
-        capPart = Part("JarCap", jarCap, plainMaterial);
+        capPart = Ware("JarCap", jarCap);
         streamPart = Part("Stream", chunk, plainMaterial);
         spoonPart = Part("Spoon", spoon, plainMaterial);
         Paint(spoonPart, spoonColor);
-        Paint(bowlPart, dishColor);
-        Paint(capPart, dishColor);
         for (int i = 0; i < PrepBeat.Hits(PrepKind.Vegetable).Length; i++)
             slices.Add(Part("Slice", null, plainMaterial));
         HideWork();
@@ -131,8 +137,7 @@ public class PrepWorkView : MonoBehaviour
             bool isMeat = desk.Zone == ZoneType.Meat;
             knives[desk] = Part("Knife", isMeat ? cleaver : knife, isMeat ? cleaverMaterial : knifeMaterial).transform;
             Rest(desk);
-            MeshRenderer plate = Part("Dish", dish, plainMaterial);
-            Paint(plate, dishColor);
+            MeshRenderer plate = Ware("Dish", isMeat || vegetableDish == null ? dish : vegetableDish);
             plate.transform.SetPositionAndRotation(Spot(desk, DishAt), desk.transform.rotation);
         }
     }
@@ -325,8 +330,18 @@ public class PrepWorkView : MonoBehaviour
         float length = 0.42f * (1f - (float)cut / hits.Length);
         if (length < 0.01f)
             return;
-        Paint(chunkPart, ColorOf(item));
+        ShapeChunk();
         Put(chunkPart, Spot(last, new Vector3(Cut - 0.012f, top + size / 2f, Line)), last.transform.rotation, new Vector3(length, size, size));
+    }
+
+    // 재료의 제 모형. 없으면 둥근 덩어리에 재료의 색을 입힌다
+    private void ShapeChunk()
+    {
+        Mesh own = foodLook.ChunkMaterial != null ? foodLook.Find(item)?.chunkMesh : null;
+        bool hasOwn = own != null;
+        chunkPart.GetComponent<MeshFilter>().sharedMesh = hasOwn ? own : chunk;
+        chunkPart.sharedMaterial = hasOwn ? foodLook.ChunkMaterial : plainMaterial;
+        Paint(chunkPart, hasOwn ? Color.white : ColorOf(item));
     }
 
     private void ShowPour(Vector3 at, Quaternion turn, bool flows, float top)
@@ -347,6 +362,7 @@ public class PrepWorkView : MonoBehaviour
     private void ShowBowl(float top, float full)
     {
         var under = new Vector3(Cut + 0.04f, top, Line);
+        bowlPart.GetComponent<MeshFilter>().sharedMesh = last.Zone == ZoneType.Meat || vegetableBowl == null ? bowl : vegetableBowl;
         Put(bowlPart, Spot(last, under), last.transform.rotation, Vector3.one);
         Paint(fillPart, ColorOf(item));
         Put(fillPart, Spot(last, under + Vector3.up * (0.035f + 0.05f * full)), last.transform.rotation, new Vector3(0.88f + 0.2f * full, 1f, 0.88f + 0.2f * full));
@@ -384,6 +400,15 @@ public class PrepWorkView : MonoBehaviour
     {
         block.SetColor(BaseColorId, color);
         part.SetPropertyBlock(block);
+    }
+
+    // 그릇과 병처럼 제 색 그림이 있는 것
+    private MeshRenderer Ware(string partName, Mesh mesh)
+    {
+        bool isPainted = wareMaterial != null;
+        MeshRenderer part = Part(partName, mesh, isPainted ? wareMaterial : plainMaterial);
+        Paint(part, isPainted ? Color.white : dishColor);
+        return part;
     }
 
     private MeshRenderer Part(string partName, Mesh mesh, Material material)

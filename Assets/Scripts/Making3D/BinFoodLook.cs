@@ -21,12 +21,17 @@ public class BinFoodLook : ScriptableObject
         public Color tint = Color.white;
         [Tooltip("손질할 때 도마에 놓이는 덩어리와 따르는 소스의 색")]
         public Color chunkColor = Color.white;
+        [Tooltip("손질할 때 도마에 놓이는 덩어리. 비우면 둥근 덩어리에 위의 색을 입힌다. 칼이 닿는 면이 원점이고 -x로 뻗는다. 길이와 두께는 1 (Prop_PrepChunks.fbx의 Chunk_<재료>)")]
+        public Mesh chunkMesh;
     }
 
     [SerializeField] private Material material;
+    [Tooltip("덩어리 모형이 함께 쓰는 재질. 비우면 모두 둥근 덩어리로 보인다")]
+    [SerializeField] private Material chunkMaterial;
     [SerializeField] private List<Entry> entries = new List<Entry>();
 
     public Material Material => material;
+    public Material ChunkMaterial => chunkMaterial;
     public IReadOnlyList<Entry> Entries => entries;
 
     public Material MaterialOf(Entry entry) => entry.material != null ? entry.material : material;
