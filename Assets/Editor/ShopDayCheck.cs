@@ -96,7 +96,8 @@ public static class ShopDayCheck
         Expect(repairs.All(item => bigShop.IsInUse(item.Id) && widened.IsInUse(item.Id)) && widened.OwnedItems.Count == 4, "고치기를 팔기 전에 넓힌 가게는 고쳐져 있다");
         var halfway = new ShopProgress(new ShopSaveData { version = 9, day = 3, ownedItems = { "table_3", "repair_floor" } });
         Expect(!halfway.Owns("repair_wall"), "바닥만 고친 저장은 벽이 낡은 그대로다");
-        foreach (ShopItem item in tables.Concat(widens).Concat(repairs))
+        ShopItem[] furniture = CheckFurniture(Expect, rules, widens);
+        foreach (ShopItem item in tables.Concat(widens).Concat(repairs).Concat(furniture))
             Expect(item.Name != $"shop.item.{item.Id}.name" && item.Description != $"shop.item.{item.Id}.text", $"{item.Id}의 이름과 설명이 있다");
 
         CheckEffects(Expect, rules, repairs, widens);
@@ -318,6 +319,41 @@ public static class ShopDayCheck
         ledger.AddReputation(14, 4);
         ledger.AddReputation(5, 0);
         expect(ledger.ShopTips == 20 && ledger.Earned == 280 && ledger.Reputation == 19 && ledger.ShopReputation == 4, "팁이 없는 손님은 가게 덕분도 없고, 번 돈은 두 번 세지 않는다");
+    }
+
+    // 가구와 장식: 천, 꽃무늬 천, 황금 샌드위치. 목수의 줄 맨 뒤에 이 차례로 있고, 천만 팁을 10%p씩 더한다 (Docs/가구와장식_제안.md)
+    private static ShopItem[] CheckFurniture(Action<bool, string> expect, LunchRules rules, ShopItem[] widens)
+    {
+        ShopItem[] all = AssetDatabase.FindAssets("t:ShopItem").Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<ShopItem>).ToArray();
+        ShopItem[] furniture = all.Where(item => item.Decor != ShopDecor.None).OrderBy(item => item.Price).ToArray();
+        expect(furniture.Select(item => item.Id).SequenceEqual(new[] { "cloth", "cloth_flower", "gold_sandwich" }), "가구와 장식은 천, 꽃무늬 천, 황금 샌드위치다");
+        expect(furniture.Select(item => item.Price).SequenceEqual(new[] { 60 * Coins.Silver, 120 * Coins.Silver, 400 * Coins.Silver }), "가구와 장식의 값은 60, 120, 400실버다");
+        expect(furniture.All(item => item.Picture != null && item.ExtraReputation == 0f && item.Tables == 0 && item.Wider == 0 && item.Repairs == ShopPart.None), "가구와 장식은 그림이 있고, 평판과 탁자와 크기를 바꾸지 않는다");
+        expect(furniture.All(item => item.ImprovesShop && Mathf.Approximately(item.ExtraTip, item.Decor == ShopDecor.Tables ? 0.1f : 0f)), "천은 팁을 10%씩 더해 가게 덕분에 들고, 황금 샌드위치는 효과가 없다");
+
+        // 다 넓히고 천을 둘 다 깐 가게에서, 인내심이 그대로인 손님
+        float shop = widens.Concat(furniture).Sum(item => item.ExtraTip);
+        var ledger = new LunchLedger();
+        int paid = ledger.Serve(100, 1f, rules.MaxTip + shop, shop);
+        expect(paid == 210 && ledger.Tips == 110 && ledger.ShopTips == 60, "천의 팁은 넓히기와 함께 영수증의 가게 덕분에 나온다");
+
+        // 하던 저장: 산 날에는 쓰지 않고, 자고 나면 쓰고, 껐다 켜도 그대로다. 저장 버전은 올리지 않는다
+        var old = new ShopProgress(new ShopSaveData { version = 12, day = 9, money = 100 * Coins.Silver, ownedItems = { "table_3", "table_4", "table_5", "table_6" } });
+        expect(!furniture.Any(item => old.Owns(item.Id)), "가구를 팔기 전의 저장에는 가구가 생기지 않는다");
+        expect(old.TryBuy("cloth", 60 * Coins.Silver) && old.Owns("cloth") && !old.IsInUse("cloth") && !old.TryBuy("cloth_flower", 120 * Coins.Silver), "천은 산 날에는 깔리지 않고, 돈이 모자라면 꽃무늬 천을 살 수 없다");
+        old.StartNextDay(VillageDay.Start);
+        expect(new ShopProgress(JsonUtility.FromJson<ShopSaveData>(JsonUtility.ToJson(old.ToSaveData()))).IsInUse("cloth"), "자고 나면 천이 깔리고, 껐다 켜도 그대로다");
+
+        // 열려 있는 씬에서 목수의 줄을 본다
+        ItemShop carpenter = UnityEngine.Object.FindObjectsByType<ItemShop>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(each => each.Items.Any(item => item.Tables > 0));
+        if (carpenter == null)
+            Debug.LogWarning("[가게 하루 검사] Lunch 씬이 열려 있지 않아 목수의 줄은 보지 않았습니다.");
+        else
+        {
+            expect(carpenter.Items.Skip(carpenter.Items.Count - furniture.Length).SequenceEqual(furniture), "목수의 줄 맨 뒤는 천, 꽃무늬 천, 황금 샌드위치다 (메뉴 Sandwich > 가구를 씬에 넣기)");
+            expect(carpenter.Items.Distinct().Count() == carpenter.Items.Count, "목수의 줄에 같은 물건이 두 번 없다");
+        }
+        return furniture;
     }
 
     // 직원: 지원자, 자리, 계약금, 시급, 저장 (Docs/직원_계획.md)

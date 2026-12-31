@@ -43,9 +43,11 @@ public class BeaverMorning : MonoBehaviour
     [SerializeField] private Spot floor = new Spot { at = new Vector3(-14.6f, 0.05f, -17.35f), toolbox = new Vector3(-12.6f, 0.02f, -17.6f), toolboxTurn = -60f };              // TODO(임시)
     [SerializeField] private Spot walls = new Spot { at = new Vector3(-18.7f, 0.05f, -14.73f), turn = 180f, toolbox = new Vector3(-17.2f, 0.02f, -15f), toolboxTurn = -20f };   // TODO(임시)
     [SerializeField] private Spot widen = new Spot { at = new Vector3(-14.2f, 0.05f, -21.9f), toolbox = new Vector3(-12.4f, 0.02f, -22.1f), toolboxTurn = -60f };              // TODO(임시)
+    [Tooltip("벽 위에 장식을 놓은 아침. 조리 직원과 부딪히지 않게 벽 고치기보다 왼쪽이다")]
+    [SerializeField] private Spot hang = new Spot { at = new Vector3(-19.3f, 0.05f, -14.73f), turn = 180f, toolbox = new Vector3(-20.6f, 0.02f, -15f), toolboxTurn = 20f };    // TODO(임시)
     [Tooltip("더 넓히기. 여섯 번째 탁자가 놓일 자리 앞")]
     [SerializeField] private Spot widenMore = new Spot { at = new Vector3(-17.2f, 0.05f, -21.9f), toolbox = new Vector3(-15.4f, 0.02f, -22.1f), toolboxTurn = -60f };          // TODO(임시): 그림에 없는 자리
-    [Tooltip("탁자를 산 아침. 새 탁자의 바 쪽에 앉는 자리(GuestSeats의 sit)에서 비버의 발까지")]
+    [Tooltip("탁자나 천을 산 아침. 천은 마지막 탁자의 옆이다. 새 탁자의 바 쪽에 앉는 자리(GuestSeats의 sit)에서 비버의 발까지")]
     [SerializeField] private Vector3 besideTable = new Vector3(1.5f, 0f, -0.62f);   // TODO(임시)
     [SerializeField] private float tableTurn = -80f;                                // TODO(임시)
     [Tooltip("그때의 연장통. x는 비버의 발에서, z는 두 줄 사이의 통로에서")]
@@ -140,7 +142,7 @@ public class BeaverMorning : MonoBehaviour
     {
         Spot spot = SpotOf(item);
         step = Step.Working;
-        work = item.Repairs.HasFlag(ShopPart.Walls) ? "WorkWall" : "WorkFloor";
+        work = item.Repairs.HasFlag(ShopPart.Walls) || item.Decor == ShopDecor.Wall ? "WorkWall" : "WorkFloor";
         until = Time.time + workSeconds;
         knocked = 0;
         facing = Turned(spot.turn);
@@ -157,11 +159,13 @@ public class BeaverMorning : MonoBehaviour
 
     private Spot SpotOf(ShopItem item)
     {
-        if (item.Tables > 0)   // 하루에 하나만 팔아서, 맨 끝의 탁자가 새것이다
+        if (item.Tables > 0 || item.Decor == ShopDecor.Tables)   // 하루에 하나만 팔아서, 맨 끝의 탁자가 새것이다
         {
             Vector3 at = seats.At(seats.Count - 1).sit.position + besideTable;
             return new Spot { at = at, turn = tableTurn, toolbox = new Vector3(at.x + tableToolbox.x, floor.toolbox.y, aisle.position.z + tableToolbox.y), toolboxTurn = tableToolboxTurn };
         }
+        if (item.Decor == ShopDecor.Wall)
+            return hang;
         if (item.Wider > 0)
             return layout.Now < layout.Largest ? widen : widenMore;
         return item.Repairs.HasFlag(ShopPart.Walls) ? walls : floor;
