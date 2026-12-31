@@ -251,19 +251,80 @@ public static class StockDeskSetup
         Expect(orders.NextTakeout() == null, "썬 것이 없으면 포장 손님은 오지 않는다");
         CheckTakeout(rules, StockOf(_ => 100000), start, Expect);
         CheckClaims(rules, StockOf(_ => 100000), start, Expect);
+        CheckParties(rules, StockOf(_ => 100000), start, Expect);
+        CheckLine(rules, StockOf(_ => 100000), start, Expect);
         Debug.Log($"[재료 검사] 틀림 {failed}개. 썬 것 {rules.FirstSlices}장씩이면 첫 물과 빵까지 주문 {made}개");
     }
 
-    // 포장 손님은 조리대에 서서 할 일이 없을 때만 한 명씩 오고, 자리를 차지하지 않고, 값이 싸다
+    // 들어온 손님이 모두 바로 자리에 닿았다고 친다. 게임에서는 걸어가서 앉은 뒤다
+    private static void SeatAll(GuestQueue queue)
+    {
+        foreach (LunchGuest guest in queue.Here.ToList())
+            queue.Arrive(guest);
+    }
+
+    // 함께 온 일행은 둘 다 앉아야 주문하고, 둘 다 일어나야 다음 일행이 앉는다
+    private static void CheckParties(LunchRules rules, LunchStock stock, OpenGoods open, System.Action<bool, string> expect)
+    {
+        GuestQueue queue = null;
+        for (int i = 0; i < 200 && (queue == null || queue.Here.Count < 2); i++)   // 가끔은 혼자 오므로 둘이 올 때까지 연다
+        {
+            queue = new GuestQueue(rules, 1, true);
+            queue.OpenDoor(stock, open.Orders, open, 0f);
+        }
+        expect(queue.Here.Count == 2 && queue.Here.All(guest => guest.Table == 0) && queue.Here.Count(guest => guest.IsAcross) == 1, "일행 둘은 한 테이블에 마주 앉는다");
+        if (queue.Here.Count < 2)
+            return;
+        queue.Tick(rules.PatienceSeconds + 1f, true);
+        expect(queue.Waiting.Count == 0 && queue.Here.All(guest => guest.Patience == 1f), "앉기 전에는 주문하지 않고 인내심도 닳지 않는다");
+        LunchGuest first = queue.Here[0], second = queue.Here[1];
+        queue.Arrive(first);
+        expect(queue.Waiting.Count == 0, "한 사람만 앉으면 아직 주문하지 않는다");
+        queue.Arrive(second);
+        expect(queue.Waiting.Count == 2, "둘 다 앉으면 주문 둘이 한꺼번에 들어온다");
+        queue.Leave(first);
+        queue.Tick(rules.ArriveSeconds + 1f, true);
+        expect(queue.Here.Count == 1 && queue.Here[0] == second, "한 사람이 남아 있으면 다음 일행이 앉지 않는다");
+        queue.Leave(second);
+        queue.Tick(rules.ArriveSeconds + 1f, true);
+        expect(queue.Here.Count > 0, "둘 다 떠나면 다음 일행이 온다");
+    }
+
+    // 포장 손님은 내가 조리대에 없어도 정한 간격으로 와서 줄을 서고, 줄이 꽉 차면 더 오지 않고, 앞사람이 떠나면 당겨 선다
+    private static void CheckLine(LunchRules rules, LunchStock stock, OpenGoods open, System.Action<bool, string> expect)
+    {
+        const int Length = 3;
+        const float Gap = 10f, Step = 0.1f;
+        var queue = new GuestQueue(rules, 1, false, Length);
+        queue.OpenDoor(stock, open.Orders, open, rules.TakeoutAfter);
+        List<LunchGuest> Line() => queue.Here.Where(guest => guest.IsTakeout).ToList();
+        for (int i = 1; i <= Length + 1; i++)
+        {
+            for (float t = 0f; t < Gap + Step; t += Step)
+                queue.Tick(Step, false, Gap);
+            expect(Line().Count == Mathf.Min(i, Length), $"포장 손님은 간격마다 와서 {Length}명까지 줄을 선다 ({i}번째)");
+        }
+        LunchGuest second = Line()[1];
+        queue.Leave(Line()[0]);
+        expect(second.LinePlace == 0 && Line().Select(guest => guest.LinePlace).SequenceEqual(new[] { 0, 1 }), "앞사람이 떠나면 당겨 선다");
+        expect(rules.TakeoutSeconds(true, true) < rules.TakeoutSeconds(false, true) && rules.TakeoutSeconds(false, true) <= rules.TakeoutSeconds(false, false), "붐비는 시간에는 더 자주, 조리 직원이 없는 날에는 더 드물게 온다");
+        expect(rules.IsBusyAt(12 * 60) && rules.IsBusyAt(18 * 60) && !rules.IsBusyAt(15 * 60), "점심과 저녁이 붐빈다");
+    }
+
+    // 줄에 한 명만 서고 정한 간격이 없을 때: 포장 손님은 조리대에 서서 할 일이 없을 때만 오고, 자리를 차지하지 않고, 값이 싸다
     private static void CheckTakeout(LunchRules rules, LunchStock stock, OpenGoods open, System.Action<bool, string> expect)
     {
         const float Step = 0.1f;
         var queue = new GuestQueue(rules, 1);
         queue.OpenDoor(stock, open.Orders, open, rules.TakeoutAfter);
+        SeatAll(queue);
         void Pass(float seconds, bool atCounter)
         {
             for (float t = 0f; t < seconds; t += Step)
+            {
                 queue.Tick(Step, atCounter);
+                SeatAll(queue);
+            }
         }
         int Takeouts() => queue.Here.Count(guest => guest.IsTakeout);
 
@@ -277,7 +338,7 @@ public static class StockDeskSetup
         Pass(Step, true);
         expect(Takeouts() == 1, "만들 주문이 없었으면 조리대에 섰을 때 포장 손님이 온다");
         Pass(rules.TakeoutAfter + 1f, true);
-        expect(Takeouts() == 1, "포장 손님은 한 번에 한 명이다");
+        expect(Takeouts() == 1, "줄이 한 자리면 포장 손님은 한 명이다");
         LunchGuest takeout = queue.Unclaimed;
         int full = LunchLedger.Tidy((float)SandwichOrder.PriceOf(takeout.Recipe, takeout.Order) / rules.PriceUnit);
         expect(Mathf.Abs(takeout.Price - full * rules.TakeoutRate) <= 1f, "포장은 값이 싸다");
@@ -297,11 +358,15 @@ public static class StockDeskSetup
         void Pass(GuestQueue queue, float seconds)
         {
             for (float t = 0f; t < seconds; t += Step)
+            {
                 queue.Tick(Step, true);
+                SeatAll(queue);
+            }
         }
 
         var two = new GuestQueue(rules, 2);
         two.OpenDoor(stock, open.Orders, open, 0f);
+        SeatAll(two);
         LunchGuest first = two.Unclaimed;
         expect(first != null && two.Mine == null, "들어온 주문은 아무도 맡지 않았다");
         two.Claim(first, OrderMaker.Staff);
@@ -326,6 +391,7 @@ public static class StockDeskSetup
         // 둘째 손님만 지쳐도 떠난다. 맨 앞 손님은 직원이 만들고 있다
         two = new GuestQueue(rules, 2);
         two.OpenDoor(stock, open.Orders, open, 0f);
+        SeatAll(two);
         first = two.Unclaimed;
         two.Claim(first, OrderMaker.Staff);
         Pass(two, rules.ArriveSeconds + 1f);
@@ -338,6 +404,7 @@ public static class StockDeskSetup
         // 자리가 하나라 직원이 맡은 주문뿐이다
         var one = new GuestQueue(rules, 1);
         one.OpenDoor(stock, open.Orders, open, rules.TakeoutAfter);
+        SeatAll(one);
         one.Claim(one.Unclaimed, OrderMaker.Staff);
         Pass(one, rules.TakeoutAfter + 1f);
         LunchGuest takeout = one.Unclaimed;
