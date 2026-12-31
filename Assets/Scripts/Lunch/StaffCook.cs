@@ -13,8 +13,12 @@ public class StaffCook : MonoBehaviour
     [SerializeField] private ShopStaffRules rules;
     [Tooltip("움직이는 모형. Animator에 Cook과 CookRest가 있다")]
     [SerializeField] private Animator body;
-    [Tooltip("올라서는 발판. 일하는 직원이 있을 때만 보인다")]
-    [SerializeField] private GameObject stool;
+    [Tooltip("앞에 놓인 도마의 윗면. 만드는 샌드위치가 여기에 놓인다")]
+    [SerializeField] private Transform board;
+    [Tooltip("일하는 직원이 있을 때만 보이는 것 (발판, 도마)")]
+    [SerializeField] private GameObject[] gear = Array.Empty<GameObject>();
+    [Tooltip("일하는 직원이 있으면 치우는 것 (도마가 덮는 빵 칸의 빵)")]
+    [SerializeField] private GameObject[] putAway = Array.Empty<GameObject>();
     [Tooltip("동작을 이만큼 지난 데서 시작한다(초). 둘이 똑같이 움직이지 않게 직원마다 다르게 둔다")]
     [SerializeField, Min(0f)] private float startSeconds;
     [Tooltip("쉬는 동작과 만드는 동작이 섞이는 시간(초)")]
@@ -29,7 +33,10 @@ public class StaffCook : MonoBehaviour
     public ShopWorker Worker { get; private set; }     // 없으면 null이고 보이지 않는다
     public Vector3 Feet => body.transform.position;
     public LunchGuest Making => making;                // 지금 누구의 것을 만드나. 없으면 null
+    public LunchGuest LastMade { get; private set; }   // 마지막으로 다 만든 것의 손님. 만들다 놓은 것은 아니다
+    public Transform Board => board;
     public float MakingFor => whole - left;            // 만들기 시작한 지 몇 초
+    public float Left => left;                         // 다 만들 때까지 몇 초
     public float Progress => whole > 0f ? Mathf.Clamp01(MakingFor / whole) : 0f;   // 만든 만큼(0~1)
 
     public void Assign(ShopWorker worker)
@@ -37,8 +44,10 @@ public class StaffCook : MonoBehaviour
         PutDown();
         Worker = worker;
         body.gameObject.SetActive(worker != null);
-        if (stool != null)   // 메뉴로 발판을 넣기 전의 씬에서도 돌아간다
-            stool.SetActive(worker != null);
+        foreach (GameObject thing in gear)
+            thing.SetActive(worker != null);
+        foreach (GameObject thing in putAway)
+            thing.SetActive(worker == null);
         cooking = false;
         if (worker == null)
             return;
@@ -69,6 +78,7 @@ public class StaffCook : MonoBehaviour
         if (left > 0f)
             return;
         run.Finish(making, RightOf(making.Order.Amounts, rules.HitRateOf(Worker.Accuracy)));
+        LastMade = making;
         making = null;
     }
 

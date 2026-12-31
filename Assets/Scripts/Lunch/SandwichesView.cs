@@ -8,14 +8,16 @@ public class SandwichesView : MonoBehaviour
     [SerializeField] private LunchRun run;
     [SerializeField] private Waiter waiter;
     [SerializeField] private StaffServer[] servers = new StaffServer[0];
+    [Tooltip("조리 직원들. 다 만든 것이 그 앞의 도마에서 바의 자리로 날아온다. 비어 있으면 자리에서 바로 나타난다")]
+    [SerializeField] private StaffCook[] cooks = new StaffCook[0];
     [SerializeField] private GuestSeats seats;
     [SerializeField] private GameObject prefab;   // TODO(임시): 메뉴와 상관없이 같은 모양
     [Tooltip("물과 빵을 받는 손님의 것. 비어 있으면 샌드위치와 같은 모양")]
     [SerializeField] private GameObject waterBread;
     [Tooltip("조리대 위에서 샌드위치를 놓는 기준점. 놓는 방향도 이것을 따른다")]
     [SerializeField] private Transform counterTop;
-    [Tooltip("기준점에서 놓는 자리들까지. 둘째와 셋째 사이에는 팁 항아리가 있다")]
-    [SerializeField] private Vector3[] counterSpots = { Vector3.zero, new Vector3(0.83f, 0f, 0f), new Vector3(2.35f, 0f, 0f) };   // TODO(임시)
+    [Tooltip("기준점에서 놓는 자리들까지")]
+    [SerializeField] private Vector3[] counterSpots = { Vector3.zero, new Vector3(0.45f, 0f, 0f), new Vector3(0.9f, 0f, 0f) };   // TODO(임시)
     [Tooltip("자리가 다 차면 그 위에 쌓는다. 샌드위치와, 물과 빵의 높이(쟁반까지)")]
     [SerializeField, Min(0f)] private float sandwichHeight = 0.16f;
     [SerializeField, Min(0f)] private float breadHeight = 0.25f;
@@ -26,6 +28,9 @@ public class SandwichesView : MonoBehaviour
     [SerializeField] private Transform player;
     [Tooltip("자리를 옮기는 빠르기. 클수록 바로 붙는다")]
     [SerializeField, Min(1f)] private float follow = 18f;                        // TODO(임시)
+    [Tooltip("조리 직원의 도마에서 날아오는 시간(초)과 높이(m)")]
+    [SerializeField, Min(0.01f)] private float flySeconds = 0.5f;                // TODO(임시)
+    [SerializeField, Min(0f)] private float flyHeight = 0.8f;                    // TODO(임시)
     [Tooltip("다 먹기 직전에 남는 길이의 비율")]
     [SerializeField, Range(0f, 1f)] private float leftover = 0.25f;              // TODO(임시)
 
@@ -34,6 +39,7 @@ public class SandwichesView : MonoBehaviour
 
     private readonly Dictionary<LunchGuest, Transform> models = new Dictionary<LunchGuest, Transform>();
 
+    private readonly Dictionary<LunchGuest, (Vector3 from, float since)> flying = new Dictionary<LunchGuest, (Vector3, float)>();   // 조리 직원의 도마에서 날아오는 중인 것
     private readonly List<LunchGuest> onCounter = new List<LunchGuest>();
     private List<LunchGuest>[] piles;   // 조리대의 자리마다 놓인 것. 아래부터
 
@@ -45,6 +51,7 @@ public class SandwichesView : MonoBehaviour
         {
             Destroy(models[gone].gameObject);
             models.Remove(gone);
+            flying.Remove(gone);
         }
         if (!run.IsOpen)
             return;
@@ -69,7 +76,7 @@ public class SandwichesView : MonoBehaviour
         PlaceOnCounter();
     }
 
-    // 놓인 것은 가져갈 때까지 제자리에 있고(옆으로 밀리면 팁 항아리를 지난다), 새것은 가장 덜 쌓인 자리에 놓인다. 아래의 것을 가져가면 위의 것이 내려온다
+    // 놓인 것은 가져갈 때까지 제자리에 있고(하나를 집을 때마다 모두 밀리지 않게), 새것은 가장 덜 쌓인 자리에 놓인다. 아래의 것을 가져가면 위의 것이 내려온다
     private void PlaceOnCounter()
     {
         foreach (List<LunchGuest> pile in piles)
@@ -94,12 +101,29 @@ public class SandwichesView : MonoBehaviour
         Vector3 shorter = new Vector3(length, 1f, 1f);
         if (!models.TryGetValue(guest, out Transform model))
         {
-            model = Instantiate(shape, position, rotation, transform).transform;
-            model.localScale = Vector3.zero;   // 작게 생겨나 커진다
+            StaffCook cook = System.Array.Find(cooks, each => each.LastMade == guest);
+            if (cook != null)   // 도마 위에 있던 것이 그대로 날아온다
+            {
+                model = Instantiate(shape, cook.Board.position, cook.Board.rotation, transform).transform;
+                flying.Add(guest, (cook.Board.position, Time.time));
+            }
+            else
+            {
+                model = Instantiate(shape, position, rotation, transform).transform;
+                model.localScale = Vector3.zero;   // 작게 생겨나 커진다
+            }
             models.Add(guest, model);
             Transform tray = model.Find(TrayPart);
             if (tray != null && guest.IsTakeout)   // 들고 나가므로 쟁반이 없다
                 tray.gameObject.SetActive(false);
+        }
+        if (flying.TryGetValue(guest, out (Vector3 from, float since) flight))
+        {
+            float part = (Time.time - flight.since) / flySeconds;
+            if (part < 1f)
+                position = Vector3.Lerp(flight.from, position, part) + Vector3.up * (4f * flyHeight * part * (1f - part));
+            else
+                flying.Remove(guest);
         }
         float step = 1f - Mathf.Exp(-follow * Time.deltaTime);
         model.position = Vector3.Lerp(model.position, position, step);
