@@ -102,12 +102,12 @@ public class PlaytestView : MonoBehaviour
         panelText = NewPanelText("Text", panelTextColor);
         settings = PlaytestSettings.Create(panel.transform, font, 42, panelTextColor, art,
             new (string, Color, System.Action)[] { ("button.back", PlaytestSettings.StartColor, run.Continue) },
-            new (string, Color, System.Action)[]
+            new (string key, Color, System.Action)[]
             {
                 ("button.resume", PlaytestSettings.StartColor, () => run.SetPaused(false)),
                 ("button.retry", PlaytestSettings.ButtonColor, run.Retry),
                 ("button.quit", PlaytestSettings.QuitColor, run.Quit),
-            });
+            }.Where(button => button.key != "button.retry" || !CastleVisit.IsUnderway).ToArray());   // 성에서는 한 번 지면 끝이다
         slots = ShopSlotsView.Create(panel.transform, font, 42, panelTextColor, art, run);
         nameField = PlaytestNameField.Create(panel.transform, font, 54, panelTextColor, run);
         nameField.gameObject.SetActive(false);
@@ -221,7 +221,7 @@ public class PlaytestView : MonoBehaviour
             PlaytestState.Thanks => "hint.continue",
             PlaytestState.Naming => "hint.name",
             PlaytestState.RoundResult => run.InTutorial ? "hint.continue" : "hint.next",
-            PlaytestState.Finished => run.Endless != null ? "hint.endless" : run.Cleared ? "hint.continue" : "hint.retry",
+            PlaytestState.Finished => run.Endless != null ? "hint.endless" : run.Cleared || run.InCastle ? "hint.continue" : "hint.retry",
             _ => ""   // 설정과 칸 수는 버튼으로 (제목 화면에서 연 설정창은 Enter나 Esc로도 닫힌다)
         };
         hintText.text = next != "" ? GameText.Get(next) : "";
