@@ -153,7 +153,7 @@ public class HiringBoard : MonoBehaviour, IEscWindow
         {
             if (day.TryHire(worker))
             {
-                Tell(day.HiresForTomorrow ? "shop.staff.hired.tomorrow" : "shop.staff.hired", worker);
+                Tell("shop.staff.hired.tomorrow", worker);
                 Hired?.Invoke();
             }
             else

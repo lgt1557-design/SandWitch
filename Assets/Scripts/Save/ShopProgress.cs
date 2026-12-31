@@ -175,12 +175,12 @@ public class ShopProgress
         return true;
     }
 
-    // 계약금을 내고 오늘의 지원자를 고용한다. 지원자가 아니거나, 자리가 없거나, 돈이 모자라면 아무것도 바꾸지 않고 false. fromTomorrow: 영업 중이라 내일부터 일한다
-    public bool TryHire(ShopWorker applicant, int size, ShopStaffRules rules, bool fromTomorrow = false)
+    // 계약금을 내고 오늘의 지원자를 고용한다. 지원자가 아니거나, 자리가 없거나, 돈이 모자라면 아무것도 바꾸지 않고 false. 일은 내일부터 한다
+    public bool TryHire(ShopWorker applicant, int size, ShopStaffRules rules)
     {
         if (!Staff.Applicants.Contains(applicant) || Staff.FreeSlots(applicant.Job, size, rules) == 0 || !TrySpend(rules.FeeOf(applicant)))
             return false;
-        Staff.Hire(applicant, fromTomorrow);
+        Staff.Hire(applicant);
         return true;
     }
 

@@ -4,7 +4,7 @@ using System.Linq;
 using Random = UnityEngine.Random;
 
 // 고용한 직원과 오늘의 지원자. ShopProgress가 가지고 함께 저장한다. 계약금과 시급을 내는 것은 ShopProgress가 한다.
-// 영업 중에 고용한 사람은 내일부터 일하고, 영업 중에 내보낸 직원은 오늘까지 일한다. 영업 중인지는 ShopDay가 알려 준다. (Docs/직원_계획.md)
+// 고용한 사람은 언제 뽑았든 내일부터 일하고, 영업 중에 내보낸 직원은 오늘까지 일한다. 영업 중인지는 ShopDay가 알려 준다. (Docs/직원_계획.md)
 public class ShopStaff
 {
     private readonly List<ShopWorker> workers = new List<ShopWorker>();
@@ -41,13 +41,20 @@ public class ShopStaff
     public bool IsLeaving(ShopWorker worker) => leaving.Contains(worker);   // 오늘까지만 일한다
     public bool IsJoining(ShopWorker worker) => joining.Contains(worker);   // 내일부터 일한다
 
-    // 자고 일어났다. 오늘까지이던 직원은 없고, 어제 영업 중에 뽑은 사람이 일을 시작한다
+    // 자고 일어났다. 오늘까지이던 직원은 없고, 어제 뽑은 사람이 일을 시작한다
     public void StartNextDay()
     {
         workers.RemoveAll(IsLeaving);
         leaving.Clear();
         workers.AddRange(joining);
         joining.Clear();
+    }
+
+    // 특성이 생기기 전의 저장에서 온 사람에게도 특성을 준다. 이미 맞는 특성이 있으면 그대로다
+    public void GiveTraits(ShopStaffRules rules)
+    {
+        foreach (ShopWorker worker in workers.Concat(joining).Concat(applicants).Where(worker => !rules.HasTraits(worker)))
+            rules.GiveTraits(worker);
     }
 
     // 오늘의 지원자를 새로 뽑는다. 오늘 이미 뽑았으면 그대로 둔다: 껐다 켜서 다시 뽑을 수 없다.
@@ -67,11 +74,13 @@ public class ShopStaff
     private ShopWorker Draw(ShopJob job, ShopStaffRules.PointRange points, ShopStaffRules rules)
     {
         List<ShopWorker> others = workers.Concat(joining).Concat(applicants).Where(other => other.Job == job).ToList();
-        return new ShopWorker(job,
-                              PickFree(rules.NamesPerJob, others.Select(other => other.NameNumber)),
-                              PickFree(rules.ColorsPerJob, others.Select(other => other.Color)),
-                              Random.Range(points.min, points.max + 1),
-                              Random.Range(points.min, points.max + 1));
+        var worker = new ShopWorker(job,
+                                    PickFree(rules.NamesPerJob, others.Select(other => other.NameNumber)),
+                                    PickFree(rules.ColorsPerJob, others.Select(other => other.Color)),
+                                    Random.Range(points.min, points.max + 1),
+                                    Random.Range(points.min, points.max + 1));
+        rules.GiveTraits(worker);
+        return worker;
     }
 
     // 0부터 count - 1까지에서 아직 안 쓴 번호 하나. 다 썼으면 아무 번호나
@@ -103,12 +112,12 @@ public class ShopStaff
         return seats;
     }
 
-    // 지원자를 직원으로 옮긴다. 자리와 돈은 ShopProgress.TryHire가 먼저 본다. fromTomorrow: 영업 중이라 내일부터 일한다
-    public void Hire(ShopWorker applicant, bool fromTomorrow = false)
+    // 지원자를 뽑는다. 자고 일어난 날부터 일한다. 자리와 돈은 ShopProgress.TryHire가 먼저 본다
+    public void Hire(ShopWorker applicant)
     {
         if (!applicants.Remove(applicant))
             throw new ArgumentException("오늘의 지원자가 아니다", nameof(applicant));
-        (fromTomorrow ? joining : workers).Add(applicant);
+        joining.Add(applicant);
     }
 
     // 내보낸다. 계약금은 돌려받지 못한다. 직원이 아니거나 이미 내보냈으면 false.
