@@ -56,7 +56,8 @@ public class GuestQueue
     {
         foreach (LunchGuest guest in here)
             guest.Tick(deltaTime);
-        here.RemoveAll(guest => guest.IsFull);
+        List<LunchGuest> done = here.Where(IsDone).ToList();   // 다 고른 뒤에 뺀다. 빼면서 고르면 일행이 아직 있는지 알 수 없다
+        here.RemoveAll(done.Contains);
         MoveUpLine();
         if (!doorOpen)
             return;
@@ -81,6 +82,9 @@ public class GuestQueue
         if (takeoutPart >= 1f || isIdle)
             WelcomeTakeout();
     }
+
+    // 일어나도 되나. 함께 온 일행은 둘 다 먹을 때까지 앉아서 기다렸다가 같이 일어난다. 한 사람이 지쳐 떠났으면 기다리지 않는다
+    private bool IsDone(LunchGuest guest) => guest.IsFull && (guest.IsTakeout || here.All(each => each.Table != guest.Table || each.IsFull));
 
     private void MoveUpLine()
     {
@@ -159,7 +163,7 @@ public class GuestQueue
         CameCount++;
         if (hasPairs && Random.value < rules.PairChance)
         {
-            here.Add(orders.Next(table, true, rules.PickPairEatSeconds(eatSeconds)));
+            here.Add(orders.Next(table, true, eatSeconds));
             CameCount++;
         }
         untilNext = rules.PickArriveSeconds();

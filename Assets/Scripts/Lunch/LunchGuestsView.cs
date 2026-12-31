@@ -185,6 +185,8 @@ public class LunchGuestsView : MonoBehaviour
             walker.Figure.Show(walker.IsHappy ? GuestFigure.Mood.Happy : GuestFigure.Mood.Angry);
         else if (walker.Eating)
             walker.Figure.Show(GuestFigure.Mood.Eat);
+        else if (guest.IsFull)
+            walker.Figure.Show(GuestFigure.Mood.Happy);
         else
             walker.Figure.Show(!guest.IsServed && guest.Patience < run.UrgentPatience ? GuestFigure.Mood.Angry : GuestFigure.Mood.Normal);
     }
@@ -215,10 +217,11 @@ public class LunchGuestsView : MonoBehaviour
         if (!walker.Seated || walker.IsLeaving)
             return false;
         run.Guests.Arrive(walker.Guest);   // 앉는 동작까지 끝났다
-        if (walker.Guest.IsServed && !walker.Eating)
+        bool eating = walker.Guest.IsServed && !walker.Guest.IsFull;   // 다 먹었으면 일행을 앉아서 기다린다
+        if (walker.Eating != eating)
         {
-            walker.Eating = true;
-            walker.Figure.Play(GuestFigure.SitEat);
+            walker.Eating = eating;
+            walker.Figure.Play(eating ? GuestFigure.SitEat : GuestFigure.SitIdle);
         }
         return true;
     }

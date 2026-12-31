@@ -298,7 +298,7 @@ public static class StockDeskSetup
             return;
         int full = LunchLedger.Tidy((float)SandwichOrder.PriceOf(takeout.Recipe, takeout.Order) / rules.PriceUnit);
         expect(Mathf.Abs(takeout.Price - full * rules.TakeoutRate) <= 1f, "포장은 값이 싸다");
-        Pass(queue, rules.EatSeconds, true);
+        Pass(queue, rules.EatSeconds + rules.ArriveSeconds, true);
         expect(queue.Here.Count(guest => !guest.IsTakeout) == 1 && !queue.Here.Contains(seated), "포장 손님이 있어도 빈자리에 손님이 앉는다");
         queue.CloseDoor();
         foreach (LunchGuest guest in queue.Here.ToList())

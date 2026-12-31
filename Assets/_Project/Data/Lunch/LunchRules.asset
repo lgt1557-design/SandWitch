@@ -81,7 +81,6 @@ MonoBehaviour:
   patienceSeconds: 40
   eatSeconds: 30
   eatSpread: 10
-  pairEatGap: 3
   urgentPatience: 0.35
   forgiveSeconds: 0.6
   takeoutSeconds: 12

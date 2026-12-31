@@ -31,7 +31,7 @@ public class LunchGuest
     public float Patience => Mathf.Clamp01(1f - waited / patienceSeconds);   // 남은 인내심. 1에서 0으로
     public bool IsFedUp => !IsMade && Maker != OrderMaker.Staff && waited >= patienceSeconds;   // 직원이 만들고 있으면 떠나지 않는다
     public float Eaten => Mathf.Clamp01(ate / eatSeconds);   // 먹은 만큼. 0에서 1로
-    public bool IsFull => IsServed && ate >= eatSeconds;     // 다 먹고 일어난다. 포장 손님은 집어 들었다
+    public bool IsFull => IsServed && ate >= eatSeconds;     // 다 먹었다. 함께 온 일행은 둘 다 먹으면 일어난다. 포장 손님은 집어 들었다
 
     public LunchGuest(OrderGuest who, int table, bool isAcross, SandwichRecipe recipe, OrderShape order, int price, float patienceSeconds, float eatSeconds)
     {

@@ -5,7 +5,7 @@ public class GuestFigure : MonoBehaviour
 {
     public enum Mood { Normal, Happy, Angry, Eat }
 
-    public const string Idle = "Idle", SitDown = "SitDown", SitEat = "SitEat", StandUp = "StandUp", Angry = "Angry";   // AC_Guest의 상태 이름
+    public const string Idle = "Idle", SitDown = "SitDown", SitIdle = "SitIdle", SitEat = "SitEat", StandUp = "StandUp", Angry = "Angry";   // AC_Guest의 상태 이름
     private const string Walk = "Walk";
     private const int FaceSlot = 1;   // 재질 0번은 몸, 1번은 얼굴
     private const float NoCut = -1000f;
