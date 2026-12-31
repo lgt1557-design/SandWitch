@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 지금 주문의 인내심 막대. 영수증 종이의 맨 아래 줄이라 종이와 함께 걸리고 움직인다. 주문은 늘 맨 앞 손님의 것이다. 보여 주기만 한다.
+// 지금 주문의 인내심 막대. 영수증 종이의 맨 아래 줄이라 종이와 함께 걸리고 움직인다. 내가 맡은 주문의 손님 것이다. 보여 주기만 한다.
 public class PatienceView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -53,12 +53,12 @@ public class PatienceView : MonoBehaviour
 
     private void LateUpdate()
     {
-        LunchGuest front = run.Guests.Front;
-        if (front == null)
+        LunchGuest guest = run.Guests.Mine;
+        if (guest == null)
             return;
 
-        bool urgent = front.Patience < run.UrgentPatience;
-        fill.rectTransform.anchorMax = new Vector2(front.Patience, 1f);
+        bool urgent = guest.Patience < run.UrgentPatience;
+        fill.rectTransform.anchorMax = new Vector2(guest.Patience, 1f);
         fill.color = urgent ? urgentColor : calmColor;
         face.sprite = urgent ? art.FaceHungry : art.FaceHappy;
         float pulse = urgent ? Mathf.Abs(Mathf.Sin(Time.time * Mathf.PI * beatsPerSecond)) : 0f;
