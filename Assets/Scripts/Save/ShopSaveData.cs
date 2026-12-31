@@ -30,6 +30,7 @@ public class ShopSaveData
     public int castleServantDay;                                   // 하인이 이날 저녁부터 온다. 0이면 아직 정해지지 않았다
     public bool castleWon;                                         // 성에서 한 번이라도 이겼다
     public bool castleWonLast;                                     // 지난번에 성에서 이겼다
+    public List<string> castleGuides = new List<string>();         // 성에서 이미 본 안내 (PlaytestGuide의 이름)
 
     [Serializable]
     public class Ingredient

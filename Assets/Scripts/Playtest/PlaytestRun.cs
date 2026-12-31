@@ -536,10 +536,13 @@ public class PlaytestRun : MonoBehaviour
         StartRound(roundIndex);
     }
 
-    // 성에 도착했다. 바로 1라운드다. 주문서 읽는 법은 가게에서 배웠으므로 그것만 빼고, 처음 보는 것은 숲처럼 알려 준다.
+    // 성에 도착했다. 바로 1라운드다. 주문서 읽는 법은 가게에서 배웠으므로 빼고, 앞서 성에 와서 본 것도 뺀다. 나머지는 숲처럼 알려 준다.
     private void StartCastle()
     {
         learned.Add(PlaytestGuide.Basics);
+        foreach (PlaytestGuide guide in Enum.GetValues(typeof(PlaytestGuide)))
+            if (castle.Guides.Contains(guide.ToString()))
+                learned.Add(guide);
         openingSeen = false;   // 숲에서 첫 대화를 본 컴퓨터에서도 성의 첫 대화는 나오게
         StartStage(0);
     }
@@ -812,7 +815,9 @@ public class PlaytestRun : MonoBehaviour
         lessonRead = false;
         if (lessons.Count == 0)
             return;
-        learned.Add(lessons.Dequeue());
+        PlaytestGuide read = lessons.Dequeue();
+        learned.Add(read);
+        castle?.Guides.Add(read.ToString());
         lessonTime = Time.time;
         if (lessons.Count > 0)
             return;

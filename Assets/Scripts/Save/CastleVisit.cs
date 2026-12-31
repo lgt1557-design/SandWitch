@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 가게와 성(숲 씬) 사이의 쪽지: 누가(세이브 칸) 언제(며칠째) 무엇을 가지고(열린 재료와 주문, 어려움) 떠나서 몇 라운드를 이기고 몇 개를 먹였나. (Docs/성_계획.md 1장)
@@ -13,25 +14,27 @@ public class CastleVisit
     public OpenGoods Goods { get; }            // 떠나는 날 가게에서 열려 있던 메뉴, 재료, 주문. 성은 이것만 쓴다
     public int Bins { get; }                   // 가게 조리대의 칸 (숲의 규칙표 Levels의 번호). 성의 키가 가게와 같게
     public CastleHardness Hardness { get; }    // 이번 방문의 어려움
+    public HashSet<string> Guides { get; }     // 지금까지 본 안내의 이름. 성에서 본 것을 더하고, 돌아오면 가게가 저장한다
     public int RoundsWon { get; private set; }
     public int SandwichesFed { get; private set; }
     public bool IsOver { get; private set; }   // 졌거나 마지막 라운드까지 이겼다
     public bool Won { get; private set; }
 
-    private CastleVisit(int slot, int day, OpenGoods goods, int bins, CastleHardness hardness)
+    private CastleVisit(int slot, int day, OpenGoods goods, int bins, CastleHardness hardness, IEnumerable<string> guides)
     {
         Slot = slot;
         Day = day;
         Goods = goods;
         Bins = bins;
         Hardness = hardness;
+        Guides = new HashSet<string>(guides);
     }
 
     // 에디터에서 Play를 다시 켜면 앞의 쪽지가 남지 않게
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Discard() => Now = null;
 
-    public static CastleVisit Leave(int slot, int day, OpenGoods goods, int bins, CastleHardness hardness) => Now = new CastleVisit(slot, day, goods, bins, hardness);
+    public static CastleVisit Leave(int slot, int day, OpenGoods goods, int bins, CastleHardness hardness, IEnumerable<string> guides) => Now = new CastleVisit(slot, day, goods, bins, hardness, guides);
 
     // 라운드 하나가 끝났다. 지면 거기서 끝이다. last: 마지막 라운드였다
     public void FinishRound(int fed, bool won, bool last)
@@ -54,6 +57,7 @@ public class CastleVisit
             return false;
         paid = pay.For(Won, progress.Castle.BestDay);
         progress.Earn(paid);
+        progress.Castle.LearnGuides(Guides);
         progress.Castle.Return(Day, Won, schedule);
         progress.FinishTrading();
         progress.Pass(Mathf.Max(0f, eveningMinute - progress.Minute));

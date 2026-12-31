@@ -429,8 +429,9 @@ public static class ShopDayCheck
             shop.Castle.RecordDay(earned);
         shop.Castle.Return(3, true, schedule);
         shop.Castle.Accept(9);
+        shop.Castle.LearnGuides(new[] { "Gauge", "Race" });
         ShopProgress again = Read(JsonUtility.ToJson(shop.ToSaveData()));
-        expect(again.Castle.HasWon && again.Castle.WonLast && again.Castle.TripDay == 10 && again.Castle.BestDay == 5000, "껐다 켜도 이긴 기록, 떠날 날, 최근의 벌이가 그대로다");
+        expect(again.Castle.HasWon && again.Castle.WonLast && again.Castle.TripDay == 10 && again.Castle.BestDay == 5000 && again.Castle.Guides.Count() == 2 && !old.Castle.Guides.Any(), "껐다 켜도 성에서 본 안내, 이긴 기록, 떠날 날, 최근의 벌이가 그대로다");
         again.Castle.RecordDay(10);
         again.Castle.RecordDay(10);
         expect(again.Castle.BestDay == 1000, "껐다 켠 뒤에도 사흘까지만 센다");

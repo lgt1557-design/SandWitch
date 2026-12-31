@@ -171,7 +171,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         Save();
         if (SaveFailed)
             return false;
-        CastleVisit.Leave(ShopSlots.Current, Progress.Day, run.Open, run.Rules.Orders.Bins, castle.HardnessAfter(Progress.Castle.WonLast));
+        CastleVisit.Leave(ShopSlots.Current, Progress.Day, run.Open, run.Rules.Orders.Bins, castle.HardnessAfter(Progress.Castle.WonLast), Progress.Castle.Guides);
         SceneCurtain.Go(castleScene, 0f);
         return true;
     }

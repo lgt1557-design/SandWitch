@@ -77,7 +77,7 @@ public static class CastleVisitCheck
     private const int Slot = 1, Evening = 18 * 60, BestDay = 4000, WinPay = 6000;
     private static readonly CastleSchedule Schedule = new CastleSchedule();
 
-    private static CastleVisit Leave(int day) => CastleVisit.Leave(Slot, day, null, 0, null);
+    private static CastleVisit Leave(int day) => CastleVisit.Leave(Slot, day, null, 0, null, new string[0]);
     private static bool Pay(CastleVisit visit, ShopProgress shop, int slot = Slot) => visit.TryPay(slot, shop, new CastlePay(), Schedule, Evening, out _);
 
     // 3일째 아침, 돈 1000, 평판 40, 가장 많이 번 날이 4000인 가게
@@ -157,7 +157,10 @@ public static class CastleVisitCheck
         expect(shop.Castle.BestDay == 5500 && pay.For(true, shop.Castle.BestDay) == 8250, "사흘 전보다 오래된 날은 잊는다. 55실버를 번 날이 가장 많으면 82실버 50브론즈다");
         shop.StartNextDay(VillageDay.Start);
         CastleVisit visit = WinAll(Leave(shop.Day));
+        visit.Guides.Add("Gauge");
+        expect(!shop.Castle.Guides.Any(), "성에서 본 안내는 돌아오기 전에는 가게에 적히지 않는다");
         expect(visit.TryPay(Slot, shop, pay, Schedule, Evening, out int paid) && paid == 8250 && shop.Money == 8250, "받은 돈을 알려 준다");
+        expect(shop.Castle.Guides.Single() == "Gauge" && CastleVisit.Leave(Slot, 9, null, 0, null, shop.Castle.Guides).Guides.Contains("Gauge"), "한 번 본 안내는 다음 방문의 쪽지에 담긴다");
         expect(shop.Castle.BestDay == 5500, "성에 다녀온 날은 번 날로 세지 않는다");
     }
 

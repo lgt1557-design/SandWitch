@@ -9,12 +9,15 @@ public class CastleCalendar
     private const int KeptDays = 3;   // 벌이를 적어 두는 날의 수 (사용자, 2026-12-31)
 
     private readonly List<int> earnings = new List<int>();   // 최근에 장사한 날마다 번 돈. 오래된 것부터. 성에 다녀온 날은 없다
+    private readonly HashSet<string> guides = new HashSet<string>();   // 성에서 이미 본 안내. 다음에 가면 다시 나오지 않는다
     private int servantDay;                                  // 하인이 이날 저녁부터 온다. 0이면 아직 정해지지 않았다(처음 오는 날)
 
     public bool HasWon { get; private set; }    // 한 번이라도 성공했다
     public bool WonLast { get; private set; }   // 지난번에 이겼다
     public int TripDay { get; private set; }    // 성에 가기로 한 날. 0이면 없다
     public int BestDay => earnings.Count > 0 ? earnings.Max() : 0;   // 최근 사흘 가운데 가장 많이 번 날에 번 돈 (브론즈)
+
+    public IEnumerable<string> Guides => guides;
 
     public CastleCalendar() { }
 
@@ -26,6 +29,8 @@ public class CastleCalendar
         servantDay = Math.Max(0, data.castleServantDay);
         if (data.recentEarnings != null)
             earnings.AddRange(data.recentEarnings.Select(earned => Math.Max(0, earned)).TakeLast(KeptDays));
+        if (data.castleGuides != null)
+            guides.UnionWith(data.castleGuides);
         int tradedDays = data.traded ? data.day : data.day - 1;
         if (data.version < 13 && data.totalEarned > 0 && tradedDays > 0)
             earnings.Add(data.totalEarned / tradedDays);   // 옛 저장에는 날마다의 벌이가 없어 평균으로 어림한다
@@ -38,6 +43,7 @@ public class CastleCalendar
         data.castleTripDay = TripDay;
         data.castleServantDay = servantDay;
         data.recentEarnings = new List<int>(earnings);
+        data.castleGuides = new List<string>(guides);
     }
 
     // 하루 장사를 마쳤다. earned: 그날 번 돈 (영수증의 합계)
@@ -56,6 +62,8 @@ public class CastleCalendar
     public void Accept(int today) => TripDay = today + 1;
 
     public void Refuse(int today, CastleSchedule schedule) => servantDay = HasWon ? NextVisit(today, schedule) : today + schedule.DaysAfterRefusal;
+
+    public void LearnGuides(IEnumerable<string> seen) => guides.UnionWith(seen);
 
     // 성에서 돌아왔다
     public void Return(int today, bool won, CastleSchedule schedule)
