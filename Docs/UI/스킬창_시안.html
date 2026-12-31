@@ -52,8 +52,8 @@ table{border-collapse:collapse;font-size:16px;margin:6px 0 14px}td,th{border:2px
 <p id="say" aria-live="polite" style="margin-top:8px;min-height:1.5em"></p>
 <div class="bar"><span>시안에서만:</span><button id="add">평판 단계 하나 열기 (포인트 +1)</button><button id="all">포인트 21개 모두 받기</button><button id="reset">처음으로</button></div>
 <div class="notes">
-<div><h2>1. 스킬 카드 여섯 장 (추천)</h2><p>여섯 가지가 큰 그림과 함께 한눈에 보이고, 카드마다 "지금 → 다음"이 적혀 있어 고르고 Space만 누르면 됩니다. 만들기도 가장 쉽습니다. 단점: 다른 두 안보다 평범합니다.</p></div>
-<div><h2>2. 수첩</h2><p>왼쪽에서 고르면 오른쪽에 크게 설명합니다. 스킬을 더 늘려도 자리가 남습니다. 단점: 하나씩 옮겨 봐야 해서 견주기 어렵고 읽을 글이 많습니다.</p></div>
+<div><h2>1. 스킬 카드 여섯 장</h2><p>여섯 가지가 큰 그림과 함께 한눈에 보이고, 카드마다 "지금 → 다음"이 적혀 있어 고르고 Space만 누르면 됩니다. 만들기도 가장 쉽습니다. 단점: 다른 두 안보다 평범합니다.</p></div>
+<div><h2>2. 수첩 (고른 것, 2026-12-31 사용자)</h2><p>왼쪽에서 고르면 오른쪽에 크게 설명합니다. 스킬을 더 늘려도 자리가 남습니다. 단점: 하나씩 옮겨 봐야 해서 견주기 어렵고 읽을 글이 많습니다.</p></div>
 <div><h2>3. 쌓이는 샌드위치</h2><p>올릴 때마다 재료가 하나씩 쌓여, 무엇을 키웠는지가 샌드위치의 높이로 보입니다. 가게와 가장 잘 어울립니다. 단점: 쌓이는 그림을 맞추는 데 시간이 더 들고, 고른 스킬의 설명만 보입니다.</p></div>
 </div>
 <h2 style="margin-top:12px">시안에 넣은 숫자 (모두 임시)</h2>
@@ -79,7 +79,7 @@ const SK=[
  {n:'손질',d:'재료를 더 빨리 썰고 섞어요',max:4,v:l=>l?`${l*10}% 빨리`:'그대로',s:'그대로'},
  {n:'걸음',d:'가게와 마을에서 더 빨리 걸어요',max:4,v:l=>l?`${l*5}% 빨리`:'그대로',s:'그대로'},
  {n:'느긋한 손님',d:'손님이 더 오래 기다려 줘요',max:4,v:l=>`${40+l*2}초`,s:'40초'}];
-const S={plan:0,sel:0,lv:[],pt:0,got:0,open:true,fx:'',msg:''};
+const S={plan:1,sel:0,lv:[],pt:0,got:0,open:true,fx:'',msg:''};
 function reset(){S.lv=[1,1,1,0,1,0];S.pt=2;S.got=6;S.sel=0;S.open=true;S.fx='';S.msg=''}
 const pips=i=>Array.from({length:SK[i].max},(_,k)=>`<i class="pip ${k<S.lv[i]?'on':k===S.lv[i]&&i===S.sel&&S.pt?'new':''}"></i>`).join('');
 const full=i=>S.lv[i]>=SK[i].max;
@@ -105,7 +105,7 @@ const V=[()=>{let h=`<div class="shade"></div><div class="wide" style="left:150p
  if(full(i))h+=`<svg viewBox="0 0 170 80" width="170" height="80" style="left:28px;top:${328-(n-1)*46}px"><path d="M6 60C6-10 164-10 164 60c0 16-158 16-158 0Z" fill="#dd9a4e" ${INK}/><path d="M44 26l14-6M78 18h14M112 22l12 6" ${INK} stroke-width="4"/></svg>`;
  h+=`<div class="tag c" style="left:6px;right:6px;top:502px;height:58px;line-height:47px;font-size:32px">${s.n}</div></div>`});
  const s=SK[S.sel];return h+`<div class="tag" style="left:52px;right:52px;top:722px;height:126px"><div style="left:34px;top:14px;font-size:40px">${s.n} &nbsp; ${next(S.sel)}</div><div style="left:34px;top:70px;font-size:28px;color:#6b5230">${s.d}</div><div style="right:34px;top:34px;font-size:32px"><span class="key">Space</span>올리기 &nbsp; <span class="key">Esc</span>닫기</div></div></div>`}];
-const PLAN=['1. 스킬 카드 (추천)','2. 수첩','3. 쌓이는 샌드위치'];
+const PLAN=['1. 스킬 카드','2. 수첩 (고른 것)','3. 쌓이는 샌드위치'];
 function draw(){
  $('plans').innerHTML=PLAN.map((p,i)=>`<button data-p="${i}" aria-pressed="${i===S.plan}">${p}</button>`).join('');
  $('stage').innerHTML=S.open?V[S.plan]():`<div style="left:1200px;top:74px;width:330px;height:36px;background:#5b3320;border:6px solid #3d2814"><div style="left:0;top:0;bottom:0;width:${46+S.got*4}px;background:#e0a02c"></div></div><div id="star" style="left:1164px;top:46px;width:84px;height:84px;cursor:pointer">${pic(I.star,0,0,84)}${S.pt?`<div style="right:-16px;top:-14px;min-width:46px;height:46px;border-radius:23px;background:#c23b22;border:4px solid #fff1cf;color:#fff;text-align:center;line-height:38px;font-size:30px">${S.pt}</div>`:''}</div>`;
