@@ -1,9 +1,9 @@
 # 만드는 동작 후보를 지금 가게(낡기 전의 색)에서 게임 카메라로 찍는다. 저장소 맨 위에서:
-#   blender -b --factory-startup -P Docs/Art/모델/만들기/거북이/cook_view.py -- 결과폴더 모양:A | 게임:A | 게임:지금 | 옆 | 쉬기 | 자리
+#   blender -b --factory-startup -P Docs/Art/모델/만들기/거북이/cook_view.py -- 결과폴더 모양:A | 게임:A | 게임:지금 | 옆 | 쉬기 | 자리 | 발판:A | 발판:게임
 # 모양: 한 바퀴를 여섯 장으로 이어 붙임 / 게임: 조리대에 설 때의 카메라와 가까이서, 한 바퀴를 아래로 이어 붙임 / 옆: 바닥에 설 때와 발판에 설 때 / 자리: 머리 끝의 높이와 손이 항아리, 쟁반에 닿는지 잼
 import sys, os; CV = os.path.dirname(os.path.abspath(__file__)); sys.dont_write_bytecode = True; ARG = sys.argv[sys.argv.index('--')+1:]; OUT3 = os.path.abspath(ARG[0]); J3 = ARG[1].split(':'); os.makedirs(OUT3, exist_ok=True)
 SC3 = os.path.abspath(CV+'/../직원색'); sys.path[:0] = [CV, SC3]; sys.argv = ['x', '--', OUT3, '없음']; __file__ = SC3+'/view.py'; T3 = open(__file__, encoding='utf-8').read(); exec(compile(T3[:T3.index("if JOB_[0] == '줄'")], '직원 도구', 'exec'))
-import cook as ck; from bpy_extras.object_utils import world_to_camera_view
+import cook as ck, stool as st; from bpy_extras.object_utils import world_to_camera_view
 CAM3 = (-14, 16.92, -32.69)      # 조리대에 설 때의 카메라
 # 배치마다 거북이의 x 둘, z, 발판 높이, 팁 항아리의 (x, z), 완성한 쟁반의 (x, z)들, 쟁반을 돌린 각도(90이면 바를 가로지르고 0이면 바를 따라 눕는다)
 PLACE = {'지금': ((-10.6, -9.1), -15.70, 0, (-9.5, -16.66), [(-11.75+.45*i, -16.67) for i in range(3)], 90),
@@ -19,7 +19,10 @@ def counter(jar=None):
         m = o.data.materials[0].name.split('.')[0]; o.data.materials.clear(); o.data.materials.append(toonmat(m, tex(f'Env/Shop/{m.replace("M_", "T_")}_Color.png' if m[0] == 'M' else f'Props/{m[5:]}/{m}_BaseColor.png'), 0)); outline(o, .0105 if m == 'M_Shop_CounterBar' else .006); o.matrix_world = Matrix.Translation(U(-13.7, 0, -16.31)) @ o.matrix_world
     for o in bring_in('Env/Village/Prop_TipJar.fbx') if jar else ():
         if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(toonmat('팁', tex('Env/Village/T_Village_TipJar_Color.png'), 0)); outline(o, .008); o.matrix_world = Matrix.Translation(U(jar[0], 1.14, jar[1])) @ o.matrix_world
-def step(x, z): b = pr.V(); b.box(0, 0, 0, .8, .56, ck.STEP+.03, pr.FRAME, 1, .012); add(b, f'발판{x}', Matrix.Translation(U(x, 0, z+.04)))
+def step(x, z, k='B'):      # 발판의 후보. '게임'이면 저장한 파일
+    if k != '게임': return add(st.make(k), f'발판{x}', Matrix.Translation(U(x, 0, z)))
+    for o in bring_in('Env/Shop/Prop_CookStool.fbx'):
+        if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(toonmat('발판', tex('Env/Shop/T_Shop_CookStool_Color.png'), 0)); outline(o, .008); o.matrix_world = Matrix.Translation(U(x, 0, z)) @ o.matrix_world
 def trays(spots, turn):      # 완성한 샌드위치와 쟁반. 크기와 놓는 높이는 SandwichTraySetup과 같다
     for x, z in spots:
         M = Matrix.Translation(U(x, 1.15, z)) @ Matrix.Rotation(math.radians(turn), 4, 'Z')
@@ -50,6 +53,9 @@ elif J3[0] == '옆':
         if i: step(XS[1], Z3); r.location = U(XS[1], ck.FLOOR+LIFT, Z3)
         pose('B', .02); cam((-3.2, 1.95, -16.3), 9, -90, 17); shot(f'{OUTD}/옆_{i}.png'); n.append(f'옆_{i}')
     strip(n, '바닥과발판', 2)
+elif J3[0] == '발판':      # 바 뒤에서 비스듬히 본 것과 게임 화면
+    k = J3[1]; shop(); counter(JAR); person('Witch', -13.7, -15.1); [(turtle(i, x, Z3, LIFT), step(x, Z3, k)) for i, x in enumerate(XS)]; pose('B', .1); crop(620, 460); cam((-6.9, 2.1, -12.9), 24, 138, 26); shot(f'{OUTD}/발판뒤_{k}.png')
+    crop(1920, 1080); cam(CAM3, 55, 0, 35); r_ = sc.render; x0, y0, w, h = 1040, 100, 460, 230; r_.use_border = r_.use_crop_to_border = True; r_.border_min_x, r_.border_max_x, r_.border_min_y, r_.border_max_y = x0/1920, (x0+w)/1920, 1-(y0+h)/1080, 1-y0/1080; shot(f'{OUTD}/발판게임_{k}.png'); r_.use_border = False
 elif J3[0] == '쉬기':
     shop(); counter(JAR); trays(TRAYS[:1], TRAYTURN); person('Witch', -13.7, -15.1); [(turtle(i, x, Z3, LIFT), step(x, Z3)) for i, x in enumerate(XS)]; ck.COOK['쉬기'] = ('', 48, ck.rest); pose('쉬기', .2); p = U(XS[0], 1.15, -16.15); crop(440, 400); near(p.x, p.y, p.z, 1.75); shot(f'{OUTD}/쉬기.png')
 elif J3[0] == '자리':      # 틈은 손과 팔에서 가장 가까운 곳까지(m). 음수면 겹침
