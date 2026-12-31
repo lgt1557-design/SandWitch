@@ -25,14 +25,18 @@ public class VillageTrip : MonoBehaviour
     [SerializeField] private Transform[] shopDoors = new Transform[0];
     [Tooltip("마을에서 가게로 들어가는 자리")]
     [SerializeField] private Transform villageDoor;
-    [Tooltip("새 날을 시작하는 자리 (조리대 앞)")]
+    [Tooltip("새 날에 깨어 일어서는 자리 (침대 옆)")]
     [SerializeField] private Transform morningSpot;
+    [Tooltip("침대. 새 날은 여기에 누운 채 깬다")]
+    [SerializeField] private ShopBed bed;
     [Tooltip("나가 있는 동안 끄는 가게의 화면 (손님 머리 위 표시, 여는 버튼)")]
     [SerializeField] private GameObject[] shopScreens = new GameObject[0];
     [Tooltip("문에 이만큼 다가오면 드나들 수 있다(m)")]
     [SerializeField, Min(0.1f)] private float radius = 1.3f;          // TODO(임시)
     [Tooltip("검어지는 시간과 밝아지는 시간(초). 각각")]
     [SerializeField, Min(0.01f)] private float fadeSeconds = 0.15f;   // TODO(임시)
+    [Tooltip("새 날 아침에 밝아지는 시간(초)")]
+    [SerializeField, Min(0.01f)] private float morningSeconds = 0.6f;   // TODO(임시)
 
     private int lastDay;
     private bool leaving;         // 문을 나서서 화면이 검어지는 중
@@ -41,7 +45,7 @@ public class VillageTrip : MonoBehaviour
     public bool IsOut { get; private set; }           // 마을에 있다
     public Transform DoorHere { get; private set; }   // 지금 드나들 수 있는 문. 없으면 null
     public float Darkness { get; private set; }       // 화면이 검은 정도(0~1)
-    public event Action Moved;                        // 주인공을 문 앞이나 조리대 앞에 옮겨 세웠다. 화면은 검다
+    public event Action Moved;                        // 주인공을 문 앞이나 침대 옆에 옮겨 세웠다. 화면은 검다
     public Camera View => IsOut ? villageCamera : shopCamera;
 
     private void Start()
@@ -69,7 +73,7 @@ public class VillageTrip : MonoBehaviour
                 Arrive();
             return;
         }
-        Darkness = Mathf.MoveTowards(Darkness, 0f, Time.deltaTime / fadeSeconds);
+        Darkness = bed.Shade > 0f ? bed.Shade : Mathf.MoveTowards(Darkness, 0f, Time.deltaTime / (bed.IsUsed ? morningSeconds : fadeSeconds));
         DoorHere = FindDoor();
         if (DoorHere != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
             Leave();
@@ -107,14 +111,14 @@ public class VillageTrip : MonoBehaviour
         Moved?.Invoke();
     }
 
-    // 새 날이다. 침대에서 잤든 마을에서 새벽 3시를 넘겼든, 화면이 한 번 검어졌다가 조리대 앞에서 깬다
+    // 새 날이다. 침대에서 잤든 마을에서 새벽 3시를 넘겼든, 화면이 한 번 검어졌다가 침대에서 깬다
     private void WakeUp()
     {
         leaving = false;
         DoorHere = null;
         Show(false);   // 마을이 꺼지면서 하던 대화도 끝난다
-        player.Held = false;
         player.StandAt(morningSpot);
+        bed.WakeUp();
         Moved?.Invoke();
         Darkness = 1f;
     }

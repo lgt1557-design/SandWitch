@@ -53,34 +53,15 @@ public class PrepWorkView : MonoBehaviour
     [Tooltip("친 만큼 따라 도는 가장 느린 빠르기(도/초). 한 번 치면 60도 돈다")]
     [SerializeField, Min(1f)] private float stirSpeed = 344f;
 
-    private const float Line = 1.11f, Cut = 0.04f, KnifeReach = 0.25f, Palm = 0.05f;   // 도마·재료·그릇의 줄, 칼이 닿는 x, 손잡이에서 날 가운데까지, 손목에서 손바닥까지
+    private const float Line = 1.11f, Cut = 0.04f, KnifeReach = 0.25f;   // 도마·재료·그릇의 줄, 칼이 닿는 x, 손잡이에서 날 가운데까지
     private const float MeatTop = 0.985f, VegetableTop = 0.935f;                       // 도마의 높이
     private const float SpoonReach = 0.3f;                                             // 숟가락의 쥐는 곳에서 소스에 닿는 머리까지
     private static readonly Vector3 DishAt = new Vector3(0.56f, 0.885f, Line);
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
-    private class Arm
-    {
-        public Transform Upper, Fore, Hand;
-        public Quaternion ForeStraight, HandStraight;   // 팔을 곧게 편 모양(뼈대의 처음 자세)
-        public Vector3 Along;                           // 팔이 뻗은 축. 늘일 때 쓴다
-
-        public Vector3 Reach(Vector3 target, float weight, float maxStretch)
-        {
-            target = Vector3.Lerp(Hand.position, target, weight);
-            Fore.localRotation = Quaternion.Slerp(Fore.localRotation, ForeStraight, weight);
-            Hand.localRotation = Quaternion.Slerp(Hand.localRotation, HandStraight, weight);
-            Vector3 now = Hand.position - Upper.position, want = target - Upper.position;
-            Upper.rotation = Quaternion.FromToRotation(now, want) * Upper.rotation;
-            float stretch = Mathf.Lerp(1f, Mathf.Clamp(want.magnitude / (now.magnitude + Palm), 1f, maxStretch), weight);
-            Upper.localScale = Vector3.one + Along * (stretch - 1f);
-            return Hand.position + want.normalized * Palm;
-        }
-    }
-
     private Transform spine;
     private Quaternion spineStraight;
-    private Arm right, left;
+    private ArmReach right, left;
     private Vector3 heroScale;
     private float on;                 // 0이면 평소, 1이면 써는 자세
     private CuttingBoard last;        // 마지막으로 썬 도마, 방법, 재료, 때. 자세를 푸는 동안에도 남는다
@@ -103,8 +84,8 @@ public class PrepWorkView : MonoBehaviour
         Transform[] bones = hero.GetComponentsInChildren<Transform>(true);
         spine = Bone("Spine");
         spineStraight = spine.localRotation;
-        right = NewArm("Right");
-        left = NewArm("Left");
+        right = new ArmReach(bones, "Right");
+        left = new ArmReach(bones, "Left");
         chunkPart = Part("Chunk", chunk, plainMaterial);
         bowlPart = Ware("Bowl", bowl);
         fillPart = Part("Fill", fill, plainMaterial);
@@ -118,16 +99,6 @@ public class PrepWorkView : MonoBehaviour
         HideWork();
 
         Transform Bone(string boneName) => bones.First(bone => bone.name == boneName);
-        Arm NewArm(string side)
-        {
-            var arm = new Arm { Upper = Bone(side + "Arm"), Fore = Bone(side + "ForeArm"), Hand = Bone(side + "Hand") };
-            arm.ForeStraight = arm.Fore.localRotation;
-            arm.HandStraight = arm.Hand.localRotation;
-            Vector3 way = arm.Fore.localPosition;
-            Vector3 size = new Vector3(Mathf.Abs(way.x), Mathf.Abs(way.y), Mathf.Abs(way.z));
-            arm.Along = size.x > size.y && size.x > size.z ? Vector3.right : size.y > size.z ? Vector3.up : Vector3.forward;
-            return arm;
-        }
     }
 
     private void Start()
@@ -160,7 +131,8 @@ public class PrepWorkView : MonoBehaviour
         if (cutter == null && on <= 0f)
             return;
         on = Mathf.MoveTowards(on, cutter != null ? 1f : 0f, Time.deltaTime / stepSeconds);
-        right.Upper.localScale = left.Upper.localScale = Vector3.one;   // 재생기가 되돌려 놓지 않는 것은 여기서 되돌린다. 안 그러면 프레임마다 쌓인다
+        right.Reset();
+        left.Reset();
         spine.localRotation = spineStraight;
         HideWork();
         if (on <= 0f)

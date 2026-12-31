@@ -15,11 +15,8 @@ public class StaffServer : MonoBehaviour
     [Tooltip("달리는 동작에서 발이 미끄러지지 않는 빠르기(m/초). 모형의 크기까지 셈한 값")]
     [SerializeField, Min(0.1f)] private float strideSpeed = 1.1f;
     [SerializeField, Min(1f)] private float turnSpeed = 600f;                      // TODO(임시)
-    [Tooltip("발에서 든 샌드위치까지. 앞이 +z")]
-    [SerializeField] private Vector3 holdOffset = new Vector3(0f, 0.8f, 0.5f);     // TODO(임시): 든 자세가 없어서 앞에 띄운다
-
-    [Tooltip("여러 개를 들면 위로 쌓는 간격(m)")]
-    [SerializeField, Min(0f)] private float stackHeight = 0.18f;                   // TODO(임시)
+    [Tooltip("든 자세. 든 것의 자리도 여기서 정한다")]
+    [SerializeField] private CarryPose pose;
 
     [Tooltip("놓으러 서는 곳이 손님이 앉으려고 서는 줄에서 떨어진 만큼(m)")]
     [SerializeField, Min(0f)] private float guestClearance = 0.9f;                 // TODO(임시)
@@ -42,9 +39,8 @@ public class StaffServer : MonoBehaviour
     public bool IsComing => commute.Place == StaffPlace.Coming;
     public LunchGuest Carried => carried.FirstOrDefault();   // 들고 있는 샌드위치의 손님. 여럿이면 다음에 놓을 손님
     public bool Holds(LunchGuest guest) => carried.Contains(guest);
-    public Vector3 HoldOf(LunchGuest guest) => Hold + Vector3.up * (stackHeight * carried.IndexOf(guest));   // 그 손님의 것이 있는 자리
+    public Vector3 HoldOf(LunchGuest guest) => pose.SpotOf(carried.IndexOf(guest));   // 그 손님의 것이 있는 자리
     public Vector3 Feet => body.transform.position;
-    public Vector3 Hold => body.transform.position + body.transform.rotation * holdOffset;
     public Quaternion Facing => body.transform.rotation;
 
     private Vector3 Home => transform.position;
@@ -114,6 +110,12 @@ public class StaffServer : MonoBehaviour
     }
 
     private void Update()
+    {
+        Work();
+        pose.Count = carried.Count;
+    }
+
+    private void Work()
     {
         if (Assigned == null || commute.Place == StaffPlace.Away)
             return;

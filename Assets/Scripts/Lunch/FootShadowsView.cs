@@ -6,6 +6,8 @@ using UnityEngine;
 public class FootShadowsView : MonoBehaviour
 {
     [SerializeField] private Transform player;
+    [Tooltip("침대에 누운 동안에는 주인공의 자국을 깔지 않는다")]
+    [SerializeField] private ShopBed bed;
     [SerializeField] private LunchGuestsView guests;
     [SerializeField] private StaffServer[] servers = new StaffServer[0];
     [SerializeField] private StaffCook[] cooks = new StaffCook[0];
@@ -38,7 +40,7 @@ public class FootShadowsView : MonoBehaviour
 
     private void LateUpdate()
     {
-        Place(playerMark, player.position, true);
+        Place(playerMark, player.position, !bed.IsUsed);
         for (int i = 0; i < servers.Length; i++)
             Place(serverMarks[i], servers[i].Feet, servers[i].Worker != null);
         for (int i = 0; i < cooks.Length; i++)

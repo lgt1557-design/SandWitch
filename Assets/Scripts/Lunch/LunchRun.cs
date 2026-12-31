@@ -51,8 +51,10 @@ public class LunchRun : MonoBehaviour
     public float ExtraTip { get; private set; }       // 산 물건이 팁의 최대 비율에 더하는 만큼
     public float ShopTip { get; private set; }        // 그 가운데 가게를 고치고 넓힌 몫
     // 앉은 손님이 인내심을 하나도 잃지 않았을 때의 팁의 비율. 팁을 늘리거나 줄이는 것은 모두 여기에 더한다
-    public float TipRate(float staffTip) => Mathf.Max(0f, rules.MaxTip + ExtraTip + SkillOf(ShopSkill.Tip) + staffTip - LitterTipLoss);
+    public float TipRate(float staffTip) => Mathf.Max(0f, rules.MaxTip + ExtraTip + MenuTip + SkillOf(ShopSkill.Tip) + staffTip - LitterTipLoss);
     public float SkillOf(ShopSkill kind) => day != null ? day.SkillOf(kind) : 0f;   // 플레이어의 스킬이 지금 주는 값
+    public float MenuTip => rules.MenuTip(ReadyMenus);
+    public int ReadyMenus { get; private set; }       // 하나라도 만들 만큼 썬 재료가 있는 메뉴의 수. 많을수록 팁이 는다
     public float LitterTipLoss { get; set; }          // 바닥의 쓰레기가 팁의 최대 비율에서 빼는 만큼. ShopLitter가 정한다
     public bool IsBusy => day != null && rules.IsBusyAt(day.MinuteOfDay);   // 점심이나 저녁이라 포장 손님이 더 자주 온다
     public float UrgentPatience => rules.UrgentPatience;
@@ -130,9 +132,9 @@ public class LunchRun : MonoBehaviour
         seats.SetTables(tables);
         ResetDay();   // 손님 줄은 탁자의 수를 안 뒤에 만든다
         if (Stock != null)
-            Stock.Changed -= controller.RedrawGrid;
+            Stock.Changed -= OnStockChanged;
         Stock = stock;
-        Stock.Changed += controller.RedrawGrid;
+        Stock.Changed += OnStockChanged;
         ExtraTip = extraTip;
         ShopTip = shopTip;
         OpenOrders = open.Orders;
@@ -146,6 +148,12 @@ public class LunchRun : MonoBehaviour
         Open = open;
         Guests.SetOpen(open);
         LayBins();
+        OnStockChanged();
+    }
+
+    private void OnStockChanged()
+    {
+        ReadyMenus = Open.Menus.Count(menu => Stock.HasFor(menu.BuildRequiredAmounts()));
         controller.RedrawGrid();
     }
 
@@ -219,7 +227,7 @@ public class LunchRun : MonoBehaviour
         if (controller != null)
             controller.ZoneSubmitted -= CountKeys;
         if (Stock != null)
-            Stock.Changed -= controller.RedrawGrid;
+            Stock.Changed -= OnStockChanged;
     }
 
     private void Update()

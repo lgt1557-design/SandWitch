@@ -495,6 +495,8 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         StartNextDay(sleepsLate);
     }
 
+    public bool HasReceipt => hasReceipt;   // 자기 전에 볼 정산이 있다
+
     // 잠자리에 들었다 (ShopBed).
     public void Sleep() => GoToBed(false);
 

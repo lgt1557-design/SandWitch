@@ -19,6 +19,9 @@ public class Waiter : MonoBehaviour
     [Tooltip("바의 가장자리에 이만큼 다가가면 E로 들 수 있다(m)")]
     [SerializeField, Min(0.1f)] private float barReach = 1.6f;  // TODO(임시): 조리대에서 옆으로 막 나온 자리(1.21m)에서도 들 수 있게
 
+    [Tooltip("든 자세")]
+    [SerializeField] private CarryPose pose;
+
     private readonly List<LunchGuest> carried = new List<LunchGuest>();
 
     public IReadOnlyList<LunchGuest> Carried => carried;   // 들고 있는 샌드위치의 손님. 오래 기다린 손님부터
@@ -29,6 +32,12 @@ public class Waiter : MonoBehaviour
     public Transform HintSpot => run.IsOpen && !run.AtCounter && !player.Held && carried.Count < CarryLimit && run.Guests.OnBar.Any() && IsNearBar() ? player.transform : null;
 
     private void Update()
+    {
+        Carry();
+        pose.Count = carried.Count;
+    }
+
+    private void Carry()
     {
         if (run.AtCounter || !run.IsOpen)
         {

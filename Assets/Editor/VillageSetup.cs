@@ -140,7 +140,7 @@ public static class VillageSetup
         if (trip == null)
             trip = NewObject("VillageTrip", null).AddComponent<VillageTrip>();
         Link(trip, ("run", run), ("day", day), ("player", player), ("village", village), ("talk", talk), ("market", market), ("shopCamera", shopCamera),
-             ("villageCamera", villageCamera), ("villageDoor", village.transform.Find("ShopDoor")), ("morningSpot", counter.transform));
+             ("villageCamera", villageCamera), ("villageDoor", village.transform.Find("ShopDoor")), ("morningSpot", Spot(shop, "MorningSpot", MotionSetup.MorningSpot, 180f)));
         LinkAll(trip, "shopDoors", right, left);
         LinkAll(trip, "itemShops", Object.FindObjectsByType<ItemShop>(FindObjectsSortMode.None));
         LinkAll(trip, "shopScreens", ScreenOf<GuestSignView>(), ScreenOf<ShopDoorButton>());

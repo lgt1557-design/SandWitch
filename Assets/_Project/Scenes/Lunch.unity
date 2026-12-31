@@ -543,21 +543,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 871843287274839325, guid: ce5981ca01107b341bd7e70d06dedacd, type: 3}
   m_PrefabInstance: {fileID: 27430215}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &27430218 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1624039387426215419, guid: ce5981ca01107b341bd7e70d06dedacd, type: 3}
-  m_PrefabInstance: {fileID: 27430215}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &27430219 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7995775284293640135, guid: ce5981ca01107b341bd7e70d06dedacd, type: 3}
-  m_PrefabInstance: {fileID: 27430215}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &27430220 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1936771316981028520, guid: ce5981ca01107b341bd7e70d06dedacd, type: 3}
-  m_PrefabInstance: {fileID: 27430215}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &29280809
 GameObject:
   m_ObjectHideFlags: 0
@@ -1499,15 +1484,8 @@ MonoBehaviour:
   - {x: 0.9, y: 0, z: 0}
   sandwichHeight: 0.16
   breadHeight: 0.25
-  holds:
-  - {fileID: 27430220}
-  - {fileID: 27430219}
-  - {fileID: 27430218}
-  holdOffsets:
-  - {x: -0.2, y: 0.03, z: 0.15}
-  - {x: 0.2, y: 0.03, z: 0.15}
-  - {x: 0, y: 0.94, z: -0.3}
-  player: {fileID: 1891894410}
+  playerPose: {fileID: 1891894413}
+  grabSeconds: 0.16
   follow: 18
   flySeconds: 0.5
   flyHeight: 0.8
@@ -2728,6 +2706,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FootShadowsView
   player: {fileID: 1891894410}
+  bed: {fileID: 1113242872}
   guests: {fileID: 939918768}
   servers:
   - {fileID: 1643309218}
@@ -2846,6 +2825,7 @@ GameObject:
   m_Component:
   - component: {fileID: 211126098}
   - component: {fileID: 211126099}
+  - component: {fileID: 211126100}
   m_Layer: 0
   m_Name: ShopDoorButton
   m_TagString: Untagged
@@ -2898,6 +2878,26 @@ MonoBehaviour:
   openInk: {r: 0.25, g: 0.48, b: 0.11, a: 1}
   closeInk: {r: 0.24, g: 0.157, b: 0.078, a: 1}
   closingInk: {r: 0.5, g: 0.4, b: 0.27, a: 1}
+--- !u!114 &211126100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 211126097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b61e348c7a3ce941aca7ce21fee2de7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuTipView
+  run: {fileID: 1868614933}
+  stockPanel: {fileID: 1369908218}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
+  cardAt: {x: -808, y: 408}
+  cardSize: {x: 236, y: 56}
+  letterSize: 22
+  inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
 --- !u!1 &213308777
 GameObject:
   m_ObjectHideFlags: 0
@@ -6242,6 +6242,7 @@ Transform:
   - {fileID: 1110361733}
   - {fileID: 1156573966}
   - {fileID: 303250162}
+  - {fileID: 1085069150}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &303250161
@@ -16418,12 +16419,14 @@ MonoBehaviour:
   - {fileID: 327633520}
   - {fileID: 592056466}
   villageDoor: {fileID: 436088442}
-  morningSpot: {fileID: 1825104978}
+  morningSpot: {fileID: 1085069150}
+  bed: {fileID: 1113242872}
   shopScreens:
   - {fileID: 750170003}
   - {fileID: 211126097}
   radius: 1.3
   fadeSeconds: 0.15
+  morningSeconds: 0.6
 --- !u!4 &1073354206
 Transform:
   m_ObjectHideFlags: 0
@@ -16719,6 +16722,37 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1778365877}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1085069149
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1085069150}
+  m_Layer: 0
+  m_Name: MorningSpot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1085069150
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1085069149}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+  m_LocalPosition: {x: -9.3, y: 0.05, z: -6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 293150800}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1087701744
 GameObject:
@@ -17259,6 +17293,13 @@ MonoBehaviour:
   player: {fileID: 1891894412}
   day: {fileID: 1868614934}
   radius: 1.5
+  hero: {fileID: 27430217}
+  lieAt: {x: 0.75, y: 0.37, z: -0.4}
+  hop: 0.5
+  lieSeconds: 0.5
+  dozeSeconds: 0.5
+  wakeSeconds: 0.6
+  riseSeconds: 0.4
 --- !u!1001 &1127917978
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25130,6 +25171,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1643309217}
   - component: {fileID: 1643309218}
+  - component: {fileID: 1643309219}
   m_Layer: 0
   m_Name: StaffServer
   m_TagString: Untagged
@@ -25185,8 +25227,7 @@ MonoBehaviour:
       - {fileID: 2100000, guid: bf1d88cfa6a373d4cb2154c2596232f9, type: 2}
   strideSpeed: 1.1
   turnSpeed: 600
-  holdOffset: {x: 0, y: 0.8, z: 0.5}
-  stackHeight: 0.18
+  pose: {fileID: 1643309219}
   guestClearance: 0.9
   commute:
     way:
@@ -25199,6 +25240,27 @@ MonoBehaviour:
     turnSpeed: 600
     moveRate: 1.6
   litter: {fileID: 303250163}
+--- !u!114 &1643309219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1643309216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44be0898d3f092446981cb11a81f76e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarryPose
+  model: {fileID: 399956783}
+  spread: 0
+  front: {x: 0, y: 0.56, z: 0.72}
+  grip: 0.18
+  stackHeight: 0.18
+  side: {x: 0.52, y: 0.85, z: 0.3}
+  onHead: {x: 0, y: 0.94, z: -0.3}
+  raiseSeconds: 0.14
+  maxStretch: 1.4
 --- !u!1 &1645280697
 GameObject:
   m_ObjectHideFlags: 0
@@ -27662,6 +27724,7 @@ MonoBehaviour:
   reach: 2.1
   bar: {fileID: 286478208}
   barReach: 1.6
+  pose: {fileID: 1891894413}
 --- !u!1 &1825449819
 GameObject:
   m_ObjectHideFlags: 0
@@ -28433,6 +28496,7 @@ GameObject:
   - component: {fileID: 1891894410}
   - component: {fileID: 1891894411}
   - component: {fileID: 1891894412}
+  - component: {fileID: 1891894413}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -28498,6 +28562,27 @@ MonoBehaviour:
   viewCamera: {fileID: 123578149}
   model: {fileID: 27430216}
   walkAnimRate: 1.6
+--- !u!114 &1891894413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1891894409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44be0898d3f092446981cb11a81f76e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarryPose
+  model: {fileID: 27430217}
+  spread: 1
+  front: {x: 0, y: 0.74, z: 0.62}
+  grip: 0.2
+  stackHeight: 0.18
+  side: {x: 0.52, y: 0.85, z: 0.3}
+  onHead: {x: 0, y: 0.94, z: -0.3}
+  raiseSeconds: 0.14
+  maxStretch: 1.4
 --- !u!1 &1891923872
 GameObject:
   m_ObjectHideFlags: 0
@@ -28800,6 +28885,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1910478923}
   - component: {fileID: 1910478924}
+  - component: {fileID: 1910478925}
   m_Layer: 0
   m_Name: StaffServer_2
   m_TagString: Untagged
@@ -28855,8 +28941,7 @@ MonoBehaviour:
       - {fileID: 2100000, guid: bf1d88cfa6a373d4cb2154c2596232f9, type: 2}
   strideSpeed: 1.1
   turnSpeed: 600
-  holdOffset: {x: 0, y: 0.8, z: 0.5}
-  stackHeight: 0.18
+  pose: {fileID: 1910478925}
   guestClearance: 0.9
   commute:
     way:
@@ -28869,6 +28954,27 @@ MonoBehaviour:
     turnSpeed: 600
     moveRate: 1.6
   litter: {fileID: 303250163}
+--- !u!114 &1910478925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1910478922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44be0898d3f092446981cb11a81f76e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarryPose
+  model: {fileID: 780231561}
+  spread: 0
+  front: {x: 0, y: 0.56, z: 0.72}
+  grip: 0.18
+  stackHeight: 0.18
+  side: {x: 0.52, y: 0.85, z: 0.3}
+  onHead: {x: 0, y: 0.94, z: -0.3}
+  raiseSeconds: 0.14
+  maxStretch: 1.4
 --- !u!1 &1911647570
 GameObject:
   m_ObjectHideFlags: 0

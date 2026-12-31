@@ -21,11 +21,10 @@ public class SandwichesView : MonoBehaviour
     [Tooltip("자리가 다 차면 그 위에 쌓는다. 샌드위치와, 물과 빵의 높이(쟁반까지)")]
     [SerializeField, Min(0f)] private float sandwichHeight = 0.16f;
     [SerializeField, Min(0f)] private float breadHeight = 0.25f;
-    [Tooltip("드는 곳: 왼손, 오른손, 머리")]
-    [SerializeField] private Transform[] holds = new Transform[0];
-    [Tooltip("드는 곳에서 샌드위치까지")]
-    [SerializeField] private Vector3[] holdOffsets = new Vector3[0];             // TODO(임시)
-    [SerializeField] private Transform player;
+    [Tooltip("주인공이 든 자세. 든 것의 자리를 여기서 읽는다")]
+    [SerializeField] private CarryPose playerPose;
+    [Tooltip("집어 든 것이 손에 다 붙을 때까지(초). 그 뒤로는 손과 함께 움직인다")]
+    [SerializeField, Min(0.01f)] private float grabSeconds = 0.16f;              // TODO(임시)
     [Tooltip("자리를 옮기는 빠르기. 클수록 바로 붙는다")]
     [SerializeField, Min(1f)] private float follow = 18f;                        // TODO(임시)
     [Tooltip("조리 직원의 도마에서 날아오는 시간(초)과 높이(m)")]
@@ -40,6 +39,7 @@ public class SandwichesView : MonoBehaviour
     private readonly Dictionary<LunchGuest, Transform> models = new Dictionary<LunchGuest, Transform>();
 
     private readonly Dictionary<LunchGuest, (Vector3 from, float since)> flying = new Dictionary<LunchGuest, (Vector3, float)>();   // 조리 직원의 도마에서 날아오는 중인 것
+    private readonly Dictionary<LunchGuest, float> grabbed = new Dictionary<LunchGuest, float>();   // 손에 들린 것과 집은 때
     private readonly List<LunchGuest> onCounter = new List<LunchGuest>();
     private List<LunchGuest>[] piles;   // 조리대의 자리마다 놓인 것. 아래부터
 
@@ -52,6 +52,7 @@ public class SandwichesView : MonoBehaviour
             Destroy(models[gone].gameObject);
             models.Remove(gone);
             flying.Remove(gone);
+            grabbed.Remove(gone);
         }
         if (!run.IsOpen)
             return;
@@ -59,6 +60,8 @@ public class SandwichesView : MonoBehaviour
         onCounter.Clear();
         foreach (LunchGuest guest in run.Guests.Here)
         {
+            if (guest.IsServed || !IsHeld(guest))
+                grabbed.Remove(guest);
             if (guest.IsServed)
                 Place(guest, seats.Of(guest).dish.position, seats.Of(guest).dish.rotation, Mathf.Lerp(1f, leftover, guest.Eaten));
             else if (guest.IsMade)
@@ -66,9 +69,9 @@ public class SandwichesView : MonoBehaviour
                 int hold = IndexOf(waiter.Carried, guest);
                 StaffServer server = System.Array.Find(servers, each => each.Holds(guest));
                 if (server != null)
-                    Place(guest, server.HoldOf(guest), server.Facing, 1f);
+                    Hold(guest, server.HoldOf(guest), server.Facing);
                 else if (hold >= 0)
-                    Place(guest, holds[hold % holds.Length].position + player.rotation * holdOffsets[hold % holdOffsets.Length], player.rotation, 1f);
+                    Hold(guest, playerPose.SpotOf(hold), playerPose.Facing);
                 else
                     onCounter.Add(guest);
             }
@@ -93,6 +96,14 @@ public class SandwichesView : MonoBehaviour
                 at.y += guest.IsBread ? breadHeight : sandwichHeight;
             }
         }
+    }
+
+    private bool IsHeld(LunchGuest guest) => IndexOf(waiter.Carried, guest) >= 0 || System.Array.Exists(servers, each => each.Holds(guest));
+
+    private void Hold(LunchGuest guest, Vector3 position, Quaternion facing)
+    {
+        grabbed.TryAdd(guest, Time.time);
+        Place(guest, position, facing, 1f);
     }
 
     private void Place(LunchGuest guest, Vector3 position, Quaternion rotation, float length)
@@ -126,8 +137,9 @@ public class SandwichesView : MonoBehaviour
                 flying.Remove(guest);
         }
         float step = 1f - Mathf.Exp(-follow * Time.deltaTime);
-        model.position = Vector3.Lerp(model.position, position, step);
-        model.rotation = Quaternion.Slerp(model.rotation, rotation, step);
+        float move = grabbed.TryGetValue(guest, out float since) ? Mathf.Max(step, (Time.time - since) / grabSeconds) : step;   // 손에 들린 것이 걸음보다 늦게 따라오면 공중에 뜬 것처럼 보인다
+        model.position = Vector3.Lerp(model.position, position, move);
+        model.rotation = Quaternion.Slerp(model.rotation, rotation, move);
         Transform eaten = model.Find(EatenPart);
         if (eaten != null)
             eaten.localScale = Vector3.Lerp(eaten.localScale, shorter, step);

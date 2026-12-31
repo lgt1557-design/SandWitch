@@ -84,6 +84,7 @@ public class StockDeskView : MonoBehaviour
     private RectTransform panel;
     private CoinText money;
     private Text title, zoneName, state, message, howTo, howToAll, flip, hint;
+    private Text menuTip;   // 준비된 메뉴의 수와 팁
     private RectTransform gauge;
     private Image gaugeFill;
     private StockDesk shown;   // 판에 보이는 자리. 들어가는 동안에도 남는다
@@ -173,6 +174,7 @@ public class StockDeskView : MonoBehaviour
         title.text = GameText.Get(OwnKey(cutting ? "prep.title" : "prep.market"));
         zoneName.text = ZoneName(shown.Zone);
         money.Show(day.Progress.Money, GameText.Get("shop.receipt.money") + "  {0}");
+        menuTip.text = MenuTipView.TextOf(run);
         state.text = current == null ? ""
             : GameText.Get(mixing ? "prep.mixing" : SliceKey("prep.slicing", current), GameText.Name(current.DisplayName))
               + (desk.Waiting.Count > 0 ? "\n" + GameText.Get("prep.next", desk.Waiting.Count) : "");
@@ -269,9 +271,10 @@ public class StockDeskView : MonoBehaviour
         float top = noteSize.y / 2f, wide = noteSize.x - 40f;
         title = Line("Title", 45f, 44, inkColor);
         zoneName = Line("Zone", 95f, 28, dimColor);
-        money = CoinText.Create(note, "Money", new Vector2(0f, top - 150f), new Vector2(wide, 60f), 34, 0.5f, font, moneyColor, art);
-        state = Line("State", 225f, 32, inkColor);
-        message = Line("Message", 300f, 30, lowColor);
+        money = CoinText.Create(note, "Money", new Vector2(0f, top - 142f), new Vector2(wide, 60f), 34, 0.5f, font, moneyColor, art);
+        menuTip = Line("MenuTip", 187f, 25, dimColor);
+        state = Line("State", 245f, 32, inkColor);
+        message = Line("Message", 310f, 30, lowColor);
         howTo = Line("HowTo", 365f, 25, inkColor);
         howToAll = Line("HowToAll", 415f, 25, inkColor);
         flip = Line("Flip", 465f, 25, inkColor);
