@@ -2,11 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// 가게에 있는 손님들. 빈 테이블에 앉은 뒤에 주문하고, 누가 주문을 맡아 만들어 주는지 여기에 적는다. 받으면 먹고 일어난다. 내가 만들 것이 없어 한가하면 포장 손님이 온다. 일반 C# 클래스(게임 중에 바뀌는 값).
+// 가게에 있는 손님들. 한 테이블에 한 일행(대개 둘, 가끔 혼자)이 앉는다. 빈 테이블에 앉은 뒤에 주문하고, 누가 주문을 맡아 만들어 주는지 여기에 적는다. 받으면 먹고 일어난다. 내가 만들 것이 없어 한가하면 포장 손님이 온다. 일반 C# 클래스(게임 중에 바뀌는 값).
 public class GuestQueue
 {
     private readonly LunchRules rules;
-    private readonly int seatCount;
+    private readonly int tables;
+    private readonly bool hasPairs;
     private readonly List<LunchGuest> here = new List<LunchGuest>();
     private readonly List<LunchGuest> waiting = new List<LunchGuest>();
     private readonly List<LunchGuest> ready = new List<LunchGuest>();
@@ -27,10 +28,12 @@ public class GuestQueue
     // 조리 직원이 맡을 가장 오래된 주문의 손님. 포장은 주인공이 한가할 때 하라고 오는 것이라, 주인공이 조리대에 있으면 맡지 않는다
     public LunchGuest NextForCook(bool atCounter) => waiting.Find(guest => guest.Maker == OrderMaker.None && !(atCounter && guest.IsTakeout));
 
-    public GuestQueue(LunchRules rules, int seatCount)
+    // tables: 오늘 쓰는 테이블의 수. hasPairs: 테이블에 마주 앉을 자리가 있다. 없으면 늘 혼자 온다
+    public GuestQueue(LunchRules rules, int tables, bool hasPairs = false)
     {
         this.rules = rules;
-        this.seatCount = Mathf.Min(seatCount, rules.MaxGuests);
+        this.tables = Mathf.Min(tables, rules.MaxGuests);
+        this.hasPairs = hasPairs;
     }
 
     // 문을 연다. 첫 손님은 바로 온다. stock: 손님은 여기 있는 재료로만 시킨다. kinds: 오늘 들어오는 주문의 종류. takeoutAfter: 내가 만들 주문이 이만큼(초) 없었으면 포장 손님이 온다. 0이면 오지 않는다
@@ -53,7 +56,7 @@ public class GuestQueue
         here.RemoveAll(guest => guest.IsFull);
         if (!doorOpen)
             return;
-        if (here.Count(guest => !guest.IsTakeout) < seatCount)
+        if (FreeTables().Any())
         {
             untilNext -= deltaTime;
             if (untilNext <= 0f)
@@ -64,13 +67,15 @@ public class GuestQueue
             WelcomeTakeout();
     }
 
-    // 손님이 자리에 앉았다. 포장 손님은 바 앞에 닿았다. 걷는 것은 LunchGuestsView가 보므로 거기서 알려 준다. 이때 주문이 들어온다
+    // 손님이 자리에 앉았다. 포장 손님은 바 앞에 닿았다. 걷는 것은 LunchGuestsView가 보므로 거기서 알려 준다. 이때 주문이 들어온다. 일행은 둘 다 앉으면 한꺼번에 주문한다
     public void Arrive(LunchGuest guest)
     {
         if (guest.HasArrived || !here.Contains(guest))
             return;
         guest.Arrive();
-        PlaceOrder(guest);
+        List<LunchGuest> party = guest.IsTakeout ? new List<LunchGuest> { guest } : here.Where(each => each.Table == guest.Table).ToList();
+        if (party.All(each => each.HasArrived))
+            party.ForEach(PlaceOrder);
     }
 
     private void PlaceOrder(LunchGuest guest)
@@ -117,12 +122,21 @@ public class GuestQueue
         guest.Serve();
     }
 
+    // 일행이 모두 일어난 테이블. 한 사람이 먼저 일어나도 남은 사람이 있으면 다른 일행이 앉지 않는다
+    private IEnumerable<int> FreeTables() => Enumerable.Range(0, tables).Where(table => here.All(guest => guest.Table != table));
+
+    // 일행 하나가 들어온다
     private void Welcome()
     {
-        List<int> free = Enumerable.Range(0, seatCount).Where(seat => here.All(guest => guest.Seat != seat)).ToList();
-        LunchGuest guest = orders.Next(free[Random.Range(0, free.Count)]);
-        here.Add(guest);
+        List<int> free = FreeTables().ToList();
+        int table = free[Random.Range(0, free.Count)];
+        here.Add(orders.Next(table));
         CameCount++;
+        if (hasPairs && Random.value < rules.PairChance)
+        {
+            here.Add(orders.Next(table, true));
+            CameCount++;
+        }
         untilNext = rules.ArriveSeconds;
     }
 

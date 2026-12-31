@@ -12,8 +12,9 @@ public class LunchGuest
     private float ate;
 
     public OrderGuest Who { get; }
-    public int Seat { get; }    // 몇 번째 테이블에 앉나. 포장 손님은 -1
-    public bool IsTakeout => Seat < 0;   // 앉지 않고 바 앞에 서 있다가, 다 만들면 바로 받아 간다
+    public int Table { get; }        // 몇 번째 테이블에 앉나. 같은 테이블의 손님은 함께 온 일행이다. 포장 손님은 -1
+    public bool IsAcross { get; }    // 일행의 맞은편 자리에 앉는다. 화면에 등을 보이는 쪽이다
+    public bool IsTakeout => Table < 0;   // 앉지 않고 바 앞에 서 있다가, 다 만들면 바로 받아 간다
     public SandwichRecipe Recipe { get; }   // 물과 빵이면 비어 있다
     public OrderShape Order { get; }        // 위와 같음
     public bool IsBread => Order == null;   // 재료가 없어서 물과 빵을 받는다. 만들 것이 없고 팁도 없다
@@ -31,10 +32,11 @@ public class LunchGuest
     public float Eaten => Mathf.Clamp01(ate / eatSeconds);   // 먹은 만큼. 0에서 1로
     public bool IsFull => IsServed && ate >= eatSeconds;     // 다 먹고 일어난다. 포장 손님은 집어 들었다
 
-    public LunchGuest(OrderGuest who, int seat, SandwichRecipe recipe, OrderShape order, int price, float patienceSeconds, float eatSeconds)
+    public LunchGuest(OrderGuest who, int table, bool isAcross, SandwichRecipe recipe, OrderShape order, int price, float patienceSeconds, float eatSeconds)
     {
         Who = who;
-        Seat = seat;
+        Table = table;
+        IsAcross = isAcross;
         Recipe = recipe;
         Order = order;
         Price = price;

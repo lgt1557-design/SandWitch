@@ -49,7 +49,7 @@ public class LunchRun : MonoBehaviour
 
     private void ResetDay()
     {
-        Guests = new GuestQueue(rules, seats.Count);
+        Guests = new GuestQueue(rules, seats.Count, seats.HasPairs);
         Ledger = new LunchLedger();
         forgiveUntil = 0f;
     }

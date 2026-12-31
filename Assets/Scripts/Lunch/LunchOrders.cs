@@ -42,14 +42,14 @@ public class LunchOrders
             keyPlan = new KeyPlan(rules.Kitchen.KeyPlan, keyOf, open.Fresh);
     }
 
-    // seat: 이 손님이 앉을 자리
-    public LunchGuest Next(int seat) =>
-        TryNext(seat, 1f, rules.EatSeconds) ?? new LunchGuest(rules.Regular, seat, null, null, rules.BreadPrice, rules.PatienceSeconds, rules.EatSeconds);
+    // table: 이 손님이 앉을 테이블. isAcross: 일행의 맞은편 자리다
+    public LunchGuest Next(int table, bool isAcross = false) =>
+        TryNext(table, isAcross, 1f, rules.EatSeconds) ?? new LunchGuest(rules.Regular, table, isAcross, null, null, rules.BreadPrice, rules.PatienceSeconds, rules.EatSeconds);
 
     // 포장 손님. 있는 재료로 만들 것이 없으면 null
-    public LunchGuest NextTakeout() => TryNext(-1, rules.TakeoutRate, rules.PickUpSeconds);
+    public LunchGuest NextTakeout() => TryNext(-1, false, rules.TakeoutRate, rules.PickUpSeconds);
 
-    private LunchGuest TryNext(int seat, float priceRate, float eatSeconds)
+    private LunchGuest TryNext(int table, bool isAcross, float priceRate, float eatSeconds)
     {
         if (stages.Count == 0)
             foreach (int kind in kinds.SelectMany(kind => Enumerable.Repeat(kind, rules.Orders.OrdersByStage[kind])).OrderBy(_ => Random.value))
@@ -63,7 +63,7 @@ public class LunchOrders
                 continue;
             stock.Hold(order.Amounts);
             int price = LunchLedger.Tidy((float)SandwichOrder.PriceOf(recipe, order) / rules.PriceUnit * priceRate);
-            return new LunchGuest(rules.GuestFor(stage), seat, recipe, order, price, rules.PatienceSeconds, eatSeconds);
+            return new LunchGuest(rules.GuestFor(stage), table, isAcross, recipe, order, price, rules.PatienceSeconds, eatSeconds);
         }
         return null;
     }

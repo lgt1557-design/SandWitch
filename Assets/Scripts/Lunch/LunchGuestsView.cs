@@ -67,6 +67,9 @@ public class LunchGuestsView : MonoBehaviour
     [SerializeField, Min(0.1f)] private float angrySpeed = 6f;      // TODO(임시)
     [SerializeField, Min(1f)] private float turnSpeed = 600f;       // TODO(임시)
 
+    [Tooltip("함께 들어오는 손님 사이의 거리(m)")]
+    [SerializeField, Min(0.1f)] private float followGap = 1.1f;     // TODO(임시)
+
     [Tooltip("받아서 나가는 포장 손님이 들어오는 포장 손님을 비켜 걷는 만큼(m). 나가는 쪽을 보고 오른쪽(왼쪽 벽)으로 비킨다")]
     [SerializeField, Min(0f)] private float takeoutAside = 0.8f;    // TODO(임시)
     [Tooltip("문을 지날 때 비키는 만큼(m). 문이 좁아서 더 비키면 문틀에 닿는다")]
@@ -84,10 +87,9 @@ public class LunchGuestsView : MonoBehaviour
 
     private void Update()
     {
-        if (run.IsOpen)
-            foreach (LunchGuest guest in run.Guests.Here)
-                if (Find(guest) == null)
-                    Enter(guest);
+        if (run.IsOpen)   // 함께 온 일행은 안쪽에 앉을 사람이 앞장선다. 앞사람이 앉은 뒤를 지나가지 않게
+            foreach (LunchGuest guest in run.Guests.Here.Where(guest => Find(guest) == null).OrderByDescending(guest => LengthOf(seats.Of(guest))).ToList())
+                Enter(guest);
         for (int i = walkers.Count - 1; i >= 0; i--)
         {
             Walker walker = walkers[i];
@@ -106,11 +108,23 @@ public class LunchGuestsView : MonoBehaviour
 
     public Vector3 HeadOf(LunchGuest guest) => Find(guest)?.Head ?? seats.Of(guest).sit.position;
 
+    // 통로에서 자리까지의 길이
+    private static float LengthOf(GuestSeats.Seat seat)
+    {
+        float length = 0f;
+        for (int i = 0; i < seat.way.Length; i++)
+            length += Vector3.Distance(seat.way[i].position, i + 1 < seat.way.Length ? seat.way[i + 1].position : seat.sit.position);
+        return length;
+    }
+
     private void Enter(LunchGuest guest)
     {
+        Vector3 start = Outside(wayIn[0].position);
+        while (walkers.Any(walker => !walker.IsLeaving && Vector3.Distance(walker.Feet, start) < followGap * 0.99f))
+            start += Vector3.back * followGap;   // 함께 온 사람은 뒤에서 따라 걷는다
         Look look = looks.Find(each => each.id == guest.Who.Id) ?? looks[0];
         GuestSeats.Seat seat = seats.Of(guest);
-        GuestFigure figure = Instantiate(look.prefabs[look.Entered % look.prefabs.Length], Outside(wayIn[0].position), wayIn[0].rotation, transform);
+        GuestFigure figure = Instantiate(look.prefabs[look.Entered % look.prefabs.Length], start, wayIn[0].rotation, transform);
         figure.transform.localScale *= look.scale;
         figure.Wear(look.Entered++ / look.prefabs.Length);   // 모델이 한 바퀴 돌 때마다 옷을 바꾼다
         var walker = new Walker

@@ -26,9 +26,11 @@ public class LunchRules : ScriptableObject
     [Header("손님")]
     [Tooltip("처음에 있는 탁자. 나머지는 목수에게 산다 (ShopItem의 tables)")]
     [SerializeField, Min(1)] private int firstTables = 2;          // 사용자가 정함(2026-12-30)
-    [Tooltip("가게에 한 번에 있을 수 있는 손님. 매장의 자리(GuestSeats)보다 많으면 자리만큼만 온다")]
+    [Tooltip("가게에 한 번에 있을 수 있는 일행. 한 테이블에 한 일행이라 탁자의 수와 같다. 매장의 탁자(GuestSeats)보다 많으면 탁자만큼만 온다")]
     [SerializeField, Min(1)] private int maxGuests = 6;            // TODO(임시)
-    [Tooltip("자리가 있을 때 다음 손님이 올 때까지(초). 문이 열려 있는 동안 늘 같다")]
+    [Tooltip("일행이 둘일 확률. 나머지는 혼자 온다")]
+    [SerializeField, Range(0f, 1f)] private float pairChance = 0.8f;   // TODO(임시)
+    [Tooltip("빈 탁자가 있을 때 다음 일행이 올 때까지(초). 문이 열려 있는 동안 늘 같다")]
     [SerializeField, Min(0f)] private float arriveSeconds = 5f;    // TODO(임시)
     [Tooltip("주문한 때부터 떠날 때까지(초). 모두 같아서 늘 먼저 주문한 손님이 가장 급하다. 샌드위치가 만들어지면 떠나지 않고 팁만 준다")]
     [SerializeField, Min(1f)] private float patienceSeconds = 40f; // TODO(임시): 줄을 서던 때는 22초였다. 서빙이 들어가 늘림(2026-12-29)
@@ -81,6 +83,7 @@ public class LunchRules : ScriptableObject
     public float MaxTip => maxTip;
     public int FirstTables => firstTables;
     public int MaxGuests => maxGuests;
+    public float PairChance => pairChance;
     public float ArriveSeconds => arriveSeconds;
     public float PatienceSeconds => patienceSeconds;
     public float EatSeconds => eatSeconds;

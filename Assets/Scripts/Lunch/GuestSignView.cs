@@ -51,6 +51,10 @@ public class GuestSignView : MonoBehaviour
     [Tooltip("주문을 맡을 때 한 번 커졌다 돌아오는 시간(초)")]
     [SerializeField, Min(0.01f)] private float cookPopSeconds = 0.25f;        // TODO(임시)
 
+    [Header("마주 앉은 일행")]
+    [Tooltip("화면에 등을 보이고 앉은 손님의 표시는 옆으로 이만큼 옮긴다. 제자리에 두면 맞은편에 앉은 손님의 얼굴을 덮는다")]
+    [SerializeField] private Vector2 acrossAt = new Vector2(115f, -60f);      // TODO(임시): 카메라의 자리로 계산한 값
+
     [Header("비켜나기 (주문서나 조리대에 가려질 때)")]
     [SerializeField] private GuestSignAside aside = new GuestSignAside();
     [Tooltip("꼬리의 동그라미들. 말풍선에서 손님 쪽으로 차례로")]
@@ -120,7 +124,7 @@ public class GuestSignView : MonoBehaviour
         RectTransform bubble = sign.Bubble.rectTransform;
         bubble.anchoredPosition = new Vector2(0f, size.y + bubbleSize.y * scale / 2f + up);
         bubble.localScale = Vector3.one * scale;
-        PointTail(sign, walker, away.magnitude > AsideFrom * sign.Root.lossyScale.y);
+        PointTail(sign, walker, IsBeside(walker) || away.magnitude > AsideFrom * sign.Root.lossyScale.y);
         sign.Face.enabled = walker.IsLeaving;
         sign.Face.sprite = walker.IsHappy ? art.FaceHappy : art.FaceHungry;
         float patience = walker.Guest.Patience;
@@ -157,8 +161,13 @@ public class GuestSignView : MonoBehaviour
     private Vector2 SpotOf(LunchGuestsView.Walker walker, Vector2 head)
     {
         float room = (size.y + (walker.Guest.IsMade && !walker.Guest.IsServed ? bubbleSize.y * carriedScale + hop : 0f)) * transform.lossyScale.y;
+        if (IsBeside(walker))
+            head += acrossAt * transform.lossyScale.y;
         return new Vector2(head.x, Mathf.Min(head.y, Screen.height - room));
     }
+
+    // 맞은편에 앉아 있어서 표시를 옆에 둔다. 걸어 다닐 때는 머리 위다
+    private static bool IsBeside(LunchGuestsView.Walker walker) => walker.Guest.IsAcross && walker.IsSitting;
 
     // 표시가 그 자리에서 차지하는 네모(픽셀)
     private Rect BoxOf(LunchGuestsView.Walker walker)
