@@ -63,7 +63,7 @@ public class CastleCalendar
         TripDay = 0;
         WonLast = won;
         HasWon |= won;
-        servantDay = HasWon ? NextVisit(today - 1, schedule) : today + schedule.DaysAfterLoss;   // 하인은 떠나기 전날 저녁에 왔다
+        servantDay = HasWon ? NextVisit(today - 1, schedule) : PutOff(today + schedule.DaysAfterLoss, schedule);   // 하인은 떠나기 전날 저녁에 왔다
     }
 
     // 가기로 한 날에 떠나지 못했다. 하인이 그날 저녁에 다시 온다
@@ -73,9 +73,11 @@ public class CastleCalendar
         TripDay = 0;
     }
 
-    private static int NextVisit(int lastVisit, CastleSchedule schedule)
+    private static int NextVisit(int lastVisit, CastleSchedule schedule) => PutOff(lastVisit + schedule.DaysBetween, schedule);
+
+    // 피하는 요일이면 다음 날로 미룬다
+    private static int PutOff(int day, CastleSchedule schedule)
     {
-        int day = lastVisit + schedule.DaysBetween;
         for (int tries = 0; tries < 7 && schedule.Avoids(ShopProgress.WeekdayOf(day)); tries++)
             day++;
         return day;

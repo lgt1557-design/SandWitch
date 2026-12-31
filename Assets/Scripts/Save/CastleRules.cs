@@ -23,11 +23,11 @@ public class CastleSchedule
     [SerializeField, Min(1)] private int firstDay = 2;            // TODO(임시): 이야기와_에피소드_제안.md의 제안
     [Tooltip("처음 성공하기 전에 거절하면 며칠 뒤에 다시 오나")]
     [SerializeField, Min(1)] private int daysAfterRefusal = 1;    // 사용자가 정함(2026-12-31)
-    [Tooltip("처음 성공하기 전에 지면, 성에 다녀온 날부터 며칠 뒤에 다시 오나")]
-    [SerializeField, Min(1)] private int daysAfterLoss = 2;       // TODO(임시): 사용자의 답을 기다린다. 2는 추천한 값
+    [Tooltip("처음 성공하기 전에 지면, 성에 다녀온 날부터 며칠 뒤 저녁에 다시 오나. 아래의 피하는 요일이면 다음 날로 미룬다")]
+    [SerializeField, Min(1)] private int daysAfterLoss = 2;       // 사용자가 정함(2026-12-31)
     [Tooltip("한 번 성공한 뒤에는 하인이 왔던 날부터 며칠 뒤에 다시 오나. 거절하거나 져도 같다")]
     [SerializeField, Min(1)] private int daysBetween = 7;         // 사용자가 정함(2026-12-31). 거절했을 때도 같은 것은 TODO(임시)
-    [Tooltip("한 번 성공한 뒤에는 이 요일을 피해 온다. 걸리면 다음 날로 미룬다. 마르타가 오는 날이다")]
+    [Tooltip("한 번 성공한 뒤와, 처음 성공하기 전에 졌을 때 이 요일을 피해 온다. 걸리면 다음 날로 미룬다. 처음 성공하기 전에 거절했을 때는 피하지 않는다. 마르타가 오는 날이다")]
     [SerializeField] private Weekday avoid = Weekday.Monday | Weekday.Thursday;   // 사용자가 정함(2026-12-31)
 
     public int FirstDay => firstDay;

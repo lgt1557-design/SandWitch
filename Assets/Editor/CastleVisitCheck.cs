@@ -183,7 +183,14 @@ public static class CastleVisitCheck
         expect(castle.TripDay == 0 && Days(castle, 3, 5) == "4 5", "떠나지 못했으면 하인이 그날 저녁에 다시 온다");
         castle.Accept(4);
         castle.Return(5, false, Schedule);
-        expect(!castle.HasWon && !castle.WonLast && castle.TripDay == 0 && Days(castle, 5, 8) == "7 8", "첫 성공 전에 지면 이틀 뒤에 다시 온다 (답을 기다리는 값)");
+        expect(!castle.HasWon && !castle.WonLast && castle.TripDay == 0 && Days(castle, 5, 8) == "7 8", "첫 성공 전에 지면 이틀 뒤에 다시 온다");
+        foreach ((int lostOn, int back) in new[] { (2, 5), (3, 5), (4, 6), (5, 7), (6, 9), (7, 9), (8, 10) })
+        {
+            var loser = new CastleCalendar();
+            loser.Accept(lostOn - 1);
+            loser.Return(lostOn, false, Schedule);
+            expect(Days(loser, lostOn, back) == back.ToString(), $"{lostOn}일째에 지면 {back}일째 저녁에 온다 (목요일은 금요일로, 월요일은 화요일로 미룬다)");
+        }
         castle.Accept(8);
         castle.Return(9, true, Schedule);
         expect(castle.HasWon && castle.WonLast && Days(castle, 9, 17) == "16 17", "이기면 하인이 왔던 8일째의 7일 뒤에 온다. 월요일(15)이면 화요일로 미룬다");
