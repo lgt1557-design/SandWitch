@@ -14,7 +14,7 @@ def baguette(M, parts, line):      # parts: 조각의 이름과 놓는 자리. �
         o.data.materials.clear(); o.data.materials.append(toonmat(n, PIC, 0)); outline(o, line); o.matrix_world = M @ Matrix.Translation(parts[n]) @ (FLIP if n == 'BreadTop' else Matrix()) @ o.matrix_world      # 파일이 가진 방향을 지우면 빵이 옆으로 선다
 for o in bring_in('Food/SandwichTray/Prop_SandwichTray.fbx'):
     if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(toonmat('샌드위치 쟁반', tex('Food/SandwichTray/T_Food_SandwichTray_Color.png'), 0)); outline(o, .008); o.matrix_world = AT(.62, 0, H) @ o.matrix_world
-baguette(AT(.62, 0, H+.022, 1.12), {'BreadBottom': (0, 0, 0), 'BreadTop': (0, 0, .075), 'Lettuce': (0, 0, .055), 'Tomato': (-.175, 0, .068), 'Cheese': (-.12, 0, .021)}, .006)
+baguette(AT(.62, 0, H+.022, 1.12), {'BreadBottom': (0, 0, 0), 'BreadTop': (0, 0, .075), 'Lettuce': (0, 0, .055)}, .006)
 SMALL, SPOT, CLOSED = .58, (.115, 0, .022), .05      # WaterBreadSetup의 값과 같다(Unity의 x는 여기의 -x)
 for x in (-.2, -.9):
     for o in bring_in('Food/WaterBread/Prop_WaterBread.fbx'):

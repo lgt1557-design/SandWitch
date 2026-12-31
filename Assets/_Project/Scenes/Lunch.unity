@@ -1352,7 +1352,7 @@ MonoBehaviour:
   - {fileID: 1643309218}
   - {fileID: 1910478924}
   seats: {fileID: 995680609}
-  prefab: {fileID: 7261864643792110741, guid: 407651a221132dd4b9b6b47de84aeed5, type: 3}
+  prefab: {fileID: 4608476239063523819, guid: 9ec3e456ac7316c479c43545d6df1aa2, type: 3}
   waterBread: {fileID: 5582798994940958996, guid: 5987dd80d6ca15a4c9d61dffd7aa4a4c, type: 3}
   counterTop: {fileID: 800073825}
   counterStep: {x: 0.45, y: 0, z: 0}
