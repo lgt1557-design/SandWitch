@@ -145,7 +145,33 @@ public static class ShopDayCheck
             Directory.Delete(folder, true);
         }
         CheckSkills(Expect, rules);
+        CheckCart(Expect, rules);
         Debug.Log($"[하루 검사] 틀림 {failed}개");
+    }
+
+    // 재료 상점의 장바구니: 가진 돈만큼만 담기고, 마지막에 담은 것부터 빠지고, 전부 사거나 하나도 안 산다
+    private static void CheckCart(Action<bool, string> expect, LunchRules rules)
+    {
+        IngredientData first = rules.Level.MeatBins[0], second = rules.Level.MeatBins[1];
+        int Price(IngredientData item) => rules.ChunkPriceOf(item);
+        int money = Price(first) * 2 + Price(second);
+        var progress = new ShopProgress(money);
+        var cart = new ShoppingCart();
+        bool Add(IngredientData item) => cart.TryAdd(item, progress.Money, Price);
+
+        expect(cart.RemoveLast() == null && cart.TotalOf(Price) == 0, "빈 장바구니에서는 뺄 것이 없다");
+        expect(Add(first) && Add(second) && Add(first) && cart.CountOf(first) == 2 && cart.TotalOf(Price) == money, "가진 돈만큼 꼭 맞게 담긴다");
+        expect(!Add(second) && cart.Items.Count == 3, "가진 돈을 넘으면 더 담기지 않는다");
+        expect(progress.Money == money && progress.Stock.ChunksOf(first) == 0, "담기만 해서는 돈도 재료도 바뀌지 않는다");
+        expect(cart.RemoveLast() == first && cart.RemoveLast() == second && cart.CountOf(first) == 1, "마지막에 담은 것부터 빠진다");
+        expect(Add(second) && Add(first), "뺀 만큼 다시 담긴다");
+
+        progress.TrySpend(1);   // 담는 동안 시급이 나갔다
+        expect(!cart.TryBuy(progress, Price) && progress.Money == money - 1 && progress.Stock.ChunksOf(first) == 0 && cart.Items.Count == 3, "살 때 돈이 모자라면 하나도 사지 않고, 담은 것은 남는다");
+        cart.RemoveLast();
+        expect(cart.TryBuy(progress, Price) && progress.Money == Price(first) - 1 && progress.Stock.ChunksOf(first) == 1 && progress.Stock.ChunksOf(second) == 1 && cart.IsEmpty, "담은 것을 한꺼번에 사고 비운다");
+        foreach (string key in new[] { "prep.cart.total", "prep.cart.left", "prep.cart.keys" })
+            expect(GameText.Has(key), $"장바구니의 글({key})이 있다");
     }
 
     // 플레이어의 스킬: 포인트는 연 단계의 수이고, 올린 것은 저장에 남는다
