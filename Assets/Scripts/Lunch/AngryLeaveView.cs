@@ -67,6 +67,12 @@ public class AngryLeaveView : MonoBehaviour
         lastPaper = paper.gameObject;
         paper.SetAsLastSibling();
         Transform small = paper.Find(PatienceView.FacePath);
+        if (small == null)   // 여기서 오류가 나면 손님이 떠나지 못해 하루가 끝나지 않는다. 연출만 건너뛴다
+        {
+            Debug.LogWarning($"[화난 얼굴] 주문서에 {PatienceView.FacePath}가 없습니다.");
+            Destroy(paper.gameObject);
+            return;
+        }
         small.gameObject.SetActive(false);   // 이 얼굴이 가운데로 온다
         paper.GetComponent<CanvasGroup>().DOFade(0f, fumeSeconds * 0.7f).SetDelay(jumpSeconds + fumeSeconds * 0.3f).SetLink(paper.gameObject)
             .OnComplete(() => Destroy(paper.gameObject));

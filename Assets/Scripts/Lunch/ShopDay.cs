@@ -46,6 +46,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     private float readyAt;
     private float extraReputation;   // 오늘 쓰는 물건이 쌓이는 평판에 더하는 비율
     private bool hasReceipt;   // 오늘 영업을 마쳤고 정산을 아직 안 봤다. 저장하지 않으므로, 껐다 켜면 정산 없이 잔다
+    private bool stockMoved;   // 재료의 수가 바뀌었는데 아직 저장하지 않았다
     private bool sleepsLate;   // 정산을 넘기면 늦잠을 잔다
 
     public event Action<ShopWorker, int> WagePaid;   // 직원에게 나간 시급. 돈이 없어서 못 준 직원은 알리지 않는다
@@ -83,7 +84,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         if (Progress.Stock.IsEmpty)   // 첫날이거나, 재료 준비가 생기기 전의 저장
             foreach (IngredientData item in run.Rules.GoodsAt(Progress.Reputation).Items)
                 Progress.Stock.Add(item, run.Rules.FirstChunks, run.Rules.FirstSlices);
-        Progress.Stock.Changed += SaveIfClosed;
+        Progress.Stock.Changed += MarkStock;
         StartDay();
     }
 
@@ -180,6 +181,16 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
             GoToBed(true);
     }
 
+    // 재료 하나를 썰어도 수는 여러 번 바뀐다. 파일은 프레임의 끝에 한 번만 쓴다.
+    private void LateUpdate()
+    {
+        if (stockMoved)
+            SaveIfClosed();
+        stockMoved = false;
+    }
+
+    private void MarkStock() => stockMoved = true;
+
     // 문을 연 때부터 한 시간이 찰 때마다 시급을 준다. 돈은 영업이 끝날 때 함께 저장된다: 하다가 끄면 나가지 않은 것이 된다
     private void PayWages()
     {
@@ -209,7 +220,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     {
         if (Guiding == null)
             SaveIfClosed();
-        Progress.Stock.Changed -= SaveIfClosed;
+        Progress.Stock.Changed -= MarkStock;
         if (run != null)
         {
             run.Paid -= Earn;
@@ -295,7 +306,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         Save();
     }
 
-    // 영업 전후에 사고 썬 것은 바로 저장한다. 영업 중의 것은 영업이 끝날 때 저장한다: 하다가 끄면 문을 열기 전으로 돌아간다.
+    // 영업 전후에 사고 썬 것은 그 프레임 안에 저장한다. 영업 중의 것은 영업이 끝날 때 저장한다: 하다가 끄면 문을 열기 전으로 돌아간다.
     private void SaveIfClosed()
     {
         if (!run.IsOpen)
@@ -367,6 +378,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
 
     private void Save()
     {
+        stockMoved = false;
         string error = "";
         SaveFailed = !CanSave || !file.TrySave(Progress, out error);
         if (SaveFailed)
