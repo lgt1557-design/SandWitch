@@ -17,6 +17,8 @@ public class BeaverMorning : MonoBehaviour
         public float turn;
         [Tooltip("바닥에 내려놓은 연장통(월드)")]
         public Vector3 toolbox;
+        [Tooltip("그 연장통의 방향(월드 y)")]
+        public float toolboxTurn;
     }
 
     private enum Step { Away, Working, Leaving, Waving }
@@ -38,16 +40,17 @@ public class BeaverMorning : MonoBehaviour
     [SerializeField] private GameObject hammer, toolboxOnFloor, toolboxInHand;
 
     [Header("일하는 자리")]
-    [SerializeField] private Spot floor = new Spot { at = new Vector3(-14.6f, 0.05f, -17.35f), toolbox = new Vector3(-12.6f, 0.02f, -17.6f) };              // TODO(임시)
-    [SerializeField] private Spot walls = new Spot { at = new Vector3(-18.7f, 0.05f, -15.2f), turn = 180f, toolbox = new Vector3(-17.2f, 0.02f, -15f) };   // TODO(임시)
-    [SerializeField] private Spot widen = new Spot { at = new Vector3(-14.2f, 0.05f, -21.9f), toolbox = new Vector3(-12.4f, 0.02f, -22.1f) };              // TODO(임시)
+    [SerializeField] private Spot floor = new Spot { at = new Vector3(-14.6f, 0.05f, -17.35f), toolbox = new Vector3(-12.6f, 0.02f, -17.6f), toolboxTurn = -60f };              // TODO(임시)
+    [SerializeField] private Spot walls = new Spot { at = new Vector3(-18.7f, 0.05f, -14.73f), turn = 180f, toolbox = new Vector3(-17.2f, 0.02f, -15f), toolboxTurn = -20f };   // TODO(임시)
+    [SerializeField] private Spot widen = new Spot { at = new Vector3(-14.2f, 0.05f, -21.9f), toolbox = new Vector3(-12.4f, 0.02f, -22.1f), toolboxTurn = -60f };              // TODO(임시)
     [Tooltip("더 넓히기. 여섯 번째 탁자가 놓일 자리 앞")]
-    [SerializeField] private Spot widenMore = new Spot { at = new Vector3(-17.2f, 0.05f, -21.9f), toolbox = new Vector3(-15.4f, 0.02f, -22.1f) };          // TODO(임시): 그림에 없는 자리
+    [SerializeField] private Spot widenMore = new Spot { at = new Vector3(-17.2f, 0.05f, -21.9f), toolbox = new Vector3(-15.4f, 0.02f, -22.1f), toolboxTurn = -60f };          // TODO(임시): 그림에 없는 자리
     [Tooltip("탁자를 산 아침. 새 탁자의 바 쪽에 앉는 자리(GuestSeats의 sit)에서 비버의 발까지")]
     [SerializeField] private Vector3 besideTable = new Vector3(1.5f, 0f, -0.62f);   // TODO(임시)
     [SerializeField] private float tableTurn = -80f;                                // TODO(임시)
     [Tooltip("그때의 연장통. x는 비버의 발에서, z는 두 줄 사이의 통로에서")]
     [SerializeField] private Vector2 tableToolbox = new Vector2(0.5f, 0.2f);        // TODO(임시)
+    [SerializeField] private float tableToolboxTurn = -30f;                         // TODO(임시)
 
     [Header("시간과 빠르기")]
     [SerializeField, Min(0f)] private float workSeconds = 7f;      // TODO(임시)
@@ -148,7 +151,7 @@ public class BeaverMorning : MonoBehaviour
         figure.Reveal(1f, height);
         figure.Show(GuestFigure.Mood.Normal);
         if (toolboxOnFloor != null)
-            toolboxOnFloor.transform.position = spot.toolbox;
+            toolboxOnFloor.transform.SetPositionAndRotation(spot.toolbox, Quaternion.Euler(0f, spot.toolboxTurn, 0f));
         ShowTools(true);
     }
 
@@ -157,7 +160,7 @@ public class BeaverMorning : MonoBehaviour
         if (item.Tables > 0)   // 하루에 하나만 팔아서, 맨 끝의 탁자가 새것이다
         {
             Vector3 at = seats.At(seats.Count - 1).sit.position + besideTable;
-            return new Spot { at = at, turn = tableTurn, toolbox = new Vector3(at.x + tableToolbox.x, floor.toolbox.y, aisle.position.z + tableToolbox.y) };
+            return new Spot { at = at, turn = tableTurn, toolbox = new Vector3(at.x + tableToolbox.x, floor.toolbox.y, aisle.position.z + tableToolbox.y), toolboxTurn = tableToolboxTurn };
         }
         if (item.Wider > 0)
             return layout.Now < layout.Largest ? widen : widenMore;
