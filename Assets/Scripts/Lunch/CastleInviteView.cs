@@ -63,6 +63,7 @@ public class CastleInviteView : MonoBehaviour
         from = NewText("From", 228f, 780f, 32, dimColor);
         ask = NewText("Ask", 141f, 780f, 38, inkColor);
         ask.rectTransform.sizeDelta = new Vector2(780f, 100f);
+        ask.Shrink(24);   // 하인의 말은 길이가 저마다 다르다
         TempUi.CreateImage(paper, "Rule", new Vector2(Middle, 67f), new Vector2(730f, 4f), dimColor);
 
         closed = NewFact("Closed", 9f, icon =>
@@ -124,7 +125,7 @@ public class CastleInviteView : MonoBehaviour
     {
         title.text = GameText.Get("castle.invite.title");
         from.text = GameText.Get("castle.invite.from");
-        ask.text = GameText.Get("castle.invite.ask");
+        ask.text = GameText.Get("castle.invite.ask." + day.Progress.Castle.Reason);
         closed.text = GameText.Get("castle.invite.closed");
         once.text = GameText.Get("castle.invite.once");
         prize.Show(Mathf.Max(1, Mathf.RoundToInt((float)day.CastleReward / Coins.Silver)) * Coins.Silver, GameText.Get("castle.invite.prize"));   // "쯤"이라 실버까지만 보인다

@@ -2,6 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+// 하인이 온 까닭. 이름이 번역표의 이름(castle.invite.ask.까닭)이다
+public enum ServantReason
+{
+    First,     // 아직 답을 들은 적이 없다
+    Refused,   // 성에 간 적은 없고, 거절했거나 떠나지 못했다
+    Lost,      // 지난번에 졌다
+    Weekly     // 지난번에 이겼다. 7일마다
+}
+
 // 성에 다녀오는 일의 기록: 하인이 언제 오나, 언제 떠나나, 지난번에 이겼나, 최근에 장사한 날의 벌이. ShopProgress가 가지고 함께 저장한다.
 // 수치는 CastleSchedule이, 돈의 계산은 CastlePay가 맡는다.
 public class CastleCalendar
@@ -18,6 +27,9 @@ public class CastleCalendar
     public int BestDay => earnings.Count > 0 ? earnings.Max() : 0;   // 최근 사흘 가운데 가장 많이 번 날에 번 돈 (브론즈)
 
     public IEnumerable<string> Guides => guides;
+    public bool HasVisited => HasWon || guides.Count > 0;   // 안내는 성에서 돌아올 때만 적히고, 한 번 가면 적어도 하나는 적힌다 (CastleVisit)
+    // 진 뒤에 거절한 것은 저장에서 가릴 수 없다. 다시 갈 때까지 진 뒤의 말을 한다
+    public ServantReason Reason => HasVisited ? (WonLast ? ServantReason.Weekly : ServantReason.Lost) : servantDay > 0 ? ServantReason.Refused : ServantReason.First;
 
     public CastleCalendar() { }
 

@@ -244,9 +244,9 @@ public class WitchTalkView : MonoBehaviour
 
         tagText.text = line.Voice switch
         {
-            TalkVoice.Witch => GameText.Get("talk.name.witch"),
+            TalkVoice.Witch => GameText.Get(run.InCastle ? "talk.name.lord" : "talk.name.witch"),
             TalkVoice.Stranger => GameText.Get("talk.name.stranger"),
-            _ => PlayerName.Shown
+            _ => run.InCastle ? GameText.Get("talk.name.witch") : PlayerName.Shown   // 성에 간 주인공은 마녀 모래다
         };
         tag.sizeDelta = new Vector2(Mathf.Max(180f, tagText.preferredWidth + 70f), tag.sizeDelta.y);
         tag.anchorMin = tag.anchorMax = tag.pivot = new Vector2(byWitch ? 0f : 1f, 1f);
@@ -263,6 +263,7 @@ public class WitchTalkView : MonoBehaviour
         darkness = Mathf.MoveTowards(darkness, target, Time.deltaTime / wakeSeconds);
         black.color = new Color(0f, 0f, 0f, Mathf.SmoothStep(0f, 1f, darkness));
         black.enabled = darkness > 0f;
+        tell.color = new Color(1f, 1f, 1f, black.color.a);   // 대화 가운데의 해설은 화면이 까매지는 만큼 떠오른다. 밝은 그림 위에 흰 글씨가 겹치지 않게
     }
 
     private void MoveView()

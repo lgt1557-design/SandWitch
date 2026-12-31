@@ -89,7 +89,7 @@ public class PlaytestRun : MonoBehaviour
     [SerializeField] private string shopScene = "Lunch";
 
     [Header("영주의 성")]
-    [Tooltip("졌거나 다 이긴 뒤 결과 판을 이만큼 보여 주고 가게로 돌아간다(초). Enter로 먼저 넘길 수 있다")]
+    [Tooltip("졌거나 다 이긴 뒤 결과 판을 이만큼 보여 주고 마지막 대화를 한다(초). Enter로 먼저 넘길 수 있다. 대화가 끝나면 가게로 돌아간다")]
     [SerializeField, Min(0f)] private float castleResultSeconds = 4f;   // TODO(임시)
     [Tooltip("돌아가기 전에 화면이 까매지는 시간(초)")]
     [SerializeField, Min(0f)] private float castleFadeSeconds = 0.8f;   // TODO(임시)
@@ -191,6 +191,8 @@ public class PlaytestRun : MonoBehaviour
     private int announceFrame;
     private readonly HashSet<Key> readyKeys = new HashSet<Key>();   // 손을 올리는 라운드: 알리는 동안 누른 키
     public bool IsReady(Key key) => readyKeys.Contains(key);
+    // 깨면 장소가 바뀌는 라운드 (RoundIndex와 같은 번호). 숲은 1라운드, 성은 경주 바로 앞 라운드
+    public int PlaceTurnRound => InCastle ? Mathf.Max(0, Rounds.TakeWhile(round => !round.Race).Count() - 1) : 0;
     public bool StartsInForest => Endless != null || RoundIndex > 0;   // 방이 숲으로 바뀌는 것은 스토리의 1라운드뿐이다
     public static bool EndlessOpen => Application.isEditor || Debug.isDebugBuild;   // TODO(임시): 시험용이라 공모전 빌드에는 보이지 않는다
     public PlaytestRound Round => Endless != null ? Endless.Stage.Rule : Rounds[RoundIndex];
@@ -328,7 +330,7 @@ public class PlaytestRun : MonoBehaviour
         if (InCastle && State == PlaytestState.Title)
             StartCastle();
         if (InCastle && State == PlaytestState.Finished && StateSeconds >= castleResultSeconds)
-            LeaveCastle();
+            SayGoodbye();
         if (controller.IsInZone)
             ShowCounter(controller.CurrentZone);
         if (lessonRead)
@@ -547,6 +549,20 @@ public class PlaytestRun : MonoBehaviour
         StartStage(0);
     }
 
+    // 성의 마지막 대화: 다 이겼으면 곤장과 잠드는 영주, 졌으면 쫓겨나기. 끝나면 가게로 돌아간다
+    private void SayGoodbye()
+    {
+        if (!leavingCastle)
+            StartTalk(Cleared ? $"win{RoundNumber}" : "lose", LeaveCastle);
+    }
+
+    // 성이고 영주의 글(이름 앞에 castle.이 붙은 것)이 따로 있으면 그것을, 아니면 숲의 글을 쓴다
+    public string TextOf(string key, params object[] values)
+    {
+        string lords = "castle." + key;
+        return GameText.Get(InCastle && GameText.Has(lords) ? lords : key, values);
+    }
+
     // 성에서 가게로 돌아간다. 결과는 라운드가 끝날 때 쪽지에 적었고, 돈은 가게(ShopDay)가 더한다.
     private void LeaveCastle()
     {
@@ -606,7 +622,7 @@ public class PlaytestRun : MonoBehaviour
 
     private void OnEnter()
     {
-        if (Time.frameCount == stateFrame)
+        if (Time.frameCount == stateFrame || leavingCastle)
             return;
 
         switch (State)
@@ -638,7 +654,7 @@ public class PlaytestRun : MonoBehaviour
                 break;
             case PlaytestState.Finished when ResultShown:
                 if (InCastle)
-                    LeaveCastle();
+                    SayGoodbye();
                 else if (Endless != null)
                     StartMode(Endless.Rules);
                 else if (Cleared)
@@ -652,6 +668,8 @@ public class PlaytestRun : MonoBehaviour
             case PlaytestState.RoundResult when ResultShown:
                 if (InTutorial)
                     SetState(PlaytestState.Fainting);
+                else if (InCastle && castle.SkipsTalks)
+                    StartRound(RoundIndex + 1);
                 else
                     StartTalk($"win{RoundNumber}", () => StartRound(RoundIndex + 1));
                 break;
@@ -676,12 +694,15 @@ public class PlaytestRun : MonoBehaviour
 
     private void EndTalk()
     {
-        if (State != PlaytestState.Talking || Time.frameCount == stateFrame)
+        if (State != PlaytestState.Talking || Time.frameCount == stateFrame || leavingCastle)
             return;
+        WitchTalk ended = Talk;
         Action next = afterTalk;
         Talk = null;
         afterTalk = null;
         next();
+        if (leavingCastle)
+            Talk = ended;   // 막이 다 내려올 때까지 마지막 줄의 화면 그대로 둔다. 치우면 까만 화면이 잠깐 밝아진다
     }
 
     private void FinishOpening()
@@ -698,9 +719,9 @@ public class PlaytestRun : MonoBehaviour
     // 시간이 다 됐을 때 치고 있던 Enter로 결과를 못 보고 넘어가지 않게 잠깐 기다린다.
     private bool ResultShown => StateSeconds >= ResultDelay + rules.ResultHoldSeconds;
 
-    // 결과 판보다 먼저 보여 줄 것: 졌거나 토끼를 이겼으면 먹히는 장면, 1라운드를 깼으면 방이 숲으로 걷히는 모습
+    // 결과 판보다 먼저 보여 줄 것: 졌거나 토끼를 이겼으면 먹히는 장면, 장소가 바뀌는 라운드를 깼으면 방이 숲으로 걷히는 모습
     private float ResultDelay => Eaten != EatenVictim.None ? EatenTimeline.SecondsOf(hareFirst: Eaten == EatenVictim.Hare)
-                               : !InTutorial && RoundIndex == 0 && Cleared ? rules.PlaceTurnSeconds : 0f;
+                               : !InTutorial && RoundIndex == PlaceTurnRound && Cleared ? rules.PlaceTurnSeconds : 0f;
     public EatenVictim Eaten => InTutorial || InCastle || State is not (PlaytestState.RoundResult or PlaytestState.Finished) ? EatenVictim.None
                               : !Cleared ? EatenVictim.Player : Round.Race ? EatenVictim.Hare : EatenVictim.None;
     // 마녀가 배불리 먹고 환호하는 중이다. 마지막 한 입부터 대화까지 마녀 앞에서 이어서 보여 준다 (WitchTalkView)
@@ -742,7 +763,7 @@ public class PlaytestRun : MonoBehaviour
         if (Endless != null)
             BeginRound();
         else if (!tutorial && index == 0 && !openingSeen)
-            StartTalk("open", FinishOpening);
+            StartTalk(InCastle ? castle.Opening : "open", FinishOpening);
         else if (State == PlaytestState.Naming)
             StartTalk("start", BeginRound);
         else
@@ -840,7 +861,8 @@ public class PlaytestRun : MonoBehaviour
         controller.ThickOpen = false;
     }
 
-    private static PlaytestGuide LessonOf(int stage) => stage switch
+    // 이 주문(난이도 단계)의 방법을 알려 주는 안내
+    public static PlaytestGuide LessonOf(int stage) => stage switch
     {
         1 => PlaytestGuide.Steps,
         2 => PlaytestGuide.Mixed,

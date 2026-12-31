@@ -151,6 +151,7 @@ public class TurtleRace
     public float CloseSeconds => numbers.CloseSeconds;
     public bool CanSkip => InScene && !SceneEnding && PhaseSeconds >= numbers.SkipAfterSeconds;
     public int Laps => numbers.Laps;
+    public bool HareIsFaster => numbers.HareSpeed > numbers.TurtleSpeed;   // 약초 없이 나란히 달릴 때
     public Racer Hare { get; }
     public Racer Turtle { get; }
     // 앞선 동물. 샌드위치는 완성한 순간 앞선 쪽이 먹는다. 나란하면 토끼

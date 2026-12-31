@@ -70,9 +70,11 @@ public class HerbCard
     private float beatAt = float.MinValue;
     private readonly Row[] rows;
     private readonly HerbCardArt pictures;
+    private readonly PlaytestRun run;   // 먹는 이의 이름이 숲(마녀)과 성(영주)에서 다르다
 
-    public HerbCard(Transform parent, Font font, UiArt art, HerbCardArt pictures)
+    public HerbCard(Transform parent, Font font, UiArt art, HerbCardArt pictures, PlaytestRun run)
     {
+        this.run = run;
         this.pictures = pictures;
         Image paper = UiArt.NewPicture(parent, "HerbCard", Vector2.zero, Size, art.TornPaper);
         paper.type = Image.Type.Sliced;
@@ -147,7 +149,7 @@ public class HerbCard
     public void Show(Herb picked, HerbEater feeding, int witchWakesIn = 0)
     {
         card.SetActive(true);
-        eater.text = witchWakesIn > 0 ? GameText.Get("herb.wakes", witchWakesIn) : GameText.Get("herb.feed", GameText.Name(feeding.ToString()));
+        eater.text = witchWakesIn > 0 ? run.TextOf("herb.wakes", witchWakesIn) : GameText.Get("herb.feed", run.TextOf("name." + feeding));
         if (witchWakesIn != wakesIn)
             beatAt = witchWakesIn > 0 ? Time.time : float.MinValue;
         wakesIn = witchWakesIn;

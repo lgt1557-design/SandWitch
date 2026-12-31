@@ -61,6 +61,7 @@ public static class CastleVisitCheck
             CheckVisit(Expect);
             CheckPay(Expect);
             CheckCalendar(Expect);
+            CheckTalks(Expect);
             CheckHardness(Expect);
             CheckAssets(Expect);
             CheckSaves(Expect, new ShopSaveFile(folder), Path.Combine(folder, "shop-save.json"));
@@ -77,7 +78,7 @@ public static class CastleVisitCheck
     private const int Slot = 1, Evening = 18 * 60, BestDay = 4000, WinPay = 6000;
     private static readonly CastleSchedule Schedule = new CastleSchedule();
 
-    private static CastleVisit Leave(int day) => CastleVisit.Leave(Slot, day, null, 0, null, new string[0]);
+    private static CastleVisit Leave(int day) => CastleVisit.Leave(Slot, day, null, 0, null, new CastleCalendar(), new string[0]);
     private static bool Pay(CastleVisit visit, ShopProgress shop, int slot = Slot) => visit.TryPay(slot, shop, new CastlePay(), Schedule, Evening, out _);
 
     // 3일째 아침, 돈 1000, 평판 40, 가장 많이 번 날이 4000인 가게
@@ -160,7 +161,7 @@ public static class CastleVisitCheck
         visit.Guides.Add("Gauge");
         expect(!shop.Castle.Guides.Any(), "성에서 본 안내는 돌아오기 전에는 가게에 적히지 않는다");
         expect(visit.TryPay(Slot, shop, pay, Schedule, Evening, out int paid) && paid == 8250 && shop.Money == 8250, "받은 돈을 알려 준다");
-        expect(shop.Castle.Guides.Single() == "Gauge" && CastleVisit.Leave(Slot, 9, null, 0, null, shop.Castle.Guides).Guides.Contains("Gauge"), "한 번 본 안내는 다음 방문의 쪽지에 담긴다");
+        expect(shop.Castle.Guides.Single() == "Gauge" && CastleVisit.Leave(Slot, 9, null, 0, null, shop.Castle, new string[0]).Guides.Contains("Gauge"), "한 번 본 안내는 다음 방문의 쪽지에 담긴다");
         expect(shop.Castle.BestDay == 5500, "성에 다녀온 날은 번 날로 세지 않는다");
     }
 
@@ -203,6 +204,74 @@ public static class CastleVisitCheck
         castle.Accept(23);
         castle.Return(24, false, Schedule);
         expect(castle.HasWon && !castle.WonLast && Days(castle, 24, 31) == "30 31", "성공한 뒤에는 져도 7일 뒤에 온다");
+    }
+
+    // 하인의 말, 여는 대화, 건너뛰는 대화. 저장하는 칸은 그대로 두고 지난 기록만으로 가른다
+    private static void CheckTalks(Action<bool, string> expect)
+    {
+        string basics = PlaytestGuide.Basics.ToString();   // 떠날 때 가게가 늘 넣는다
+        CastleVisit Visit(ShopProgress shop) => CastleVisit.Leave(Slot, shop.Day, null, 0, null, shop.Castle, new[] { basics });
+        void GoAndReturn(ShopProgress shop, bool win)
+        {
+            shop.StartNextDay(VillageDay.Start);
+            CastleVisit visit = Visit(shop);
+            if (win)
+                WinAll(visit);
+            else
+                visit.FinishRound(0, false, false);
+            expect(Pay(visit, shop), "다녀온 것이 적힌다");
+        }
+        // 저장했다가 읽어도 같은가
+        ServantReason ReasonOf(ShopProgress shop)
+        {
+            var data = new ShopSaveData { version = 13 };
+            shop.Castle.SaveTo(data);
+            expect(new CastleCalendar(data).Reason == shop.Castle.Reason, "하인의 까닭은 껐다 켜도 같다");
+            return shop.Castle.Reason;
+        }
+
+        ShopProgress shop = NewShop();
+        CastleVisit first = Visit(shop);
+        expect(ReasonOf(shop) == ServantReason.First && first.Opening == "open" && !first.SkipsTalks, "처음에는 하인이 처음 하는 말을 하고, 성의 대화가 모두 나온다");
+        shop.Castle.Refuse(shop.Day, Schedule);
+        expect(ReasonOf(shop) == ServantReason.Refused && Visit(shop).Opening == "open", "거절하면 하인의 말이 바뀐다. 성은 아직 처음이다");
+        GoAndReturn(shop, win: false);
+        CastleVisit again = Visit(shop);
+        expect(ReasonOf(shop) == ServantReason.Lost && again.Opening == "again_lost" && !again.SkipsTalks, "지면 다음에는 여는 말이 한 줄이고, 첫 성공 전이라 나머지 대화는 모두 나온다");
+        shop.Castle.Refuse(shop.Day, Schedule);
+        expect(ReasonOf(shop) == ServantReason.Lost, "진 뒤에 거절해도 진 뒤의 말이다");
+        GoAndReturn(shop, win: true);
+        CastleVisit after = Visit(shop);
+        expect(ReasonOf(shop) == ServantReason.Weekly && after.Opening == "again_won" && after.SkipsTalks, "이긴 뒤에는 여는 말 한 줄만 나오고 라운드 사이의 대화를 건너뛴다");
+        GoAndReturn(shop, win: false);
+        CastleVisit later = Visit(shop);
+        expect(ReasonOf(shop) == ServantReason.Lost && later.Opening == "again_lost" && later.SkipsTalks, "성공한 뒤에 져도 라운드 사이의 대화는 다시 나오지 않는다");
+
+        expect(PlaytestRun.LessonOf(2) == PlaytestGuide.Mixed && PlaytestRun.LessonOf(3) == PlaytestGuide.Extra && PlaytestRun.LessonOf(OrderShape.SpecialStage) == PlaytestGuide.Special, "가게의 주문마다 성에서 뺄 안내가 있다");
+        CastleVisit taught = CastleVisit.Leave(Slot, 3, null, 0, null, new CastleCalendar(), new[] { "Mixed" });
+        expect(taught.Guides.Contains("Mixed") && !taught.Guides.Contains("Special") && taught.Opening == "open", "가게에서 배운 주문의 안내만 빠지고, 배운 것이 있어도 첫 방문이다");
+
+        var race = new TurtleRaceNumbers();
+        expect(new TurtleRace(race).HareIsFaster && !new TurtleRace(race.WithHareSpeed(CastleRules.NewGentle().HareSpeed)).HareIsFaster && new TurtleRace(race.WithHareSpeed(CastleRules.NewNormal().HareSpeed)).HareIsFaster,
+               "숲과 그 뒤용 숫자에서는 토끼가, 쉬운 숫자에서는 거북이가 더 빠르다고 알려 준다");
+    }
+
+    // 대화 하나를 끝까지 넘기며 줄마다 까만 화면인지 적는다. 예: "-#-#"
+    private static string DarkLines(string scene)
+    {
+        var talk = new WitchTalk(scene, 1f, 1f, 1f);
+        if (talk.IsEmpty)
+            return "";
+        string lines = talk.Now.Dark ? "#" : "-";
+        for (int tries = 0; tries < 100; tries++)
+        {
+            WitchTalk.Line before = talk.Now;
+            if (!talk.Next() || talk.Parting)
+                return lines;
+            if (talk.Now != before)
+                lines += talk.Now.Dark ? "#" : "-";
+        }
+        return "끝나지 않음";
     }
 
     // 어려움: 숲의 수치를 바탕으로 정한 것만 바뀌고, 숲의 것은 그대로다
@@ -248,10 +317,17 @@ public static class CastleVisitCheck
                 }
         }
 
-        foreach (string id in new[] { "servant.look", "invite.title", "invite.from", "invite.ask", "invite.closed", "invite.once", "invite.prize", "invite.yes", "invite.no", "invite.keys", "invite.accepted", "invite.refused",
+        foreach (string id in new[] { "servant.look", "invite.title", "invite.from", "invite.closed", "invite.once", "invite.prize", "invite.yes", "invite.no", "invite.keys", "invite.accepted", "invite.refused",
                                       "receipt.won", "receipt.lost", "receipt.fed", "receipt.count", "receipt.reward", "receipt.tip", "receipt.next",
-                                      "result.turtle", "result.hare", "result.full", "result.starved", "result.time", "quit" })
-            expect(GameText.Get("castle." + id) != "castle." + id, $"castle.{id}의 글이 있다");
+                                      "result.turtle", "result.hare", "result.full", "result.starved", "result.time", "quit", "missed",
+                                      "guide.gauge.title", "guide.gauge.drop", "guide.penalty.text", "guide.nap.title", "guide.nap.text", "guide.nap.half", "guide.nap.percent", "guide.nap.leader", "guide.herbs.sleepy_witch", "guide.herbs.zippy_witch",
+                                      "herb.wakes", "name.Witch" }.Concat(Enum.GetNames(typeof(ServantReason)).Select(reason => "invite.ask." + reason)))
+            expect(GameText.Has("castle." + id), $"castle.{id}의 글이 있다");
+        expect(GameText.Has("talk.name.lord") && GameText.Has("guide.race.detail_turtle"), "영주의 이름표와, 거북이가 더 빠를 때의 안내가 있다");
+        // 줄의 수와 까만 화면(#)의 자리. 곤장(win4)은 가운데에서 까매졌다가 다시 밝아진다
+        foreach ((string scene, string lines) in new[] { ("open", "----"), ("win1", "----"), ("win2", "----"), ("win3", "----"), ("win4", "-#-#"), ("lose", "--#"), ("again_lost", "-"), ("again_won", "-") })
+            expect(DarkLines("castle_" + scene) == lines, $"성의 대화 {scene}은 {lines}이다: {DarkLines("castle_" + scene)}");
+        expect(DarkLines("open").Length == 14 && DarkLines("win4").Length == 5, "숲의 대화는 그대로다");
         expect(GameText.Get("castle.invite.prize").Contains("{0}"), "초대장의 보수에 돈이 들어갈 자리가 있다");
     }
 

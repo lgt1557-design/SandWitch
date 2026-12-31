@@ -258,10 +258,8 @@ public class PlaytestView : MonoBehaviour
             FeedResult.Starved => "result.starved",
             _ => "result.time"
         };
-        if (run.InCastle)
-            title = "castle." + title;   // 먹는 사람이 영주다
         string tries = run.InCastle ? "" : "  ·  " + GameText.Get("result.try", run.Attempt);   // 성은 라운드마다 한 번뿐이라 도전의 수도 최고 기록도 없다
-        var sb = new StringBuilder($"<b>{GameText.Get(title)}</b>\n{(OneRound ? "" : GameText.Get("result.round", run.RoundIndex + 1, run.Rounds.Count) + "  ·  ")}{GameText.Get("result.bins", run.Level.BinCount)}{tries}\n\n");
+        var sb = new StringBuilder($"<b>{run.TextOf(title)}</b>\n{(OneRound ? "" : GameText.Get("result.round", run.RoundIndex + 1, run.Rounds.Count) + "  ·  ")}{GameText.Get("result.bins", run.Level.BinCount)}{tries}\n\n");
         sb.AppendLine(run.Cleared ? GameText.Get("result.seconds", run.Witch.Elapsed) + (!run.InCastle && run.BestTime < float.MaxValue ? "  ·  " + GameText.Get("result.best", run.BestTime) : "")
                                   : GameText.Get("result.gauge", run.Witch.Fullness * 100f));
         sb.AppendLine(GameText.Get("result.sandwiches", run.SandwichesFed));

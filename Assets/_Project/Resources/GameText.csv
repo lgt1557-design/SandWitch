@@ -99,6 +99,7 @@ guide.bugs.detail,한 번만 누르면 달아나요,One press and it runs away
 guide.race.title,거북이를 이기게 해 주세요!,Help the turtle win!
 guide.race.text,먼저 {0}바퀴를 돌면 이겨요,The first to run {0} laps wins
 guide.race.detail,토끼가 조금 더 빨라요,The hare is a little faster
+guide.race.detail_turtle,이번에는 거북이가 조금 더 빨라요,This time the turtle is a little faster
 guide.nap.title,마녀를 재우세요!,Put the witch to sleep!
 guide.nap.text,끝까지 채우면 낮잠을 자요,Fill it to the top and she naps
 guide.nap.half,절반까지 내려가면 깨어나요,She wakes up when it drops to half
@@ -254,6 +255,7 @@ hint.name,<b>Enter</b>를 눌러 시작,Press <b>Enter</b> to start
 name.title,<b>이름을 알려 주세요</b>,<b>What is your name?</b>
 talk.hint,Enter 다음  ·  Tab 건너뛰기,Enter: next  ·  Tab: skip
 talk.name.witch,모래,Morae
+talk.name.lord,구스토,Gusto
 talk.name.stranger,???,???
 talk.name.me,주인공,Me
 talk.start.01.me,좋아! 오늘도 시작해볼까?,Alright! Shall we get started for today?
@@ -291,6 +293,31 @@ talk.win4.02.think,(헉... 헉... 팔이 떨어져 나가도록 미친 듯이 �
 talk.win4.03.me,저기... 이제 만족하셨을까요?,Um... are you satisfied now?
 talk.win4.04.witch.happy,응! 오늘은!,Yep! For today!
 talk.win4.05.me,오늘이요?,For today?
+talk.castle_open.01.witch,그대가 모래구려! 기다리다 배가 등에 붙는 줄 알았소.,"So you are Morae! I waited so long, my belly nearly met my back."
+talk.castle_open.02.witch,"이름난 요리사 열둘이 다녀갔소. 다들 훌륭했지만, 내 배는 아직 대답이 없구려.","Twelve famous cooks have come and gone. All very fine, yet my belly has not said a word."
+talk.castle_open.03.me,"저, 마녀인데 괜찮으세요?","Um, I'm a witch. Is that all right?"
+talk.castle_open.04.witch.happy,"맛있으면 그만이오! 다만 내 배를 굶기면 거기서 끝이오. 자, 시작하시오!","If it tastes good, who cares! But let me go hungry and we are done. Now, begin!"
+talk.castle_win1.01.witch.happy,호오! 빵은 폭신하고 속은 넉넉하구려!,"Ooh! Soft bread, and plenty inside!"
+talk.castle_win1.02.think,(부스러기 하나 안 남았어...),(Not one crumb left...)
+talk.castle_win1.03.me,이제 배부르세요?,Are you full now?
+talk.castle_win1.04.witch,"천만에, 이제 입맛이 돌아왔소! 넣었다 뺐다 하면 입맛이 달아나니 조심하시오.",Far from it! My appetite has only just arrived. Take things back out and it runs away. Careful!
+talk.castle_win2.01.witch.happy,"으음, 이 맛은 따로 적어 둬야겠소.",Mmm. I must write this one down.
+talk.castle_win2.02.think,(칭찬받았어. 모자 속까지 간지러워.),(That was praise. Even my hat feels ticklish.)
+talk.castle_win2.03.witch.happy.bugs,"저런, 벌레들이 냄새를 맡고 왔구려. 입맛이 제법이오.","Oh dear, the bugs caught the smell. They have good taste."
+talk.castle_win2.04.witch,훠이 하고 쫓기만 하시오. 다치게 하면 입맛이 떨어지오.,Just shoo them off. Hurting them would spoil my appetite.
+talk.castle_win3.01.witch.happy,하하! 맛있어서 발을 굴렀더니 벽이 없어졌구려!,"Ha ha! That was so good I stomped my feet, and there went the wall!"
+talk.castle_win3.02.me,성은... 괜찮은 거죠?,Is the castle... all right?
+talk.castle_win3.03.witch.happy.guests,정원이 보이니 잘됐소! 식후에는 낮잠과 경주요. 나도 저 둘도 졸음 약초를 부탁하오.,"Now we can see the garden! After a meal, a nap and a race. Sleepy herbs for me and those two, please."
+talk.castle_win3.04.witch.whisper,지는 쪽은... (속닥속닥) 솜방망이요.,And the loser... (whisper whisper) gets the pillow paddle.
+talk.castle_win4.01.witch.happy,"거북이가 이겼소! 토끼는 솜방망이 한 대! 자, 뒤로 도시오.","The turtle wins! One pillow paddle for the hare. Now, turn around."
+talk.castle_win4.02.tell.dark,팡! 솜이 눈처럼 날렸다. 토끼는 아픈 데가 없는지 세 번이나 확인했다.,"Poof! Fluff fell like snow. The hare checked three times, but nothing hurt."
+talk.castle_win4.03.witch.happy,아아... 배가 부르오. 이 말을 해 본 게 얼마 만인지...,Ahh... I am full. How long has it been since I said that...
+talk.castle_win4.04.tell.dark,"영주님은 웃는 얼굴로 잠들었다. 아주, 아주 깊이.","The lord fell asleep with a smile. A very, very deep sleep."
+talk.castle_lose.01.witch,"아아, 배가 다시 고파졌소. 오늘은 여기까지요.","Ah, I am hungry again. That is all for today."
+talk.castle_lose.02.witch,"빈손으로 보내면 체면이 안 서지. 차비요, 받으시오.","I cannot send you off with nothing. Here, for the road."
+talk.castle_lose.03.tell.dark,등 뒤에서 성문이 쿵 닫혔다. 손바닥에서 은화가 반짝였다.,The castle gate went thump behind you. Silver coins shone in your palm.
+talk.castle_again_lost.01.witch.happy,또 와 주었구려! 지난번 그 맛이 자꾸 생각났소.,You came again! I could not stop thinking of that taste.
+talk.castle_again_won.01.witch.happy,이레를 기다렸소. 오늘은 접시도 직접 닦아 두었소!,I waited seven days. Today I even polished the plate myself!
 button.endless,끝없는 배고픔,Endless Hunger
 button.sprint,아슬아슬 한 판,Close Call
 hint.endless,<b>Enter</b>를 눌러 다시 하기  ·  <b>Esc</b>를 눌러 제목으로,Press <b>Enter</b> to try again  ·  <b>Esc</b> for title
@@ -587,7 +614,10 @@ shop.staff.name.cook.7,조약,Pebble
 castle.servant.look,<b>E</b>를 눌러 초대장 보기,Press <b>E</b> to see the letter
 castle.invite.title,성에서 온 초대장,A letter from the castle
 castle.invite.from,구스토 영주님의 하인 프레스토,"Presto, Lord Gusto's servant"
-castle.invite.ask,영주님이 배고프세요.\n내일 성으로 와 주세요!,The lord is hungry.\nPlease come to the castle tomorrow!
+castle.invite.ask.First,계세요? 영주님 배에서 천둥소리가 나요.\n내일 성에 와 주실래요?,Hello? The lord's belly sounds like thunder.\nCould you come to the castle tomorrow?
+castle.invite.ask.Refused,저 또 왔어요!\n오늘은 천둥이 두 번 쳤어요.,It's me again!\nToday it thundered twice.
+castle.invite.ask.Lost,"영주님이 자꾸 그 샌드위치 얘기만 하세요.\n한 번만 더요, 네?","The lord keeps talking about your sandwiches.\nOnce more, please?"
+castle.invite.ask.Weekly,일주일이 다 됐어요!\n영주님이 달력에 샌드위치를 그려 두셨어요.,A week already!\nThe lord drew sandwiches all over the calendar.
 castle.invite.closed,내일은 가게를 쉬어요,Your shop stays closed tomorrow
 castle.invite.once,한 번 지면 바로 돌아와요,Lose once and you come straight home
 castle.invite.prize,배불리 먹이면 {0}쯤 받아요,Fill him up to earn about {0}
@@ -608,4 +638,17 @@ castle.result.hare,<color=#b03a2e>토끼가 경주에서 이겼어요...</color>
 castle.result.full,<color=#3f7a1c>영주님이 배불러요!</color>,<color=#3f7a1c>The lord is full!</color>
 castle.result.starved,<color=#b03a2e>영주님이 너무 배고파요...</color>,<color=#b03a2e>The lord is starving...</color>
 castle.result.time,<color=#b03a2e>시간 끝! 영주님이 아직 배고파요...</color>,<color=#b03a2e>Time's up! The lord is still hungry...</color>
+castle.missed,저장하지 못해서 성에 가지 못했어요. 하인이 저녁에 다시 와요.,"Could not save, so the castle trip is off. The servant will be back this evening."
+castle.guide.gauge.title,영주님을 먹여 주세요!,Feed the lord!
+castle.guide.gauge.drop,소화하면서 점점 내려가요,It drops while he digests
+castle.guide.penalty.text,영주님이 더 배고파져요,It makes him hungrier
+castle.guide.nap.title,영주님을 재우세요!,Put the lord to sleep!
+castle.guide.nap.text,끝까지 채우면 낮잠을 자요,Fill it to the top and he naps
+castle.guide.nap.half,절반까지 내려가면 깨어나요,He wakes up when it drops to half
+castle.guide.nap.percent,{0:F0}%까지 내려가면 깨어나요,He wakes up when it drops to {0:F0}%
+castle.guide.nap.leader,영주님이 자면 앞선 동물이 먹어요,"While he naps, the leader eats"
+castle.guide.herbs.sleepy_witch,영주님은 천천히 소화해요,The lord digests slower
+castle.guide.herbs.zippy_witch,영주님은 빨리 소화해요,The lord digests faster
+castle.herb.wakes,영주 깸 <color=#D84A3B><size=40>{0}</size></color>,Lord up in <color=#D84A3B><size=40>{0}</size></color>
+castle.name.Witch,영주,Lord
 castle.quit,지금 끄면 성으로 떠나기 전 아침으로 돌아가요,"If you quit now, you go back to the morning before the trip"

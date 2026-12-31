@@ -36,6 +36,8 @@ public static class GameText
         return key;
     }
 
+    public static bool Has(string key) => Find(key) != null;
+
     // 이 말로 시작하는 줄들의 이름. 번역표에 적힌 차례대로 (대화의 줄들)
     public static IEnumerable<string> KeysUnder(string prefix)
     {

@@ -14,27 +14,34 @@ public class CastleVisit
     public OpenGoods Goods { get; }            // 떠나는 날 가게에서 열려 있던 메뉴, 재료, 주문. 성은 이것만 쓴다
     public int Bins { get; }                   // 가게 조리대의 칸 (숲의 규칙표 Levels의 번호). 성의 키가 가게와 같게
     public CastleHardness Hardness { get; }    // 이번 방문의 어려움
-    public HashSet<string> Guides { get; }     // 지금까지 본 안내의 이름. 성에서 본 것을 더하고, 돌아오면 가게가 저장한다
+    public HashSet<string> Guides { get; }     // 지금까지 본 안내의 이름. 가게에서 배운 주문의 것도 들어 있다. 성에서 본 것을 더하고, 돌아오면 가게가 저장한다
+    public string Opening { get; }             // 여는 대화의 장면 이름: 처음이면 open, 다시 갔으면 지난번의 결과에 따라 한 줄
+    public bool SkipsTalks { get; }            // 한 번이라도 성공한 뒤에는 1~3라운드 뒤의 대화를 건너뛴다 (사용자, 2026-12-31)
     public int RoundsWon { get; private set; }
     public int SandwichesFed { get; private set; }
     public bool IsOver { get; private set; }   // 졌거나 마지막 라운드까지 이겼다
     public bool Won { get; private set; }
 
-    private CastleVisit(int slot, int day, OpenGoods goods, int bins, CastleHardness hardness, IEnumerable<string> guides)
+    private CastleVisit(int slot, int day, OpenGoods goods, int bins, CastleHardness hardness, CastleCalendar past, IEnumerable<string> known)
     {
         Slot = slot;
         Day = day;
         Goods = goods;
         Bins = bins;
         Hardness = hardness;
-        Guides = new HashSet<string>(guides);
+        Guides = new HashSet<string>(past.Guides);
+        Guides.UnionWith(known);
+        Opening = !past.HasVisited ? "open" : past.WonLast ? "again_won" : "again_lost";
+        SkipsTalks = past.HasWon;
     }
 
     // 에디터에서 Play를 다시 켜면 앞의 쪽지가 남지 않게
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Discard() => Now = null;
 
-    public static CastleVisit Leave(int slot, int day, OpenGoods goods, int bins, CastleHardness hardness, IEnumerable<string> guides) => Now = new CastleVisit(slot, day, goods, bins, hardness, guides);
+    // past: 지금까지 성에 다녀온 기록. known: 가게에서 이미 배워 성에서 다시 알려 주지 않을 안내의 이름
+    public static CastleVisit Leave(int slot, int day, OpenGoods goods, int bins, CastleHardness hardness, CastleCalendar past, IEnumerable<string> known) =>
+        Now = new CastleVisit(slot, day, goods, bins, hardness, past, known);
 
     // 라운드 하나가 끝났다. 지면 거기서 끝이다. last: 마지막 라운드였다
     public void FinishRound(int fed, bool won, bool last)
