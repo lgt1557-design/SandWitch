@@ -103,7 +103,7 @@ public class CuttingBoard : StockDesk
         }
         // 써는 동안에는 걷지 않으므로 방향키와 부딪치지 않는다
         player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation, transform.rotation, turnSpeed * Time.deltaTime);
-        worked += Time.deltaTime / (IsMixing ? mixSeconds : run.Rules.SliceSeconds);
+        worked += Time.deltaTime * (1f + run.SkillOf(ShopSkill.Prep)) / (IsMixing ? mixSeconds : run.Rules.SliceSeconds);
         if (worked < 1f)
             return;
         if (held != null && !IsMixing)
@@ -124,7 +124,7 @@ public class CuttingBoard : StockDesk
         IngredientData done = Current;
         if (held != null)
             Stock.Use(held);
-        Stock.TrySlice(done, run.Rules.SlicesPerChunk);
+        Stock.TrySlice(done, run.Rules.SlicesPerChunk + Mathf.RoundToInt(run.SkillOf(ShopSkill.ExtraSlices)));
         Next();
         Accept(done);
     }

@@ -1,13 +1,14 @@
 using System.Linq;
 using UnityEngine;
 
-// 가게의 소리: 돈을 받음, 샌드위치를 내려놓음, 조리대 판, 영수증, 물건 사기와 고용, 손님이 들어올 때의 문 종, 앉은 손님들의 웅성거림. 읽고 들려주기만 한다. (듣고 고른 후보 Docs/Sound/가게/듣기_가게.html)
+// 가게의 소리: 돈을 받음, 샌드위치를 내려놓음, 조리대 판, 영수증, 물건 사기와 고용, 스킬 올리기, 손님이 들어올 때의 문 종, 앉은 손님들의 웅성거림. 읽고 들려주기만 한다. (듣고 고른 후보 Docs/Sound/가게/듣기_가게.html)
 public class LunchSounds : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
     [SerializeField] private ItemShop[] itemShops = new ItemShop[0];
     [SerializeField] private HiringBoard hiringBoard;
     [SerializeField] private ReceiptView receipt;
+    [SerializeField] private ShopSkillBook skillBook;
 
     [Header("돈을 받음: 팁이 클수록 동전이 겹친다 (최대 3번, 사용자가 정함 2026-12-29)")]
     [SerializeField] private AudioClip coin;
@@ -96,6 +97,11 @@ public class LunchSounds : MonoBehaviour
         receipt.CountStarted += OnCount;
         hiringBoard.Hired += OnBought;
         hiringBoard.Refused += OnRefused;
+        if (skillBook != null)
+        {
+            skillBook.Raised += OnBought;   // TODO(임시): 물건을 살 때와 같은 소리
+            skillBook.Refused += OnRefused;
+        }
         foreach (ItemShop shop in itemShops)
         {
             shop.Bought += OnBought;
@@ -121,6 +127,11 @@ public class LunchSounds : MonoBehaviour
         {
             hiringBoard.Hired -= OnBought;
             hiringBoard.Refused -= OnRefused;
+        }
+        if (skillBook != null)
+        {
+            skillBook.Raised -= OnBought;
+            skillBook.Refused -= OnRefused;
         }
         foreach (ItemShop shop in itemShops)
         {

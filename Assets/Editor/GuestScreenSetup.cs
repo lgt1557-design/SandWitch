@@ -8,6 +8,7 @@ using static SetupLink;
 public static class GuestScreenSetup
 {
     private const string WrongSound = "Assets/_Project/Audio/Shop/Shop_Refuse.wav";
+    private const string SkillRules = "Assets/_Project/Data/Lunch/ShopSkillRules.asset";
 
     [MenuItem("Sandwich/손님과 화면을 씬에 넣기")]
     private static void AddToScene()
@@ -19,7 +20,11 @@ public static class GuestScreenSetup
         var sounds = Object.FindFirstObjectByType<LunchSounds>();
         var trip = Object.FindFirstObjectByType<VillageTrip>();
         var door = Object.FindFirstObjectByType<ShopDoorButton>(FindObjectsInactive.Include);
-        if (run == null || signs == null || ticket == null || hud == null || sounds == null || trip == null || door == null)
+        var day = Object.FindFirstObjectByType<ShopDay>();
+        var pause = Object.FindFirstObjectByType<ShopPause>();
+        var pauseView = Object.FindFirstObjectByType<ShopPauseView>(FindObjectsInactive.Include);
+        var reputation = Object.FindFirstObjectByType<ReputationView>(FindObjectsInactive.Include);
+        if (run == null || signs == null || ticket == null || hud == null || sounds == null || trip == null || door == null || day == null || pause == null || pauseView == null || reputation == null)
         {
             Debug.LogError("[손님과 화면] Lunch 씬을 먼저 열어 주세요.");
             return;
@@ -27,7 +32,9 @@ public static class GuestScreenSetup
 
         AddWrongEnter(run, signs, ticket, hud);
         AddChats(run, signs, hud);
-        Link(sounds, ("trip", trip));
+        ShopSkillBook book = AddSkillBook(run, day, pause, pauseView, signs, hud);
+        Link(reputation, ("skillBook", book));
+        Link(sounds, ("trip", trip), ("skillBook", book));
         Link(door, ("art", Read(signs, "art")));
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[손님과 화면] 씬에 넣었습니다. 씬을 저장하세요.");
@@ -55,6 +62,25 @@ public static class GuestScreenSetup
             chats = made.AddComponent<GuestChatView>();
         }
         Link(chats, ("run", run), ("guests", Read(signs, "guests")), ("view", Read(signs, "view")), ("panel", Read(signs, "panel")), ("font", Read(hud, "font")));
+    }
+
+    // 스킬 수첩. 가게의 화면은 모두 덮고, 게임을 끌지 묻는 화면(ShopPauseView)에는 덮이게 그 바로 앞에 둔다
+    private static ShopSkillBook AddSkillBook(LunchRun run, ShopDay day, ShopPause pause, ShopPauseView pauseView, GuestSignView signs, LunchHudView hud)
+    {
+        var book = Object.FindFirstObjectByType<ShopSkillBook>(FindObjectsInactive.Include);
+        if (book == null)
+        {
+            var made = new GameObject("SkillBook", typeof(RectTransform));
+            Undo.RegisterCreatedObjectUndo(made, "SkillBook");
+            made.transform.SetParent(pauseView.transform.parent, false);
+            made.transform.SetSiblingIndex(pauseView.transform.GetSiblingIndex());
+            book = made.AddComponent<ShopSkillBook>();
+            made.AddComponent<ShopSkillBookView>();
+        }
+        LinkIfEmpty(day, "skillRules", AssetDatabase.LoadAssetAtPath<ShopSkillRules>(SkillRules));
+        Link(book, ("run", run), ("day", day), ("player", Object.FindFirstObjectByType<PlayerMover>()), ("pause", pause));
+        Link(book.GetComponent<ShopSkillBookView>(), ("book", book), ("day", day), ("font", Read(hud, "font")), ("art", Read(signs, "art")));
+        return book;
     }
 
     private static Object Read(Object from, string field)

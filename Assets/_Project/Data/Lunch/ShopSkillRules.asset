@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f05bdfc43e0319240faf7aaee4fccf0, type: 3}
+  m_Name: ShopSkillRules
+  m_EditorClassIdentifier: Assembly-CSharp::ShopSkillRules
+  skills:
+  - id: carry
+    kind: 0
+    icon: {fileID: 21300000, guid: caa809e86889eb330369d34a3d51770c, type: 3}
+    atStart: 1
+    amounts:
+    - 2
+    - 3
+    shownAs: 1
+  - id: extra_slices
+    kind: 1
+    icon: {fileID: 21300000, guid: 5955981fd0a63305d06d22686c958cdd, type: 3}
+    atStart: 0
+    amounts:
+    - 6
+    - 12
+    - 18
+    shownAs: 1
+  - id: tip
+    kind: 2
+    icon: {fileID: 21300000, guid: 63c52ef0e1ea19c9cf51cd3ee21cdf48, type: 3}
+    atStart: 0
+    amounts:
+    - 0.05
+    - 0.1
+    - 0.15
+    - 0.2
+    shownAs: 100
+  - id: prep
+    kind: 3
+    icon: {fileID: 21300000, guid: 2ee7768ee78eb1312c6a4a7fb57a30c4, type: 3}
+    atStart: 0
+    amounts:
+    - 0.1
+    - 0.2
+    - 0.3
+    - 0.4
+    shownAs: 100
+  - id: walk
+    kind: 4
+    icon: {fileID: 21300000, guid: 421c6576069bd4c20c1383a4b50cc8b7, type: 3}
+    atStart: 0
+    amounts:
+    - 0.05
+    - 0.1
+    - 0.15
+    - 0.2
+    shownAs: 100
+  - id: patience
+    kind: 5
+    icon: {fileID: 21300000, guid: 5df3aa0d8ff6c9b4082ecc136b00f36c, type: 3}
+    atStart: 0
+    amounts:
+    - 2
+    - 4
+    - 6
+    - 8
+    shownAs: 1

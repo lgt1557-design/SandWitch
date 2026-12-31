@@ -51,7 +51,8 @@ public class LunchRun : MonoBehaviour
     public float ExtraTip { get; private set; }       // 산 물건이 팁의 최대 비율에 더하는 만큼
     public float ShopTip { get; private set; }        // 그 가운데 가게를 고치고 넓힌 몫
     // 앉은 손님이 인내심을 하나도 잃지 않았을 때의 팁의 비율. 팁을 늘리거나 줄이는 것은 모두 여기에 더한다
-    public float TipRate(float staffTip) => Mathf.Max(0f, rules.MaxTip + ExtraTip + staffTip - LitterTipLoss);
+    public float TipRate(float staffTip) => Mathf.Max(0f, rules.MaxTip + ExtraTip + SkillOf(ShopSkill.Tip) + staffTip - LitterTipLoss);
+    public float SkillOf(ShopSkill kind) => day != null ? day.SkillOf(kind) : 0f;   // 플레이어의 스킬이 지금 주는 값
     public float LitterTipLoss { get; set; }          // 바닥의 쓰레기가 팁의 최대 비율에서 빼는 만큼. ShopLitter가 정한다
     public bool IsBusy => day != null && rules.IsBusyAt(day.MinuteOfDay);   // 점심이나 저녁이라 포장 손님이 더 자주 온다
     public float UrgentPatience => rules.UrgentPatience;
@@ -197,6 +198,7 @@ public class LunchRun : MonoBehaviour
     // 직원이 모두 자리에 섰으면 첫 손님을 부른다. 그전에 문을 닫으면 오늘은 손님이 없다
     private void WelcomeWhenReady()
     {
+        Guests.ExtraPatience = SkillOf(ShopSkill.Patience);
         if (welcomed || !IsDoorOpen || StaffComing && Time.time < welcomeBy)
             return;
         welcomed = true;
@@ -288,6 +290,8 @@ public class LunchRun : MonoBehaviour
     // 손님이 떠난 바로 뒤, 지금 주문에 없는 키는 떠난 손님의 것을 치던 손이다. 틀린 키로 치지 않고 흘려보낸다.
     private bool IsMeantForLost(Key key)
     {
+        if (key == ShopSkillBook.OpenKey)   // 스킬 수첩을 여는 키다. 틀린 키가 아니다
+            return true;
         if (Time.time >= forgiveUntil)
             return false;
         MakingStation station = controller.CurrentStation;

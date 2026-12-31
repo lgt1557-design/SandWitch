@@ -20,10 +20,13 @@ public class ShopPause : MonoBehaviour
     private bool confirmed;   // 정말 나가기로 했다. 게임을 끌 때 또 묻지 않는다
     private readonly List<Behaviour> wasOn = new List<Behaviour>();   // 이어 할 때 도로 켤 것
     private InputAction escAction;
+    private int frozen;   // 시간을 멈춘 것의 수. 스킬 수첩을 연 채로 게임을 끄려고 하면 둘이 된다
     private IEscWindow[] windows;   // 마을이 꺼져 있어도 찾아 둔다
 
     public bool IsPaused { get; private set; }
     public bool IsAsking { get; private set; }   // 영업 중에 나가려고 해서, 정말 나갈지 묻고 있다
+
+    public bool HasOpenWindow => windows.Any(window => window.IsOpen);   // Esc로 닫을 창이 열려 있다
 
     public event Action Changed;
 
@@ -42,7 +45,7 @@ public class ShopPause : MonoBehaviour
     {
         Application.wantsToQuit -= OnWantsToQuit;
         escAction.Dispose();
-        if (IsPaused)
+        if (frozen > 0)
             Time.timeScale = 1f;
     }
 
@@ -61,6 +64,15 @@ public class ShopPause : MonoBehaviour
     private void Pause()
     {
         IsPaused = true;
+        Freeze();
+        Changed?.Invoke();
+    }
+
+    // 가게의 시간과 키를 멈춘다. 멈춘 화면(ShopPauseView)은 나오지 않는다. 부른 쪽이 Unfreeze로 되돌린다
+    public void Freeze()
+    {
+        if (frozen++ > 0)
+            return;
         Time.timeScale = 0f;
         foreach (Behaviour part in stopped)
         {
@@ -69,7 +81,16 @@ public class ShopPause : MonoBehaviour
             part.enabled = false;
             wasOn.Add(part);
         }
-        Changed?.Invoke();
+    }
+
+    public void Unfreeze()
+    {
+        if (--frozen > 0)
+            return;
+        Time.timeScale = 1f;
+        foreach (Behaviour part in wasOn)
+            part.enabled = true;
+        wasOn.Clear();
     }
 
     public void Resume()
@@ -77,10 +98,7 @@ public class ShopPause : MonoBehaviour
         if (!IsPaused)
             return;
         IsPaused = IsAsking = false;
-        Time.timeScale = 1f;
-        foreach (Behaviour part in wasOn)
-            part.enabled = true;
-        wasOn.Clear();
+        Unfreeze();
         Changed?.Invoke();
     }
 
