@@ -76,6 +76,7 @@ public class LunchRun : MonoBehaviour
         line.SandwichCompleted += OnSandwichCompleted;
         typingInput.enabled = true;
         controller.AmountText = item => Stock.SlicesOf(item).ToString();
+        controller.PraisesStreak = false;   // 가게에서는 Great까지만
         controller.HandsOff = true;   // 문을 열기 전에는 만들 것이 없다
         if (!music.HasPick)   // 고른 곡이 있으면 그 곡으로 (사용자, 2026-12-30)
             music.StartWith(startTrack);

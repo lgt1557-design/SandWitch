@@ -65,6 +65,9 @@ public class MakingController : MonoBehaviour
 
     // 손을 뗀다: 주문서와 조리대는 그대로 보이고, 키·Backspace·Enter만 받지 않는다. 플레이테스트의 안내가 떠 있는 동안 쓴다.
     public bool HandsOff { get; set; }
+
+    // 끄면 Great가 아무리 이어져도 Great까지만 준다. 가게에는 콤보가 없어서 Perfect와 Marvelous도 없다 (사용자, 2026-12-31)
+    public bool PraisesStreak { get; set; } = true;
     // 켜 두면 첫 재료를 누르기 전의 Enter를 듣지 않는다. 손을 올리며 한 번 더 친 Enter로 빈 샌드위치가 나가지 않게 (끝없는 배고픔의 라운드 시작)
     public bool WaitsForFirstKey { get; set; }
 
@@ -334,7 +337,7 @@ public class MakingController : MonoBehaviour
         justBlocked = false;
         Sandwich done = station.Submit(PlayerName, Time.time, out ZoneWork work);
         Combo.Record(work.Verdict);
-        LastGrade = TypingVerdictRule.GradeOf(work.Verdict, Combo.Combo, line.Rules.PerfectStreak, line.Rules.MarvelousStreak);
+        LastGrade = TypingVerdictRule.GradeOf(work.Verdict, PraisesStreak ? Combo.Combo : 0, line.Rules.PerfectStreak, line.Rules.MarvelousStreak);
         ZoneSubmitted?.Invoke(work);   // 완성(SendOn) 전에 알린다. 플레이테스트가 마지막 구역 점수를 먼저 더해야 한다
         line.SendOn(CurrentZone, done);
         currentGrid.Confirm();
