@@ -13117,6 +13117,20 @@ MonoBehaviour:
   run: {fileID: 1868614933}
   rules: {fileID: 11400000, guid: 8009fb83c22ae7841a1f48e8a30d5722, type: 2}
   body: {fileID: 611603240}
+  colors:
+    looks:
+    - materials:
+      - {fileID: 2100000, guid: 8e4c0984cf9f3c14989758ffb4878a1d, type: 2}
+      - {fileID: 2100000, guid: 9c6334b1f8c22ce438e2f904f5fe8107, type: 2}
+    - materials:
+      - {fileID: 2100000, guid: dccf8f48fb01a5440a4f2c58e78e4ed3, type: 2}
+      - {fileID: 2100000, guid: 4f798f6febc66f04485277fed2ece5e6, type: 2}
+    - materials:
+      - {fileID: 2100000, guid: e103e08670aa6c74d9062d5e03b6909b, type: 2}
+      - {fileID: 2100000, guid: fb902f5ccda4c104f96dfd4293e5cfe4, type: 2}
+    - materials:
+      - {fileID: 2100000, guid: 4d2e6eea6e4233140967f205e32a4ced, type: 2}
+      - {fileID: 2100000, guid: f43a611f48119e747a422bc780cc1abe, type: 2}
 --- !u!1 &922628056
 GameObject:
   m_ObjectHideFlags: 0
@@ -20756,6 +20770,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 4e98f595e939292479aa923a84e2b108, type: 3}
   cookFaces:
   - {fileID: 21300000, guid: 51b36ef94b93e693a0da97b337456be3, type: 3}
+  - {fileID: 21300000, guid: 6a1f48c0d819520fadf51cfdd7d18448, type: 3}
+  - {fileID: 21300000, guid: 093671a5934f51159ab13694baac60ec, type: 3}
+  - {fileID: 21300000, guid: 4e7ce65c4abf5c30bd998e9f6f9c35f3, type: 3}
   position: {x: 0, y: -40}
   shadeColor: {r: 0.12, g: 0.07, b: 0.03, a: 0.45}
   lineColor: {r: 0.13, g: 0.075, b: 0.043, a: 1}
@@ -22443,6 +22460,20 @@ MonoBehaviour:
   seats: {fileID: 995680609}
   rules: {fileID: 11400000, guid: 8009fb83c22ae7841a1f48e8a30d5722, type: 2}
   body: {fileID: 399956784}
+  colors:
+    looks:
+    - materials:
+      - {fileID: 2100000, guid: 2381c840d4bfcf34d91046b94b00dece, type: 2}
+      - {fileID: 2100000, guid: 8a8e02a4018152f4ab56fc8cdb2be552, type: 2}
+    - materials:
+      - {fileID: 2100000, guid: b018405cb9536964f89d228f70d11df0, type: 2}
+      - {fileID: 2100000, guid: bfec2eef022b87d499a459a6df11baee, type: 2}
+    - materials:
+      - {fileID: 2100000, guid: 9cf3f5f7a4d8e3e4daf08af5c47b8f7b, type: 2}
+      - {fileID: 2100000, guid: b364ab52afe974b4396f19b203d36501, type: 2}
+    - materials:
+      - {fileID: 2100000, guid: 469b200b92f449b428f22e3c70f2e104, type: 2}
+      - {fileID: 2100000, guid: bf1d88cfa6a373d4cb2154c2596232f9, type: 2}
   strideSpeed: 1.1
   turnSpeed: 600
   holdOffset: {x: 0, y: 0.8, z: 0.5}
@@ -25820,6 +25851,20 @@ MonoBehaviour:
   seats: {fileID: 995680609}
   rules: {fileID: 11400000, guid: 8009fb83c22ae7841a1f48e8a30d5722, type: 2}
   body: {fileID: 780231562}
+  colors:
+    looks:
+    - materials:
+      - {fileID: 2100000, guid: 2381c840d4bfcf34d91046b94b00dece, type: 2}
+      - {fileID: 2100000, guid: 8a8e02a4018152f4ab56fc8cdb2be552, type: 2}
+    - materials:
+      - {fileID: 2100000, guid: b018405cb9536964f89d228f70d11df0, type: 2}
+      - {fileID: 2100000, guid: bfec2eef022b87d499a459a6df11baee, type: 2}
+    - materials:
+      - {fileID: 2100000, guid: 9cf3f5f7a4d8e3e4daf08af5c47b8f7b, type: 2}
+      - {fileID: 2100000, guid: b364ab52afe974b4396f19b203d36501, type: 2}
+    - materials:
+      - {fileID: 2100000, guid: 469b200b92f449b428f22e3c70f2e104, type: 2}
+      - {fileID: 2100000, guid: bf1d88cfa6a373d4cb2154c2596232f9, type: 2}
   strideSpeed: 1.1
   turnSpeed: 600
   holdOffset: {x: 0, y: 0.8, z: 0.5}
@@ -26385,6 +26430,20 @@ MonoBehaviour:
   run: {fileID: 1868614933}
   rules: {fileID: 11400000, guid: 8009fb83c22ae7841a1f48e8a30d5722, type: 2}
   body: {fileID: 65891965}
+  colors:
+    looks:
+    - materials:
+      - {fileID: 2100000, guid: 8e4c0984cf9f3c14989758ffb4878a1d, type: 2}
+      - {fileID: 2100000, guid: 9c6334b1f8c22ce438e2f904f5fe8107, type: 2}
+    - materials:
+      - {fileID: 2100000, guid: dccf8f48fb01a5440a4f2c58e78e4ed3, type: 2}
+      - {fileID: 2100000, guid: 4f798f6febc66f04485277fed2ece5e6, type: 2}
+    - materials:
+      - {fileID: 2100000, guid: e103e08670aa6c74d9062d5e03b6909b, type: 2}
+      - {fileID: 2100000, guid: fb902f5ccda4c104f96dfd4293e5cfe4, type: 2}
+    - materials:
+      - {fileID: 2100000, guid: 4d2e6eea6e4233140967f205e32a4ced, type: 2}
+      - {fileID: 2100000, guid: f43a611f48119e747a422bc780cc1abe, type: 2}
 --- !u!1 &1957986501
 GameObject:
   m_ObjectHideFlags: 0
