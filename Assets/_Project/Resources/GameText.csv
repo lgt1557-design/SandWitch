@@ -519,6 +519,12 @@ shop.item.widen_1.name,가게 넓히기,Bigger shop
 shop.item.widen_1.text,탁자 둘과 직원 두 명 자리. 팁도 늘어요,2 tables + 2 staff. Better tips
 shop.item.widen_2.name,가게 더 넓히기,Even bigger shop
 shop.item.widen_2.text,탁자 하나와 직원 두 명 자리. 팁도 늘어요,1 table + 2 staff. Better tips
+shop.item.cloth.name,탁자 천,Tablecloths
+shop.item.cloth.text,탁자마다 천을 깔아요. 팁이 늘어요,A cloth on every table. Better tips
+shop.item.cloth_flower.name,꽃무늬 천,Flowery cloths
+shop.item.cloth_flower.text,꽃무늬 천으로 바꿔요. 팁이 더 늘어요,Flowery cloths. Even better tips
+shop.item.gold_sandwich.name,황금 샌드위치,Golden sandwich
+shop.item.gold_sandwich.text,우리 가게의 자랑이에요,The pride of the shop
 shop.item.tip_jar.name,팁 항아리,Tip jar
 shop.item.tip_jar.text,빨리 준 팁이 훨씬 많아져요,Much bigger tips for speed
 town.talk_hint,<b>E</b>를 눌러 {0}에게 말 걸기,Press <b>E</b> to talk to {0}
