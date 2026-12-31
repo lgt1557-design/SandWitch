@@ -10,6 +10,8 @@ public class SandwichesView : MonoBehaviour
     [SerializeField] private StaffServer[] servers = new StaffServer[0];
     [SerializeField] private GuestSeats seats;
     [SerializeField] private GameObject prefab;   // TODO(임시): 메뉴와 상관없이 같은 모양
+    [Tooltip("물과 빵을 받는 손님의 것. 비어 있으면 샌드위치와 같은 모양")]
+    [SerializeField] private GameObject waterBread;
     [Tooltip("조리대 위의 첫 자리와, 다음 샌드위치가 놓이는 간격")]
     [SerializeField] private Transform counterTop;
     [SerializeField] private Vector3 counterStep = new Vector3(0.45f, 0f, 0f);   // TODO(임시)
@@ -22,6 +24,8 @@ public class SandwichesView : MonoBehaviour
     [SerializeField, Min(1f)] private float follow = 18f;                        // TODO(임시)
     [Tooltip("다 먹기 직전에 남는 길이의 비율")]
     [SerializeField, Range(0f, 1f)] private float leftover = 0.25f;              // TODO(임시)
+
+    private const string EatenPart = "Bread";   // 모형 안에 이 이름이 있으면 먹는 동안 그것만 줄어든다(물컵은 그대로)
 
     private readonly Dictionary<LunchGuest, Transform> models = new Dictionary<LunchGuest, Transform>();
 
@@ -56,16 +60,21 @@ public class SandwichesView : MonoBehaviour
 
     private void Place(LunchGuest guest, Vector3 position, Quaternion rotation, float length)
     {
-        Vector3 scale = Vector3.Scale(prefab.transform.localScale, new Vector3(length, 1f, 1f));
+        GameObject shape = guest.IsBread && waterBread != null ? waterBread : prefab;
+        Vector3 shorter = new Vector3(length, 1f, 1f);
         if (!models.TryGetValue(guest, out Transform model))
         {
-            model = Instantiate(prefab, position, rotation, transform).transform;
+            model = Instantiate(shape, position, rotation, transform).transform;
             model.localScale = Vector3.zero;   // 작게 생겨나 커진다
             models.Add(guest, model);
         }
         float step = 1f - Mathf.Exp(-follow * Time.deltaTime);
         model.position = Vector3.Lerp(model.position, position, step);
         model.rotation = Quaternion.Slerp(model.rotation, rotation, step);
+        Transform eaten = model.Find(EatenPart);
+        if (eaten != null)
+            eaten.localScale = Vector3.Lerp(eaten.localScale, shorter, step);
+        Vector3 scale = eaten != null ? shape.transform.localScale : Vector3.Scale(shape.transform.localScale, shorter);
         model.localScale = Vector3.Lerp(model.localScale, scale, step);
     }
 
