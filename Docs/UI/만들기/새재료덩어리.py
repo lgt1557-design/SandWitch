@@ -94,20 +94,20 @@ if JOB_ == '시안':
 <p>이미 게임에 있는 덩어리 21개와 같은 크기, 색칠, 먹선으로 만들었습니다. 모두 Blender로 그린 그림이라 Unity 화면과는 조금 다를 수 있습니다.</p>
 <h2>지금 있는 것과 나란히</h2><p>게임 카메라 각도입니다. 바 위의 햄, 참치, 토마토, 양상추는 이미 게임에 있는 것입니다.</p><img class="w" src="{uri(D+"/나란히.jpg")}" alt="지금 있는 덩어리 넷과 후보 열">
 <h2>가까이</h2><img class="w" src="{uri(D+"/후보.jpg")}" alt="재료마다 지금, A, B">
-<h2>재료마다 고르기</h2><p>왼쪽은 손질대를 가까이 본 것, 오른쪽은 1920×1080 화면에서 보이는 실제 크기입니다. 4분의 1쯤(야채는 40%) 썬 모습입니다. 버섯과 루꼴라의 접시는 비워 두었습니다.</p>{H}
+<h2>재료마다 고르기</h2><p>왼쪽은 손질대를 가까이 본 것, 오른쪽은 1920×1080 화면에서 보이는 실제 크기입니다. 4분의 1쯤(야채는 40%) 썬 모습입니다.</p>{H}
 <h2>써는 동안</h2><p>게임은 덩어리의 길이만 줄입니다. 그 계산 그대로 그렸습니다.</p><img class="w" src="{uri(D+"/줄기.jpg")}" alt="처음, 40%, 70% 썬 뒤">
 <h2>BBQ</h2><p>덩어리가 필요 없습니다. 소스라서 썰지 않고 병으로 따라 담으며, 이때 게임은 덩어리를 그리지 않고 병과 그릇에 BBQ의 색만 입힙니다.</p></main></html>'''
     open(os.path.join(ROOT, 'Docs/UI/새재료덩어리_시안.html'), 'w', encoding='utf-8', newline='\n').write(page); print('RESULT 끝 시안', len(page)//1024, 'KB'); sys.exit()
 VIEW = os.path.join(PREP, 'props_view.py'); T = open(VIEW, encoding='utf-8').read(); CUT = T.index("if JOB[0] == '그릇'"); TAILS = T.index('for f in os.listdir(OUTD)')
 sys.argv = ['x', '--', ARGS[0], JOB_ if not JOB_.startswith('주방') else '주방:B:B:C:'+JOB_[3:]]; G = {'__file__': VIEW, '__name__': 'view'}; exec(compile(T[:CUT], '손질 보기', 'exec'), G)      # 이름이 겹치지 않게 따로 돌린다
 JOB, OUTD, NOW, AT, TURN, U, ground, crop, text, chunk, near, shot, game, person, dish = [G[n] for n in 'JOB OUTD NOW AT TURN U ground crop text chunk near shot game person dish'.split()]; slices_ = G['slices']
-def slices(food, M, n=5, far=.05, up=.03):      # 바다 재료의 썬 조각은 Food_Sea.fbx에 있다. 버섯과 루꼴라는 접시를 비워 둔다
+def slices(food, M, n=5, far=.05, up=.03):      # 새 재료의 썬 조각은 Food_Sea.fbx와 Food_Fresh.fbx에 있다
     if food[-2:] not in ('_A', '_B'): return slices_(food, M, n, far, up)
-    if food[:-2] not in ('Shrimp', 'Crab', 'SmokedSalmon'): return
+    pack = 'Food_Fresh' if food[:-2] in ('Mushroom', 'Arugula') else 'Food_Sea'
     S, tex = G['SLICE'], G['tex']; old = dict(S); S.clear()
-    for o in G['bring_in']('Food/Food_Sea/Food_Sea.fbx'):
+    for o in G['bring_in'](f'Food/{pack}/{pack}.fbx'):
         if o.type == 'MESH': o.data.transform(o.matrix_world); o.matrix_world = Matrix(); S[o.name.split('.')[0]+food[-2:]] = o; o.hide_render = True
-    G['tex'] = lambda p: tex(p.replace('Food_Basic', 'Food_Sea')); slices_(food, M, n, far, up); G['tex'] = tex; S.clear(); S.update(old)
+    G['tex'] = lambda p: tex(p.replace('Food_Basic', pack)); slices_(food, M, n, far, up); G['tex'] = tex; S.clear(); S.update(old)
 G['slices'] = slices
 if JOB[0] == '후보':      # 칸: 재료, 줄: 지금(둥근 덩어리), A, B. 왼쪽 셋은 이미 게임에 있는 덩어리
     ground(); OLD = ('Ham', 'Tuna', 'Tomato'); X = 1.42; crop(1920, 1180)
