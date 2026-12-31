@@ -15,10 +15,10 @@ def baguette(M, parts, line):      # parts: 조각의 이름과 놓는 자리. �
 for o in bring_in('Food/SandwichTray/Prop_SandwichTray.fbx'):
     if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(toonmat('샌드위치 쟁반', tex('Food/SandwichTray/T_Food_SandwichTray_Color.png'), 0)); outline(o, .008); o.matrix_world = AT(.62, 0, H) @ o.matrix_world
 baguette(AT(.62, 0, H+.022, 1.12), {'BreadBottom': (0, 0, 0), 'BreadTop': (0, 0, .075), 'Lettuce': (0, 0, .055)}, .006)
-SMALL, SPOT, CLOSED = .58, (.115, 0, .022), .05      # WaterBreadSetup의 값과 같다(Unity의 x는 여기의 -x)
+SMALL, SPOT, CLOSED = .58, (-.115, 0, .022), .05      # WaterBreadSetup의 값과 같다(Unity의 x는 여기의 -x)
 for x in (-.2, -.9):
     for o in bring_in('Food/WaterBread/Prop_WaterBread.fbx'):
-        if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(toonmat('쟁반'+str(x), tex('Food/WaterBread/T_Food_WaterBread_Color.png'), 0)); outline(o, .008); o.matrix_world = AT(x, 0, H) @ o.matrix_world
+        if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(toonmat('쟁반'+str(x), tex('Food/WaterBread/T_Food_WaterBread_Color.png'), 0)); outline(o, .008); o.matrix_world = AT(x, 0, H) @ Matrix.Rotation(math.pi, 4, 'Z') @ o.matrix_world
     baguette(AT(x+SPOT[0], SPOT[1], H+SPOT[2], SMALL), {'BreadBottom': (0, 0, 0), 'BreadTop': (0, 0, CLOSED)}, .011)
 person('Witch', 1.3, 1.0, 0)
 crop(1400, 800); near(0, 0, H, 1.3); shot(f'{OUTD}/가까이.png'); crop(1600, 900); near(0, 0, .8, 5); shot(f'{OUTD}/멀리.png')
