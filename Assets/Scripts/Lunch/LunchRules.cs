@@ -41,7 +41,15 @@ public class LunchRules : ScriptableObject
     [Tooltip("손님이 떠난 바로 뒤, 치던 손이 다음 주문에 없는 키를 눌러도 흘려보내는 시간(초)")]
     [SerializeField, Min(0f)] private float forgiveSeconds = 0.6f; // TODO(임시)
     [Header("포장 손님 (자리에 앉지 않고 바 앞에서 받아 간다. 팁이 없다)")]
-    [Tooltip("만들 주문이 이만큼(초) 없었으면 한 명 온다. 조리대에 서 있을 때만. 0이면 오지 않는다")]
+    [Tooltip("한 명씩 오는 간격(초). 줄이 꽉 찼으면 그냥 지나간다")]
+    [SerializeField, Min(0.1f)] private float takeoutSeconds = 12f;       // TODO(임시)
+    [Tooltip("붐비는 시간의 간격(초)")]
+    [SerializeField, Min(0.1f)] private float busyTakeoutSeconds = 6f;    // TODO(임시)
+    [Tooltip("조리 직원이 없는 날에는 혼자 다 만들므로 두 간격이 이 배로 길어진다")]
+    [SerializeField, Min(1f)] private float aloneTakeoutRate = 2f;        // TODO(임시)
+    [Tooltip("붐비는 시간: 언제부터(x) 언제까지(y). 0시부터 지난 분이다 (11:30 = 690)")]
+    [SerializeField] private Vector2Int[] busyTimes = { new Vector2Int(690, 810), new Vector2Int(1050, 1170) };   // TODO(임시): 점심 11:30~13:30, 저녁 17:30~19:30
+    [Tooltip("만들 주문이 이만큼(초) 없었으면 간격을 기다리지 않고 바로 온다. 조리대에 서 있을 때만. 직원이 일하는 날의 값은 ShopStaffRules에 있다. 0이면 포장 손님이 아예 오지 않는다")]
     [SerializeField, Min(0f)] private float takeoutAfter = 5f;       // TODO(임시)
     [Tooltip("앉는 손님에 비해 내는 값과 쌓이는 평판")]
     [SerializeField, Range(0f, 1f)] private float takeoutRate = 0.5f;   // 값의 절반은 사용자가 정함(2026-12-30)
@@ -88,6 +96,8 @@ public class LunchRules : ScriptableObject
     public float PatienceSeconds => patienceSeconds;
     public float EatSeconds => eatSeconds;
     public float UrgentPatience => urgentPatience;
+    public bool IsBusyAt(int minute) => busyTimes.Any(time => minute >= time.x && minute < time.y);
+    public float TakeoutSeconds(bool isBusy, bool hasCook) => (isBusy ? busyTakeoutSeconds : takeoutSeconds) * (hasCook ? 1f : aloneTakeoutRate);
     public float TakeoutAfter => takeoutAfter;
     public float TakeoutRate => takeoutRate;
     public float PickUpSeconds => pickUpSeconds;

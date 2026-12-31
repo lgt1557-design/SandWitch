@@ -21,12 +21,15 @@ public class GuestSeats : MonoBehaviour
     [SerializeField] private Seat[] seats = Array.Empty<Seat>();
     [Tooltip("테이블마다 일행이 마주 앉는 문 쪽의 자리. 위와 같은 차례. 비어 있으면 손님은 늘 혼자 온다 (메뉴 Sandwich > 손님 일행과 줄을 씬에 넣기)")]
     [SerializeField] private Seat[] across = Array.Empty<Seat>();
-    [Tooltip("포장 손님이 서는 자리(sit)와 받아 가는 바 위(dish). 앉지 않는다")]
+    [Tooltip("포장 손님이 줄의 맨 앞에서 서는 자리(sit)와 받아 가는 바 위(dish). 앉지 않는다")]
     [SerializeField] private Seat takeout = new Seat();
+    [Tooltip("그 뒤에 서는 자리들. 앞에서부터. 비어 있으면 한 명만 선다 (메뉴 Sandwich > 손님 일행과 줄을 씬에 넣기)")]
+    [SerializeField] private Seat[] takeoutBehind = Array.Empty<Seat>();
 
     public int Count { get; private set; }   // 오늘 쓰는 테이블의 수. 앞에서부터 쓴다
     public bool HasPairs => across.Length >= seats.Length && across.Length > 0;   // 마주 앉을 자리가 있다
-    public Seat Of(LunchGuest guest) => guest.IsTakeout ? takeout : guest.IsAcross ? across[guest.Table] : seats[guest.Table];
+    public int LineLength => 1 + takeoutBehind.Length;   // 바 앞에 서는 포장 손님의 수
+    public Seat Of(LunchGuest guest) => guest.IsTakeout ? guest.LinePlace == 0 ? takeout : takeoutBehind[guest.LinePlace - 1] : guest.IsAcross ? across[guest.Table] : seats[guest.Table];
 
     public Seat At(int table) => seats[table];   // 그 테이블의 바 쪽 자리
 
