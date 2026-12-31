@@ -302,7 +302,7 @@ public static class VillageSetup
     }
 
     // 발밑 자국은 가게의 것과 같은 그림과 색. 몸과 함께 움직이고 함께 사라진다
-    private static void AddShadow(Transform body, FootShadowsView shadows)
+    internal static void AddShadow(Transform body, FootShadowsView shadows)
     {
         using var look = new SerializedObject(shadows);
         float size = look.FindProperty("size").vector2Value.y;
