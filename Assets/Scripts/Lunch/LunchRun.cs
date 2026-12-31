@@ -48,6 +48,7 @@ public class LunchRun : MonoBehaviour
     public float UrgentPatience => rules.UrgentPatience;
 
     public event Action<LunchGuest, int> Paid;   // 샌드위치를 받은 손님이 낸 돈 (팁까지)
+    public event Action MineLeaving;             // 내가 만들던 손님이 지쳐 떠난다. 주문서와 재료를 치우기 바로 전
     public event Action Closed;                  // 문을 닫고 마지막 손님까지 먹고 나갔다
 
     private void ResetDay()
@@ -235,6 +236,7 @@ public class LunchRun : MonoBehaviour
     {
         if (guest == Guests.Mine)
         {
+            MineLeaving?.Invoke();
             ClearCounter();
             controller.WaitsForFirstKey = true;   // 떠난 손님의 것을 확정하려던 Enter로 빈 샌드위치가 나가지 않게
             forgiveUntil = Time.time + rules.ForgiveSeconds;

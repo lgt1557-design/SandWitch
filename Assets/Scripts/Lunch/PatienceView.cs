@@ -21,6 +21,8 @@ public class PatienceView : MonoBehaviour
     [SerializeField, Min(0f)] private float beat = 0.18f;                     // TODO(임시)
     [SerializeField, Min(0f)] private float beatsPerSecond = 2.5f;            // TODO(임시)
 
+    public const string FacePath = "Patience/Face";   // 종이에서 얼굴까지. 베낀 종이에서 찾을 때 쓴다
+
     private Image fill;
     private Image face;
 

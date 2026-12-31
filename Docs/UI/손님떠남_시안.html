@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>손님이 떠날 때 시안</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#f3e6c8;color:#3d2814;font-family:"Jua","Malgun Gothic",sans-serif}
+h1{font-size:24px;margin:0 0 6px}p{margin:0 0 16px;line-height:1.5}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{background:#fff8e6;border:3px solid #3d2814;padding:14px}.card h2{font-size:19px;margin:0 0 6px}.card p{font-size:14px;margin:10px 0 0}
+.stage{position:relative;height:350px;overflow:hidden;background:#c4935a;border:3px solid #3d2814}
+.slip{position:absolute;left:50%;top:14px;width:172px;height:168px;margin-left:-86px;background:#fbf0d4;border:2px solid #3d2814;padding:10px;font-size:14px}
+.slip b{font-size:17px;display:block;border-bottom:2px solid #3d2814;margin-bottom:8px;padding-bottom:4px}
+.slip i{display:inline-block;width:20px;height:20px;border-radius:6px;margin:3px 3px 0 0;background:var(--c)}
+.bar{position:absolute;left:10px;right:10px;bottom:12px;height:12px;background:#8c7859;border:2px solid #3d2814}.bar s{display:block;height:100%;background:#6bad4d}
+.stamp{position:absolute;left:4px;right:4px;top:56px;text-align:center;border:4px solid #c8281a;color:#c8281a;font-size:21px;padding:5px 0;background:#fbf0d4dd;transform:rotate(-10deg);opacity:0}
+.guest{position:absolute;left:26px;top:118px;width:46px;height:62px;text-align:center}.guest u{display:block;width:44px;height:44px;border-radius:50%;background:#f3c9a4;border:3px solid #3d2814}.guest em{display:block;width:34px;height:20px;margin:-3px auto 0;background:#4f7fae;border:3px solid #3d2814}
+.say{position:absolute;left:8px;top:68px;background:#fff;border:3px solid #3d2814;padding:5px 9px;font-size:16px;opacity:0;white-space:nowrap}
+.lost{position:absolute;left:10px;top:190px;color:#c8281a;font-size:19px;text-shadow:0 0 3px #fff,0 0 3px #fff;opacity:0}
+.bread{position:absolute;left:50%;bottom:26px;width:180px;height:36px;margin-left:-90px;border-radius:50%;background:#f6e3b0;border:3px solid #a8642c}
+.food{position:absolute;bottom:48px;width:38px;height:18px;border-radius:8px;border:2px solid #3d2814;background:var(--c)}
+.note{position:absolute;left:12px;right:12px;top:200px;background:#c8281a;color:#fff;text-align:center;font-size:18px;padding:9px;opacity:0}
+.edge{position:absolute;inset:0;box-shadow:inset 0 0 40px 14px #d6291a;opacity:0}
+button{font:inherit;font-size:16px;padding:8px 18px;background:#c8482f;color:#fff;border:3px solid #3d2814;cursor:pointer;margin-bottom:16px}
+</style></head><body>
+<h1>만들던 손님이 화나서 떠날 때</h1>
+<p>3초쯤 만들다가 손님이 떠나는 모습을 되풀이합니다. 어느 안이든 다음 주문서는 바로 걸리고, 키 입력은 막지 않습니다.</p>
+<button id="again">처음부터 다시 보기</button>
+<div class="row" id="row"></div>
+<script>
+const info=[
+['지금','아무 알림 없이 주문서와 재료가 바로 바뀝니다.'],
+['A. 주문서에 도장','보고 있던 주문서에 빨간 "떠났어요" 도장이 쾅 찍히고, 그 종이가 왼쪽으로 떨어집니다. 빵 위의 재료도 아래로 쏟아집니다.'],
+['B. 손님이 화를 냄','손님이 "흥!" 하며 일어나고, 놓친 돈이 떠오릅니다. 주문서는 지금처럼 바로 바뀝니다.'],
+['A + B (추천)','주문서의 도장과 손님의 "흥!"을 함께 보여 줍니다. 내가 만들지 않던 손님이 떠날 때는 "흥!"만 나옵니다.'],
+['C. 알림 띠','화면 가운데에 빨간 띠와 붉은 가장자리가 잠깐 나옵니다. 가장 눈에 띄지만 가게를 가립니다.']];
+const slip=(n,c)=>`<b>${n}</b>${c.map(x=>`<i style="--c:${x}"></i>`).join('')}<div class="bar"><s></s></div>`;
+document.getElementById('row').innerHTML=info.map(([t,d])=>`<div class="card"><h2>${t}</h2><div class="stage"><div class="guest"><u></u><em></em></div><div class="slip new">${slip('참치 샌드위치',['#d9b48c','#d9b48c','#f0a030'])}</div><div class="slip old">${slip('햄 샌드위치',['#ef8fa0','#ef8fa0','#f2c84b'])}<div class="stamp">떠났어요</div></div><div class="bread"></div>${[-48,-19,10].map((x,i)=>`<div class="food" style="left:calc(50% + ${x}px);--c:${['#ef8fa0','#ef8fa0','#f2c84b'][i]}"></div>`).join('')}<div class="say">흥!</div><div class="lost">놓친 돈 3실버</div><div class="edge"></div><div class="note">손님이 화나서 떠났어요!</div></div><p>${d}</p></div>`).join('');
+const A=[1,3],B=[2,3],LEN=6000,L=3000;let all=[];
+function play(){all.forEach(a=>a.cancel());all=[];document.querySelectorAll('.stage').forEach((s,n)=>{
+const q=c=>s.querySelector(c),go=(e,k,delay,dur,o={})=>{const a=e.animate(k,{delay,duration:dur,fill:'both',easing:'ease-out',...o});all.push(a)};
+const isA=A.includes(n),isB=B.includes(n);
+go(q('.old s'),[{width:'60%',background:'#6bad4d'},{width:'25%',background:'#d6291a',offset:.6},{width:'0%',background:'#d6291a'}],0,L,{easing:'linear'});
+if(isA){go(q('.stamp'),[{opacity:0,transform:'rotate(-10deg) scale(2.4)'},{opacity:1,transform:'rotate(-10deg) scale(1)'}],L,130,{easing:'ease-in'});
+go(q('.old'),[{transform:'none',opacity:1},{transform:'translate(-8px,6px) rotate(-3deg)',opacity:1,offset:.45},{transform:'translate(-190px,240px) rotate(-38deg)',opacity:0}],L+100,900,{easing:'ease-in'});
+s.querySelectorAll('.food').forEach((f,i)=>go(f,[{transform:'none',opacity:1},{transform:`translate(${(i-1)*40}px,-26px) rotate(${(i-1)*40}deg)`,opacity:1,offset:.35},{transform:`translate(${(i-1)*80}px,110px) rotate(${(i-1)*150}deg)`,opacity:0}],L,600));}
+else{go(q('.old'),[{opacity:1},{opacity:0}],L,1);s.querySelectorAll('.food').forEach(f=>go(f,[{opacity:1},{opacity:0}],L,1));}
+if(isB){go(q('.say'),[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.25)',offset:.15},{opacity:1,transform:'scale(1)',offset:.25},{opacity:1,transform:'scale(1)',offset:.8},{opacity:0,transform:'scale(1)'}],L,1500);
+go(q('.lost'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.75},{opacity:0,transform:'translateY(-22px)'}],L+150,1700);
+go(q('.guest'),[{transform:'none'},{transform:'translateY(-14px)',offset:.08},{transform:'none',offset:.16},{transform:'none',offset:.5},{transform:'translateX(-100px)'}],L,2400);}
+else go(q('.guest'),[{transform:'none'},{transform:'none',offset:.2},{transform:'translateX(-100px)'}],L,2400);
+if(n==4){go(q('.note'),[{opacity:0,transform:'scaleY(.2)'},{opacity:1,transform:'none',offset:.12},{opacity:1,offset:.8},{opacity:0}],L,1600);go(q('.edge'),[{opacity:0},{opacity:.9,offset:.15},{opacity:0}],L,1200);}
+});}
+play();setInterval(play,LEN);document.getElementById('again').onclick=play;
+</script></body></html>

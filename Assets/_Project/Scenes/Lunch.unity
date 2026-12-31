@@ -5676,6 +5676,7 @@ GameObject:
   m_Component:
   - component: {fileID: 281218406}
   - component: {fileID: 281218407}
+  - component: {fileID: 281218408}
   m_Layer: 0
   m_Name: PatienceView
   m_TagString: Untagged
@@ -5726,6 +5727,34 @@ MonoBehaviour:
   urgentColor: {r: 0.84, g: 0.16, b: 0.1, a: 1}
   beat: 0.18
   beatsPerSecond: 2.5
+--- !u!114 &281218408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 281218405}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77c34b0f098b92949b34606af13f6177, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AngryLeaveView
+  run: {fileID: 1868614933}
+  ticket: {fileID: 1536196257}
+  feel: {fileID: 1536196258}
+  angry: {fileID: 21300000, guid: 6646cfe44f21460479d5b6cb38c15c6a, type: 3}
+  vein: {fileID: 21300000, guid: 42e52293def94794bb9a0173f25a7cf1, type: 3}
+  puff: {fileID: 21300000, guid: 03b285a7998af8248abc3aad923aad42, type: 3}
+  faceSize: 224
+  middleOffset: {x: 0, y: 10}
+  hotColor: {r: 1, g: 0.62, b: 0.58, a: 1}
+  shakeAngle: 3
+  shakeWidth: 13
+  jumpSeconds: 0.21
+  fumeSeconds: 0.64
+  fadeSeconds: 0.2
+  sound: {fileID: 8300000, guid: dc474d60d24dbac48b514236914808a9, type: 3}
+  volume: 0.8
 --- !u!1001 &286478204
 PrefabInstance:
   m_ObjectHideFlags: 0

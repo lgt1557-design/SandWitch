@@ -235,6 +235,9 @@ public class TicketFeel : MonoBehaviour
         light.DOFade(0f, BurstSeconds).SetUpdate(true).SetLink(light.gameObject).OnComplete(() => Destroy(light.gameObject));
     }
 
+    // 떠난 손님의 주문서처럼, 다음 것으로 바뀐 뒤에도 움직일 주문서
+    public RectTransform CopyPaper() => Copy(ticket.Paper);
+
     // 지금 보이는 모습 그대로 베낀다.
     private RectTransform Copy(RectTransform original)
     {
