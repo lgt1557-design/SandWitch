@@ -5,7 +5,7 @@ using UnityEngine.Serialization;
 // 직원이 하는 일. 저장 파일에 숫자로 적히므로 차례를 바꾸지 않는다.
 public enum ShopJob { Server, Cook }
 
-// 가게에서 일하는 직원이나 지원자 한 사람. 저장되는 값만 가진다. 이름, 색, 점수는 만든 뒤에 바뀌지 않는다. 점수와 특성이 무엇을 바꾸는지는 ShopStaffRules에 있다. (Docs/직원_계획.md)
+// 가게에서 일하는 직원이나 지원자 한 사람. 저장되는 값만 가진다. 이름, 색, 점수는 만든 뒤에 바뀌지 않는다. 숙련도만 일하면서 오른다. 점수, 특성, 숙련도가 무엇을 바꾸는지는 ShopStaffRules에 있다. (Docs/직원_계획.md)
 // 칸 이름이 그대로 저장 파일에 들어가므로 이름을 바꾸면 하던 저장을 못 읽는다.
 [Serializable]
 public class ShopWorker
@@ -24,6 +24,8 @@ public class ShopWorker
     [Tooltip("긍정과 부정 특성. 서로 다른 종류다")]
     [SerializeField] private ShopTrait good = ShopTrait.None;
     [SerializeField] private ShopTrait bad = ShopTrait.None;
+    [Tooltip("자기 일을 한 만큼 쌓인 경험. 이것으로 숙련도의 단계를 정한다")]
+    [SerializeField, Min(0f)] private float experience;
 
     public ShopWorker(ShopJob job, int nameNumber, int color, int speed, int skill)
     {
@@ -44,6 +46,10 @@ public class ShopWorker
     public int Accuracy => skill;   // 조리 직원의 솜씨
     public ShopTrait Good => good;
     public ShopTrait Bad => bad;
+    public float Experience => experience;
+
+    // 일을 했다. 얼마나 쌓이는지는 ShopStaffRules.Practice가 정한다
+    public void Learn(float amount) => experience += amount;
 
     // 특성은 뽑을 때 한 번 정한다. 특성이 생기기 전의 저장에서 온 직원은 켤 때 받는다 (ShopStaff.GiveTraits)
     public void SetTraits(ShopTrait good, ShopTrait bad)

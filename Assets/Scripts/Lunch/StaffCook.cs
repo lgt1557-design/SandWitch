@@ -140,6 +140,7 @@ public class StaffCook : MonoBehaviour
         if (left > 0f)
             return;
         run.Finish(making, RightOf(making.Order.Amounts, rules.HitRateOf(Worker)));
+        rules.Practice(Worker, StaffWork.Cook);
         LastMade = making;
         making = null;
     }

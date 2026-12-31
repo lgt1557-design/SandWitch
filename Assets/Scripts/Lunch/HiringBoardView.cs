@@ -4,7 +4,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 채용창: 마을의 알림판을 가까이서 본 모습. 윗줄은 서빙 직원, 아랫줄은 조리 직원이다. 종이 한 장이 한 사람이고, 얼굴, 두 점수, 특성 둘, 계약금과 시급을 적는다. 뽑은 사람에게는 "내일부터", 영업 중에 내보낸 직원에게는 "오늘까지"가 붙는다. 보여 주기만 하고, 탭을 누르면 HiringBoard에 알린다. (시안 Docs/UI/채용창_시안.html 2번)
+// 채용창: 마을의 알림판을 가까이서 본 모습. 윗줄은 서빙 직원, 아랫줄은 조리 직원이다. 종이 한 장이 한 사람이고, 얼굴, 두 점수, 숙련도, 특성 둘, 계약금과 시급을 적는다. 뽑은 사람에게는 "내일부터", 영업 중에 내보낸 직원에게는 "오늘까지"가 붙는다. 보여 주기만 하고, 탭을 누르면 HiringBoard에 알린다. (시안 Docs/UI/채용창_시안.html 2번)
 // 자리는 시안처럼 왼쪽 위에서 재서 적는다.
 public class HiringBoardView : MonoBehaviour
 {
@@ -18,7 +18,7 @@ public class HiringBoardView : MonoBehaviour
         public RectTransform Root;
         public Image Edge, Paper, Glow, Pin, Face;
         public GameObject Person;
-        public Text Name, Role, SkillLabel, Good, Bad, When, EmptyTitle, EmptyText;
+        public Text Name, Level, Role, SkillLabel, Good, Bad, When, EmptyTitle, EmptyText;
         public Text[] Values;
         public Image[][] Pips;
         public CoinText Fee, Wage;
@@ -178,6 +178,8 @@ public class HiringBoardView : MonoBehaviour
             card.Pips[0][i].color = i < worker.Speed ? pointColor : paper;
             card.Pips[1][i].color = i < worker.Skill ? pointColor : paper;
         }
+        int level = rules.LevelOf(worker);
+        card.Level.text = worker.Job == ShopJob.Server ? GameText.Get("shop.staff.level.server", level, rules.CarryLimitOf(worker)) : GameText.Get("shop.staff.level", level);
         card.Good.text = TraitText(worker, worker.Good, "good");
         card.Bad.text = TraitText(worker, worker.Bad, "bad");
         card.Fee.gameObject.SetActive(!board.ShowsWorkers);
@@ -268,7 +270,8 @@ public class HiringBoardView : MonoBehaviour
         card.Person = person.gameObject;
         card.Face = UiArt.NewPicture(person, "Face", Spot(CardSize, 18f, 34f, 166f, 149f), new Vector2(166f, 149f), null);
         card.Role = Line(person, "Role", CardSize, 0f, 190f, 204f, 28, TextAnchor.MiddleCenter, inkColor);
-        card.Name = Line(person, "Name", CardSize, 212f, 6f, 360f, 38, TextAnchor.MiddleLeft, inkColor);
+        card.Name = Line(person, "Name", CardSize, 212f, 6f, 200f, 38, TextAnchor.MiddleLeft, inkColor);
+        card.Level = Line(person, "Level", CardSize, 416f, 14f, 166f, 24, TextAnchor.MiddleRight, inkColor);
         card.Values = new Text[2];
         card.Pips = new Image[2][];
         for (int row = 0; row < 2; row++)

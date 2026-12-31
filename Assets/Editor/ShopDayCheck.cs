@@ -103,6 +103,7 @@ public static class ShopDayCheck
         CheckEffects(Expect, rules, repairs, widens);
         CheckStaff(Expect);
         CheckTraits(Expect);
+        CheckPractice(Expect);
         CheckCastleSave(Expect);
 
         string folder = Path.Combine(Path.GetTempPath(), "ShopDayCheck-" + Guid.NewGuid().ToString("N"));
@@ -388,6 +389,34 @@ public static class ShopDayCheck
         expect(kept.Good == good && kept.Bad == bad, "이미 있는 특성은 바뀌지 않는다");
     }
 
+    // 숙련도: 일한 만큼 오르고, 드는 개수와 빠르기와 시급이 함께 오른다
+    private static void CheckPractice(Action<bool, string> expect)
+    {
+        var rules = AssetDatabase.LoadAssetAtPath<ShopStaffRules>("Assets/_Project/Data/Lunch/ShopStaffRules.asset");
+        ShopWorker server = new ShopWorker(ShopJob.Server, 0, 0, 3, 3), cook = new ShopWorker(ShopJob.Cook, 0, 0, 3, 3);
+        int wage = rules.WageOf(server), fee = rules.FeeOf(server);
+        float seconds = rules.CookSecondsOf(cook);
+        expect(rules.LevelOf(server) == 1 && rules.CarryLimitOf(server) == 1, "처음에는 1단계이고 하나씩 나른다");
+        bool rises = true;
+        for (int i = 0; i < 1000; i++)
+        {
+            (int level, int carries, int pay) before = (rules.LevelOf(server), rules.CarryLimitOf(server), rules.WageOf(server));
+            rules.Practice(server, i % 2 == 0 ? StaffWork.Carry : StaffWork.Clean);
+            rules.Practice(cook, i % 2 == 0 ? StaffWork.Cook : StaffWork.Slice);
+            rises &= rules.LevelOf(server) >= before.level && rules.CarryLimitOf(server) >= before.carries && rules.WageOf(server) >= before.pay;
+        }
+        expect(rises, "일해서 줄어드는 것은 없다");
+        expect(rules.LevelOf(server) == rules.MaxLevel && rules.CarryLimitOf(server) == 3, "끝까지 오르면 세 개를 나른다");
+        expect(rules.WageOf(server) > wage && rules.FeeOf(server) == fee, "숙련도가 오르면 시급이 오르고 계약금은 그대로다");
+        expect(rules.CookSecondsOf(cook) < seconds, "숙련된 조리 직원은 더 빨리 만든다");
+        ShopWorker quick = new ShopWorker(ShopJob.Server, 0, 0, 3, 3), slow = new ShopWorker(ShopJob.Server, 0, 0, 3, 3);
+        quick.SetTraits(ShopTrait.Learn, ShopTrait.Tip);
+        slow.SetTraits(ShopTrait.Tip, ShopTrait.Learn);
+        rules.Practice(quick, StaffWork.Carry);
+        rules.Practice(slow, StaffWork.Carry);
+        expect(quick.Experience > slow.Experience && slow.Experience > 0f, "배움 특성만큼 경험이 다르게 쌓인다");
+    }
+
     // 직원: 지원자, 자리, 계약금, 시급, 저장 (Docs/직원_계획.md)
     private static void CheckStaff(Action<bool, string> expect)
     {
@@ -459,7 +488,7 @@ public static class ShopDayCheck
         shop.Staff.DrawApplicants(shop.Day, 1, rules);
         expect(shop.Staff.Workers.Single() == first && shop.Staff.Applicants.Count == 4 && !shop.Staff.Applicants.Contains(first), "자고 나면 직원은 그대로이고 지원자는 새로 온다");
         ShopProgress Reopen(ShopSaveData data) => new ShopProgress(JsonUtility.FromJson<ShopSaveData>(JsonUtility.ToJson(data)));
-        string People(IEnumerable<ShopWorker> people) => string.Join(" ", people.Select(who => $"{who.Job}{who.NameNumber}-{who.Color}-{who.Speed}-{who.Skill}-{who.Good}-{who.Bad}"));
+        string People(IEnumerable<ShopWorker> people) => string.Join(" ", people.Select(who => $"{who.Job}{who.NameNumber}-{who.Color}-{who.Speed}-{who.Skill}-{who.Good}-{who.Bad}-{who.Experience}"));
         ShopProgress again = Reopen(shop.ToSaveData());
         expect(People(again.Staff.Workers) == People(shop.Staff.Workers) && People(again.Staff.Applicants) == People(shop.Staff.Applicants), "껐다 켜도 직원과 지원자가 그대로다");
         again.Staff.DrawApplicants(shop.Staff.ApplicantDay, 1, rules);

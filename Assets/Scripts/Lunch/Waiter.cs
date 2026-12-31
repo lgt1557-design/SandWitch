@@ -25,8 +25,10 @@ public class Waiter : MonoBehaviour
 
     public IReadOnlyList<LunchGuest> Carried => carried;   // 들고 있는 샌드위치의 손님. 오래 기다린 손님부터
 
+    public int CarryLimit => carryLimit;   // 지금 한 번에 드는 개수. 늘리는 것이 생기면 여기에만 더한다
+
     // "E를 눌러 들기"를 띄울 자리. 지금 들 수 없으면 null
-    public Transform HintSpot => run.IsOpen && !run.AtCounter && !player.Held && carried.Count < carryLimit && run.Guests.OnBar.Any() && IsNearBar() ? player.transform : null;
+    public Transform HintSpot => run.IsOpen && !run.AtCounter && !player.Held && carried.Count < CarryLimit && run.Guests.OnBar.Any() && IsNearBar() ? player.transform : null;
 
     private void Update()
     {
@@ -38,7 +40,7 @@ public class Waiter : MonoBehaviour
             return;
         }
         if (HintSpot != null && Time.timeScale > 0f && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
-            foreach (LunchGuest guest in run.Guests.OnBar.Take(carryLimit - carried.Count).ToList())
+            foreach (LunchGuest guest in run.Guests.OnBar.Take(CarryLimit - carried.Count).ToList())
             {
                 run.Guests.PickUp(guest);
                 carried.Add(guest);

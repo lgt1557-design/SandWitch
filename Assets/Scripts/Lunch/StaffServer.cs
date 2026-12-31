@@ -1,7 +1,8 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// 서빙 직원의 몸: 바 앞에서 기다리다가, 만들어 둔 샌드위치를 하나 집어 손님의 테이블에 놓고 돌아온다. 누가 일하고 언제 오고 가는지는 ShopDay가 알려 준다.
+// 서빙 직원의 몸: 바 앞에서 기다리다가, 만들어 둔 샌드위치를 숙련도만큼(하나부터 셋까지) 집어 손님의 테이블마다 놓고 돌아온다. 누가 일하고 언제 오고 가는지는 ShopDay가 알려 준다.
 // 기다리는 자리는 이 물체의 자리다. 충돌체가 없어서 주인공을 막지 않는다. 포장은 바에서 바로 받아 가므로 나르지 않는다.
 public class StaffServer : MonoBehaviour
 {
@@ -17,12 +18,16 @@ public class StaffServer : MonoBehaviour
     [Tooltip("발에서 든 샌드위치까지. 앞이 +z")]
     [SerializeField] private Vector3 holdOffset = new Vector3(0f, 0.8f, 0.5f);     // TODO(임시): 든 자세가 없어서 앞에 띄운다
 
+    [Tooltip("여러 개를 들면 위로 쌓는 간격(m)")]
+    [SerializeField, Min(0f)] private float stackHeight = 0.18f;                   // TODO(임시)
+
     [Tooltip("놓으러 서는 곳이 손님이 앉으려고 서는 줄에서 떨어진 만큼(m)")]
     [SerializeField, Min(0f)] private float guestClearance = 0.9f;                 // TODO(임시)
 
     [Tooltip("문을 열면 걸어 들어오고 영업이 끝나면 걸어 나가는 길")]
     [SerializeField] private StaffCommute commute = new StaffCommute();
 
+    private readonly List<LunchGuest> carried = new List<LunchGuest>();   // 놓을 차례대로
     private bool running;
     private bool backHome;     // 나가기 전에 제자리로 돌아왔다. 문까지의 길은 제자리에서 시작한다
     private float walkSpeed;   // 걷는 빠르기(m/초). 테이블과 직원이 하루 동안 그대로라 Assign에서 한 번만 잰다
@@ -30,7 +35,9 @@ public class StaffServer : MonoBehaviour
     public ShopWorker Assigned { get; private set; }   // 오늘 이 자리에서 일하는 직원. 아직 안 왔거나 돌아갔어도 있다
     public ShopWorker Worker => commute.IsSeen ? Assigned : null;   // 가게에 나와 있는 직원. 없으면 null이고 보이지 않는다
     public bool IsComing => commute.Place == StaffPlace.Coming;
-    public LunchGuest Carried { get; private set; }    // 들고 있는 샌드위치의 손님
+    public LunchGuest Carried => carried.FirstOrDefault();   // 들고 있는 샌드위치의 손님. 여럿이면 다음에 놓을 손님
+    public bool Holds(LunchGuest guest) => carried.Contains(guest);
+    public Vector3 HoldOf(LunchGuest guest) => Hold + Vector3.up * (stackHeight * carried.IndexOf(guest));   // 그 손님의 것이 있는 자리
     public Vector3 Feet => body.transform.position;
     public Vector3 Hold => body.transform.position + body.transform.rotation * holdOffset;
     public Quaternion Facing => body.transform.rotation;
@@ -42,9 +49,9 @@ public class StaffServer : MonoBehaviour
     {
         Assigned = worker;
         commute.Reset();
-        if (Carried != null)
-            run.Guests.PutBack(Carried);   // 들고 있던 것은 바에 도로 올려놓는다. 어제의 손님이면 아무 일도 없다
-        Carried = null;
+        foreach (LunchGuest guest in carried)
+            run.Guests.PutBack(guest);   // 들고 있던 것은 바에 도로 올려놓는다. 어제의 손님이면 아무 일도 없다
+        carried.Clear();
         running = false;
         body.transform.SetPositionAndRotation(transform.position, transform.rotation);
         body.gameObject.SetActive(false);
@@ -110,17 +117,33 @@ public class StaffServer : MonoBehaviour
             return;
         }
         if (run.IsOpen && Carried == null && Feet == Home)
-        {
-            Carried = run.Guests.OnBar.FirstOrDefault();
-            if (Carried != null)
-                run.Guests.PickUp(Carried, true);
-        }
+            PickUp();
         Vector3 goal = Carried != null ? SpotOf(seats.At(Carried.Table)) : Home;
         Walk(goal);
-        if (Carried == null || Feet != goal)
-            return;
-        run.Serve(Carried, rules.TipOf(Worker));
-        Carried = null;
+        if (Carried != null && Feet == goal)
+            PutDownHere();
+    }
+
+    // 바에 있는 것을 오래된 것부터 들 수 있는 만큼 든다
+    private void PickUp()
+    {
+        foreach (LunchGuest guest in run.Guests.OnBar.Take(rules.CarryLimitOf(Worker)).ToList())
+        {
+            run.Guests.PickUp(guest, true);
+            carried.Add(guest);
+        }
+    }
+
+    // 이 자리에서 놓을 수 있는 것을 모두 놓는다. 마주 앉은 두 손님의 것은 한꺼번에 놓는다
+    private void PutDownHere()
+    {
+        int table = Carried.Table;
+        foreach (LunchGuest guest in carried.Where(guest => guest.Table == table).ToList())
+        {
+            carried.Remove(guest);
+            run.Serve(guest, rules.TipOf(Worker));
+            rules.Practice(Worker, StaffWork.Carry);
+        }
     }
 
     // 바를 따라 옆으로 간 다음 탁자 옆으로 내려간다. 올 때는 거꾸로다
