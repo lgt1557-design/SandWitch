@@ -5,8 +5,8 @@ using System.Linq;
 using System.Threading;
 using UnityEngine;
 
-// 직원을 뽑고 내보낼 수 없는 까닭
-public enum HiringBlock { None, Open, Small, Full, Money }
+// 직원을 뽑을 수 없는 까닭
+public enum HiringBlock { None, Small, Full, Money }
 
 // 가게의 하루: 시계를 흘리고, 받은 돈을 가게의 돈에 더하고, 영업이 끝나면 저장한다. 자면 오늘의 정산이 나오고, Enter로 넘기면 다음 날 아침이 된다.
 // 시계는 걸어 다닐 수 있는 동안만 간다. 정산에서는 멈춘다. (Docs/가게_초안.md 8장)
@@ -41,11 +41,14 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     [SerializeField, Min(0f)] private float guideSeconds = 0.8f;   // TODO(임시)
 
     private readonly Queue<ShopStep> guides = new Queue<ShopStep>();   // 문을 열기 전에 알려 줄 주문
+    private readonly WageClock wageClock = new WageClock();
     private ShopSaveFile file;
     private float readyAt;
     private float extraReputation;   // 오늘 쓰는 물건이 쌓이는 평판에 더하는 비율
     private bool hasReceipt;   // 오늘 영업을 마쳤고 정산을 아직 안 봤다. 저장하지 않으므로, 껐다 켜면 정산 없이 잔다
     private bool sleepsLate;   // 정산을 넘기면 늦잠을 잔다
+
+    public event Action<ShopWorker, int> WagePaid;   // 직원에게 나간 시급. 돈이 없어서 못 준 직원은 알리지 않는다
 
     public ShopProgress Progress { get; private set; }
     public Weekday Today => Progress.Today;
@@ -141,6 +144,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     private void StartTrading()
     {
         PlaceStaff();
+        wageClock.Open(Progress.Minute);
         run.OpenShop(run.HasCook || servers.Any(server => server.Worker != null) ? staffRules.TakeoutAfter : run.Rules.TakeoutAfter);
     }
 
@@ -168,12 +172,37 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         if (!run.IsWorking)
             return;
         Progress.Pass(Time.deltaTime * run.Rules.MinutesPerSecond);
+        if (run.IsDoorOpen)   // 문을 닫은 뒤에는 앉은 손님을 받는 동안에도 시급이 나가지 않는다
+            PayWages();
         if (Progress.Minute < VillageDay.End)
             return;
         if (run.IsOpen)
             run.CloseDoor();   // 앉은 손님까지 받은 뒤에 잠든다
         else if (!run.HandsBusy)
             GoToBed(true);
+    }
+
+    // 문을 연 때부터 한 시간이 찰 때마다 시급을 준다. 돈은 영업이 끝날 때 함께 저장된다: 하다가 끄면 나가지 않은 것이 된다
+    private void PayWages()
+    {
+        for (int hours = wageClock.HoursUntil(Progress.Minute); hours > 0; hours--)
+            foreach (ShopWorker worker in Progress.Staff.Workers)
+            {
+                int paid = Progress.PayWage(worker, staffRules);
+                run.Ledger.PayWages(paid);
+                if (paid > 0)
+                    WagePaid?.Invoke(worker, paid);
+            }
+    }
+
+    // 일하는 직원이 서 있는 곳. 몸이 없으면 null
+    public Vector3? FeetOf(ShopWorker worker)
+    {
+        StaffServer server = Array.Find(servers, each => each.Worker == worker);
+        if (server != null)
+            return server.Feet;
+        StaffCook cook = Array.Find(cooks, each => each.Worker == worker);
+        return cook != null ? cook.Feet : (Vector3?)null;
     }
 
     // 가게를 떠난다: 시작 화면으로 가거나 게임을 끈다. 걸어 다닌 시각도 남게 저장한다.
@@ -231,8 +260,6 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     // 이 지원자를 지금 뽑을 수 없는 까닭. 뽑을 수 있으면 None
     public HiringBlock BlockOf(ShopWorker applicant)
     {
-        if (run.IsOpen)
-            return HiringBlock.Open;
         if (StaffSlots == 0)
             return HiringBlock.Small;
         if (Progress.Staff.FreeSlots(applicant.Job, layout.Now, staffRules) == 0)
@@ -240,24 +267,34 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         return Progress.Money < staffRules.FeeOf(applicant) ? HiringBlock.Money : HiringBlock.None;
     }
 
-    // 계약금을 내고 뽑는다. 문을 닫은 동안에만. 다음에 문을 열 때부터 일한다
+    // 지금 뽑거나 내보내면 내일부터 듣는다. 앉은 손님을 받는 동안도 영업 중이다
+    public bool HiresForTomorrow => run.IsOpen;
+
+    // 계약금을 내고 뽑는다. 다음에 문을 열 때부터 일한다. 영업 중이면 내일부터
     public bool TryHire(ShopWorker applicant)
     {
-        if (BlockOf(applicant) != HiringBlock.None || !Progress.TryHire(applicant, layout.Now, staffRules))
+        if (BlockOf(applicant) != HiringBlock.None || !Progress.TryHire(applicant, layout.Now, staffRules, HiresForTomorrow))
             return false;
-        PlaceStaff();
-        Save();
+        AfterStaffChange();
         return true;
     }
 
-    // 내보낸다. 문을 닫은 동안에만. 계약금은 돌려받지 못한다
+    // 내보낸다. 영업 중이면 오늘까지는 일한다. 계약금은 돌려받지 못한다
     public bool TryFire(ShopWorker worker)
     {
-        if (run.IsOpen || !Progress.Staff.Fire(worker))
+        if (!Progress.Staff.Fire(worker, HiresForTomorrow))
             return false;
+        AfterStaffChange();
+        return true;
+    }
+
+    // 영업 중에는 일하는 직원이 그대로이고 저장도 하지 않는다: 하다가 끄면 계약금까지 문을 연 때로 돌아간다
+    private void AfterStaffChange()
+    {
+        if (run.IsOpen)
+            return;
         PlaceStaff();
         Save();
-        return true;
     }
 
     // 영업 전후에 사고 썬 것은 바로 저장한다. 영업 중의 것은 영업이 끝날 때 저장한다: 하다가 끄면 문을 열기 전으로 돌아간다.
@@ -267,11 +304,10 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
             Save();
     }
 
-    // 마지막 손님이 나갔다. 일당을 주고 저장한다. 정산은 잘 때 보여 준다 (사용자, 2026-12-30)
+    // 마지막 손님이 나갔다. 저장한다. 시급은 문을 연 동안 이미 주었다. 정산은 잘 때 보여 준다 (사용자, 2026-12-30)
     private void Settle()
     {
         Progress.FinishTrading();   // 번 돈은 받을 때마다 더했다
-        run.Ledger.PayWages(Progress.PayWages(staffRules));
         hasReceipt = true;
         Save();
         run.StartEvening();

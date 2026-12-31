@@ -36,5 +36,7 @@ MonoBehaviour:
   - 0.9
   - 0.94
   - 0.98
+  hourlyPerPoint: 7
+  feePerPoint: 400
   openJobs: 0000000001000000
   takeoutAfter: 1

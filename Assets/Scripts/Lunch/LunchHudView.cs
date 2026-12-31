@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 지금 시각과 가진 돈(오른쪽 위), 돈을 받을 때 손님 위로 떠오르는 "+92". 보여 주기만 한다. (시안 Docs/UI/정산_시안.html)
+// 지금 시각과 가진 돈(오른쪽 위), 돈을 받을 때 손님 위로 떠오르는 "+92", 시급이 나갈 때 직원 위로 떠오르는 "-21". 보여 주기만 한다. (시안 Docs/UI/정산_시안.html)
 public class LunchHudView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -24,8 +24,12 @@ public class LunchHudView : MonoBehaviour
     [SerializeField, Range(6, 27)] private int lateHour = 24;                 // TODO(임시)
     [SerializeField, Min(1)] private int moneyFontSize = 28;                  // TODO(임시)
 
-    [Header("받은 돈")]
-    [Tooltip("손님 머리에서 이만큼 위에서 떠오른다")]
+    [Header("받은 돈과 나간 시급")]
+    [Tooltip("직원의 발에서 머리까지(m)")]
+    [SerializeField, Min(0f)] private float staffHeight = 1.6f;               // TODO(임시)
+    [Tooltip("여러 직원의 시급은 이만큼씩 늦게 차례로 떠오른다(초). 직원이 붙어 서 있어도 숫자가 겹치지 않게")]
+    [SerializeField, Min(0f)] private float wageGap = 0.4f;                   // TODO(임시)
+    [Tooltip("머리에서 이만큼 위에서 떠오른다")]
     [SerializeField, Min(0f)] private float payAbove = 30f;                   // TODO(임시)
     [SerializeField, Min(0f)] private float payRise = 70f;                    // TODO(임시)
     [SerializeField, Min(0.01f)] private float paySeconds = 0.9f;             // TODO(임시)
@@ -36,6 +40,7 @@ public class LunchHudView : MonoBehaviour
     private Text clock;
     private CoinText money;
     private Text notice;
+    private float nextWageAt;   // 다음 직원의 시급이 떠오를 수 있는 때
 
     private void Awake()
     {
@@ -47,12 +52,18 @@ public class LunchHudView : MonoBehaviour
         Rim(notice, inkColor);
     }
 
-    private void Start() => run.Paid += OnPaid;
+    private void Start()
+    {
+        run.Paid += OnPaid;
+        day.WagePaid += OnWagePaid;
+    }
 
     private void OnDestroy()
     {
         if (run != null)
             run.Paid -= OnPaid;
+        if (day != null)
+            day.WagePaid -= OnWagePaid;
         money.transform.DOKill();
         foreach (Transform child in transform)
             child.DOKill();
@@ -71,15 +82,30 @@ public class LunchHudView : MonoBehaviour
             : showNotice ? GameText.Get(day.LoadNotice) : "";
     }
 
-    private void OnPaid(LunchGuest guest, int amount)
+    private void OnPaid(LunchGuest guest, int amount) => Float(guests.HeadOf(guest), amount, "+{0}", moneyColor);
+
+    private void OnWagePaid(ShopWorker worker, int amount)
     {
-        CoinText pay = CoinText.Create(transform, "Pay", Vector2.zero, new Vector2(400f, 90f), 66, 0.5f, font, moneyColor, art);
-        pay.Show(amount, "+{0}");
+        float at = Mathf.Max(Time.time, nextWageAt);
+        nextWageAt = at + wageGap;
+        DOVirtual.DelayedCall(at - Time.time, Show, false).SetLink(gameObject);
+
+        void Show()
+        {
+            if (day.FeetOf(worker) is Vector3 feet)
+                Float(feet + Vector3.up * staffHeight, amount, "-{0}", lateColor);
+        }
+    }
+
+    // 머리 위로 돈이 떠오르고, 오른쪽 위의 돈이 튄다
+    private void Float(Vector3 head, int amount, string format, Color color)
+    {
+        CoinText pay = CoinText.Create(transform, "Pay", Vector2.zero, new Vector2(400f, 90f), 66, 0.5f, font, color, art);
+        pay.Show(amount, format);
         foreach (Text text in pay.GetComponentsInChildren<Text>())
             Rim(text, paperColor);
         var fade = pay.gameObject.AddComponent<CanvasGroup>();
         var rect = (RectTransform)pay.transform;
-        Vector3 head = guests.HeadOf(guest);
         Rise(0f);
         DOTween.Sequence().SetTarget(rect).SetUpdate(UpdateType.Late)   // 카메라가 옮겨 간 다음에 자리를 잡는다
                .Append(DOTween.To(Rise, 0f, payRise, paySeconds).SetEase(Ease.OutCubic))
@@ -89,10 +115,10 @@ public class LunchHudView : MonoBehaviour
         money.transform.DOKill(true);
         money.transform.DOPunchScale(Vector3.one * 0.25f, 0.25f, 1, 0f);
 
-        // 카메라가 움직이는 중에도 손님 위에 머문다
+        // 카메라가 움직이는 중에도 그 자리에 머문다
         void Rise(float up)
         {
-            rect.gameObject.SetActive(view.enabled);   // 마을에 나가 있으면 손님이 보이지 않는다
+            rect.gameObject.SetActive(view.enabled);   // 마을에 나가 있으면 가게가 보이지 않는다
             rect.position = (Vector2)view.WorldToScreenPoint(head);
             rect.anchoredPosition += Vector2.up * (payAbove + up);
         }

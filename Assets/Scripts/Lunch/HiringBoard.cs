@@ -30,17 +30,19 @@ public class HiringBoard : MonoBehaviour, IEscWindow
     public string NoticeName { get; private set; } = "";
     public ShopWorker Picked => Cells[Selected];   // 빈칸이면 null
 
-    // 보고 있는 탭의 칸 모두. 윗줄부터 왼쪽에서 오른쪽으로, 빈칸은 null
+    // 보고 있는 탭의 칸 모두. 윗줄부터 왼쪽에서 오른쪽으로, 빈칸은 null. 오늘까지인 직원의 자리에 새 사람을 뽑았으면 새 사람이 보인다
     public IReadOnlyList<ShopWorker> Cells
     {
         get
         {
-            IReadOnlyList<ShopWorker> people = ShowsWorkers ? day.Progress.Staff.Workers : day.Progress.Staff.Applicants;
+            ShopStaff staff = day.Progress.Staff;
             var cells = new ShopWorker[Rows.Length * Columns];
             for (int row = 0; row < Rows.Length; row++)
             {
                 int column = 0;
-                foreach (ShopWorker worker in people.Where(worker => worker.Job == Rows[row]).Take(Columns))
+                IEnumerable<ShopWorker> people = ShowsWorkers ? staff.Seats(Rows[row], day.StaffSlots).Select(seat => seat.worker)
+                                                              : staff.Applicants.Where(worker => worker.Job == Rows[row]);
+                foreach (ShopWorker worker in people.Take(Columns))
                     cells[row * Columns + column++] = worker;
             }
             return cells;
@@ -90,7 +92,7 @@ public class HiringBoard : MonoBehaviour, IEscWindow
     private void Open()
     {
         IsOpen = player.Held = true;
-        ShowTab(day.Progress.Staff.Workers.Count > 0);
+        ShowTab(day.Progress.Staff.Count > 0);
     }
 
     public void Close()
@@ -151,13 +153,13 @@ public class HiringBoard : MonoBehaviour, IEscWindow
         {
             if (day.TryHire(worker))
             {
-                Tell("shop.staff.hired", worker);
+                Tell(day.HiresForTomorrow ? "shop.staff.hired.tomorrow" : "shop.staff.hired", worker);
                 Hired?.Invoke();
             }
             else
                 Refused?.Invoke();
         }
-        else if (run.IsOpen)
+        else if (day.Progress.Staff.IsLeaving(worker))
             Refused?.Invoke();
         else if (!AsksToFire)
         {
@@ -165,7 +167,7 @@ public class HiringBoard : MonoBehaviour, IEscWindow
             askedAt = Time.time;
         }
         else if (Time.time >= askedAt + fireDelay && day.TryFire(worker))
-            Tell("shop.staff.fired", worker);
+            Tell(day.Progress.Staff.IsLeaving(worker) ? "shop.staff.leaving" : "shop.staff.fired", worker);
     }
 
     private void Tell(string id, ShopWorker worker)
