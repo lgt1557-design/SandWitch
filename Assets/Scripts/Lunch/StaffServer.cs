@@ -10,6 +10,7 @@ public class StaffServer : MonoBehaviour
     [SerializeField] private ShopStaffRules rules;
     [Tooltip("움직이는 모형. Animator에 Run과 StandIdle이 있다")]
     [SerializeField] private Animator body;
+    [SerializeField] private StaffColors colors = new StaffColors();
     [Tooltip("달리는 동작에서 발이 미끄러지지 않는 빠르기(m/초). 모형의 크기까지 셈한 값")]
     [SerializeField, Min(0.1f)] private float strideSpeed = 1.1f;
     [SerializeField, Min(1f)] private float turnSpeed = 600f;                      // TODO(임시)
@@ -40,6 +41,7 @@ public class StaffServer : MonoBehaviour
         body.gameObject.SetActive(worker != null);
         if (worker == null)
             return;
+        colors.Wear(body, worker.Color);
         body.speed = 1f;
         body.Play("StandIdle");   // 모형을 켜면 앉은 동작부터 시작한다
     }
