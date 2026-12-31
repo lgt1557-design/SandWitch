@@ -658,3 +658,64 @@ castle.guide.herbs.zippy_witch,영주님은 빨리 소화해요,The lord digests
 castle.herb.wakes,영주 깸 <color=#D84A3B><size=40>{0}</size></color>,Lord up in <color=#D84A3B><size=40>{0}</size></color>
 castle.name.Witch,영주,Lord
 castle.quit,지금 끄면 성으로 떠나기 전 아침으로 돌아가요,"If you quit now, you go back to the morning before the trip"
+shop.staff.tips,팁 {0}%,Tips {0}%
+shop.staff.level,숙련도 {0},Level {0}
+shop.staff.level.server,숙련도 {0} · {1}개씩,Level {0} · carries {1}
+shop.staff.trait.tip.good,팁 +{0}%,Tips +{0}%
+shop.staff.trait.tip.bad,팁 -{0}%,Tips -{0}%
+shop.staff.trait.walk.good,걸음 {0}% 빠름,Walks {0}% faster
+shop.staff.trait.walk.bad,걸음 {0}% 느림,Walks {0}% slower
+shop.staff.trait.clean.good,청소 {0}% 빠름,Cleans {0}% faster
+shop.staff.trait.clean.bad,청소 {0}% 느림,Cleans {0}% slower
+shop.staff.trait.cook.good,만들기 {0}% 빠름,Makes {0}% faster
+shop.staff.trait.cook.bad,만들기 {0}% 느림,Makes {0}% slower
+shop.staff.trait.prep.good,손질 {0}% 빠름,Slices {0}% faster
+shop.staff.trait.prep.bad,손질 {0}% 느림,Slices {0}% slower
+shop.staff.trait.accuracy.good,정확함 +{0}%,Accuracy +{0}%
+shop.staff.trait.accuracy.bad,정확함 -{0}%,Accuracy -{0}%
+shop.staff.trait.wage.good,시급 {0}% 적음,Wage {0}% lower
+shop.staff.trait.wage.bad,시급 {0}% 많음,Wage {0}% higher
+shop.staff.trait.learn.good,배움 {0}% 빠름,Learns {0}% faster
+shop.staff.trait.learn.bad,배움 {0}% 느림,Learns {0}% slower
+shop.staff.duty.prep,<b>E</b>를 눌러 {0}에게 재료 준비 맡기기,Press <b>E</b> to have {0} prep ingredients
+shop.staff.duty.make,<b>E</b>를 눌러 {0}에게 샌드위치 맡기기,Press <b>E</b> to have {0} make sandwiches
+shop.staff.prep.now,{0} 손질 중,Slicing {0}
+shop.staff.prep.after,이것만 만들고 손질할게요,Prep after this one
+shop.staff.prep.none,손질할 재료가 없어요,Nothing to slice
+shop.clean,<b>E</b>를 눌러 치우기,Press <b>E</b> to clean up
+wrong.title,틀렸어요!,Wrong!
+wrong.missing,{0}개 빠졌어요,{0} missing
+wrong.extra,{0}개 더 넣었어요,{0} too many
+wrong.order,순서가 달라요,Wrong order
+wrong.shift,Shift가 달라요,Check Shift
+wrong.more,그 밖에 {0}개 더,{0} more
+chat.wait.01,오늘은 뭘 먹을까,What should I have today?
+chat.wait.02,빵 냄새 좋다,That bread smells great
+chat.wait.03,배에서 소리 났어,My tummy just growled
+chat.wait.04,여기 자리 좋네,Nice spot
+chat.wait.05,아침을 걸렀더니...,I skipped breakfast...
+chat.wait.06,촛불이 예쁘다,Pretty candle
+chat.wait.07,비는 안 오겠지?,"It won't rain, will it?"
+chat.wait.08,손이 정말 빠르네,Such quick hands
+chat.eat.01,음~ 맛있다,"Mmm, so good"
+chat.eat.02,아껴 먹어야지,I'll make this last
+chat.eat.03,빵이 바삭해,So crispy!
+chat.eat.04,내일 또 와야지,I'm coming back tomorrow
+chat.eat.05,소스 묻었나?,Is there sauce on my face?
+chat.eat.06,한 개 더 먹을까,Maybe one more...
+chat.eat.07,이 맛이지!,Now that's a sandwich!
+chat.eat.08,벌써 반이나 먹었네,Half gone already
+chat.pair.01.a,나 한 입만!,Can I have a bite?
+chat.pair.01.b,네 거 먹어,Eat your own
+chat.pair.02.a,장날이 언제지?,When is market day?
+chat.pair.02.b,월요일이랑 목요일!,Monday and Thursday!
+chat.pair.03.a,어제 잘 잤어?,Sleep well last night?
+chat.pair.03.b,꿈에서도 먹었어,I was eating in my dreams
+chat.pair.04.a,비버 목수 봤어?,Seen the beaver carpenter?
+chat.pair.04.b,톱질을 참 잘해,Great with a saw
+chat.pair.05.a,다 먹고 뭐 할까?,What shall we do after?
+chat.pair.05.b,우물가에서 낮잠!,Nap by the well!
+chat.pair.06.a,다음엔 누구랑 올까?,Who shall we bring next time?
+chat.pair.06.b,난 둘이 좋은데,I like it just us
+chat.pair.07.a,꽃 사 갈까?,Shall we buy flowers?
+chat.pair.07.b,먹을 거 아니지?,"Not to eat, right?"

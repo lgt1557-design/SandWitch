@@ -10,8 +10,8 @@ public class ShopChoresView : MonoBehaviour
     [SerializeField] private VillageTrip trip;
     [SerializeField] private StaffCook[] cooks = Array.Empty<StaffCook>();
     [SerializeField] private Font font;
-    [Tooltip("발에서 안내까지의 높이(m)")]
-    [SerializeField, Min(0f)] private float hintHeight = 3.1f;    // TODO(임시)
+    [Tooltip("조리 직원의 발에서 안내까지의 높이(m). 음수면 발아래의 바 앞면이다. 머리 위는 평판 게이지와 겹친다")]
+    [SerializeField] private float hintHeight = -0.9f;    // TODO(임시)
     [Tooltip("쓰레기에서 안내까지의 높이(m)")]
     [SerializeField, Min(0f)] private float litterHeight = 1f;    // TODO(임시)
     [Tooltip("조리 직원의 발에서 하는 일의 글까지의 높이(m)")]

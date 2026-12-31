@@ -44,7 +44,6 @@ public class CounterPanel : MonoBehaviour
 
     private RenderTexture drawn;
     private TicketView ticket;
-    private ComboView combo;
     private float hidden = 1f;   // 아직 덜 나온 만큼. 1 숨음, 0 다 나옴
     private float speed;         // hidden이 바뀌는 빠르기. 나오다가 되돌아가도 튀지 않게 이어받는다
     private Rect? paper;   // 마지막으로 본 주문서의 자리. 주문이 바뀌는 사이에도 손님의 표시가 돌아오지 않게 기억한다
@@ -61,7 +60,6 @@ public class CounterPanel : MonoBehaviour
     private void Awake()
     {
         ticket = content.GetComponentInChildren<TicketView>(true);
-        combo = content.GetComponentInChildren<ComboView>(true);
         picture.raycastTarget = false;
         view.allowHDR = false;   // HDR 그림에는 투명도를 담을 자리가 없다
         view.clearFlags = CameraClearFlags.SolidColor;
@@ -156,8 +154,6 @@ public class CounterPanel : MonoBehaviour
             paper = Moved(OnScreen(ticket.Paper), toRest);
         if (paper != null)
             covers.Add(paper.Value);
-        if (combo != null && combo.Tag != null)
-            covers.Add(Moved(OnScreen(combo.Tag), toRest));
 
         Vector2 rise = Vector2.up * (hidden * hideDistance * Screen.height);
         CounterKeyGrid shown = counters.FirstOrDefault(counter => counter.IsShown);

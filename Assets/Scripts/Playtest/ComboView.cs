@@ -68,9 +68,6 @@ public class ComboView : MonoBehaviour
     private float fallen;   // 매달린 자리에서 떨어진 거리
     private readonly Vector3[] corners = new Vector3[4];
 
-    // 매달려 있는 도장. 없거나 떨어지는 중이면 null. 가게의 손님 표시가 비켜난다 (CounterPanel)
-    public RectTransform Tag => tag.gameObject.activeSelf && !falling ? tag : null;
-
     private void Awake()
     {
         source = gameObject.AddComponent<AudioSource>();

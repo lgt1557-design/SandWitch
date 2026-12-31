@@ -15,10 +15,10 @@ public class StaffCommute
     [SerializeField, Min(0f)] private float rugInside = 1.8f;
     [Tooltip("문을 연 뒤 이만큼(초) 지나 나타난다. 같은 문으로 오는 직원이 겹치지 않게 저마다 다르게 둔다")]
     [SerializeField, Min(0f)] private float startAfter;
-    [SerializeField, Min(0.1f)] private float speed = 4.5f;       // TODO(임시): 손님의 걸음과 같다
+    [SerializeField, Min(0.1f)] private float speed = 3.6f;       // TODO(임시): 손님의 걸음과 같다
     [SerializeField, Min(1f)] private float turnSpeed = 600f;     // TODO(임시)
     [Tooltip("걷는 동작의 빠르기 배율. 발이 미끄러져 보이면 고친다")]
-    [SerializeField, Min(0.1f)] private float moveRate = 2f;      // TODO(임시)
+    [SerializeField, Min(0.1f)] private float moveRate = 1.6f;    // TODO(임시)
 
     private int next;       // 지금 향하는 곳. way의 길이면 자리
     private float wait;

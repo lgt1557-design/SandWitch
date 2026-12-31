@@ -67,9 +67,9 @@ public class LunchGuestsView : MonoBehaviour
     [SerializeField, Min(0.01f)] private float appearSeconds = 0.25f;   // TODO(임시)
 
     [Header("빠르기")]
-    [SerializeField, Min(0.1f)] private float walkSpeed = 4.5f;     // TODO(임시)
+    [SerializeField, Min(0.1f)] private float walkSpeed = 3.6f;     // TODO(임시): 빨라 보여 4.5에서 낮춤(사용자, 2026-12-31)
     [Tooltip("지쳐서 떠날 때")]
-    [SerializeField, Min(0.1f)] private float angrySpeed = 6f;      // TODO(임시)
+    [SerializeField, Min(0.1f)] private float angrySpeed = 4.8f;    // TODO(임시)
     [SerializeField, Min(1f)] private float turnSpeed = 600f;       // TODO(임시)
 
     [Tooltip("앞사람이 문에서 이만큼(m) 멀어지면 다음 손님이 나타난다")]

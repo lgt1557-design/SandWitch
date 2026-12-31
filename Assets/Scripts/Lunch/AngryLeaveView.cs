@@ -32,7 +32,7 @@ public class AngryLeaveView : MonoBehaviour
     [SerializeField, Min(0.01f)] private float fadeSeconds = 0.2f;            // TODO(임시)
 
     [Header("소리")]
-    [SerializeField] private AudioClip sound;   // TODO(임시): 콤보가 끊길 때의 소리를 함께 쓴다
+    [SerializeField] private AudioClip sound;   // TODO(임시): 대화에서 손님이 놀라는 소리를 함께 쓴다
     [SerializeField, Range(0f, 1f)] private float volume = 0.8f;              // TODO(임시)
 
     private const int Shakes = 4, Puffs = 2;
