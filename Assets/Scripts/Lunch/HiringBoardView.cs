@@ -4,7 +4,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 채용창: 마을의 알림판을 가까이서 본 모습. 윗줄은 서빙 직원, 아랫줄은 조리 직원이다. 종이 한 장이 한 사람이고, 얼굴, 두 점수, 계약금과 시급을 적는다. 영업 중에 뽑거나 내보낸 사람에게는 "내일부터", "오늘까지"가 붙는다. 보여 주기만 하고, 탭을 누르면 HiringBoard에 알린다. (시안 Docs/UI/채용창_시안.html 2번)
+// 채용창: 마을의 알림판을 가까이서 본 모습. 윗줄은 서빙 직원, 아랫줄은 조리 직원이다. 종이 한 장이 한 사람이고, 얼굴, 두 점수, 숙련도, 특성 둘, 계약금과 시급을 적는다. 뽑은 사람에게는 "내일부터", 영업 중에 내보낸 직원에게는 "오늘까지"가 붙는다. 보여 주기만 하고, 탭을 누르면 HiringBoard에 알린다. (시안 Docs/UI/채용창_시안.html 2번)
 // 자리는 시안처럼 왼쪽 위에서 재서 적는다.
 public class HiringBoardView : MonoBehaviour
 {
@@ -18,7 +18,7 @@ public class HiringBoardView : MonoBehaviour
         public RectTransform Root;
         public Image Edge, Paper, Glow, Pin, Face;
         public GameObject Person;
-        public Text Name, Role, SkillLabel, When, EmptyTitle, EmptyText;
+        public Text Name, Level, Role, SkillLabel, Good, Bad, When, EmptyTitle, EmptyText;
         public Text[] Values;
         public Image[][] Pips;
         public CoinText Fee, Wage;
@@ -169,21 +169,31 @@ public class HiringBoardView : MonoBehaviour
         card.Name.text = worker.Name;
         card.Role.text = GameText.Get(cooks ? "shop.staff.job.cook" : "shop.staff.job.server");
         card.SkillLabel.text = GameText.Get(cooks ? "shop.staff.accuracy" : "shop.staff.kindness");
-        card.Values[0].text = cooks ? GameText.Get("shop.staff.speed.cook", rules.CookSecondsOf(worker.Speed).ToString("0.#"))
-                                    : GameText.Get("shop.staff.speed.server", rules.CarrySecondsOf(worker.Speed).ToString("0.#"));
-        card.Values[1].text = cooks ? GameText.Get("shop.staff.accuracy.cook", Mathf.RoundToInt(rules.HitRateOf(worker.Accuracy) * 100f))
-                                    : GameText.Get("shop.staff.kindness.server", Mathf.RoundToInt(rules.TipOf(worker.Kindness) * 100f));
+        card.Values[0].text = cooks ? GameText.Get("shop.staff.speed.cook", rules.CookSecondsOf(worker).ToString("0.#"))
+                                    : GameText.Get("shop.staff.speed.server", rules.CarrySecondsOf(worker).ToString("0.#"));
+        card.Values[1].text = cooks ? GameText.Get("shop.staff.accuracy.cook", Mathf.RoundToInt(rules.HitRateOf(worker) * 100f))
+                                    : GameText.Get("shop.staff.tips", Signed(rules.TipOf(worker)));
         for (int i = 0; i < ShopStaffRules.MaxPoint; i++)
         {
             card.Pips[0][i].color = i < worker.Speed ? pointColor : paper;
             card.Pips[1][i].color = i < worker.Skill ? pointColor : paper;
         }
+        int level = rules.LevelOf(worker);
+        card.Level.text = worker.Job == ShopJob.Server ? GameText.Get("shop.staff.level.server", level, rules.CarryLimitOf(worker)) : GameText.Get("shop.staff.level", level);
+        card.Good.text = TraitText(worker, worker.Good, "good");
+        card.Bad.text = TraitText(worker, worker.Bad, "bad");
         card.Fee.gameObject.SetActive(!board.ShowsWorkers);
         card.Fee.Show(rules.FeeOf(worker), GameText.Get("shop.staff.fee"));
         card.Wage.Show(rules.WageOf(worker), GameText.Get("shop.staff.wage"));
-        ((RectTransform)card.Wage.transform).anchoredPosition = Spot(CardSize, board.ShowsWorkers ? 212f : 404f, 182f, 180f, 48f);
+        ((RectTransform)card.Wage.transform).anchoredPosition = Spot(CardSize, board.ShowsWorkers ? 212f : 404f, 190f, 180f, 48f);
         ShowWhen(card, worker);
     }
+
+    // 특성 하나를 짧게. 글은 번역표의 shop.staff.trait.{종류}.{good이나 bad}, {0}은 바뀌는 크기(%)다
+    private string TraitText(ShopWorker worker, ShopTrait kind, string side) =>
+        GameText.Get($"shop.staff.trait.{kind.ToString().ToLowerInvariant()}.{side}", Mathf.RoundToInt(Mathf.Abs(rules.EffectOf(worker, kind)) * 100f));
+
+    private static string Signed(float rate) => Mathf.RoundToInt(rate * 100f).ToString("+0;-0;+0");
 
     // 내일부터 일하거나 오늘까지 일하는 사람
     private void ShowWhen(Card card, ShopWorker worker)
@@ -214,7 +224,7 @@ public class HiringBoardView : MonoBehaviour
             : board.ShowsWorkers ? HintToFire(worker)
             : block == HiringBlock.Small ? ("shop.staff.small", shortColor)
             : block == HiringBlock.Full ? ("shop.staff.full", shortColor)
-            : (day.HiresForTomorrow ? "shop.staff.hire.tomorrow" : "shop.staff.hire", inkColor);
+            : ("shop.staff.hire.tomorrow", inkColor);
         hint.text = isShort ? "" : GameText.Get(id, board.NoticeId != "" ? board.NoticeName : worker?.Name);
         hint.color = color;
     }
@@ -224,7 +234,7 @@ public class HiringBoardView : MonoBehaviour
         ShopStaff staff = day.Progress.Staff;
         if (staff.IsLeaving(worker))
             return ("shop.staff.leaving", inkColor);
-        bool later = day.HiresForTomorrow && !staff.IsJoining(worker);
+        bool later = day.FiresAfterToday && !staff.IsJoining(worker);
         string id = board.AsksToFire ? "shop.staff.fire.ask" : "shop.staff.fire";
         return (later ? id + ".today" : id, board.AsksToFire ? shortColor : inkColor);
     }
@@ -260,12 +270,13 @@ public class HiringBoardView : MonoBehaviour
         card.Person = person.gameObject;
         card.Face = UiArt.NewPicture(person, "Face", Spot(CardSize, 18f, 34f, 166f, 149f), new Vector2(166f, 149f), null);
         card.Role = Line(person, "Role", CardSize, 0f, 190f, 204f, 28, TextAnchor.MiddleCenter, inkColor);
-        card.Name = Line(person, "Name", CardSize, 212f, 14f, 360f, 42, TextAnchor.MiddleLeft, inkColor);
+        card.Name = Line(person, "Name", CardSize, 212f, 6f, 200f, 38, TextAnchor.MiddleLeft, inkColor);
+        card.Level = Line(person, "Level", CardSize, 416f, 14f, 166f, 24, TextAnchor.MiddleRight, inkColor);
         card.Values = new Text[2];
         card.Pips = new Image[2][];
         for (int row = 0; row < 2; row++)
         {
-            float y = 80f + row * 46f;
+            float y = 62f + row * 40f;
             Text label = Line(person, "Stat", CardSize, 212f, y, 90f, 27, TextAnchor.MiddleLeft, inkColor);
             if (row == 0)
                 label.text = GameText.Get("shop.staff.speed");
@@ -281,9 +292,11 @@ public class HiringBoardView : MonoBehaviour
                 card.Pips[row][i].sprite = TempUi.Circle;
             }
         }
-        card.Fee = Coins(person, "Fee", CardSize, 212f, 182f, 180f, 30, 0f, priceColor);
-        card.Wage = Coins(person, "Wage", CardSize, 404f, 182f, 180f, 30, 0f, priceColor);
-        card.When = Line(person, "When", CardSize, 352f, 184f, 230f, 28, TextAnchor.MiddleRight, inkColor);
+        card.Good = Line(person, "Good", CardSize, 212f, 144f, 184f, 24, TextAnchor.MiddleLeft, goodColor);
+        card.Bad = Line(person, "Bad", CardSize, 400f, 144f, 184f, 24, TextAnchor.MiddleLeft, shortColor);
+        card.Fee = Coins(person, "Fee", CardSize, 212f, 190f, 180f, 30, 0f, priceColor);
+        card.Wage = Coins(person, "Wage", CardSize, 404f, 190f, 180f, 30, 0f, priceColor);
+        card.When = Line(person, "When", CardSize, 392f, 192f, 190f, 28, TextAnchor.MiddleRight, inkColor);
         return card;
     }
 

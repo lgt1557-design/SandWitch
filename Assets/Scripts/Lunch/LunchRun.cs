@@ -20,12 +20,17 @@ public class LunchRun : MonoBehaviour
     [SerializeField] private CounterFlip counterFlip;
     [SerializeField] private TypingMusic music;
     [SerializeField] private MusicTrack startTrack;
+    [Tooltip("문을 연 뒤 첫 손님은 직원이 자리에 설 때까지 기다린다. 직원이 늦어도 이만큼(초) 지나면 온다")]
+    [SerializeField, Min(0f)] private float staffWaitSeconds = 6f;   // TODO(임시)
 
     private float forgiveUntil;   // 이때까지 주문에 없는 키는 떠난 손님의 주문을 치던 것으로 본다
     private int requiredKeys;     // 지금 샌드위치의 주문에 적힌 재료 수와, 그 가운데 맞게 넣은 수(더 넣은 것은 뺀다)
     private int rightKeys;
     private ZoneType stopped = ZoneType.Meat;   // 조리대에서 떨어져 있는 동안, 돌아오면 이어서 할 조리대
     private float leftAt;         // 조리대를 떠난 시각
+    private bool welcomed;        // 오늘의 첫 손님을 불렀다
+    private float welcomeBy;      // 직원이 다 오지 않았어도 이때는 첫 손님을 부른다
+    private float takeoutAfter;
 
     public bool AtCounter { get; private set; }   // 조리대 앞에 서 있나. 떨어져 있어도 손님은 오고 인내심은 닳는다
     public LunchRules Rules => rules;
@@ -37,13 +42,17 @@ public class LunchRun : MonoBehaviour
     public bool IsWorking => IsPreparing || IsOpen || IsEvening;   // 걸어 다닐 수 있는 동안. 정산이 아니다
     public bool IsDoorOpen { get; private set; }      // 새 손님이 온다
     public bool HandsBusy { get; set; }               // 재료를 썰고 있어서 걷지 못한다. 도마가 정한다
-    public bool HasCook { get; set; }                 // 조리 직원이 일하는 날. 조리대를 떠나면 주문을 놓아 직원이 맡게 한다. 없으면 떠나 있어도 주문은 내 것이다. ShopDay가 정한다
+    public bool HasCook { get; set; }                 // 주문을 만드는 조리 직원이 있다. 조리대를 떠나면 주문을 놓아 직원이 맡게 한다. 없거나 모두 재료 준비를 맡았으면 떠나 있어도 주문은 내 것이다. 영업 중에도 바뀐다. ShopDay가 정한다
+    public bool StaffComing { get; set; }             // 직원이 문에서 자리로 걸어오는 중이다. 첫 손님은 그 뒤에 온다. ShopDay가 정한다
     public bool GuestsInside { get; set; }            // 걸어 나가는 손님까지, 매장에 손님이 보인다. LunchGuestsView가 정한다
     public GuestQueue Guests { get; private set; }
     public LunchLedger Ledger { get; private set; }
     public bool IsOpen { get; private set; }          // 영업 중. 문을 닫고 마지막 손님이 먹고 나갈 때까지 참
     public float ExtraTip { get; private set; }       // 산 물건이 팁의 최대 비율에 더하는 만큼
     public float ShopTip { get; private set; }        // 그 가운데 가게를 고치고 넓힌 몫
+    // 앉은 손님이 인내심을 하나도 잃지 않았을 때의 팁의 비율. 팁을 늘리거나 줄이는 것은 모두 여기에 더한다
+    public float TipRate(float staffTip) => Mathf.Max(0f, rules.MaxTip + ExtraTip + staffTip - LitterTipLoss);
+    public float LitterTipLoss { get; set; }          // 바닥의 쓰레기가 팁의 최대 비율에서 빼는 만큼. ShopLitter가 정한다
     public bool IsBusy => day != null && rules.IsBusyAt(day.MinuteOfDay);   // 점심이나 저녁이라 포장 손님이 더 자주 온다
     public float UrgentPatience => rules.UrgentPatience;
 
@@ -178,6 +187,18 @@ public class LunchRun : MonoBehaviour
         IsPreparing = false;
         IsOpen = IsDoorOpen = true;
         controller.HandsOff = false;
+        this.takeoutAfter = takeoutAfter;
+        welcomed = false;
+        welcomeBy = Time.time + staffWaitSeconds;
+        WelcomeWhenReady();
+    }
+
+    // 직원이 모두 자리에 섰으면 첫 손님을 부른다. 그전에 문을 닫으면 오늘은 손님이 없다
+    private void WelcomeWhenReady()
+    {
+        if (welcomed || !IsDoorOpen || StaffComing && Time.time < welcomeBy)
+            return;
+        welcomed = true;
         Guests.OpenDoor(Stock, OpenOrders, Open, takeoutAfter);
     }
 
@@ -204,10 +225,12 @@ public class LunchRun : MonoBehaviour
             counterFlip.Show(AtCounter ? controller.CurrentZone : stopped);
         if (!IsOpen)
             return;
+        WelcomeWhenReady();
         Guests.Tick(Time.deltaTime, AtCounter, rules.TakeoutSeconds(IsBusy, HasCook));
         foreach (LunchGuest guest in Guests.Waiting.Where(guest => guest.IsFedUp).ToList())
             Lose(guest);
-        if (HasCook && !AtCounter && Time.time - leftAt >= line.Rules.AbandonSeconds)
+        // 떠나 있는 동안 직원이 재료 준비에서 만들기로 돌아왔으면, 시작하지 않은 주문은 바로 넘긴다
+        if (HasCook && !AtCounter && (!HasStarted || Time.time - leftAt >= line.Rules.AbandonSeconds))
             PutOrderDown();
         TakeOrder();
         CloseIfDone();
@@ -297,7 +320,8 @@ public class LunchRun : MonoBehaviour
     public void Serve(LunchGuest guest, float staffTip = 0f)
     {
         float tipPart = guest.IsBread || guest.IsTakeout ? 0f : guest.Patience;   // 최대 팁 가운데 얼마나 주나
-        int paid = Ledger.Serve(guest.Price, guest.Right, (rules.MaxTip + ExtraTip + staffTip) * tipPart, ShopTip * tipPart);
+        float tip = TipRate(staffTip);
+        int paid = Ledger.Serve(guest.Price, guest.Right, tip * tipPart, Mathf.Min(tip, ShopTip) * tipPart);   // 깎여서 가게의 몫보다 작아지면 그만큼만 가게 덕분이다
         Guests.Serve(guest);
         Paid?.Invoke(guest, paid);
     }
