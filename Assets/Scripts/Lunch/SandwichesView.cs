@@ -12,9 +12,13 @@ public class SandwichesView : MonoBehaviour
     [SerializeField] private GameObject prefab;   // TODO(임시): 메뉴와 상관없이 같은 모양
     [Tooltip("물과 빵을 받는 손님의 것. 비어 있으면 샌드위치와 같은 모양")]
     [SerializeField] private GameObject waterBread;
-    [Tooltip("조리대 위의 첫 자리와, 다음 샌드위치가 놓이는 간격")]
+    [Tooltip("조리대 위에서 샌드위치를 놓는 기준점. 놓는 방향도 이것을 따른다")]
     [SerializeField] private Transform counterTop;
-    [SerializeField] private Vector3 counterStep = new Vector3(0.45f, 0f, 0f);   // TODO(임시)
+    [Tooltip("기준점에서 놓는 자리들까지. 둘째와 셋째 사이에는 팁 항아리가 있다")]
+    [SerializeField] private Vector3[] counterSpots = { Vector3.zero, new Vector3(0.83f, 0f, 0f), new Vector3(2.35f, 0f, 0f) };   // TODO(임시)
+    [Tooltip("자리가 다 차면 그 위에 쌓는다. 샌드위치와, 물과 빵의 높이(쟁반까지)")]
+    [SerializeField, Min(0f)] private float sandwichHeight = 0.16f;
+    [SerializeField, Min(0f)] private float breadHeight = 0.25f;
     [Tooltip("드는 곳: 왼손, 오른손, 머리")]
     [SerializeField] private Transform[] holds = new Transform[0];
     [Tooltip("드는 곳에서 샌드위치까지")]
@@ -30,6 +34,11 @@ public class SandwichesView : MonoBehaviour
 
     private readonly Dictionary<LunchGuest, Transform> models = new Dictionary<LunchGuest, Transform>();
 
+    private readonly List<LunchGuest> onCounter = new List<LunchGuest>();
+    private List<LunchGuest>[] piles;   // 조리대의 자리마다 놓인 것. 아래부터
+
+    private void Awake() => piles = counterSpots.Select(_ => new List<LunchGuest>()).ToArray();
+
     private void LateUpdate()
     {
         foreach (LunchGuest gone in models.Keys.Where(guest => !run.IsOpen || !run.Guests.Here.Contains(guest)).ToList())
@@ -40,7 +49,7 @@ public class SandwichesView : MonoBehaviour
         if (!run.IsOpen)
             return;
 
-        int onCounter = 0;
+        onCounter.Clear();
         foreach (LunchGuest guest in run.Guests.Here)
         {
             if (guest.IsServed)
@@ -54,7 +63,27 @@ public class SandwichesView : MonoBehaviour
                 else if (hold >= 0)
                     Place(guest, holds[hold % holds.Length].position + player.rotation * holdOffsets[hold % holdOffsets.Length], player.rotation, 1f);
                 else
-                    Place(guest, counterTop.position + counterStep * onCounter++, counterTop.rotation, 1f);
+                    onCounter.Add(guest);
+            }
+        }
+        PlaceOnCounter();
+    }
+
+    // 놓인 것은 가져갈 때까지 제자리에 있고(옆으로 밀리면 팁 항아리를 지난다), 새것은 가장 덜 쌓인 자리에 놓인다. 아래의 것을 가져가면 위의 것이 내려온다
+    private void PlaceOnCounter()
+    {
+        foreach (List<LunchGuest> pile in piles)
+            pile.RemoveAll(guest => !onCounter.Contains(guest));
+        foreach (LunchGuest guest in onCounter)
+            if (!piles.Any(pile => pile.Contains(guest)))
+                piles.OrderBy(pile => pile.Count).First().Add(guest);
+        for (int i = 0; i < piles.Length; i++)
+        {
+            Vector3 at = counterTop.position + counterSpots[i];
+            foreach (LunchGuest guest in piles[i])
+            {
+                Place(guest, at, counterTop.rotation, 1f);
+                at.y += guest.IsBread ? breadHeight : sandwichHeight;
             }
         }
     }
