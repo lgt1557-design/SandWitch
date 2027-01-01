@@ -17,6 +17,7 @@ public class VillageTripView : MonoBehaviour
     [Tooltip("가게의 구역 카메라. 비어 있으면 가게에서는 늘 손님이 보인다")]
     [SerializeField] private AreaCamera areas;
     [SerializeField] private Font font;
+    [SerializeField] private UiArt art;
 
     [Header("모양 (화면 가운데가 0)")]
     [Tooltip("문 자리에서 안내까지의 높이(m)")]
@@ -39,10 +40,10 @@ public class VillageTripView : MonoBehaviour
 
     private void Awake()
     {
-        Image box = TempUi.CreateImage(transform, "WaitingGuests", waitingAt, waitingSize + Vector2.one * edge * 2f, inkColor);
-        TempUi.CreateImage(box.transform, "Paper", Vector2.zero, waitingSize, paperColor);
+        Image box = art.NewBackedCard(transform, "WaitingGuests", waitingAt, waitingSize, out _);
+        UiArt.HangBoard(box, 80f);
         waitingBox = box.rectTransform;
-        waiting = TempUi.CreateText(box.transform, "Text", Vector2.zero, waitingSize, fontSize, TextAnchor.MiddleCenter, font, inkColor);
+        waiting = TempUi.CreateText(box.transform, "Text", new Vector2(-3f, 3f), waitingSize, fontSize, TextAnchor.MiddleCenter, font, inkColor);
         hint = TempUi.CreateText(transform, "DoorHint", Vector2.zero, new Vector2(700f, 60f), fontSize, TextAnchor.MiddleCenter, font, paperColor);
         var rim = hint.gameObject.AddComponent<Outline>();
         rim.effectColor = inkColor;

@@ -88,8 +88,9 @@ public class CastleInviteView : MonoBehaviour
         keys = NewText("Keys", -340f, 780f, 28, inkColor);
         shade.gameObject.SetActive(false);
 
-        note = TempUi.CreateRounded(transform, "CastleNote", notePosition, noteSize, 14f, inkColor).rectTransform;
-        TempUi.CreateRounded(note, "Paper", Vector2.zero, noteSize - Vector2.one * 12f, 9f, paperColor);
+        Image noteBoard = art.NewBackedCard(transform, "CastleNote", notePosition, noteSize, out _);
+        UiArt.HangBoard(noteBoard, 200f);
+        note = noteBoard.rectTransform;
         UiArt.NewPicture(note, "Icon", new Vector2(-noteSize.x / 2f + 49f, 0f), Vector2.one * 62f, castlePicture);
         float width = noteSize.x - 104f;
         noteText = TempUi.CreateText(note, "Text", new Vector2(noteSize.x / 2f - 18f - width / 2f, 0f), new Vector2(width, 60f), 27, TextAnchor.MiddleLeft, font, inkColor);

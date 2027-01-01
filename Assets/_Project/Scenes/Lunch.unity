@@ -2894,7 +2894,7 @@ MonoBehaviour:
   stockPanel: {fileID: 1369908218}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
-  cardAt: {x: -808, y: 408}
+  cardAt: {x: -808, y: 379}
   cardSize: {x: 236, y: 56}
   letterSize: 22
   inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
@@ -15879,7 +15879,7 @@ MonoBehaviour:
   guests: {fileID: 939918768}
   view: {fileID: 123578148}
   payLayer: {fileID: 750170004}
-  cardAt: {x: 745, y: 443}
+  cardAt: {x: 733, y: 434}
   cardSize: {x: 394, y: 164}
   lineAt: 34
   paperColor: {r: 1, g: 0.945, b: 0.81, a: 1}
@@ -16614,7 +16614,7 @@ MonoBehaviour:
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   foodLook: {fileID: 11400000, guid: 60a1ae8062a425c4d871bc89ba3eab2c, type: 2}
   skillBook: {fileID: 1746199629}
-  gaugeAt: {x: 741, y: 407}
+  gaugeAt: {x: 729, y: 398}
   barSize: {x: 236, y: 34}
   roundSize: 66
   edge: 5
@@ -20849,7 +20849,7 @@ MonoBehaviour:
   player: {fileID: 1891894410}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
-  topAt: {x: 745, y: 356}
+  topAt: {x: 733, y: 318}
   width: 394
   margin: {x: 24, y: 58}
   rowSize: {x: 346, y: 52}
@@ -25793,6 +25793,7 @@ MonoBehaviour:
   servant: {fileID: 1128000658}
   areas: {fileID: 123578154}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   hintHeight: 3.1
   waitingAt: {x: -770, y: 455}
   besideDoorButton: {x: 290, y: 0}

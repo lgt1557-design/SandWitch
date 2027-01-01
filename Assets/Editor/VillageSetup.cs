@@ -149,7 +149,7 @@ public static class VillageSetup
         string art = AssetDatabase.FindAssets("t:UiArt").Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault();
         Link(talkView, ("talk", talk), ("view", villageCamera), ("font", font), ("art", AssetDatabase.LoadAssetAtPath<UiArt>(art)));
         var tripView = View<VillageTripView>(hud.transform, true);
-        Link(tripView, ("trip", trip), ("run", run), ("stockPanel", stockPanel), ("font", font));
+        Link(tripView, ("trip", trip), ("run", run), ("stockPanel", stockPanel), ("font", font), ("art", AssetDatabase.LoadAssetAtPath<UiArt>(art)));
         LinkAll(tripView, "itemPanels", Object.FindObjectsByType<ItemShopView>(FindObjectsSortMode.None));
 
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);

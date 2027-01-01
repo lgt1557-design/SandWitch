@@ -18,7 +18,7 @@ public class ReputationView : MonoBehaviour
 
     [Header("게이지 (화면 가운데가 0)")]
     [Tooltip("시계와 돈의 종이(LunchHudView) 안의 아래쪽")]
-    [SerializeField] private Vector2 gaugeAt = new Vector2(741f, 407f);        // TODO(임시)
+    [SerializeField] private Vector2 gaugeAt = new Vector2(729f, 398f);        // TODO(임시)
     [SerializeField] private Vector2 barSize = new Vector2(236f, 34f);         // TODO(임시)
     [SerializeField, Min(1f)] private float roundSize = 66f;                   // TODO(임시): 별과, 다음에 나올 것의 동그라미
     [SerializeField, Min(0f)] private float edge = 5f;                         // TODO(임시)
@@ -34,7 +34,7 @@ public class ReputationView : MonoBehaviour
     [Header("쪽지")]
     [SerializeField] private Vector2 notePosition = new Vector2(40f, 458f);    // TODO(임시)
     [Tooltip("조리대에 서 있을 때의 자리. 가운데의 주문서와 왼쪽 위의 마감 버튼 사이다")]
-    [SerializeField] private Vector2 noteAtCounter = new Vector2(-442f, 458f); // TODO(임시)
+    [SerializeField] private Vector2 noteAtCounter = new Vector2(-448f, 458f); // TODO(임시)
     [SerializeField] private Vector2 noteSize = new Vector2(384f, 96f);        // TODO(임시)
     [SerializeField, Min(0.01f)] private float comeSeconds = 0.35f;            // TODO(임시)
     [Tooltip("쪽지가 내려와 머무는 시간(초)")]
@@ -84,7 +84,9 @@ public class ReputationView : MonoBehaviour
         nextMark = TempUi.CreateText(nextRound.transform, "Mark", Vector2.zero, inside, 42, TextAnchor.MiddleCenter, font, inkColor);
         nextMark.text = "?";
 
-        note = art.NewCard(transform, "Note", notePosition, noteSize, Color.white).rectTransform;
+        Image noteBoard = art.NewBackedCard(transform, "Note", notePosition, noteSize, out _);
+        UiArt.HangBoard(noteBoard, 200f);
+        note = noteBoard.rectTransform;
         noteIcon = NewIcon(note, new Vector2(-noteSize.x / 2f + 49f, 0f), 62f);
         noteTitle = NewNoteText("Title", 17f, 27, inkColor);
         noteText = NewNoteText("Text", -19f, 21, dimColor);

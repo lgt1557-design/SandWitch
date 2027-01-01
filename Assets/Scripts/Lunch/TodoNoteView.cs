@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 시계와 동전 바로 아래의 할 일 쪽지. 한 줄을 마우스로 누르면 그 일이 골라진다. 무엇을 적을지는 ShopTodo가 정한다. (시안 Docs/UI/첫날안내_시안.html)
+// 시계의 나무 판 아래에 이어진 나무 판에 붙어 있고, 나무 판은 줄의 수에 맞춰 함께 길어진다. (Docs/UI/가게화면_새단장_시안.html 3번)
 // 주인공이 쪽지에 가리는 자리(침대 쪽)에 다가오면 흐려진다. 흐려도 누를 수 있다.
 public class TodoNoteView : MonoBehaviour
 {
@@ -15,7 +16,7 @@ public class TodoNoteView : MonoBehaviour
 
     [Header("모양 (화면 가운데가 0)")]
     [Tooltip("쪽지의 위쪽 가운데. 시계와 동전 상자의 바로 아래")]
-    [SerializeField] private Vector2 topAt = new Vector2(745f, 356f);        // TODO(임시)
+    [SerializeField] private Vector2 topAt = new Vector2(733f, 318f);        // TODO(임시)
     [SerializeField, Min(1f)] private float width = 394f;                    // TODO(임시)
     [Tooltip("종이의 위쪽과 아래쪽 여백. 아래에는 찢긴 자리와 그늘이 있다")]
     [SerializeField] private Vector2 margin = new Vector2(24f, 58f);         // TODO(임시)
@@ -51,22 +52,26 @@ public class TodoNoteView : MonoBehaviour
     }
 
     private readonly List<Row> rows = new List<Row>();
+    private RectTransform board;   // 쪽지 뒤의 나무 판
     private RectTransform note;
     private CanvasGroup group;
     private Text tip;
 
     private void Awake()
     {
-        Image paper = TempUi.CreateImage(transform, "TodoNote", topAt, new Vector2(width, 0f), Color.white);
+        board = art.NewBacking(transform, "TodoNote", topAt + Vector2.up * UiArt.BackingRim.y, new Vector2(width, 0f)).rectTransform;
+        board.pivot = new Vector2(0.5f, 1f);
+        Image paper = TempUi.CreateImage(board, "Paper", Vector2.down * UiArt.BackingRim.y, new Vector2(width, 0f), Color.white);
         UiArt.Slice(paper, art.TornPaper);
         note = paper.rectTransform;
         note.pivot = new Vector2(0.5f, 1f);
-        group = paper.gameObject.AddComponent<CanvasGroup>();
+        PutOnTop(note);
+        group = board.gameObject.AddComponent<CanvasGroup>();
         foreach (TodoStep step in ShopTodo.Steps)
             rows.Add(NewRow(step));
         tip = TempUi.CreateText(note, "Tip", Vector2.zero, rowSize, tipFontSize, TextAnchor.MiddleCenter, font, dimColor);
         PutOnTop(tip.rectTransform);
-        note.gameObject.SetActive(false);
+        board.gameObject.SetActive(false);
     }
 
     private void OnDestroy()
@@ -92,8 +97,8 @@ public class TodoNoteView : MonoBehaviour
                 Pop(row.Root);
         }
 
-        note.gameObject.SetActive(down > margin.x);
-        if (!note.gameObject.activeSelf)
+        board.gameObject.SetActive(down > margin.x);
+        if (!board.gameObject.activeSelf)
             return;
         tip.enabled = !todo.HasEverPicked;
         if (tip.enabled)
@@ -103,6 +108,7 @@ public class TodoNoteView : MonoBehaviour
             down += rowSize.y;
         }
         note.sizeDelta = new Vector2(width, down + margin.y);
+        board.sizeDelta = note.sizeDelta + UiArt.BackingRim * 2f;
         group.alpha = Mathf.MoveTowards(group.alpha, CoversPlayer() ? nearAlpha : 1f, Time.deltaTime / fadeSeconds);
     }
 

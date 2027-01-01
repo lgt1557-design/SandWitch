@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 화면 왼쪽 위의 가게 열기/마감 버튼. 마우스로 누르거나 Tab을 누른다. 하루에 한 번 열고, 마감하면 새 손님만 안 온다. (Docs/가게_초안.md 8장)
-// 작은 종이 문패다. 빨강은 급한 손님과 틀림에만 쓴다. (시안 Docs/UI/가게화면_새단장_시안.html 2번)
+// 나무 판에 붙인 작은 종이 문패다. 빨강은 급한 손님과 틀림에만 쓴다. (시안 Docs/UI/가게화면_새단장_시안.html 3번)
 // 왼쪽 판(손질대)이 나와 있으면 가리지 않게 그 오른쪽으로 비켜난다. 조리대는 화면 가운데에 나와서 비켜날 필요가 없다.
 public class ShopDoorButton : MonoBehaviour
 {
@@ -39,8 +39,9 @@ public class ShopDoorButton : MonoBehaviour
 
     private void Awake()
     {
-        Image sign = art.NewCard(transform, "ShopDoorButton", signAt, signSize, Color.white);
-        box = sign.rectTransform;
+        Image board = art.NewBackedCard(transform, "ShopDoorButton", signAt, signSize, out Image sign);
+        UiArt.HangBoard(board, 60f);
+        box = board.rectTransform;
         button = TempUi.MakeButton(sign, Press);
         label = TempUi.CreateText(box, "Label", new Vector2(-3f, 3f), signSize - new Vector2(34f, 12f), letterSize, TextAnchor.MiddleCenter, font, closeInk);
         label.Shrink(18);
