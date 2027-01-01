@@ -597,6 +597,7 @@ town.talk.marta.1.1,어서 와. 구경은 공짜야.,Welcome. Looking is free.
 town.talk.marta.1.2,바다 건너에는 빵 대신 잎사귀로 싸 먹는 마을도 있지.,"Across the sea there is a village that wraps its food in leaves, not bread."
 town.talk.marta.2.1,이 길로 사흘을 가면 모래만 있는 땅이 나와.,"Three days down this road, there is nothing but sand."
 town.talk.marta.2.2,"거기서 산 모래시계가... 어라, 모래가 다 샜네.","I bought this hourglass there... oh, all the sand has leaked out."
+story.edge.01.morae,여기는 갈 수 없어.\n개발자의 능력이 여기까지거든.,I can't go this way.\nThis is as far as the developer's skills go.
 shop.staff.look,<b>E</b>를 눌러 직원 알림판 보기,Press <b>E</b> to see the staff board
 shop.staff.tab.workers,일하는 직원 {0},Staff {0}
 shop.staff.tab.applicants,오늘의 지원자 {0},Today's applicants {0}
