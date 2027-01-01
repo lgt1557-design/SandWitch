@@ -88,6 +88,6 @@ public class StagePlace : MonoBehaviour
         else if (!isForest)
             room.Show(SceneryTarget);
         wasForest = isForest;
-        forestAir.SetActive(isForest || room.Opened);
+        forestAir.SetActive(!inFair && (isForest || room.Opened));   // 축제의 시장에는 숲의 햇살과 잎이 없다
     }
 }

@@ -24,7 +24,7 @@ public static class FairSetup
     private static readonly Vector3 StageAt = new Vector3(-19.9f, 0f, -12.75f), ChefAt = new Vector3(0f, 0f, -5.55f), CounterAt = new Vector3(0f, 0f, -4.9f), SandwichAt = new Vector3(0f, 0.96f, -4.75f), RivalAt = new Vector3(-2.1f, 0f, -4.85f);
 
     // 시장이 있으면 숨길 것. 시장의 모형에는 땅과 하늘도 있다
-    private static readonly string[] HiddenByMarket = { "Forest", "ForestSky", "ForestAir/FallingLeaves" };
+    private static readonly string[] HiddenByMarket = { "Forest", "ForestSky" };
 
     [MenuItem(AddMenu)]
     private static void AddToScene()
@@ -62,7 +62,7 @@ public static class FairSetup
             look.FindProperty("chef").FindPropertyRelative("who").stringValue = "chef";
             look.FindProperty("rival").FindPropertyRelative("who").stringValue = "rival";
             SerializedProperty hidden = look.FindProperty("hiddenByMarket");
-            foreach (GameObject thing in run.gameObject.scene.GetRootGameObjects().SelectMany(Hidden))
+            foreach (GameObject thing in run.gameObject.scene.GetRootGameObjects().Where(root => HiddenByMarket.Contains(root.name)))
                 hidden.GetArrayElementAtIndex(hidden.arraySize++).objectReferenceValue = thing;
             look.ApplyModifiedProperties();
         }
@@ -89,10 +89,6 @@ public static class FairSetup
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[축제] PlaytestMaking에 무대와 막대를 넣었습니다. 씬을 저장하세요. Lunch 씬에서도 한 번 눌러야 평균을 잽니다.");
     }
-
-    private static GameObject[] Hidden(GameObject root) =>
-        HiddenByMarket.Select(path => path.Split('/')).Where(path => path[0] == root.name)
-                      .Select(path => path.Length == 1 ? root.transform : root.transform.Find(path[1])).Where(found => found != null).Select(found => found.gameObject).ToArray();
 
     private static void AddRecorder(LunchRun run)
     {

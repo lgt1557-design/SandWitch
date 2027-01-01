@@ -13,8 +13,8 @@ public class FairView : MonoBehaviour
 
     [Header("자리 (화면 가운데 위에서, 1920x1080)")]
     [SerializeField] private Vector2 barAt = new Vector2(0f, -325f);
-    [SerializeField] private Vector2 barSize = new Vector2(600f, 54f);
-    [SerializeField] private Vector2 clockAt = new Vector2(376f, -325f);
+    [SerializeField] private Vector2 barSize = new Vector2(560f, 54f);   // 왼쪽 끝이 콤보 도장에 닿지 않는 너비
+    [SerializeField] private Vector2 clockAt = new Vector2(356f, -325f);
     [SerializeField] private Vector2 clockSize = new Vector2(124f, 54f);
     [SerializeField] private Vector2 knobSize = new Vector2(34f, 72f);
 

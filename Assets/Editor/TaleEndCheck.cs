@@ -61,7 +61,7 @@ public static class TaleEndCheck
         Debug.Log($"[강도단 장면 검사] 틀림 {failed}개");
     }
 
-    // 나오는 때: 경비대를 본 뒤, 모든 해금의 평판에서, 저녁에만
+    // 나오는 때: 경비대와 축제를 본 뒤, 모든 해금의 평판에서, 저녁에만
     private static void CheckDue(Action<bool, string> expect, TaleRules rules, Tale gang)
     {
         var lunch = AssetDatabase.LoadAssetAtPath<LunchRules>(LunchRulesPath);
@@ -75,11 +75,11 @@ public static class TaleEndCheck
             return shop;
         }
         string[] before = rules.Tales.TakeWhile(tale => tale != gang).Select(tale => tale.Id).ToArray();
-        expect(before.Contains("guards"), "경비대 장면이 강도단보다 앞에 있다");
-        expect(gang.IsDue(At(all, before), TaleTime.Evening), "경비대를 본 뒤 모두 해금하면 그날 저녁에 강도단이 온다");
+        expect(before.Contains("guards") && before.Contains("invite"), "경비대와 축제가 강도단보다 앞에 있다");
+        expect(gang.IsDue(At(all, before), TaleTime.Evening), "축제에 다녀온 뒤 모두 해금하면 그날 저녁에 강도단이 온다");
         expect(!gang.IsDue(At(all, before), TaleTime.Morning), "아침에는 오지 않는다");
         expect(!gang.IsDue(At(all - 1, before), TaleTime.Evening), "모두 해금하기 전에는 오지 않는다");
-        expect(!gang.IsDue(At(all, before.Where(id => id != "guards").ToArray()), TaleTime.Evening), "경비대를 보기 전에는 오지 않는다");
+        expect(!gang.IsDue(At(all, before.Where(id => id != "invite").ToArray()), TaleTime.Evening), "축제에 다녀오기 전에는 오지 않는다");
     }
 
     private static void CheckLines(Action<bool, string> expect, TaleRules rules, Tale gang)

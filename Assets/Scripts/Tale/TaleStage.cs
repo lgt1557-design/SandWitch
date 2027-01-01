@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 가게에서 나오는 이야기 장면의 진행: 때가 되면 화면을 덮고 모래를 조리대에 세운 뒤, 대본(TaleLine)을 한 줄씩 보여 준다. 시작, 경비대, 강도단, 끝이 모두 이것을 쓴다. (Docs/공모전_스토리.md)
+// 가게에서 나오는 이야기 장면의 진행: 때가 되면 화면을 덮고 모래를 조리대에 세운 뒤, 대본(TaleLine)을 한 줄씩 보여 준다. 시작, 경비대, 초대장, 강도단, 끝이 모두 이것을 쓴다. (Docs/공모전_스토리.md)
 // 어느 장면의 차례인지와 끝난 뒤의 일은 ShopDay가, 손님에게 만들어 주는 일은 LunchRun이, 그리는 일은 TaleView가 맡는다.
 // 장면이 나오는 동안 가게는 일하지 않는 때(LunchRun.IsWorking이 거짓)라서 시계, 걷기, 문, 안내가 함께 멈춘다. Esc로 멈추면 장면도 멈춘다.
 // 이어지는 장면이 있으면(Tale.Scenes) 쉬지 않고 보여 준다. 게임의 끝(TaleGift.End)이면 저장하지 않고 감사 화면을 거쳐 시작 화면으로 간다.
@@ -174,10 +174,10 @@ public class TaleStage : MonoBehaviour
             yield return Thank();
             yield break;
         }
-        if (tale.Gift == TaleGift.Villa)   // 까만 채로 떠난다
+        if (tale.Gift is TaleGift.Villa or TaleGift.Fair)   // 까만 채로 떠난다
         {
             yield return Fade(1f);
-            if (day.TryLeaveForVilla(tale))
+            if (day.TryLeaveFor(tale))
                 yield break;
         }
         yield return Fade(0f);

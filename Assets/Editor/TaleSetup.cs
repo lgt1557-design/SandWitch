@@ -36,18 +36,19 @@ public static class TaleSetup
         }
         var toby = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Villagers/Villager_Beaver.prefab");   // Char_Guest_Beaver에 동작과 표정을 단 것
         var hare = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Hare/Staff_Hare.prefab");
+        var pip = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Villagers/Villager_Pip.prefab");
         var guard = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Guard/Shop/ShopGuard_Captain.prefab");
         var soldier1 = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Guard/Shop/ShopGuard_Soldier1.prefab");
         var soldier2 = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Guard/Shop/ShopGuard_Soldier2.prefab");
         var boss = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Bandit/Bandit_Boss.prefab");
         var thug = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Bandit/Bandit_Thug1.prefab");
         var villa = AssetDatabase.LoadAssetAtPath<VillaRules>(VillaPath);
-        if (toby == null || hare == null || guard == null || soldier1 == null || soldier2 == null || boss == null || thug == null || villa == null)
+        if (toby == null || hare == null || pip == null || guard == null || soldier1 == null || soldier2 == null || boss == null || thug == null || villa == null)
         {
-            Debug.LogError($"[이야기] 에셋을 찾지 못했습니다: 토비 {toby != null}, 토끼 {hare != null}, 경비대장 {guard != null}, 병사 {soldier1 != null && soldier2 != null}, 강도 {boss != null && thug != null}, 별장의 규칙 {villa != null}. 씬은 바꾸지 않았습니다.");
+            Debug.LogError($"[이야기] 에셋을 찾지 못했습니다: 토비 {toby != null}, 토끼 {hare != null}, 피프 {pip != null}, 경비대장 {guard != null}, 병사 {soldier1 != null && soldier2 != null}, 강도 {boss != null && thug != null}, 별장의 규칙 {villa != null}. 씬은 바꾸지 않았습니다.");
             return;
         }
-        TaleRules rules = RulesOf(("morae", null), ("toby", toby), ("hare", hare), ("guard", guard), ("soldier1", soldier1), ("soldier2", soldier2), ("boss", boss), ("thug", thug));   // 모래는 플레이어라서 모형이 없다
+        TaleRules rules = RulesOf(("morae", null), ("toby", toby), ("hare", hare), ("pip", pip), ("guard", guard), ("soldier1", soldier1), ("soldier2", soldier2), ("boss", boss), ("thug", thug));   // 모래는 플레이어라서 모형이 없다
 
         var stage = Find<TaleStage>();
         if (stage == null)

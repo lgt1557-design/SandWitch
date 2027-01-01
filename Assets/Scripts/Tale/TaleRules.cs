@@ -12,6 +12,7 @@ public enum TaleGift
     None,
     FirstStaff,   // 토비가 데려온 첫 직원
     Villa,        // 영주의 별장으로 떠난다. 거기서 다 이기고 돌아와야 본 장면이 된다
+    Fair,         // 축제로 떠난다. 점수 대결을 이기고 돌아와야 본 장면이 된다
     End = 10      // 게임의 끝. 감사 화면 뒤에 시작 화면으로 간다. 저장하지 않으므로 본 장면이 되지 않고, 이어 하면 이 장면이 나오기 전의 저녁이다
 }
 
@@ -107,7 +108,8 @@ public class TaleRules : ScriptableObject
         new Tale("prologue", TaleTime.Morning),
         new Tale("rabbit", TaleTime.Evening, tradedDays: 1, after: "prologue", gift: TaleGift.FirstStaff),
         new Tale("guards", TaleTime.Evening, tradedDays: 3, after: "rabbit", gift: TaleGift.Villa),   // TODO(임시): 날 수
-        new Tale("gang_open", TaleTime.Evening, reputation: 16700, after: "guards", gift: TaleGift.End, next: new[] { "gang_win", "rage", "ending", "ending_joke" }),   // TODO(임시): 평판. 모든 해금과 같다. 축제가 생기면 after를 축제로 바꾼다
+        new Tale("invite", TaleTime.Evening, reputation: 4800, after: "guards", gift: TaleGift.Fair),   // TODO(임시): 평판
+        new Tale("gang_open", TaleTime.Evening, reputation: 16700, after: "invite", gift: TaleGift.End, next: new[] { "gang_win", "rage", "ending", "ending_joke" }),   // TODO(임시): 평판. 모든 해금과 같다
     };
     [Tooltip("토비가 데려오는 첫 직원. 계약금은 없고 시급은 점수대로다. 특성은 뽑을 때처럼 무작위다")]
     [SerializeField] private ShopWorker firstStaff = new ShopWorker(ShopJob.Server, 0, 0, 2, 2);   // TODO(임시): 점수

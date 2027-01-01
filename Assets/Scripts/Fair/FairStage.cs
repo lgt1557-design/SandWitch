@@ -12,7 +12,7 @@ public class FairStage : MonoBehaviour
     [Header("시장")]
     [Tooltip("시장의 배경. 이 오브젝트의 자리에 놓인다. 비우면 숲이 보인다")]
     [SerializeField] private GameObject market;
-    [Tooltip("시장이 있으면 숨기는 것들 (숲, 숲의 하늘, 떨어지는 잎)")]
+    [Tooltip("시장이 있으면 숨기는 것들 (숲, 숲의 하늘). 햇살과 잎은 StagePlace가 끈다")]
     [SerializeField] private GameObject[] hiddenByMarket = Array.Empty<GameObject>();
 
     [Tooltip("상대의 조리대. 비우면 없이 선다")]

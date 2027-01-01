@@ -9875,6 +9875,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 124285337}
   m_Mesh: {fileID: -5643374019591035744, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &124474632
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 124474633}
+  m_Layer: 0
+  m_Name: RivalSpot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &124474633
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 124474632}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -2.1, y: 0, z: -4.85}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 170672728}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &126327953
 GameObject:
   m_ObjectHideFlags: 0
@@ -11488,6 +11519,82 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 168360476}
   m_Mesh: {fileID: -2311141281697849082, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &170672726
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 170672728}
+  - component: {fileID: 170672727}
+  m_Layer: 0
+  m_Name: FairStage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &170672727
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 170672726}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c46670fe1823c15e9810aa91dc4f1e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FairStage
+  run: {fileID: 1868614930}
+  market: {fileID: 6241774864076015555, guid: 4c115104c22f5084a3297a01ad3cd8f0, type: 3}
+  hiddenByMarket:
+  - {fileID: 1490544908}
+  - {fileID: 2073263952}
+  counter: {fileID: 919132149155446097, guid: 25195c484ce15357bf83a25a14e4b30c, type: 3}
+  counterSpot: {fileID: 800869106}
+  chef:
+    who: chef
+    prefab: {fileID: 0}
+    place: 0
+    height: 2.6
+    moveRate: 1.6
+    portrait: {fileID: 0}
+    faces: []
+  chefSpot: {fileID: 1198169785}
+  rival:
+    who: rival
+    prefab: {fileID: 0}
+    place: 0
+    height: 2.6
+    moveRate: 1.6
+    portrait: {fileID: 0}
+    faces: []
+  rivalSpot: {fileID: 124474633}
+  lord: {fileID: 421434002}
+  sandwichSteps: []
+  sandwichSpot: {fileID: 345088027}
+--- !u!4 &170672728
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 170672726}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -19.9, y: 0, z: -12.75}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1198169785}
+  - {fileID: 124474633}
+  - {fileID: 800869106}
+  - {fileID: 345088027}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &171545610
 GameObject:
   m_ObjectHideFlags: 0
@@ -17072,6 +17179,7 @@ RectTransform:
   - {fileID: 442756708}
   - {fileID: 1676403116}
   - {fileID: 598471580}
+  - {fileID: 917810797}
   - {fileID: 835201965}
   - {fileID: 1675324165}
   - {fileID: 2041185464}
@@ -21876,6 +21984,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 340446232}
   m_Mesh: {fileID: -5643374019591035744, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &345088026
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 345088027}
+  m_Layer: 0
+  m_Name: SandwichSpot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &345088027
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 345088026}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.96, z: -4.75}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 170672728}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &345131288
 GameObject:
   m_ObjectHideFlags: 0
@@ -25442,6 +25581,8 @@ MonoBehaviour:
   turnSeconds: 0.35
   shakeSeconds: 0.6
   shakeSize: 0.12
+  fair: {fileID: 170672727}
+  fairShakeSize: 0.05
   textColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
   thinkPaper: {r: 0.8, g: 0.86, b: 0.93, a: 1}
   textSize: 54
@@ -50091,6 +50232,37 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 817331569658341259, guid: 46c3b745bb05b8640a758332998fc8be, type: 3}
   m_PrefabInstance: {fileID: 416185482}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &800869105
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 800869106}
+  m_Layer: 0
+  m_Name: CounterSpot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &800869106
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 800869105}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -4.9}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 170672728}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!137 &801019870 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 870508716960258633, guid: f27ddbd7bc98dd24997fc20ad0af6dd0, type: 3}
@@ -55303,6 +55475,70 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 916026425}
   m_Mesh: {fileID: 3794657893871461691, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &917810796
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 917810797}
+  - component: {fileID: 917810798}
+  m_Layer: 0
+  m_Name: FairView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &917810797
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 917810796}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &917810798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 917810796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84eb372a88caf95cfc599d7e356df66b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FairView
+  run: {fileID: 1868614930}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  barAt: {x: 0, y: -325}
+  barSize: {x: 560, y: 54}
+  clockAt: {x: 356, y: -325}
+  clockSize: {x: 124, y: 54}
+  knobSize: {x: 34, y: 72}
+  rivalColor: {r: 0.7019608, g: 0.22745098, b: 0.24313726, a: 1}
+  myColor: {r: 0.24313726, g: 0.3882353, b: 0.627451, a: 1}
+  paperColor: {r: 0.9647059, g: 0.9098039, b: 0.78431374, a: 1}
+  edgeColor: {r: 0.10980392, g: 0.07450981, b: 0.05490196, a: 1}
+  inkColor: {r: 0.23921569, g: 0.15686275, b: 0.078431375, a: 1}
+  hurryColor: {r: 0.76, g: 0.16, b: 0.1, a: 1}
+  hurrySeconds: 10
+  pushSpeed: 9
+  popSize: 0.25
 --- !u!1 &919249149
 GameObject:
   m_ObjectHideFlags: 0
@@ -71939,6 +72175,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1195305299}
   m_Mesh: {fileID: -5643374019591035744, guid: e16ff625cf55ee343bb0db9c3c2f75e7, type: 3}
+--- !u!1 &1198169784
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1198169785}
+  m_Layer: 0
+  m_Name: ChefSpot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1198169785
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1198169784}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -5.55}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 170672728}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1198698876
 GameObject:
   m_ObjectHideFlags: 0
@@ -105914,6 +106181,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TicketBugView
   run: {fileID: 1868614930}
+  bandits: {fileID: 0}
   ticket: {fileID: 1536196257}
   looks:
   - sheet: {fileID: 2800000, guid: b002fd8cca8fe9149af8845a3b79fb80, type: 3}
@@ -140391,3 +140659,4 @@ SceneRoots:
   - {fileID: 939918767}
   - {fileID: 927725661}
   - {fileID: 158130906}
+  - {fileID: 170672728}

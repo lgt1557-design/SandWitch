@@ -34,11 +34,18 @@ MonoBehaviour:
     after: rabbit
     gift: 2
     next: []
+  - id: invite
+    time: 1
+    tradedDays: 0
+    reputation: 4800
+    after: guards
+    gift: 3
+    next: []
   - id: gang_open
     time: 1
     tradedDays: 0
     reputation: 16700
-    after: guards
+    after: invite
     gift: 10
     next:
     - gang_win
@@ -122,6 +129,13 @@ MonoBehaviour:
   - who: thug
     prefab: {fileID: 4688626691218741628, guid: 83cc5602ed23522c86556e411a9723c8, type: 3}
     place: 3
+    height: 2.6
+    moveRate: 1.6
+    portrait: {fileID: 0}
+    faces: []
+  - who: pip
+    prefab: {fileID: 3013029378417658339, guid: 6c9ee97629a65134e92a78b939a2606a, type: 3}
+    place: 0
     height: 2.6
     moveRate: 1.6
     portrait: {fileID: 0}

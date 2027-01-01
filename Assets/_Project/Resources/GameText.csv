@@ -641,6 +641,10 @@ villa.guide.gauge.drop,소화하면서 점점 내려가요,It drops while he dig
 villa.guide.penalty.text,영주님이 더 배고파져요,It makes him hungrier
 villa.name.Witch,영주,Lord
 villa.quit,지금 끄면 경비대가 온 저녁부터 다시 해요,"If you quit now, you go back to the evening the guards came"
+fair.quit,지금 끄면 초대장이 온 저녁부터 다시 해요,"If you quit now, you go back to the evening the invitation came"
+fair.result.won,<color=#3f7a1c>이겼어요!</color>,<color=#3f7a1c>You won!</color>
+fair.result.lost,<color=#b03a2e>졌어요...</color>,<color=#b03a2e>You lost...</color>
+fair.result.scores,나 <b>{0:N0}</b>  :  스타카토 <b>{1:N0}</b>,You <b>{0:N0}</b>  :  Staccato <b>{1:N0}</b>
 shop.staff.tips,팁 {0}%,Tips {0}%
 shop.staff.level,숙련도 {0},Level {0}
 shop.staff.level.server,숙련도 {0} · {1}개씩,Level {0} · carries {1}
@@ -820,6 +824,32 @@ story.villa_win2.10.morae.happy,모래예요. 샌드위치 가게를 해요.,I'm
 story.villa_win2.11.lord.happy,"그 병은 그대와 아무 상관 없소. 걱정 말고 돌아가시오, 모래!","The sickness was never your doing. Go home and worry no more, Morae!"
 story.villa_win2.12.think.happy,(이름으로 불렸어. 모자 속이 간지러워.),(They used my name. Even my hat feels ticklish.)
 story.villa_lose.01.lord.sad,"아아, 배가 도로 꺼졌소. 한 번 더 부탁하오!","Ah, I am hungry all over again. Once more, please!"
+story.invite.01.pip.knock.in,"헉, 헉... 편지요! 이번엔 모자 속에 잘 넣어 뒀어요!","Huff, huff... Mail! I kept it safe in my hat this time!"
+story.invite.02.pip.surprised,"어, 금박이다. 이거 영주님 편지예요! 읽어 드릴까요?","Oh, gold trim. It's from the lord! Shall I read it?"
+story.invite.03.lord.letter,모래에게. 성안 시장에서 축제가 열리오. 그대를 초대하오.,Dear Morae. There is a festival at the castle market. You are invited.
+story.invite.04.lord.letter,이웃 영주가 최고의 요리사를 데려오오. 나도 그대를 자랑했소.,A neighboring lord is bringing a star cook. So I bragged about you.
+story.invite.05.pip,"밑에 작게 더 있어요. ""아주 많이 자랑했소.""","There's small print. ""I bragged a great deal."""
+story.invite.06.morae.surprised,저를요? 자랑을요?,About me? Bragged?
+story.invite.07.morae.happy,갈래요! 빵부터 챙길게요!,I'm going! I'll pack the bread!
+story.invite.08.pip.happy.out,"저도 구경 갈래요! ...아, 남은 편지부터 돌리고요!","I'm coming to watch! ...Uh, right after the rest of the mail!"
+story.fair_open.01.lord.happy,"왔구려, 모래! 오늘은 이 시장이 그대의 무대요!","You came, Morae! Today this whole market is your stage!"
+story.fair_open.02.rival.happy,하하하! 구스토! 저 모자가 자네 요리사인가?,Ha ha ha! Gusto! Is that hat your cook?
+story.fair_open.03.lord,"모자 밑에 있는 사람이 요리사요, 포르테.","The cook is the one under the hat, Forte."
+story.fair_open.04.rival.happy,이쪽은 스타카토! 눈 깜짝할 새 세 개를 만들지!,This is Staccato! Three sandwiches in the blink of an eye!
+story.fair_open.05.chef,스타카토. 빠르다. 끝.,Staccato. Fast. Done.
+story.fair_open.06.morae.happy,모래예요! 샌드위치 좋아하세요?,I'm Morae! Do you like sandwiches?
+story.fair_open.07.chef.surprised,...좋아한다. 많이.,...Yes. A lot.
+story.fair_open.08.think,(좋은 사람 같아. 그런데 손은 정말 빠르겠다.),(Seems nice. But those hands look really fast.)
+story.fair_open.09.lord,"점수가 높은 쪽이 이기오. 자, 둘 다 시작하시오!","The higher score wins. Now, both of you, begin!"
+story.fair_win.01.chef.surprised,졌다. 그런데 재밌었다. 또 하고 싶다.,I lost. But it was fun. I want to do it again.
+story.fair_win.02.rival.surprised,스타카토가 이렇게 길게 말하다니! 진짜로 졌군!,Staccato never talks that much! We really did lose!
+story.fair_win.03.lord.happy.quake,보았소? 내 자랑이 모자랐구려!,You see? I did not brag nearly enough!
+story.fair_win.04.rival.happy,"하하하! 내년에는 안 진다네, 모래!","Ha ha ha! Next year we win, Morae!"
+story.fair_win.05.chef,하나 먹어도 되나. 네 샌드위치.,Can I have one? Your sandwich.
+story.fair_win.06.morae.happy,그럼요! 저도 하나 주세요. 바꿔 먹어요!,Of course! Give me one of yours. Let's trade!
+story.fair_win.07.think.happy,(다들 내 이름을 알아. 얼른 가서 토비한테 자랑해야지.),(They all know my name. I can't wait to brag to Toby.)
+story.fair_lose.01.chef,이겼다. 아슬아슬했다.,I won. Barely.
+story.fair_lose.02.lord,한 끗 차이였소! 내 배도 남았으니 한 판 더 어떻소?,So close! I still have room. How about another?
 story.gang_open.01.thug.angry.knock.in.in_boss,"비켜, 비켜! 대장님 들어가신다!","Move it, move it! Boss coming through!"
 story.gang_open.02.morae,어서 오세요! 몇 분이세요?,Welcome! Table for how many?
 story.gang_open.03.thug.surprised,"어... 하나, 둘, 셋... 대장님, 우리 몇 명입니까요?","Uh... one, two, three... Boss, how many are we?"

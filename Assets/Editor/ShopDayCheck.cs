@@ -178,6 +178,12 @@ public static class ShopDayCheck
         }
         expect(Next(third, TaleTime.Evening) == "guards" && Next(third, TaleTime.Morning) == null, "세 번째 장사를 마친 저녁에 경비대가 온다");
         expect(tales.Tales.Single(tale => tale.Id == "guards").Gift == TaleGift.Villa, "경비대가 가면 영주의 별장으로 떠난다");
+        third.See("guards");
+        third.GainReputation(4799 - third.Reputation);
+        expect(Next(third, TaleTime.Evening) == null, "평판 4,800이 되기 전에는 초대장이 오지 않는다");
+        third.GainReputation(1);
+        expect(Next(third, TaleTime.Evening) == "invite" && Next(third, TaleTime.Morning) == null, "평판 4,800이 된 저녁에 초대장이 온다");
+        expect(tales.Tales.Single(tale => tale.Id == "invite").Gift == TaleGift.Fair, "초대장을 읽으면 축제로 떠난다");
 
         ShopSaveData saved = JsonUtility.FromJson<ShopSaveData>(JsonUtility.ToJson(shop.ToSaveData()));
         var again = new ShopProgress(saved);

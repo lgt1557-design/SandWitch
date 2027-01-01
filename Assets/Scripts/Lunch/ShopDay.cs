@@ -40,10 +40,12 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     [Tooltip("비어 있으면 스킬이 없고 수첩도 열리지 않는다 (메뉴 Sandwich > 손님과 화면을 씬에 넣기)")]
     [SerializeField] private ShopSkillRules skillRules;
 
-    [Header("영주의 별장")]
+    [Header("영주의 별장과 축제")]
     [Tooltip("별장의 제한 시간과 라운드")]
     [SerializeField] private VillaRules villa;
-    [Tooltip("별장의 라운드를 하는 씬")]
+    [Tooltip("축제의 수치. 비어 있으면 떠나지 않고 장면만 본다 (메뉴 Sandwich > 축제를 씬에 넣기)")]
+    [SerializeField] private FairRules fair;
+    [Tooltip("별장의 라운드와 축제의 대결을 하는 씬")]
     [SerializeField] private string villaScene = "PlaytestMaking";
 
     [Header("새 주문의 안내")]
@@ -109,7 +111,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         ReturnFromVilla(loaded);
     }
 
-    // 별장에서 다 이기고 돌아왔으면 떠나온 장면을 본 것으로 적고 떠난 저녁을 이어 간다. loaded: 저장을 읽었다
+    // 별장이나 축제에서 다 이기고 돌아왔으면 떠나온 장면을 본 것으로 적고 떠난 저녁을 이어 간다. loaded: 저장을 읽었다
     private void ReturnFromVilla(bool loaded)
     {
         VillaVisit visit = VillaVisit.Now;
@@ -125,18 +127,22 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         VillaVisit.Discard();
     }
 
-    // 이야기 장면(경비대)이 끝나고 별장으로 떠난다. 저장하지 못하면 돌아올 가게가 없으므로 떠나지 않고 false. 그러면 장면만 본 것이 된다.
-    // 장면을 본 것은 이기고 돌아와야 적는다: 별장에서 끄면 다음에 그 저녁의 장면부터 다시 한다.
-    public bool TryLeaveForVilla(Tale tale)
+    // 이야기 장면(경비대, 초대장)이 끝나고 별장이나 축제로 떠난다. 저장하지 못하면 돌아올 가게가 없으므로 떠나지 않고 false. 그러면 장면만 본 것이 된다.
+    // 장면을 본 것은 이기고 돌아와야 적는다: 거기서 끄면 다음에 그 저녁의 장면부터 다시 한다.
+    public bool TryLeaveFor(Tale tale)
     {
-        if (villa == null)
+        bool toFair = tale.Gift == TaleGift.Fair;
+        if (toFair ? fair == null : villa == null)
             return false;
         Save();
         if (SaveFailed)
             return false;
         // 주문서 읽는 법(Basics)은 가게를 하는 사람이면 모두 안다
         IEnumerable<string> known = run.OpenOrders.Where(order => Progress.Knows(order.Id)).Select(order => PlaytestRun.LessonOf(order.Stage)).Append(PlaytestGuide.Basics).Select(guide => guide.ToString());
-        VillaVisit.Leave(ShopSlots.Current, tale.Id, run.Open, run.Rules.Orders.Bins, villa, known, run.Ledger);
+        if (toFair)
+            VillaVisit.LeaveForFair(ShopSlots.Current, tale.Id, run.Open, run.Rules.Orders.Bins, fair, Progress.Pace, known, run.Ledger);
+        else
+            VillaVisit.Leave(ShopSlots.Current, tale.Id, run.Open, run.Rules.Orders.Bins, villa, known, run.Ledger);
         SceneCurtain.Go(villaScene, 0f);
         return true;
     }
