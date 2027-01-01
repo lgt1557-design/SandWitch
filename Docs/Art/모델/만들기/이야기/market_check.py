@@ -13,18 +13,8 @@ if '비교' in WHAT:      # 위는 숲, 아래는 시장
     def rd(f): i = bpy.data.images.load(f); w, h = i.size; p = np.empty(w*h*4, np.float32); i.pixels.foreach_get(p); return p.reshape(h, w, 4)
     a, b = rd(OUT+'/숲.png'), rd(OUT+'/시장_구경꾼.png'); R = np.concatenate([b, np.full((16, *a.shape[1:]), (.1, .07, .05, 1), np.float32), a]); n = bpy.data.images.new('o', R.shape[1], R.shape[0]); n.pixels.foreach_set(R.astype(np.float32).ravel()); n.filepath_raw = OUT+'/시장_숲과비교.png'; n.file_format = 'PNG'; n.save()
 if set(WHAT) & {'라운드', '대화', '사람'}:
-    exec(read(HERE_+'/kit.py')); wd.node_tree.nodes['Background'].inputs[0].default_value = (*lin((.05, .16, .15)), 1); gid2 = {re.search(r'guid: (\w+)', read(f))[1]: f[:-5] for f in glob.glob(MA+'*.png.meta')}; LOOK = {}
-    for f in glob.glob(MA+'Materials/*.mat'):
-        s = read(f); num = lambda k: float(re.search(k+r': ([\d.]+)', s)[1]); col = lambda k: tuple(float(q) for q in re.findall(r'[rgb]: ([\d.]+)', re.search(k+r': \{(.*?)\}', s)[1])); LOOK[os.path.basename(f)[:-4]] = (toon('M'+os.path.basename(f), gid2[re.search(r'm_Texture: \{fileID: 2800000, guid: (\w+)', s)[1]], litc=col('_LitColor'), shade=col('_ShadeColor'), edge=num('_ShadeEdge'), shadow=num('_ShadowStrength')), num('_OutlineWidth'))
-    def load(file, at=(0, 0, 0), cast=False):
-        out = []
-        for o in fbx(MA+file):
-            if o.type != 'MESH': continue
-            v, n, uv, mi = tris(o); g = np.cross(v[1::3]-v[::3], v[2::3]-v[::3]); bad = ((g*n[::3]).sum(1) < 0).sum(); assert not bad, (o.name, '뒤집힌 면', bad)
-            for i, m in enumerate(o.data.materials): q = mi == i; k = m.name.split('.')[0]; q.any() and out.append(soup(f'V_{o.name}_{i}', v[q]+np.array(at), n[q], uv[q], LOOK[k][0], cast, LOOK[k][1]).name)
-            clear_(o)
-        return out
-    M = load('Env_Market.fbx'); C = load('Prop_RivalCounter.fbx', (0, float(os.environ.get('COUNTER_Y', 5.2)), 0), True)
+    exec(read(HERE_+'/kit.py')); wd.node_tree.nodes['Background'].inputs[0].default_value = (*lin((.05, .16, .15)), 1); exec(read(HERE_+'/market_load.py'))
+    M = load('Env_Market.fbx'); C = load('Prop_RivalCounter.fbx', RIVAL_AT, True)
     if '라운드' in WHAT: snap('시장_빈배경', M, False); snap('시장_조리대', M+C, False)
     if '대화' in WHAT: snap('시장_대화왼쪽', M+C, False, CLOSE); snap('시장_대화가운데', M+C, False, ((0, 1.0, 1.75), (0, 1, 0), 30, 0))
     if '사람' in WHAT:
