@@ -222,7 +222,7 @@ public class PlaytestView : MonoBehaviour
             PlaytestState.Naming => "hint.name",
             PlaytestState.RoundResult => run.InTutorial ? "hint.continue" : "hint.next",
             PlaytestState.Finished => run.Endless != null ? "hint.endless" : run.Cleared ? "hint.continue" : "hint.retry",
-            PlaytestState.Playing when run.IsPaused && run.InVilla => "villa.quit",   // 버튼 아래에 한 줄
+            PlaytestState.Playing when run.IsPaused && run.IsAway => run.InFair ? "fair.quit" : "villa.quit",   // 버튼 아래에 한 줄
             _ => ""   // 설정과 칸 수는 버튼으로 (제목 화면에서 연 설정창은 Enter나 Esc로도 닫힌다)
         };
         hintText.text = next != "" ? GameText.Get(next) : "";
@@ -243,6 +243,17 @@ public class PlaytestView : MonoBehaviour
         return sb.ToString();
     }
 
+    // 축제의 점수 대결: 누가 이겼나, 두 사람의 점수, 몇 번째 도전인가
+    private string BuildDuelResult()
+    {
+        var sb = new StringBuilder($"<b>{GameText.Get(run.Cleared ? "fair.result.won" : "fair.result.lost")}</b>\n{GameText.Get("result.try", run.Attempt)}\n\n");
+        sb.AppendLine(GameText.Get("fair.result.scores", run.Duel.MyScore, run.Duel.RivalScore));
+        sb.AppendLine(GameText.Get("result.sandwiches", run.Served));
+        if (run.SecondsPerKey > 0f)
+            sb.AppendLine(GameText.Get("result.speed", run.SecondsPerKey));
+        return sb.ToString();
+    }
+
     // 라운드 하나의 결과
     private string BuildResult()
     {
@@ -250,6 +261,8 @@ public class PlaytestView : MonoBehaviour
             return GameText.Get("result.tutorial", run.SecondsPerKey);
         if (run.Endless != null)
             return BuildEndlessResult();
+        if (run.Duel != null)
+            return BuildDuelResult();
         string title = run.Witch.Result switch
         {
             FeedResult.Full when run.Round.Race => "result.turtle",
