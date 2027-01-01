@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>강도단 먹이기: 정한 안</title><style>/*CSS*/
+.g{position:absolute;background:#3a2212;border:4px solid #1c130e;border-radius:8px;overflow:hidden}.g i{position:absolute;left:0;top:0;bottom:0;display:block}.g b{position:absolute;inset:0;font-weight:400;color:#fff;text-align:center;text-shadow:0 2px #1c130e,0 -2px #1c130e,2px 0 #1c130e,-2px 0 #1c130e}
+.br{position:absolute;color:#ffd24a;-webkit-text-stroke:9px #1c130e;paint-order:stroke fill;line-height:1}
+.ar{position:absolute;width:0;height:0;border:26px solid transparent;border-top:34px solid #ffd24a;border-bottom:0;filter:drop-shadow(0 3px 0 #1c130e) drop-shadow(0 -4px 0 #1c130e) drop-shadow(3px 0 0 #1c130e) drop-shadow(-3px 0 0 #1c130e)}
+.kc{position:absolute;background:#ffcf3d;border:3px solid #1c130e;border-bottom-width:9px;border-radius:9px;color:#1c130e;text-align:center}</style></head><body><main>
+<h1>강도단 먹이기: 정한 안</h1>
+<p>장소는 모래의 가게 안이고, 카메라는 숲 라운드와 같다. 대장 하나와 부하 여덟이며, 부하는 셋씩 앉는다. <b style="font-weight:400;color:#ffdf94">[ ]</b> 로 먹일 사람을 바꾼다. 강도와 가게 안은 이 시안에 쓰려고 만든 임시 모형이다.</p>
+<div class="bar"><span id="b1"></span><span id="b3"></span><span id="b4"></span><span><button id="play">움직여 보기</button><input id="time" type="range" min="0" max="150" step="0.1" aria-label="지난 시간"></span></div>
+<div id="view"><div id="st"></div></div>
+<h2>정한 것 (2027-01-01 사용자)</h2>
+<p>한 줄 상으로 한다. 부하는 모두 여덟이다. 배부른 부하는 뒤에 선 부하와 자리를 바꾼다.</p>
+<h2>임시로 넣은 것</h2>
+<p>부하 한 명에 샌드위치 두 개, 제한 시간 150초, 게이지의 빠르기, 먹이는 차례는 움직임을 보이려고 넣은 값이다. 교대는 0.9초이고 그동안에도 샌드위치를 계속 만든다. 고른 자리는 교대해도 그대로다.</p>
+</main><script>/*JS*/
+choices('#b1','순간',[['0','처음'],['1','교대하는 순간'],['2','대장이 위급'],['3','대장만 남음']],'0');choices('#b3','벌레',[['없음','벌레 없음'],['글쇠','글쇠를 가림'],['끝','끝의 두 칸을 가림']],'없음');choices('#b4','주문',[['좁게','좁은 주문서'],['넓게','넓은 주문서']],'좁게');
+const MAX=150,EACH=6,DRAIN=.85,SWAP=.9,JUMP=[3,13.1,20.1,120],SEAT=[208,627,1291,1700],BACK=[425,790,960,1130,1500];
+// 먹이는 차례. 0 = 대장, 1~3 = 부하의 자리
+const SEQ=[1,1,0,2,2,3,3,0,1,1,2,2,0,3,3,1,1,0,2,2,0,0,0,0];
+// 시각 t의 모습: 게이지 넷, 자리에 앉은 사람, 뒤에 선 사람, 배부른 사람, 지금 바꾸는 둘
+function at(t){const v=[60,0,0,0],occ=[-1,0,1,2],back=[3,4,5,6,7],full=new Set();let sw=null,last=0;
+  SEQ.forEach((q,n)=>{const e=(n+1)*EACH;if(e>t)return;v[0]=Math.max(0,v[0]-(e-last)*DRAIN);last=e;
+    if(q===0)v[0]=Math.min(100,v[0]+(n>19?30:22));else{v[q]+=50;if(v[q]>=100){const m=occ[q];full.add(m);const order=[1,3,0,4,2],k=order.find(i=>!full.has(back[i]));if(k!==undefined){const nx=back[k];back[k]=m;occ[q]=nx;v[q]=0;if(t-e<SWAP+.7)sw={q,k,out:m,in:nx,u:Math.max(0,Math.min(1,(t-e-.7)/SWAP))}}}}});
+  if(v[0]<100)v[0]=Math.max(0,v[0]-(t-last)*DRAIN);return{v,occ,back,full,sw}}
+function bar(i,v,x,y,w,h,sel){const low=i===0&&v<25,c=v>=100?'#5c9a3f':low&&Math.floor(S.t*4)%2?'#ff6a4a':low?'#d8382f':i===0?'#d9822b':'#e0a63a';
+  let q=`<div class="g" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><i style="width:${v}%;background:${c}"></i>${i===0?'<i style="left:25%;width:4px;background:#1c130e"></i>':''}<b style="${i===0&&v<100?'text-align:left;padding-left:9px;':''}font-size:${h*.58}px;line-height:${h-9}px">${v>=100?'배부름':i===0?'대장':''}</b></div>`;
+  if(i===0&&v<100)for(let k=0;k<3;k++)q+=`<div style="left:${x+w*v/100-16-k*17}px;top:${y+h/2-11}px;width:0;height:0;border:11px solid transparent;border-right:13px solid #fff;border-left:0;opacity:${.25+.75*((Math.floor(S.t*5)+k)%3===0)}"></div>`;
+  if(sel)q+=`<div class="br" style="left:${x-34}px;top:${y-h*.36}px;font-size:${h*1.6}px">[</div><div class="br" style="left:${x+w+6}px;top:${y-h*.36}px;font-size:${h*1.6}px">]</div>`;return q}
+const key=(t,x,y,w=52)=>`<div class="kc" style="left:${x}px;top:${y}px;width:${w}px;height:58px;font-size:${t.length>1?25:34}px;line-height:44px">${t}</div>`;
+
+// 가운데(960)에서 찍은 그림을 자리로 옮긴다. 걷는 사람은 선 그림을 앞뒤 사이의 크기로 늘린다
+const HB=[960,324],HS=[960,411],K=1.444;
+const std=(m,mood,x,u)=>{const a=ART[`std${m}_${mood}`],k=1+(K-1)*u,y=HB[1]+(HS[1]-HB[1])*u-16*Math.abs(Math.sin(u*Math.PI*3));return `<img src="${a.src}" alt="" style="left:${x+(a.x-HB[0])*k}px;top:${y+(a.y-HB[1])*k}px;width:${a.w*k}px">`};
+let was=null;
+function draw(){if(was!==null&&was!==S.순간){S.t=JUMP[S.순간];$('#time').value=S.t}was=S.순간;
+  const {v,occ,back,full,sw}=at(S.t),n=Math.min(SEQ.length-1,Math.floor(S.t/EACH)),part=S.t-Math.floor(S.t/EACH)*EACH,ate=S.t>=EACH&&part<1.4&&S.t<SEQ.length*EACH+1.4?SEQ[Math.floor(S.t/EACH)-1]:-1;let cur=SEQ[n];
+  if(S.순간==='2'){v[0]=14;cur=0}
+  let h=pic('bg');back.forEach((m,i)=>{if(sw&&sw.k===i)return;h+=std(m,full.has(m)?'웃음':'욕심',BACK[i],0)});
+  if(sw){const bx=BACK[sw.k],sx=SEAT[sw.q],e=sw.u*sw.u*(3-2*sw.u);h+=std(sw.in,'욕심',bx+(sx-bx)*e+70*Math.sin(Math.PI*e),e)+(sw.u>0?std(sw.out,'웃음',sx+(bx-sx)*e-70*Math.sin(Math.PI*e),1-e):'')}
+  h+=pic(`b1_boss_${v[0]>=100||ate===0?'웃음':'욕심'}`,0,50);
+  [1,2,3].forEach(q=>{let m=occ[q];if(sw&&sw.q===q){if(sw.u>0)return;m=sw.out}h+=pic(`sit${m}_${full.has(m)||ate===q?'웃음':'욕심'}`,SEAT[q]-960,50)});h+=pic('bar1',0,50);
+  const ay=[185,262,262,262][cur];h+=`<div class="ar" style="left:${SEAT[cur]-26}px;top:${ay-46+6*Math.sin(S.t*5)}px"></div>`;
+  const X=723,wide=S.주문==='넓게',key2=wide?1560:1212;h+=rope()+esc()+ticket(S.주문,X,wide?4:3);
+  if(S.벌레==='글쇠')h+=ui('bug_Beetle',X+172-87+2,147-100,174,174,'transform:rotate(-90deg);')+key('Space',key2,118,104);
+  if(S.벌레==='끝')h+=ui('bug_Ladybug',X+236+(wide?400:0),75,150,150)+ui('bug_Ladybug',X+296+(wide?400:0),75,150,150)+key('Space',key2,118,104);
+  h+=`<div class="tag num" style="left:572px;top:34px;width:132px;height:58px;font-size:40px">${clock(MAX-S.t)}</div>`;
+  [[62,290],[509,236],[1173,236],[1582,236]].forEach(([x,w],i)=>{const g=sw&&sw.q===i&&sw.u===0?100:v[i];h+=bar(i,g,x,562,w,i?42:52,i===cur)});
+  h+=counter(0);
+  if(ate>=0){const u=Math.min(1,part/.7),e=1-(1-u)**2,sx=850+(SEAT[ate]-110-850)*e,sy=690-200*e-120*Math.sin(Math.PI*u);if(u<1)h+=pic('sand1_5',sx-ART.sand1_5.x,sy-ART.sand1_5.y)}
+  st.innerHTML=h}
+timeline(3,MAX);
+</script></body></html>

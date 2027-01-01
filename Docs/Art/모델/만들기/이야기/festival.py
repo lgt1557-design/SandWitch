@@ -43,7 +43,7 @@ if 'bg' in WHAT:
     for m, x, y in ((BA, -2.75, 11.7), (CR, 3.3, 12.2), (BA, 7.1, 10.3)): B.append(put(m, x, y, 0, 1))
     snap('bg', B, False)
 # ---------- 상대의 조리대와 요리사. 자리마다 몸, 조리대, 샌드위치의 단계를 따로 찍어 HTML에서 겹친다 ----------
-SPOT = {'1': dict(at=(-2.0, 5.5), s=1.9, turn=12), '2': dict(at=(1.80, 4.9), s=1.86, turn=-4), '3': dict(at=(2.72, 6.4), s=1.9, turn=-14)}
+SPOT = {'1': dict(at=(-2.0, 5.5), s=1.9, turn=12), '2': dict(at=(1.80, 4.9), s=1.86, turn=-4), '3': dict(at=(2.72, 6.4), s=1.9, turn=-14), '4': dict(at=(0, 5.55), s=1.5, turn=0)}      # 4 = 사용자가 고른 정면
 if 'rival' in WHAT:
     (RC, CW, _), F_ = rival_counter('상대조리대', 'B33A3E', 'E3B64A'), food_set(); print('RESULT 음식', sorted(F_)[:60]); act('Idle', 1); hz = np.mean([h[2] for h in hands()]); hy = np.mean([h[1] for h in hands()]); print('RESULT 손', hands()); pos = {}
     CH = {m: make_chef('3', m) for m in ('보통', '웃음')}

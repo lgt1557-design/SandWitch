@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>축제 대결: 정한 안</title><style>/*CSS*/
+</style></head><body><main>
+<h1>축제 대결: 정한 안</h1>
+<p>장소는 성안의 시장이고, 카메라는 숲 라운드와 같다. 내 조리대는 18칸, 지금 게임의 크기 그대로(665px)다. 상대 요리사와 배경은 이 시안에 쓰려고 만든 임시 모형이다.</p>
+<div class="bar"><span id="b2"></span><span id="b3"></span><span><button id="play">움직여 보기</button><input id="time" type="range" min="0" max="90" step="0.1" aria-label="지난 시간"></span></div>
+<div id="view"><div id="st"></div></div>
+<h2>정한 것 (2027-01-01 사용자)</h2><p>밀어내기 막대로 한다. 상대 요리사는 화면 정면, 내 조리대 바로 뒤에 선다. 모자와 샌드위치가 조금 가려져도 괜찮다.</p>
+<h2>화면에 없는 것</h2>
+<p>배고픔 게이지는 없다. 점수는 숲과 같은 샌드위치 점수이고, 상대는 내 평균의 105%로 고정이다. 이 시안의 점수와 시간(90초)은 보기로 넣은 값이다.</p>
+</main><script>/*JS*/
+S.안='1';choices('#b2','판',['지는 중','비슷함','이기는 중'],'비슷함');choices('#b3','주문',[['좁게','좁은 주문서'],['넓게','넓은 주문서']],'좁게');
+const ONE=186,num=(n)=>n.toLocaleString('ko');
+function draw(){const k=S.안,left=90-S.t,each=5.7,done=Math.floor(S.t/each),part=S.t/each-done,he=done*ONE,f={'지는 중':.84,'비슷함':.995,'이기는 중':1.16}[S.판],mine=Math.floor(S.t*f/each),me=mine*ONE,lead=me-he,mood=he>me?'웃음':'보통',stage=Math.min(5,Math.floor(part*6.4));
+  let h=pic('bg');
+  h+=pic(`rival4_${mood}`)+pic('table4')+pic(`sand4_${stage}`);
+  const dx=k==='2'?-360:0;h+=rope()+esc()+ticket(S.주문,723+dx)+counter(dx);
+  if(k==='1'){const x=660,w=600,y=298,mid=x+w/2,at=mid+Math.max(-1,Math.min(1,-lead/(ONE*4)))*(w/2-34);
+    h+=`<div class="tag" style="left:${x}px;top:${y}px;width:${w}px;height:54px;padding:0;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:${at-x-4}px;background:#3e63a0"></div><div style="position:absolute;left:${at-x-4}px;right:0;top:0;bottom:0;background:#b33a3e"></div><div style="position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-4px;background:#1c130e55"></div></div>`.replace('#3e63a0','TMP').replace('#b33a3e','#3e63a0').replace('TMP','#b33a3e');
+    h+=`<div style="left:${at-17}px;top:${y-9}px;width:34px;height:72px;background:#f6e8c8;border:4px solid #1c130e;border-radius:9px"></div>`;
+    h+=txt(num(he),x+18,y+10,34,{c:'#fff'})+txt(num(me),x+w-18,y+10,34,{c:'#fff',right:1})+`<div class="tag num" style="left:${x+w+14}px;top:${y}px;width:124px;height:54px;font-size:36px">${clock(left)}</div>`}
+  st.innerHTML=h}
+timeline(38,90);
+</script></body></html>
