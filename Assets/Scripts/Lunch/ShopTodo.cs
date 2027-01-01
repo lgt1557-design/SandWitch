@@ -43,7 +43,7 @@ public class ShopTodo : MonoBehaviour
     public IngredientData ItemOf(TodoStep step) => step == TodoStep.Refill ? ToFill : step == TodoStep.NewItem ? NewItem : null;   // 글에 이름이 들어가는 재료
     public IEnumerable<IngredientData> LaterItems => AllItems.Where(item => !(firstGoods ??= run.Rules.GoodsAt(0)).Has(item));   // 처음부터 있던 것이 아니라 나중에 열린 재료
     public bool CanImprove => carpenter != null && !carpenter.Items.Any(item => day.Progress.Owns(item.Id)) && carpenter.NextToBuy is ShopItem next && day.Progress.Money >= next.Price;   // 목수에게 아직 산 적이 없고, 살 돈이 있다
-    public bool CanHire => day.Progress.Staff.Count == 0 && day.CanHireSomeone;   // 직원이 아무도 없고, 자리와 계약금이 있다
+    public bool CanHire => day.StaffIsOpen && day.Progress.Staff.Count == 0 && day.CanHireSomeone;   // 알림판이 열렸는데 직원이 아무도 없고, 자리와 계약금이 있다
     public bool HasEverPicked => day.Progress.Knows(PickedId);
 
     // 이쪽 재료 가운데 지금 썰 수 있는 것. 가장 적게 남은 것이 먼저다. 없으면 null
@@ -71,6 +71,7 @@ public class ShopTodo : MonoBehaviour
     {
         run.Paid += OnPaid;
         run.Closed += OnClosed;
+        run.Treated += OnTreated;
         foreach (StockDesk desk in board.Group)
             desk.Accepted += OnSliced;
     }
@@ -91,6 +92,7 @@ public class ShopTodo : MonoBehaviour
         {
             run.Paid -= OnPaid;
             run.Closed -= OnClosed;
+            run.Treated -= OnTreated;
         }
         foreach (StockDesk desk in board.Group)
             desk.Accepted -= OnSliced;
@@ -106,6 +108,7 @@ public class ShopTodo : MonoBehaviour
     }
 
     private void OnClosed() => Finish(TodoStep.LastGuests);
+    private void OnTreated() => Finish(TodoStep.Make);   // 이야기에서 이미 만들어 봤다
 
     private void OnSliced(IngredientData item)
     {
