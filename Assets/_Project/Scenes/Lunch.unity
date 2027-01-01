@@ -1490,6 +1490,8 @@ MonoBehaviour:
   follow: 18
   flySeconds: 0.5
   flyHeight: 0.8
+  bounceSeconds: 0.35
+  bounceAmount: 0.35
   leftover: 0.25
 --- !u!1 &106313418
 GameObject:
@@ -5089,6 +5091,7 @@ RectTransform:
   - {fileID: 1493400208}
   - {fileID: 1045651766}
   - {fileID: 1081002042}
+  - {fileID: 331881171}
   - {fileID: 1521673246}
   - {fileID: 139483322}
   - {fileID: 795016019}
@@ -6700,6 +6703,77 @@ Transform:
   m_Children: []
   m_Father: {fileID: 293150800}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &331881170
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 331881171}
+  - component: {fileID: 331881172}
+  m_Layer: 0
+  m_Name: ShopSparkView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &331881171
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 331881170}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &331881172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 331881170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26851ee5d04dc754688b8ba8d7a7315f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShopSparkView
+  reputation: {fileID: 1081002043}
+  litter: {fileID: 303250163}
+  bed: {fileID: 1113242872}
+  trip: {fileID: 1073354205}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  puff: {fileID: 21300000, guid: 03b285a7998af8248abc3aad923aad42, type: 3}
+  starCount: 8
+  starSize: 30
+  starReach: 110
+  starSeconds: 0.7
+  dustCount: 6
+  dustSize: 54
+  dustReach: 62
+  dustSeconds: 0.5
+  dustColor: {r: 0.93, g: 0.86, b: 0.74, a: 1}
+  headAt: 1.5
+  snoreEvery: 0.3
+  snoreSeconds: 1.1
+  snoreSize: 46
+  snoreDrift: {x: 46, y: 120}
+  snoreColor: {r: 1, g: 0.945, b: 0.81, a: 1}
+  inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
 --- !u!1 &334561570
 GameObject:
   m_ObjectHideFlags: 0

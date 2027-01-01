@@ -34,6 +34,8 @@ public class ShopBed : MonoBehaviour
     public bool IsHere { get; private set; }   // 주인공이 가까이 있고 지금 잘 수 있다
     public bool IsUsed => rest != Rest.Up;     // 눕는 때부터 다 일어설 때까지. 걷지 못한다
     public float Shade => rest == Rest.LyingDown && !day.HasReceipt ? Mathf.Clamp01((Time.time - since - lieSeconds) / dozeSeconds) : 0f;   // 잠들며 어두워진 정도(0~1)
+    public bool IsDozing => rest == Rest.Asleep || rest == Rest.LyingDown && Time.time >= since + lieSeconds || rest == Rest.GettingUp && Time.time < since;   // 다 누워서 아침에 일어서기 전까지
+    public Transform Sleeper => hero;   // 누운 모형. 머리는 위쪽(초록 축)이다
     public string Hint => run.IsPreparing ? "shop.sleep.skip" : "shop.sleep";   // 안내 글의 번역표 이름
 
     public event System.Action LaidDown;   // 침대에 눕기 시작했다

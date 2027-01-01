@@ -45,6 +45,8 @@ public class ShopLitter : MonoBehaviour
     public IReadOnlyList<Piece> Pieces => pieces;
     public bool Has(Piece piece) => pieces.Contains(piece);
 
+    public event Action<Vector3> Swept;   // 하나를 치웠다. 그 자리
+
     private void Update()
     {
         if (!run.IsOpen)
@@ -92,6 +94,7 @@ public class ShopLitter : MonoBehaviour
             return;
         Destroy(piece.Body);
         TellTips();
+        Swept?.Invoke(piece.At);
     }
 
     private void Clear()

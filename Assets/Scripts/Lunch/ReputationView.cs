@@ -112,6 +112,7 @@ public class ReputationView : MonoBehaviour
     }
 
     public RectTransform Gauge => gauge;   // 별에서 다음 것의 동그라미까지. 안내가 비춘다
+    public RectTransform Star => star;     // 반짝이가 튀는 자리
     public event System.Action StepTold;   // 새 단계의 쪽지가 내려온다
 
     private void LateUpdate()

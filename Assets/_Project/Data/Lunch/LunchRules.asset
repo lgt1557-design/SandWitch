@@ -98,12 +98,12 @@ MonoBehaviour:
     bugChance: 0
     art: {fileID: 21300000, guid: 040d714f6fecab34a821e1cd90a0f0b4, type: 3}
   - id: mole
-    stages: 0000000002000000
+    stages: 02000000
     bugChance: 0
     art: {fileID: 21300000, guid: 6321e903064bcc341b7e9f5485791ad5, type: 3}
   regular:
     id: regular
-    stages: 00000000
+    stages: 000000000200000005000000
     bugChance: 0
     art: {fileID: 21300000, guid: 675ba868a03d5cc40ae61b8978580337, type: 3}
   reputationPerSandwich: 10

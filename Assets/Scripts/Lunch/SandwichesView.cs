@@ -30,6 +30,9 @@ public class SandwichesView : MonoBehaviour
     [Tooltip("조리 직원의 도마에서 날아오는 시간(초)과 높이(m)")]
     [SerializeField, Min(0.01f)] private float flySeconds = 0.5f;                // TODO(임시)
     [SerializeField, Min(0f)] private float flyHeight = 0.8f;                    // TODO(임시)
+    [Tooltip("조리대에 놓이는 순간 눌렸다 튀는 시간(초)과 크기(비율)")]
+    [SerializeField, Min(0.01f)] private float bounceSeconds = 0.35f;            // TODO(임시)
+    [SerializeField, Range(0f, 0.9f)] private float bounceAmount = 0.35f;        // TODO(임시)
     [Tooltip("다 먹기 직전에 남는 길이의 비율")]
     [SerializeField, Range(0f, 1f)] private float leftover = 0.25f;              // TODO(임시)
 
@@ -40,6 +43,7 @@ public class SandwichesView : MonoBehaviour
 
     private readonly Dictionary<LunchGuest, (Vector3 from, float since)> flying = new Dictionary<LunchGuest, (Vector3, float)>();   // 조리 직원의 도마에서 날아오는 중인 것
     private readonly Dictionary<LunchGuest, float> grabbed = new Dictionary<LunchGuest, float>();   // 손에 들린 것과 집은 때
+    private readonly Dictionary<LunchGuest, (float since, bool isNew)> landed = new Dictionary<LunchGuest, (float, bool)>();   // 막 놓여 튀는 것. isNew: 날아오지 않고 그 자리에서 생겨났다
     private readonly List<LunchGuest> onCounter = new List<LunchGuest>();
     private List<LunchGuest>[] piles;   // 조리대의 자리마다 놓인 것. 아래부터
 
@@ -53,6 +57,7 @@ public class SandwichesView : MonoBehaviour
             models.Remove(gone);
             flying.Remove(gone);
             grabbed.Remove(gone);
+            landed.Remove(gone);
         }
         if (!run.IsOpen)
             return;
@@ -122,6 +127,7 @@ public class SandwichesView : MonoBehaviour
             {
                 model = Instantiate(shape, position, rotation, transform).transform;
                 model.localScale = Vector3.zero;   // 작게 생겨나 커진다
+                landed[guest] = (Time.time, true);
             }
             models.Add(guest, model);
             Transform tray = model.Find(TrayPart);
@@ -134,7 +140,10 @@ public class SandwichesView : MonoBehaviour
             if (part < 1f)
                 position = Vector3.Lerp(flight.from, position, part) + Vector3.up * (4f * flyHeight * part * (1f - part));
             else
+            {
                 flying.Remove(guest);
+                landed[guest] = (Time.time, false);
+            }
         }
         float step = 1f - Mathf.Exp(-follow * Time.deltaTime);
         float move = grabbed.TryGetValue(guest, out float since) ? Mathf.Max(step, (Time.time - since) / grabSeconds) : step;   // 손에 들린 것이 걸음보다 늦게 따라오면 공중에 뜬 것처럼 보인다
@@ -144,7 +153,22 @@ public class SandwichesView : MonoBehaviour
         if (eaten != null)
             eaten.localScale = Vector3.Lerp(eaten.localScale, shorter, step);
         Vector3 scale = eaten != null ? shape.transform.localScale : Vector3.Scale(shape.transform.localScale, shorter);
-        model.localScale = Vector3.Lerp(model.localScale, scale, step);
+        model.localScale = landed.ContainsKey(guest) ? Vector3.Scale(scale, Bounce(guest)) : Vector3.Lerp(model.localScale, scale, step);
+    }
+
+    // 놓이는 순간 납작하게 눌렸다가 길게 튀고 제 모양으로 돌아온다
+    private Vector3 Bounce(LunchGuest guest)
+    {
+        (float since, bool isNew) = landed[guest];
+        float part = (Time.time - since) / bounceSeconds;
+        if (part >= 1f)
+        {
+            landed.Remove(guest);
+            return Vector3.one;
+        }
+        float press = bounceAmount * (1f - part) * Mathf.Sin(part * 2f * Mathf.PI);   // 양수면 눌리고 음수면 늘어난다
+        float grown = isNew ? Mathf.Clamp01(part * 5f) : 1f;
+        return new Vector3(1f + press * 0.5f, 1f - press, 1f + press * 0.5f) * grown;
     }
 
     private static int IndexOf(IReadOnlyList<LunchGuest> guests, LunchGuest guest)
