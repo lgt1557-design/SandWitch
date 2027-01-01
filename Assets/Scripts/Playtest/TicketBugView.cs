@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 주문서를 가리는 벌레의 그림. 보여 주기만 한다. 무엇을 가리는지는 PlaytestRun의 TicketBug에서, 자리는 TicketView에서 읽는다.
+// 주문서를 가리는 벌레의 그림. 보여 주기만 한다. 무엇을 가리는지는 PlaytestRun(가게에서는 강도단의 BanditRun)의 TicketBug에서, 자리는 TicketView에서 읽는다.
 // 키는 한 마리가, 개수는 끝의 두 자리를 무당벌레·나비 두 마리나 옆으로 엎드린 장수풍뎅이 한 마리가 덮는다. (2026-12-25 사용자)
 // 내쫓으면 날아가고, 무시하고 조리대를 확정해도 그 자리에서 날아간다. 새 주문서에는 새 벌레가 따로 온다. (2026-12-25 사용자)
 // 내쫓을 때만 바람 줄기가 벌레를 밀고 지나간다. 보여 주기만 하고 아무것도 기다리지 않는다. (2026-12-26 사용자)
@@ -12,6 +12,8 @@ using UnityEngine.UI;
 public class TicketBugView : MonoBehaviour
 {
     [SerializeField] private PlaytestRun run;
+    [Tooltip("가게 씬의 강도단. 이어져 있으면 벌레를 여기서 읽고, 안내의 시범은 없다")]
+    [SerializeField] private BanditRun bandits;
     [SerializeField] private TicketView ticket;
 
     [Header("벌레 (BugKind 순서: 무당벌레, 나비, 장수풍뎅이)")]
@@ -79,6 +81,9 @@ public class TicketBugView : MonoBehaviour
     private const float LessonSeconds = 3.2f;
     private const float LessonChaseAt = 2.3f;
 
+    private TicketBug Bug => bandits != null ? bandits.Bug : run.Bug;
+    private bool InLesson => bandits == null && run.Guide == PlaytestGuide.Bugs;
+
     public bool LessonChasing { get; private set; }   // 시범에서 내쫓는 키가 눌린 순간. 안내 화면 제목의 키가 같이 눌린다
 
     // 내쫓지 않은 벌레가 앉은 칸이 없어져 날아가기 시작하는 순간
@@ -103,8 +108,8 @@ public class TicketBugView : MonoBehaviour
     // 가려질 자리를 주문서에 알린다. 내쫓은 뒤에도 그대로 두어 주문서가 흔들리지 않게 한다.
     private void Update()
     {
-        TicketBug bug = run.Bug;
-        if (run.Guide == PlaytestGuide.Bugs)
+        TicketBug bug = Bug;
+        if (InLesson)
             ticket.HideTail(0, 1);
         else if (bug != null && bug.HidesCount)
             ticket.HideTail(bug.Line, bug.Under);
@@ -115,7 +120,7 @@ public class TicketBugView : MonoBehaviour
     private void Draw()
     {
         used = usedWinds = 0;
-        if (run.Guide == PlaytestGuide.Bugs)
+        if (InLesson)
             DrawLesson();
         else
             DrawGame();
@@ -128,7 +133,7 @@ public class TicketBugView : MonoBehaviour
     private void DrawGame()
     {
         LessonChasing = false;
-        TicketBug bug = run.Bug;
+        TicketBug bug = Bug;
         if (bug != shown)
         {
             LetGo(seats.Count);   // 무시하고 확정했다
