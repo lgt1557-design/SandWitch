@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset="utf-8"><style>*{margin:0}body{width:2048px;font-size:0}svg{display:inline-block}</style><script>
+// 가게 컷신용 경비대의 표정 그림(2048x1536): 줄마다 대장, 병사 1, 병사 2. 칸마다 보통, 기쁨, 화남, 먹기. 그리는 법은 손님/faces.html과 같다
+const WHO=[['E6AE86','5A3A28','4A4A58'],['E9B48E','4A3326','4A5A6E'],['F0C7A6','A8702F','4E7A6A']],K='#1C130E'
+const L=(d,w,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+const both=f=>f+`<g transform="matrix(-1 0 0 1 512 0)">${f}</g>`
+const spark=x=>`<circle cx="${x}" cy="258" r="9" fill="#fff"/>`
+function face([skin,brow,iris],k,i){let s='';const chief=i==0,bw=chief?21:14,B=d=>both(L(d,bw+7)+L(d,bw,'#'+brow))
+ const cheek=(o,r=30)=>both(`<ellipse cx="112" cy="336" rx="${r}" ry="${r*.62}" fill="#E8705A" opacity="${o}"/>`)
+ const eye=(ry,top)=>both(`<ellipse cx="154" cy="276" rx="37" ry="${ry}" fill="#FFFDF8"/><ellipse cx="158" cy="278" rx="27" ry="${ry-8}" fill="#${iris}"/><ellipse cx="158" cy="280" rx="16" ry="${ry-20}" fill="${K}"/>`+top)
+ if(i==2) s+=both('<g fill="#C07A4A"><circle cx="118" cy="326" r="6"/><circle cx="140" cy="338" r="6"/><circle cx="98" cy="342" r="6"/></g>')
+ if(k==0){s+=cheek(.28)+(chief?eye(42,`<path d="M104 262L206 278L206 226L104 220Z" fill="#${skin}"/>`+L('M112 254Q150 256 196 277',12))+B('M106 204Q150 212 198 244')
+   :eye(46,L('M114 252Q130 226 158 227Q184 229 194 250',11))+(i==1?B('M118 196Q152 184 190 198'):B('M118 178Q150 164 188 190')))+spark(150)+spark(346)+(chief?'':L(i==1?'M228 366L284 366':'M232 370Q256 360 280 370',9))}
+ if(k==1){s+=cheek(.5,34)+both(L('M116 286Q154 226 192 286',13))+B('M118 184Q152 164 190 184')+(chief?'':L('M220 354Q256 390 292 354',10))}
+ if(k==2){s+=cheek(.75,36)+both(`<path d="M116 262L194 286Q194 322 156 322Q120 322 116 262Z" fill="#FFFDF8"/><ellipse cx="162" cy="292" rx="22" ry="27" fill="#${iris}"/><ellipse cx="162" cy="292" rx="13" ry="19" fill="${K}"/><path d="M104 246L206 278L206 262L110 226Z" fill="#${skin}"/>`+L('M112 256L198 284',12))+B('M112 200L204 244')+(chief?'':L('M220 382Q256 346 292 382',11))}
+ if(k==3){s+=cheek(.5,40)+both(L('M116 266Q154 306 192 266',13))+B('M122 184Q152 166 186 180')+(chief?'':L('M236 362Q246 374 256 364Q266 374 276 362',9))}
+ return `<svg width="512" height="512" viewBox="0 0 512 512" style="background:#${skin}">${s}</svg>`}
+document.write(WHO.map((w,i)=>[0,1,2,3].map(k=>face(w,k,i)).join('')).join(''))</script>
