@@ -327,6 +327,7 @@ public class TaleStage : MonoBehaviour
     // 감사 화면. Enter를 누르면 시작 화면으로 간다. 이야기 중(LunchRun.InTale)에 씬을 떠나므로 아무것도 저장되지 않고, 강도단이 오기 전 저녁의 저장이 그대로 남는다
     private IEnumerator Thank()
     {
+        yield return Fade(1f);
         IsThanking = true;
         for (float passed = 0f; passed < thanksSeconds; passed += Time.deltaTime)
             yield return null;
