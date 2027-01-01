@@ -487,7 +487,7 @@ guide.carpenter.title,가게를 키워요!,Improve your shop!
 guide.carpenter.text,마을의 목수가 고쳐 주고 넓혀 줘요,The village carpenter fixes and expands it
 guide.carpenter.detail,돈은 충분히 모였어요,You have enough money now
 guide.hire.title,직원을 뽑아요!,Hire someone!
-guide.hire.text,서빙과 조리를 맡길 수 있어요,They can serve and cook for you
+guide.hire.text,직원이 가게 일을 도와줘요,They help you run the shop
 guide.hire.detail,마을의 알림판에서 골라요,Look at the board in the village
 todo.tip,누르면 푯말이 알려 줘요,Click one and a sign will guide you
 todo.walk,가게 걸어 보기,Walk around the shop
@@ -526,7 +526,7 @@ todo.sign.exit,{0} 거의 다 썼어요\n여기로 나가면 마을,Almost out o
 todo.sign.new.exit,새 메뉴에 {0} 필요\n여기로 나가면 마을,New menu needs {0}\nThis way to the village
 todo.sign.carpenter.exit,가게를 키울 수 있어요\n여기로 나가면 마을,You can improve the shop\nThis way to the village
 todo.sign.carpenter,목수\n가게를 고치고 넓혀요,Carpenter\nFixes and expands the shop
-todo.sign.hire.exit,직원 자리가 생겼어요\n여기로 나가면 마을,You have room for staff\nThis way to the village
+todo.sign.hire.exit,직원을 뽑을 수 있어요\n여기로 나가면 마을,You can hire someone\nThis way to the village
 todo.sign.hire,직원 알림판,Staff board
 todo.sign.market,재료는 여기서 사요,Buy ingredients here
 todo.sign.buy,<b>{0}</b>  {1} 담기,<b>{0}</b>  Add {1}
@@ -554,7 +554,7 @@ shop.item.repair_floor.text,새 마루 덕에 평판이 20% 더 쌓여요,Fresh 
 shop.item.repair_wall.name,벽 고치기,New walls
 shop.item.repair_wall.text,말끔한 벽 덕에 평판이 20% 더 쌓여요,Neat walls: 20% more reputation
 shop.item.widen_1.name,가게 넓히기,Bigger shop
-shop.item.widen_1.text,탁자 둘과 직원 두 명 자리. 팁도 늘어요,2 tables + 2 staff. Better tips
+shop.item.widen_1.text,탁자 둘과 조리 직원 자리. 팁도 늘어요,2 tables + 1 cook. Better tips
 shop.item.widen_2.name,가게 더 넓히기,Even bigger shop
 shop.item.widen_2.text,탁자 하나와 직원 두 명 자리. 팁도 늘어요,1 table + 2 staff. Better tips
 shop.item.cloth.name,탁자 천,Tablecloths

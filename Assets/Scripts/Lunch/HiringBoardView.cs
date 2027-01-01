@@ -151,7 +151,7 @@ public class HiringBoardView : MonoBehaviour
         card.EmptyText.gameObject.SetActive(!someone);
         if (!someone)
         {
-            string slot = !board.ShowsWorkers ? "hired" : column < day.StaffSlots ? "empty" : "locked";
+            string slot = !board.ShowsWorkers ? "hired" : column < day.StaffSlotsOf(cooks ? ShopJob.Cook : ShopJob.Server) ? "empty" : "locked";
             card.EmptyTitle.text = GameText.Get("shop.staff.slot." + slot);
             card.EmptyText.text = GameText.Get($"shop.staff.slot.{slot}.{(slot == "locked" ? (column + 1).ToString() : "text")}");
             return;
@@ -196,7 +196,7 @@ public class HiringBoardView : MonoBehaviour
         card.When.enabled = board.ShowsWorkers && (leaves || staff.IsJoining(worker));
         if (!card.When.enabled)
             return;
-        ShopWorker instead = staff.Seats(worker.Job, day.StaffSlots).Find(seat => seat.worker == worker).instead;
+        ShopWorker instead = staff.Seats(worker.Job, day.StaffSlotsOf(worker.Job)).Find(seat => seat.worker == worker).instead;
         card.When.text = leaves ? GameText.Get("shop.staff.until_today")
             : instead != null ? GameText.Get("shop.staff.from_tomorrow.instead", instead.Name)
             : GameText.Get("shop.staff.from_tomorrow");

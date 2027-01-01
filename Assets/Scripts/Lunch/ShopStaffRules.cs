@@ -74,8 +74,10 @@ public class ShopStaffRules : ScriptableObject
     [SerializeField, Min(0)] private int feePerPoint = 4 * Coins.Silver;              // TODO(임시)
 
     [Header("자리와 지원자")]
-    [Tooltip("가게 크기마다 하는 일 하나에 둘 수 있는 직원의 수. 작은 가게부터")]
-    [SerializeField] private int[] slotsBySize = { 0, 1, 2 };
+    [Tooltip("가게 크기마다 둘 수 있는 서빙 직원의 수. 작은 가게부터. 직원을 일찍 만나게 작은 가게에도 하나를 둔다 (사용자, 2027-01-01)")]
+    [SerializeField] private int[] serverSlotsBySize = { 1, 1, 2 };
+    [Tooltip("가게 크기마다 둘 수 있는 조리 직원의 수. 작은 가게부터")]
+    [SerializeField] private int[] cookSlotsBySize = { 0, 1, 2 };
     [Tooltip("가게 크기마다 지원자의 점수. 작은 가게부터")]
     [SerializeField] private PointRange[] pointsBySize =                              // TODO(임시)
     {
@@ -149,7 +151,7 @@ public class ShopStaffRules : ScriptableObject
     }
 
     // size: 가게의 크기 (ShopLayout.Now)
-    public int SlotsAt(int size) => slotsBySize[size];
+    public int SlotsAt(ShopJob job, int size) => (job == ShopJob.Cook ? cookSlotsBySize : serverSlotsBySize)[size];
     public PointRange PointsAt(int size) => pointsBySize[size];
     public IReadOnlyList<ShopJob> OpenJobs => openJobs;
     public int ApplicantsPerJob => applicantsPerJob;

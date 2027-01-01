@@ -92,7 +92,7 @@ public class ShopStaff
 
     // 이 일을 할 사람을 몇 명 더 뽑을 수 있나. 오늘까지인 직원의 자리는 빈 것으로 센다
     public int FreeSlots(ShopJob job, int size, ShopStaffRules rules) =>
-        Math.Max(0, rules.SlotsAt(size) - workers.Concat(joining).Count(worker => worker.Job == job && !IsLeaving(worker)));
+        Math.Max(0, rules.SlotsAt(job, size) - workers.Concat(joining).Count(worker => worker.Job == job && !IsLeaving(worker)));
 
     // 이 일의 자리에 앉은 사람을 차례대로. 오늘까지인 직원의 자리에 새 사람을 뽑았으면 그 자리에는 새 사람이 보이고, instead가 떠나는 직원이다
     public List<(ShopWorker worker, ShopWorker instead)> Seats(ShopJob job, int slots)
