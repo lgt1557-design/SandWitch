@@ -22,9 +22,9 @@ def fbxpart(path, tex, pick, shade=SHADE, line=1.0):
         if o.type == 'MESH' and pick(o.name): v, n, uv, _ = tris(o); out[o.name] = (v-np.array(o.matrix_world.translation), n, uv, mat, line, o.name)
     [clear_(o) for o in ob]; return out
 GA = ART+'Characters/Guests/'; G0 = set(bpy.data.actions); _f = fbx(GA+'Char_Guest_Farmer.fbx'); GACT = {a.name.split('|')[-1].split('.')[0]: a for a in bpy.data.actions if a not in G0}; [setattr(o, 'hide_render', True) for o in _f]
-def shopper(who, x, y, z=0, s=1.5, turn=0, color=1, face='Normal', act_='Idle', frame=1, line=1.2, tag=''):
+def shopper(who, x, y, z=0, s=1.5, turn=0, color=1, face='Normal', act_='Idle', frame=1, line=1.2, tag='', home=None):
     """가게 손님 하나. 굳힌 자세로 놓는다"""
-    ob = fbx(ROOT+f'Docs/Art/모델/손님/Char_Guest_{who}.fbx'); r = next(o for o in ob if o.type == 'ARMATURE'); r.animation_data_create(); a = GACT[act_]; r.animation_data.action = a; r.animation_data.action_slot = a.slots[0]; sc.frame_set(frame); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); T = ROOT+'Docs/Art/모델/손님/질감/T_Guest_'+who; t = math.radians(turn); c, q = math.cos(t), math.sin(t); Z = np.array([[c, -q, 0], [q, c, 0], [0, 0, 1]]); out = []; COUNT[0] += 1
+    ob = fbx((home or ROOT+'Docs/Art/모델/손님/')+f'Char_Guest_{who}.fbx'); r = next(o for o in ob if o.type == 'ARMATURE'); r.animation_data_create(); a = GACT[act_]; r.animation_data.action = a; r.animation_data.action_slot = a.slots[0]; sc.frame_set(frame); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); T = (home or ROOT+'Docs/Art/모델/손님/질감/')+'T_Guest_'+who; t = math.radians(turn); c, q = math.cos(t), math.sin(t); Z = np.array([[c, -q, 0], [q, c, 0], [0, 0, 1]]); out = []; COUNT[0] += 1
     for o in ob:
         if o.type != 'MESH': continue
         e = o.evaluated_get(dg); k = bpy.data.objects.new('tmp', bpy.data.meshes.new_from_object(e)); k.matrix_world = e.matrix_world; v, n, uv, mi = tris(k); clear_(k)
