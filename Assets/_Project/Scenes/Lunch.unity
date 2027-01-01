@@ -26469,6 +26469,14 @@ MonoBehaviour:
   reputation: {fileID: 1081002043}
   talk: {fileID: 829906293}
   trip: {fileID: 1073354205}
+  run: {fileID: 1868614933}
+  doorButton: {fileID: 211126099}
+  jar: {fileID: 1291389385}
+  hiringBoard: {fileID: 1097271729}
+  skillBook: {fileID: 1746199629}
+  itemShops:
+  - {fileID: 1536000850}
+  - {fileID: 1531436556}
   pick:
     clip: {fileID: 8300000, guid: 49c1a34ba6d23ec49acbeff8d4a21eac, type: 3}
     volume: 0.6
@@ -26518,6 +26526,23 @@ MonoBehaviour:
   door:
     clip: {fileID: 8300000, guid: de43e3dfbb7b068478320a6ff985e09e, type: 3}
     volume: 0.8
+    pitch: 1
+  openShop:
+    clip: {fileID: 8300000, guid: 43691c8006258b7059f6d842da8458bc, type: 3}
+    volume: 1
+    pitch: 1
+  closeShop:
+    clip: {fileID: 8300000, guid: 30f9974276abe6fcab4f07626a45f0b3, type: 3}
+    volume: 1
+    pitch: 0.8
+  jarCoin:
+    clip: {fileID: 8300000, guid: 5450d2d8869d1b64d9eed82c5706c6bd, type: 3}
+    volume: 0.6
+    pitch: 1
+  jarDelay: 0.12
+  urgent:
+    clip: {fileID: 8300000, guid: 58e355b5866efcf40ad5782f126e940e, type: 3}
+    volume: 0.6
     pitch: 1
   letters:
   - clip: {fileID: 8300000, guid: 7a4f2225562f16e45a5d4bd1f63c481f, type: 3}

@@ -27,6 +27,8 @@ public class ShopDoorButton : MonoBehaviour
     [SerializeField] private Color closeInk = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color closingInk = new Color(0.5f, 0.4f, 0.27f);
 
+    public event System.Action<bool> Pressed;   // 눌렸다. 참이면 열기, 거짓이면 마감
+
     private RectTransform box;
     private Button button;
     private Text label;
@@ -65,10 +67,12 @@ public class ShopDoorButton : MonoBehaviour
     {
         if (!CanPress)
             return;
-        if (run.IsPreparing)
+        bool opening = run.IsPreparing;
+        if (opening)
             day.OpenShop();
         else
             run.CloseDoor();
+        Pressed?.Invoke(opening);
     }
 
     private void LateUpdate()

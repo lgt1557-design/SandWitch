@@ -2,8 +2,9 @@ using System;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-// 가게와 마을의 짧은 알림 소리: 재료 담기와 사기, 돈이나 덩어리가 모자람, 샌드위치 집기, 새 단계, 치우기, 시급, 아침, 왼쪽 판, 이웃의 말.
-// 모두 이미 있던 소리를 높낮이만 바꿔 쓴다. 고른 것은 사용자(2026-12-31, Docs/Sound/가게/듣기_다시쓰기.html). 듣게만 하고 아무것도 바꾸지 않는다.
+// 가게와 마을의 짧은 알림 소리: 재료 담기와 사기, 돈이나 덩어리가 모자람, 샌드위치 집기, 새 단계, 치우기, 시급, 아침, 왼쪽 판, 이웃의 말,
+// 가게 열기와 마감, 팁 항아리, 급해진 손님, 여닫는 창.
+// 거의 이미 있던 소리를 높낮이만 바꿔 쓴다. 고른 것은 사용자(Docs/Sound/가게/듣기_다시쓰기.html, 듣기_새소리.html, 듣기_빈곳.html). 듣게만 하고 아무것도 바꾸지 않는다.
 // 돈, 영수증, 문 종, 웅성거림은 LunchSounds가 맡는다.
 public class ShopCueSounds : MonoBehaviour
 {
@@ -57,6 +58,12 @@ public class ShopCueSounds : MonoBehaviour
     [SerializeField] private ReputationView reputation;
     [SerializeField] private VillageTalk talk;
     [SerializeField] private VillageTrip trip;
+    [SerializeField] private LunchRun run;
+    [SerializeField] private ShopDoorButton doorButton;
+    [SerializeField] private TipJarView jar;
+    [SerializeField] private HiringBoard hiringBoard;
+    [SerializeField] private ShopSkillBook skillBook;
+    [SerializeField] private ItemShop[] itemShops = Array.Empty<ItemShop>();
 
     [Header("재료 상점과 도마")]
     [SerializeField] private Cue pick = new Cue();      // 장바구니에 담고 뺀다
@@ -77,6 +84,12 @@ public class ShopCueSounds : MonoBehaviour
     [Tooltip("눕기 시작하고 몸이 침대에 닿을 때까지(초)")]
     [SerializeField, Min(0f)] private float lieDelay = 0.3f;       // TODO(임시)
     [SerializeField] private Cue door = new Cue();      // 가게와 마을을 드나든다
+    [SerializeField] private Cue openShop = new Cue();
+    [SerializeField] private Cue closeShop = new Cue();
+    [SerializeField] private Cue jarCoin = new Cue();
+    [Tooltip("돈 받는 소리가 난 뒤 항아리에 떨어질 때까지(초)")]
+    [SerializeField, Min(0f)] private float jarDelay = 0.12f;      // 사용자가 들은 페이지와 같다
+    [SerializeField] private Cue urgent = new Cue();    // 내가 맡은 손님의 얼굴이 빨개지는 순간. 이미 빨간 손님을 맡을 때는 조용하다
 
     [Header("이웃의 말: 글자가 나오는 동안 옹알거린다")]
     [SerializeField] private Cue[] letters = Array.Empty<Cue>();
@@ -87,11 +100,12 @@ public class ShopCueSounds : MonoBehaviour
 
     private int heardCarried, heardLetters;
     private int wageFrame = -1;
-    private bool heardPanel;
+    private bool heardPanel, heardWindow;
+    private LunchGuest calmMine;   // 내가 맡은, 아직 급하지 않은 손님
 
     private void Awake()
     {
-        foreach (Cue cue in new[] { bought, refused, panelOpen, panelClose, newStep, cleaned, wage, morning, lieDown, door })
+        foreach (Cue cue in new[] { bought, refused, panelOpen, panelClose, newStep, cleaned, wage, morning, lieDown, door, openShop, closeShop, jarCoin, urgent })
             cue.Prepare(gameObject, 1);
         pick.Prepare(gameObject, 2);
         grab.Prepare(gameObject, 3);
@@ -116,6 +130,8 @@ public class ShopCueSounds : MonoBehaviour
         trip.Left += OnDoor;
         reputation.StepTold += OnStep;
         day.WagePaid += OnWage;
+        doorButton.Pressed += OnDoorButton;
+        jar.Tipped += OnTipped;
     }
 
     private void OnDestroy()
@@ -144,11 +160,17 @@ public class ShopCueSounds : MonoBehaviour
             reputation.StepTold -= OnStep;
         if (day != null)
             day.WagePaid -= OnWage;
+        if (doorButton != null)
+            doorButton.Pressed -= OnDoorButton;
+        if (jar != null)
+            jar.Tipped -= OnTipped;
     }
 
     private void Update()
     {
         HearPanel();
+        HearWindow();
+        HearUrgent();
         HearGrab();
         HearTalk();
     }
@@ -161,6 +183,25 @@ public class ShopCueSounds : MonoBehaviour
             return;
         heardPanel = isOut;
         (isOut ? panelOpen : panelClose).Play();
+    }
+
+    // 채용창, 물건 상점, 스킬 수첩. 왼쪽 판과 같은 소리를 쓴다
+    private void HearWindow()
+    {
+        bool isOpen = hiringBoard.IsOpen || skillBook.IsOpen || Array.Exists(itemShops, shop => shop.IsOpen);
+        if (isOpen == heardWindow)
+            return;
+        heardWindow = isOpen;
+        (isOpen ? panelOpen : panelClose).Play();
+    }
+
+    private void HearUrgent()
+    {
+        LunchGuest mine = run.Guests.Mine;
+        bool isUrgent = mine != null && mine.Patience < run.UrgentPatience;
+        if (isUrgent && mine == calmMine)
+            urgent.Play();
+        calmMine = isUrgent ? null : mine;
     }
 
     private void HearGrab()
@@ -189,6 +230,8 @@ public class ShopCueSounds : MonoBehaviour
     private void OnLie() => lieDown.Play(lieDelay);
     private void OnDoor() => door.Play();
     private void OnStep() => newStep.Play();
+    private void OnDoorButton(bool opening) => (opening ? openShop : closeShop).Play();
+    private void OnTipped() => jarCoin.Play(jarDelay);
 
     // 여러 직원의 시급이 한꺼번에 나가도 한 번만 낸다
     private void OnWage(ShopWorker worker, int amount)

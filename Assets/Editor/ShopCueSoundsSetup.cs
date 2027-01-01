@@ -22,7 +22,8 @@ public static class ShopCueSoundsSetup
         if (!sounds.TryGetComponent(out ShopCueSounds cues))
             cues = Undo.AddComponent<ShopCueSounds>(sounds.gameObject);
         Link(cues, ("day", Find<ShopDay>()), ("board", Find<CuttingBoard>()), ("market", Find<IngredientMarket>()), ("waiter", Find<Waiter>()),
-             ("chores", Find<ShopChores>()), ("bed", Find<ShopBed>()), ("reputation", Find<ReputationView>()), ("talk", Find<VillageTalk>()), ("trip", Find<VillageTrip>()));
+             ("chores", Find<ShopChores>()), ("bed", Find<ShopBed>()), ("reputation", Find<ReputationView>()), ("talk", Find<VillageTalk>()), ("trip", Find<VillageTrip>()),
+             ("run", Find<LunchRun>()), ("doorButton", Find<ShopDoorButton>()), ("jar", Find<TipJarView>()), ("hiringBoard", Find<HiringBoard>()), ("skillBook", Find<ShopSkillBook>()));
         AddAmbience(sounds.gameObject);
         Link(sounds, ("murmur", Load("Shop/Shop_Murmur")), ("skillUp", Load("Shop/Shop_SkillUp")));
         using (var edit = new SerializedObject(Find<WrongEnterView>()))
@@ -46,6 +47,15 @@ public static class ShopCueSoundsSetup
             Fill(edit.FindProperty("morning"), "Feel/Feel_Rescue", 0.6f, 1f);
             Fill(edit.FindProperty("lieDown"), "Shop/Shop_LieDown", 0.8f, 1f);
             Fill(edit.FindProperty("door"), "Shop/Shop_Door", 0.8f, 1f);
+            Fill(edit.FindProperty("openShop"), "Skins/Forest/Forest_LidPop", 1f, 1f);
+            Fill(edit.FindProperty("closeShop"), "Shop/Shop_PanelClose", 1f, 0.8f);
+            Fill(edit.FindProperty("jarCoin"), "Shop/Shop_JarCoin", 0.6f, 1f);
+            Fill(edit.FindProperty("urgent"), "Shop/Shop_Urgent", 0.6f, 1f);
+            ItemShop[] shops = Object.FindObjectsByType<ItemShop>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            SerializedProperty links = edit.FindProperty("itemShops");
+            links.arraySize = shops.Length;
+            for (int i = 0; i < shops.Length; i++)
+                links.GetArrayElementAtIndex(i).objectReferenceValue = shops[i];
             SerializedProperty letters = edit.FindProperty("letters"), voices = edit.FindProperty("voices");
             if (letters.arraySize == 0)
             {
