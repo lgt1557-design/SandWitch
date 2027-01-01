@@ -14836,15 +14836,11 @@ MonoBehaviour:
   - id: squirrel
     prefabs:
     - {fileID: 7921708946638659276, guid: 6e306ece19e113846bfe8b767e70d25b, type: 3}
-    - {fileID: 3490607950310724274, guid: 46600983fa95c6144a4a782062656c06, type: 3}
-    - {fileID: 9146729306783887317, guid: fd92042adce46b54fb01fcca1c19cf41, type: 3}
     scale: 1
     height: 2.9
   - id: mole
     prefabs:
     - {fileID: 6960323319262782989, guid: 9137b52574d91fc4c8e9f97806625e6f, type: 3}
-    - {fileID: 9070720519539010075, guid: 6b1e46aeb7e59c04da8f052361f88578, type: 3}
-    - {fileID: 630467247910076795, guid: b1282105d004f7949b32df66bf44b375, type: 3}
     scale: 1
     height: 2.6
   wayIn:
