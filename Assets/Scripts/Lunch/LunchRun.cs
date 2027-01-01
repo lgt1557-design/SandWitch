@@ -298,8 +298,6 @@ public class LunchRun : MonoBehaviour
     // 손님이 떠난 바로 뒤, 지금 주문에 없는 키는 떠난 손님의 것을 치던 손이다. 틀린 키로 치지 않고 흘려보낸다.
     private bool IsMeantForLost(Key key)
     {
-        if (key == ShopSkillBook.OpenKey)   // 스킬 수첩을 여는 키다. 틀린 키가 아니다
-            return true;
         if (Time.time >= forgiveUntil)
             return false;
         MakingStation station = controller.CurrentStation;

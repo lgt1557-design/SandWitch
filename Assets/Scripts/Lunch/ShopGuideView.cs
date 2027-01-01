@@ -17,7 +17,7 @@ public class ShopGuideView : MonoBehaviour
     [SerializeField] private TodoNoteView todoNote;
     [SerializeField] private TodoSignView todoSign;
     [SerializeField] private StockDeskView stockPanel;
-    [SerializeField] private ReputationView reputation;
+    [SerializeField] private ShopSkillBook skillBook;
     [Tooltip("포장 손님의 시범에서 손님에게 가는 봉투")]
     [SerializeField] private Sprite bag;
     [SerializeField] private Font font;
@@ -37,6 +37,8 @@ public class ShopGuideView : MonoBehaviour
     [Tooltip("주인공과 포장 손님을 비추는 자리의 크기")]
     [SerializeField] private Vector2 playerHole = new Vector2(280f, 330f);   // TODO(임시)
     [SerializeField] private Vector2 guestHole = new Vector2(330f, 380f);    // TODO(임시)
+    [Tooltip("스킬 안내에서 가마솥을 비추는 자리의 크기")]
+    [SerializeField] private Vector2 cauldronHole = new Vector2(250f, 270f); // TODO(임시)
     [Tooltip("시범의 한 걸음(초)")]
     [SerializeField, Min(0.05f)] private float stepSeconds = 0.45f;          // TODO(임시)
 
@@ -185,8 +187,8 @@ public class ShopGuideView : MonoBehaviour
                 DrawBasket();
                 break;
             case ShopLesson.Skill:
-                WriteLeftOf(Padded(ToLocal(reputation.Gauge)), "guide.skill");
-                ShowKeys("key.skill", "K");
+                WriteLeftOf(Around(InWorld(skillBook.Spot + Vector3.up * 0.5f), cauldronHole), "guide.skill");
+                ShowKeys("key.go", "Enter");
                 break;
             case ShopLesson.NewItem:
                 IReadOnlyList<IngredientData> items = guide.NewItems;
@@ -291,7 +293,7 @@ public class ShopGuideView : MonoBehaviour
         }
     }
 
-    // 오른쪽 위의 것을 비추고 그 왼쪽에 제목과 글을 쓴다. 글은 key.title, key.text, key.detail
+    // 화면 오른쪽의 것을 비추고 그 왼쪽에 제목과 글을 쓴다. 글은 key.title, key.text, key.detail
     private void WriteLeftOf(Rect hole, string key, params object[] values)
     {
         holes.Add(hole);

@@ -2,18 +2,21 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 스킬 수첩: K나 평판의 별로 열고, 방향키로 고르고, Space로 올리고, Esc나 K로 닫는다. 여는 동안 가게의 시간이 멈춘다. 영업 중에도, 마을에서도 열 수 있다.
+// 스킬 수첩: 마녀의 방의 가마솥에 다가가 E로 열고, 방향키로 고르고, Space로 올리고, Esc나 E로 닫는다. 여는 동안 가게의 시간이 멈춘다. 영업 중에도 열 수 있다.
 // 여기는 무엇을 골랐는지만 안다. 포인트와 저장은 ShopDay가, 시간을 멈추는 일은 ShopPause가 맡는다. 보여 주는 것은 ShopSkillBookView.
 public class ShopSkillBook : MonoBehaviour, IEscWindow
 {
-    public const Key OpenKey = Key.K;   // 재료 칸에 쓰지 않는 글자
-
     [SerializeField] private LunchRun run;
     [SerializeField] private ShopDay day;
     [SerializeField] private PlayerMover player;
     [SerializeField] private ShopPause pause;
+    [SerializeField] private Transform cauldron;
+    [Tooltip("가마솥에 이만큼 다가오면 열 수 있다(m). 침대의 자는 자리와 겹치지 않아야 한다")]
+    [SerializeField, Min(0.1f)] private float radius = 1.25f;   // TODO(임시)
 
     public bool IsOpen { get; private set; }
+    public bool IsHere => CanOpen && player.DistanceTo(cauldron.position) <= radius;   // 가마솥 앞에 있고 지금 열 수 있다
+    public Vector3 Spot => cauldron.position;
     public int Selected { get; private set; }
     public ShopSkillData Picked => day.SkillRules.Skills[Selected];
 
@@ -31,10 +34,13 @@ public class ShopSkillBook : MonoBehaviour, IEscWindow
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null || pause.IsPaused)
             return;
-        if (keyboard[OpenKey].wasPressedThisFrame)
-            Toggle();
-        else if (!IsOpen)
-            return;
+        if (!IsOpen)
+        {
+            if (keyboard.eKey.wasPressedThisFrame && IsHere)
+                Open();
+        }
+        else if (keyboard.eKey.wasPressedThisFrame)
+            Close();
         else if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
             Move(-1);
         else if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
@@ -43,17 +49,11 @@ public class ShopSkillBook : MonoBehaviour, IEscWindow
             RaisePicked();
     }
 
-    // 별을 눌러도 열고 닫는다
-    public void Toggle()
+    private void Open()
     {
-        if (IsOpen)
-            Close();
-        else if (CanOpen)
-        {
-            IsOpen = true;
-            pause.Freeze();
-            Changed?.Invoke();
-        }
+        IsOpen = true;
+        pause.Freeze();
+        Changed?.Invoke();
     }
 
     public void Close()

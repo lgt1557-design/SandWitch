@@ -121,7 +121,7 @@ public class BeaverMorning : MonoBehaviour
         if (day.Progress.Day != lastDay)
         {
             lastDay = day.Progress.Day;
-            if (job != null)
+            if (job != null && job.Decor != ShopDecor.Room)   // 방의 깔개는 비버 없이 깔려 있다
                 Come(job);
             else
                 Hide();   // 비버가 나가기도 전에 또 잤다

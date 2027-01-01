@@ -59,7 +59,6 @@ key.vegetables,{key} 키를 눌러 야채로 넘어가기,Press {key} to go to t
 key.finish,{key} 키를 눌러 샌드위치 완성하기,Press {key} to finish the sandwich
 key.undo,{key} 키를 눌러 되돌리기,Press {key} to take it back
 key.walk,{key} 키를 눌러 걷기,Press {key} to walk
-key.skill,{key} 키를 눌러 수첩 열기,Press {key} to open the book
 guide.basics.title,이 샌드위치를 만들어 주세요!,Make this sandwich!
 guide.basics.text,그림 하나에 키를 한 번씩 누르세요,Press the key once for each picture
 guide.basics.detail,순서는 상관없어요,Any order is fine
@@ -451,6 +450,7 @@ shop.receipt.opened,오늘 열린 것,New today
 shop.next,<b>Enter</b>를 눌러 계속,Press <b>Enter</b> to go on
 shop.sleep,<b>E</b>를 눌러 잠자기,Press <b>E</b> to sleep
 shop.sleep.skip,<b>E</b>를 눌러 오늘은 쉬고 잠자기,Press <b>E</b> to skip today and sleep
+shop.cauldron,<b>E</b>를 눌러 스킬 올리기,Press <b>E</b> to raise skills
 shop.go_bed,오늘 영업은 끝났어요. 잠자리에서 쉬어요,The shop is done for today. Head to bed
 shop.quit.ask,지금 나가면 오늘 번 돈이 사라져요. 그만할까요?,Quit now and today's earnings are lost. Quit anyway?
 shop.overslept,새벽까지 안 자서 늦잠을 잤어요,You stayed up too late and overslept
@@ -481,7 +481,7 @@ guide.new.title,새 메뉴가 열렸어요!,New menu!
 guide.new.text,{0}: 사서 썰면 팔 수 있어요,{0}: buy and slice to sell it
 guide.new.detail,마을의 {1}에 있어요,Look for the {1} in the village
 guide.skill.title,스킬 포인트!,Skill point!
-guide.skill.text,하나를 골라 올리세요,Pick one skill to raise
+guide.skill.text,가마솥에서 스킬을 하나 올리세요,Raise a skill at the cauldron
 guide.skill.detail,평판이 오르면 또 받아요,More reputation brings more points
 guide.carpenter.title,가게를 키워요!,Improve your shop!
 guide.carpenter.text,마을의 목수가 고쳐 주고 넓혀 줘요,The village carpenter fixes and expands it
@@ -561,6 +561,8 @@ shop.item.cloth.name,탁자 천,Tablecloths
 shop.item.cloth.text,탁자마다 천을 깔아요. 팁이 늘어요,A cloth on every table. Better tips
 shop.item.cloth_flower.name,꽃무늬 천,Flowery cloths
 shop.item.cloth_flower.text,꽃무늬 천으로 바꿔요. 팁이 더 늘어요,Flowery cloths. Even better tips
+shop.item.moon_rug.name,달 깔개,Moon rug
+shop.item.moon_rug.text,내 방에 깔아요. 포근해 보여요,A cozy rug for your room
 shop.item.gold_sandwich.name,황금 샌드위치,Golden sandwich
 shop.item.gold_sandwich.text,우리 가게의 자랑이에요,The pride of the shop
 shop.item.tip_jar.name,팁 항아리,Tip jar
