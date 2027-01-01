@@ -90,7 +90,8 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         file = ShopSlots.FileOf(ShopSlots.Current);   // 시작 화면에서 고른 칸
         try
         {
-            Progress = Load(out bool damaged);
+            bool damaged = false;
+            Progress = EpisodePlay.IsOn && tales != null ? EpisodePlay.Now.NewProgress(tales) : Load(out damaged);
             if (damaged)
                 LoadNotice = Progress != null ? "shop.save.restored" : "shop.save.broken";
         }
@@ -137,12 +138,14 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         Save();
         if (SaveFailed)
             return false;
-        // 주문서 읽는 법(Basics)은 가게를 하는 사람이면 모두 안다
-        IEnumerable<string> known = run.OpenOrders.Where(order => Progress.Knows(order.Id)).Select(order => PlaytestRun.LessonOf(order.Stage)).Append(PlaytestGuide.Basics).Select(guide => guide.ToString());
+        // 주문서 읽는 법(Basics)은 가게를 하는 사람이면 모두 안다. 에피소드만 고른 사람은 모를 수 있다
+        IEnumerable<PlaytestGuide> learned = run.OpenOrders.Where(order => Progress.Knows(order.Id)).Select(order => PlaytestRun.LessonOf(order.Stage));
+        IEnumerable<string> known = (EpisodePlay.IsOn ? learned : learned.Append(PlaytestGuide.Basics)).Select(guide => guide.ToString());
+        int slot = EpisodePlay.IsOn ? EpisodePlay.NoSlot : ShopSlots.Current;
         if (toFair)
-            VillaVisit.LeaveForFair(ShopSlots.Current, tale.Id, run.Open, run.Rules.Orders.Bins, fair, Progress.Pace, known, run.Ledger);
+            VillaVisit.LeaveForFair(slot, tale.Id, run.Open, run.Rules.Orders.Bins, fair, Progress.Pace, known, run.Ledger);
         else
-            VillaVisit.Leave(ShopSlots.Current, tale.Id, run.Open, run.Rules.Orders.Bins, villa, known, run.Ledger);
+            VillaVisit.Leave(slot, tale.Id, run.Open, run.Rules.Orders.Bins, villa, known, run.Ledger);
         SceneCurtain.Go(villaScene, 0f);
         return true;
     }
@@ -501,9 +504,12 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
             LoadNotice = "";
     }
 
+    // 에피소드만 골라서 하는 동안에는 저장하지 않는다 (EpisodePlay). 사용자의 세이브 칸은 그대로다
     private void Save()
     {
         stockMoved = false;
+        if (EpisodePlay.IsOn)
+            return;
         string error = "";
         SaveFailed = !CanSave || !file.TrySave(Progress, out error);
         if (SaveFailed)

@@ -12,6 +12,7 @@ public enum PlaytestState
     Thanks,        // 마지막 대화까지 끝난 뒤의 감사 인사. Enter로 제목 화면
     Settings,      // 제목 화면에서 연 설정창
     Saves,         // 제목 화면에서 연 세이브 고르기 (ShopSlotsView)
+    Episodes,      // 제목 화면에서 연 에피소드 고르기 (EpisodesView)
     Naming,        // 튜토리얼 앞: 주인공의 이름 적기
     ChooseBins,    // 확인용(chooseFreely): 칸 수 고르기
     ChooseRound,   // 확인용: 라운드 고르기. 고르면 바로 시작
@@ -78,6 +79,8 @@ public class PlaytestRun : MonoBehaviour
     [SerializeField] private TypingMusic music;
     [Tooltip("켤 때마다 이 곡으로 시작한다. 비우면 마지막에 고른 곡")]
     [SerializeField] private MusicTrack startTrack;
+    [Tooltip("제목 화면의 에피소드 고르기. 비어 있으면 그 버튼이 없다 (메뉴 Sandwich > 에피소드 고르기를 씬에 넣기)")]
+    [SerializeField] private EpisodeRules episodes;
 
     [Tooltip("잘 칠수록 스킨의 풍경으로 바뀌는 뒷배경")]
     [SerializeField] private SkinSceneryView scenery;
@@ -142,7 +145,7 @@ public class PlaytestRun : MonoBehaviour
 
     public PlaytestRules Rules => rules;
     public PlaytestState State { get; private set; } = PlaytestState.Title;
-    public bool AtTitle => State is PlaytestState.Title or PlaytestState.Thanks or PlaytestState.Settings or PlaytestState.Saves;   // 뒤에 제목 화면의 장면(숲과 마녀)이 보인다
+    public bool AtTitle => State is PlaytestState.Title or PlaytestState.Thanks or PlaytestState.Settings or PlaytestState.Saves or PlaytestState.Episodes;   // 뒤에 제목 화면의 장면(숲과 마녀)이 보인다
     public bool IsPaused { get; private set; }    // 게임 중 설정창이 떠 있다. 시간과 타이핑이 멈춘다
     public int LevelIndex { get; private set; }   // 고른 칸 수 (rules.Levels의 번호)
     public int RoundIndex { get; private set; }   // 0부터
@@ -155,6 +158,8 @@ public class PlaytestRun : MonoBehaviour
     public bool FreeChoice => Application.isEditor && chooseFreely && !IsAway;
     public int SavedRound => FreeChoice ? 0 : Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey, 0), 0, rules.Rounds.Count);   // 이어 할 라운드 번호. 0이면 튜토리얼부터
     public bool OpensShop => !FreeChoice && shopScene != "";                    // 제목 화면이 가게로 이어지나 (공모전은 가게 방식)
+    public IReadOnlyList<Episode> Episodes => episodes != null && OpensShop ? episodes.Episodes : Array.Empty<Episode>();   // 제목 화면에서 바로 골라 할 수 있는 것
+    public int EpisodeIndex { get; private set; }   // 에피소드 고르기에서 지금 고른 것
     public bool CanContinue => OpensShop ? ShopSlots.AnySaved : SavedRound > 0;
     public PlaytestLevel Level => rules.Levels[LevelIndex];
     private int Stage => stageOrder[stageIndex];     // 다음에 낼 보통 주문의 난이도 단계
@@ -236,7 +241,12 @@ public class PlaytestRun : MonoBehaviour
         if (music != null && startTrack != null)
             music.StartWith(startTrack);
         if (!IsAway)   // 별장과 축제는 첫 Update가 시작한다: 다른 화면들의 Start가 모두 끝난 뒤라야 한다
-            SetState(PlaytestState.Title);
+        {
+            bool back = EpisodePlay.IsOn;   // 에피소드를 하다가 왔으면 고르던 화면으로
+            EpisodeIndex = back ? Mathf.Max(0, Episodes.ToList().FindIndex(each => each.Tale == EpisodePlay.Now.Tale)) : 0;
+            EpisodePlay.End();
+            SetState(back && Episodes.Count > 0 ? PlaytestState.Episodes : PlaytestState.Title);
+        }
     }
 
     private void Awake()
@@ -255,6 +265,8 @@ public class PlaytestRun : MonoBehaviour
         {
             if (State is PlaytestState.Settings or PlaytestState.Saves)
                 Continue();   // 제목 화면으로
+            else if (State == PlaytestState.Episodes && !leavingVisit)
+                SetState(PlaytestState.Title);
             else if (State == PlaytestState.Finished && Endless != null)
                 LeaveGame(PlaytestState.Title);
             else
@@ -427,7 +439,7 @@ public class PlaytestRun : MonoBehaviour
     public void Quit()
     {
         SetPaused(false);
-        if (!CanClose)
+        if (!CanClose || IsAway && EpisodePlay.IsOn)   // 에피소드는 그만두면 고르던 화면으로
         {
             RecordQuit();
             if (IsAway)
@@ -496,10 +508,34 @@ public class PlaytestRun : MonoBehaviour
             SetState(PlaytestState.Saves);
     }
 
+    public void OpenEpisodes()
+    {
+        if (State == PlaytestState.Title && Episodes.Count > 0)
+            SetState(PlaytestState.Episodes);
+    }
+
+    public void PickEpisode(int index)
+    {
+        if (State != PlaytestState.Episodes || leavingVisit || index == EpisodeIndex)
+            return;
+        EpisodeIndex = index;
+        Changed?.Invoke();
+    }
+
+    // 고른 에피소드를 시작한다. 가게 씬이 그 이야기 장면부터 보여 주고, 아무것도 저장하지 않는다 (ShopDay).
+    private void StartEpisode()
+    {
+        VillaVisit.Discard();
+        EpisodePlay.Begin(Episodes[EpisodeIndex]);
+        leavingVisit = true;
+        SceneCurtain.Go(shopScene, villaFadeSeconds);
+    }
+
     // 이 세이브 칸으로 가게 씬을 연다. 빈 칸이면 새 가게다.
     public void OpenShop(int slot)
     {
         VillaVisit.Discard();
+        EpisodePlay.End();
         ShopSlots.Choose(slot);
         SceneManager.LoadScene(shopScene);
     }
@@ -560,7 +596,7 @@ public class PlaytestRun : MonoBehaviour
         if (leavingVisit)
             return;
         leavingVisit = true;
-        SceneCurtain.Go(shopScene, villaFadeSeconds);
+        SceneCurtain.Go(EpisodePlay.IsOn ? SceneManager.GetActiveScene().name : shopScene, villaFadeSeconds);   // 에피소드만 골라 했으면 고르던 화면으로
     }
 
     // 칸 수를 고르면 라운드를 고르러 간다.
@@ -620,6 +656,9 @@ public class PlaytestRun : MonoBehaviour
         {
             case PlaytestState.Title:
                 StartGame();
+                break;
+            case PlaytestState.Episodes:
+                StartEpisode();
                 break;
             case PlaytestState.Thanks when StateSeconds >= rules.ResultHoldSeconds:   // 대화를 빠르게 넘기던 Enter로 못 보고 지나가지 않게
             case PlaytestState.Settings:

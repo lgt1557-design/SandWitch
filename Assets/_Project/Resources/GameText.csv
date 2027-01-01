@@ -296,6 +296,18 @@ talk.win4.04.witch.happy,응! 오늘은!,Yep! For today!
 talk.win4.05.me,오늘이요?,For today?
 button.endless,끝없는 배고픔,Endless Hunger
 button.sprint,아슬아슬 한 판,Close Call
+button.episodes,에피소드,Episodes
+hint.episodes,<b>Enter</b> 시작  ·  <b>Esc</b> 뒤로,<b>Enter</b> Start  ·  <b>Esc</b> Back
+episode.quit,그만하면 에피소드 고르기로 돌아가요,Quitting takes you back to the episodes
+episode.guards.name,영주의 별장,The Lord's Villa
+episode.guards.about,배고픈 영주를 배불리 먹이기,Fill up a very hungry lord
+episode.guards.length,라운드 2개,2 rounds
+episode.invite.name,축제의 대결,Festival Duel
+episode.invite.about,요리사 스타카토와 점수 겨루기,Outscore the chef Staccato
+episode.invite.length,90초 한 판,One 90-second match
+episode.gang_open.name,강도단,The Bandits
+"episode.gang_open.about","대장과 부하 여덟 먹이기, 그리고 끝","Feed the boss and his crew of eight, then see the ending"
+episode.gang_open.length,150초 한 판 + 끝 장면,One 150-second match + ending
 hint.endless,<b>Enter</b>를 눌러 다시 하기  ·  <b>Esc</b>를 눌러 제목으로,Press <b>Enter</b> to try again  ·  <b>Esc</b> for title
 endless.level,레벨 {0},Level {0}
 endless.choose,레벨 {0}! 마녀의 선물을 하나 골라요,Level {0}! Pick a gift from the witch

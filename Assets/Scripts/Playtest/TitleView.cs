@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 제목 화면 (시안 B "숲과 마녀", Docs/UI/제목화면_시안.html). 숲에 앉은 마녀를 왼쪽에 크게, 오른쪽에 제목과 버튼을 보여 준다.
-//  - 가게의 세이브가 있으면 Continue와 Saves, 없으면 Start (숲을 여는 확인용에서는 Saves 대신 New Game). 웹에서는 스스로 끌 수 없어 Quit이 없다
+//  - 가게의 세이브가 있으면 Continue와 Saves, 없으면 Start. Episodes는 에피소드 고르기 (숲을 여는 확인용에서는 Saves 대신 New Game). 웹에서는 스스로 끌 수 없어 Quit이 없다
 //  - 설정창과 세이브 고르기, 감사 인사가 뜬 동안에도 뒤의 장면은 그대로이고, 제목과 버튼만 숨는다 (판은 PlaytestView)
 //  - 게임으로 넘어갈 때 검은 화면이 걷힌다. 입력은 막지 않는다
 // 보여 주기만 한다. 누르면 할 일은 PlaytestRun이, 숲과 방은 StagePlace가, 얼굴은 WitchView가 맡는다.
@@ -53,11 +53,13 @@ public class TitleView : MonoBehaviour
     private Quaternion witchHome;
 
     private const float HalfGap = 20f;
+    private const int HalfTestTextSize = 26;
 
     private GameObject menu;
     private Button start;
     private Button saves;
     private Button newGame;
+    private Button episodes;
     private Button endless;
     private Button sprint;
     private Button settings;
@@ -79,6 +81,7 @@ public class TitleView : MonoBehaviour
         start = NewButton("Start", PlaytestSettings.StartColor, run.Continue);
         saves = NewButton("Saves", PlaytestSettings.ButtonColor, run.OpenSaves);
         newGame = NewButton("NewGame", PlaytestSettings.ButtonColor, run.NewGame);
+        episodes = NewButton("Episodes", PlaytestSettings.ButtonColor, run.OpenEpisodes);
         endless = NewButton("Endless", PlaytestSettings.ButtonColor, run.StartEndless);
         sprint = NewButton("Sprint", PlaytestSettings.ButtonColor, run.StartSprint);
         settings = NewButton("Settings", PlaytestSettings.ButtonColor, run.OpenSettings);
@@ -121,23 +124,32 @@ public class TitleView : MonoBehaviour
         Place(start, saved ? "button.continue" : "button.start", true);
         Place(saves, "button.saves", saved && run.OpensShop);
         Place(newGame, "button.new", saved && !run.OpensShop);
+        Place(episodes, "button.episodes", run.Episodes.Count > 0);
+        // 시험용 모드의 버튼까지 다 들어가지 않아서, 그때만 두 개씩 한 줄에 둔다
         Place(endless, "button.endless", PlaytestRun.EndlessOpen);
+        if (PlaytestRun.EndlessOpen)
+            row--;
         Place(sprint, "button.sprint", PlaytestRun.EndlessOpen);
+        Pair(endless, sprint, PlaytestRun.EndlessOpen, HalfTestTextSize);
         Place(settings, "settings.title", true);
-        // 시험용 모드의 버튼까지 다 들어가지 않아서, 그때만 설정과 끄기를 한 줄에 둔다
         bool share = PlaytestRun.EndlessOpen && PlaytestRun.CanClose;
         if (share)
             row--;
         Place(quit, "button.quit", PlaytestRun.CanClose);
-        Halve(settings, -1f);
-        Halve(quit, 1f);
+        Pair(settings, quit, share, buttonTextSize - 6);
 
-        void Halve(Button button, float side)
+        void Pair(Button leftOne, Button rightOne, bool share, int halfTextSize)
+        {
+            Halve(leftOne, -1f, share, halfTextSize);
+            Halve(rightOne, 1f, share, halfTextSize);
+        }
+
+        void Halve(Button button, float side, bool share, int halfTextSize)
         {
             var rect = (RectTransform)button.transform;
             float width = share ? (buttonSize.x - HalfGap) / 2f : buttonSize.x;
             rect.sizeDelta = new Vector2(width, buttonSize.y);
-            button.GetComponentInChildren<Text>().fontSize = share ? buttonTextSize - 6 : buttonTextSize;
+            button.GetComponentInChildren<Text>().fontSize = share ? halfTextSize : buttonTextSize;
             if (share)
                 rect.anchoredPosition += Vector2.right * (side * (width + HalfGap) / 2f);
         }

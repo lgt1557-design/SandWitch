@@ -78,6 +78,7 @@ public class PlaytestView : MonoBehaviour
         if (font != null)
             progressText.font = font;
 
+        EpisodesView.Create(transform, font, run, art);
         EndlessView.Create(transform, font, run, art);   // 설정창과 결과 판이 그 위에 오게 먼저 만든다
         BuildPanel();
     }
@@ -193,7 +194,7 @@ public class PlaytestView : MonoBehaviour
         settingsButton.gameObject.SetActive(playing);
         progressTag.gameObject.SetActive(playing && run.InTutorial);
         progressText.text = GameText.Get("progress", run.OrderNumber, run.Rules.TutorialStages.Count);
-        bool showPanel = !playing && !waitingResult && run.State is not (PlaytestState.Title or PlaytestState.Talking or PlaytestState.Fainting);   // 대화는 WitchTalkView가, 쓰러지는 장면은 FaintScene이 보여 준다
+        bool showPanel = !playing && !waitingResult && run.State is not (PlaytestState.Title or PlaytestState.Episodes or PlaytestState.Talking or PlaytestState.Fainting);   // 대화는 WitchTalkView가, 쓰러지는 장면은 FaintScene이 보여 준다
         dim.gameObject.SetActive(showPanel && !run.WitchFull);
         panel.gameObject.SetActive(showPanel);
         panel.rectTransform.anchoredPosition = new Vector2(run.AtTitle ? besideWitchX : 0f, 0f);
@@ -222,7 +223,7 @@ public class PlaytestView : MonoBehaviour
             PlaytestState.Naming => "hint.name",
             PlaytestState.RoundResult => run.InTutorial ? "hint.continue" : "hint.next",
             PlaytestState.Finished => run.Endless != null ? "hint.endless" : run.Cleared ? "hint.continue" : "hint.retry",
-            PlaytestState.Playing when run.IsPaused && run.IsAway => run.InFair ? "fair.quit" : "villa.quit",   // 버튼 아래에 한 줄
+            PlaytestState.Playing when run.IsPaused && run.IsAway => EpisodePlay.IsOn ? "episode.quit" : run.InFair ? "fair.quit" : "villa.quit",   // 버튼 아래에 한 줄
             _ => ""   // 설정과 칸 수는 버튼으로 (제목 화면에서 연 설정창은 Enter나 Esc로도 닫힌다)
         };
         hintText.text = next != "" ? GameText.Get(next) : "";
