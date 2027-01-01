@@ -45,7 +45,10 @@ public class ShopDoorButton : MonoBehaviour
         button = TempUi.MakeButton(sign, Press);
         label = TempUi.CreateText(box, "Label", new Vector2(-3f, 3f), signSize - new Vector2(34f, 12f), letterSize, TextAnchor.MiddleCenter, font, closeInk);
         label.Shrink(18);
+        GameText.Changed += Write;   // 일시정지 동안에는 이 부품이 꺼져 있어서(ShopPause) LateUpdate가 글을 바꾸지 못한다
     }
+
+    private void OnDestroy() => GameText.Changed -= Write;
 
     private void Update()
     {
@@ -75,6 +78,11 @@ public class ShopDoorButton : MonoBehaviour
         box.anchoredPosition = signAt + Vector2.right * asideDistance * (1f - (1f - aside) * (1f - aside));
         button.interactable = CanPress;
         label.color = run.IsPreparing ? openInk : run.IsDoorOpen ? closeInk : closingInk;
+        Write();
+    }
+
+    private void Write()
+    {
         label.text = GameText.Get(run.IsPreparing ? "shop.door.open" : run.IsDoorOpen ? "shop.door.close" : "shop.door.closing")
                    + (CanPress && HearsTab ? "  <size=22>Tab</size>" : "");
     }
