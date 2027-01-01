@@ -7,9 +7,14 @@ BIG = {'지금': None,
        'A': dict(몸=[(.27, 1.20, 1.16, 1.06), (.49, 1.62, 1.80, 1.22), (.73, 1.08, 1.04, 1.03)], 팔=1.14, 다리=1.12, 넓이=1.0, 볼=1.22, 턱=.80, 머리=1.0),
        'B': dict(몸=[(.27, 1.12, 1.06, 1.04), (.36, 1.20, 1.24, 1.06), (.46, 1.30, 1.44, 1.10), (.54, 1.28, 1.42, 1.10), (.62, 1.20, 1.20, 1.08), (.73, 1.14, 1.04, 1.02)], 팔=1.16, 다리=1.04, 넓이=1.28, 볼=1.30, 턱=1.0, 머리=1.10),
        'C': dict(몸=[(.27, 1.00, 1.02, 1.00), (.61, 1.54, 1.52, 1.24), (.71, 1.40, 1.16, 1.12), (.735, 1.20, 1.05, 1.05)], 팔=1.42, 다리=1.02, 넓이=1.10, 볼=1.14, 턱=.66, 머리=1.02)}
+# 게임용: B를 뿌리의 크기 없이 살에만 구워 넣은 것. 뼈의 자리가 마녀와 같아야 동작, 손의 샌드위치, 카메라가 그대로 맞는다
+# 배의 앞쪽은 1.28보다 덜 늘린다: 쉴 때 무릎 위에 모은 손이 배에 묻히지 않게
+BIG['G'] = dict(몸=[(z, a*1.28, f, b*1.25) for (z, a, _, b), f in zip(BIG['B']['몸'], (1.20, 1.34, 1.60, 1.46, 1.40, 1.28))], 팔=1.45, 다리=1.30, 벌림=1.22, 넓이=1.0, 볼=1.30, 턱=1.0, 머리=1.10)
 sm = lambda t: (lambda u: u*u*(3-2*u))(max(0, min(1, t)))
 def fat(k, mood='보통'):
-    s = make_H('1', mood); o = BIG[k]; s.wide = 1.0
+    return fatten(make_H('1', mood), k)
+def fatten(s, k):
+    o = BIG[k]; s.wide = 1.0
     if not o: return s
     s.wide = o['넓이']; HEADK = [(.715, 1.0), (.735, 1+(o['볼']-1)*1.25), (.760, 1+(o['볼']-1)*1.35), (.790, o['볼']), (.822, 1+(o['볼']-1)*.62), (.855, 1+(o['볼']-1)*.34), (.892, 1+(o['볼']-1)*.16), (.93, 1.0)]
     for p in s.parts:
@@ -23,26 +28,26 @@ def fat(k, mood='보통'):
         elif 'Arm' in n or 'Shoulder' in n:
             for q in v: t = 1+(o['팔']-1)*(1-.45*sm((abs(q[0])-.10)/.24)); q[2] = .687+(q[2]-.687)*t; q[1] = -.016+(q[1]+.016)*t
         elif ('Leg' in n or 'Foot' in n) and 'Hips' not in w:
-            c = np.array((RIG[MX+('Left' if v[:, 0].mean() > 0 else 'Right')+'Leg'][0][0], -.016, 0)); v[:, :2] = c[:2]+(v[:, :2]-c[:2])*o['다리']
+            c = np.array((RIG[MX+('Left' if v[:, 0].mean() > 0 else 'Right')+'Leg'][0][0], -.016, 0)); v[:, :2] = c[:2]*(o.get('벌림', 1), 1)+(v[:, :2]-c[:2])*o['다리']
         else:
             for q in v: a, f, b = interp(q[2], o['몸']); cy = interp(min(max(q[2], .30), .73), BODY)[2]; q[0] = .002+(q[0]-.002)*a; q[1] = cy+(q[1]-cy)*(f if q[1] < cy else b)
     t = o['턱']*o['머리']; s.ball((.002, -.060, .7405), (.066*t/s.wide, .050*t/s.wide, .026*t), s.skin, 'Head', 1.5)      # 접힌 턱: 턱 아래로 조금만 보인다
     return s
 def lord(k, tag, scale, at, turn=0, mood='보통'): s = fat(k, mood); return place_lord(s, k+tag, scale, at, math.radians(turn), s.wide)
-def open_arms(k): stand({'지금': 20, 'A': 40, 'B': 32, 'C': 36}[k])
-wd.node_tree.nodes['Background'].inputs[0].default_value = (*lin(hx('B9A98E')), 1); SEAT = (2.75, (-1.97, 4.5, -.39675)); ALL = ['지금', 'A', 'B', 'C']
+def open_arms(k): stand({'지금': 20, 'A': 40, 'B': 32, 'C': 36, 'G': 44}[k])
+wd.node_tree.nodes['Background'].inputs[0].default_value = (*lin(hx('B9A98E')), 1); SEAT = (2.75, (-1.97, 4.5, -.39675)); ALL = ['지금', 'B', 'G'] if 'G' in R_ else ['지금', 'A', 'B', 'C']
 def floor(w, d=6): return quad('바닥', [(-w, -3, 0), (w, -3, 0), (w, d, 0), (-w, d, 0)], 'A89878')
 def shade(x, y, r, c='8D7E62'): return quad('그늘', [(x+r*math.cos(t), y+r*.6*math.sin(t), .004) for t in np.linspace(0, TAU, 40)[:-1]], c)
 if WHAT == 'line':      # 마녀, 지금, 후보 셋
     N = [floor(9)]; stand(); N += place_witch('L', 1.75, (-3.0, 0, .06), math.radians(12))
     for i, k in enumerate(ALL): open_arms(k); N += lord(k, 'l', 1.75, (-1.55+1.5*i, 0, .11), 12)
-    N += [shade(-3.0+1.5*i+(-.05 if i else 0), 0, .48) for i in range(5)]; snap('line', N, False, ((0, -16, 2.6), (0, 16, -1.62), 2*math.degrees(math.atan(1.18/16)), 0), (2400, 800))
+    N += [shade(-3.0+1.5*i+(-.05 if i else 0), 0, .48) for i in range(len(ALL)+1)]; snap('line', N, False, ((0, -16, 2.6), (0, 16, -1.62), 2*math.degrees(math.atan(1.18/16)), 0), (2400, 800))
 if WHAT == 'turn':      # 옆모습
     N = [floor(9)]
     for i, k in enumerate(ALL): open_arms(k); N += lord(k, 't', 1.75, (-2.3+1.5*i, 0, .11), 78)+[shade(-2.3+1.5*i, 0, .48)]
     snap('turn', N, False, ((0, -16, 2.6), (0, 16, -1.62), 2*math.degrees(math.atan(1.18/16)), 0), (2000, 800))
 if WHAT == 'seat':      # 라운드 카메라의 앉은 자리
-    act('Idle', 1); snap('seat_마녀', place_witch('S', *SEAT))
+    act('Idle', 1); 'G' in R_ or snap('seat_마녀', place_witch('S', *SEAT))
     for k in ALL: snap('seat_'+k, lord(k, 's', *SEAT))
 k = R_[0] if R_ else 'A'
 if WHAT == 'acts':      # 먹는 동작을 그대로 얹어 손이 배에 묻히는지 본다
