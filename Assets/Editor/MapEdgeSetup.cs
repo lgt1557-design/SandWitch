@@ -5,13 +5,13 @@ using UnityEngine;
 using static SetupLink;
 
 // 맵 끝의 농담 말풍선(MapEdgeView)을 씬 Lunch에 넣는다(메뉴 Sandwich > 맵 끝의 농담을 씬에 넣기). 게임 중에는 쓰이지 않는다.
-// 이미 있으면 연결만 고친다. 마을을 다시 만들면 벽도 새로 생기므로 이 메뉴도 다시 누른다.
+// 이미 있으면 연결만 고친다. 마을을 다시 만들면 벽도 새로 생겨서 VillageSetup이 여기를 다시 부른다.
 public static class MapEdgeSetup
 {
     private static readonly string[] Walls = { "Wall_Left", "Wall_Right", "Wall_Front" };   // 뒤쪽 벽은 건물 앞이라 뺀다
 
     [MenuItem("Sandwich/맵 끝의 농담을 씬에 넣기")]
-    private static void AddToScene()
+    internal static void AddToScene()
     {
         var talk = Find<VillageTalkView>();
         var trip = Find<VillageTrip>();
