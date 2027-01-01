@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>길목 마을: 배치 시안 셋</title><style>/*CSS*/
+#st svg{position:absolute;left:0;top:0}.nm{position:absolute;transform:translate(-50%,-50%);background:#f6e8c8;border:3px solid #1c130e;border-radius:7px;padding:2px 9px;font-size:20px;white-space:nowrap}.nm.p{background:#3e63a0;color:#fff}.nm.b{background:#e3b64a}
+td.ch{color:#ffdf94;background:#43342c}td.same{color:#8d7d6d}.wide{overflow-x:auto}</style></head><body><main>
+<h1>길목 마을: 배치 시안 셋</h1>
+<p>가운데 광장을 없애고 왼쪽에서 오른쪽으로 흙길을 냈다. 아래는 나무로 채우고, 맵 밖은 검은색이다. 집, 상점, 물건, 이웃은 모두 지금 게임의 모델이고 카메라도 지금 마을과 같다.</p>
+<div class="bar"><span id="b1"></span><span id="b2"></span><span id="b3"></span><span><button id="play">움직여 보기</button><input id="time" type="range" min="0" max="60" step="0.05" aria-label="시간"></span></div>
+<div id="view"><div id="st"></div></div>
+<h2>견주기</h2>
+<table><tr><th></th><th>1안 곧은 길 <span class="pick">추천</span></th><th>2안 굽은 길</th><th>3안 내린 길</th></tr>
+<tr><th>우물</th><td>길 아래, 알림판과 양탄자 사이</td><td>길 아래, 굽이의 안쪽. 지금 자리에서 가장 가깝다</td><td>길 위, 가게 문의 오른쪽</td></tr>
+<tr><th>좋은 점</th><td>옮길 것이 적다. 두 줄 사이가 가장 넓고(1.5m) 길이 가장 잘 읽힌다. 이웃의 하루 일정을 그대로 쓴다</td><td>길이 살아 보이고 우물이 화면 가운데에 남는다. 이웃의 하루 일정을 그대로 쓴다</td><td>상점과 이웃이 가게 앞에 모여 덜 걷는다. 아래 대화창에 이웃이 가리지 않는다</td></tr>
+<tr><th>나쁜 점</th><td>셋 중 가장 평범하다</td><td>두 줄 사이가 1.3m로 좁다. 걷는 사람이 굽은 줄을 따라가야 해서 거치는 점이 7개 필요하다</td><td>옮길 것이 가장 많다. 집 앞의 자리 둘도 옮긴다. 마르타가 길로 나갈 때 꽃수레와 양탄자를 지나므로 거치는 자리 하나가 더 필요하다</td></tr></table>
+<h2>좌표</h2>
+<p>마을 안의 (x, z)이고 단위는 m다. 노란 칸이 지금과 달라지는 것이다. 지금 값은 <code>Assets/Editor/VillageSetup.cs</code>에서 읽었다.</p>
+<div class="wide"><table id="tb"></table></div>
+<h2>셈으로 확인한 것</h2>
+<p>막는 크기는 지금 코드의 값을 그대로 썼다. 오가는 줄과 서는 자리는 세 안 모두 1.0m 넘게 떨어져 있다. 사람의 폭은 약 0.9m다. 이웃이 장소 사이를 곧게 걸을 때 물건을 뚫는 곳은 1안과 2안에는 없고, 3안에는 마르타의 길 하나가 있다.</p>
+<p>야채, 고기를 사는 자리와 알림판 앞은 물건 바로 앞으로 어림해서 셈했다. Unity에서 걸어 보지는 않았다.</p>
+</main><script>/*JS*/
+const D=ART.data,VV=[0,22.8973,-13.0078],SN=Math.sin(58*Math.PI/180),CS=Math.cos(58*Math.PI/180),FF=540/Math.tan(17.5*Math.PI/180);
+const pj=(x,z,y=0)=>{const a=y-VV[1],b=z-VV[2],d=-a*SN+b*CS,u=a*CS+b*SN;return[960+x/d*FF,540-u/d*FF,d]};
+choices('#b1','안',[['0','지금'],['1','1안 곧은 길'],['2','2안 굽은 길'],['3','3안 내린 길']],'1');choices('#b2','표시',[['없음','그림만'],['줄','사람들의 줄'],['자리','서는 자리']],'없음');choices('#b3','창',[['보임','화면 글'],['숨김','글 숨기기']],'숨김');
+const at=(l,x)=>{for(let i=1;i<l.length;i++)if(x<=l[i][0])return l[i-1][1]+(l[i][1]-l[i-1][1])*(x-l[i-1][0])/(l[i][0]-l[i-1][0]);return l[l.length-1][1]};
+function draw(){const k=S.안;if(k==='0'){st.innerHTML=pic('now');return}const o=D.L[k];let h=pic('road'+k),w=[];
+  // 길에는 줄마다 셋. 걷는 빠르기는 이웃과 같은 1초에 2m
+  for(const [n,l] of Object.entries(o.lanes)){const r=n==='오른쪽으로';for(let i=0;i<3;i++){const q=((S.t*2+i*10+(r?0:4))%30)-15,x=r?q:-q,z=at(l,x);if(Math.abs(x)<14.4)w.push([z,x,(i+(r?0:2))%4,r,i])}}
+  w.sort((a,b)=>b[0]-a[0]).forEach(([z,x,g,r,i])=>{const a=ART[`walk_${g}_${Math.floor(S.t*6+i)%4}`],[X,Y,d]=pj(x,z),[X2,Y2]=pj(x,z,1.5),[X0,Y0,d0]=pj(0,0),K=d0/d,lean=Math.atan2(X2-X,Y-Y2);
+    h+=`<div style="left:${X-34*K}px;top:${Y-13*K}px;width:${68*K}px;height:${26*K}px;border-radius:50%;background:#3d281455"></div><img src="${a.src}" alt="" style="left:${X}px;top:${Y}px;width:${a.w*K}px;transform-origin:0 0;transform:rotate(${lean}rad) ${r?'':'scaleX(-1)'} translate(${(a.x-X0)*K}px,${(a.y-Y0)*K}px)">`});
+  if(S.표시!=='없음'){let g='';for(const [n,l] of Object.entries(o.lanes)){const P=l.map(([x,z])=>{x=Math.max(-13.7,Math.min(13.7,x));return pj(x,z).slice(0,2).join()}).join(' '),c=n==='오른쪽으로'?'#b33a3e':'#3e63a0';g+=`<polyline points="${P}" fill="none" stroke="#1c130e" stroke-width="9"/><polyline points="${P}" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="22 12"/>`}
+    if(S.표시==='자리')for(const [q,c] of [[o.spots,'#3e63a0'],[o.buy,'#e3b64a']])for(const n in q){const [x,y,d]=pj(...q[n]),r=.45/d*FF;g+=`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.85}" fill="${c}99" stroke="#1c130e" stroke-width="4"/>`}
+    h+=`<svg width="1920" height="1080">${g}</svg>`;
+    if(S.표시==='자리')for(const [q,c] of [[o.spots,'p'],[o.buy,'b']])for(const n in q){const [x,y]=pj(...q[n]);h+=`<div class="nm ${c}" style="left:${Math.max(70,Math.min(1850,x))}px;top:${y+34}px">${n}</div>`}
+    else for(const [n,l] of Object.entries(o.lanes)){const [x,y]=pj(n==='오른쪽으로'?-3:3,at(l,n==='오른쪽으로'?-3:3));h+=`<div class="nm" style="left:${x}px;top:${y}px">${n} z ${l.length>2?'굽은 줄':l[0][1]}</div>`}}
+  if(S.창==='보임')h+=pic('hud1',26,0)+pic('hud2',1478,0);
+  st.innerHTML=h}
+const NM=['가게','왼쪽 집','오른쪽 집','의자','등불 왼쪽','등불 오른쪽','야채 수레','푸줏간','우물','화덕과 모루','꽃수레','마르타의 양탄자','목공대','알림판'],SP=['벤치','가게 앞','물건 가게 앞','모루 옆','꽃수레 옆','꽃수레 앞','장터 자리','우물 왼쪽','우물 오른쪽','목수','양탄자 앞','목공대 앞'],EN=['왼쪽 집','오른쪽 집','왼쪽 길 끝','오른쪽 길 끝'];
+const NS={...D.NOW.spots,'목수':[11.7,-2],'양탄자 앞':[7,.4],'목공대 앞':[10.9,-4.9]},f=p=>`(${p.map(v=>String(v).replace('-','−')).join(', ')})`;
+const row=(n,now,g)=>`<tr><th>${n}</th><td>${f(now)}</td>${[1,2,3].map(k=>{const v=g(D.L[k]);return `<td class="${v.join()===now.join()?'same':'ch'}">${f(v)}</td>`}).join('')}</tr>`,hd=t=>`<tr><th>${t}</th><th>지금</th><th>1안</th><th>2안</th><th>3안</th></tr>`;
+$('#tb').innerHTML=hd('물건')+NM.map(n=>row(n,D.NOW.P[n],o=>o.all[n])).join('')+hd('서는 자리')+SP.map(n=>row(n,NS[n],o=>o.spots[n]||o.buy[n])).join('')+hd('사라지는 자리')+EN.map(n=>row(n==='왼쪽 집'||n==='오른쪽 집'?n+' 문 앞':n,NS[n],o=>o.ends[n])).join('')+hd('길')+`<tr><th>길의 z와 폭</th><td>광장</td><td>−0.2, 폭 3.5</td><td>−0.5에서 0.7까지, 폭 3</td><td>−2.05, 폭 3.1</td></tr>`+['오른쪽으로','왼쪽으로'].map(n=>`<tr><th>${n} 걷는 줄</th><td>없음</td>${[1,2,3].map(k=>{const l=D.L[k].lanes[n];return `<td class="ch">${l.length>2?l.map(f).join(' '):'z '+String(l[0][1]).replace('-','−')}</td>`}).join('')}</tr>`).join('');
+timeline(4,60);
+</script></body></html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>축제 대결: 화면 시안 셋</title><style>/*CSS*/
+.plate{position:absolute;height:15px;border:3px solid #1c130e;border-radius:3px 3px 9px 9px}</style></head><body><main>
+<h1>축제 대결: 화면 시안 셋</h1>
+<p>장소는 성안의 시장이고, 카메라는 숲 라운드와 같다. 내 조리대는 18칸, 지금 게임의 크기 그대로(665px)다. 상대 요리사와 배경은 이 시안에 쓰려고 만든 임시 모형이다.</p>
+<div class="bar"><span id="b1"></span><span id="b2"></span><span id="b3"></span><span><button id="play">움직여 보기</button><input id="time" type="range" min="0" max="90" step="0.1" aria-label="지난 시간"></span></div>
+<div id="view"><div id="st"></div></div>
+<h2>견주기</h2>
+<table><tr><th></th><th>1안 밀어내기 막대 <span class="pick">추천</span></th><th>2안 나란히, 깃대</th><th>3안 영주의 접시 탑</th></tr>
+<tr><th>상대의 자리</th><td>왼쪽. 지금 마녀와 영주가 앉는 그 자리</td><td>오른쪽. 내 조리대가 왼쪽으로 360px 옮겨 간다</td><td>오른쪽 뒤. 왼쪽에는 영주가 심사하며 앉는다</td></tr>
+<tr><th>누가 앞서나</th><td>주문서와 내 샌드위치 사이의 막대 하나. 색이 넓은 쪽이 앞선다</td><td>두 깃발의 높이</td><td>완성할 때마다 접시가 한 장씩 쌓이는 두 탑</td></tr>
+<tr><th>상대의 샌드위치</th><td>잘 보인다. 길이 약 210px</td><td>가장 크게 보인다. 약 235px</td><td>가장 작다. 약 180px</td></tr>
+<tr><th>좋은 점</th><td>눈이 늘 오가는 길 위에 있어 따로 보지 않아도 안다. 내 조리대가 가운데 그대로라 손과 눈이 익은 자리다</td><td>두 조리대가 같은 무게로 보여 대결 느낌이 가장 크다</td><td>이야기가 가장 잘 보인다. 영주의 표정을 그대로 쓴다</td></tr>
+<tr><th>나쁜 점</th><td>막대가 구경꾼을 조금 가린다</td><td>내 조리대와 주문서의 자리가 이 판에서만 달라진다. 오른쪽에서 크게 움직여 눈이 끌린다</td><td>그릴 사람이 가장 많다. 탑이 내 조리대에서 멀어 눈을 옮겨야 한다. 넓은 주문서가 상대의 모자에 가장 가깝다</td></tr></table>
+<h2>화면에 없는 것</h2>
+<p>배고픔 게이지는 없다. 점수는 숲과 같은 샌드위치 점수이고, 상대는 내 평균의 105%로 고정이다. 이 시안의 점수와 시간(90초)은 보기로 넣은 값이다.</p>
+</main><script>/*JS*/
+choices('#b1','안',[['1','1안 밀어내기 막대'],['2','2안 깃대'],['3','3안 접시 탑']],'1');choices('#b2','판',['지는 중','비슷함','이기는 중'],'비슷함');choices('#b3','주문',[['좁게','좁은 주문서'],['넓게','넓은 주문서']],'좁게');
+const ONE=186,num=(n)=>n.toLocaleString('ko');
+function draw(){const k=S.안,left=90-S.t,each=5.7,done=Math.floor(S.t/each),part=S.t/each-done,he=done*ONE,f={'지는 중':.84,'비슷함':.995,'이기는 중':1.16}[S.판],mine=Math.floor(S.t*f/each),me=mine*ONE,lead=me-he,mood=he>me?'웃음':'보통',stage=Math.min(5,Math.floor(part*6.4));
+  let h=pic('bg');
+  if(k==='3')h+=pic(lead>0?'lord_웃음':'lord_보통')+pic('judge');
+  h+=pic(`rival${k}_${mood}`)+pic('table'+k)+pic(`sand${k}_${stage}`);
+  const dx=k==='2'?-360:0;h+=rope()+esc()+ticket(S.주문,723+dx)+counter(dx);
+  if(k==='1'){const x=660,w=600,y=298,mid=x+w/2,at=mid+Math.max(-1,Math.min(1,-lead/(ONE*4)))*(w/2-34);
+    h+=`<div class="tag" style="left:${x}px;top:${y}px;width:${w}px;height:54px;padding:0;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:${at-x-4}px;background:#3e63a0"></div><div style="position:absolute;left:${at-x-4}px;right:0;top:0;bottom:0;background:#b33a3e"></div><div style="position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-4px;background:#1c130e55"></div></div>`.replace('#3e63a0','TMP').replace('#b33a3e','#3e63a0').replace('TMP','#b33a3e');
+    h+=`<div style="left:${at-17}px;top:${y-9}px;width:34px;height:72px;background:#f6e8c8;border:4px solid #1c130e;border-radius:9px"></div>`;
+    h+=txt(num(he),x+18,y+10,34,{c:'#fff'})+txt(num(me),x+w-18,y+10,34,{c:'#fff',right:1})+`<div class="tag num" style="left:${mid-62}px;top:${y+62}px;width:124px;height:54px;font-size:36px">${clock(left)}</div>`}
+  if(k==='2'){[[1000,he,'#b33a3e',1],[1000,me,'#3e63a0',-1]].forEach(([x,v,c,d])=>{const X=d<0?988:1136,y=870-Math.min(1,v/(ONE*17))*500;h+=`<div style="left:${X-6}px;top:330px;width:16px;height:600px;background:#98613a;border:4px solid #1c130e;border-radius:6px"></div><div style="left:${X-15}px;top:316px;width:34px;height:34px;border-radius:50%;background:#e3b64a;border:4px solid #1c130e"></div><div class="num" style="left:${d<0?X+6:X+6}px;top:${y}px;width:${d<0?138:170}px;height:62px;background:${c};border:4px solid #1c130e;clip-path:none;color:#fff;font-size:30px;line-height:54px;text-align:center">${d<0?'나':'상대'} ${num(v)}</div>`});
+    h+=`<div class="tag num" style="left:1008px;top:940px;width:140px;height:62px;font-size:40px">${clock(left)}</div>`}
+  if(k==='3'){const pile=(X,n,c,v,l)=>{let q='';for(let i=0;i<n;i++)q+=`<div class="plate" style="left:${X-46+(i%2)*3}px;top:${640-i*17}px;width:92px;background:${i%2?'#f6e8c8':c}"></div>`;return q+`<div class="tag num" style="left:${X-54}px;top:${588-n*17}px;width:108px;height:46px;font-size:29px;color:${c}">${num(v)}</div>`+txt(l,X,676,24,{mid:1,c:'#fff',css:'-webkit-text-stroke:0;text-shadow:0 2px #1c130e,0 -2px #1c130e,2px 0 #1c130e,-2px 0 #1c130e;'})};
+    h+=pile(530,mine,'#3e63a0',me,'나')+pile(648,done,'#b33a3e',he,'상대')+`<div class="tag num" style="left:24px;top:700px;width:150px;height:64px;font-size:42px">${clock(left)}</div>`}
+  st.innerHTML=h}
+timeline(38,90);
+</script></body></html>

@@ -1,0 +1,12 @@
+:root{--ink:#3d2814;--paper:#f6e8c8;--wood:#a86a3c;--dark:#3a2212;--gold:#e3b64a;--me:#3e63a0;--he:#b33a3e}
+*{box-sizing:border-box}body{margin:0;background:#2b2320;color:#f4e9d2;font:18px/1.6 Jua,"Malgun Gothic",sans-serif;padding:20px 24px 60px}
+main{max-width:1500px;margin:auto}h1{font-weight:400;font-size:32px;margin:0}h2{font-weight:400;font-size:25px;margin:34px 0 8px;color:#ffdf94}p{word-break:keep-all;margin:6px 0;max-width:1050px}
+button{font:inherit;min-height:42px;padding:4px 16px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:9px;cursor:pointer}button[aria-pressed=true]{background:#5c9a3f;color:#fff}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 0;position:sticky;top:0;background:#2b2320;z-index:5}.bar>span{display:flex;gap:6px;align-items:center}.bar input{width:170px;accent-color:#e3b64a}
+#view{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000;border-radius:6px}#st{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:var(--ink);line-height:1.1;user-select:none}
+#st>*,#st .a{position:absolute}#st img{position:absolute;max-width:none}
+table{border-collapse:collapse;margin:8px 0;width:100%;max-width:1300px}td,th{word-break:keep-all;border:1px solid #6a5546;padding:7px 11px;text-align:left;vertical-align:top;font-weight:400}th{min-width:112px;word-break:keep-all;background:#43342c;color:#ffdf94}
+.tag{background:var(--paper);border:4px solid #1c130e;box-shadow:4px 5px 0 #1c130e66;text-align:center;display:flex;align-items:center;justify-content:center}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pick{background:#5c9a3f;color:#fff;border-radius:6px;padding:1px 9px;font-size:16px}
+body.shot{padding:0;overflow:hidden}body.shot main>*:not(#view){display:none}body.shot main{max-width:none}body.shot #view{border-radius:0}

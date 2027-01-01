@@ -1,0 +1,3 @@
+# 시안을 그림으로 찍는다 (저장소 맨 위에서): bash Docs/UI/만들기/이야기_찍기.sh <html 이름> <결과 폴더> 이름=주소끝 ...
+H="$(pwd -W)/Docs/UI/$1.html"; O="$2"; shift 2; i=0
+for a in "$@"; do i=$((i+1)); "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$O/edge_$i" --window-size=1920,1080 --virtual-time-budget=2500 --screenshot="$O/${a%%=*}.png" "file:///$H#shot=1&${a#*=}" >/dev/null 2>&1 & done; wait
