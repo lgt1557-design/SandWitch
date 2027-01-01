@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><style>*{margin:0}body{width:2048px;font-size:0}svg{display:inline-block}</style><script>
+// 강도단의 표정 그림(2048x4608): 줄마다 대장, 부하 0~7. 칸마다 보통(능글맞게), 기쁨, 화남, 먹기. 그리는 법은 손님/faces.html과 같다. 부하의 얼굴은 셋(0 콧수염, 1 수염, 2 염소수염)이고 살과 머리의 색만 다르다
+const WHO=[['DDA67F','332C34','5A3A1E',-1],['E9B48E','4A3326','4A3A2A',0],['D9A077','2F2A2B','3A2A1E',1],['F0C7A6','9A5A2E','4E6A4A',2],['F2C9A8','B9502E','4A5A6E',0],['C98F66','3A2E2A','3A2A1E',2],['F0C7A6','C9A25A','4E7A8A',1],['DDA67F','8A8580','4A4A58',0],['E9B48E','6B4630','5A4632',2]],K='#1C130E'
+const L=(d,w,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+const M=f=>`<g transform="matrix(-1 0 0 1 512 0)">${f}</g>`,both=f=>f+M(f)
+function face([skin,brow,iris,f],k){let s='';const boss=f<0,bw=boss||f==1?20:15,half=boss?M:both,B=d=>both(L(d,bw+7)+L(d,bw,'#'+brow))      // 대장은 한쪽 눈만 (그림의 왼쪽은 안대)
+ const cheek=(o,r=30)=>both(`<ellipse cx="112" cy="336" rx="${r}" ry="${r*.62}" fill="#E8705A" opacity="${o}"/>`),spark=boss?`<circle cx="346" cy="262" r="8" fill="#fff"/>`:`<circle cx="150" cy="262" r="8" fill="#fff"/><circle cx="346" cy="262" r="8" fill="#fff"/>`
+ const teeth=`<path d="M214 356Q262 366 306 340Q300 388 256 388Q224 386 214 356Z" fill="#8E2F2A" stroke="${K}" stroke-width="8" stroke-linejoin="round"/><path d="M226 361Q262 367 296 351L292 364Q262 376 230 371Z" fill="#FFF8E8"/><path d="M270 364L284 359L283 370L271 373Z" fill="#E8B23C"/>`
+ if(k==0){s+=cheek(.28)+half(`<ellipse cx="154" cy="278" rx="37" ry="38" fill="#FFFDF8"/><ellipse cx="160" cy="280" rx="25" ry="31" fill="#${iris}"/><ellipse cx="160" cy="282" rx="15" ry="20" fill="${K}"/><path d="M104 264L206 272L206 226L104 222Z" fill="#${skin}"/>`+L('M112 259Q152 254 196 271',12))+spark+(f==2?B('M114 210Q150 196 192 220'):B('M108 208Q150 208 196 236'))+teeth}
+ if(k==1){s+=cheek(.5,34)+half(L('M116 286Q154 226 192 286',13))+B('M118 184Q152 164 190 184')+teeth}
+ if(k==2){s+=cheek(.75,36)+half(`<path d="M116 262L194 286Q194 322 156 322Q120 322 116 262Z" fill="#FFFDF8"/><ellipse cx="162" cy="292" rx="22" ry="27" fill="#${iris}"/><ellipse cx="162" cy="292" rx="13" ry="19" fill="${K}"/><path d="M104 246L206 278L206 262L110 226Z" fill="#${skin}"/>`+L('M112 256L198 284',12))+B('M112 200L204 244')+`<path d="M214 384Q256 342 298 384Q256 396 214 384Z" fill="#8E2F2A" stroke="${K}" stroke-width="8" stroke-linejoin="round"/><path d="M234 370Q256 356 278 370Z" fill="#FFF8E8"/>`}
+ if(k==3){s+=cheek(.5,40)+half(L('M116 266Q154 306 192 266',13))+B('M122 184Q152 166 186 180')+L('M236 362Q246 374 256 364Q266 374 276 362',9)}
+ if(boss) s+=L('M100 196L214 250M214 250L420 120M110 286L60 300',11)+`<path d="M106 244Q156 222 208 246Q212 300 160 326Q112 306 106 244Z" fill="#2A232A" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>`+L('M392 322L400 350L390 376',8,'#A8604A')
+ return `<svg width="512" height="512" viewBox="0 0 512 512" style="background:#${skin}">${s}</svg>`}
+document.write(WHO.map(w=>[0,1,2,3].map(k=>face(w,k)).join('')).join(''))</script>
