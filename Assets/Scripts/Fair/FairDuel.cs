@@ -20,6 +20,7 @@ public class FairDuel
     public int RivalScore { get; private set; }
     public int RivalMade { get; private set; }         // 상대가 끝낸 샌드위치 수
     public int RivalSandwiches { get; }                // 상대가 시간 안에 끝내는 샌드위치 수
+    public float RivalSeconds => each;                 // 상대가 샌드위치 하나에 쓰는 시간(초)
     public float Elapsed { get; private set; }
     public FairResult Result { get; private set; }
     public float TimeLeft => Math.Max(0f, numbers.TimeLimit - Elapsed);

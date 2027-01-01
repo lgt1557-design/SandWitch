@@ -24,6 +24,10 @@ public static class FairSetup
     // 나머지는 거기서 잰 자리. 영주 구스토는 마녀의 자리에 그대로 앉는다. 모형에 맞춘 값이다 (축제아트_넘겨주기.md)
     private static readonly Vector3 StageAt = new Vector3(-19.9f, 0f, -12.75f), ChefAt = new Vector3(0f, 0f, -5.55f), CounterAt = new Vector3(0f, 0f, -5.1133f), SandwichAt = new Vector3(0f, 0.9633f, -4.9677f), RivalAt = new Vector3(-2.35f, 0f, -7.6f);
 
+    private const float SandwichSize = 0.7364f, SandwichTilt = 14f;   // 내 도마와 같은 기울기: 위에 쌓인 재료가 보인다
+    private const string RecipeFolder = "Assets/_Project/Data/Playtest/Recipes/Stage1";
+    private static readonly string[] RivalMenu = { "ChickenSandwich", "VeggieSandwich", "TurkeySandwich", "BaconSandwich" };   // 상대가 차례로 만드는 메뉴
+
     // 시장이 있으면 숨길 것. 시장의 모형에는 땅과 하늘도 있다
     private static readonly string[] HiddenByMarket = { "Forest", "ForestSky" };
 
@@ -68,7 +72,8 @@ public static class FairSetup
             look.ApplyModifiedProperties();
         }
         Link(stage, ("run", run), ("lord", Read(talk, "witchModel")), ("chefSpot", Spot(stage.transform, "ChefSpot", ChefAt)),
-             ("rivalSpot", Spot(stage.transform, "RivalSpot", RivalAt)), ("counterSpot", Spot(stage.transform, "CounterSpot", CounterAt)), ("sandwichSpot", Spot(stage.transform, "SandwichSpot", SandwichAt)));
+             ("rivalSpot", Spot(stage.transform, "RivalSpot", RivalAt)), ("counterSpot", Spot(stage.transform, "CounterSpot", CounterAt)));
+        AddSandwich(stage.transform, run);
         Fill(stage, "market", MarketPath);
         Fill(stage, "counter", CounterPath);
         Fill(stage, "chef.prefab", ChefPath);
@@ -91,6 +96,28 @@ public static class FairSetup
         Link(view, ("run", run), ("font", Read(talk, "font")));
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[축제] PlaytestMaking에 무대와 막대를 넣었습니다. 씬을 저장하세요. Lunch 씬에서도 한 번 눌러야 평균을 잽니다.");
+    }
+
+    // 상대의 샌드위치. 모습과 재질은 내 도마의 것을 쓴다
+    private static void AddSandwich(Transform stage, PlaytestRun run)
+    {
+        bool isNew = stage.Find("SandwichSpot") == null;
+        Transform spot = Spot(stage, "SandwichSpot", SandwichAt);
+        if (isNew)
+        {
+            spot.localScale = Vector3.one * SandwichSize;
+            spot.localRotation = Quaternion.Euler(SandwichTilt, 0f, 0f);
+        }
+        if (!spot.TryGetComponent(out RivalSandwichView view))
+            view = Undo.AddComponent<RivalSandwichView>(spot.gameObject);
+        Link(view, ("run", run), ("look", Read(Find<SandwichBoard>(), "look")));
+        using var edit = new SerializedObject(view);
+        SerializedProperty menu = edit.FindProperty("menu");
+        if (menu.arraySize > 0)
+            return;
+        foreach (string dish in RivalMenu)
+            menu.GetArrayElementAtIndex(menu.arraySize++).objectReferenceValue = AssetDatabase.LoadAssetAtPath<SandwichRecipe>($"{RecipeFolder}/{dish}.asset");
+        edit.ApplyModifiedProperties();
     }
 
     private static void AddRecorder(LunchRun run)

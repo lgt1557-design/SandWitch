@@ -11574,8 +11574,6 @@ MonoBehaviour:
     faces: []
   rivalSpot: {fileID: 124474633}
   lord: {fileID: 421434002}
-  sandwichSteps: []
-  sandwichSpot: {fileID: 345088027}
 --- !u!4 &170672728
 Transform:
   m_ObjectHideFlags: 0
@@ -21993,6 +21991,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 345088027}
+  - component: {fileID: 345088028}
   m_Layer: 0
   m_Name: SandwichSpot
   m_TagString: Untagged
@@ -22008,13 +22007,32 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 345088026}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.12186935, y: 0, z: 0, w: 0.99254614}
   m_LocalPosition: {x: 0, y: 0.9633, z: -4.9677}
   m_LocalScale: {x: 0.7364, y: 0.7364, z: 0.7364}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 170672728}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &345088028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 345088026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5952ac1a5da43fc4baec4cf89709670c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RivalSandwichView
+  run: {fileID: 1868614930}
+  look: {fileID: 11400000, guid: 1e9ed624341dcd944b665510fd208d96, type: 2}
+  menu:
+  - {fileID: 11400000, guid: ffb98417b93edd9409ac64797eda298c, type: 2}
+  - {fileID: 11400000, guid: 95c1a3d0fe100be438833bb3dc46e509, type: 2}
+  - {fileID: 11400000, guid: c4fc5fb93e24fd4459afbad5d8978688, type: 2}
+  - {fileID: 11400000, guid: 23dcba530e6f1eb418896cccf35af463, type: 2}
 --- !u!1 &345131288
 GameObject:
   m_ObjectHideFlags: 0
@@ -25578,6 +25596,8 @@ MonoBehaviour:
   guard: {fileID: 158130907}
   guardFrom: {x: 0, y: 2.1, z: 4}
   guardLookHeight: 2
+  fairFrom: {x: 0, y: 1.3, z: 2.9}
+  fairLookHeight: 1.2
   turnSeconds: 0.35
   shakeSeconds: 0.6
   shakeSize: 0.12
