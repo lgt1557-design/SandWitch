@@ -67,18 +67,23 @@ public class TaleActor
             figure.Show(mood);
     }
 
-    // 몸짓을 하고 그대로 있는다. null이면 그냥 선다. 손님 모형에는 몸짓이 없다
+    // 몸짓을 하고 그대로 있는다. null이면 그냥 선다. 모형에 그 동작이 없으면 하던 대로 둔다
     public void Do(string gesture)
     {
-        if (figure != null || moves == null || walking || gesture == this.gesture)
+        if (moves == null || walking || gesture == this.gesture || (gesture != null && !moves.HasState(0, Animator.StringToHash(StateOf(gesture)))))
             return;
         this.gesture = gesture;
-        Gesture(moves, gesture);
+        if (figure != null)
+            figure.Play(gesture == null ? GuestFigure.Idle : StateOf(gesture));
+        else
+            Gesture(moves, gesture);
     }
 
     // 동작의 이름은 꼬리표의 앞 글자를 크게 한 것이다 (Guard.controller). 별장의 경비대장도 이것으로 움직인다
     public static void Gesture(Animator moves, string gesture) =>
-        moves.CrossFadeInFixedTime(gesture == null ? Stand : char.ToUpperInvariant(gesture[0]) + gesture.Substring(1), GestureSeconds);
+        moves.CrossFadeInFixedTime(gesture == null ? Stand : StateOf(gesture), GestureSeconds);
+
+    private static string StateOf(string gesture) => char.ToUpperInvariant(gesture[0]) + gesture.Substring(1);
 
     // 이 프레임만큼 움직인다. 나가는 길을 다 걸었으면 거짓
     public bool Tick(float speed, float turnSpeed, float appearSeconds)

@@ -35,9 +35,9 @@ public static class TaleSetup
         }
         var toby = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Villagers/Villager_Beaver.prefab");   // Char_Guest_Beaver에 동작과 표정을 단 것
         var hare = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Hare/Staff_Hare.prefab");
-        var guard = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Guard/Guard_Captain.prefab");
-        var soldier1 = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Guard/Guard_Soldier_1.prefab");
-        var soldier2 = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Guard/Guard_Soldier_2.prefab");
+        var guard = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Guard/Shop/ShopGuard_Captain.prefab");
+        var soldier1 = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Guard/Shop/ShopGuard_Soldier1.prefab");
+        var soldier2 = AssetDatabase.LoadAssetAtPath<GameObject>(People + "Guard/Shop/ShopGuard_Soldier2.prefab");
         var villa = AssetDatabase.LoadAssetAtPath<VillaRules>(VillaPath);
         if (toby == null || hare == null || guard == null || soldier1 == null || soldier2 == null || villa == null)
         {

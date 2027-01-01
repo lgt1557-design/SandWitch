@@ -11,15 +11,14 @@ using Object = UnityEngine.Object;
 public static class BanditSetup
 {
     private const string RulesPath = "Assets/_Project/Data/Lunch/BanditRules.asset";
-    private const string Guests = "Assets/_Project/Art/Characters/Guests/Guest_";
+    private const string Looks = "Assets/_Project/Art/Characters/Bandit/Bandit_";
     private const string Bugs = "Assets/_Project/Art/UI/Bugs/UI_";
     private const string UndoName = "강도단";
     private const string BeginMenu = "Sandwich/강도단: 바로 먹이기 (시험)", WinMenu = "Sandwich/강도단: 이번 판 이기기 (시험)", LoseMenu = "Sandwich/강도단: 이번 판 지기 (시험)", CheckMenu = "Sandwich/강도단 검사";
 
-    // TODO(임시): 손님 모형과 자리. 강도의 모형과 상이 생기면 바꾼다
-    private const string BossLook = "OldMan";
-    private static readonly string[] MinionLooks = { "Mole", "Mole_Coat", "Mole_Miner" };
-    private const float BossHeight = 2.6f, MinionHeight = 2.6f;
+    private const string BossLook = "Boss";
+    private static readonly string[] MinionLooks = Enumerable.Range(1, 8).Select(number => $"Thug{number}").ToArray();
+    private const float BossHeight = 2.6f, MinionHeight = 2.6f;   // TODO(임시)
     // 가운데(화면의 614~1306픽셀)는 조리대와 주문서가 덮으므로 양옆에 둘씩 앉는다. 첫째 줄 탁자의 바 쪽이다
     private static readonly float[] SeatX = { -18.87f, -17.1f, -10.9f, -9.13f }, BackX = { -19.4f, -17.95f, -11.6f, -10f, -8.7f };
     private const float SeatZ = -18.6f, BackZ = -17.5f, FloorY = 0.05f;
@@ -44,7 +43,7 @@ public static class BanditSetup
         Texture2D[] sheets = new[] { "Ladybug", "Butterfly", "Beetle", "Wind" }.Select(each => AssetDatabase.LoadAssetAtPath<Texture2D>($"{Bugs}{each}_Sheet.png")).ToArray();
         if (boss == null || minions.Contains(null) || sheets.Contains(null))
         {
-            Debug.LogError("[강도단] 손님의 모형이나 벌레 그림을 찾지 못했습니다. 씬은 바꾸지 않았습니다.");
+            Debug.LogError("[강도단] 강도의 모형이나 벌레 그림을 찾지 못했습니다. 씬은 바꾸지 않았습니다.");
             return;
         }
 
@@ -111,7 +110,7 @@ public static class BanditSetup
         return rules;
     }
 
-    private static GameObject Look(string guest) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Guests}{guest}.prefab");
+    private static GameObject Look(string who) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Looks}{who}.prefab");
 
     private static void Fill(SerializedProperty cast, string who, GameObject prefab, float height)
     {

@@ -5,7 +5,6 @@ using UnityEngine;
 
 // 상에 둘러앉은 강도단의 몸: 대장과 앉은 부하, 뒤에 선 부하. 먹으면 먹는 얼굴, 배부르면 웃는 얼굴이 되고, 배부른 부하는 뒤의 부하와 걸어서 자리를 바꾼다.
 // 보여 주기만 한다. 규칙은 이미 바뀌어 있으므로(BanditFeast), 걷는 동안에도 샌드위치를 만들고 먹일 수 있다.
-// 모형이 아직 없어서 손님의 모형을 세워 둔다. 모형이 생기면 Inspector에서 바꾼다.
 public class BanditCrew : MonoBehaviour
 {
     [SerializeField] private BanditRun run;
@@ -13,9 +12,9 @@ public class BanditCrew : MonoBehaviour
     [SerializeField] private Transform[] seats = Array.Empty<Transform>();
     [Tooltip("뒤에 서는 자리. 왼쪽부터")]
     [SerializeField] private Transform[] back = Array.Empty<Transform>();
-    [SerializeField] private TaleCast boss = new TaleCast();           // TODO(임시): 손님 모형
+    [SerializeField] private TaleCast boss = new TaleCast();
     [Tooltip("부하의 모형. 모자라면 처음부터 다시 쓴다")]
-    [SerializeField] private TaleCast[] minions = Array.Empty<TaleCast>();   // TODO(임시): 손님 모형
+    [SerializeField] private TaleCast[] minions = Array.Empty<TaleCast>();
 
     [Header("빠르기")]
     [Tooltip("배불러진 뒤 웃으며 앉아 있다가 일어날 때까지(초)")]
