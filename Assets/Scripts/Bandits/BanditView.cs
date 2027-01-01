@@ -20,7 +20,7 @@ public class BanditView : MonoBehaviour
     [Tooltip("발에서 아래로 내리는 만큼(픽셀)")]
     [SerializeField] private float below = 34f;                              // TODO(임시)
     [Tooltip("발에서 화살표까지의 높이(m)")]
-    [SerializeField, Min(0f)] private float arrowHeight = 3.1f;              // TODO(임시)
+    [SerializeField, Min(0f)] private float arrowHeight = 2.35f;             // TODO(임시)
     [SerializeField] private Color edgeColor = new Color(0.11f, 0.075f, 0.055f);
     [SerializeField] private Color emptyColor = new Color(0.55f, 0.47f, 0.36f);
     [SerializeField] private Color bossColor = new Color(0.85f, 0.51f, 0.17f);
@@ -31,8 +31,8 @@ public class BanditView : MonoBehaviour
     [SerializeField] private Color pickColor = new Color(1f, 0.85f, 0.25f);
 
     [Header("남은 시간과 벌레를 쫓는 키 (화면 왼쪽 위에서, 1920x1080)")]
-    [SerializeField] private Vector2 clockAt = new Vector2(638f, -63f);      // TODO(임시)
-    [SerializeField] private Vector2 chaseAt = new Vector2(638f, -147f);     // TODO(임시)
+    [SerializeField] private Vector2 clockAt = new Vector2(415f, -63f);      // TODO(임시): 가장 넓은 주문서를 가리지 않는 자리
+    [SerializeField] private Vector2 chaseAt = new Vector2(415f, -147f);     // TODO(임시)
     [Tooltip("남은 시간이 이보다 적으면 빨갛게 (초)")]
     [SerializeField, Min(0f)] private float hurrySeconds = 15f;              // TODO(임시)
 

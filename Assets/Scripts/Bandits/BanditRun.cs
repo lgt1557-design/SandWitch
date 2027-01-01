@@ -71,11 +71,14 @@ public class BanditRun : MonoBehaviour
 
     private void Update()
     {
-        if (!IsPlaying || IsOver)
+        if (!IsPlaying || !float.IsPositiveInfinity(readyAt))   // 판이 끝나 이미 치웠다
             return;
-        if (!controller.WaitsForFirstKey)   // 시간은 첫 재료를 누를 때부터 간다. 화면이 밝아지는 동안 대장이 배고파지지 않게
-            Feast.Tick(Time.deltaTime);
-        UpdateBug();
+        if (!IsOver)   // 이긴 샌드위치는 키를 받는 때에 들어가므로, 여기 왔을 때 이미 끝나 있을 수 있다
+        {
+            if (!controller.WaitsForFirstKey)   // 시간은 첫 재료를 누를 때부터 간다. 화면이 밝아지는 동안 대장이 배고파지지 않게
+                Feast.Tick(Time.deltaTime);
+            UpdateBug();
+        }
         if (!IsOver)
             return;
         // 이긴 샌드위치를 내보낸 Enter를 조리하는 손이 다 처리한 다음에 조리대를 치운다

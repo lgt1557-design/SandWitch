@@ -20,7 +20,7 @@ public static class BanditSetup
     private static readonly string[] MinionLooks = Enumerable.Range(1, 8).Select(number => $"Thug{number}").ToArray();
     private const float BossHeight = 2.6f, MinionHeight = 2.6f;   // TODO(임시)
     // 가운데(화면의 614~1306픽셀)는 조리대와 주문서가 덮으므로 양옆에 둘씩 앉는다. 첫째 줄 탁자의 바 쪽이다
-    private static readonly float[] SeatX = { -18.87f, -17.1f, -10.9f, -9.13f }, BackX = { -19.4f, -17.95f, -11.6f, -10f, -8.7f };
+    private static readonly float[] SeatX = { -18.87f, -17.1f, -10.9f, -9.13f }, BackX = { -16.4f, -17.95f, -11.6f, -10f, -8.7f };
     private const float SeatZ = -18.6f, BackZ = -17.5f, FloorY = 0.05f;
 
     [MenuItem("Sandwich/강도단을 씬에 넣기")]
