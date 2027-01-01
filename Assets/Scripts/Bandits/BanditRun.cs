@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 // 가게에서 강도단을 먹이는 판의 진행: [ 와 ] 로 먹일 자리를 고르고, 다 만든 샌드위치를 그 자리에 준다. 지면 처음부터 다시 하고, 이겨야 끝난다. (Docs/공모전_스토리.md 2장)
 // 규칙은 BanditFeast가, 주문과 조리대는 LunchRun이, 몸은 BanditCrew가, 화면은 BanditView가 맡는다. 벌레는 숲의 것(TicketBug)이다.
-// 이야기(TaleStage)가 시작하고, 끝날 때까지 기다린다.
+// 이야기(TaleStage)가 시작하면 결과를 넘길 때마다 이야기를 기다린다: 이기면 화면을 덮은 뒤 끝내고(Finish), 지면 대사를 보여 준 뒤 다시 시작한다(Retry).
 public class BanditRun : MonoBehaviour
 {
     [SerializeField] private BanditRules rules;
@@ -19,6 +19,7 @@ public class BanditRun : MonoBehaviour
 
     private InputAction chaseAction;
     private Func<Key, bool> claimBefore;   // 조리하는 손의 키를 먼저 보던 사람. 끝나면 돌려준다
+    private bool inTale;                   // 이야기가 시작했다. 결과를 넘긴 뒤의 일은 이야기가 정한다
     private float readyAt;                 // 이때부터 결과를 넘길 수 있다. 판이 끝나기 전에는 무한대
 
     public bool IsPlaying { get; private set; }         // 시작부터 이기고 결과를 넘길 때까지
@@ -26,7 +27,9 @@ public class BanditRun : MonoBehaviour
     public TicketBug Bug { get; private set; }          // 지금 주문서의 벌레. 없으면 null
     public BanditRules Rules => rules;
     public bool IsOver => Feast != null && Feast.Result != FeastResult.None;
-    public bool CanGoOn => IsOver && Time.time >= readyAt;
+    public bool IsWon => Feast != null && Feast.Result == FeastResult.Won;
+    public bool IsWaitingForTale { get; private set; }  // 결과를 넘겼고, 이야기가 Retry나 Finish를 부르기를 기다린다
+    public bool CanGoOn => IsOver && !IsWaitingForTale && Time.time >= readyAt;
 
     public event Action Started;   // 새 판이다. 다시 할 때도 알린다
 
@@ -47,16 +50,24 @@ public class BanditRun : MonoBehaviour
     }
 
     // 이야기 장면(LunchRun.InTale) 안에서만 부른다: 저장과 시계가 멈춰 있고, 끝나면 이야기가 하던 저녁으로 돌려놓는다
-    public void Begin()
+    public void Begin(bool inTale = false)
     {
         if (IsPlaying)
             return;
         IsPlaying = true;
+        this.inTale = inTale;
         claimBefore = controller.ClaimKey;
         controller.ClaimKey = PickSeat;
         run.FeastServed += Serve;
         typingInput.EnterPressed += OnEnter;
         areaCamera.StayAt = cameraAt;
+        StartRound();
+    }
+
+    // 진 판을 처음부터 다시 한다
+    public void Retry()
+    {
+        IsWaitingForTale = false;
         StartRound();
     }
 
@@ -88,13 +99,19 @@ public class BanditRun : MonoBehaviour
     {
         if (!CanGoOn || Time.timeScale == 0f)
             return;
-        if (Feast.Result != FeastResult.Won)
-        {
+        if (inTale)
+            IsWaitingForTale = true;
+        else if (IsWon)
+            Finish();
+        else
             StartRound();
-            return;
-        }
+    }
+
+    // 판을 치운다. 강도단이 사라지고 카메라가 돌아간다
+    public void Finish()
+    {
         StopListening();
-        IsPlaying = false;
+        IsPlaying = IsWaitingForTale = false;
         Feast = null;
     }
 

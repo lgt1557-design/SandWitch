@@ -7,7 +7,8 @@ using UnityEngine.InputSystem;
 // 가게에서 나오는 이야기 장면의 진행: 때가 되면 화면을 덮고 모래를 조리대에 세운 뒤, 대본(TaleLine)을 한 줄씩 보여 준다. 시작, 경비대, 강도단, 끝이 모두 이것을 쓴다. (Docs/공모전_스토리.md)
 // 어느 장면의 차례인지와 끝난 뒤의 일은 ShopDay가, 손님에게 만들어 주는 일은 LunchRun이, 그리는 일은 TaleView가 맡는다.
 // 장면이 나오는 동안 가게는 일하지 않는 때(LunchRun.IsWorking이 거짓)라서 시계, 걷기, 문, 안내가 함께 멈춘다. Esc로 멈추면 장면도 멈춘다.
-// Enter: 걸어오는 사람을 바로 세우기, 줄 전체 보기, 다음 줄. Tab: 만들어 줄 때나 끝까지 건너뛰기. 건너뛰어도 끝난 뒤는 같다.
+// 이어지는 장면이 있으면(Tale.Scenes) 쉬지 않고 보여 준다. 게임의 끝(TaleGift.End)이면 저장하지 않고 감사 화면을 거쳐 시작 화면으로 간다.
+// Enter: 걸어오는 사람을 바로 세우기, 줄 전체 보기, 다음 줄. Tab: 만들어 줄 때나 그 장면의 끝까지 건너뛰기. 건너뛰어도 끝난 뒤는 같다.
 [DefaultExecutionOrder(35)]   // ShopDay와 VillageTrip이 시작한 뒤에 본다. 새 가게의 첫 화면부터 장면이 덮는다
 public class TaleStage : MonoBehaviour
 {
@@ -26,6 +27,26 @@ public class TaleStage : MonoBehaviour
     [SerializeField] private GameObject sandwich;
     [Tooltip("강도단 먹이기 (꼬리표 feast). 비어 있으면 먹이지 않고 지나간다 (메뉴 Sandwich > 강도단을 씬에 넣기)")]
     [SerializeField] private BanditRun bandits;
+
+    [Header("모래의 힘과 끝")]
+    [Tooltip("재만 남은 가게 (꼬리표 ash). 프리팹에 적힌 자리가 그대로 가게(월드)의 자리다. 비어 있으면 가게를 그대로 두고 잿빛으로 덮는다")]
+    [SerializeField] private GameObject ashShop;
+    [Tooltip("재만 남으면 그리지 않을 것들의 부모 (가게 전체)")]
+    [SerializeField] private Transform shop;
+    [Tooltip("그 안에 있지만 재 속에도 그대로 보일 것 (모래, 발밑의 자국)")]
+    [SerializeField] private Transform[] staysInAsh = System.Array.Empty<Transform>();
+    [Tooltip("물건이 부서질 때(꼬리표 crash) 흔들리는 카메라. 비어 있으면 흔들리지 않는다")]
+    [SerializeField] private TaleShake shake;
+    [Tooltip("화염이 일어난 줄을 읽는 동안 차오르는 만큼. 1이면 화면을 다 덮는다. 줄을 넘기면 끝까지 찬다")]
+    [SerializeField, Range(0f, 1f)] private float flamesWhileReading = 0.45f;   // TODO(임시)
+    [Tooltip("화염이 화면을 다 채우는 데 걸리는 시간(초)")]
+    [SerializeField, Min(0.01f)] private float flameSeconds = 1.6f;             // TODO(임시)
+    [Tooltip("먹이기가 끝난 뒤 검은 화면에서 카메라가 돌아오기를 기다리는 시간(초)")]
+    [SerializeField, Min(0f)] private float cameraSeconds = 0.7f;               // TODO(임시)
+    [Tooltip("음악이 멎을 때 줄어드는 시간(초)")]
+    [SerializeField, Min(0f)] private float hushSeconds = 0.5f;                 // TODO(임시)
+    [Tooltip("감사 화면이 나온 뒤 이만큼(초)은 Enter를 듣지 않는다")]
+    [SerializeField, Min(0f)] private float thanksSeconds = 1f;                 // TODO(임시)
 
     [Header("발밑의 자국 (FootShadowsView와 같은 것)")]
     [SerializeField] private Sprite shadowShape;
@@ -54,11 +75,18 @@ public class TaleStage : MonoBehaviour
     private float letters;
     private bool skipping;      // Tab을 눌렀다. 만들어 줄 때나 장면의 끝까지 기다리지 않는다
     private int heardFrame;     // 이 프레임의 키는 이미 썼다
+    private float flameGoal;
+    private const string LoseScene = "gang_lose";   // 강도단을 먹이다 졌을 때의 대사
 
     public bool IsPlaying { get; private set; }
     public TaleLine Line { get; private set; }   // 지금 나오는 줄. 대화창이 없는 동안에는 null
     public int Letters => Line == null ? 0 : Mathf.Min((int)letters, Line.Text.Length);   // 나온 글자 수
     public float Darkness { get; private set; }  // 화면이 검은 정도(0~1)
+    public float LineSeconds { get; private set; }   // 지금 줄이 나온 지 몇 초
+    public float Flames { get; private set; }    // 화염이 화면을 채운 정도(0~1)
+    public bool IsAsh { get; private set; }      // 재만 남았다. 게임이 끝날 때까지 돌아오지 않는다
+    public bool HasAshShop => ashShop != null;
+    public bool IsThanking { get; private set; } // 감사 화면
     public TaleCast CastOf(string who) => day.Tales.CastOf(who);
 
     private bool LineShown => Letters >= Line.Text.Length;
@@ -75,11 +103,12 @@ public class TaleStage : MonoBehaviour
         if (!CanBegin || day.DueTale == null)
             return;
         Darkness = 1f;
-        Begin();
+        Begin(day.DueTale);
     }
 
     private void Update()
     {
+        Flames = Mathf.MoveTowards(Flames, flameGoal, Time.deltaTime / flameSeconds);
         for (int i = actors.Count - 1; i >= 0; i--)
         {
             if (actors[i].Tick(walkSpeed, turnSpeed, appearSeconds))
@@ -88,31 +117,47 @@ public class TaleStage : MonoBehaviour
             actors.RemoveAt(i);
         }
         if (!IsPlaying && Time.timeScale > 0f && CanBegin && day.DueTale != null)
-            Begin();
+            Begin(day.DueTale);
     }
 
     // 마을에 있거나, 재료를 썰거나, 창을 열었거나, 막 깨는 중이면 끝난 뒤에 시작한다
     private bool CanBegin => (run.IsPreparing || run.IsEvening) && !run.HandsBusy && !player.Held && !bed.IsUsed && !trip.IsOut && trip.Darkness <= 0f && !pause.HasOpenWindow;
 
-    private void Begin()
+    private void Begin(Tale tale, string from = null)
     {
         IsPlaying = true;
-        skipping = false;
-        StartCoroutine(Play(day.DueTale));
+        StartCoroutine(Play(tale, tale.Scenes.SkipWhile(scene => from != null && scene != from).ToList()));
     }
 
-    private IEnumerator Play(Tale tale)
+#if UNITY_EDITOR
+    // 때가 되지 않았어도 바로 시작한다. from: 이어지는 장면 가운데 여기부터 (시험 메뉴)
+    public bool TryBegin(Tale tale, string from = null)
+    {
+        if (IsPlaying || !CanBegin)
+            return false;
+        Begin(tale, from);
+        return true;
+    }
+#endif
+
+    private IEnumerator Play(Tale tale, List<string> scenes)
     {
         run.StartTale();
         yield return Fade(1f);
         player.StandAt(witchSpot);
-        foreach (TaleLine line in TaleLine.Of(tale.Id))
+        foreach (string scene in scenes)
         {
-            yield return Say(line);
-            if (line.Makes)
-                yield return Make();
-            if (line.Feasts && bandits != null)
-                yield return Feast();
+            skipping = false;
+            foreach (TaleLine line in TaleLine.Of(scene))
+            {
+                yield return Say(line);
+                if (line.Makes)
+                    yield return Make();
+                if (line.Feasts && bandits != null)
+                    yield return Feast();
+                if (line.Burns)
+                    yield return BurnOut();
+            }
         }
 
         // 나가는 사람이 문을 나설 때까지 본다. 건너뛰었거나 아직 서 있는 사람이 있으면 화면을 덮고 치운다
@@ -124,6 +169,11 @@ public class TaleStage : MonoBehaviour
         if (actors.Count > 0)
             yield return Fade(1f);
         Clear();
+        if (tale.Gift == TaleGift.End)
+        {
+            yield return Thank();
+            yield break;
+        }
         if (tale.Gift == TaleGift.Villa)   // 까만 채로 떠난다
         {
             yield return Fade(1f);
@@ -137,8 +187,13 @@ public class TaleStage : MonoBehaviour
 
     private IEnumerator Say(TaleLine line)
     {
-        if (line.IsHere)
-            Enter(line.Who)?.Arrive();
+        if (line.IsAsh && !IsAsh)
+        {
+            yield return Fade(1f);
+            TurnToAsh();
+        }
+        foreach (string who in line.Here)
+            Enter(who)?.Arrive();
         if (!skipping)
             yield return Fade(line.IsDark ? 1f : 0f);
         bool isFirst = true;
@@ -160,15 +215,22 @@ public class TaleStage : MonoBehaviour
         TaleActor speaker = actors.Find(actor => actor.Who == line.Who);
         speaker?.Show(line.Mood);
         speaker?.Do(line.Gesture);
+        if (line.Hushes && TypingMusic.Active != null)
+            TypingMusic.Active.SetPlaying(false, hushSeconds);
+        if (line.Burns)
+            flameGoal = flamesWhileReading;
+        if (line.Crashes && shake != null && !skipping)
+            shake.Hit();
         TaleSound sound = line.Sound == null ? null : day.Tales.SoundOf(line.Sound);
         if (!skipping)
         {
             Line = line;
-            letters = 0f;
+            letters = LineSeconds = 0f;
         }
         while (!skipping)
         {
             letters += Time.deltaTime * lettersPerSecond;
+            LineSeconds += Time.deltaTime;
             if (HeardEnter())
             {
                 if (LineShown)
@@ -213,14 +275,64 @@ public class TaleStage : MonoBehaviour
         yield return Fade(1f);
         Clear();
         trip.enabled = false;
-        bandits.Begin();
+        bandits.Begin(inTale: true);
         yield return Fade(0f);
-        while (bandits.IsPlaying)
-            yield return null;
-        heardFrame = Time.frameCount;   // 결과를 넘긴 Enter로 다음 줄까지 넘기지 않게
-        skipping = false;
+        while (true)
+        {
+            while (!bandits.IsWaitingForTale)
+                yield return null;
+            heardFrame = Time.frameCount;   // 결과를 넘긴 Enter로 다음 줄까지 넘기지 않게
+            skipping = false;
+            if (bandits.IsWon)
+                break;
+            foreach (TaleLine line in TaleLine.Of(LoseScene))   // 강도단은 상에 앉은 채로 말한다
+                yield return Say(line);
+            bandits.Retry();
+        }
         yield return Fade(1f);
+        bandits.Finish();
+        skipping = false;
+        yield return Wait(cameraSeconds);
         trip.enabled = true;
+    }
+
+    // ---------- 모래의 힘과 끝 ----------
+
+    // 화염이 화면을 다 덮고 검어진다. 그 뒤에 서 있던 사람은 없다
+    private IEnumerator BurnOut()
+    {
+        flameGoal = 1f;
+        while (!skipping && Flames < 1f)
+        {
+            HearSkip();
+            yield return null;
+        }
+        yield return Fade(1f);
+        Flames = flameGoal = 0f;
+        Clear();
+    }
+
+    // 가게를 그리지 않고 재만 남은 가게를 놓는다. 물건을 끄지 않고 그리기만 멈춰서, 가게의 일을 맡은 부품은 그대로 돈다. 씬을 다시 열 때까지 돌아오지 않는다
+    private void TurnToAsh()
+    {
+        IsAsh = true;
+        if (!HasAshShop)
+            return;
+        foreach (Renderer part in shop.GetComponentsInChildren<Renderer>(true))
+            if (!part.transform.IsChildOf(transform) && !staysInAsh.Any(part.transform.IsChildOf))
+                part.forceRenderingOff = true;
+        Instantiate(ashShop, transform);
+    }
+
+    // 감사 화면. Enter를 누르면 시작 화면으로 간다. 이야기 중(LunchRun.InTale)에 씬을 떠나므로 아무것도 저장되지 않고, 강도단이 오기 전 저녁의 저장이 그대로 남는다
+    private IEnumerator Thank()
+    {
+        IsThanking = true;
+        for (float passed = 0f; passed < thanksSeconds; passed += Time.deltaTime)
+            yield return null;
+        while (!HeardEnter())
+            yield return null;
+        pause.GoToTitle();
     }
 
     private IEnumerator Fade(float to)
@@ -273,7 +385,7 @@ public class TaleStage : MonoBehaviour
         }
         if (actors.Any(actor => actor.Who == who && !actor.IsLeaving))
             return null;
-        int place = Enumerable.Range(0, seats.LineLength).Where(number => actors.All(actor => actor.Place != number)).DefaultIfEmpty(seats.LineLength - 1).First();
+        int place = cast.place > 0 ? Mathf.Min(cast.place, seats.LineLength) - 1 : Enumerable.Range(0, seats.LineLength).Where(number => actors.All(actor => actor.Place != number)).DefaultIfEmpty(seats.LineLength - 1).First();
         GuestSeats.Seat spot = seats.TakeoutAt(place);
         GameObject body = Instantiate(cast.prefab, Doorstep, door.rotation, transform);
         AddShadow(body.transform);
