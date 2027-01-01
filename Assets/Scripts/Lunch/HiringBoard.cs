@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 마을의 직원 알림판. 앞에서 E로 채용창을 열고 Esc나 E로 닫고, 방향키로 고르고, Tab이나 마우스로 탭을 바꾸고, Space로 고용하거나 내보낸다. (Docs/직원_계획.md 5장)
-// 마을은 나가 있을 때만 켜지므로 ItemShop처럼 마을 밖(Shop 아래)에 두고 자리만 맞춘다. 돈, 자리, 저장은 ShopDay가 맡고 여기는 무엇을 골랐는지만 안다.
+// 마을은 나가 있을 때만 켜지므로 ItemShop처럼 마을 밖(Shop 아래)에 두고 자리만 맞춘다. 돈, 자리, 저장은 ShopDay가 맡고 여기는 무엇을 골랐는지만 안다. 토비가 첫 직원을 소개하기 전에는 열리지 않는다 (ShopDay.StaffIsOpen).
 public class HiringBoard : MonoBehaviour, IEscWindow
 {
     public const int Columns = 2;   // 한 줄에 두 사람. 하는 일마다 한 줄이고 차례는 ShopJob과 같다
@@ -56,7 +56,7 @@ public class HiringBoard : MonoBehaviour, IEscWindow
     {
         if (Time.timeScale == 0f)   // 일시정지. 열린 창은 그대로 두고 키만 듣지 않는다
             return;
-        IsHere = run.IsWorking && !run.AtCounter && (IsOpen || !player.Held) && player.DistanceTo(transform.position) <= radius;
+        IsHere = day.StaffIsOpen && run.IsWorking && !run.AtCounter && (IsOpen || !player.Held) && player.DistanceTo(transform.position) <= radius;
         Keyboard keyboard = Keyboard.current;
         if (!IsHere)
             Close();

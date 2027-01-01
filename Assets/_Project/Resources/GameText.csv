@@ -597,6 +597,7 @@ town.talk.marta.1.1,어서 와. 구경은 공짜야.,Welcome. Looking is free.
 town.talk.marta.1.2,바다 건너에는 빵 대신 잎사귀로 싸 먹는 마을도 있지.,"Across the sea there is a village that wraps its food in leaves, not bread."
 town.talk.marta.2.1,이 길로 사흘을 가면 모래만 있는 땅이 나와.,"Three days down this road, there is nothing but sand."
 town.talk.marta.2.2,"거기서 산 모래시계가... 어라, 모래가 다 샜네.","I bought this hourglass there... oh, all the sand has leaked out."
+story.edge.01.morae,여기는 갈 수 없어.\n개발자의 능력이 여기까지거든.,I can't go this way.\nThis is as far as the developer's skills go.
 shop.staff.look,<b>E</b>를 눌러 직원 알림판 보기,Press <b>E</b> to see the staff board
 shop.staff.tab.workers,일하는 직원 {0},Staff {0}
 shop.staff.tab.applicants,오늘의 지원자 {0},Today's applicants {0}
@@ -802,3 +803,37 @@ skill.welcome.value,{0}% 빨리,{0}% faster
 skill.takeout.name,포장,Takeout
 skill.takeout.text,포장 샌드위치를 더 비싸게 팔아요,Takeout sandwiches sell for more
 skill.takeout.value,{0}% 더,{0}% more
+story.name.morae,모래,Morae
+story.name.toby,토비,Toby
+story.name.guard,경비대장,Guard Captain
+story.name.lord,구스토,Gusto
+story.name.rival,포르테,Forte
+story.name.chef,스타카토,Staccato
+story.name.boss,강도 대장,Bandit Boss
+story.name.thug,강도,Bandit
+story.name.pip,피프,Pip
+story.ui.hint,Enter 다음  ·  Tab 건너뛰기,Enter: next  ·  Tab: skip
+story.ui.make,<b>Enter</b>를 눌러 만들기,Press <b>Enter</b> to start making
+story.prologue.01.toby.happy.here,"자, 마지막 못! 조리대, 의자, 손질대, 침대까지 다 됐어.","There, last nail! Counter, chairs, prep table, bed. All done."
+story.prologue.02.morae.happy,"우와, 진짜 가게다! 침대 먼저 누워 봐도 돼요?","Wow, a real shop! Can I try the bed first?"
+story.prologue.03.toby,"벽이랑 바닥은 아직이지만, 천천히 고치면 되지 뭐.","The walls and floor still need work, but we'll get to 'em."
+story.prologue.04.toby.sad,"아까 애들이 또 놀리더라. ""마녀래요, 마법도 못 쓴대요~""","Those kids were at it again. ""Witch, witch, can't even do magic!"""
+story.prologue.05.morae,"맞는 말인데요, 뭐. 요즘 마법 쓰는 마녀가 어딨어요.","Well, they're right. What witch can do magic these days?"
+story.prologue.06.toby.happy,읍내에선 마녀라고 가게 자리도 안 내줬다며. 여기선 마음껏 해.,"In town, no one would rent to a witch. Out here, do as you please."
+story.prologue.07.toby,이 길이 성까지 제일 가깝거든. 강도 떼만 아니었으면 진작 붐볐지.,This is the shortest road to the castle. It'd be packed if not for those bandits.
+story.prologue.08.toby.surprised,근데 그 큰 강도 떼가 하룻밤 새 사라졌대! 한 명도 안 남고.,But that whole big gang vanished overnight! Not one left.
+story.prologue.09.toby,"마법 쓰는 마녀가 그랬대. 에이, 그런 마녀가 어디 있다고.","They say a witch did it, with magic. Pfft, as if there were any left."
+story.prologue.10.morae.surprised,"그, 그러게요! 오늘 날씨 참 좋네요!","Y-yeah, right! Lovely weather today!"
+story.prologue.11.toby.growl,"날씨? 뭐, 좋지. 길에 사람도 부쩍 늘었고... 꼬르륵.","Weather? Sure, it's nice. And the road's getting busy... Grrrumble."
+story.prologue.12.morae.happy.make,그럼 제 첫 손님 하실래요? 샌드위치 하나 만들어 드릴게요!,Then be my first customer! I'll make you a sandwich!
+story.prologue_fed.01.toby.happy.eat,"이야, 이 맛이면 길 가던 사람도 멈춰 서겠는걸!",Mmm! One bite of this'd stop folks right in the road!
+story.prologue_fed.02.toby.out,난 마을에 있을게. 손볼 데 있으면 언제든 불러!,I'll be in the village. Holler if anything needs fixing!
+story.rabbit.01.toby.in,"모래, 아직 안 자지? 불이 켜져 있길래.","Morae, still up? I saw your light on."
+story.rabbit.02.morae.sad,들어오세요. 팔이 국수가 된 것 같아요.,Come in. My arms have turned into noodles.
+story.rabbit.03.toby,혼자 다 하니까 그렇지. 우리 동물 친구들을 써 봐. 손이 야무져.,"That's what you get for going solo. Hire some animal friends. Good workers, all of 'em."
+story.rabbit.04.toby.happy.in_hare,그래서 한 명 데려왔어. 이쪽은 콩이! 동네에서 제일 빨라.,So I brought you one. This is Bean! Fastest feet around.
+story.rabbit.05.tell,콩이가 귀를 쫑긋 세우고 꾸벅 인사했다.,"Bean's ears shot up, then came a polite little bow."
+story.rabbit.06.morae.surprised,"귀 만져 봐도... 아니, 반가워요! 잘 부탁해요!","Can I touch your ea... I mean, hello! Glad to have you!"
+story.rabbit.07.toby,"계약금은 됐고, 시급만 제때 챙겨 줘.",No signing fee. Just pay the wages on time.
+story.rabbit.08.morae.happy,제가 저녁을 굶어도 시급은 꼭 줄게요!,I'll skip my own dinner before I skip your pay!
+story.rabbit.09.toby.out.out_hare,친구가 더 필요하면 마을 알림판을 봐. 다들 거기 이름을 적어 둬.,Need more friends? Check the board in the village. They sign up there.

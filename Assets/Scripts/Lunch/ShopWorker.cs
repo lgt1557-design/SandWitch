@@ -38,6 +38,8 @@ public class ShopWorker
         this.skill = skill;
     }
 
+    public ShopWorker Copy() => (ShopWorker)MemberwiseClone();   // 데이터 에셋에 적힌 사람을 그대로 쓰면 숙련도가 에셋에 쌓인다
+
     public ShopJob Job => job;
     public int NameNumber => nameNumber;
     public string Name => GameText.Get($"shop.staff.name.{job.ToString().ToLowerInvariant()}.{nameNumber}");

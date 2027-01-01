@@ -120,6 +120,13 @@ public class ShopStaff
         joining.Add(applicant);
     }
 
+    // 소개받은 사람. 계약금 없이 내일부터 일한다. 오늘의 지원자에 같은 이름이 있으면 뺀다
+    public void Welcome(ShopWorker friend)
+    {
+        applicants.RemoveAll(applicant => applicant.Job == friend.Job && applicant.NameNumber == friend.NameNumber);
+        joining.Add(friend);
+    }
+
     // 내보낸다. 계약금은 돌려받지 못한다. 직원이 아니거나 이미 내보냈으면 false.
     // untilTonight: 영업 중이라 오늘까지는 일한다. 아직 일을 시작하지 않은 사람은 언제나 바로 없어진다
     public bool Fire(ShopWorker worker, bool untilTonight = false)
