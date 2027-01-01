@@ -78,7 +78,7 @@ MonoBehaviour:
   pairChance: 0.8
   arriveSeconds: 5
   arriveSpread: 3
-  patienceSeconds: 40
+  patienceSeconds: 50
   eatSeconds: 30
   eatSpread: 10
   urgentPatience: 0.35
@@ -136,46 +136,46 @@ MonoBehaviour:
     stage: 2
     demo: QEQWE
   - id: spicy_tuna
-    reputation: 600
+    reputation: 450
     menus:
     - {fileID: 11400000, guid: 3d53e5ac6f2157f489b7305939a661f1, type: 2}
     stage: 0
     demo: 
   - id: extra
-    reputation: 1100
+    reputation: 650
     menus: []
     stage: 3
     demo: QWES
   - id: turkey_avocado
-    reputation: 1650
+    reputation: 1100
     menus:
     - {fileID: 11400000, guid: 017087074bba599e9da42ec1c3c0ad71, type: 2}
     stage: 0
     demo: 
   - id: picture
-    reputation: 2350
+    reputation: 1600
     menus: []
     stage: 5
     demo: QWEDSAQ
   - id: chicken
-    reputation: 3200
+    reputation: 2350
     menus:
     - {fileID: 11400000, guid: ffb98417b93edd9409ac64797eda298c, type: 2}
     stage: 0
     demo: 
   - id: burst
-    reputation: 3850
+    reputation: 3150
     menus: []
     stage: 6
     demo: WWWWWWWW
   - id: roast_beef
-    reputation: 4500
+    reputation: 4000
     menus:
     - {fileID: 11400000, guid: d298d8570299d294eb13eac894009a4c, type: 2}
     stage: 0
     demo: 
   - id: thick
-    reputation: 5200
+    reputation: 4800
     menus: []
     stage: 7
     demo: WE

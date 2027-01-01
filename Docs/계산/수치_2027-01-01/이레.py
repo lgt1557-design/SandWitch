@@ -372,12 +372,14 @@ def table(pool, title, change=None, days=DAYS, hands=HANDS):
     return result
 
 
-# ==== 견줄 묶음. 이름을 골라 돌린다: 이레.py 지금 추천 (이름이 없으면 앞의 여섯) =====
+# ==== 견줄 묶음. 이름을 골라 돌린다: 이레.py 게임 '바꾸기 전' (이름이 없으면 앞의 일곱) =====
 STEPS = dict(spicy_tuna=450, extra=650, turkey_avocado=1100, picture=1600, chicken=2350, burst=3150, roast_beef=4000, thick=4800)
-NUMBERS = dict(patienceSeconds=50, steps=STEPS)
+NUMBERS = dict(patienceSeconds=50, steps=STEPS)   # 2027-01-01에 게임에 넣었다
+BEFORE = dict(patienceSeconds=40, steps=dict(spicy_tuna=600, extra=1100, turkey_avocado=1650, picture=2350, chicken=3200, burst=3850, roast_beef=4500, thick=5200))   # 넣기 전
 PLANS = {
-    '지금': {},
-    '지금, 셋째 날 성에 가서 이김': dict(castle=1),
+    '게임': {},   # 에셋에 적힌 그대로
+    '바꾸기 전': BEFORE,
+    '바꾸기 전, 셋째 날 성에 가서 이김': dict(BEFORE, castle=1),
     '추천': NUMBERS,
     '추천 + 작은 가게에도 서빙 직원 하나': dict(NUMBERS, slots=(1, 1, 2)),
     '추천 + 한가하면 3초 뒤 포장': dict(NUMBERS, takeoutAfter=3),
@@ -388,13 +390,13 @@ MAIN = list(PLANS)
 PLANS |= {
     '인내심 45': dict(NUMBERS, patienceSeconds=45),
     '인내심 60': dict(NUMBERS, patienceSeconds=60),
-    '항아리 안 삼': dict(jar=0),
-    '항아리 30실버': dict(goods={'tip_jar': {'price': 3000}}),
+    '항아리 안 삼': dict(BEFORE, jar=0),
+    '항아리 30실버': dict(BEFORE, goods={'tip_jar': {'price': 3000}}),
     '하나 쌓이면 나름': dict(NUMBERS, serveAt=1),
     '셋 쌓이면 나름': dict(NUMBERS, serveAt=3),
-    '드는 개수 안 올림': dict(order=[x for x in SKILL_ORDER if x != 'carry']),
+    '드는 개수 안 올림': dict(BEFORE, order=[x for x in SKILL_ORDER if x != 'carry']),
 }
-PLANS |= {f'스킬 {k}': dict(order=['carry', 'carry'] + [k] * 4 + [x for x in SKILL_ORDER if x != k]) for k in ('tip', 'extra_slices', 'prep', 'walk', 'patience', 'shopping', 'fame', 'welcome', 'takeout')}
+PLANS |= {f'스킬 {k}': dict(BEFORE, order=['carry', 'carry'] + [k] * 4 + [x for x in SKILL_ORDER if x != k]) for k in ('tip', 'extra_slices', 'prep', 'walk', 'patience', 'shopping', 'fame', 'welcome', 'takeout')}
 
 
 def main():

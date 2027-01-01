@@ -207,7 +207,7 @@ public static class ShopDayCheck
         ShopSaveData saved = JsonUtility.FromJson<ShopSaveData>(JsonUtility.ToJson(progress.ToSaveData()));
         ShopSkills again = new ShopProgress(saved).Skills;
         expect(skills.Skills.All(skill => again.LevelOf(skill.Id) == skill.MaxLevel), "저장했다가 다시 읽어도 올린 단계가 같다");
-        ShopSaveData old = JsonUtility.FromJson<ShopSaveData>("{\"version\":14,\"day\":3,\"reputation\":700}");
+        ShopSaveData old = JsonUtility.FromJson<ShopSaveData>("{\"version\":14,\"day\":3,\"reputation\":500}");
         expect(skills.PointsLeft(rules.StepsBetween(0, new ShopProgress(old).Reputation).Count(), new ShopProgress(old).Skills) == 3, "스킬이 없던 저장은 이미 연 단계만큼 포인트를 받는다");
     }
 
