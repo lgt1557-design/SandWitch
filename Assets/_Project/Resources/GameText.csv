@@ -802,3 +802,24 @@ skill.welcome.value,{0}% 빨리,{0}% faster
 skill.takeout.name,포장,Takeout
 skill.takeout.text,포장 샌드위치를 더 비싸게 팔아요,Takeout sandwiches sell for more
 skill.takeout.value,{0}% 더,{0}% more
+story.name.morae,모래,Morae
+story.name.toby,토비,Toby
+story.name.hare,콩이,Bean
+story.ui.hint,Enter 다음  ·  Tab 건너뛰기,Enter: next  ·  Tab: skip
+story.ui.make,<b>Enter</b>를 눌러 만들기,Press <b>Enter</b> to start making
+story.open.01.toby.happy.in,"모래 님, 이제 다 됐어요! 조리대도, 손질대도, 의자도, 침대도요.","All done, Morae! The counter, the cutting tables, the chairs, even your bed."
+story.open.02.toby,벽이랑 바닥은 아직이지만... 그건 천천히 고쳐요.,The walls and the floor still need work... but there's no rush.
+story.open.03.morae.happy,고마워. 정말 가게 같다.,Thank you. It really looks like a shop.
+story.open.04.toby,"여기가 성으로 가는 가장 가까운 길이잖아요. 강도 무리 때문에 아무도 못 다녔는데, 하룻밤 새 사라졌대요!",This is the shortest road to the castle. Nobody could use it because of the bandits. Then they vanished overnight!
+story.open.05.morae,"...그래? 그, 손님이 많이 오면 좋겠네.","...Oh? Well, um, I hope we get lots of guests."
+story.open.06.toby.sound_growl,(꼬르륵...),(Grrrumble...)
+story.open.07.toby,아... 일하느라 아침을 깜빡했어요.,Oh... I was so busy I forgot breakfast.
+story.open.08.morae.happy.make,기다려. 내가 샌드위치 하나 만들어 줄게!,Wait right there. I'll make you a sandwich!
+story.open.09.toby.eat,냠냠... 우물우물...,Munch... munch...
+story.open.10.toby.happy,맛있어요! 이 집 첫 손님이 저라니 영광이에요.,Delicious! What an honor to be your very first guest.
+story.open.11.toby.happy.out,"그럼 저는 일하러 갈게요. 첫날 장사, 힘내세요!",I'm off to work now. Good luck on your first day!
+story.rabbit.01.toby.happy.in.in_hare,"모래 님, 첫날 장사는 어땠어요? 친구를 하나 데려왔어요.","Morae, how was your first day? I brought a friend."
+story.rabbit.02.hare,"안, 안녕하세요! 콩이예요. 나르는 건 자신 있어요!","H-hello! I'm Bean. I'm really good at carrying things!"
+story.rabbit.03.toby,혼자서는 힘들잖아요. 시급만 주시면 내일부터 일한대요.,It's hard to do it all alone. Just pay by the hour and Bean can start tomorrow.
+story.rabbit.04.morae.happy,"잘 부탁해, 콩이야.","Glad to have you, Bean."
+story.rabbit.05.toby.happy.out.out_hare,마을 알림판에도 일하고 싶은 친구들이 있으니 한번 보세요. 내일 봐요!,There are more friends looking for work on the village board. See you tomorrow!
