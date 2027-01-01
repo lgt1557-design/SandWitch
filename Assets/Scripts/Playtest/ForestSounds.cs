@@ -122,6 +122,7 @@ public class ForestSounds : MonoBehaviour
     private int nextSource;
     private int nextBite;
     private WitchHunger heardWitch;   // 라운드마다 새로 생긴다: 바뀌면 새 라운드
+    private FairDuel heardDuel;       // 축제: 판마다 새로 생긴다
     private float witchSleepLeft;     // 앞 프레임에 마녀가 깰 때까지 남았던 시간
     private int clockSecond;          // 마지막으로 똑딱인 초
     private bool clearHeard;          // 이 라운드를 깬 소리를 이미 냈다
@@ -188,6 +189,7 @@ public class ForestSounds : MonoBehaviour
             Forget(hare);
             Forget(turtle);
         }
+        HearDuel();
         if (CounterSkins.Active != null)
             CounterSkins.Active.Place = place.CounterIsForest ? forestSkin : null;
         if (run.Witch == null || run.State != PlaytestState.Playing || run.IsPaused)
@@ -197,7 +199,8 @@ public class ForestSounds : MonoBehaviour
         if (run.Guide != PlaytestGuide.None)
             return;   // 안내를 읽는 동안은 게임이 멈춰 있다
         HearWind();
-        HearClock(run.Witch);
+        if (!run.Witch.Endless && run.Witch.Result == FeedResult.None)   // 이기는 샌드위치를 먹는 동안에는 시간이 멈춰서 새로 똑딱이지 않는다. 4라운드에는 제한 시간이 없다
+            HearClock(run.Witch.TimeLeft);
         HearClear();
         HearCount(run.Witch.SleepLeft, run.Witch.AboutToWake, ref witchSleepLeft);
         if (run.Race != null && run.Race.Phase == RacePhase.Running)
@@ -285,12 +288,32 @@ public class ForestSounds : MonoBehaviour
             Play(flies[(int)bug.Kind], delay + i * secondDelay);
     }
 
-    // 이기는 샌드위치를 먹는 동안에는 시간이 멈춰서 새로 똑딱이지 않는다. 4라운드에는 제한 시간이 없다
-    private void HearClock(WitchHunger witch)
+    // 축제: 얼마 남지 않으면 똑딱이고, 이기면 숲을 깬 소리가 난다
+    private void HearDuel()
     {
-        if (witch.Endless || witch.Result != FeedResult.None || witch.TimeLeft > clockSeconds || clockTicks.Length == 0)
+        FairDuel duel = run.Duel;
+        if (duel != heardDuel)
+        {
+            heardDuel = duel;
+            clockSecond = 0;
+            clearHeard = false;
+        }
+        if (duel == null)
             return;
-        int second = Mathf.CeilToInt(witch.TimeLeft);
+        if (duel.Result == FairResult.Won && !clearHeard)
+        {
+            clearHeard = true;
+            Play(clear);
+        }
+        if (duel.Result == FairResult.None && run.State == PlaytestState.Playing && !run.IsPaused && run.Guide == PlaytestGuide.None)
+            HearClock(duel.TimeLeft);
+    }
+
+    private void HearClock(float timeLeft)
+    {
+        if (timeLeft > clockSeconds || clockTicks.Length == 0)
+            return;
+        int second = Mathf.CeilToInt(timeLeft);
         if (second > 0 && second != clockSecond)
             Play(clockTicks[second % clockTicks.Length]);
         clockSecond = second;

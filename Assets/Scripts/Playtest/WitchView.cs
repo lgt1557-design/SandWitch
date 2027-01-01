@@ -227,7 +227,7 @@ public class WitchView : MonoBehaviour
         ShowWitch();
     }
 
-    // 성이다: 몸과 얼굴 그림을 영주의 것으로 바꾼다. 뼈와 동작은 마녀의 것을 함께 쓴다
+    // 별장이나 축제다: 몸과 얼굴 그림을 영주의 것으로 바꾼다. 뼈와 동작은 마녀의 것을 함께 쓴다
     private void SeatLord()
     {
         model = lord.TakeSeat();
@@ -357,7 +357,7 @@ public class WitchView : MonoBehaviour
         if (meal != null && run.State != PlaytestState.Playing)
             meal.Stop();
         face.gameObject.SetActive(here);
-        body.gameObject.SetActive(here || run.AtTitle && model != null);
+        body.gameObject.SetActive(here || run.AtTitle && model != null || run.InFair && lord != null);   // 축제의 영주는 대화할 때만 보인다 (FairStage)
         if (here && run.Cleared && run.State is PlaytestState.RoundResult or PlaytestState.Finished && run.Eaten == EatenVictim.None)
             Cheer();
         frame.gameObject.SetActive(here);

@@ -88,7 +88,7 @@ public class PlaytestRun : MonoBehaviour
     [Tooltip("제목 화면의 시작과 이어 하기가 여는 가게 씬. 비우면 예전처럼 숲 스테이지를 시작한다. Choose Freely를 켰을 때도 숲이다")]
     [SerializeField] private string shopScene = "Lunch";
 
-    [Header("영주의 별장")]
+    [Header("영주의 별장과 축제")]
     [Tooltip("돌아가기 전에 화면이 까매지는 시간(초)")]
     [SerializeField, Min(0f)] private float villaFadeSeconds = 0.8f;   // TODO(임시)
 
@@ -96,9 +96,9 @@ public class PlaytestRun : MonoBehaviour
 
     private const string OpeningKey = "PlaytestOpening";     // 첫 대화를 이미 봤으면 1
 
-    private VillaVisit villa;    // 별장에서 하는 중이면 그 쪽지. 숲이면 null
-    private WitchHungerNumbers villaWitch;   // 별장의 게이지 수치. 숲이면 null
-    private bool leavingVilla;
+    private VillaVisit visit;    // 가게에서 떠나왔으면(별장, 축제) 그 쪽지. 숲이면 null
+    private WitchHungerNumbers villaWitch;   // 별장의 게이지 수치. 별장이 아니면 null
+    private bool leavingVisit;
     private ScorePace pace;   // 최근 초당 점수와 단계. 음악과 풍경이 같이 따른다
     private KeyPlan keyPlan;  // 이 칸 수의 키 연습 계획. 규칙을 끄면 null (완전 무작위)
     private readonly Dictionary<int, KeyPlan> keyPlans = new Dictionary<int, KeyPlan>();   // 칸 수마다. 다시 해도 이어서 센다
@@ -149,8 +149,10 @@ public class PlaytestRun : MonoBehaviour
     public bool InTutorial { get; private set; }  // 만드는 법만 익힌다: 마녀·시간 제한·벌칙이 없다 (RoundIndex는 0)
     public const int EndlessNumber = 100;   // 끝없는 배고픔의 기록에 쓰는 번호: 100 + 레벨
     public int RoundNumber => Endless != null ? EndlessNumber + Endless.Level : InTutorial ? 0 : RoundIndex + 1;   // 기록에 쓰는 번호. 튜토리얼은 0
-    public bool InVilla => villa != null;   // 가게에서 영주의 별장으로 떠나왔다: 제목 화면, 튜토리얼, 이어 하기가 없고, 지면 그 라운드를 다시 하고, 다 이기면 가게로 돌아간다
-    public bool FreeChoice => Application.isEditor && chooseFreely && !InVilla;
+    public bool IsAway => visit != null;    // 가게에서 떠나왔다: 제목 화면, 튜토리얼, 이어 하기가 없고, 지면 그 라운드를 다시 하고, 다 이기면 가게로 돌아간다
+    public bool InVilla => IsAway && !visit.IsFair;   // 그 가운데 영주의 별장이다
+    public bool InFair => IsAway && visit.IsFair;     // 그 가운데 축제다: 마녀와 게이지 없이 상대 요리사와 점수를 겨룬다 (Duel)
+    public bool FreeChoice => Application.isEditor && chooseFreely && !IsAway;
     public int SavedRound => FreeChoice ? 0 : Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey, 0), 0, rules.Rounds.Count);   // 이어 할 라운드 번호. 0이면 튜토리얼부터
     public bool OpensShop => !FreeChoice && shopScene != "";                    // 제목 화면이 가게로 이어지나 (공모전은 가게 방식)
     public bool CanContinue => OpensShop ? ShopSlots.AnySaved : SavedRound > 0;
@@ -159,14 +161,15 @@ public class PlaytestRun : MonoBehaviour
     private int stageIndex;                          // stageOrder의 몇 번째인가
     public int OrderNumber { get; private set; }     // 이 라운드에서 낸 주문 수 = 지금 주문의 번호 (1부터)
     public int RoundScore { get; private set; }
-    public WitchHunger Witch { get; private set; }   // 지금 라운드의 마녀. 시작 전과 튜토리얼에서는 null
+    public WitchHunger Witch { get; private set; }   // 지금 라운드의 마녀. 시작 전과 튜토리얼과 축제에서는 null
+    public FairDuel Duel { get; private set; }       // 축제의 점수 대결. 축제가 아니면 null
     public int SandwichesFed { get; private set; }   // 이 라운드에서 먹인 샌드위치 수
     // 이 라운드에서 키 하나에 걸린 평균 시간(초). 맞게 넣은 키만 세므로 틀리면 느려진다. 확정한 조리대만 센다. 난이도(소화력)를 맞추는 기준. 아직 없으면 0
     public float SecondsPerKey => roundKeys > 0 ? roundSeconds / roundKeys : 0f;
     public int LastScore { get; private set; }       // 마지막 샌드위치의 점수와 별
     public int LastStars { get; private set; }
-    public bool Cleared => InTutorial ? Served >= rules.TutorialStages.Count : Witch != null && Witch.Result == FeedResult.Full;
-    private float Elapsed => InTutorial ? tutorialSeconds : Witch.Elapsed;
+    public bool Cleared => InTutorial ? Served >= rules.TutorialStages.Count : Duel != null ? Duel.Result == FairResult.Won : Witch != null && Witch.Result == FeedResult.Full;
+    private float Elapsed => InTutorial ? tutorialSeconds : Duel != null ? Duel.Elapsed : Witch.Elapsed;
     public int BackspacePenalties { get; private set; }   // 이 라운드에서 Backspace 벌칙을 받은 횟수
     public const Key SleepyKey = Key.LeftBracket;    // 4라운드: 진정제
     public const Key ZippyKey = Key.RightBracket;    // 4라운드: 각성제
@@ -181,7 +184,7 @@ public class PlaytestRun : MonoBehaviour
     public OrderGuest Guest { get; private set; }       // 끝없는 배고픔: 지금 주문을 한 손님. 주문이 없는 사이에는 null
     public OrderGuest LastGuest { get; private set; }   // 마지막에 완성한 샌드위치를 주문한 손님
     public WitchHungerNumbers WitchNumbers => villaWitch ?? Endless?.Rules.OwnWitch ?? rules.Witch;   // 지금 모드의 게이지 수치
-    public IReadOnlyList<PlaytestRound> Rounds => villa != null ? villa.Rules.Rounds : rules.Rounds;   // 차례로 할 라운드들
+    public IReadOnlyList<PlaytestRound> Rounds => InVilla ? visit.Rules.Rounds : InFair ? visit.Fair.Rounds : rules.Rounds;   // 차례로 할 라운드들
     public bool Choosing => Endless != null && Endless.Choosing;   // 선물을 고르는 중. 시간과 타이핑이 멈춘다
     public bool Announcing { get; private set; }     // 끝없는 배고픔: 새 라운드의 이름과 쓸 키를 알리는 중. 시간과 타이핑이 멈춘다
     private float announceUntil;
@@ -189,7 +192,7 @@ public class PlaytestRun : MonoBehaviour
     private readonly HashSet<Key> readyKeys = new HashSet<Key>();   // 손을 올리는 라운드: 알리는 동안 누른 키
     public bool IsReady(Key key) => readyKeys.Contains(key);
     // 깨면 장소가 바뀌는 라운드 (RoundIndex와 같은 번호). 숲은 1라운드, 성은 경주 바로 앞 라운드
-    public int PlaceTurnRound => InVilla ? -1 : 0;   // 별장은 대화하는 동안 무너진다 (StagePlace)
+    public int PlaceTurnRound => IsAway ? -1 : 0;   // 별장은 대화하는 동안 무너지고, 축제는 바뀌지 않는다 (StagePlace)
     public bool StartsInForest => Endless != null || RoundIndex > 0;   // 방이 숲으로 바뀌는 것은 스토리의 1라운드뿐이다
     public static bool EndlessOpen => Application.isEditor || Debug.isDebugBuild;   // TODO(임시): 시험용이라 공모전 빌드에는 보이지 않는다
     public PlaytestRound Round => Endless != null ? Endless.Stage.Rule : Rounds[RoundIndex];
@@ -210,10 +213,10 @@ public class PlaytestRun : MonoBehaviour
 
     private void Start()
     {
-        string place = InVilla ? "_villa" : "";   // 숲의 승률과 섞이지 않게 파일을 따로 쓴다
+        string place = InVilla ? "_villa" : InFair ? "_fair" : "";   // 숲의 승률과 섞이지 않게 파일을 따로 쓴다
         zoneFile = new PlaytestFile("zones" + place, PlaytestRecord.CsvHeader);
         keyFile = new PlaytestFile("keys" + place, PlaytestKeyLog.CsvHeader);
-        roundFile = new PlaytestFile("rounds" + place, "round,bins,attempt,result,seconds,fullness,sandwiches,score,keysPerSecond,keys,wrong,backspace,lostStars,digest,penalty,bugs,chased,toTurtle,toHare,naps,plain,sleepy,zippy");
+        roundFile = new PlaytestFile("rounds" + place, InFair ? "bins,attempt,result,seconds,myScore,rivalScore,rivalRate,myPace,sandwiches,keysPerSecond,keys,wrong,backspace,lostStars" : "round,bins,attempt,result,seconds,fullness,sandwiches,score,keysPerSecond,keys,wrong,backspace,lostStars,digest,penalty,bugs,chased,toTurtle,toHare,naps,plain,sleepy,zippy");
         endlessFile = new PlaytestFile("endless", "try,result,seconds,level,bins,sandwiches,score,keysPerSecond,keys,wrong,backspace,lostStars,shieldsBroken,gifts,rounds,mode");
         controller.ClaimKey = PickHerb;
         controller.BlockMistake = BlockMistake;
@@ -232,7 +235,7 @@ public class PlaytestRun : MonoBehaviour
         ShowCounter(ZoneType.Meat);
         if (music != null && startTrack != null)
             music.StartWith(startTrack);
-        if (!InVilla)   // 별장은 첫 Update가 시작한다: 다른 화면들의 Start가 모두 끝난 뒤라야 한다
+        if (!IsAway)   // 별장과 축제는 첫 Update가 시작한다: 다른 화면들의 Start가 모두 끝난 뒤라야 한다
             SetState(PlaytestState.Title);
     }
 
@@ -240,9 +243,9 @@ public class PlaytestRun : MonoBehaviour
     {
         if (VillaVisit.IsUnderway)
         {
-            villa = VillaVisit.Now;
-            villaWitch = rules.Witch.WithTimeLimit(villa.Rules.TimeLimit);
-            LevelIndex = villa.Bins;   // 첫 화면부터 가게의 통
+            visit = VillaVisit.Now;
+            villaWitch = InVilla ? rules.Witch.WithTimeLimit(visit.Rules.TimeLimit) : null;
+            LevelIndex = visit.Bins;   // 첫 화면부터 가게의 통
         }
         else
             VillaVisit.Discard();   // 시작 화면이다. 남은 쪽지는 버린다
@@ -323,8 +326,8 @@ public class PlaytestRun : MonoBehaviour
     // 조리하는 손이 고기 ↔ 야채를 넘어가면 통이 뒤집혀 그 조리대로 바뀐다.
     private void Update()
     {
-        if (InVilla && State == PlaytestState.Title)
-            StartVilla();
+        if (IsAway && State == PlaytestState.Title)
+            StartVisit();
         if (controller.IsInZone)
             ShowCounter(controller.CurrentZone);
         if (lessonRead)
@@ -343,6 +346,8 @@ public class PlaytestRun : MonoBehaviour
             pace.Tick(Time.deltaTime);   // 설정창이 떠 있으면 시간이 멈춰 있다
             if (InTutorial)
                 tutorialSeconds += Time.deltaTime;
+            else if (Duel != null)
+                Duel.Tick(Time.deltaTime);
             else
             {
                 if (Endless != null)
@@ -356,7 +361,7 @@ public class PlaytestRun : MonoBehaviour
         }
         if (LastBite)
             FollowLastBite();
-        else if (State == PlaytestState.Playing && Witch != null && Witch.Result != FeedResult.None)
+        else if (State == PlaytestState.Playing && (Witch != null && Witch.Result != FeedResult.None || Duel != null && Duel.Result != FairResult.None))
             EndRound();
         ShowPace();
     }
@@ -425,9 +430,9 @@ public class PlaytestRun : MonoBehaviour
         if (!CanClose)
         {
             RecordQuit();
-            if (InVilla)
+            if (IsAway)
             {
-                VillaVisit.Discard();   // 경비대가 오기 전 저녁으로 돌아간다. 씬을 새로 열어 제목 화면부터
+                VillaVisit.Discard();   // 떠나온 장면이 나오기 전 저녁으로 돌아간다. 씬을 새로 열어 제목 화면부터
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
                 return;
             }
@@ -527,18 +532,18 @@ public class PlaytestRun : MonoBehaviour
 
     private void StartStage(int roundIndex)
     {
-        LevelIndex = InVilla ? villa.Bins : rules.StageLevel;   // 별장의 키는 가게와 같다
+        LevelIndex = IsAway ? visit.Bins : rules.StageLevel;   // 떠나온 곳의 키는 가게와 같다
         PlanKeys();
         StartRound(roundIndex);
     }
 
-    // 별장에 도착했다. 첫 대화를 하고 1라운드다. 주문서 읽는 법처럼 가게에서 배운 것은 빼고, 나머지는 숲처럼 알려 준다.
-    private void StartVilla()
+    // 별장이나 축제에 도착했다. 첫 대화를 하고 1라운드다. 주문서 읽는 법처럼 가게에서 배운 것은 빼고, 나머지는 숲처럼 알려 준다.
+    private void StartVisit()
     {
         foreach (PlaytestGuide guide in Enum.GetValues(typeof(PlaytestGuide)))
-            if (villa.Known.Contains(guide.ToString()))
+            if (visit.Known.Contains(guide.ToString()))
                 learned.Add(guide);
-        openingSeen = false;   // 숲에서 첫 대화를 본 컴퓨터에서도 별장의 첫 대화는 나오게
+        openingSeen = false;   // 숲에서 첫 대화를 본 컴퓨터에서도 떠나온 곳의 첫 대화는 나오게
         StartStage(0);
     }
 
@@ -549,12 +554,12 @@ public class PlaytestRun : MonoBehaviour
         return GameText.Get(InVilla && GameText.Has(lords) ? lords : key, values);
     }
 
-    // 별장에서 가게로 돌아간다. 다 이긴 것은 라운드가 끝날 때 쪽지에 적었고, 나머지는 가게(ShopDay)가 한다.
-    private void LeaveVilla()
+    // 별장이나 축제에서 가게로 돌아간다. 다 이긴 것은 라운드가 끝날 때 쪽지에 적었고, 나머지는 가게(ShopDay)가 한다.
+    private void LeaveVisit()
     {
-        if (leavingVilla)
+        if (leavingVisit)
             return;
-        leavingVilla = true;
+        leavingVisit = true;
         SceneCurtain.Go(shopScene, villaFadeSeconds);
     }
 
@@ -608,7 +613,7 @@ public class PlaytestRun : MonoBehaviour
 
     private void OnEnter()
     {
-        if (Time.frameCount == stateFrame || leavingVilla)
+        if (Time.frameCount == stateFrame || leavingVisit)
             return;
 
         switch (State)
@@ -642,8 +647,8 @@ public class PlaytestRun : MonoBehaviour
                 if (Endless != null)
                     StartMode(Endless.Rules);
                 else if (Cleared)
-                    StartTalk($"win{RoundNumber}", InVilla ? LeaveVilla : FreeChoice ? () => SetState(PlaytestState.ChooseBins) : () => LeaveGame(PlaytestState.Thanks));
-                else if (InVilla)
+                    StartTalk(InFair ? "win" : $"win{RoundNumber}", IsAway ? LeaveVisit : FreeChoice ? () => SetState(PlaytestState.ChooseBins) : () => LeaveGame(PlaytestState.Thanks));
+                else if (IsAway)
                     StartTalk("lose", RetryRound);
                 else
                     RetryRound();
@@ -666,10 +671,11 @@ public class PlaytestRun : MonoBehaviour
 
     // ---------- 마녀와의 대화 ----------
 
-    // 번역표에 이 장면의 대사가 없으면 바로 next를 한다. 별장의 대사는 이야기 장면(TaleLine)과 같은 모양으로 적혀 있다
+    // 번역표에 이 장면의 대사가 없으면 바로 next를 한다. 별장과 축제의 대사는 이야기 장면(TaleLine)과 같은 모양으로 적혀 있다
     private void StartTalk(string scene, Action next)
     {
-        var talk = new WitchTalk(InVilla ? $"story.villa_{scene}." : $"talk.{scene}.", rules.WakeSeconds, rules.BugsLeaveSeconds, rules.ShockSeconds, rules.QuakeSeconds);
+        string start = InVilla ? $"story.villa_{scene}." : InFair ? $"story.fair_{scene}." : $"talk.{scene}.";
+        var talk = new WitchTalk(start, rules.WakeSeconds, rules.BugsLeaveSeconds, rules.ShockSeconds, InFair ? FairQuakeSeconds : rules.QuakeSeconds);
         if (talk.IsEmpty)
         {
             next();
@@ -680,23 +686,25 @@ public class PlaytestRun : MonoBehaviour
         SetState(PlaytestState.Talking);
     }
 
+    private const float FairQuakeSeconds = 0.01f;   // 축제의 영주는 뛰어오르지 않는다: 말을 시작하자마자 화면만 흔들린다
+
     private void EndTalk()
     {
-        if (State != PlaytestState.Talking || Time.frameCount == stateFrame || leavingVilla)
+        if (State != PlaytestState.Talking || Time.frameCount == stateFrame || leavingVisit)
             return;
         WitchTalk ended = Talk;
         Action next = afterTalk;
         Talk = null;
         afterTalk = null;
         next();
-        if (leavingVilla)
+        if (leavingVisit)
             Talk = ended;   // 막이 다 내려올 때까지 마지막 줄의 화면 그대로 둔다. 치우면 까만 화면이 잠깐 밝아진다
     }
 
     private void FinishOpening()
     {
         openingSeen = true;
-        if (!FreeChoice && !InVilla)
+        if (!FreeChoice && !IsAway)
         {
             PlayerPrefs.SetInt(OpeningKey, 1);
             PlayerPrefs.Save();
@@ -710,10 +718,10 @@ public class PlaytestRun : MonoBehaviour
     // 결과 판보다 먼저 보여 줄 것: 졌거나 토끼를 이겼으면 먹히는 장면, 장소가 바뀌는 라운드를 깼으면 방이 숲으로 걷히는 모습
     private float ResultDelay => Eaten != EatenVictim.None ? EatenTimeline.SecondsOf(hareFirst: Eaten == EatenVictim.Hare)
                                : !InTutorial && RoundIndex == PlaceTurnRound && Cleared ? rules.PlaceTurnSeconds : 0f;
-    public EatenVictim Eaten => InTutorial || InVilla || State is not (PlaytestState.RoundResult or PlaytestState.Finished) ? EatenVictim.None
+    public EatenVictim Eaten => InTutorial || IsAway || State is not (PlaytestState.RoundResult or PlaytestState.Finished) ? EatenVictim.None
                               : !Cleared ? EatenVictim.Player : Round.Race ? EatenVictim.Hare : EatenVictim.None;
     // 마녀가 배불리 먹고 환호하는 중이다. 마지막 한 입부터 대화까지 마녀 앞에서 이어서 보여 준다 (WitchTalkView)
-    public bool WitchFull => !InTutorial && Cleared && Eaten == EatenVictim.None && State is PlaytestState.RoundResult or PlaytestState.Finished;
+    public bool WitchFull => !InTutorial && Witch != null && Cleared && Eaten == EatenVictim.None && State is PlaytestState.RoundResult or PlaytestState.Finished;
     public float StateSeconds => Time.time - stateTime;
     public bool ResultReady => StateSeconds >= ResultDelay;   // 결과 판을 띄울 때가 됐다
 
@@ -744,7 +752,8 @@ public class PlaytestRun : MonoBehaviour
         Array.Clear(roundHerbs, 0, roundHerbs.Length);
         roundNaps = 0;
         Witch = null;   // DigestRate가 앞 판의 지난 시간을 읽지 않게
-        Witch = tutorial ? null : new WitchHunger(WitchNumbers, DigestRate, endless: Round.Race || Endless != null, sleeps: Round.Race);
+        Duel = InFair ? new FairDuel(visit.Fair.Numbers, visit.Pace) : null;
+        Witch = tutorial || InFair ? null : new WitchHunger(WitchNumbers, DigestRate, endless: Round.Race || Endless != null, sleeps: Round.Race);
         pace.StartRound();
         if (TypingMeter.Active != null)
             TypingMeter.Active.Clear();   // 앞 라운드의 타수가 섞이지 않게
@@ -783,8 +792,8 @@ public class PlaytestRun : MonoBehaviour
     // 라운드를 시작할 때 차례로 알려 줄 것: 앞 라운드들에는 없다가 이 라운드에서 처음 더해지는 규칙. 번호가 아니라 규칙표를 보므로 라운드를 빼거나 순서를 바꿔도 맞는다.
     private IEnumerable<PlaytestGuide> RoundLessons(int roundNumber)
     {
-        if (roundNumber == 0 || Endless != null)
-            yield break;   // 튜토리얼과 끝없는 배고픔
+        if (roundNumber == 0 || Endless != null || InFair)
+            yield break;   // 튜토리얼과 끝없는 배고픔. 축제는 게이지가 없고, 첫 대화가 규칙을 알려 준다
         PlaytestRound round = Rounds[roundNumber - 1];
         bool isNew(Func<PlaytestRound, bool> has) => has(round) && !Rounds.Take(roundNumber - 1).Any(has);
         if (roundNumber == 1)
@@ -872,7 +881,7 @@ public class PlaytestRun : MonoBehaviour
     // 여기부터 이어 할 수 있게 적어 둔다. 0이면 지운다 (튜토리얼부터).
     private void SaveProgress(int roundNumber)
     {
-        if (FreeChoice || Endless != null || InVilla)
+        if (FreeChoice || Endless != null || IsAway)
             return;
         if (roundNumber > 0)
             PlayerPrefs.SetInt(ProgressKey, roundNumber);
@@ -1063,7 +1072,7 @@ public class PlaytestRun : MonoBehaviour
     private void Serve()
     {
         Served++;
-        if (InTutorial)
+        if (InTutorial || InFair)
             return;   // 먹을 이가 없다. 만들기만 한다
         LastToRace = Witch.Asleep;
         if (LastToRace)
@@ -1123,8 +1132,8 @@ public class PlaytestRun : MonoBehaviour
     {
         // 0단계가 맨 앞이므로, 섞기 전에 앞에서 떼어 낸 만큼이 몸풀기 주문이다.
         IReadOnlyList<int> ordersByStage = Endless != null ? Endless.Round.OrdersByStage : rules.OrdersByStage;
-        if (InVilla)   // 가게에서 열린 주문만. 기본(0)은 처음부터 열려 있다
-            ordersByStage = ordersByStage.Select((count, stage) => villa.Goods.Orders.Any(order => order.Stage == stage) ? count : 0).ToList();
+        if (IsAway)   // 가게에서 열린 주문만. 기본(0)은 처음부터 열려 있다
+            ordersByStage = ordersByStage.Select((count, stage) => visit.Goods.Orders.Any(order => order.Stage == stage) ? count : 0).ToList();
         List<int> stages = ordersByStage.SelectMany((count, stage) => Enumerable.Repeat(stage, count)).ToList();
         int warmup = Mathf.Min(warmupOrders, ordersByStage[0]);
         stageOrder.AddRange(stages.Take(warmup));
@@ -1152,9 +1161,9 @@ public class PlaytestRun : MonoBehaviour
     private IEnumerable<IngredientData> OpenIngredients(ZoneType zone) =>
         (zone == ZoneType.Meat ? Level.MeatBins : Level.VegetableBins).Where(IsOpen);
 
-    // 성에서는 떠나는 날 가게에서 열려 있던 것만 쓴다
-    private bool IsOpen(IngredientData item) => villa == null || villa.Goods.Has(item);
-    private IReadOnlyList<SandwichRecipe> Menu => villa != null ? villa.Goods.Menus : Level.Menu;
+    // 별장과 축제에서는 떠나는 날 가게에서 열려 있던 것만 쓴다
+    private bool IsOpen(IngredientData item) => visit == null || visit.Goods.Has(item);
+    private IReadOnlyList<SandwichRecipe> Menu => visit != null ? visit.Goods.Menus : Level.Menu;
 
     private void OnKeyJudged(Key key, KeyResult result)
     {
@@ -1243,6 +1252,7 @@ public class PlaytestRun : MonoBehaviour
             Endless.Earn(LastScore + Mathf.Max(0f, LastScore - Witch.Room));   // 게이지에서 넘친 점수도 버리지 않는다
         }
         RoundScore += LastScore;
+        Duel?.Add(LastScore);
         LastGuest = Guest;
         Guest = null;
         Serve();
@@ -1255,7 +1265,7 @@ public class PlaytestRun : MonoBehaviour
             Changed?.Invoke();
             return;
         }
-        if (InTutorial ? Cleared : Witch.Result != FeedResult.None)
+        if (InTutorial ? Cleared : Witch != null && Witch.Result != FeedResult.None)
         {
             EndRound();
             return;
@@ -1322,6 +1332,14 @@ public class PlaytestRun : MonoBehaviour
             Debug.Log($"[플레이테스트] 끝없는 배고픔 끝: {line}");
             return;
         }
+        if (Duel != null)
+        {
+            string line = string.Join(",", Level.BinCount, Attempt, result, F(Elapsed, "F1"), Duel.MyScore, Duel.RivalScore, F(visit.Fair.Numbers.RivalRate, "F2"), F(visit.Pace, "F1"), Served,
+                                      F(roundSeconds > 0f ? roundKeys / roundSeconds : 0f, "F2"), roundPressed, roundWrong, roundBackspaces, roundLostStars);
+            roundFile.Append(new[] { line });
+            Debug.Log($"[플레이테스트] 축제 대결 끝: {line}");
+            return;
+        }
         string digest = string.Join("/", WitchNumbers.DigestPerSecond.Select(d => F(InTutorial ? 0f : d * DigestRate, "F1")));
         string row = string.Join(",", RoundNumber, Level.BinCount, Attempt, result,
                                  F(Elapsed, "F1"), F(InTutorial ? 0f : Witch.Fullness, "F2"), InTutorial ? Served : SandwichesFed, RoundScore,
@@ -1356,9 +1374,9 @@ public class PlaytestRun : MonoBehaviour
     {
         controller.LeaveZone();
         LastBite = false;
-        RecordRound(InTutorial ? "Done" : Witch.Result.ToString());
-        if (InVilla && Cleared && NextRound == null)
-            villa.Win();
+        RecordRound(InTutorial ? "Done" : Duel != null ? Duel.Result.ToString() : Witch.Result.ToString());
+        if (IsAway && Cleared && NextRound == null)
+            visit.Win();
 
         if (Cleared)
         {

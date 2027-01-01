@@ -6,7 +6,7 @@ using System.Collections.Generic;
 [Serializable]
 public class ShopSaveData
 {
-    public const int CurrentVersion = 16;   // 2: 이웃 손님(없앰), 3: 재료, 4: 시계와 브론즈 단위의 돈, 5: 번 돈의 합과 알려 준 주문, 6: 사는 탁자(ownedItems), 7: 평판과 오늘 산 물건, 8: 가게의 크기(ownedItems), 9: 직원과 지원자, 10: 오늘까지인 직원과 내일부터인 직원, 11: 더 느리게 열리는 평판, 12: 하루에 하나씩 열리게 한 번 더 늦춘 평판, 13: 영주의 성과 최근의 벌이, 14: 직원의 특성과 숙련도와 맡은 일, 15: 플레이어의 스킬, 16: 본 이야기 장면과 장사한 날의 수
+    public const int CurrentVersion = 17;   // 2: 이웃 손님(없앰), 3: 재료, 4: 시계와 브론즈 단위의 돈, 5: 번 돈의 합과 알려 준 주문, 6: 사는 탁자(ownedItems), 7: 평판과 오늘 산 물건, 8: 가게의 크기(ownedItems), 9: 직원과 지원자, 10: 오늘까지인 직원과 내일부터인 직원, 11: 더 느리게 열리는 평판, 12: 하루에 하나씩 열리게 한 번 더 늦춘 평판, 13: 영주의 성과 최근의 벌이, 14: 직원의 특성과 숙련도와 맡은 일, 15: 플레이어의 스킬, 16: 본 이야기 장면과 장사한 날의 수, 17: 평균 초당 점수의 기록
 
     // version과 day에는 기본값을 주지 않는다. 0이면 칸이 빠진 파일이라는 뜻이다.
     public int version;
@@ -29,6 +29,8 @@ public class ShopSaveData
 
     public List<string> seenTales = new List<string>();            // 본 이야기 장면의 이름 (Tale의 id)
     public int tradedDays;                                         // 장사를 마친 날의 수
+    public float pacePoints;                                       // 타이핑으로 번 점수와 걸린 시간(초). 나누면 평균 초당 점수다 (PaceRecord). 옛 저장은 0이라 그때부터 잰다
+    public float paceSeconds;
 
     [Serializable]
     public class Skill

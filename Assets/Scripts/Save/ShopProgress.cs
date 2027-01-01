@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// 가게의 진행 상태: 며칠째 몇 시인가, 오늘 영업을 마쳤나, 가진 돈, 산 물건, 재료, 직원, 올린 스킬, 성에 다녀오는 일, 본 이야기 장면. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
+// 가게의 진행 상태: 며칠째 몇 시인가, 오늘 영업을 마쳤나, 가진 돈, 산 물건, 재료, 직원, 올린 스킬, 본 이야기 장면, 평균 초당 점수. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
 // 파일은 모른다. 저장과 불러오기는 ShopSaveFile이 한다.
 public class ShopProgress
 {
@@ -48,6 +48,7 @@ public class ShopProgress
     public LunchStock Stock { get; }           // 재료 덩어리와 썬 재료
     public ShopStaff Staff { get; }            // 고용한 직원과 오늘의 지원자
     public ShopSkills Skills { get; }          // 플레이어가 올린 스킬
+    public PaceRecord Pace { get; }            // 플레이어의 평균 초당 점수. 축제의 상대가 이것으로 빠르기를 정한다
 
     public ShopProgress(int startingMoney)
     {
@@ -57,6 +58,7 @@ public class ShopProgress
         Stock = new LunchStock();
         Staff = new ShopStaff();
         Skills = new ShopSkills();
+        Pace = new PaceRecord();
     }
 
     public ShopProgress(ShopSaveData data)
@@ -83,6 +85,7 @@ public class ShopProgress
         Stock = new LunchStock(data.stock);
         Staff = new ShopStaff(data);
         Skills = new ShopSkills(data.skills);
+        Pace = new PaceRecord(data.pacePoints, data.paceSeconds);
     }
 
     public ShopSaveData ToSaveData()
@@ -101,6 +104,8 @@ public class ShopProgress
             ownedItems = new List<string>(ownedItems),
             seenTales = new List<string>(seenTales),
             tradedDays = TradedDays,
+            pacePoints = Pace.Points,
+            paceSeconds = Pace.Seconds,
             stock = Stock.ToSaveData(),
             skills = Skills.ToSaveData(),
         };

@@ -9,7 +9,9 @@ public enum TalkVoice
     Me,        // 주인공의 말
     Witch,
     Stranger,  // 아직 이름을 모르는 마녀
-    Guard      // 영주의 별장에 함께 있는 경비대장
+    Guard,     // 영주의 별장에 함께 있는 경비대장
+    Rival,     // 축제에 온 다른 성의 영주 포르테
+    Chef       // 그의 요리사 스타카토. 축제에서 겨루는 상대
 }
 
 // 조리대 위의 토끼와 거북이가 나오는 대목. 뒤로 갈수록 나아가고, 대화가 끝날 때까지 돌아오지 않는다
@@ -23,7 +25,7 @@ public enum GuestCue
 }
 
 // 마녀와 주인공의 대화 한 번: 줄들과, 지금 어느 줄의 몇 글자까지 나왔나. 언제 시작하고 끝낼지는 PlaytestRun이, 보여 주는 일은 WitchTalkView가 한다.
-// 대사는 번역표(GameText)에서 "talk.장면.번호.누가"로 시작하는 줄을 차례로 읽는다. 별장의 것은 이야기 장면처럼 "story.장면.번호.누가"이고, 거기서는 영주(lord)가 마녀의 자리에, 모래(morae)가 주인공의 자리에 있다. 뒤에 붙일 수 있는 것: dark(검은 화면), happy(만족한 얼굴), wake(눈을 뜨는 장면부터), bugs(벌레들이 모자에 날아온다), guests·stand·whisper(토끼와 거북이: GuestCue의 차례대로), angry·sad·surprised(앉은 사람의 얼굴), quake(뛰어올랐다가 쿵 떨어진다), forest(그 쿵에 방이 다 무너진다), point·clutch·doff(경비대장의 몸짓)
+// 대사는 번역표(GameText)에서 "talk.장면.번호.누가"로 시작하는 줄을 차례로 읽는다. 별장과 축제의 것은 이야기 장면처럼 "story.장면.번호.누가"이고, 거기서는 영주(lord)가 마녀의 자리에, 모래(morae)가 주인공의 자리에 있다. 뒤에 붙일 수 있는 것: dark(검은 화면), happy(만족한 얼굴), wake(눈을 뜨는 장면부터), bugs(벌레들이 모자에 날아온다), guests·stand·whisper(토끼와 거북이: GuestCue의 차례대로), angry·sad·surprised(앉은 사람의 얼굴), quake(뛰어올랐다가 쿵 떨어진다. 축제에서는 화면만 작게 흔들린다), forest(그 쿵에 방이 다 무너진다), point·clutch·doff(경비대장의 몸짓)
 public class WitchTalk
 {
     public class Line
