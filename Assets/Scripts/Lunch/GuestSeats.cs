@@ -29,9 +29,10 @@ public class GuestSeats : MonoBehaviour
     public int Count { get; private set; }   // 오늘 쓰는 테이블의 수. 앞에서부터 쓴다
     public bool HasPairs => across.Length >= seats.Length && across.Length > 0;   // 마주 앉을 자리가 있다
     public int LineLength => 1 + takeoutBehind.Length;   // 바 앞에 서는 포장 손님의 수
-    public Seat Of(LunchGuest guest) => guest.IsTakeout ? guest.LinePlace == 0 ? takeout : takeoutBehind[guest.LinePlace - 1] : guest.IsAcross ? across[guest.Table] : seats[guest.Table];
+    public Seat Of(LunchGuest guest) => guest.IsTakeout ? TakeoutAt(guest.LinePlace) : guest.IsAcross ? across[guest.Table] : seats[guest.Table];
 
     public Seat At(int table) => seats[table];   // 그 테이블의 바 쪽 자리
+    public Seat TakeoutAt(int place) => place == 0 ? takeout : takeoutBehind[place - 1];   // 바 앞의 줄에서 그 자리. 맨 앞이 0
 
     // 탁자를 앞에서부터 이만큼만 놓는다. 하루를 시작할 때 LunchRun이 부른다.
     public void SetTables(int tables)

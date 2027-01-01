@@ -70,7 +70,12 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     [Tooltip("안내가 나온 뒤 이만큼은 Enter를 듣지 않는다. 읽기 전에 넘기지 않게")]
     [SerializeField, Min(0f)] private float guideSeconds = 0.8f;   // TODO(임시)
 
-    private readonly Queue<ShopStep> guides = new Queue<ShopStep>();   // 문을 열기 전에 알려 줄 주문
+    [Header("이야기")]
+    [Tooltip("어느 장면이 언제 나오나. 비어 있으면 장면이 없고 알림판이 처음부터 열려 있다 (메뉴 Sandwich > 이야기 장면을 씬에 넣기)")]
+    [SerializeField] private TaleRules tales;
+
+    private readonly Queue<ShopStep> guides = new Queue<ShopStep>();   // 만들기 전에 알려 줄 주문
+    private Action afterGuides;   // 안내를 다 읽으면 할 일: 문을 열기, 이야기에서 만들어 주기
     private readonly WageClock wageClock = new WageClock();
     private ShopSaveFile file;
     private float readyAt;
@@ -91,6 +96,10 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     public bool IsSettling { get; private set; }
     public ShopStep Guiding => guides.Count > 0 ? guides.Peek() : null;   // 지금 방법을 알려 주는 주문
     public int GuidesLeft => guides.Count;
+    public bool OpensAfterGuides => !run.InTale;   // 안내를 다 읽으면 문을 연다. 아니면 이야기에서 하나를 만들어 준다
+    public TaleRules Tales => tales;
+    public Tale DueTale => tales == null || !CanSave || !(run.IsPreparing || run.IsEvening) ? null : tales.NextFor(Progress, run.IsEvening ? TaleTime.Evening : TaleTime.Morning);   // 지금 나올 이야기 장면. 없으면 null. 저장을 못 열어 임시로 연 가게에는 나오지 않는다
+    public bool StaffIsOpen => tales == null || !CanSave || tales.StaffIsOpen(Progress);   // 직원을 뽑을 수 있다. 첫 직원을 소개받은 뒤다
     public CastleReturn CastleResult { get; private set; }   // 성에서 막 돌아와 영수증을 보는 중이다. 아니면 null
     public bool CanGoOn => (IsSettling || Guiding != null || CastleResult != null) && Time.time >= readyAt;
     public bool ServantIsHere => castle != null && CanSave && run.IsEvening && Progress.Castle.ServantComes(Progress.Day, castle.Schedule);   // 영주의 하인이 와서 답을 기다린다
@@ -221,15 +230,41 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     public void OpenShop()
     {
         SaveIfClosed();   // 영업하다가 끄면 문을 연 바로 이때로 돌아온다
-        foreach (ShopStep order in run.OpenOrders.Where(order => !Progress.Knows(order.Id)))
+        TeachThen(run.OpenOrders, StartTrading);
+    }
+
+    // 이야기에서 손님 하나에게 만들어 준다 (TaleStage). 만드는 방법을 처음 배우는 때라 안내부터 보여 준다. 문을 열 때는 다시 나오지 않는다
+    public void StartTreat() => TeachThen(run.OpenOrders.Take(1), run.StartTreat);
+
+    // 아직 모르는 주문의 방법을 알려 준 다음에 then을 한다
+    private void TeachThen(IEnumerable<ShopStep> orders, Action then)
+    {
+        foreach (ShopStep order in orders.Where(order => !Progress.Knows(order.Id)))
             guides.Enqueue(order);
+        afterGuides = then;
         if (Guiding == null)
         {
-            StartTrading();
+            then();
             return;
         }
         run.StopWorking();
         readyAt = Time.time + guideSeconds;
+    }
+
+    // 이야기 장면이 끝났다 (TaleStage). 건너뛰었어도 같다
+    public void FinishTale(Tale tale)
+    {
+        Progress.See(tale.Id);
+        if (tale.Gift == TaleGift.FirstStaff && Progress.Staff.FreeSlots(tales.FirstStaff.Job, layout.Now, staffRules) > 0)
+        {
+            ShopWorker friend = tales.FirstStaff.Copy();
+            if (!staffRules.HasTraits(friend))
+                staffRules.GiveTraits(friend);
+            Progress.Staff.Welcome(friend);
+            Progress.Learn(ShopTodo.IdOf(TodoStep.Hire));   // 직접 뽑은 것이 아니라서 쪽지에 해 본 일로 줄을 긋지 않는다
+        }
+        run.EndTale();
+        Save();
     }
 
     // 안내 한 장을 읽었다. 알게 된 것은 영업이 끝날 때 함께 저장된다: 영업하다가 끄면 다시 알려 준다.
@@ -238,7 +273,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         Progress.Learn(guides.Dequeue().Id);
         readyAt = Time.time + guideSeconds;
         if (Guiding == null)
-            StartTrading();
+            afterGuides();
     }
 
     // 직원이 일하는 날에는 심심하지 않게 포장 손님이 더 빨리 온다
@@ -294,7 +329,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         if (CastleResult != null && Time.timeScale > 0f && keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
             OnEnter();   // 성의 영수증은 Space로도 넘긴다
         WatchStaff();
-        if (!run.IsWorking)
+        if (!run.IsWorking || run.IsTreating)
             return;
         Progress.Pass(Time.deltaTime * run.Rules.MinutesPerSecond);
         if (run.IsDoorOpen)   // 문을 닫은 뒤에는 앉은 손님을 받는 동안에도 시급이 나가지 않는다
@@ -451,9 +486,10 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     }
 
     // 영업 전후에 사고 썬 것은 그 프레임 안에 저장한다. 영업 중의 것은 영업이 끝날 때 저장한다: 하다가 끄면 문을 열기 전으로 돌아간다.
+    // 이야기 장면도 끝날 때 저장한다: 보다가 끄면 장면을 처음부터 다시 본다.
     private void SaveIfClosed()
     {
-        if (!run.IsOpen)
+        if (!run.IsOpen && !run.InTale)
             Save();
     }
 

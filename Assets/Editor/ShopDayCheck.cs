@@ -105,6 +105,7 @@ public static class ShopDayCheck
         CheckTraits(Expect);
         CheckPractice(Expect);
         CheckCastleSave(Expect);
+        CheckTales(Expect, rules);
 
         string folder = Path.Combine(Path.GetTempPath(), "ShopDayCheck-" + Guid.NewGuid().ToString("N"));
         try
@@ -147,6 +148,65 @@ public static class ShopDayCheck
         CheckSkills(Expect, rules);
         CheckCart(Expect, rules);
         Debug.Log($"[하루 검사] 틀림 {failed}개");
+    }
+
+    // 이야기 장면: 나오는 때, 본 것의 저장, 첫 직원, 대본의 모양
+    private static void CheckTales(Action<bool, string> expect, LunchRules rules)
+    {
+        TaleRules tales = AssetDatabase.LoadAssetAtPath<TaleRules>(TaleSetup.RulesPath);
+        bool made = tales == null;   // 아직 메뉴를 누르지 않았으면 처음 값으로 본다
+        if (made)
+            tales = ScriptableObject.CreateInstance<TaleRules>();
+        string Next(ShopProgress shop, TaleTime time) => tales.NextFor(shop, time)?.Id;
+
+        var shop = new ShopProgress(0);
+        expect(Next(shop, TaleTime.Morning) == "prologue" && Next(shop, TaleTime.Evening) == null, "새 가게는 아침에 시작 컷신이 나온다");
+        expect(!tales.StaffIsOpen(shop), "첫 직원을 소개받기 전에는 알림판이 닫혀 있다");
+        shop.See("prologue");
+        expect(Next(shop, TaleTime.Morning) == null && Next(shop, TaleTime.Evening) == null, "본 장면은 다시 나오지 않고, 장사를 하기 전에는 토끼가 오지 않는다");
+        shop.FinishTrading();
+        shop.FinishTrading();
+        expect(shop.TradedDays == 1 && Next(shop, TaleTime.Evening) == "rabbit", "처음 장사한 날 저녁에 토끼가 온다. 같은 날을 두 번 세지 않는다");
+        shop.See("rabbit");
+        expect(tales.StaffIsOpen(shop) && Next(shop, TaleTime.Evening) == null, "토끼를 소개받으면 알림판이 열린다");
+
+        ShopSaveData saved = JsonUtility.FromJson<ShopSaveData>(JsonUtility.ToJson(shop.ToSaveData()));
+        var again = new ShopProgress(saved);
+        expect(again.HasSeen("prologue") && again.HasSeen("rabbit") && again.TradedDays == 1, "본 장면과 장사한 날의 수가 저장에 남는다");
+        expect(!new ShopProgress(new ShopProgress(0).ToSaveData()).HasSeen("prologue"), "장면을 보다가 끈 새 가게는 처음부터 다시 본다");
+        var old = new ShopProgress(JsonUtility.FromJson<ShopSaveData>("{\"version\":15,\"day\":3,\"traded\":true}"));
+        expect(tales.StaffIsOpen(old) && Next(old, TaleTime.Morning) == null && Next(old, TaleTime.Evening) == null && old.TradedDays == 3, "장면이 없던 저장은 시작과 토끼를 본 것으로 읽고 알림판이 열려 있다");
+        expect(new ShopProgress(old.ToSaveData()).TradedDays == 3, "옛 저장을 다시 읽어도 장사한 날이 늘지 않는다");
+
+        var staff = new ShopStaff();
+        ShopWorker friend = tales.FirstStaff.Copy();
+        staff.Welcome(friend);
+        expect(staff.Workers.Count == 0 && staff.Joining.Count == 1, "소개받은 토끼는 내일부터 일한다");
+        staff.StartNextDay();
+        friend.Learn(5f);
+        expect(staff.Workers.Count == 1 && tales.FirstStaff.Experience == 0f, "자고 나면 일하고, 숙련도는 데이터 에셋에 쌓이지 않는다");
+        expect(TaleLine.Of("rabbit").Any(line => line.Text.Contains(tales.FirstStaff.Name)), "대사에 나오는 첫 토끼의 이름이 직원의 이름과 같다");
+        List<TaleLine> first = TaleLine.Of("prologue");
+        int treat = first.FindIndex(line => line.Makes);
+        expect(treat >= 0 && first.FindIndex(line => line.Eats) > treat, "시작 컷신에서 만들어 준 다음에 먹는다");
+
+        expect(tales.Tales.Select(tale => tale.Id).Distinct().Count() == tales.Tales.Count, "장면마다 이름이 다르다");
+        foreach (Tale tale in tales.Tales)
+        {
+            List<TaleLine> lines = TaleLine.Of(tale.Id);
+            expect(lines.Count > 0, $"{tale.Id}의 대사가 있다");
+            foreach (TaleLine line in lines)
+            {
+                expect(line.UnknownTag == null, $"{tale.Id}의 꼬리표를 안다: {line.UnknownTag}");
+                expect(line.Who == TaleLine.Tell || line.Who == TaleLine.Think || GameText.Has($"story.name.{line.Who}"), $"{tale.Id}에서 말하는 {line.Who}의 이름이 있다");
+                foreach (string who in line.Enters.Where(_ => !made))
+                    expect(tales.CastOf(who)?.prefab != null, $"{tale.Id}에 들어오는 {who}의 모형이 있다");
+            }
+        }
+        foreach (string key in new[] { "story.ui.hint", "story.ui.make" })
+            expect(GameText.Has(key), $"장면의 글({key})이 있다");
+        if (made)
+            UnityEngine.Object.DestroyImmediate(tales);
     }
 
     // 재료 상점의 장바구니: 가진 돈만큼만 담기고, 마지막에 담은 것부터 빠지고, 전부 사거나 하나도 안 산다

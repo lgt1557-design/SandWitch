@@ -73,7 +73,7 @@ public class OrderGuideView : MonoBehaviour
         }
         if (shown == null)
             return;
-        hint.text = day.CanGoOn ? GameText.Get(day.GuidesLeft > 1 ? "shop.order.next" : "shop.order.go") : "";
+        hint.text = day.CanGoOn ? GameText.Get(day.GuidesLeft > 1 ? "shop.order.next" : day.OpensAfterGuides ? "shop.order.go" : "story.ui.make") : "";
         PlayDemo();
     }
 

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// 가게의 진행 상태: 며칠째 몇 시인가, 오늘 영업을 마쳤나, 가진 돈, 산 물건, 재료, 직원, 올린 스킬, 성에 다녀오는 일. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
+// 가게의 진행 상태: 며칠째 몇 시인가, 오늘 영업을 마쳤나, 가진 돈, 산 물건, 재료, 직원, 올린 스킬, 성에 다녀오는 일, 본 이야기 장면. 바깥에서는 읽기만 하고, 바꿀 때는 아래 메서드를 부른다.
 // 파일은 모른다. 저장과 불러오기는 ShopSaveFile이 한다.
 public class ShopProgress
 {
@@ -28,6 +28,9 @@ public class ShopProgress
         (7000, 10100), (7750, 11200), (8500, 12300), (9250, 13400), (10000, 14500), (10750, 15600), (11500, 16700)
     };
 
+    private static readonly string[] OldTales = { "prologue", "rabbit" };   // 저장 버전 15까지의 가게는 이미 열려 있었고, 직원도 소개 없이 뽑았다
+
+    private readonly List<string> seenTales = new List<string>();
     private readonly List<string> ownedItems = new List<string>();
     private readonly List<string> boughtToday = new List<string>();
     private readonly List<string> knownOrders = new List<string>();
@@ -37,6 +40,7 @@ public class ShopProgress
     public static Weekday WeekdayOf(int day) => (Weekday)(1 << (day - 1) % 7);   // 첫날은 월요일
     public float Minute { get; private set; } = VillageDay.Start;   // 0시부터 지난 분. 새벽 1시는 25시로 센다
     public bool HasTraded { get; private set; }   // 오늘 영업을 마쳤다. 하루에 한 번만 연다
+    public int TradedDays { get; private set; }   // 장사를 마친 날의 수. 이야기 장면이 나올 때를 정한다
     public int Money { get; private set; }        // 브론즈 (Coins)
     public int TotalEarned { get; private set; }  // 지금까지 번 돈. 써도 줄지 않는다
     public int Reputation { get; private set; }   // 평판. 줄지 않는다. 메뉴와 재료와 주문이 이것으로 열린다 (LunchRules)
@@ -74,6 +78,8 @@ public class ShopProgress
         int reputation = data.version < 7 ? MovedSteps.Last().now   // 평판이 생기기 전의 저장. 그때 있던 메뉴를 빼앗지 않게 모두 연다
                        : data.version < 11 ? MoveReputation(data.reputation) : Math.Max(0, data.reputation);
         Reputation = data.version < 12 ? StretchReputation(reputation) : reputation;
+        seenTales.AddRange(data.version < 16 ? OldTales.ToList() : data.seenTales);
+        TradedDays = data.version < 16 ? data.day - (data.traded ? 0 : 1) : Math.Max(0, data.tradedDays);   // 옛 저장에는 적혀 있지 않아 지난 날마다 장사한 것으로 본다
         boughtToday.AddRange(data.boughtToday);
         knownOrders.AddRange(data.knownOrders);
         Stock = new LunchStock(data.stock);
@@ -96,6 +102,8 @@ public class ShopProgress
             boughtToday = new List<string>(boughtToday),
             knownOrders = new List<string>(knownOrders),
             ownedItems = new List<string>(ownedItems),
+            seenTales = new List<string>(seenTales),
+            tradedDays = TradedDays,
             stock = Stock.ToSaveData(),
             skills = Skills.ToSaveData(),
         };
@@ -140,7 +148,21 @@ public class ShopProgress
     // 시계가 간다. 하루의 끝(새벽 3시)에서 멈춘다.
     public void Pass(float minutes) => Minute = Math.Min(VillageDay.End, Minute + minutes);
 
-    public void FinishTrading() => HasTraded = true;
+    public void FinishTrading()
+    {
+        if (!HasTraded)
+            TradedDays++;
+        HasTraded = true;
+    }
+
+    // 이 이야기 장면을 봤나 (Tale의 id). 건너뛴 것도 본 것이다
+    public bool HasSeen(string taleId) => seenTales.Contains(taleId);
+
+    public void See(string taleId)
+    {
+        if (!HasSeen(taleId))
+            seenTales.Add(taleId);
+    }
 
     // 자고 일어난다. wakeMinute: 일어나는 시각
     public void StartNextDay(int wakeMinute)
