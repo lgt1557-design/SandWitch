@@ -26,8 +26,8 @@ public class MenuTipView : MonoBehaviour
     private void Awake()
     {
         card = art.NewBackedCard(transform, "MenuTip", cardAt, cardSize, out _).rectTransform;
-        label = TempUi.CreateText(card, "Label", new Vector2(-3f, 3f), cardSize - new Vector2(26f, 10f), letterSize, TextAnchor.MiddleCenter, font, inkColor);
-        label.Shrink(14);
+        label = TempUi.CreateText(card, "Label", new Vector2(-3f, 3f), cardSize - new Vector2(26f, 24f), letterSize, TextAnchor.MiddleCenter, font, inkColor);
+        label.Shrink(14);   // 칸의 높이가 한 줄뿐이라, 글이 길면 두 줄로 꺾이지 않고 작아진다
     }
 
     private void OnDestroy() => card.DOKill();
