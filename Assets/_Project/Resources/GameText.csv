@@ -58,6 +58,8 @@ key.try,{key} 키를 눌러 해 보기,Press {key} to try it
 key.vegetables,{key} 키를 눌러 야채로 넘어가기,Press {key} to go to the vegetables
 key.finish,{key} 키를 눌러 샌드위치 완성하기,Press {key} to finish the sandwich
 key.undo,{key} 키를 눌러 되돌리기,Press {key} to take it back
+key.walk,{key} 키를 눌러 걷기,Press {key} to walk
+key.skill,{key} 키를 눌러 수첩 열기,Press {key} to open the book
 guide.basics.title,이 샌드위치를 만들어 주세요!,Make this sandwich!
 guide.basics.text,그림 하나에 키를 한 번씩 누르세요,Press the key once for each picture
 guide.basics.detail,순서는 상관없어요,Any order is fine
@@ -463,6 +465,30 @@ shop.later,다음 물건,Coming later
 shop.pick_up,<b>E</b>를 눌러 샌드위치 들기,Press <b>E</b> to pick up the sandwiches
 window.close,<b>Esc</b> 닫기,<b>Esc</b> Close
 shop.look,<b>E</b>를 눌러 물건 보기,Press <b>E</b> to see the goods
+guide.walk.title,내 가게예요!,This is your shop!
+guide.walk.text,한 바퀴 걸어 보세요,Take a walk around
+guide.todo.title,오늘 할 일!,Things to do!
+guide.todo.text,누르면 갈 곳을 알려 줘요,Click one to see where to go
+guide.todo.detail,해 본 일은 지워져요,Done things are crossed out
+guide.takeout.title,포장 손님!,Takeout!
+guide.takeout.text,만들면 알아서 받아 가요,Just make it and they pick it up
+guide.takeout.detail,들고 가지 않아도 돼요,No need to carry it
+guide.basket.title,담아서 한꺼번에!,Fill the basket!
+guide.basket.add,재료 키로 담아요,Add one
+guide.basket.remove,하나 빼요,Take one out
+guide.basket.buy,담은 것을 모두 사요,Buy everything
+guide.new.title,새 메뉴가 열렸어요!,New menu!
+guide.new.text,{0}: 사서 썰면 팔 수 있어요,{0}: buy and slice to sell it
+guide.new.detail,마을의 {1}에 있어요,Look for the {1} in the village
+guide.skill.title,스킬 포인트!,Skill point!
+guide.skill.text,하나를 골라 올리세요,Pick one skill to raise
+guide.skill.detail,평판이 오르면 또 받아요,More reputation brings more points
+guide.carpenter.title,가게를 키워요!,Improve your shop!
+guide.carpenter.text,마을의 목수가 고쳐 주고 넓혀 줘요,The village carpenter fixes and expands it
+guide.carpenter.detail,돈은 충분히 모였어요,You have enough money now
+guide.hire.title,직원을 뽑아요!,Hire someone!
+guide.hire.text,서빙과 조리를 맡길 수 있어요,They can serve and cook for you
+guide.hire.detail,마을의 알림판에서 골라요,Look at the board in the village
 todo.tip,누르면 푯말이 알려 줘요,Click one and a sign will guide you
 todo.walk,가게 걸어 보기,Walk around the shop
 todo.slice,고기 썰기,Slice the meat
@@ -473,6 +499,9 @@ todo.serve,손님에게 갖다주기,Bring it to the guest
 todo.refill,{0} 채우기,Restock {0}
 todo.close,오늘은 마감하기,Close for the day
 todo.last,남은 손님 받기,Serve the last guests
+todo.new,새 재료 {0} 썰기,Slice the new {0}
+todo.carpenter,목수에게 가 보기,Visit the carpenter
+todo.hire,직원 뽑기,Hire someone
 todo.sleep,침대에서 잠자기,Sleep in the bed
 todo.sign.walk,<b>← ↑ ↓ →</b>\n걸어 보세요,<b>← ↑ ↓ →</b>\nWalk around
 todo.sign.board_meat,고기 자리\n앞에 서면 고기를 썰어요,Meat table\nStand here to slice meat
@@ -494,6 +523,11 @@ todo.sign.step_out,<b>← →</b>  걸어 나가기\n나와서 <b>E</b>로 샌�
 todo.sign.bar,바에 다가가서 <b>E</b>로 들어요,Walk up to the bar and press <b>E</b>
 todo.sign.serve,다가가면 내려놓아요,Walk up to serve it
 todo.sign.exit,{0} 거의 다 썼어요\n여기로 나가면 마을,Almost out of {0}\nThis way to the village
+todo.sign.new.exit,새 메뉴에 {0} 필요\n여기로 나가면 마을,New menu needs {0}\nThis way to the village
+todo.sign.carpenter.exit,가게를 키울 수 있어요\n여기로 나가면 마을,You can improve the shop\nThis way to the village
+todo.sign.carpenter,목수\n가게를 고치고 넓혀요,Carpenter\nFixes and expands the shop
+todo.sign.hire.exit,직원 자리가 생겼어요\n여기로 나가면 마을,You have room for staff\nThis way to the village
+todo.sign.hire,직원 알림판,Staff board
 todo.sign.market,재료는 여기서 사요,Buy ingredients here
 todo.sign.buy,<b>{0}</b>  {1} 담기,<b>{0}</b>  Add {1}
 todo.sign.buy_all,<b>Enter</b>  담은 것 사기,<b>Enter</b>  Buy what you picked

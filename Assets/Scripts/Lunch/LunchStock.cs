@@ -18,6 +18,7 @@ public class LunchStock
     public event Action Changed;
 
     public bool IsEmpty => piles.Count == 0;   // 재료를 한 번도 가진 적이 없다. 다 쓴 것과 다르다
+    public bool HasHad(IngredientData item) => piles.ContainsKey(item.Id);   // 가진 적이 있다. 다 썼어도 참이다
     public int ChunksOf(IngredientData item) => piles.TryGetValue(item.Id, out Pile pile) ? pile.Chunks : 0;
     public int SlicesOf(IngredientData item) => piles.TryGetValue(item.Id, out Pile pile) ? pile.Slices : 0;
     public int FreeOf(IngredientData item) => piles.TryGetValue(item.Id, out Pile pile) ? pile.Slices - pile.Held : 0;   // 새 주문에 쓸 수 있는 양

@@ -57,6 +57,10 @@ public class TodoNoteView : MonoBehaviour
     private CanvasGroup group;
     private Text tip;
 
+    public RectTransform Board => board;   // 안내가 비춘다
+    public bool KeepsClear { get; set; }    // 안내가 비추는 동안에는 주인공을 가려도 흐려지지 않는다
+    public RectTransform RowOf(TodoStep step) => rows.Find(row => row.Step == step).Root;
+
     private void Awake()
     {
         board = art.NewBacking(transform, "TodoNote", topAt + Vector2.up * UiArt.BackingRim.y, new Vector2(width, 0f)).rectTransform;
@@ -109,14 +113,14 @@ public class TodoNoteView : MonoBehaviour
         }
         note.sizeDelta = new Vector2(width, down + margin.y);
         board.sizeDelta = note.sizeDelta + UiArt.BackingRim * 2f;
-        group.alpha = Mathf.MoveTowards(group.alpha, CoversPlayer() ? nearAlpha : 1f, Time.deltaTime / fadeSeconds);
+        group.alpha = KeepsClear ? 1f : Mathf.MoveTowards(group.alpha, CoversPlayer() ? nearAlpha : 1f, Time.deltaTime / fadeSeconds);
     }
 
     private void Show(Row row)
     {
         bool done = todo.IsDone(row.Step), picked = todo.Picked == row.Step;
         string label = GameText.Get(ShopTodo.IdOf(row.Step));
-        row.Label.text = row.Step == TodoStep.Refill && todo.ToFill != null ? string.Format(label, GameText.Name(todo.ToFill.DisplayName)) : label;
+        row.Label.text = todo.ItemOf(row.Step) is IngredientData item ? string.Format(label, GameText.Name(item.DisplayName)) : label;
         row.Label.color = done ? dimColor : inkColor;
         row.Box.color = done ? doneBoxColor : picked ? pickedBoxColor : boxColor;
         row.Check.SetActive(done || picked);

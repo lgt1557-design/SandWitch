@@ -24,6 +24,9 @@ public class TodoSignView : MonoBehaviour
     [SerializeField] private AreaCamera areas;
     [Tooltip("가운데의 조리대와 주문서. 푯말이 그 위에 놓이지 않게 한다")]
     [SerializeField] private CounterPanel panel;
+    [Tooltip("목수의 자리와 직원 알림판. 처음 가 보라는 할 일이 가리킨다")]
+    [SerializeField] private ItemShop carpenter;
+    [SerializeField] private HiringBoard hiring;
     [SerializeField] private Font font;
     [SerializeField] private UiArt art;
 
@@ -84,6 +87,8 @@ public class TodoSignView : MonoBehaviour
         sign.gameObject.SetActive(false);
     }
 
+    public RectTransform Sign => shown ? sign : null;   // 떠 있는 푯말. 안내가 비춘다
+
     private void Start() => door = doorButton.GetComponentInChildren<Button>(true);   // ShopDoorButton이 Awake에서 만든다
 
     private void LateUpdate()
@@ -98,7 +103,13 @@ public class TodoSignView : MonoBehaviour
     private void Point(TodoStep step)
     {
         if (step == TodoStep.Refill)
-            PointToRefill();
+            PointToFill(todo.ToFill, "todo.sign.exit");
+        else if (step == TodoStep.NewItem)
+            PointToFill(todo.NewItem, "todo.sign.new.exit");
+        else if (step == TodoStep.Carpenter)
+            PointToPlace(carpenter.transform, carpenter.IsHere, "todo.sign.carpenter");
+        else if (step == TodoStep.Hire)
+            PointToPlace(hiring.transform, hiring.IsHere, "todo.sign.hire");
         else if (trip.IsOut)
             PointToShop();
         else if (step == TodoStep.Walk)
@@ -182,9 +193,26 @@ public class TodoSignView : MonoBehaviour
         }
     }
 
-    private void PointToRefill()
+    // 마을의 한 자리. 가게에 있으면 나가는 문부터 가리킨다
+    private void PointToPlace(Transform place, bool isHere, string key)
     {
-        IngredientData item = todo.ToFill;
+        if (!trip.IsOut)
+            PointToExit(key + ".exit");
+        else if (!isHere)   // 앞에 서면 "E를 눌러"가 같은 자리에 뜬다
+            Put(InWorld(place.position + Vector3.up * 2.6f), Side.Above, key);
+    }
+
+    private void PointToExit(string key, params object[] values)
+    {
+        if (trip.DoorHere != null)
+            return;
+        Vector3 at = shopDoors.OrderBy(spot => (spot.position - player.transform.position).sqrMagnitude).First().position;
+        Put(InWorld(at + Vector3.up * 1.2f), Side.Above, key, values);
+    }
+
+    // 재료를 사서 써는 길: 나가는 문, 상점, 담을 키, 사는 키, 돌아오는 문, 써는 자리
+    private void PointToFill(IngredientData item, string exitKey)
+    {
         bool bought = HasChunk(item);
         StockDesk shop = market.For(other => other == item);
         if (trip.IsOut)
@@ -200,11 +228,8 @@ public class TodoSignView : MonoBehaviour
         }
         else if (bought)
             PointToBoard(item, StockDeskView.SliceKey("todo.sign.board_item", item));
-        else if (trip.DoorHere == null)
-        {
-            Vector3 at = shopDoors.OrderBy(spot => (spot.position - player.transform.position).sqrMagnitude).First().position;
-            Put(InWorld(at + Vector3.up * 1.2f), Side.Above, "todo.sign.exit", NameOf(item));
-        }
+        else
+            PointToExit(exitKey, NameOf(item));
     }
 
     private static string NameOf(IngredientData item) => GameText.Name(item.DisplayName);

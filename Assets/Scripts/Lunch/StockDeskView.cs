@@ -96,6 +96,10 @@ public class StockDeskView : MonoBehaviour
     private float slid;
     private float messageUntil;
 
+    public bool IsOut => slid >= 1f;                 // 판이 다 나왔다
+    public int DemoCart { get; set; }                // 안내의 시범: 첫 재료를 이만큼 담은 것처럼 보인다. 진짜 장바구니는 그대로다
+    public string DemoKey => shown != null && DemoItem != null ? TypingKeyLayout.Label(shown.Keys.First(key => shown.ItemAt(key) == DemoItem)) : "";
+    private IngredientData DemoItem => shown.Items.FirstOrDefault();
     public float Reach { get; private set; }   // 판이 화면 왼쪽을 덮은 폭
     public Transform HintSpot => market.Here is StockDesk shop && !shop.IsOpen ? shop.transform : null;   // "E를 눌러 물건 보기"를 띄울 상점. 없으면 null
 
@@ -229,7 +233,7 @@ public class StockDeskView : MonoBehaviour
             cell.Slices.rectTransform.anchoredPosition = cutting ? Vector2.zero : Vector2.up * priceHeight;
             cell.PriceTag.gameObject.SetActive(!cutting);
             cell.Price.Show(market.PriceOf(item));
-            int inCart = cutting ? 0 : shop.InCart(item);
+            int inCart = cutting ? 0 : DemoCart > 0 && item == DemoItem ? DemoCart : shop.InCart(item);
             cell.CartTag.gameObject.SetActive(inCart > 0);
             cell.CartCount.text = inCart.ToString();
             cell.Edge.color = item == current || inCart > 0 ? nowColor : board.IsLow(item) ? lowColor : inkColor;
@@ -239,12 +243,13 @@ public class StockDeskView : MonoBehaviour
     // 담은 것이 있을 때만 합계와 사고 남을 돈을 적는다
     private void ShowCart(IngredientMarket shop)
     {
-        bool filled = shop != null && !shop.IsCartEmpty;
+        bool demo = shop != null && DemoCart > 0;
+        bool filled = demo || shop != null && !shop.IsCartEmpty;
         cartTotal.gameObject.SetActive(filled);
         cartLeft.gameObject.SetActive(filled);
         if (!filled)
             return;
-        int total = shop.CartTotal;
+        int total = demo ? shop.PriceOf(DemoItem) * DemoCart : shop.CartTotal;
         cartTotal.Show(total, GameText.Get("prep.cart.total") + "  {0}");
         cartLeft.Show(Mathf.Max(0, day.Progress.Money - total), GameText.Get("prep.cart.left") + "  {0}");   // 담은 뒤에 시급이 나가면 모자랄 수 있다
     }

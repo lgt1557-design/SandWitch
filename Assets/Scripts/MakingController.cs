@@ -283,6 +283,8 @@ public class MakingController : MonoBehaviour
 
     private bool IsBeingFetched(IngredientData ingredient) => staff != null && staff.IsFetching(ingredient);
 
+    public void Undo() => OnBackspace();   // Backspace를 누른 것과 같다. 안내(ShopGuide)가 멈춘 동안 들은 키를 대신 넘긴다
+
     private void OnBackspace()
     {
         MakingStation station = CurrentStation;

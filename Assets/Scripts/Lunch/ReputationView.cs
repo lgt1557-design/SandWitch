@@ -64,6 +64,7 @@ public class ReputationView : MonoBehaviour
         gauge = (RectTransform)new GameObject("Gauge", typeof(RectTransform)).transform;
         gauge.SetParent(transform, false);
         gauge.anchoredPosition = gaugeAt;
+        gauge.sizeDelta = new Vector2(barSize.x + roundSize + 18f, roundSize);
         float side = barSize.x / 2f + 9f;
         bar = RoundBar.Create(gauge, "Bar", Vector2.zero, barSize, edge, inkColor);
         Image starPicture = UiArt.NewPicture(gauge, "Star", new Vector2(-side, 0f), Vector2.one * roundSize, art.Star);
@@ -110,6 +111,7 @@ public class ReputationView : MonoBehaviour
         star.DOKill();
     }
 
+    public RectTransform Gauge => gauge;   // 별에서 다음 것의 동그라미까지. 안내가 비춘다
     public event System.Action StepTold;   // 새 단계의 쪽지가 내려온다
 
     private void LateUpdate()
