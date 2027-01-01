@@ -1,14 +1,5 @@
-# ===== Unity 씬·프리팹 충돌을 UnityYAMLMerge로 풀기 =====
-# 컴퓨터마다 한 번: Tools/setup-git.ps1 실행 (merge 드라이버 경로 등록)
-*.unity       merge=unityyamlmerge
-*.prefab      merge=unityyamlmerge
-*.asset       merge=unityyamlmerge
-*.mat         merge=unityyamlmerge
-*.anim        merge=unityyamlmerge
-*.controller  merge=unityyamlmerge
-*.overrideController merge=unityyamlmerge
-*.physicMaterial merge=unityyamlmerge
-*.meta        merge=unityyamlmerge
+# 씬과 프리팹은 Git의 보통 병합을 쓴다. UnityYAMLMerge는 쓰지 않는다:
+# Git의 임시 파일에 확장자가 없어 에러 창을 띄우고, 억지로 쓰면 진짜 충돌을 말없이 합친다 (2027-01-01)
 
 # ===== 큰 파일은 Git LFS로 =====
 # 3D

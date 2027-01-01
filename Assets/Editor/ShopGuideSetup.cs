@@ -4,11 +4,11 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using static SetupLink;
 
-// 가게의 가이드(ShopGuide, ShopGuideView)를 씬 Lunch에 넣는다(메뉴 Sandwich > 가이드를 씬에 넣기). 게임 중에는 쓰이지 않는다.
+// 가게의 가이드(ShopGuide, ShopGuideView)를 씬 Lunch에 넣고, 영업 중 화면의 종이를 나무 판의 자리로 옮긴다(메뉴 Sandwich > 가이드와 나무 판을 씬에 넣기). 게임 중에는 쓰이지 않는다.
 // 이미 있으면 연결만 고치고 Inspector에서 바꾼 값은 그대로 둔다. 여러 번 눌러도 결과가 같다.
 public static class ShopGuideSetup
 {
-    [MenuItem("Sandwich/가이드를 씬에 넣기")]
+    [MenuItem("Sandwich/가이드와 나무 판을 씬에 넣기")]
     private static void AddToScene()
     {
         var run = Find<LunchRun>();
@@ -52,8 +52,29 @@ public static class ShopGuideSetup
              ("bag", Read(signs, "bag")), ("font", Read(signs, "font")), ("art", Read(signs, "art")));
         Link(todo, ("carpenter", carpenter));
         Link(todoSign, ("carpenter", carpenter), ("hiring", Find<HiringBoard>()));
+        MakeRoomForBoards(Read(signs, "art"));
         EditorSceneManager.MarkSceneDirty(run.gameObject.scene);
         Debug.Log("[가이드] 씬에 넣었습니다. 씬을 저장하세요.");
+    }
+
+    // 종이 뒤의 나무 판만큼 자리를 옮긴다. 이미 사람이 옮긴 것은 그대로 둔다
+    private static void MakeRoomForBoards(Object art)
+    {
+        Link(Find<VillageTripView>(), ("art", art));
+        Move(Find<MenuTipView>(), "cardAt", new Vector2(-808f, 408f), new Vector2(-808f, 379f));
+        Move(Find<LunchHudView>(), "cardAt", new Vector2(745f, 443f), new Vector2(733f, 434f));
+        Move(Find<ReputationView>(), "gaugeAt", new Vector2(741f, 407f), new Vector2(729f, 398f));
+        Move(Find<TodoNoteView>(), "topAt", new Vector2(745f, 356f), new Vector2(733f, 318f));
+    }
+
+    private static void Move(Object target, string field, Vector2 from, Vector2 to)
+    {
+        using var edit = new SerializedObject(target);
+        SerializedProperty place = edit.FindProperty(field);
+        if (place.vector2Value != from)
+            return;
+        place.vector2Value = to;
+        edit.ApplyModifiedProperties();
     }
 
     private static T Find<T>() where T : Object => Object.FindFirstObjectByType<T>(FindObjectsInactive.Include);
