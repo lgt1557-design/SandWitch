@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>빠진 소리 고르기</title>
+<style>
+body{font-family:"Malgun Gothic",sans-serif;background:#f6e8c8;color:#3d2814;max-width:860px;margin:32px auto;padding:0 20px;line-height:1.6}
+h1{font-size:26px;margin-bottom:4px}h2{font-size:20px;margin:0}h3{font-size:17px;margin:26px 0 0}
+section{background:#fffaf0;border:2px solid #3d2814;border-radius:8px;padding:14px 18px;margin:12px 0}
+p{margin:4px 0 10px;color:#6b4d2e}
+button{font:inherit;font-weight:bold;background:#8a5a18;color:#fff;border:0;border-radius:6px;padding:8px 18px;margin:4px 8px 4px 0;cursor:pointer}
+button:hover{background:#6d4510}button:focus-visible{outline:3px solid #e8542f}button.on{background:#c2401f}button.old{background:#77695a}
+</style></head><body>
+<h1>빠진 소리 고르기</h1>
+<p>번호를 눌러 들어 보세요. 게임에 넣을 때 크기는 다시 맞춰요.</p>
+<div id="list"></div>
+<script>
+const D=/*DATA*/;
+// [제목, 언제, [[단추 글, 소리, 지금 것인가], ...]]
+const groups=[
+'새로 뽑은 소리',
+['손님이 화나서 떠남','내가 만들던 주문의 손님이 지쳐 떠날 때. 발을 두 번 쿵쿵 굴러요',[['▶ 지금 소리','지금화남_1',1],['▶ 1','발구르기_1'],['▶ 2','발구르기_2'],['▶ 3','발구르기_3']]],
+['팁 항아리','팁을 받아 항아리가 통통 튈 때. 동전 하나가 떨어져요',[['▶ 1','항아리_1'],['▶ 2','항아리_2'],['▶ 3','항아리_3']]],
+['팁 항아리를 돈 받는 소리와 함께','게임에서는 늘 돈 받는 소리와 같이 나요. 이것으로 고르는 게 좋아요',[['▶ 1','항아리와돈_1'],['▶ 2','항아리와돈_2'],['▶ 3','항아리와돈_3']]],
+'있는 소리를 다시 쓴 것',
+['손님이 급해짐','내가 맡은 손님의 얼굴이 빨개지는 순간에 한 번만',[['▶ 1 똑딱','급함_1'],['▶ 2 똑딱똑딱','급함_2']]],
+['가게 열기와 마감','왼쪽 위의 문패를 누를 때',[['▶ 열기','열기_1'],['▶ 마감','마감_1']]],
+['창을 여닫음','채용창, 물건 상점, 스킬 수첩. 조리대의 판과 같은 소리예요',[['▶ 열 때','창열기_1'],['▶ 닫을 때','창닫기_1']]],
+];
+let now=null,lit=null;
+const stop=()=>{if(now)now.pause();if(lit)lit.classList.remove('on');now=lit=null;};
+const list=document.getElementById('list');
+for(const g of groups){
+  if(typeof g==='string'){const h=document.createElement('h3');h.textContent=g;list.append(h);continue;}
+  const box=document.createElement('section'),h=document.createElement('h2'),p=document.createElement('p');
+  h.textContent=g[0];p.textContent=g[1];box.append(h,p);
+  for(const [text,key,old] of g[2]){
+    const b=document.createElement('button');b.textContent=text;if(old)b.classList.add('old');b.setAttribute('aria-label',g[0]+' '+text.slice(2)+' 듣기');
+    b.onclick=()=>{stop();const a=new Audio(D[key]);now=a;lit=b;b.classList.add('on');a.onended=()=>{if(now===a)stop();};a.play();};
+    box.append(b);
+  }
+  list.append(box);
+}
+</script></body></html>
