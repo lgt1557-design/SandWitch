@@ -38,7 +38,7 @@ public class LunchRules : ScriptableObject
     [Tooltip("올 때마다 평균에서 이만큼(초)까지 빠르거나 늦다. 평균보다 작아야 한다")]
     [SerializeField, Min(0f)] private float arriveSpread = 3f;     // TODO(임시)
     [Tooltip("주문한 때부터 떠날 때까지(초). 모두 같아서 늘 먼저 주문한 손님이 가장 급하다. 샌드위치가 만들어지면 떠나지 않고 팁만 준다")]
-    [SerializeField, Min(1f)] private float patienceSeconds = 40f; // TODO(임시): 줄을 서던 때는 22초였다. 서빙이 들어가 늘림(2026-12-29)
+    [SerializeField, Min(1f)] private float patienceSeconds = 50f; // TODO(임시): 40초에서는 느린 손이 손님을 너무 많이 놓쳐 늘림(Docs/수치_제안_2027-01-01.md)
     [Tooltip("받은 뒤 먹고 일어날 때까지(초)의 평균. 돈과 평판의 속도가 여기에 맞춰져 있다")]
     [SerializeField, Min(0.1f)] private float eatSeconds = 30f;    // TODO(임시): 회전이 너무 빨라 8초에서 늘림(사용자의 생각, 2026-12-29)
     [Tooltip("일행마다 평균에서 이만큼(초)까지 빠르거나 늦다. 여러 테이블이 한꺼번에 비지 않게")]
