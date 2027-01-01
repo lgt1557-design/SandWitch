@@ -5,7 +5,7 @@ using UnityEngine;
 
 public enum FeastResult { None, Won, Starved, TimeUp }
 
-// 강도단 먹이기의 수치. 게임 중에 안 바뀐다. BanditRules에 둔다. 처음 값은 시안(Docs/UI/강도단먹이기_정한안_시안.html)의 것이다.
+// 강도단 먹이기의 수치. 게임 중에 안 바뀐다. BanditRules에 둔다. 처음 값은 시안(Docs/UI/강도단먹이기_정한안_시안.html)의 것이고, 대장의 소화와 한 입은 모의실험을 보고 더 쉽게 했다.
 [Serializable]
 public class BanditNumbers
 {
@@ -23,11 +23,11 @@ public class BanditNumbers
     [Header("대장의 게이지 (0~1)")]
     [SerializeField, Range(0f, 1f)] private float bossStart = 0.6f;       // TODO(임시)
     [Tooltip("1초에 소화하는 만큼")]
-    [SerializeField, Min(0f)] private float bossDigest = 0.0085f;         // TODO(임시)
+    [SerializeField, Min(0f)] private float bossDigest = 0.005f;          // 사용자가 정함(2027-01-01): 시안의 0.0085는 초당 2.8타도 절반을 졌다
     [Tooltip("샌드위치 하나에 차는 만큼")]
-    [SerializeField, Min(0.01f)] private float bossBite = 0.22f;          // TODO(임시)
+    [SerializeField, Min(0.01f)] private float bossBite = 0.35f;          // 사용자가 정함(2027-01-01)
     [Tooltip("부하를 모두 채운 뒤에 샌드위치 하나에 차는 만큼")]
-    [SerializeField, Min(0.01f)] private float bossLastBite = 0.3f;       // TODO(임시)
+    [SerializeField, Min(0.01f)] private float bossLastBite = 0.35f;      // 사용자가 정함(2027-01-01)
     [Tooltip("이보다 낮으면 위급하다고 보여 준다")]
     [SerializeField, Range(0f, 1f)] private float bossDanger = 0.25f;     // TODO(임시)
 
