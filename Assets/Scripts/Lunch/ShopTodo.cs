@@ -43,7 +43,7 @@ public class ShopTodo : MonoBehaviour
     public IngredientData ItemOf(TodoStep step) => step == TodoStep.Refill ? ToFill : step == TodoStep.NewItem ? NewItem : null;   // 글에 이름이 들어가는 재료
     public IEnumerable<IngredientData> LaterItems => AllItems.Where(item => !(firstGoods ??= run.Rules.GoodsAt(0)).Has(item));   // 처음부터 있던 것이 아니라 나중에 열린 재료
     public bool CanImprove => carpenter != null && !carpenter.Items.Any(item => day.Progress.Owns(item.Id)) && carpenter.NextToBuy is ShopItem next && day.Progress.Money >= next.Price;   // 목수에게 아직 산 적이 없고, 살 돈이 있다
-    public bool CanHire => day.StaffSlots > 0 && day.Progress.Staff.Count == 0;   // 자리가 있는데 아무도 없다
+    public bool CanHire => day.Progress.Staff.Count == 0 && day.CanHireSomeone;   // 직원이 아무도 없고, 자리와 계약금이 있다
     public bool HasEverPicked => day.Progress.Knows(PickedId);
 
     // 이쪽 재료 가운데 지금 썰 수 있는 것. 가장 적게 남은 것이 먼저다. 없으면 null
@@ -199,7 +199,7 @@ public class ShopTodo : MonoBehaviour
         TodoStep.Sleep => run.IsEvening,
         TodoStep.NewItem => (run.IsPreparing || run.IsDoorOpen) && NewItem != null && CanGet(NewItem),
         TodoStep.Carpenter => CanImprove && day.Progress.Knows(ShopGuide.IdOf(ShopLesson.Carpenter)),
-        TodoStep.Hire => CanHire && day.Progress.Knows(ShopGuide.IdOf(ShopLesson.Hire)),
+        TodoStep.Hire => CanHire && (run.IsEvening || day.Progress.Knows(ShopGuide.IdOf(ShopLesson.Hire))),   // 저녁에는 안내보다 먼저 나온다: 첫날 저녁에 뽑으면 둘째 날부터 일한다
         _ => false
     };
 

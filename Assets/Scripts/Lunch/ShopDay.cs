@@ -405,13 +405,14 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         return true;
     }
 
-    // 하는 일마다 둘 수 있는 직원의 수. 가게의 크기를 따른다
-    public int StaffSlots => staffRules.SlotsAt(layout.Now);
+    // 이 일에 둘 수 있는 직원의 수. 가게의 크기를 따른다
+    public int StaffSlotsOf(ShopJob job) => staffRules.SlotsAt(job, layout.Now);
+    public bool CanHireSomeone => Progress.Staff.Applicants.Any(applicant => BlockOf(applicant) == HiringBlock.None);   // 자리도 돈도 있다
 
     // 이 지원자를 지금 뽑을 수 없는 까닭. 뽑을 수 있으면 None
     public HiringBlock BlockOf(ShopWorker applicant)
     {
-        if (StaffSlots == 0)
+        if (StaffSlotsOf(applicant.Job) == 0)
             return HiringBlock.Small;
         if (Progress.Staff.FreeSlots(applicant.Job, layout.Now, staffRules) == 0)
             return HiringBlock.Full;

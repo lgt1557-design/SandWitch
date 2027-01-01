@@ -46,7 +46,7 @@ def load():
     g['serveAt'] = 2       # 혼자일 때 바에 이만큼 쌓이면 기다리는 손님이 있어도 나른다 (어림)
     g['jar'] = 1           # 마르타의 항아리를 사나
     g['spare'] = 1         # 내일의 재료값을 남기고 사나. 0이면 있는 대로 쓴다
-    g['slots'] = (0, 1, 2)   # ShopStaffRules.cs의 기본값. 가게 크기마다 하는 일 하나에 둘 수 있는 직원
+    g['slots'] = (1, 1, 2)   # ShopStaffRules.cs의 기본값. 가게 크기마다의 서빙 직원. 조리 직원은 작은 가게에만 없다(jobs)
     g['jobs'] = (('serve',), ('serve', 'cook'), ('serve', 'cook'))
     g['castle'] = 0        # 셋째 날 성에 가서 이기면 1
     g['aDay'] = 1          # 목수가 하루에 파는 수
@@ -374,8 +374,8 @@ def table(pool, title, change=None, days=DAYS, hands=HANDS):
 
 # ==== 견줄 묶음. 이름을 골라 돌린다: 이레.py 게임 '바꾸기 전' (이름이 없으면 앞의 일곱) =====
 STEPS = dict(spicy_tuna=450, extra=650, turkey_avocado=1100, picture=1600, chicken=2350, burst=3150, roast_beef=4000, thick=4800)
-NUMBERS = dict(patienceSeconds=50, steps=STEPS)   # 2027-01-01에 게임에 넣었다
-BEFORE = dict(patienceSeconds=40, steps=dict(spicy_tuna=600, extra=1100, turkey_avocado=1650, picture=2350, chicken=3200, burst=3850, roast_beef=4500, thick=5200))   # 넣기 전
+NUMBERS = dict(patienceSeconds=50, steps=STEPS, slots=(0, 1, 2))   # 2027-01-01에 게임에 넣었다
+BEFORE = dict(patienceSeconds=40, slots=(0, 1, 2), steps=dict(spicy_tuna=600, extra=1100, turkey_avocado=1650, picture=2350, chicken=3200, burst=3850, roast_beef=4500, thick=5200))   # 넣기 전
 PLANS = {
     '게임': {},   # 에셋에 적힌 그대로
     '바꾸기 전': BEFORE,

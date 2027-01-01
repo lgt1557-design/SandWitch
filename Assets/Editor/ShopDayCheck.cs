@@ -495,7 +495,8 @@ public static class ShopDayCheck
     private static void CheckStaff(Action<bool, string> expect)
     {
         var rules = AssetDatabase.LoadAssetAtPath<ShopStaffRules>("Assets/_Project/Data/Lunch/ShopStaffRules.asset");
-        expect(rules.SlotsAt(0) == 0 && rules.SlotsAt(1) == 1 && rules.SlotsAt(2) == 2, "직원의 자리는 가게 크기마다 0, 1, 2명이다");
+        int[] SlotsOf(ShopJob job) => Enumerable.Range(0, 3).Select(size => rules.SlotsAt(job, size)).ToArray();
+        expect(SlotsOf(ShopJob.Server).SequenceEqual(new[] { 1, 1, 2 }) && SlotsOf(ShopJob.Cook).SequenceEqual(new[] { 0, 1, 2 }), "자리는 가게 크기마다 서빙 1, 1, 2명, 조리 0, 1, 2명이다");
         ShopWorker Server(int speed, int skill) => new ShopWorker(ShopJob.Server, 0, 0, speed, skill);
         expect(rules.WageOf(Server(1, 1)) == 7 && rules.WageOf(Server(2, 3)) == 21 && rules.WageOf(Server(5, 5)) == 35, "시급은 두 점수의 평균(반은 올림) 1점에 7브론즈다");
         expect(rules.FeeOf(Server(1, 1)) == 4 * Coins.Silver && rules.FeeOf(Server(5, 5)) == 20 * Coins.Silver, "계약금은 1점에 4실버다");
@@ -526,7 +527,12 @@ public static class ShopDayCheck
         ShopWorker first = shop.Staff.Applicants[0], second = shop.Staff.Applicants[1];
         shop.Staff.DrawApplicants(shop.Day, 1, rules);
         expect(shop.Staff.Applicants[0] == first && shop.Staff.Applicants[1] == second, "같은 날에는 지원자가 바뀌지 않는다");
-        expect(!shop.TryHire(first, 0, rules) && shop.Money == 100 * Coins.Silver, "좁은 가게에서는 고용할 수 없고 돈도 그대로다");
+        ShopWorker turtle = shop.Staff.Applicants.First(who => who.Job == ShopJob.Cook);
+        expect(!shop.TryHire(turtle, 0, rules) && shop.Money == 100 * Coins.Silver, "좁은 가게에서는 조리 직원을 고용할 수 없고 돈도 그대로다");
+        var small = new ShopProgress(100 * Coins.Silver);
+        small.Staff.DrawApplicants(small.Day, 0, rules);
+        ShopWorker[] rabbits = small.Staff.Applicants.Where(who => who.Job == ShopJob.Server).ToArray();
+        expect(small.TryHire(rabbits[0], 0, rules) && !small.TryHire(rabbits[1], 0, rules) && small.Staff.Joining.Single() == rabbits[0], "좁은 가게에서도 서빙 직원은 하나를 고용한다");
         expect(shop.TryHire(first, 1, rules) && shop.Money == 100 * Coins.Silver - rules.FeeOf(first) && shop.Staff.Workers.Count == 0 && shop.Staff.Joining.Single() == first && shop.Staff.Applicants.Count == 3 && !shop.Staff.Applicants.Contains(first), "고용하면 계약금을 바로 내고, 문을 열기 전이라도 일은 내일부터 한다");
         expect(!shop.TryHire(first, 2, rules) && !shop.TryHire(second, 1, rules) && shop.Staff.Count == 1, "같은 사람을 두 번, 자리보다 많이 고용할 수 없다");
         expect(shop.TryHire(second, 2, rules), "가장 큰 가게에서는 둘을 고용한다");

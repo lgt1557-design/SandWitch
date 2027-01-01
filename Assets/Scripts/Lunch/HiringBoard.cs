@@ -40,7 +40,7 @@ public class HiringBoard : MonoBehaviour, IEscWindow
             for (int row = 0; row < Rows.Length; row++)
             {
                 int column = 0;
-                IEnumerable<ShopWorker> people = ShowsWorkers ? staff.Seats(Rows[row], day.StaffSlots).Select(seat => seat.worker)
+                IEnumerable<ShopWorker> people = ShowsWorkers ? staff.Seats(Rows[row], day.StaffSlotsOf(Rows[row])).Select(seat => seat.worker)
                                                               : staff.Applicants.Where(worker => worker.Job == Rows[row]);
                 foreach (ShopWorker worker in people.Take(Columns))
                     cells[row * Columns + column++] = worker;
