@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 가게 카메라를 주인공이 있는 구역으로 옮긴다: 뒤쪽으로 가면 뒤쪽을, 앞으로 나오면 앞쪽을 비춘다. 기울기와 화각은 바꾸지 않는다. (Docs/가게_초안.md 8장)
+// 가게 카메라를 주인공이 있는 구역으로 옮긴다: 뒤쪽으로 가면 뒤쪽을, 앞으로 나오면 앞쪽을 비춘다. 기울기와 화각은 바꾸지 않는다. 강도단을 먹일 때만 상 앞으로 바로 건너간다. (Docs/가게_초안.md 8장)
 // 조리대에 서 있는 동안에는 뒤로 물러나 가게가 조금 작게 보인다. 가운데에 나온 조리대가 손님을 덜 가린다. (Docs/가게_초안.md 7장)
 // 보여 주기만 한다. 걷기와 키는 카메라를 기다리지 않는다.
 [DefaultExecutionOrder(-10)]   // 카메라에게 자리를 묻는 화면들(LateUpdate)보다 먼저 움직인다
@@ -44,14 +44,32 @@ public class AreaCamera : MonoBehaviour
     private Vector3 next;    // 새로 갈 자리와, 그 자리가 그대로인 시간(초)
     private float held;
     private Vector3 speed;
+    private Pose? stayAt;
+    private Quaternion shopTurn;   // 가게를 비출 때의 기울기
 
     private const float CloseEnough = 0.002f;   // 이만큼(m) 남으면 다 온 것으로 본다
 
     public bool HidesGuests => areas[here].hidesGuests;
-    public Vector3? StayAt { get; set; }   // 값이 있으면 주인공이 어디에 있든 이 자리에 머문다 (강도단 먹이기). null이면 구역을 따른다
+
+    // 값이 있으면 주인공이 어디에 있든 이 자리에서 이쪽을 본다 (강도단 먹이기). null이면 구역을 따른다. 오갈 때 화면이 검으므로 바로 옮긴다
+    public Pose? StayAt
+    {
+        get => stayAt;
+        set
+        {
+            stayAt = value;
+            transform.rotation = value?.rotation ?? shopTurn;
+            Settle();
+        }
+    }
+
     public Vector3 Destination => to;   // 다 옮겨 갔을 때의 자리
 
-    private void Awake() => trip.Moved += Snap;
+    private void Awake()
+    {
+        shopTurn = transform.rotation;
+        trip.Moved += Snap;
+    }
 
     private void Start() => Snap();
 
@@ -94,7 +112,7 @@ public class AreaCamera : MonoBehaviour
     }
 
     // 조리대가 나와 있는 때(CounterPanel)와 같다
-    private Vector3 Goal() => StayAt ?? (run.IsWorking && run.AtCounter ? counterAt : areas[here].cameraAt);
+    private Vector3 Goal() => stayAt?.position ?? (run.IsWorking && run.AtCounter ? counterAt : areas[here].cameraAt);
 
     private int Find()
     {

@@ -12,8 +12,10 @@ public class BanditRun : MonoBehaviour
     [SerializeField] private MakingController controller;
     [SerializeField] private TypingInput typingInput;
     [SerializeField] private AreaCamera areaCamera;
-    [Tooltip("먹이는 동안의 카메라 자리. 기울기와 화각은 가게와 같다. 가까이 가야 조리대 판의 양옆에 네 사람이 들어온다")]
-    [SerializeField] private Vector3 cameraAt = new Vector3(-14f, 9.39f, -25.14f);   // TODO(임시): 판 양옆에 두 자리씩 보이게 계산한 값
+    [Tooltip("먹이는 동안의 카메라. 숲 라운드처럼 바 뒤에서 상을 마주 본다. 화각은 가게와 같다")]
+    [SerializeField] private Vector3 cameraAt = new Vector3(-14f, 3.3f, -14.1f);     // TODO(임시)
+    [Tooltip("내려다보는 각도와 보는 쪽. 180이 문 쪽이다")]
+    [SerializeField] private Vector3 cameraTurn = new Vector3(23f, 180f, 0f);        // TODO(임시)
 
     private const Key LeftKey = Key.LeftBracket, RightKey = Key.RightBracket;   // 숲 4라운드의 두 키. 재료 키판에는 없다
 
@@ -60,7 +62,7 @@ public class BanditRun : MonoBehaviour
         controller.ClaimKey = PickSeat;
         run.FeastServed += Serve;
         typingInput.EnterPressed += OnEnter;
-        areaCamera.StayAt = cameraAt;
+        areaCamera.StayAt = new Pose(cameraAt, Quaternion.Euler(cameraTurn));
         StartRound();
     }
 

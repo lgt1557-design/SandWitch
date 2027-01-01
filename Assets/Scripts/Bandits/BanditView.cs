@@ -15,12 +15,13 @@ public class BanditView : MonoBehaviour
     [SerializeField] private UiArt art;
 
     [Header("게이지")]
-    [SerializeField] private Vector2 bossSize = new Vector2(230f, 52f);      // TODO(임시)
-    [SerializeField] private Vector2 minionSize = new Vector2(180f, 42f);    // TODO(임시)
-    [Tooltip("발에서 아래로 내리는 만큼(픽셀)")]
-    [SerializeField] private float below = 34f;                              // TODO(임시)
-    [Tooltip("발에서 화살표까지의 높이(m)")]
-    [SerializeField, Min(0f)] private float arrowHeight = 2.35f;             // TODO(임시)
+    [SerializeField] private Vector2 bossSize = new Vector2(290f, 52f);      // TODO(임시): 시안의 값
+    [SerializeField] private Vector2 minionSize = new Vector2(236f, 42f);    // TODO(임시): 시안의 값
+    [Tooltip("앉는 자리에서 잰 게이지의 자리(m). 앞의 상 위다")]
+    [SerializeField] private Vector3 gaugeFrom = new Vector3(0f, 0.75f, 0.75f);   // TODO(임시)
+    [Tooltip("앉는 자리에서 화살표까지의 높이(m). 대장은 모자까지 커서 더 높다")]
+    [SerializeField, Min(0f)] private float arrowHeight = 1.85f;             // TODO(임시)
+    [SerializeField, Min(0f)] private float bossArrowHeight = 2.1f;          // TODO(임시)
     [SerializeField] private Color edgeColor = new Color(0.11f, 0.075f, 0.055f);
     [SerializeField] private Color emptyColor = new Color(0.55f, 0.47f, 0.36f);
     [SerializeField] private Color bossColor = new Color(0.85f, 0.51f, 0.17f);
@@ -110,7 +111,7 @@ public class BanditView : MonoBehaviour
         float half = chosen.sizeDelta.x / 2f + 20f;
         left.rectTransform.anchoredPosition = new Vector2(-half, 4f);
         right.rectTransform.anchoredPosition = new Vector2(half, 4f);
-        arrow.rectTransform.position = OnScreen(crew.SeatAt(feast.Selected) + Vector3.up * arrowHeight);
+        arrow.rectTransform.position = OnScreen(crew.SeatAt(feast.Selected).position + Vector3.up * (feast.Selected == BanditFeast.Boss ? bossArrowHeight : arrowHeight));
         arrow.rectTransform.anchoredPosition += Vector2.up * (6f * Mathf.Sin(Time.time * 5f));
 
         int seconds = Mathf.CeilToInt(feast.TimeLeft);
@@ -121,8 +122,7 @@ public class BanditView : MonoBehaviour
 
     private void Draw(Gauge gauge, BanditFeast feast, int seat)
     {
-        gauge.Box.position = OnScreen(crew.SeatAt(seat));
-        gauge.Box.anchoredPosition += Vector2.down * below;
+        gauge.Box.position = OnScreen(crew.SeatAt(seat).TransformPoint(gaugeFrom));
         float fullness = feast.FullnessAt(seat);
         gauge.Fill.anchorMax = new Vector2(fullness, 1f);
         bool isBoss = seat == BanditFeast.Boss;

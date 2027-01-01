@@ -19,9 +19,15 @@ public static class BanditSetup
     private const string BossLook = "Boss";
     private static readonly string[] MinionLooks = Enumerable.Range(1, 8).Select(number => $"Thug{number}").ToArray();
     private const float BossHeight = 2.6f, MinionHeight = 2.6f;   // TODO(임시)
-    // 가운데(화면의 614~1306픽셀)는 조리대와 주문서가 덮으므로 양옆에 둘씩 앉는다. 첫째 줄 탁자의 바 쪽이다
-    private static readonly float[] SeatX = { -18.87f, -17.1f, -10.9f, -9.13f }, BackX = { -16.4f, -17.95f, -11.6f, -10f, -8.7f };
-    private const float SeatZ = -18.6f, BackZ = -17.5f, FloorY = 0.05f;
+    // 바 뒤에서 문 쪽을 마주 보므로 x가 큰 쪽이 화면의 왼쪽이다. 가운데는 조리대와 주문서가 덮으므로 양옆에 둘씩, 첫째 줄 탁자의 문 쪽 의자에 앉는다
+    private static readonly float[] SeatX = { -11.28f, -12.7f, -15.3f, -16.72f }, BackX = { -11.8f, -13.3f, -14f, -14.7f, -16.2f };
+    private const float SeatZ = -20.52f, BackZ = -22f, FloorY = 0.05f;
+    // 긴 상: 손님 탁자를 첫째 줄의 자리에 빈틈없이 이어 놓는다. 의자가 길어서 어디에나 앉을 수 있다
+    private const string TablePath = "Assets/_Project/Art/Env/Shop/Prop_GuestTable.fbx", TableName = "FeastTable";
+    private const int FrontTables = 3, TablePieces = 7;
+    // 먹이는 동안 그릴 높은 방(가게를 처음 만들 때의 벽)과, 그때 그리지 않을 낮은 벽. 모두 Shop 아래에 있다
+    private static readonly string[] TallRoom = new[] { "Floor_Hall", "Wall_Front", "Wall_Left", "Wall_Right", "Lamps" }.Select(each => "ShopBuilding/Env_Shop/" + each).ToArray(), LowRoom = { "Prop_ShopWalls", "ShopSizes", "ShopEntry" };
+    private const float TableWidth = 1.6f;
 
     [MenuItem("Sandwich/강도단을 씬에 넣기")]
     private static void AddToScene()
@@ -33,7 +39,8 @@ public static class BanditSetup
         var camera = Find<AreaCamera>();
         var controller = Find<MakingController>();
         var typing = Find<TypingInput>();
-        if (run == null || stage == null || screen == null || ticket == null || camera == null || controller == null || typing == null)
+        var guests = Find<GuestSeats>();
+        if (run == null || stage == null || screen == null || ticket == null || camera == null || controller == null || typing == null || guests == null)
         {
             Debug.LogError("[강도단] Lunch 씬을 먼저 열어 주세요. 이야기 장면(Sandwich > 이야기 장면을 씬에 넣기)이 있어야 합니다.");
             return;
@@ -71,6 +78,14 @@ public static class BanditSetup
             looks.ApplyModifiedProperties();
         }
         Link(crew, ("run", bandits));
+
+        var room = bandits.GetComponent<BanditRoom>();
+        if (room == null)
+            room = Undo.AddComponent<BanditRoom>(bandits.gameObject);
+        Transform[] guestTables = Enumerable.Range(0, FrontTables).SelectMany(table => guests.At(table).furniture).Select(each => each.transform).ToArray();
+        Link(room, ("run", bandits), ("table", Table(bandits.transform, guestTables)));
+        LinkAll(room, "shown", TallRoom.Select(each => guests.transform.parent.Find(each)).Where(each => each != null).Select(each => each.GetComponent<Renderer>()).ToArray());
+        LinkAll(room, "hidden", LowRoom.Select(each => guests.transform.parent.Find(each)).Where(each => each != null).Append(Find<PlayerMover>().transform).Concat(guestTables).ToArray());
         LinkAll(crew, "seats", SeatX.Select((x, i) => Spot(bandits.transform, $"Seat_{i}", new Vector3(x, FloorY, SeatZ))).ToArray());
         LinkAll(crew, "back", BackX.Select((x, i) => Spot(bandits.transform, $"Back_{i}", new Vector3(x, FloorY, BackZ))).ToArray());
 
@@ -120,7 +135,7 @@ public static class BanditSetup
         cast.FindPropertyRelative("moveRate").floatValue = 1.6f;   // 빈 칸에는 TaleCast의 처음 값이 들어오지 않는다
     }
 
-    // 이미 있는 자리는 옮기지 않는다. 얼굴이 보이게 카메라 쪽을 본다
+    // 이미 있는 자리는 옮기지 않는다. 얼굴이 보이게 바 쪽을 본다
     private static Transform Spot(Transform parent, string spotName, Vector3 at)
     {
         Transform spot = parent.Find(spotName);
@@ -129,11 +144,33 @@ public static class BanditSetup
         spot = new GameObject(spotName).transform;
         Undo.RegisterCreatedObjectUndo(spot.gameObject, UndoName);
         spot.SetParent(parent, false);
-        spot.SetPositionAndRotation(at, Quaternion.Euler(0f, 180f, 0f));
+        spot.position = at;
         return spot;
     }
 
-    private static void LinkAll(Object target, string field, Transform[] spots)
+    // 강도단이 앉는 긴 상. 손님 탁자의 재질을 그대로 쓴다. 게임에서는 BanditRoom이 켠다
+    private static GameObject Table(Transform parent, Transform[] guestTables)
+    {
+        Transform made = parent.Find(TableName);
+        if (made != null)
+            return made.gameObject;
+        made = new GameObject(TableName).transform;
+        Undo.RegisterCreatedObjectUndo(made.gameObject, UndoName);
+        made.SetParent(parent, false);
+        Renderer like = guestTables.First(each => each.name.StartsWith("GuestTable")).GetComponent<Renderer>();
+        var shape = AssetDatabase.LoadAssetAtPath<GameObject>(TablePath);
+        made.position = new Vector3((SeatX[0] + SeatX[SeatX.Length - 1]) / 2f, like.transform.position.y, like.transform.position.z);
+        for (int i = 0; i < TablePieces; i++)
+        {
+            var piece = (GameObject)PrefabUtility.InstantiatePrefab(shape, made);
+            piece.transform.localPosition = Vector3.right * ((i - (TablePieces - 1) / 2f) * TableWidth);
+            piece.GetComponentInChildren<Renderer>().sharedMaterials = like.sharedMaterials;
+        }
+        made.gameObject.SetActive(false);
+        return made.gameObject;
+    }
+
+    private static void LinkAll(Object target, string field, Component[] spots)
     {
         using var edit = new SerializedObject(target);
         SerializedProperty list = edit.FindProperty(field);
