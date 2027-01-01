@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b331ce33edae13e898adb6f82df4546, type: 3}
+  m_Name: TaleRules
+  m_EditorClassIdentifier: Assembly-CSharp::TaleRules
+  tales:
+  - id: prologue
+    time: 0
+    tradedDays: 0
+    reputation: 0
+    after: 
+    gift: 0
+  - id: rabbit
+    time: 1
+    tradedDays: 1
+    reputation: 0
+    after: prologue
+    gift: 1
+  firstStaff:
+    job: 0
+    nameNumber: 0
+    color: 0
+    speed: 2
+    skill: 2
+    good: 0
+    bad: 0
+    experience: 0
+    preps: 0
+  cast:
+  - who: morae
+    prefab: {fileID: 0}
+    height: 2.6
+    moveRate: 1.6
+    portrait: {fileID: 21300000, guid: 5d7a781d53f2112a610d24e16b5dc774, type: 3}
+    faces:
+    - mood: happy
+      portrait: {fileID: 21300000, guid: 4075522b06d228e5c46af9601700a557, type: 3}
+    - mood: angry
+      portrait: {fileID: 21300000, guid: 59da86088b73584478db8b995d2af0a7, type: 3}
+    - mood: sad
+      portrait: {fileID: 21300000, guid: c73ab86b8f2940f5ddc29c3e3ddfa661, type: 3}
+    - mood: surprised
+      portrait: {fileID: 21300000, guid: 138d941467350f69ace865712845c6f1, type: 3}
+  - who: toby
+    prefab: {fileID: 1138305973317884328, guid: 7183e597aef183e47a5ea314cf6cd8e6, type: 3}
+    height: 2.6
+    moveRate: 1.6
+    portrait: {fileID: 21300000, guid: e95695990f9f96a6cbcd1526b8ace93c, type: 3}
+    faces:
+    - mood: happy
+      portrait: {fileID: 21300000, guid: b3755244a192dcd3caa4fa3e8071b342, type: 3}
+    - mood: sad
+      portrait: {fileID: 21300000, guid: 7b4da83d4274d4f487adf242b1199da3, type: 3}
+    - mood: surprised
+      portrait: {fileID: 21300000, guid: 834e498e9fa07e074f1970608f050448, type: 3}
+  - who: hare
+    prefab: {fileID: 1101538498424786041, guid: 8f99cb05d5b883b4dbc504fcd52e1bf6, type: 3}
+    height: 2.6
+    moveRate: 1.6
+    portrait: {fileID: 0}
+    faces: []
+  sounds:
+  - name: growl
+    clip: {fileID: 8300000, guid: 8136910179309eb156249fb166d73e13, type: 3}
+    volume: 0.7
+    afterText: 1

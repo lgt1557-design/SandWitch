@@ -23,6 +23,7 @@ public class PatienceView : MonoBehaviour
 
     public const string FacePath = "Patience/Face";   // 종이에서 얼굴까지. 베낀 종이에서 찾을 때 쓴다
 
+    private GameObject line;   // 막대와 얼굴이 놓인 줄
     private Image fill;
     private Image face;
 
@@ -30,6 +31,7 @@ public class PatienceView : MonoBehaviour
     private void Start()
     {
         var row = (RectTransform)new GameObject("Patience", typeof(RectTransform)).transform;
+        line = row.gameObject;
         row.SetParent(ticket.Paper, false);
         row.gameObject.AddComponent<LayoutElement>().preferredHeight = faceSize;
 
@@ -55,6 +57,7 @@ public class PatienceView : MonoBehaviour
 
     private void LateUpdate()
     {
+        line.SetActive(!run.IsTreating);   // 이야기에서 만들어 줄 때는 기다리는 손님이 없다
         LunchGuest guest = run.Guests.Mine;
         if (guest == null)
             return;
