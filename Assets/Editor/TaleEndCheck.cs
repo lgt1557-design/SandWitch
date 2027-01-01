@@ -109,6 +109,8 @@ public static class TaleEndCheck
                     all.Add(line);
             }
         }
+        foreach (string sound in TaleLine.Sounds)
+            expect(rules.SoundOf(sound)?.clip != null, $"{sound}의 소리가 있다 (메뉴 Sandwich > 이야기 장면을 씬에 넣기)");
         int feast = all.FindIndex(line => line.Feasts), glow = all.FindIndex(line => line.Glows), fire = all.FindIndex(line => line.Burns), ash = all.FindIndex(line => line.IsAsh);
         expect(feast == TaleLine.Of(First).Count - 1, "강도단 장면의 마지막 줄 뒤에 먹인다");
         expect(feast < glow && glow <= fire && fire < ash, "먹이기, 눈빛, 화염, 재의 차례다");

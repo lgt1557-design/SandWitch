@@ -13,6 +13,7 @@ public static class BanditSetup
     private const string RulesPath = "Assets/_Project/Data/Lunch/BanditRules.asset";
     private const string Looks = "Assets/_Project/Art/Characters/Bandit/Bandit_";
     private const string Bugs = "Assets/_Project/Art/UI/Bugs/UI_";
+    private const string Bites = "Assets/_Project/Audio/Skins/Forest/Forest_Bite_";   // 숲에서 마녀가 베어 무는 소리를 다시 쓴다
     private const string UndoName = "강도단";
     private const string BeginMenu = "Sandwich/강도단: 바로 먹이기 (시험)", WinMenu = "Sandwich/강도단: 이번 판 이기기 (시험)", LoseMenu = "Sandwich/강도단: 이번 판 지기 (시험)", CheckMenu = "Sandwich/강도단 검사";
 
@@ -78,6 +79,12 @@ public static class BanditSetup
             looks.ApplyModifiedProperties();
         }
         Link(crew, ("run", bandits));
+
+        var sounds = bandits.GetComponent<BanditSounds>();
+        if (sounds == null)
+            sounds = Undo.AddComponent<BanditSounds>(bandits.gameObject);
+        Link(sounds, ("run", bandits));
+        LinkAll(sounds, "bites", Enumerable.Range(1, 3).Select(number => AssetDatabase.LoadAssetAtPath<AudioClip>($"{Bites}{number}.wav")).ToArray());
 
         var room = bandits.GetComponent<BanditRoom>();
         if (room == null)
@@ -170,7 +177,7 @@ public static class BanditSetup
         return made.gameObject;
     }
 
-    private static void LinkAll(Object target, string field, Component[] spots)
+    private static void LinkAll(Object target, string field, Object[] spots)
     {
         using var edit = new SerializedObject(target);
         SerializedProperty list = edit.FindProperty(field);

@@ -22300,6 +22300,7 @@ GameObject:
   - component: {fileID: 923718798}
   - component: {fileID: 923718797}
   - component: {fileID: 923718799}
+  - component: {fileID: 923718800}
   m_Layer: 0
   m_Name: Bandits
   m_TagString: Untagged
@@ -22485,6 +22486,28 @@ MonoBehaviour:
   - {fileID: 1663333095}
   - {fileID: 735221594}
   - {fileID: 753801766}
+--- !u!114 &923718800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 923718795}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd3d2968c32c7b5468f2237ec22b981c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BanditSounds
+  run: {fileID: 923718798}
+  bites:
+  - {fileID: 8300000, guid: c0fc2f60b6508484e827109758917d2e, type: 3}
+  - {fileID: 8300000, guid: 12d9c065c5802bf49a1e72be8ce5cd58, type: 3}
+  - {fileID: 8300000, guid: ee57f564b742a0b4eb644beaed47d863, type: 3}
+  volume: 0.8
+  bitesEach: 2
+  biteSeconds: 0.32
+  bossPitch: 0.8
+  pitchRange: 0.06
 --- !u!1001 &925227491
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -12478,6 +12478,7 @@ MonoBehaviour:
   - 1
   - 0.8
   guestShock: {fileID: 8300000, guid: e0cb272692017ac45a991da4909318ac, type: 3}
+  lordLand: {fileID: 8300000, guid: 74e311283779e2f41a9f701bb9799326, type: 3}
   hareDash: {fileID: 8300000, guid: 4891f5737a757ee4d817f42b3f6342b7, type: 3}
   turtleDash: {fileID: 8300000, guid: 2fdee5a9fa5da9146b92946594508d4d, type: 3}
   score: {fileID: 8300000, guid: 79281cf26874817498bdeaa19e8973fe, type: 3}

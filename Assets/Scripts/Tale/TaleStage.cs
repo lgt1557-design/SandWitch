@@ -196,6 +196,11 @@ public class TaleStage : MonoBehaviour
             Enter(who)?.Arrive();
         if (!skipping)
             yield return Fade(line.IsDark ? 1f : 0f);
+        List<TaleSound> sounds = line.Heard.Select(day.Tales.SoundOf).Where(sound => sound != null && sound.clip != null).ToList();   // 아직 나지 않은 것
+        TaleSound knock = sounds.Find(sound => sound.name == TaleLine.KnockTag);
+        if (knock != null && !skipping)   // 문이 쾅 열리고 들어온다
+            voice.PlayOneShot(knock.clip, knock.volume);
+        sounds.Remove(knock);
         bool isFirst = true;
         foreach (string who in line.Enters)
         {
@@ -221,7 +226,6 @@ public class TaleStage : MonoBehaviour
             flameGoal = flamesWhileReading;
         if (line.Crashes && shake != null && !skipping)
             shake.Hit();
-        TaleSound sound = line.Sound == null ? null : day.Tales.SoundOf(line.Sound);
         if (!skipping)
         {
             Line = line;
@@ -237,11 +241,10 @@ public class TaleStage : MonoBehaviour
                     break;
                 letters = line.Text.Length;
             }
-            if (sound != null && (!sound.afterText || LineShown))
+            foreach (TaleSound sound in sounds.Where(each => !each.afterText || LineShown).ToList())
             {
-                if (sound.clip != null)
-                    voice.PlayOneShot(sound.clip, sound.volume);
-                sound = null;
+                voice.PlayOneShot(sound.clip, sound.volume);
+                sounds.Remove(sound);
             }
             HearSkip();
             yield return null;
@@ -308,6 +311,7 @@ public class TaleStage : MonoBehaviour
             yield return null;
         }
         yield return Fade(1f);
+        voice.Stop();   // 다 타고 나면 아무 소리도 나지 않는다
         Flames = flameGoal = 0f;
         Clear();
     }

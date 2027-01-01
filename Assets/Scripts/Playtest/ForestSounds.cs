@@ -10,6 +10,7 @@ using UnityEngine;
 //  - 벌레를 내쫓으면 "후", 이어서 그 벌레가 날아가는 소리. 무시해서 저절로 날아갈 때는 날아가는 소리만
 //  - 먹히는 장면: 토끼의 놀람, 빵이 닫힐 때, 소스를 뿌릴 때, 꿀꺽 (EatenScene이 알려 준다)
 //  - 3라운드 뒤의 대화: 토끼와 거북이가 일어설 때, 충격받아 떨 때 (TalkGuests가 알려 준다)
+//  - 별장과 축제의 대화: 뛰어오른 영주가 쿵 떨어질 때
 //  - 4라운드: 돌진을 시작할 때, 바퀴 수가 오를 때, 마녀와 동물이 깨기 전에 초를 셀 때, 다 자고 방울이 터질 때
 //  - 제한 시간이 얼마 안 남으면 1초에 한 번 똑딱, 라운드를 깨는 순간 (4라운드는 거북이가 이긴 순간)
 public class ForestSounds : MonoBehaviour
@@ -76,6 +77,10 @@ public class ForestSounds : MonoBehaviour
     [SerializeField] private float[] guestPitches = { 1f, 0.8f };
     [SerializeField] private AudioClip guestShock;
 
+    [Header("별장과 축제의 대화")]
+    [Tooltip("영주가 쿵 떨어질 때 (대사의 꼬리표 quake)")]
+    [SerializeField] private AudioClip lordLand;
+
     [Header("4라운드 경주")]
     [SerializeField] private AudioClip hareDash;
     [SerializeField] private AudioClip turtleDash;
@@ -122,6 +127,7 @@ public class ForestSounds : MonoBehaviour
     private int nextSource;
     private int nextBite;
     private WitchHunger heardWitch;   // 라운드마다 새로 생긴다: 바뀌면 새 라운드
+    private bool lordDown;            // 영주가 떨어진 소리를 이미 냈다
     private FairDuel heardDuel;       // 축제: 판마다 새로 생긴다
     private float witchSleepLeft;     // 앞 프레임에 마녀가 깰 때까지 남았던 시간
     private int clockSecond;          // 마지막으로 똑딱인 초
@@ -190,6 +196,7 @@ public class ForestSounds : MonoBehaviour
             Forget(turtle);
         }
         HearDuel();
+        HearLord();
         if (CounterSkins.Active != null)
             CounterSkins.Active.Place = place.CounterIsForest ? forestSkin : null;
         if (run.Witch == null || run.State != PlaytestState.Playing || run.IsPaused)
@@ -307,6 +314,15 @@ public class ForestSounds : MonoBehaviour
         }
         if (duel.Result == FairResult.None && run.State == PlaytestState.Playing && !run.IsPaused && run.Guide == PlaytestGuide.None)
             HearClock(duel.TimeLeft);
+    }
+
+    // 영주가 바닥에 닿는 순간. 축제에서는 말을 시작하자마자다
+    private void HearLord()
+    {
+        bool down = run.Talk != null && run.Talk.Now.Quake && run.Talk.SinceLanding >= 0f;
+        if (down && !lordDown)
+            Play(lordLand);
+        lordDown = down;
     }
 
     private void HearClock(float timeLeft)

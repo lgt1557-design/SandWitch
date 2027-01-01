@@ -123,6 +123,14 @@ public static class TaleSetup
             for (int i = 0; i < cast.arraySize; i++)
                 LinkPortraits(cast.GetArrayElementAtIndex(i));
             SerializedProperty sounds = edit.FindProperty("sounds");
+            foreach (string missing in TaleLine.Sounds.Where(each => rules.SoundOf(each) == null))
+            {
+                SerializedProperty row = sounds.GetArrayElementAtIndex(sounds.arraySize++);
+                row.FindPropertyRelative("name").stringValue = missing;
+                row.FindPropertyRelative("clip").objectReferenceValue = null;
+                row.FindPropertyRelative("volume").floatValue = 0.7f;   // TODO(임시): 빈 칸에는 TaleSound의 처음 값이 들어오지 않는다
+                row.FindPropertyRelative("afterText").boolValue = false;
+            }
             for (int i = 0; i < sounds.arraySize; i++)
             {
                 SerializedProperty sound = sounds.GetArrayElementAtIndex(i);

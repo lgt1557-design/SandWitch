@@ -145,3 +145,19 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 8136910179309eb156249fb166d73e13, type: 3}
     volume: 0.7
     afterText: 1
+  - name: knock
+    clip: {fileID: 8300000, guid: b1347de6852d63140bba468a7d973946, type: 3}
+    volume: 0.7
+    afterText: 0
+  - name: crash
+    clip: {fileID: 8300000, guid: 115e9fdc12e3e0043b1a916be4ea0714, type: 3}
+    volume: 0.7
+    afterText: 0
+  - name: glow
+    clip: {fileID: 8300000, guid: 50225eb0eb6531744a3cde0d5145432e, type: 3}
+    volume: 0.7
+    afterText: 0
+  - name: fire
+    clip: {fileID: 8300000, guid: 0de715ed9236fe646a1c1c4f6ebf252c, type: 3}
+    volume: 0.7
+    afterText: 0

@@ -88,7 +88,7 @@ public class TaleFace
 [Serializable]
 public class TaleSound
 {
-    [Tooltip("대사의 꼬리표와 같은 이름 (growl, knock, crash)")]
+    [Tooltip("대사의 꼬리표와 같은 이름 (growl, knock, crash, glow, fire)")]
     public string name = "";
     [Tooltip("비어 있으면 소리 없이 지나간다")]
     public AudioClip clip;

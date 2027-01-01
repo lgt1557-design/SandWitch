@@ -14,6 +14,7 @@ public static class LordSetup
     private const string UndoName = "구스토와 경비대장";
     private const string LordArt = "Assets/_Project/Art/Characters/Gusto/";
     private const string BubbleArt = "Assets/_Project/Art/Characters/Witch/Materials/M_Witch_";
+    private const string LandSound = "Assets/_Project/Audio/Tale/Tale_Land.wav";
     private const float SameBone = 0.001f;   // 뼈의 자리가 이보다 다르면 몸이 뒤틀린다
 
     private const string GuardPath = "Assets/_Project/Art/Characters/Guard/Guard_Captain.prefab";
@@ -49,6 +50,8 @@ public static class LordSetup
         }
         T Asset<T>(string path) where T : Object => Need(AssetDatabase.LoadAssetAtPath<T>(path), path);
 
+        var sounds = Need(Object.FindFirstObjectByType<ForestSounds>(FindObjectsInactive.Include), "ForestSounds");
+        var land = Asset<AudioClip>(LandSound);
         var guardBody = Asset<GameObject>(GuardPath);
         var lordModel = Asset<GameObject>(LordModel);
         var lordSkin = Asset<Material>(LordArt + "Materials/M_Gusto_Body.mat");
@@ -77,6 +80,7 @@ public static class LordSetup
             Debug.LogError("[구스토와 경비대장] 찾지 못한 것이 있어 아무것도 바꾸지 않았습니다:\n- " + string.Join("\n- ", missing));
             return;
         }
+        Link(sounds, ("lordLand", land));
 
         LearnJump(moves, jump);
         LordBody lord = SeatLord(witch.transform);
@@ -126,7 +130,7 @@ public static class LordSetup
     // 영주 옆에 세운다. 마녀 모델 밖에 두어야 영주가 뛰어오를 때 함께 뜨지 않는다
     private static Animator StandGuard(Transform witch, GameObject body)
     {
-        Transform found = witch.parent != null ? witch.parent.Find("Guard") : null;
+        Transform found = witch.parent != null ? witch.parent.Find("Guard") : witch.gameObject.scene.GetRootGameObjects().FirstOrDefault(root => root.name == "Guard")?.transform;
         if (found != null)
             return found.GetComponentInChildren<Animator>(true);
         var made = (GameObject)PrefabUtility.InstantiatePrefab(body, witch.parent);
