@@ -68,12 +68,15 @@ def make_guard(kind, chief=False, i=0, mood='보통', bare=False):
             T = Matrix.Translation((.000, -.026, .872)) @ Matrix.Rotation(math.radians(-3), 4, 'X') @ Matrix.Rotation(math.radians((-5, 6)[i]), 4, 'Y'); helm(s, T, [(.122, -.046), (.128, -.040), (.129, .000), (.122, .044), (.098, .082), (.054, .106), (.006, .112)], IRON); helm(s, T, [(.129, -.050), (.135, -.046), (.135, -.026), (.129, -.022)], BLUE, 1.5); n0 = len(s.parts)
             s.ball(tuple(T @ Vector((0, 0, .113))), (.016, .016, .016), GOLD_, 'Head', 1.5); tagged(s, n0)
     if chief: moustache(s, hair, 1.2)
-    s.parts = [p for p in s.parts if p.get('tag') != ('투구' if bare else '머리')]; return s
+    if bare is not None: s.parts = [p for p in s.parts if p.get('tag') != ('투구' if bare else '머리')]      # None이면 둘 다 남긴다 (게임용)
+    return s
 def spear(tag, scale, at, turn, wide, chief, low=False):      # 창: 쥔 손 자리에 세운다
-    hx_, hy, hz = hands()[1]; s = Lord(); x, y = hx_-.014, hy-.030; top = 1.16 if chief else 1.10
+    hx_, hy, hz = hands()[1]; return place_lord(spear_shape(hx_-.014, hy-.030, chief), tag+'창', scale, at, turn, wide)
+def spear_shape(x, y, chief):
+    s = Lord(); top = 1.16 if chief else 1.10
     s.sweep([(x, y, -.035), (x, y, .5), (x, y, top)], [(.0085, .0085)]*3, ('8A5E38', '5E3E25'), 'Hips', 1.5, side=(1, 0, 0), n=10); s.sweep([(x, y, top-.01), (x, y, top+.035), (x, y, top+.125)], [(.010, .007), (.030, .009), (.001, .001)], IRON, 'Hips', 1.6, side=(1, 0, 0), n=10); s.ball((x, y, top-.012), (.015, .015, .012), (GOLD, GOLDS), 'Hips', 1.4)
     if chief: s.sweep([(x+.004, y-.004, top-.03), (x+.060, y-.006, top-.045), (x+.125, y-.004, top-.040)], [(.006, .003), (.032, .003), (.004, .002)], RED, 'Hips', 1.5, side=(0, 0, 1), n=10)
-    return place_lord(s, tag+'창', scale, at, turn, wide)
+    return s
 SZ = lambda chief: (1.72, 1.06) if chief else (1.55, 1.0)
 def guard(kind, tag, x, y=0, chief=False, i=0, mood='보통', turn=12, bare=False, arm=True):
     k, w = SZ(chief); stand(26); g = make_guard(kind, chief, i, mood, bare); at = (x, y, (.096-RIG[MX+'LeftFoot'][0][2])*k); t = math.radians(turn); return place_lord(g, tag, k, at, t, w)+(spear(tag, k, at, t, w, chief) if arm else [])
