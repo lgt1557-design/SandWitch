@@ -21859,7 +21859,7 @@ MonoBehaviour:
   witchSpot: {fileID: 1825104978}
   sandwich: {fileID: 4608476239063523819, guid: 9ec3e456ac7316c479c43545d6df1aa2, type: 3}
   bandits: {fileID: 923718798}
-  ashShop: {fileID: 0}
+  ashShop: {fileID: 4338439515799140595, guid: 6b0bfe066cba54648e818eb3c3f3763b, type: 3}
   shop: {fileID: 293150800}
   staysInAsh:
   - {fileID: 1891894410}

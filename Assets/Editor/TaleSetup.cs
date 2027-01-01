@@ -11,6 +11,7 @@ public static class TaleSetup
 {
     public const string RulesPath = "Assets/_Project/Data/Lunch/TaleRules.asset";
     private const string VillaPath = "Assets/_Project/Data/Lunch/VillaRules.asset";
+    private const string AshPath = "Assets/_Project/Art/Env/AshShop/AshShop.prefab";   // 재만 남은 가게
     private const string UndoName = "이야기 장면";
     private const string People = "Assets/_Project/Art/Characters/";
     private const string Portraits = "Assets/_Project/Art/UI/Portraits/Tale/";   // UI_Tale_이름_표정.png. 표정은 Normal, Happy, Angry, Sad, Surprised
@@ -65,7 +66,9 @@ public static class TaleSetup
         }
         Link(stage, ("run", run), ("day", day), ("pause", Find<ShopPause>()), ("player", Find<PlayerMover>()), ("bed", Find<ShopBed>()), ("trip", Find<VillageTrip>()),
              ("seats", Find<GuestSeats>()), ("witchSpot", counter.transform), ("sandwich", Read(sandwiches, "prefab")), ("shadowShape", Read(shadows, "shape")));
-        // 재만 남은 가게의 모형(ashShop)은 사람이 고른 뒤 Inspector에서 꽂는다
+        var ash = AssetDatabase.LoadAssetAtPath<GameObject>(AshPath);
+        if (ash != null)
+            Link(stage, ("ashShop", ash));
         var shake = camera.GetComponent<TaleShake>();
         if (shake == null)
             shake = Undo.AddComponent<TaleShake>(camera.gameObject);

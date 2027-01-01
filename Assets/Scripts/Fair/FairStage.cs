@@ -35,6 +35,7 @@ public class FairStage : MonoBehaviour
     [SerializeField] private Transform sandwichSpot;
 
     private const string WorkGesture = "make";   // 만드는 동작의 꼬리표. 모형에 Make라는 동작이 있으면 겨루는 동안 되풀이한다
+    private const string LaughGesture = "laugh"; // 다른 성의 영주가 기쁜 얼굴로 말할 때의 동작. 모형에 Laugh가 있을 때만
     private const float AppearSeconds = 0.25f;
 
     private TaleActor chefActor, rivalActor;
@@ -96,6 +97,7 @@ public class FairStage : MonoBehaviour
     public void Talk(WitchTalk.Line line)
     {
         TaleActor speaker = line.Voice == TalkVoice.Chef ? chefActor : line.Voice == TalkVoice.Rival ? rivalActor : null;
+        rivalActor?.Do(line.Voice == TalkVoice.Rival && line.Mood == "happy" ? LaughGesture : null);
         speaker?.Show(line.Mood switch
         {
             "happy" => GuestFigure.Mood.Happy,

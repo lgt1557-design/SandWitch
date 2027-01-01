@@ -73,6 +73,9 @@ public class WitchTalkView : MonoBehaviour
     [Tooltip("경비대장이 말할 때의 카메라 (경비대장에서, 앞 +z, 위 +y, m)")]
     [SerializeField] private Vector3 guardFrom = new Vector3(0f, 2.1f, 4f);       // TODO(임시)
     [SerializeField] private float guardLookHeight = 2f;                         // TODO(임시)
+    [Tooltip("축제의 포르테와 스타카토가 말할 때의 카메라. 경비대장보다 작아서 낮고 가깝다: 얼굴이 대화창 위로 나온다")]
+    [SerializeField] private Vector3 fairFrom = new Vector3(0f, 1.3f, 2.9f);     // TODO(임시)
+    [SerializeField] private float fairLookHeight = 1.2f;                        // TODO(임시)
     [SerializeField, Min(0.01f)] private float turnSeconds = 0.35f;              // TODO(임시)
     [Tooltip("떨어진 뒤 화면이 흔들리는 시간(초)과 크기(m)")]
     [SerializeField, Min(0.01f)] private float shakeSeconds = 0.6f;              // TODO(임시)
@@ -384,9 +387,9 @@ public class WitchTalkView : MonoBehaviour
             return;
         sideTurn = Mathf.MoveTowards(sideTurn, 1f, Time.deltaTime / turnSeconds);
         float swapped = Mathf.SmoothStep(0f, 1f, sideTurn), turned = Mathf.SmoothStep(0f, 1f, guardShare);
-        Vector3 from = side.position + side.rotation * guardFrom;
+        Vector3 from = side.position + side.rotation * (run.InFair ? fairFrom : guardFrom);
         sideAt = Vector3.Lerp(sideAtBefore, from, swapped);
-        sideLook = Quaternion.Slerp(sideLookBefore, Quaternion.LookRotation(side.position + Vector3.up * guardLookHeight - from), swapped);
+        sideLook = Quaternion.Slerp(sideLookBefore, Quaternion.LookRotation(side.position + Vector3.up * (run.InFair ? fairLookHeight : guardLookHeight) - from), swapped);
         at = Vector3.Lerp(at, sideAt, turned);
         look = Quaternion.Slerp(look, sideLook, turned);
     }

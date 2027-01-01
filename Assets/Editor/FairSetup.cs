@@ -12,7 +12,8 @@ using Object = UnityEngine.Object;
 public static class FairSetup
 {
     private const string RulesPath = "Assets/_Project/Data/Lunch/FairRules.asset", LunchPath = "Assets/_Project/Data/Lunch/LunchRules.asset";
-    private const string MarketPath = "Assets/_Project/Art/Env/Market/Market.prefab", CounterPath = "Assets/_Project/Art/Env/Market/Prop_RivalCounter.fbx";   // 아직 없으면 칸을 비워 둔다
+    private const string MarketPath = "Assets/_Project/Art/Env/Market/Market.prefab", CounterPath = "Assets/_Project/Art/Env/Market/Prop_RivalCounter.fbx",
+        ChefPath = "Assets/_Project/Art/Characters/Fair/Fair_Staccato.prefab", RivalPath = "Assets/_Project/Art/Characters/Fair/Fair_Forte.prefab";   // 아직 없으면 칸을 비워 둔다
     private const string UndoName = "축제 대결";
     private const string AddMenu = "Sandwich/축제를 씬에 넣기", BeginMenu = "Sandwich/축제: 바로 시작 (시험)", WinMenu = "Sandwich/축제: 이번 판 이기기 (시험)", LoseMenu = "Sandwich/축제: 이번 판 지기 (시험)", CheckMenu = "Sandwich/축제 검사";
     private const string FairScene = "PlaytestMaking";
@@ -20,8 +21,8 @@ public static class FairSetup
     private const int NoSlot = -1;             // 시험으로 떠난 쪽지의 세이브 칸: 어느 칸도 아니라서, 이기고 가게로 돌아가도 저장을 바꾸지 않는다
 
     // 무대의 원점은 숲 카메라 바로 아래의 땅이다 (시장의 모형도 그렇게 만들었다: Docs/Art/모델/만들기/이야기/market.py). 카메라는 -z를 보고, 화면 오른쪽이 -x다.
-    // 나머지는 거기서 잰 자리. 영주 구스토는 마녀의 자리에 그대로 앉는다. TODO(임시): 모형이 오면 맞춘다
-    private static readonly Vector3 StageAt = new Vector3(-19.9f, 0f, -12.75f), ChefAt = new Vector3(0f, 0f, -5.55f), CounterAt = new Vector3(0f, 0f, -4.9f), SandwichAt = new Vector3(0f, 0.96f, -4.75f), RivalAt = new Vector3(-2.1f, 0f, -4.85f);
+    // 나머지는 거기서 잰 자리. 영주 구스토는 마녀의 자리에 그대로 앉는다. 모형에 맞춘 값이다 (축제아트_넘겨주기.md)
+    private static readonly Vector3 StageAt = new Vector3(-19.9f, 0f, -12.75f), ChefAt = new Vector3(0f, 0f, -5.55f), CounterAt = new Vector3(0f, 0f, -5.1133f), SandwichAt = new Vector3(0f, 0.9633f, -4.9677f), RivalAt = new Vector3(-2.35f, 0f, -7.6f);
 
     // 시장이 있으면 숨길 것. 시장의 모형에는 땅과 하늘도 있다
     private static readonly string[] HiddenByMarket = { "Forest", "ForestSky" };
@@ -70,6 +71,8 @@ public static class FairSetup
              ("rivalSpot", Spot(stage.transform, "RivalSpot", RivalAt)), ("counterSpot", Spot(stage.transform, "CounterSpot", CounterAt)), ("sandwichSpot", Spot(stage.transform, "SandwichSpot", SandwichAt)));
         Fill(stage, "market", MarketPath);
         Fill(stage, "counter", CounterPath);
+        Fill(stage, "chef.prefab", ChefPath);
+        Fill(stage, "rival.prefab", RivalPath);
         Link(talk, ("fair", stage));
 
         var view = Find<FairView>();
