@@ -116,7 +116,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GuestFigure
   moves: {fileID: 3747591942105532666}
   body: {fileID: 530325449714855781}
-  clothes: []
+  clothes:
+  - {fileID: 2100000, guid: efdbb29828d2c4347be833b8c2b36771, type: 2}
+  - {fileID: 2100000, guid: 3d6cd8a7d1caecc4b864c2b10079f77d, type: 2}
+  - {fileID: 2100000, guid: a11e25d7f7a54ae4fbb2701351a9b4f2, type: 2}
   normal: {fileID: 2800000, guid: 8be4be99fe6f1784bac26bab1032a87c, type: 3}
   happy: {fileID: 2800000, guid: b32c08398aadddf45a0cc4e67344205a, type: 3}
   angry: {fileID: 2800000, guid: dff3f59b292b93144830926086213a97, type: 3}
