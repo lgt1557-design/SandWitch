@@ -30,6 +30,11 @@ if WHAT == 'bg':
     T = next(iter(fbxpart('Env/Shop/Prop_GuestTable.fbx', 'Env/Shop/T_Shop_GuestTable_Color.png', lambda n: True).values()))
     for x, y, t in ((-3.9, 9.0, 4), (3.9, 9.1, -5)): B.append(put(T, x, y, 0, 1.0, t, flip=0))
     snap('bg', B, False)
+elif WHAT == '8':      # 정한 안: 부하 여덟. 상에 앉은 모습과 뒤에 선 모습을 가운데서 찍고, HTML이 자리로 옮긴다. 셋째 인자 = 부하 번호들
+    I = [int(c) for c in sys.argv[-1]]; act('Idle', 1); hz = np.mean([h[2] for h in hands()]); z = 1.06-hz*1.85+.03; M = {(i, m): make_thug(i, m) for i in I for m in ('욕심', '웃음')}
+    for (i, m), t in M.items(): snap(f'sit{i}_{m}', place_lord(t, f'a{i}{m}', 1.85, (0, 6.1, z), 0))
+    stand(24); print('RESULT 머리', project((0, 6.1, z+1.1*1.85)), project((0, 6.1, z+.72*1.85)), project((0, 7.4, 1.1*1.55+.1)), project((0, 7.4, .72*1.55+.1)))
+    for (i, m), t in M.items(): snap(f'std{i}_{m}', place_lord(t, f'b{i}{m}', 1.55, (0, 7.4, .10), 0))
 else:      # 자리마다 강도, 상. (이름, 크기, x, y, 보는 쪽)
     act('Idle', 1); hz = np.mean([h[2] for h in hands()]); hy = np.mean([h[1] for h in hands()])
     L = {'1': [('boss', 2.15, -2.62, 5.9, 12), ('0', 1.85, -1.20, 6.1, 5), ('1', 1.85, 1.20, 6.1, -5), ('2', 1.85, 2.62, 6.0, -12)], '2': [('boss', 2.75, -1.97, 4.5, 0), ('0', 1.55, 1.36, 6.3, -8), ('1', 1.55, 2.36, 6.5, -12), ('2', 1.55, 3.34, 6.3, -18)], '3': [('boss', 1.95, -1.95, 6.9, 8), ('0', 1.55, -.85, 7.3, 4), ('1', 1.55, .55, 7.3, -2), ('2', 1.55, 1.70, 7.2, -6)]}[WHAT]; top = {'1': 1.06, '2': .92, '3': .98}[WHAT]
