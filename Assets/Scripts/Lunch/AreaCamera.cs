@@ -48,6 +48,7 @@ public class AreaCamera : MonoBehaviour
     private const float CloseEnough = 0.002f;   // 이만큼(m) 남으면 다 온 것으로 본다
 
     public bool HidesGuests => areas[here].hidesGuests;
+    public Vector3? StayAt { get; set; }   // 값이 있으면 주인공이 어디에 있든 이 자리에 머문다 (강도단 먹이기). null이면 구역을 따른다
     public Vector3 Destination => to;   // 다 옮겨 갔을 때의 자리
 
     private void Awake() => trip.Moved += Snap;
@@ -93,7 +94,7 @@ public class AreaCamera : MonoBehaviour
     }
 
     // 조리대가 나와 있는 때(CounterPanel)와 같다
-    private Vector3 Goal() => run.IsWorking && run.AtCounter ? counterAt : areas[here].cameraAt;
+    private Vector3 Goal() => StayAt ?? (run.IsWorking && run.AtCounter ? counterAt : areas[here].cameraAt);
 
     private int Find()
     {

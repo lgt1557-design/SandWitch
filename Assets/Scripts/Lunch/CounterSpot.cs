@@ -20,7 +20,7 @@ public class CounterSpot : MonoBehaviour
 
     private void Update()
     {
-        player.enabled = run.IsWorking && !run.HandsBusy;   // 정산에서, 그리고 재료를 써는 동안에는 걷지 않는다
+        player.enabled = run.IsWorking && !run.HandsBusy && !run.IsFeasting;   // 정산에서, 그리고 재료를 썰거나 강도단을 먹이는 동안에는 걷지 않는다
         if (!run.IsWorking)
             return;
 

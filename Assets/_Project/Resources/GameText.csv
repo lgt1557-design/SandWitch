@@ -818,3 +818,9 @@ story.villa_win2.10.morae.happy,모래예요. 샌드위치 가게를 해요.,I'm
 story.villa_win2.11.lord.happy,"그 병은 그대와 아무 상관 없소. 걱정 말고 돌아가시오, 모래!","The sickness was never your doing. Go home and worry no more, Morae!"
 story.villa_win2.12.think.happy,(이름으로 불렸어. 모자 속이 간지러워.),(They used my name. Even my hat feels ticklish.)
 story.villa_lose.01.lord.sad,"아아, 배가 도로 꺼졌소. 한 번 더 부탁하오!","Ah, I am hungry all over again. Once more, please!"
+feast.result.won,<color=#3f7a1c>강도단이 모두 배불러요!</color>,<color=#3f7a1c>The whole gang is full!</color>
+feast.result.starved,<color=#b03a2e>대장이 너무 배고파요...</color>,<color=#b03a2e>The boss is starving...</color>
+feast.result.time,<color=#b03a2e>시간 끝! 강도단이 아직 배고파요...</color>,<color=#b03a2e>Time's up! The gang is still hungry...</color>
+feast.left,배고픈 부하 {0}명 남음,{0} hungry left
+feast.only_boss,대장만 남았어요,Only the boss was left
+feast.time_left,{0}초 남기고 성공,{0} seconds to spare

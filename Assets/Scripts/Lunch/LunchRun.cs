@@ -34,6 +34,9 @@ public class LunchRun : MonoBehaviour
     private bool taleInEvening;   // 이야기 장면이 저녁에 시작했다
     private LunchGuest friend;    // 이야기에서 그냥 만들어 주는 사람의 주문. 손님 줄에는 없다
     private bool friendFed;
+    private LunchOrders feastOrders;   // 강도단의 주문을 내는 것과, 그 주문에만 쓰는 재료
+    private LunchStock feastStock;
+    private const int FeastSlices = 999;   // 가게의 재료가 떨어져 이야기가 막히지 않게 늘 넉넉하다
 
     public bool AtCounter { get; private set; }   // 조리대 앞에 서 있나. 떨어져 있어도 손님은 오고 인내심은 닳는다
     public LunchRules Rules => rules;
@@ -45,6 +48,7 @@ public class LunchRun : MonoBehaviour
     public bool IsWorking => IsPreparing || IsOpen || IsEvening || IsTreating;   // 걸어 다닐 수 있는 동안. 정산이 아니다
     public bool InTale { get; private set; }          // 이야기 장면이 나오는 중이다. 만들어 주는 동안에도 참이다
     public bool IsTreating { get; private set; }      // 이야기에서 손님 하나에게 그냥 만들어 주는 중. 시계가 멈춰 있고 인내심과 돈이 없다
+    public bool IsFeasting { get; private set; }      // 강도단을 먹이는 중 (BanditRun). 그냥 만들어 주는 것과 같고(IsTreating도 참이다), 주문이 끝없이 이어지고 조리대를 떠나지 못한다
     public bool IsDoorOpen { get; private set; }      // 새 손님이 온다
     public bool HandsBusy { get; set; }               // 재료를 썰고 있어서 걷지 못한다. 도마가 정한다
     public bool HasCook { get; set; }                 // 주문을 만드는 조리 직원이 있다. 조리대를 떠나면 주문을 놓아 직원이 맡게 한다. 없거나 모두 재료 준비를 맡았으면 떠나 있어도 주문은 내 것이다. 영업 중에도 바뀐다. ShopDay가 정한다
@@ -67,6 +71,7 @@ public class LunchRun : MonoBehaviour
     public event Action<LunchGuest, int> Paid;   // 샌드위치를 받은 손님이 낸 돈 (팁까지)
     public event Action MineLeaving;             // 내가 만들던 손님이 지쳐 떠난다. 주문서와 재료를 치우기 바로 전
     public event Action Treated;                 // 이야기에서 만들어 주기로 한 샌드위치를 다 만들었다
+    public event Action<float> FeastServed;      // 강도단의 샌드위치 하나를 다 만들었다. 주문대로 만든 비율(0~1)
     public event Action Closed;                  // 문을 닫고 마지막 손님까지 먹고 나갔다
 
     private void ResetDay()
@@ -84,7 +89,7 @@ public class LunchRun : MonoBehaviour
         controller.ZoneSubmitted += CountKeys;
         line.SandwichCompleted += OnSandwichCompleted;
         typingInput.enabled = true;
-        controller.AmountText = item => Stock.SlicesOf(item).ToString();
+        controller.AmountText = item => IsFeasting ? "" : Stock.SlicesOf(item).ToString();
         controller.PraisesStreak = false;   // 가게에서는 Great까지만
         controller.HandsOff = true;   // 문을 열기 전에는 만들 것이 없다
         if (!music.HasPick)   // 고른 곡이 있으면 그 곡으로 (사용자, 2026-12-30)
@@ -244,6 +249,39 @@ public class LunchRun : MonoBehaviour
         Treated?.Invoke();
     }
 
+    // 강도단을 먹이기 시작한다. 들어오는 주문은 오늘 가게의 것과 같다. EndFeast까지 한 주문을 끝내면 바로 다음 주문이 온다
+    public void StartFeast()
+    {
+        IsTreating = IsFeasting = true;
+        feastStock = new LunchStock();
+        foreach (IngredientData item in Open.Items)
+            feastStock.Add(item, 0, FeastSlices);
+        feastOrders = new LunchOrders(rules, feastStock, OpenOrders, Open);
+        ClearCounter();
+        controller.HandsOff = false;
+        controller.WaitsForFirstKey = true;   // 앞 화면을 넘기던 Enter로 빈 샌드위치가 나가지 않게
+        controller.RedrawGrid();
+        NextFeastOrder();
+    }
+
+    // 만들던 것을 치우고 조리대를 닫는다
+    public void EndFeast()
+    {
+        IsTreating = IsFeasting = false;
+        controller.HandsOff = true;
+        controller.WaitsForFirstKey = false;
+        ClearCounter();
+        controller.RedrawGrid();
+        friend = null;
+    }
+
+    private void NextFeastOrder()
+    {
+        friend = feastOrders.NextTakeout();
+        requiredKeys = rightKeys = 0;
+        line.TryAddOrder(friend.Recipe, Array.Empty<IngredientData>(), null, out _, friend.Order);
+    }
+
     // takeoutAfter: 만들 주문이 이만큼(초) 없었으면 다음 포장 손님이 바로 온다
     public void OpenShop(float takeoutAfter)
     {
@@ -369,12 +407,20 @@ public class LunchRun : MonoBehaviour
 
     private void OnSandwichCompleted(SandwichResult result)
     {
+        float right = requiredKeys > 0 ? (float)rightKeys / requiredKeys : 1f;
+        if (IsFeasting)
+        {
+            feastStock.Release(friend.Order.Amounts);
+            NextFeastOrder();   // 다음 Update를 기다리면 Enter 바로 뒤에 친 재료 키가 사라진다
+            FeastServed?.Invoke(right);
+            return;
+        }
         if (IsTreating)
         {
             friendFed = true;   // 조리하는 손이 이 Enter를 다 처리한 뒤에 끝낸다
             return;
         }
-        Finish(Guests.Mine, requiredKeys > 0 ? (float)rightKeys / requiredKeys : 1f);
+        Finish(Guests.Mine, right);
         TakeOrder();   // 다음 Update를 기다리면 Enter 바로 뒤에 친 재료 키가 사라진다
     }
 

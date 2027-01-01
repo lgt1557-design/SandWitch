@@ -24,6 +24,8 @@ public class TaleStage : MonoBehaviour
     [SerializeField] private Transform witchSpot;
     [Tooltip("만들어 준 샌드위치. 바 위에 놓였다가 먹는 줄(꼬리표 eat)이 지나면 사라진다")]
     [SerializeField] private GameObject sandwich;
+    [Tooltip("강도단 먹이기 (꼬리표 feast). 비어 있으면 먹이지 않고 지나간다 (메뉴 Sandwich > 강도단을 씬에 넣기)")]
+    [SerializeField] private BanditRun bandits;
 
     [Header("발밑의 자국 (FootShadowsView와 같은 것)")]
     [SerializeField] private Sprite shadowShape;
@@ -109,6 +111,8 @@ public class TaleStage : MonoBehaviour
             yield return Say(line);
             if (line.Makes)
                 yield return Make();
+            if (line.Feasts && bandits != null)
+                yield return Feast();
         }
 
         // 나가는 사람이 문을 나설 때까지 본다. 건너뛰었거나 아직 서 있는 사람이 있으면 화면을 덮고 치운다
@@ -201,6 +205,22 @@ public class TaleStage : MonoBehaviour
         heardFrame = Time.frameCount;   // 샌드위치를 내보낸 Enter로 다음 줄까지 넘기지 않게
         GuestSeats.Seat first = seats.TakeoutAt(0);
         served = Instantiate(sandwich, first.dish.position, first.dish.rotation, transform);
+    }
+
+    // 화면을 덮고 서 있던 사람을 치운 뒤 강도단을 먹인다. 이길 때까지 다시 하고, 건너뛰지 않는다. 다음 줄은 까만 화면에서 시작하므로, 서 있을 사람은 대본에 here로 적는다
+    private IEnumerator Feast()
+    {
+        yield return Fade(1f);
+        Clear();
+        trip.enabled = false;
+        bandits.Begin();
+        yield return Fade(0f);
+        while (bandits.IsPlaying)
+            yield return null;
+        heardFrame = Time.frameCount;   // 결과를 넘긴 Enter로 다음 줄까지 넘기지 않게
+        skipping = false;
+        yield return Fade(1f);
+        trip.enabled = true;
     }
 
     private IEnumerator Fade(float to)
