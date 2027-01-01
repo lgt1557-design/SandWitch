@@ -45,6 +45,7 @@ public class VillageTrip : MonoBehaviour
     public bool IsOut { get; private set; }           // 마을에 있다
     public Transform DoorHere { get; private set; }   // 지금 드나들 수 있는 문. 없으면 null
     public float Darkness { get; private set; }       // 화면이 검은 정도(0~1)
+    public event Action Left;                         // 문을 열고 나선다. 화면이 검어지기 시작한다
     public event Action Moved;                        // 주인공을 문 앞이나 침대 옆에 옮겨 세웠다. 화면은 검다
     public Camera View => IsOut ? villageCamera : shopCamera;
 
@@ -100,6 +101,7 @@ public class VillageTrip : MonoBehaviour
         DoorHere = null;
         leaving = true;
         player.Held = true;
+        Left?.Invoke();
     }
 
     private void Arrive()

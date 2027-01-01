@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 틀린 채 Enter를 쳤을 때: 주문서 뒤에서 붉은 빛이 퍼지고, 주문서 오른쪽에 무엇이 빠졌고 무엇을 더 넣었는지 적은 쪽지가 잠깐 붙는다. (사용자의 요청 2026-12-31)
+// 쪽지의 재료는 하나씩 튀어나와 무엇이 틀렸는지 몸짓으로 보여 준다: 빠진 것은 흐린 그림이 깜빡이고, 더 넣은 것은 빨간 X가 찍히고, 순서나 Shift가 다른 것은 좌우로 흔들린다. (사용자의 요청 2027-01-01)
 // 주문서는 Enter와 함께 바로 다음 것으로 바뀌므로, 다음 주문을 가리지 않게 옆에 붙인다. 입력은 막거나 늦추지 않는다. 보여 주고 들려주기만 한다.
 // 가게(씬 Lunch)에만 있다. 숲과 성에는 없다.
 public class WrongEnterView : MonoBehaviour
@@ -37,15 +38,22 @@ public class WrongEnterView : MonoBehaviour
     [SerializeField, Min(0.01f)] private float comeSeconds = 0.2f;            // TODO(임시)
     [SerializeField, Min(0f)] private float staySeconds = 2f;                 // TODO(임시)
     [SerializeField, Min(0.01f)] private float fadeSeconds = 0.25f;           // TODO(임시)
+    [Tooltip("틀린 재료가 하나씩 나오는 사이")]
+    [SerializeField, Min(0f)] private float rowGap = 0.14f;                   // TODO(임시)
+    [SerializeField] private Color missingTint = new Color(0.55f, 0.55f, 0.55f, 0.35f);   // 아직 안 넣은 재료. 주문서와 비슷하게 흐리다
 
     [Header("소리")]
-    [SerializeField] private AudioClip sound;   // TODO(임시): 상점에서 돈이 모자랄 때의 "툭툭"을 낮춰 함께 쓴다
+    [SerializeField] private AudioClip sound;   // 재료를 잘못 넣었을 때의 소리를 길게 늘인 것 (사용자 2027-01-01)
     [SerializeField, Range(0f, 1f)] private float volume = 1f;                // TODO(임시)
-    [Tooltip("상점의 소리와 구별되게 조금 낮춘다")]
-    [SerializeField, Range(0.5f, 1.5f)] private float pitch = 0.85f;          // TODO(임시)
+    [SerializeField, Range(0.5f, 1.5f)] private float pitch = 1f;
+    [Tooltip("틀렸을 때 보통의 Enter 소리의 크기(배). 0이면 틀린 소리만 난다")]
+    [SerializeField, Range(0f, 1f)] private float confirmLoudness = 0f;       // TODO(임시)
+
+    private enum Kind { Missing, Extra, Swapped }   // 빠졌다, 더 넣었다, 순서나 Shift가 다르다
 
     private struct Mistake
     {
+        public Kind Kind;
         public IngredientData Item;
         public string Text;
     }
@@ -99,6 +107,8 @@ public class WrongEnterView : MonoBehaviour
         source.pitch = pitch;
         if (sound != null)
             source.PlayOneShot(sound, volume);
+        if (CounterSkins.Active != null)
+            CounterSkins.Active.ShapeConfirm(confirmLoudness, 1f);   // 바로 뒤에 나는 Enter 소리
         if (!ticket.Paper.gameObject.activeInHierarchy)
             return;
         Burst();
@@ -124,16 +134,16 @@ public class WrongEnterView : MonoBehaviour
             missing.TryGetValue(item, out int less);
             extra.TryGetValue(item, out int more);
             int both = Mathf.Min(less, more);
-            Add(item, both, session.Order.InOrder ? "wrong.order" : "wrong.shift");
-            Add(item, less - both, "wrong.missing");
-            Add(item, more - both, "wrong.extra");
+            Add(Kind.Swapped, item, both, session.Order.InOrder ? "wrong.order" : "wrong.shift");
+            Add(Kind.Missing, item, less - both, "wrong.missing");
+            Add(Kind.Extra, item, more - both, "wrong.extra");
         }
         return found;
 
-        void Add(IngredientData item, int count, string key)
+        void Add(Kind kind, IngredientData item, int count, string key)
         {
             if (count > 0)
-                found.Add(new Mistake { Item = item, Text = GameText.Get(key, count) });
+                found.Add(new Mistake { Kind = kind, Item = item, Text = GameText.Get(key, count) });
         }
     }
 
@@ -164,16 +174,21 @@ public class WrongEnterView : MonoBehaviour
         TempUi.CreateRounded(slip, "TitleBack", new Vector2(-3f, y), new Vector2(width - 34f, TitleHeight - 6f), 10f, wrongColor);
         NewText("Title", new Vector2(-3f, y), width - 44f, 29, TextAnchor.MiddleCenter, titleColor).text = GameText.Get("wrong.title");
         y -= TitleHeight / 2f + rowHeight / 2f;
+        float showAt = comeSeconds;
         foreach (Mistake mistake in mistakes.Take(rows))
         {
             float left = -width / 2f + 20f;
+            Image back = TempUi.CreateRounded(slip, "IconBack", new Vector2(left + iconSize / 2f, y), Vector2.one * (iconSize + 4f), 8f, Color.clear);
             BinFoodLook.Entry food = look.Find(mistake.Item);
             Image icon = UiArt.NewPicture(slip, "Icon", new Vector2(left + iconSize / 2f, y), Vector2.one * iconSize, food?.icon);
             icon.color = food != null ? food.tint : Color.white;
             icon.preserveAspect = true;
             icon.enabled = icon.sprite != null;
             float textWidth = width - iconSize - 52f;
-            NewText("Text", new Vector2(left + iconSize + 8f + textWidth / 2f, y), textWidth, 27, TextAnchor.MiddleLeft, inkColor).text = mistake.Text;
+            Text text = NewText("Text", new Vector2(left + iconSize + 8f + textWidth / 2f, y), textWidth, 27, TextAnchor.MiddleLeft, inkColor);
+            text.text = mistake.Text;
+            Act(mistake.Kind, icon, back, text, showAt);
+            showAt += rowGap;
             y -= rowHeight;
         }
         if (more)
@@ -185,9 +200,43 @@ public class WrongEnterView : MonoBehaviour
         DOTween.Sequence().SetUpdate(true).SetLink(slip.gameObject)
             .Append(slip.DOScale(1f, comeSeconds).SetEase(Ease.OutBack))
             .Join(slip.DOLocalRotate(new Vector3(0f, 0f, -2f), comeSeconds).SetEase(Ease.OutBack))
-            .AppendInterval(staySeconds)
+            .AppendInterval(staySeconds + rows * rowGap)
             .Append(whole.DOFade(0f, fadeSeconds))
             .OnComplete(() => Destroy(paper.gameObject));
+    }
+
+    // 틀린 재료 하나가 튀어나와 무엇이 틀렸는지 몸짓으로 보여 준다
+    private void Act(Kind kind, Image icon, Image back, Text text, float at)
+    {
+        Color full = icon.color, red = new Color(wrongColor.r, wrongColor.g, wrongColor.b, 0.3f);
+        RectTransform picture = icon.rectTransform;
+        picture.localScale = Vector3.zero;
+        text.color = new Color(inkColor.r, inkColor.g, inkColor.b, 0f);
+        Sequence show = DOTween.Sequence().SetUpdate(true).SetLink(slip.gameObject)
+            .Insert(at, picture.DOScale(1f, 0.2f).SetEase(Ease.OutBack, 3f))
+            .Insert(at, text.DOFade(1f, 0.12f))
+            .Insert(at, back.DOColor(red, 0.08f));
+        at += 0.2f;
+        switch (kind)
+        {
+            case Kind.Missing:
+                icon.color = missingTint;
+                show.Insert(at, icon.DOColor(full, 0.16f).SetLoops(6, LoopType.Yoyo));
+                break;
+            case Kind.Extra:
+                foreach (float tilt in new[] { 45f, -45f })
+                {
+                    Image bar = TempUi.CreateRounded(picture, "Cross", Vector2.zero, new Vector2(iconSize * 1.05f, 8f), 4f, new Color(wrongColor.r, wrongColor.g, wrongColor.b, 0f));
+                    bar.transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
+                    bar.transform.localScale = Vector3.one * 2f;
+                    show.Insert(at, bar.DOFade(1f, 0.06f)).Insert(at, bar.transform.DOScale(1f, 0.14f).SetEase(Ease.InQuad));
+                }
+                show.Insert(at + 0.14f, picture.DOPunchScale(Vector3.one * -0.25f, 0.25f, 6));
+                break;
+            default:
+                show.Insert(at, picture.DOPunchAnchorPos(new Vector2(9f, 0f), 0.7f, 8));
+                break;
+        }
     }
 
     // 다음 주문서가 더 넓으면 그만큼 밀려난다. 종이가 걸리며 위아래로 튀는 것은 따라가지 않는다

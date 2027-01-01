@@ -22,7 +22,15 @@ public static class ShopCueSoundsSetup
         if (!sounds.TryGetComponent(out ShopCueSounds cues))
             cues = Undo.AddComponent<ShopCueSounds>(sounds.gameObject);
         Link(cues, ("day", Find<ShopDay>()), ("board", Find<CuttingBoard>()), ("market", Find<IngredientMarket>()), ("waiter", Find<Waiter>()),
-             ("chores", Find<ShopChores>()), ("bed", Find<ShopBed>()), ("reputation", Find<ReputationView>()), ("talk", Find<VillageTalk>()));
+             ("chores", Find<ShopChores>()), ("bed", Find<ShopBed>()), ("reputation", Find<ReputationView>()), ("talk", Find<VillageTalk>()), ("trip", Find<VillageTrip>()));
+        AddAmbience(sounds.gameObject);
+        Link(sounds, ("murmur", Load("Shop/Shop_Murmur")), ("skillUp", Load("Shop/Shop_SkillUp")));
+        using (var edit = new SerializedObject(Find<WrongEnterView>()))
+        {
+            edit.FindProperty("sound").objectReferenceValue = Load("Shop/Shop_WrongEnter");
+            edit.FindProperty("pitch").floatValue = 1f;
+            edit.ApplyModifiedProperties();
+        }
 
         using (var edit = new SerializedObject(cues))
         {
@@ -36,6 +44,8 @@ public static class ShopCueSoundsSetup
             Fill(edit.FindProperty("cleaned"), "Skins/Forest/Forest_BubblePop", 0.4f, 1.2f);
             Fill(edit.FindProperty("wage"), "Shop/Shop_Coin", 0.4f, 0.75f);
             Fill(edit.FindProperty("morning"), "Feel/Feel_Rescue", 0.6f, 1f);
+            Fill(edit.FindProperty("lieDown"), "Shop/Shop_LieDown", 0.8f, 1f);
+            Fill(edit.FindProperty("door"), "Shop/Shop_Door", 0.8f, 1f);
             SerializedProperty letters = edit.FindProperty("letters"), voices = edit.FindProperty("voices");
             if (letters.arraySize == 0)
             {
@@ -67,6 +77,24 @@ public static class ShopCueSoundsSetup
         }
         EditorSceneManager.MarkSceneDirty(sounds.gameObject.scene);
         Debug.Log("[알림 소리] 씬에 넣었습니다. 씬을 저장하세요.");
+    }
+
+    // 발소리와 마을의 낮과 밤. 소리 파일은 늘 지금 고른 것으로 다시 잇는다
+    private static void AddAmbience(GameObject owner)
+    {
+        if (!owner.TryGetComponent(out ShopAmbience air))
+            air = Undo.AddComponent<ShopAmbience>(owner);
+        Link(air, ("player", Find<PlayerMover>()), ("trip", Find<VillageTrip>()), ("day", Find<ShopDay>()),
+             ("dayLoop", Load("Shop/Village_Day")), ("nightLoop", Load("Shop/Village_Night")));
+        using var edit = new SerializedObject(air);
+        foreach ((string field, string file) in new[] { ("woodSteps", "Step_Wood_"), ("stoneSteps", "Step_Stone_") })
+        {
+            SerializedProperty steps = edit.FindProperty(field);
+            steps.arraySize = 4;
+            for (int i = 0; i < 4; i++)
+                steps.GetArrayElementAtIndex(i).objectReferenceValue = Load("Shop/" + file + (i + 1));
+        }
+        edit.ApplyModifiedProperties();
     }
 
     private static T Find<T>() where T : Object => Object.FindFirstObjectByType<T>(FindObjectsInactive.Include);

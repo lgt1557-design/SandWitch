@@ -39,6 +39,8 @@ public class LunchSounds : MonoBehaviour
     [SerializeField] private AudioClip bought;
     [SerializeField] private AudioClip refused;
     [SerializeField, Range(0f, 1f)] private float shopVolume = 1f;              // TODO(임시)
+    [Tooltip("수첩에서 스킬을 올림")]
+    [SerializeField] private AudioClip skillUp;                                 // 사용자가 정함(2027-01-01)
 
     [Header("문 종")]
     [SerializeField] private AudioClip doorBell;
@@ -53,7 +55,7 @@ public class LunchSounds : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float lidVolume = 1f;               // TODO(임시)
 
     [Header("웅성웅성: 앉은 손님이 많을수록 커진다. 비어 있으면 나지 않는다")]
-    [Tooltip("이어 붙여도 티가 안 나는 소리. TODO(임시): 아직 파일이 없다 (Docs/이어하기/손님과화면_넘겨주기.md)")]
+    [Tooltip("이어 붙여도 티가 안 나는 소리 (짧은 조각을 겹쳐 이은 32초, Docs/Sound/가게/원본/새소리/cut2.py)")]
     [SerializeField] private AudioClip murmur;
     [Tooltip("가게가 가득 찼을 때의 크기")]
     [SerializeField, Range(0f, 1f)] private float murmurVolume = 0.35f;         // TODO(임시)
@@ -99,7 +101,7 @@ public class LunchSounds : MonoBehaviour
         hiringBoard.Refused += OnRefused;
         if (skillBook != null)
         {
-            skillBook.Raised += OnBought;   // TODO(임시): 물건을 살 때와 같은 소리
+            skillBook.Raised += OnRaised;
             skillBook.Refused += OnRefused;
         }
         foreach (ItemShop shop in itemShops)
@@ -130,7 +132,7 @@ public class LunchSounds : MonoBehaviour
         }
         if (skillBook != null)
         {
-            skillBook.Raised -= OnBought;
+            skillBook.Raised -= OnRaised;
             skillBook.Refused -= OnRefused;
         }
         foreach (ItemShop shop in itemShops)
@@ -226,6 +228,7 @@ public class LunchSounds : MonoBehaviour
     }
 
     private void OnBought() => source.PlayOneShot(bought, shopVolume);
+    private void OnRaised() => source.PlayOneShot(skillUp, shopVolume);
     private void OnRefused() => source.PlayOneShot(refused, shopVolume);
 
     private AudioSource NewSource()

@@ -56,6 +56,7 @@ public class ShopCueSounds : MonoBehaviour
     [SerializeField] private ShopBed bed;
     [SerializeField] private ReputationView reputation;
     [SerializeField] private VillageTalk talk;
+    [SerializeField] private VillageTrip trip;
 
     [Header("재료 상점과 도마")]
     [SerializeField] private Cue pick = new Cue();      // 장바구니에 담고 뺀다
@@ -72,6 +73,10 @@ public class ShopCueSounds : MonoBehaviour
     [SerializeField] private Cue cleaned = new Cue();   // 내가 치웠을 때만. 직원이 치울 때는 조용하다
     [SerializeField] private Cue wage = new Cue();
     [SerializeField] private Cue morning = new Cue();
+    [SerializeField] private Cue lieDown = new Cue();
+    [Tooltip("눕기 시작하고 몸이 침대에 닿을 때까지(초)")]
+    [SerializeField, Min(0f)] private float lieDelay = 0.3f;       // TODO(임시)
+    [SerializeField] private Cue door = new Cue();      // 가게와 마을을 드나든다
 
     [Header("이웃의 말: 글자가 나오는 동안 옹알거린다")]
     [SerializeField] private Cue[] letters = Array.Empty<Cue>();
@@ -86,7 +91,7 @@ public class ShopCueSounds : MonoBehaviour
 
     private void Awake()
     {
-        foreach (Cue cue in new[] { bought, refused, panelOpen, panelClose, newStep, cleaned, wage, morning })
+        foreach (Cue cue in new[] { bought, refused, panelOpen, panelClose, newStep, cleaned, wage, morning, lieDown, door })
             cue.Prepare(gameObject, 1);
         pick.Prepare(gameObject, 2);
         grab.Prepare(gameObject, 3);
@@ -107,6 +112,8 @@ public class ShopCueSounds : MonoBehaviour
             desk.Refused += OnRefused;
         chores.Cleaned += OnCleaned;
         bed.Woke += OnWoke;
+        bed.LaidDown += OnLie;
+        trip.Left += OnDoor;
         reputation.StepTold += OnStep;
         day.WagePaid += OnWage;
     }
@@ -127,7 +134,12 @@ public class ShopCueSounds : MonoBehaviour
         if (chores != null)
             chores.Cleaned -= OnCleaned;
         if (bed != null)
+        {
             bed.Woke -= OnWoke;
+            bed.LaidDown -= OnLie;
+        }
+        if (trip != null)
+            trip.Left -= OnDoor;
         if (reputation != null)
             reputation.StepTold -= OnStep;
         if (day != null)
@@ -174,6 +186,8 @@ public class ShopCueSounds : MonoBehaviour
     private void OnRefused(IngredientData item, string reason) => refused.Play();
     private void OnCleaned() => cleaned.Play();
     private void OnWoke() => morning.Play();
+    private void OnLie() => lieDown.Play(lieDelay);
+    private void OnDoor() => door.Play();
     private void OnStep() => newStep.Play();
 
     // 여러 직원의 시급이 한꺼번에 나가도 한 번만 낸다
