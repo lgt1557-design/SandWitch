@@ -23,7 +23,7 @@ public enum GuestCue
 }
 
 // 마녀와 주인공의 대화 한 번: 줄들과, 지금 어느 줄의 몇 글자까지 나왔나. 언제 시작하고 끝낼지는 PlaytestRun이, 보여 주는 일은 WitchTalkView가 한다.
-// 대사는 번역표(GameText)에서 "talk.장면.번호.누가"로 시작하는 줄을 차례로 읽는다. 별장의 것은 이야기 장면처럼 "story.장면.번호.누가"이고, 거기서는 영주(lord)가 마녀의 자리에, 모래(morae)가 주인공의 자리에 있다. 뒤에 붙일 수 있는 것: dark(검은 화면), happy(만족한 얼굴), wake(눈을 뜨는 장면부터), bugs(벌레들이 모자에 날아온다), guests·stand·whisper(토끼와 거북이: GuestCue의 차례대로), angry·sad·surprised(앉은 사람의 얼굴), quake(뛰어올랐다가 쿵 떨어진다), forest(그 쿵에 방이 다 무너진다)
+// 대사는 번역표(GameText)에서 "talk.장면.번호.누가"로 시작하는 줄을 차례로 읽는다. 별장의 것은 이야기 장면처럼 "story.장면.번호.누가"이고, 거기서는 영주(lord)가 마녀의 자리에, 모래(morae)가 주인공의 자리에 있다. 뒤에 붙일 수 있는 것: dark(검은 화면), happy(만족한 얼굴), wake(눈을 뜨는 장면부터), bugs(벌레들이 모자에 날아온다), guests·stand·whisper(토끼와 거북이: GuestCue의 차례대로), angry·sad·surprised(앉은 사람의 얼굴), quake(뛰어올랐다가 쿵 떨어진다), forest(그 쿵에 방이 다 무너진다), point·clutch·doff(경비대장의 몸짓)
 public class WitchTalk
 {
     public class Line
@@ -31,6 +31,7 @@ public class WitchTalk
         public TalkVoice Voice;
         public bool Dark;
         public string Mood;  // happy, angry, sad, surprised. 보통 얼굴이면 null
+        public string Gesture;   // 경비대장의 몸짓(TaleLine.Gestures). 없으면 null
         public bool Wake;    // 눈을 떠 마녀를 보고 놀라는 장면이 끝난 뒤에 글자가 나온다
         public bool Quake;
         public bool Forest;
@@ -136,6 +137,7 @@ public class WitchTalk
             Voice = VoiceOf(parts[3]),
             Dark = parts.Skip(4).Contains("dark"),
             Mood = parts.Skip(4).FirstOrDefault(TaleLine.Faces.Contains),
+            Gesture = parts.Skip(4).FirstOrDefault(TaleLine.Gestures.Contains),
             Quake = parts.Skip(4).Contains("quake"),
             Forest = parts.Skip(4).Contains("forest"),
             Wake = parts.Skip(4).Contains("wake"),

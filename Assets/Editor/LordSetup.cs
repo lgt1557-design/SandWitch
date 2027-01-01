@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using static SetupLink;
@@ -15,10 +16,11 @@ public static class LordSetup
     private const string BubbleArt = "Assets/_Project/Art/Characters/Witch/Materials/M_Witch_";
     private const float SameBone = 0.001f;   // 뼈의 자리가 이보다 다르면 몸이 뒤틀린다
 
-    // TODO(임시): 경비대장 모형이 없어서 브루노를 세워 둔다
-    private const string GuardPath = "Assets/_Project/Art/Characters/Villagers/Villager_Bruno.prefab";
+    private const string GuardPath = "Assets/_Project/Art/Characters/Guard/Guard_Captain.prefab";
     private static readonly Vector3 GuardSpot = new Vector3(-1.6f, 0.59f, -0.5f);   // 마녀 모델의 자리에서(m). 화면에서 영주의 오른쪽이고, 마루 위다. TODO(임시)
-    private const float GuardSize = 2.4f;                                           // 앉은 영주보다 조금 크게. TODO(임시)
+    private const float GuardSize = 2.75f;                                          // 뼈대가 같은 영주와 같은 크기
+    private const string LordModel = LordArt + "Char_Gusto_Big.fbx";
+    private const string WitchMoves = "Assets/_Project/Art/Characters/Witch/AC_Witch.controller";
 
     // LordBody의 칸과 그림 이름의 끝
     private static readonly (string field, string picture)[] Faces =
@@ -48,18 +50,20 @@ public static class LordSetup
         T Asset<T>(string path) where T : Object => Need(AssetDatabase.LoadAssetAtPath<T>(path), path);
 
         var guardBody = Asset<GameObject>(GuardPath);
-        var lordModel = Asset<GameObject>(LordArt + "Char_Gusto.fbx");
+        var lordModel = Asset<GameObject>(LordModel);
         var lordSkin = Asset<Material>(LordArt + "Materials/M_Gusto_Body.mat");
         var lordFace = Asset<Material>(LordArt + "Materials/M_Gusto_Face.mat");
         var bubble = Asset<Material>(BubbleArt + "Bubble.mat");
         var bubbleShine = Asset<Material>(BubbleArt + "BubbleShine.mat");
+        var moves = Asset<AnimatorController>(WitchMoves);
+        var jump = Need(AssetDatabase.LoadAllAssetsAtPath(LordModel).OfType<AnimationClip>().FirstOrDefault(clip => clip.name == "Jump"), "구스토 모델의 동작 Jump");
         var faces = Faces.Select(face => (face.field, (Object)Asset<Texture2D>($"{LordArt}T_Gusto_Face_{face.picture}.png"))).ToArray();
 
         var witchBody = Need(Field<Renderer>(view, "model") as SkinnedMeshRenderer, "WitchView의 model (마녀의 몸)");
         var witch = Need(witchBody != null ? witchBody.GetComponentInParent<Animator>(true) : null, "마녀 모델의 Animator");
         var witchBubble = Need(witch != null ? Skin(witch.transform, "Bubble") : null, "마녀 모델의 Bubble");
-        var lordBodySource = Need(lordModel != null ? Skin(lordModel.transform, "Char_Gusto") : null, "Char_Gusto.fbx의 Char_Gusto");
-        var lordBubbleSource = Need(lordModel != null ? Skin(lordModel.transform, "Bubble") : null, "Char_Gusto.fbx의 Bubble");
+        var lordBodySource = Need(lordModel != null ? Skin(lordModel.transform, "Char_Gusto") : null, "구스토 모델의 Char_Gusto");
+        var lordBubbleSource = Need(lordModel != null ? Skin(lordModel.transform, "Bubble") : null, "구스토 모델의 Bubble");
         Dictionary<string, Transform> bones = witch != null ? BonesOf(witch.transform) : null;
         if (bones != null && lordBodySource != null && lordBubbleSource != null && witchBody != null)
         {
@@ -74,6 +78,7 @@ public static class LordSetup
             return;
         }
 
+        LearnJump(moves, jump);
         LordBody lord = SeatLord(witch.transform);
         SkinnedMeshRenderer lordBody = Wear(lord.transform, lordBodySource, witchBody, bones, lordSkin, lordFace);
         Wear(lord.transform, lordBubbleSource, witchBubble, bones, bubble, bubbleShine);
@@ -100,19 +105,37 @@ public static class LordSetup
         return read.FindProperty(field).objectReferenceValue as T;
     }
 
+    // 마녀의 동작 표에 점프를 더한다. 끝나면 다시 앉는다
+    private static void LearnJump(AnimatorController moves, AnimationClip jump)
+    {
+        AnimatorStateMachine states = moves.layers[0].stateMachine;
+        AnimatorState state = states.states.Select(each => each.state).FirstOrDefault(each => each.name == "Jump");
+        if (state == null)
+        {
+            state = states.AddState("Jump");
+            AnimatorStateTransition back = state.AddTransition(states.states.First(each => each.state.name == "Sit").state);
+            back.hasExitTime = true;
+            back.exitTime = 1f;
+            back.duration = 0f;
+        }
+        state.motion = jump;
+        EditorUtility.SetDirty(moves);
+        AssetDatabase.SaveAssetIfDirty(moves);
+    }
+
     // 영주 옆에 세운다. 마녀 모델 밖에 두어야 영주가 뛰어오를 때 함께 뜨지 않는다
-    private static GuestFigure StandGuard(Transform witch, GameObject body)
+    private static Animator StandGuard(Transform witch, GameObject body)
     {
         Transform found = witch.parent != null ? witch.parent.Find("Guard") : null;
         if (found != null)
-            return found.GetComponentInChildren<GuestFigure>(true);
+            return found.GetComponentInChildren<Animator>(true);
         var made = (GameObject)PrefabUtility.InstantiatePrefab(body, witch.parent);
         Undo.RegisterCreatedObjectUndo(made, UndoName);
         made.name = "Guard";
         made.transform.SetPositionAndRotation(witch.position + GuardSpot, witch.rotation);
         made.transform.localScale = Vector3.one * GuardSize;
         made.SetActive(false);   // WitchTalkView가 별장일 때만 켠다
-        return made.GetComponentInChildren<GuestFigure>(true);
+        return made.GetComponentInChildren<Animator>(true);
     }
 
     private static LordBody SeatLord(Transform witch)

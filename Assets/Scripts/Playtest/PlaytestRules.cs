@@ -129,8 +129,8 @@ public class PlaytestRules : ScriptableObject
     [SerializeField, Min(0f)] private float bugsLeaveSeconds = 0.8f;   // TODO(임시)
     [Tooltip("마녀가 속삭인 뒤, 토끼와 거북이가 충격받은 얼굴을 보는 시간(초). Enter나 Tab으로 넘길 수 있다")]
     [SerializeField, Min(0f)] private float shockSeconds = 2.2f;       // TODO(임시)
-    [Tooltip("영주가 뛰어올랐다가 바닥에 쿵 떨어질 때까지(초). Enter로 넘길 수 있다")]
-    [SerializeField, Min(0.1f)] private float quakeSeconds = 0.9f;     // TODO(임시)
+    [Tooltip("영주가 뛰어올랐다가 바닥에 쿵 떨어질 때까지(초). 구스토의 점프 동작이 닿는 때와 같다. Enter로 넘길 수 있다")]
+    [SerializeField, Min(0.1f)] private float quakeSeconds = 1.43f;    // TODO(임시)
     [Tooltip("대사가 1초에 나오는 글자 수")]
     [SerializeField, Min(1f)] private float talkLettersPerSecond = 30f;   // TODO(임시)
 

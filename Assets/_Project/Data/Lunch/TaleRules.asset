@@ -75,19 +75,19 @@ MonoBehaviour:
     portrait: {fileID: 0}
     faces: []
   - who: guard
-    prefab: {fileID: 8027403155158101543, guid: 0a1276c7a53ecf34e976d63fb1b0a392, type: 3}
+    prefab: {fileID: 1101538498424786041, guid: 56ee87031acd5237a2aa81d5e7a37340, type: 3}
     height: 2.6
     moveRate: 1.6
     portrait: {fileID: 0}
     faces: []
   - who: soldier1
-    prefab: {fileID: 8999386531647115813, guid: 6b1e46aeb7e59c04da8f052361f88578, type: 3}
+    prefab: {fileID: 1101538498424786041, guid: 34749a50a8a3582d9f2e092ad06387b2, type: 3}
     height: 2.6
     moveRate: 1.6
     portrait: {fileID: 0}
     faces: []
   - who: soldier2
-    prefab: {fileID: 8999386531647115813, guid: 6b1e46aeb7e59c04da8f052361f88578, type: 3}
+    prefab: {fileID: 1101538498424786041, guid: 2301e3324512584c8d8395a75bff1816, type: 3}
     height: 2.6
     moveRate: 1.6
     portrait: {fileID: 0}

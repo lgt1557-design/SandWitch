@@ -784,7 +784,7 @@ story.guards.02.morae.surprised,어서 오세요! 몇 분이세요?,Welcome! Tab
 story.guards.03.guard,손님이 아니다. 가까운 마을에 전염병이 돌아 조사 중이다.,We are not customers. There is sickness in a nearby village.
 story.guards.04.guard.surprised,"그 모자... 마녀 핏줄이군. 전원, 세 걸음 뒤로!","That hat... witch blood. All of you, three steps back!"
 story.guards.05.morae,요즘 마법 쓰는 마녀가 어딨어요. 애들도 다 아는데요.,What witch can do magic these days? Even the kids know that.
-story.guards.06.guard.angry,옛날 마녀들은 솥으로 마법을 부렸다지. 안에 든 게 뭐냐?,Witches of old worked magic in cauldrons. What is in that one?
+story.guards.06.guard.angry.point,옛날 마녀들은 솥으로 마법을 부렸다지. 안에 든 게 뭐냐?,Witches of old worked magic in cauldrons. What is in that one?
 story.guards.07.morae.happy,제 저녁이요. 한 숟갈 드실래요?,My dinner. Want a spoonful?
 story.guards.08.guard.surprised,"치워라! ...냄새는 좋군. 아니, 그건 적지 마!","Keep it away! ...Smells good. No, don't write that down!"
 story.guards.09.morae.sad,아픈 사람들은요? 많이 아파요?,What about the sick people? Is it bad?
@@ -801,7 +801,7 @@ story.villa_open.07.think.happy,(그 질문은 자신 있어.),(That one I can a
 story.villa_open.08.lord,"내 배가 그득할 때까지 부탁하오. 자, 시작하시오!","Keep going until I am full. Now, begin!"
 story.villa_win1.01.lord.happy,호오! 빵은 폭신하고 속은 넉넉하구려!,"Ooh! Soft bread, and plenty inside!"
 story.villa_win1.02.lord.happy.quake,맛있어서... 몸이 절로 뜨는구려!,So good... I am floating!
-story.villa_win1.03.guard.surprised,영주님! 기둥이 기울었습니다!,My lord! The pillar is leaning!
+story.villa_win1.03.guard.surprised.clutch,영주님! 기둥이 기울었습니다!,My lord! The pillar is leaning!
 story.villa_win1.04.lord.happy,집도 기뻐서 들썩인 게요. 걱정 마시오.,"The house is dancing with joy, that is all. Do not worry."
 story.villa_win1.05.think.surprised,(토비가 봤으면 기절했겠다.),(Toby would faint if they saw this.)
 story.villa_win1.06.lord,이제 막 입맛이 돌아왔소. 한 판 더 부탁하오!,"My appetite has only just arrived. Another round, please!"
@@ -811,9 +811,9 @@ story.villa_win2.03.morae.surprised,별장이... 없어졌어요.,The villa is..
 story.villa_win2.04.guard.angry,영주님! 이게 다 저 마녀 때문입니다!,My lord! This is all the witch's doing!
 story.villa_win2.05.lord.angry,무너뜨린 것은 나요. 그대도 보지 않았소.,I brought it down. You watched me do it.
 story.villa_win2.06.lord.angry,묻겠소. 이 사람을 데려오며 이름은 물어보았소?,"Tell me. When you brought this person here, did you ask their name?"
-story.villa_win2.07.guard.sad,...모자만 보았습니다.,...I only looked at the hat.
+story.villa_win2.07.guard.sad.doff,...모자만 보았습니다.,...I only looked at the hat.
 story.villa_win2.08.lord,방금 전갈이 왔소. 전염병은 그냥 우물이 오염된 탓이라 하오.,Word just came. The sickness is from a dirty well. Nothing more.
-story.villa_win2.09.guard.sad,늦었지만... 이름이 어떻게 됩니까?,"I know it is late, but... may I ask your name?"
+story.villa_win2.09.guard.sad.doff,늦었지만... 이름이 어떻게 됩니까?,"I know it is late, but... may I ask your name?"
 story.villa_win2.10.morae.happy,모래예요. 샌드위치 가게를 해요.,I'm Morae. I run a sandwich shop.
 story.villa_win2.11.lord.happy,"그 병은 그대와 아무 상관 없소. 걱정 말고 돌아가시오, 모래!","The sickness was never your doing. Go home and worry no more, Morae!"
 story.villa_win2.12.think.happy,(이름으로 불렸어. 모자 속이 간지러워.),(They used my name. Even my hat feels ticklish.)

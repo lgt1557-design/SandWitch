@@ -6,6 +6,7 @@ using UnityEngine;
 public class TaleActor
 {
     private const string Run = "Run", Stand = "StandIdle";   // 직원 모형의 동작 이름 (StaffServer와 같다)
+    private const float GestureSeconds = 0.15f;
 
     private readonly TaleCast cast;
     private readonly GameObject body;
@@ -15,6 +16,7 @@ public class TaleActor
     private Quaternion facing;   // 다 걸은 뒤에 보는 쪽
     private Vector3 end;
     private bool walking;
+    private string gesture;      // 지금 하는 몸짓. 없으면 null
     private float shown;         // 문에서 나타난 만큼(0~1)
 
     public string Who => cast.who;
@@ -65,6 +67,19 @@ public class TaleActor
             figure.Show(mood);
     }
 
+    // 몸짓을 하고 그대로 있는다. null이면 그냥 선다. 손님 모형에는 몸짓이 없다
+    public void Do(string gesture)
+    {
+        if (figure != null || moves == null || walking || gesture == this.gesture)
+            return;
+        this.gesture = gesture;
+        Gesture(moves, gesture);
+    }
+
+    // 동작의 이름은 꼬리표의 앞 글자를 크게 한 것이다 (Guard.controller). 별장의 경비대장도 이것으로 움직인다
+    public static void Gesture(Animator moves, string gesture) =>
+        moves.CrossFadeInFixedTime(gesture == null ? Stand : char.ToUpperInvariant(gesture[0]) + gesture.Substring(1), GestureSeconds);
+
     // 이 프레임만큼 움직인다. 나가는 길을 다 걸었으면 거짓
     public bool Tick(float speed, float turnSpeed, float appearSeconds)
     {
@@ -98,6 +113,7 @@ public class TaleActor
         if (on == walking)
             return;
         walking = on;
+        gesture = null;
         if (figure != null)
         {
             if (on)

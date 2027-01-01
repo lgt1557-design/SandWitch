@@ -153,7 +153,9 @@ public class TaleStage : MonoBehaviour
         foreach (TaleActor actor in actors.Where(actor => actor.IsWalking && !actor.IsLeaving))
             actor.Arrive();
 
-        actors.Find(actor => actor.Who == line.Who)?.Show(line.Mood);
+        TaleActor speaker = actors.Find(actor => actor.Who == line.Who);
+        speaker?.Show(line.Mood);
+        speaker?.Do(line.Gesture);
         TaleSound sound = line.Sound == null ? null : day.Tales.SoundOf(line.Sound);
         if (!skipping)
         {
