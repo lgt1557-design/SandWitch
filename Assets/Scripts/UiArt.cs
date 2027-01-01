@@ -80,6 +80,7 @@ public class UiArt : ScriptableObject
     private static readonly Color GrainColor = new Color(0.365f, 0.196f, 0.094f, 0.8f);
     public static readonly Color WoodTextColor = new Color(1f, 0.953f, 0.839f);   // 나무 판에 바로 적는 글
     private const float PlankHeight = 138f;
+    public static readonly Vector2 BackingRim = new Vector2(18f, 16f);   // TODO(임시): 종이 밖으로 보이는 나무의 너비와 높이
     public static readonly Vector2 ClipSize = new Vector2(32f, 46f);
 
     public Image NewClip(Transform parent, Vector2 position) => NewPicture(parent, "Clip", position, ClipSize, clip);
@@ -114,6 +115,34 @@ public class UiArt : ScriptableObject
         Image card = TempUi.CreateImage(parent, name, position, size, tint);
         Slice(card, tag);
         return card;
+    }
+
+    // 영업 중에 늘 떠 있는 종이(시계, 문패, 할 일)의 뒤에 깔리는 나무 판. 나무와 종이의 가운데가 같아서, 글은 종이에 놓듯이 나무에 놓으면 된다. (새단장 시안 3번)
+    public Image NewBackedCard(Transform parent, string name, Vector2 position, Vector2 paperSize, out Image paper)
+    {
+        Image board = NewBacking(parent, name, position, paperSize);
+        paper = NewCard(board.transform, "Paper", Vector2.zero, paperSize, Color.white);
+        return board;
+    }
+
+    // 종이 없이 나무만. 보이는 것은 종이의 둘레뿐이라 나뭇결은 그리지 않는다
+    public Image NewBacking(Transform parent, string name, Vector2 position, Vector2 paperSize)
+    {
+        Image board = TempUi.CreateImage(parent, name, position, paperSize + BackingRim * 2f, Color.white);
+        Slice(board, woodBoard);
+        return board;
+    }
+
+    // 나무 판을 위에서 매단 끈 두 개
+    public static void HangBoard(Image board, float length)
+    {
+        foreach (float across in new[] { 0.14f, 0.86f })
+        {
+            RectTransform cord = TempUi.CreateImage(board.transform, "Cord", Vector2.zero, new Vector2(5f, length), CordColor).rectTransform;
+            cord.pivot = new Vector2(0.5f, 0f);
+            cord.anchorMin = cord.anchorMax = new Vector2(across, 1f);
+            cord.anchoredPosition = new Vector2(0f, -3f);
+        }
     }
 
     // 종이를 나무 판에 꽂은 핀. 종이의 위쪽 끝 가운데에 놓는다

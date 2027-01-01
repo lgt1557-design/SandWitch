@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 지금 시각과 가진 돈을 적은 종이(오른쪽 위. 아래쪽에는 ReputationView의 평판 막대가 놓인다), 돈을 받을 때 손님 위로 떠오르는 "+92", 시급이 나갈 때 직원 위로 떠오르는 "-21". 보여 주기만 한다. (시안 Docs/UI/가게화면_새단장_시안.html 2번)
+// 지금 시각과 가진 돈을 적은 종이(오른쪽 위. 아래쪽에는 ReputationView의 평판 막대가 놓인다), 돈을 받을 때 손님 위로 떠오르는 "+92", 시급이 나갈 때 직원 위로 떠오르는 "-21". 보여 주기만 한다. (시안 Docs/UI/가게화면_새단장_시안.html 3번)
 public class LunchHudView : MonoBehaviour
 {
     [SerializeField] private LunchRun run;
@@ -16,7 +16,7 @@ public class LunchHudView : MonoBehaviour
 
     [Header("모양 (화면 가운데가 0)")]
     [Tooltip("종이의 자리와 크기. 할 일 쪽지(TodoNoteView)와 너비가 같다")]
-    [SerializeField] private Vector2 cardAt = new Vector2(745f, 443f);        // TODO(임시)
+    [SerializeField] private Vector2 cardAt = new Vector2(733f, 434f);        // TODO(임시)
     [SerializeField] private Vector2 cardSize = new Vector2(394f, 164f);      // TODO(임시)
     [Tooltip("시각과 돈이 놓이는 높이. 종이의 가운데가 0")]
     [SerializeField] private float lineAt = 34f;                              // TODO(임시)
@@ -48,7 +48,9 @@ public class LunchHudView : MonoBehaviour
 
     private void Awake()
     {
-        box = art.NewCard(transform, "LunchHud", cardAt, cardSize, Color.white).rectTransform;
+        Image board = art.NewBackedCard(transform, "LunchHud", cardAt, cardSize, out _);
+        UiArt.HangBoard(board, 60f);
+        box = board.rectTransform;
         float left = -cardSize.x / 2f + 26f, clockWidth = 126f, moneyWidth = cardSize.x - clockWidth - 70f;   // 종이의 그늘이 오른쪽에 있다
         clock = TempUi.CreateText(box, "Clock", new Vector2(left + clockWidth / 2f, lineAt), new Vector2(clockWidth, 60f), 44, TextAnchor.MiddleLeft, font, inkColor);
         clock.Shrink(20);
