@@ -94,7 +94,7 @@ public class BanditView : MonoBehaviour
     {
         BanditFeast feast = run.Feast;
         playing.gameObject.SetActive(feast != null && !run.IsOver);
-        paper.gameObject.SetActive(run.IsOver);
+        paper.gameObject.SetActive(run.IsOver && (run.IsWon || !run.IsWaitingForTale));   // 지면 이 자리에서 대사가 나온다
         if (feast == null)
             return;
         if (run.IsOver)

@@ -11,7 +11,8 @@ public enum TaleGift
 {
     None,
     FirstStaff,   // 토비가 데려온 첫 직원
-    Villa         // 영주의 별장으로 떠난다. 거기서 다 이기고 돌아와야 본 장면이 된다
+    Villa,        // 영주의 별장으로 떠난다. 거기서 다 이기고 돌아와야 본 장면이 된다
+    End = 10      // 게임의 끝. 감사 화면 뒤에 시작 화면으로 간다. 저장하지 않으므로 본 장면이 되지 않고, 이어 하면 이 장면이 나오기 전의 저녁이다
 }
 
 // 이야기 장면 하나가 언제 나오나. 대사는 번역표의 "story.이름."에 있다
@@ -29,11 +30,14 @@ public class Tale
     [SerializeField] private string after = "";
     [Tooltip("장면이 끝나며 바뀌는 것")]
     [SerializeField] private TaleGift gift;
+    [Tooltip("이 장면 뒤에 쉬지 않고 이어지는 장면들의 이름. 나오는 때는 따로 없고, 저장에는 위의 이름만 남는다")]
+    [SerializeField] private string[] next = Array.Empty<string>();
 
     public string Id => id;
     public TaleGift Gift => gift;
+    public IEnumerable<string> Scenes => next.Prepend(id);   // 나오는 차례대로
 
-    public Tale(string id, TaleTime time, int tradedDays = 0, int reputation = 0, string after = "", TaleGift gift = TaleGift.None)
+    public Tale(string id, TaleTime time, int tradedDays = 0, int reputation = 0, string after = "", TaleGift gift = TaleGift.None, params string[] next)
     {
         this.id = id;
         this.time = time;
@@ -41,6 +45,7 @@ public class Tale
         this.reputation = reputation;
         this.after = after;
         this.gift = gift;
+        this.next = next;
     }
 
     public bool IsDue(ShopProgress progress, TaleTime now) =>
@@ -55,6 +60,8 @@ public class TaleCast
     public string who = "";
     [Tooltip("걸어 들어오는 모형. 모래는 플레이어라서 비워 둔다")]
     public GameObject prefab;
+    [Tooltip("바 앞의 서는 자리. 1이 모래와 가장 가깝다. 0이면 빈 자리를 앞에서부터 쓴다")]
+    [Min(0)] public int place;
     [Tooltip("발에서 머리 위까지(m). 문에서 스르르 나타날 때 쓴다")]
     [Min(0.1f)] public float height = 2.6f;                // TODO(임시)
     [Tooltip("표정이 없는 모형(직원 토끼)이 걷는 동작의 빠르기 배율. 손님 모형은 스스로 맞춘다")]
@@ -100,6 +107,7 @@ public class TaleRules : ScriptableObject
         new Tale("prologue", TaleTime.Morning),
         new Tale("rabbit", TaleTime.Evening, tradedDays: 1, after: "prologue", gift: TaleGift.FirstStaff),
         new Tale("guards", TaleTime.Evening, tradedDays: 3, after: "rabbit", gift: TaleGift.Villa),   // TODO(임시): 날 수
+        new Tale("gang_open", TaleTime.Evening, reputation: 16700, after: "guards", gift: TaleGift.End, next: new[] { "gang_win", "rage", "ending", "ending_joke" }),   // TODO(임시): 평판. 모든 해금과 같다. 축제가 생기면 after를 축제로 바꾼다
     };
     [Tooltip("토비가 데려오는 첫 직원. 계약금은 없고 시급은 점수대로다. 특성은 뽑을 때처럼 무작위다")]
     [SerializeField] private ShopWorker firstStaff = new ShopWorker(ShopJob.Server, 0, 0, 2, 2);   // TODO(임시): 점수
@@ -113,4 +121,14 @@ public class TaleRules : ScriptableObject
     public bool StaffIsOpen(ShopProgress progress) => tales.All(tale => tale.Gift != TaleGift.FirstStaff || progress.HasSeen(tale.Id));   // 첫 직원을 소개받았다
     public TaleCast CastOf(string who) => cast.Find(each => each.who == who);
     public TaleSound SoundOf(string soundName) => sounds.Find(each => each.name == soundName);
+
+#if UNITY_EDITOR
+    // 코드의 처음 값에는 있는데 이 에셋에는 없는 장면만 더한다. 있는 장면은 Inspector에서 바꾼 그대로 둔다 (메뉴 Sandwich > 이야기 장면을 씬에 넣기)
+    public void AddMissingTales()
+    {
+        TaleRules fresh = CreateInstance<TaleRules>();
+        tales.AddRange(fresh.tales.Where(tale => tales.All(each => each.Id != tale.Id)).ToList());
+        DestroyImmediate(fresh);
+    }
+#endif
 }

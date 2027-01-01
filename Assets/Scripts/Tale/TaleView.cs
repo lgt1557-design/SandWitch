@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 이야기 장면의 화면: 검어지는 화면과 아래의 대화창. 보여 주기만 한다. 대화창의 모양은 마을의 대화창(VillageTalkView)과 같다.
+// 눈이 붉게 번쩍이는 줄(꼬리표 glow)에서는 초상화의 눈에 붉은 빛을 얹는다. 화염과 화면의 번쩍임은 TalePowerView가 그린다. 게임이 끝나면 검은 화면에 감사 인사가 나온다.
 // 초상화가 없는 사람은 글이 왼쪽 끝에서 시작하고, 해설은 이름표가 없다.
 [RequireComponent(typeof(RectTransform))]
 public class TaleView : MonoBehaviour
@@ -25,7 +26,21 @@ public class TaleView : MonoBehaviour
     [SerializeField] private Vector2 textLeft = new Vector2(538f, 84f);   // TODO(임시)
     [SerializeField] private Vector2 tagLeft = new Vector2(522f, 60f);    // TODO(임시)
 
+    [Header("모래의 눈빛 (꼬리표 glow)")]
+    [Tooltip("초상화의 왼쪽 아래를 0, 오른쪽 위를 1로 잰 두 눈의 자리. 화난 얼굴(UI_Tale_Morae_Angry)에서 쟀다")]
+    [SerializeField] private Vector2 leftEye = new Vector2(0.515f, 0.564f), rightEye = new Vector2(0.646f, 0.57f);
+    [Tooltip("빛의 크기(픽셀). 번쩍이는 순간에는 더 커진다")]
+    [SerializeField, Min(1f)] private float eyeSize = 64f;                // TODO(임시)
+    [SerializeField] private Color eyeColor = new Color(1f, 0.08f, 0.05f, 0.85f);   // TODO(임시)
+
+    [Header("감사 화면")]
+    [SerializeField, Min(1)] private int thanksSize = 84;                 // TODO(임시)
+    [SerializeField] private Color thanksColor = new Color(1f, 0.95f, 0.85f);
+
     private Image black;
+    private GameObject thanks;
+    private Text thanksText, thanksHint;
+    private Image[] eyes;
     private GameObject box;
     private Image portrait;
     private RectTransform nameTag;
@@ -51,6 +66,7 @@ public class TaleView : MonoBehaviour
         RectTransform face = portrait.rectTransform;
         face.anchorMin = face.anchorMax = face.pivot = Vector2.zero;
         face.anchoredPosition = portraitAt;
+        eyes = new[] { NewEye(leftEye), NewEye(rightEye) };
 
         Image tagImage = TempUi.CreateImage(paper.transform, "NameTag", Vector2.zero, new Vector2(240f, 84f), Color.white);
         UiArt.Slice(tagImage, art.Tag);
@@ -59,12 +75,47 @@ public class TaleView : MonoBehaviour
         tagText = NewText(nameTag, "Name", 42, TextAnchor.MiddleCenter);
         Stretch(tagText.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-6f, 0f));
         box.SetActive(false);
+
+        thanksText = NewText(transform, "Thanks", thanksSize, TextAnchor.MiddleCenter);
+        Stretch(thanksText.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        thanksText.color = thanksColor;
+        thanksHint = NewText(thanksText.transform, "Hint", 36, TextAnchor.LowerCenter);
+        Stretch(thanksHint.rectTransform, Vector2.zero, Vector2.one, new Vector2(0f, 120f), Vector2.zero);
+        thanksHint.color = thanksColor;
+        thanks = thanksText.gameObject;
+        thanks.SetActive(false);
+    }
+
+    private Image NewEye(Vector2 at)
+    {
+        Image eye = TempUi.CreateImage(portrait.transform, "EyeGlow", Vector2.zero, Vector2.one * eyeSize, eyeColor);
+        eye.sprite = TalePowerView.SoftSpot;
+        eye.rectTransform.anchorMin = eye.rectTransform.anchorMax = at;
+        return eye;
+    }
+
+    private void DrawEyes(bool on)
+    {
+        float flash = TalePowerView.FlashAt(stage.LineSeconds);
+        foreach (Image eye in eyes)
+        {
+            eye.enabled = on;
+            eye.color = new Color(eyeColor.r, eyeColor.g, eyeColor.b, eyeColor.a * Mathf.Lerp(0.75f + 0.25f * Mathf.Sin(stage.LineSeconds * 5f), 1f, flash));
+            eye.rectTransform.sizeDelta = Vector2.one * (eyeSize * (1f + flash));
+        }
     }
 
     private void LateUpdate()
     {
         black.enabled = stage.Darkness > 0f;
         black.color = new Color(0f, 0f, 0f, stage.Darkness);
+
+        thanks.SetActive(stage.IsThanking);
+        if (stage.IsThanking)
+        {
+            thanksText.text = GameText.Get("story.ui.thanks");
+            thanksHint.text = GameText.Get("story.ui.to_title");
+        }
 
         TaleLine line = stage.Line;
         box.SetActive(line != null);
@@ -75,6 +126,7 @@ public class TaleView : MonoBehaviour
         Sprite face = cast?.PortraitOf(line.Face);
         portrait.enabled = face != null;
         portrait.sprite = face;
+        DrawEyes(line.Glows && face != null);
 
         nameTag.gameObject.SetActive(who != TaleLine.Tell);
         if (who != TaleLine.Tell)
