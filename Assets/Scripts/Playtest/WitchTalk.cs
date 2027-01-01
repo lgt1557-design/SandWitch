@@ -8,7 +8,8 @@ public enum TalkVoice
     Think,     // 주인공의 마음속 생각
     Me,        // 주인공의 말
     Witch,
-    Stranger   // 아직 이름을 모르는 마녀
+    Stranger,  // 아직 이름을 모르는 마녀
+    Guard      // 영주의 별장에 함께 있는 경비대장
 }
 
 // 조리대 위의 토끼와 거북이가 나오는 대목. 뒤로 갈수록 나아가고, 대화가 끝날 때까지 돌아오지 않는다
@@ -22,15 +23,18 @@ public enum GuestCue
 }
 
 // 마녀와 주인공의 대화 한 번: 줄들과, 지금 어느 줄의 몇 글자까지 나왔나. 언제 시작하고 끝낼지는 PlaytestRun이, 보여 주는 일은 WitchTalkView가 한다.
-// 대사는 번역표(GameText)에서 "talk.장면.번호.누가"로 시작하는 줄을 차례로 읽는다. 뒤에 붙일 수 있는 것: dark(검은 화면), happy(만족한 얼굴), wake(눈을 뜨는 장면부터), bugs(벌레들이 모자에 날아온다), guests·stand·whisper(토끼와 거북이: GuestCue의 차례대로)
+// 대사는 번역표(GameText)에서 "talk.장면.번호.누가"로 시작하는 줄을 차례로 읽는다. 별장의 것은 이야기 장면처럼 "story.장면.번호.누가"이고, 거기서는 영주(lord)가 마녀의 자리에, 모래(morae)가 주인공의 자리에 있다. 뒤에 붙일 수 있는 것: dark(검은 화면), happy(만족한 얼굴), wake(눈을 뜨는 장면부터), bugs(벌레들이 모자에 날아온다), guests·stand·whisper(토끼와 거북이: GuestCue의 차례대로), angry·sad·surprised(앉은 사람의 얼굴), quake(뛰어올랐다가 쿵 떨어진다), forest(그 쿵에 방이 다 무너진다), point·clutch·doff(경비대장의 몸짓)
 public class WitchTalk
 {
     public class Line
     {
         public TalkVoice Voice;
         public bool Dark;
-        public bool Happy;
+        public string Mood;  // happy, angry, sad, surprised. 보통 얼굴이면 null
+        public string Gesture;   // 경비대장의 몸짓(TaleLine.Gestures). 없으면 null
         public bool Wake;    // 눈을 떠 마녀를 보고 놀라는 장면이 끝난 뒤에 글자가 나온다
+        public bool Quake;
+        public bool Forest;
         public bool Bugs;    // 이 줄에서 벌레들이 날아와 대화가 끝날 때까지 있는다
         public GuestCue Guests;
         public string Text;
@@ -43,13 +47,16 @@ public class WitchTalk
     private float woken;   // 눈을 뜨는 장면이 지난 시간
     private readonly float bugsLeaveSeconds;
     private readonly float shockSeconds;
+    private readonly float quakeSeconds;
+    private float quaked;  // 지금 줄에서 뛰어오른 뒤 지난 시간
     private float parted;  // 마지막 줄 뒤의 장면이 지난 시간
 
-    public WitchTalk(string scene, float wakeSeconds, float bugsLeaveSeconds, float shockSeconds)
+    public WitchTalk(string start, float wakeSeconds, float bugsLeaveSeconds, float shockSeconds, float quakeSeconds)
     {
         this.bugsLeaveSeconds = bugsLeaveSeconds;
         this.shockSeconds = shockSeconds;
-        lines = GameText.KeysUnder($"talk.{scene}.").Select(Read).ToList();
+        this.quakeSeconds = quakeSeconds;
+        lines = GameText.KeysUnder(start).Select(Read).ToList();
         this.wakeSeconds = wakeSeconds;
     }
 
@@ -71,6 +78,12 @@ public class WitchTalk
     public bool Waking => Now.Wake && woken < wakeSeconds;
     public float WakeShare => Mathf.Clamp01(woken / wakeSeconds);
 
+    // 뛰어올랐다가 떨어지는 정도(0~1). 1이면 바닥에 닿았다. 그런 줄이 아니면 0
+    public float QuakeShare => Now.Quake ? Mathf.Clamp01(quaked / quakeSeconds) : 0f;
+    public float SinceLanding => Now.Quake ? quaked - quakeSeconds : float.PositiveInfinity;   // 바닥에 닿은 뒤 지난 시간. 아직이면 음수
+    public bool Landed => QuakeShare >= 1f || lines.Take(index).Any(line => line.Quake);        // 이 대화에서 한 번 쿵 떨어졌다
+    public bool OpensForest => lines.Take(index + 1).Any(line => line.Forest);
+
     public void Tick(float seconds, float lettersPerSecond)
     {
         if (Parting)
@@ -78,7 +91,10 @@ public class WitchTalk
         else if (Waking)
             woken += seconds;
         else
+        {
             letters += seconds * lettersPerSecond;
+            quaked += seconds;
+        }
     }
 
     // 눈을 뜨는 중이면 바로 대사로 간다. 나오는 중이면 줄 전체를, 다 나왔으면 다음 줄을 보인다. 더 없으면 false
@@ -89,9 +105,10 @@ public class WitchTalk
             woken = wakeSeconds;
             return true;
         }
-        if (!LineShown)
+        if (!LineShown || Now.Quake && QuakeShare < 1f)
         {
             letters = Now.Text.Length;
+            quaked = Mathf.Max(quaked, quakeSeconds);
             return true;
         }
         if (index + 1 >= lines.Count)
@@ -101,18 +118,28 @@ public class WitchTalk
             return stay;
         }
         index++;
-        letters = 0f;
+        letters = quaked = 0f;
         return true;
     }
+
+    private static TalkVoice VoiceOf(string who) => who switch
+    {
+        "lord" => TalkVoice.Witch,
+        TaleLine.Witch => TalkVoice.Me,
+        _ => (TalkVoice)System.Enum.Parse(typeof(TalkVoice), who, ignoreCase: true)
+    };
 
     private static Line Read(string key)
     {
         string[] parts = key.Split('.');
         return new Line
         {
-            Voice = (TalkVoice)System.Enum.Parse(typeof(TalkVoice), parts[3], ignoreCase: true),
+            Voice = VoiceOf(parts[3]),
             Dark = parts.Skip(4).Contains("dark"),
-            Happy = parts.Skip(4).Contains("happy"),
+            Mood = parts.Skip(4).FirstOrDefault(TaleLine.Faces.Contains),
+            Gesture = parts.Skip(4).FirstOrDefault(TaleLine.Gestures.Contains),
+            Quake = parts.Skip(4).Contains("quake"),
+            Forest = parts.Skip(4).Contains("forest"),
             Wake = parts.Skip(4).Contains("wake"),
             Bugs = parts.Skip(4).Contains("bugs"),
             Guests = parts.Contains("whisper") ? GuestCue.Whispering : parts.Contains("stand") ? GuestCue.Standing : parts.Contains("guests") ? GuestCue.Seen : GuestCue.None,

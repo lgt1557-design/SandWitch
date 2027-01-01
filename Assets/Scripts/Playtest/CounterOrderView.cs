@@ -90,7 +90,7 @@ public class CounterOrderView : MonoBehaviour
 
     private void LateUpdate()
     {
-        controller.EraseWrongOnly = run.Endless != null || run.InCastle;
+        controller.EraseWrongOnly = run.Endless != null || run.InVilla;
         bool on = run.Endless != null && useCounter;
         ticket.Hidden = on;
 

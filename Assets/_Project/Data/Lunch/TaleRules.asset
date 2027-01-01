@@ -25,6 +25,12 @@ MonoBehaviour:
     reputation: 0
     after: prologue
     gift: 1
+  - id: guards
+    time: 1
+    tradedDays: 3
+    reputation: 0
+    after: rabbit
+    gift: 2
   firstStaff:
     job: 0
     nameNumber: 0
@@ -64,6 +70,24 @@ MonoBehaviour:
       portrait: {fileID: 21300000, guid: 834e498e9fa07e074f1970608f050448, type: 3}
   - who: hare
     prefab: {fileID: 1101538498424786041, guid: 8f99cb05d5b883b4dbc504fcd52e1bf6, type: 3}
+    height: 2.6
+    moveRate: 1.6
+    portrait: {fileID: 0}
+    faces: []
+  - who: guard
+    prefab: {fileID: 1101538498424786041, guid: 56ee87031acd5237a2aa81d5e7a37340, type: 3}
+    height: 2.6
+    moveRate: 1.6
+    portrait: {fileID: 0}
+    faces: []
+  - who: soldier1
+    prefab: {fileID: 1101538498424786041, guid: 34749a50a8a3582d9f2e092ad06387b2, type: 3}
+    height: 2.6
+    moveRate: 1.6
+    portrait: {fileID: 0}
+    faces: []
+  - who: soldier2
+    prefab: {fileID: 1101538498424786041, guid: 2301e3324512584c8d8395a75bff1816, type: 3}
     height: 2.6
     moveRate: 1.6
     portrait: {fileID: 0}

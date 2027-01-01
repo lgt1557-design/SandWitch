@@ -294,31 +294,6 @@ talk.win4.02.think,(헉... 헉... 팔이 떨어져 나가도록 미친 듯이 �
 talk.win4.03.me,저기... 이제 만족하셨을까요?,Um... are you satisfied now?
 talk.win4.04.witch.happy,응! 오늘은!,Yep! For today!
 talk.win4.05.me,오늘이요?,For today?
-talk.castle_open.01.witch,그대가 모래구려! 기다리다 배가 등에 붙는 줄 알았소.,"So you are Morae! I waited so long, my belly nearly met my back."
-talk.castle_open.02.witch,"이름난 요리사 열둘이 다녀갔소. 다들 훌륭했지만, 내 배는 아직 대답이 없구려.","Twelve famous cooks have come and gone. All very fine, yet my belly has not said a word."
-talk.castle_open.03.me,"저, 마녀인데 괜찮으세요?","Um, I'm a witch. Is that all right?"
-talk.castle_open.04.witch.happy,"맛있으면 그만이오! 다만 내 배를 굶기면 거기서 끝이오. 자, 시작하시오!","If it tastes good, who cares! But let me go hungry and we are done. Now, begin!"
-talk.castle_win1.01.witch.happy,호오! 빵은 폭신하고 속은 넉넉하구려!,"Ooh! Soft bread, and plenty inside!"
-talk.castle_win1.02.think,(부스러기 하나 안 남았어...),(Not one crumb left...)
-talk.castle_win1.03.me,이제 배부르세요?,Are you full now?
-talk.castle_win1.04.witch,"천만에, 이제 입맛이 돌아왔소! 넣었다 뺐다 하면 입맛이 달아나니 조심하시오.",Far from it! My appetite has only just arrived. Take things back out and it runs away. Careful!
-talk.castle_win2.01.witch.happy,"으음, 이 맛은 따로 적어 둬야겠소.",Mmm. I must write this one down.
-talk.castle_win2.02.think,(칭찬받았어. 모자 속까지 간지러워.),(That was praise. Even my hat feels ticklish.)
-talk.castle_win2.03.witch.happy.bugs,"저런, 벌레들이 냄새를 맡고 왔구려. 입맛이 제법이오.","Oh dear, the bugs caught the smell. They have good taste."
-talk.castle_win2.04.witch,훠이 하고 쫓기만 하시오. 다치게 하면 입맛이 떨어지오.,Just shoo them off. Hurting them would spoil my appetite.
-talk.castle_win3.01.witch.happy,하하! 맛있어서 발을 굴렀더니 벽이 없어졌구려!,"Ha ha! That was so good I stomped my feet, and there went the wall!"
-talk.castle_win3.02.me,성은... 괜찮은 거죠?,Is the castle... all right?
-talk.castle_win3.03.witch.happy.guests,정원이 보이니 잘됐소! 식후에는 낮잠과 경주요. 나도 저 둘도 졸음 약초를 부탁하오.,"Now we can see the garden! After a meal, a nap and a race. Sleepy herbs for me and those two, please."
-talk.castle_win3.04.witch.whisper,지는 쪽은... (속닥속닥) 솜방망이요.,And the loser... (whisper whisper) gets the pillow paddle.
-talk.castle_win4.01.witch.happy,"거북이가 이겼소! 토끼는 솜방망이 한 대! 자, 뒤로 도시오.","The turtle wins! One pillow paddle for the hare. Now, turn around."
-talk.castle_win4.02.tell.dark,팡! 솜이 눈처럼 날렸다. 토끼는 아픈 데가 없는지 세 번이나 확인했다.,"Poof! Fluff fell like snow. The hare checked three times, but nothing hurt."
-talk.castle_win4.03.witch.happy,아아... 배가 부르오. 이 말을 해 본 게 얼마 만인지...,Ahh... I am full. How long has it been since I said that...
-talk.castle_win4.04.tell.dark,"영주님은 웃는 얼굴로 잠들었다. 아주, 아주 깊이.","The lord fell asleep with a smile. A very, very deep sleep."
-talk.castle_lose.01.witch,"아아, 배가 다시 고파졌소. 오늘은 여기까지요.","Ah, I am hungry again. That is all for today."
-talk.castle_lose.02.witch,"빈손으로 보내면 체면이 안 서지. 차비요, 받으시오.","I cannot send you off with nothing. Here, for the road."
-talk.castle_lose.03.tell.dark,등 뒤에서 성문이 쿵 닫혔다. 손바닥에서 은화가 반짝였다.,The castle gate went thump behind you. Silver coins shone in your palm.
-talk.castle_again_lost.01.witch.happy,또 와 주었구려! 지난번 그 맛이 자꾸 생각났소.,You came again! I could not stop thinking of that taste.
-talk.castle_again_won.01.witch.happy,이레를 기다렸소. 오늘은 접시도 직접 닦아 두었소!,I waited seven days. Today I even polished the plate myself!
 button.endless,끝없는 배고픔,Endless Hunger
 button.sprint,아슬아슬 한 판,Close Call
 hint.endless,<b>Enter</b>를 눌러 다시 하기  ·  <b>Esc</b>를 눌러 제목으로,Press <b>Enter</b> to try again  ·  <b>Esc</b> for title
@@ -591,7 +566,7 @@ town.talk.pip.1.1,"헉, 헉... 안녕하세요! 편지를... 어디 뒀더라?",
 town.talk.pip.1.2,"아, 모자 속에 있었네요!","Ah, it was in my hat!"
 town.talk.pip.2.1,소식 들었어요? 윗마을 염소가 또 우편함을 먹었대요.,Did you hear? The goat in the upper village ate a mailbox again.
 town.talk.pip.2.2,편지는 무사해요. 아마도요.,The letters are safe. Probably.
-town.talk.pip.3.1,오늘만 광장을 여섯 바퀴 돌았어요.,I have been around the square six times today.
+town.talk.pip.3.1,오늘만 이 길을 여섯 번 오갔어요.,I have been up and down this road six times today.
 town.talk.pip.3.2,다리는 튼튼해지는데 신발이 못 버티네요.,"My legs get stronger, but my shoes give up."
 town.talk.marta.1.1,어서 와. 구경은 공짜야.,Welcome. Looking is free.
 town.talk.marta.1.2,바다 건너에는 빵 대신 잎사귀로 싸 먹는 마을도 있지.,"Across the sea there is a village that wraps its food in leaves, not bread."
@@ -658,47 +633,14 @@ shop.staff.name.cook.4,연두,Fern
 shop.staff.name.cook.5,묵이,Mooki
 shop.staff.name.cook.6,구름,Cloud
 shop.staff.name.cook.7,조약,Pebble
-castle.servant.look,<b>E</b>를 눌러 초대장 보기,Press <b>E</b> to see the letter
-castle.invite.title,성에서 온 초대장,A letter from the castle
-castle.invite.from,구스토 영주님의 하인 프레스토,"Presto, Lord Gusto's servant"
-castle.invite.ask.First,계세요? 영주님 배에서 천둥소리가 나요.\n내일 성에 와 주실래요?,Hello? The lord's belly sounds like thunder.\nCould you come to the castle tomorrow?
-castle.invite.ask.Refused,저 또 왔어요!\n오늘은 천둥이 두 번 쳤어요.,It's me again!\nToday it thundered twice.
-castle.invite.ask.Lost,"영주님이 자꾸 그 샌드위치 얘기만 하세요.\n한 번만 더요, 네?","The lord keeps talking about your sandwiches.\nOnce more, please?"
-castle.invite.ask.Weekly,일주일이 다 됐어요!\n영주님이 달력에 샌드위치를 그려 두셨어요.,A week already!\nThe lord drew sandwiches all over the calendar.
-castle.invite.closed,내일은 가게를 쉬어요,Your shop stays closed tomorrow
-castle.invite.once,한 번 지면 바로 돌아와요,Lose once and you come straight home
-castle.invite.prize,배불리 먹이면 {0}쯤 받아요,Fill him up to earn about {0}
-castle.invite.yes,갈래요,I'll go
-castle.invite.no,다음에 갈래요,Maybe later
-castle.invite.keys,<b>방향키</b> 고르기   <b>Space</b> 정하기   <b>Esc</b> 다음에 갈래요,<b>Arrows</b> choose   <b>Space</b> pick   <b>Esc</b> maybe later
-castle.invite.accepted,내일 아침에 마차가 와요!,The carriage comes in the morning!
-castle.invite.refused,하인이 돌아갔어요,The servant went home
-castle.receipt.won,영주님이 배불러요!,The lord is full!
-castle.receipt.lost,성에서 쫓겨났어요,Kicked out of the castle
-castle.receipt.fed,먹인 샌드위치,Sandwiches fed
-castle.receipt.count,{0}개,{0}
-castle.receipt.reward,영주님의 보수,The lord's reward
-castle.receipt.tip,수고비,For your trouble
-castle.receipt.next,<b>Enter</b> 계속,<b>Enter</b> Go on
-castle.result.turtle,<color=#3f7a1c>거북이가 이겼어요! 영주님이 푹 잠들었어요!</color>,<color=#3f7a1c>The turtle wins! The lord is fast asleep!</color>
-castle.result.hare,<color=#b03a2e>토끼가 경주에서 이겼어요...</color>,<color=#b03a2e>The hare won the race...</color>
-castle.result.full,<color=#3f7a1c>영주님이 배불러요!</color>,<color=#3f7a1c>The lord is full!</color>
-castle.result.starved,<color=#b03a2e>영주님이 너무 배고파요...</color>,<color=#b03a2e>The lord is starving...</color>
-castle.result.time,<color=#b03a2e>시간 끝! 영주님이 아직 배고파요...</color>,<color=#b03a2e>Time's up! The lord is still hungry...</color>
-castle.missed,저장하지 못해서 성에 가지 못했어요. 하인이 저녁에 다시 와요.,"Could not save, so the castle trip is off. The servant will be back this evening."
-castle.guide.gauge.title,영주님을 먹여 주세요!,Feed the lord!
-castle.guide.gauge.drop,소화하면서 점점 내려가요,It drops while he digests
-castle.guide.penalty.text,영주님이 더 배고파져요,It makes him hungrier
-castle.guide.nap.title,영주님을 재우세요!,Put the lord to sleep!
-castle.guide.nap.text,끝까지 채우면 낮잠을 자요,Fill it to the top and he naps
-castle.guide.nap.half,절반까지 내려가면 깨어나요,He wakes up when it drops to half
-castle.guide.nap.percent,{0:F0}%까지 내려가면 깨어나요,He wakes up when it drops to {0:F0}%
-castle.guide.nap.leader,영주님이 자면 앞선 동물이 먹어요,"While he naps, the leader eats"
-castle.guide.herbs.sleepy_witch,영주님은 천천히 소화해요,The lord digests slower
-castle.guide.herbs.zippy_witch,영주님은 빨리 소화해요,The lord digests faster
-castle.herb.wakes,영주 깸 <color=#D84A3B><size=40>{0}</size></color>,Lord up in <color=#D84A3B><size=40>{0}</size></color>
-castle.name.Witch,영주,Lord
-castle.quit,지금 끄면 성으로 떠나기 전 아침으로 돌아가요,"If you quit now, you go back to the morning before the trip"
+villa.result.full,<color=#3f7a1c>영주님이 배불러요!</color>,<color=#3f7a1c>The lord is full!</color>
+villa.result.starved,<color=#b03a2e>영주님이 너무 배고파요...</color>,<color=#b03a2e>The lord is starving...</color>
+villa.result.time,<color=#b03a2e>시간 끝! 영주님이 아직 배고파요...</color>,<color=#b03a2e>Time's up! The lord is still hungry...</color>
+villa.guide.gauge.title,영주님을 먹여 주세요!,Feed the lord!
+villa.guide.gauge.drop,소화하면서 점점 내려가요,It drops while he digests
+villa.guide.penalty.text,영주님이 더 배고파져요,It makes him hungrier
+villa.name.Witch,영주,Lord
+villa.quit,지금 끄면 경비대가 온 저녁부터 다시 해요,"If you quit now, you go back to the evening the guards came"
 shop.staff.tips,팁 {0}%,Tips {0}%
 shop.staff.level,숙련도 {0},Level {0}
 shop.staff.level.server,숙련도 {0} · {1}개씩,Level {0} · carries {1}
@@ -837,3 +779,42 @@ story.rabbit.06.morae.surprised,"귀 만져 봐도... 아니, 반가워요! 잘 
 story.rabbit.07.toby,"계약금은 됐고, 시급만 제때 챙겨 줘.",No signing fee. Just pay the wages on time.
 story.rabbit.08.morae.happy,제가 저녁을 굶어도 시급은 꼭 줄게요!,I'll skip my own dinner before I skip your pay!
 story.rabbit.09.toby.out.out_hare,친구가 더 필요하면 마을 알림판을 봐. 다들 거기 이름을 적어 둬.,Need more friends? Check the board in the village. They sign up there.
+story.guards.01.guard.angry.knock.in.in_soldier1.in_soldier2,경비대다! 모두 하던 일을 멈춰라!,"Town guard! Everybody, stop what you're doing!"
+story.guards.02.morae.surprised,어서 오세요! 몇 분이세요?,Welcome! Table for how many?
+story.guards.03.guard,손님이 아니다. 가까운 마을에 전염병이 돌아 조사 중이다.,We are not customers. There is sickness in a nearby village.
+story.guards.04.guard.surprised,"그 모자... 마녀 핏줄이군. 전원, 세 걸음 뒤로!","That hat... witch blood. All of you, three steps back!"
+story.guards.05.morae,요즘 마법 쓰는 마녀가 어딨어요. 애들도 다 아는데요.,What witch can do magic these days? Even the kids know that.
+story.guards.06.guard.angry.point,옛날 마녀들은 솥으로 마법을 부렸다지. 안에 든 게 뭐냐?,Witches of old worked magic in cauldrons. What is in that one?
+story.guards.07.morae.happy,제 저녁이요. 한 숟갈 드실래요?,My dinner. Want a spoonful?
+story.guards.08.guard.surprised,"치워라! ...냄새는 좋군. 아니, 그건 적지 마!","Keep it away! ...Smells good. No, don't write that down!"
+story.guards.09.morae.sad,아픈 사람들은요? 많이 아파요?,What about the sick people? Is it bad?
+story.guards.10.guard,...그건 네가 더 잘 알겠지. 성으로 같이 가야겠다.,...You would know better than I. You are coming to the castle.
+story.guards.11.think.sad,"(모자를 안 썼으면, 이름부터 물어봤을까?)","(Without the hat, would they have asked my name first?)"
+story.guards.12.morae.out_guard.out_soldier1.out_soldier2,네. 불만 끄고 갈게요.,All right. Let me just turn off the light.
+story.villa_open.01.guard,"성에 가기 전에, 영주님께서 별장에서 먼저 보자고 하신다.","Before the castle, the lord wishes to see you at his villa."
+story.villa_open.02.lord.happy,그대가 모래구려! 마녀가 온다기에 아침부터 굶었소!,"So you are Morae! I heard a witch was coming, so I skipped breakfast!"
+story.villa_open.03.guard.surprised,"영주님, 위험합니다! 저 모자를 보십시오!","My lord, be careful! Look at that hat!"
+story.villa_open.04.lord,"보았소. 참 좋은 모자구려. 그래, 빵은 어디 있소?","I see it. A very fine hat. Now, where is the bread?"
+story.villa_open.05.morae.surprised,저... 조사받으러 온 거 아니에요?,Um... am I not here to be questioned?
+story.villa_open.06.lord.happy,"물론이오! 마녀의 샌드위치는 무슨 맛인지, 그게 내 질문이오.",You are! What does a witch's sandwich taste like? That is my question.
+story.villa_open.07.think.happy,(그 질문은 자신 있어.),(That one I can answer.)
+story.villa_open.08.lord,"내 배가 그득할 때까지 부탁하오. 자, 시작하시오!","Keep going until I am full. Now, begin!"
+story.villa_win1.01.lord.happy,호오! 빵은 폭신하고 속은 넉넉하구려!,"Ooh! Soft bread, and plenty inside!"
+story.villa_win1.02.lord.happy.quake,맛있어서... 몸이 절로 뜨는구려!,So good... I am floating!
+story.villa_win1.03.guard.surprised.clutch,영주님! 기둥이 기울었습니다!,My lord! The pillar is leaning!
+story.villa_win1.04.lord.happy,집도 기뻐서 들썩인 게요. 걱정 마시오.,"The house is dancing with joy, that is all. Do not worry."
+story.villa_win1.05.think.surprised,(토비가 봤으면 기절했겠다.),(Toby would faint if they saw this.)
+story.villa_win1.06.lord,이제 막 입맛이 돌아왔소. 한 판 더 부탁하오!,"My appetite has only just arrived. Another round, please!"
+story.villa_win2.01.lord.happy,으음! 이번에는 참아 보겠소. 참아...,Mmm! This time I shall hold it in. Hold it...
+story.villa_win2.02.lord.happy.quake.forest,...못 참겠소!,...I cannot!
+story.villa_win2.03.morae.surprised,별장이... 없어졌어요.,The villa is... gone.
+story.villa_win2.04.guard.angry,영주님! 이게 다 저 마녀 때문입니다!,My lord! This is all the witch's doing!
+story.villa_win2.05.lord.angry,무너뜨린 것은 나요. 그대도 보지 않았소.,I brought it down. You watched me do it.
+story.villa_win2.06.lord.angry,묻겠소. 이 사람을 데려오며 이름은 물어보았소?,"Tell me. When you brought this person here, did you ask their name?"
+story.villa_win2.07.guard.sad.doff,...모자만 보았습니다.,...I only looked at the hat.
+story.villa_win2.08.lord,방금 전갈이 왔소. 전염병은 그냥 우물이 오염된 탓이라 하오.,Word just came. The sickness is from a dirty well. Nothing more.
+story.villa_win2.09.guard.sad.doff,늦었지만... 이름이 어떻게 됩니까?,"I know it is late, but... may I ask your name?"
+story.villa_win2.10.morae.happy,모래예요. 샌드위치 가게를 해요.,I'm Morae. I run a sandwich shop.
+story.villa_win2.11.lord.happy,"그 병은 그대와 아무 상관 없소. 걱정 말고 돌아가시오, 모래!","The sickness was never your doing. Go home and worry no more, Morae!"
+story.villa_win2.12.think.happy,(이름으로 불렸어. 모자 속이 간지러워.),(They used my name. Even my hat feels ticklish.)
+story.villa_lose.01.lord.sad,"아아, 배가 도로 꺼졌소. 한 번 더 부탁하오!","Ah, I am hungry all over again. Once more, please!"

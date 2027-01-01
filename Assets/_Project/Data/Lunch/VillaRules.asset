@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9435383aacd5490ca50d393b3e0193ee, type: 3}
+  m_Name: VillaRules
+  m_EditorClassIdentifier: Assembly-CSharp::VillaRules
+  timeLimit: 120
+  rounds:
+  - {backspacePenalty: 0, digestRate: 0.3, bugChance: 0, race: 0, guests: 0}
+  - {backspacePenalty: 10, digestRate: 0.3, bugChance: 0, race: 0, guests: 0}

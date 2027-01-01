@@ -12,8 +12,6 @@ public class VillageTripView : MonoBehaviour
     [SerializeField] private ItemShopView[] itemPanels = new ItemShopView[0];
     [SerializeField] private HiringBoardView hiringPanel;
     [SerializeField] private Waiter waiter;
-    [Tooltip("영주의 하인. 비어 있으면 안내가 없다")]
-    [SerializeField] private CastleServant servant;
     [Tooltip("가게의 구역 카메라. 비어 있으면 가게에서는 늘 손님이 보인다")]
     [SerializeField] private AreaCamera areas;
     [SerializeField] private Font font;
@@ -58,14 +56,14 @@ public class VillageTripView : MonoBehaviour
         black.enabled = trip.Darkness > 0f;
         black.color = new Color(0f, 0f, 0f, trip.Darkness);
 
-        Transform spot = trip.DoorHere != null ? trip.DoorHere : itemPanels.Select(panel => panel.HintSpot).Append(stockPanel.HintSpot).Append(hiringPanel.HintSpot).Append(waiter.HintSpot).Append(servant != null ? servant.HintSpot : null).FirstOrDefault(at => at != null);
+        Transform spot = trip.DoorHere != null ? trip.DoorHere : itemPanels.Select(panel => panel.HintSpot).Append(stockPanel.HintSpot).Append(hiringPanel.HintSpot).Append(waiter.HintSpot).FirstOrDefault(at => at != null);
         hint.enabled = spot != null;
         if (hint.enabled)
         {
             hint.text = GameText.Get(trip.DoorHere != null ? (trip.IsOut ? "town.go_shop" : "town.go_out")
                 : spot == hiringPanel.HintSpot ? "shop.staff.look"
                 : spot == waiter.HintSpot ? "shop.pick_up"
-                : servant != null && spot == servant.HintSpot ? "castle.servant.look" : "shop.look");
+                : "shop.look");
             Vector2 at = trip.View.WorldToScreenPoint(spot.position + Vector3.up * hintHeight);
             float half = (hint.preferredWidth / 2f + edge) * hint.canvas.scaleFactor;
             float top = Screen.height - hint.rectTransform.rect.height / 2f * hint.canvas.scaleFactor;

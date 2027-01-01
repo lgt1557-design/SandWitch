@@ -48,7 +48,6 @@ public class ShopProgress
     public LunchStock Stock { get; }           // 재료 덩어리와 썬 재료
     public ShopStaff Staff { get; }            // 고용한 직원과 오늘의 지원자
     public ShopSkills Skills { get; }          // 플레이어가 올린 스킬
-    public CastleCalendar Castle { get; }      // 하인이 오는 날, 성에 가는 날, 최근의 벌이
 
     public ShopProgress(int startingMoney)
     {
@@ -58,7 +57,6 @@ public class ShopProgress
         Stock = new LunchStock();
         Staff = new ShopStaff();
         Skills = new ShopSkills();
-        Castle = new CastleCalendar();
     }
 
     public ShopProgress(ShopSaveData data)
@@ -85,7 +83,6 @@ public class ShopProgress
         Stock = new LunchStock(data.stock);
         Staff = new ShopStaff(data);
         Skills = new ShopSkills(data.skills);
-        Castle = new CastleCalendar(data);
     }
 
     public ShopSaveData ToSaveData()
@@ -108,7 +105,6 @@ public class ShopProgress
             skills = Skills.ToSaveData(),
         };
         Staff.SaveTo(data);
-        Castle.SaveTo(data);
         return data;
     }
 

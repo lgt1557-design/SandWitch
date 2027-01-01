@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 성에서 마녀 대신 앉는 영주 구스토의 몸과 얼굴 그림. 마녀 모델 아래에 꺼진 채로 있다가 WitchView가 성일 때만 켠다. (Docs/가게_초안.md 9장 "성의 규칙")
+// 별장에서 마녀 대신 앉는 영주 구스토의 몸과 얼굴 그림. 마녀 모델 아래에 꺼진 채로 있다가 WitchView가 별장일 때만 켠다. (Docs/공모전_스토리.md)
 // 구스토의 뼈는 마녀와 이름과 자리가 같아서 몸만 마녀의 뼈에 입혔다. 그래서 동작, 먹기(WitchMeal), 대화의 카메라가 마녀의 것 그대로 움직인다.
 public class LordBody : MonoBehaviour
 {

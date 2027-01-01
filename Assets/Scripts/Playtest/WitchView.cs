@@ -102,6 +102,8 @@ public class WitchView : MonoBehaviour
     private static readonly int MoodId = Animator.StringToHash("Mood");
     private static readonly int CheeringId = Animator.StringToHash("Cheering");
 
+    private static readonly int JumpId = Animator.StringToHash("Jump");   // 구스토의 점프. 끝나면 저절로 다시 앉는다
+    private const float JumpSeconds = 2.4f, JumpLands = 1.433f;           // 동작의 길이와, 바닥에 닿는 때
     private static readonly int GazeId = Animator.StringToHash("Gaze");
     private static readonly int WhisperId = Animator.StringToHash("Whisper");
 
@@ -197,7 +199,7 @@ public class WitchView : MonoBehaviour
 
     private void Awake()
     {
-        if (lord != null && CastleVisit.IsUnderway)
+        if (lord != null && VillaVisit.IsUnderway)
             SeatLord();
         face = TempUi.CreateImage(transform, "Face", new Vector2(0f, 210f), faceSize, Color.white);
         face.preserveAspect = true;
@@ -568,14 +570,30 @@ public class WitchView : MonoBehaviour
     public void SitForTalk()
     {
         SitUp();
-        ShowTalkFace(false);
+        ShowTalkFace(null);
     }
 
     // 제목 화면(TitleView): 앉아서 웃으며 눈을 깜빡인다
     public void SitForTitle() => SitUp();
     public void ShowTitleFace() => ShowModelFace(Blinks() ? blinkTexture : happyTexture);
 
-    public void ShowTalkFace(bool happy) => ShowModelFace(happy ? happyTexture : normalTexture);
+    // mood: 대사의 꼬리표(happy, angry, sad, surprised). 보통 얼굴이면 null. 화난 얼굴은 아직 따로 없어서 못마땅한 얼굴을 쓴다
+    public void ShowTalkFace(string mood) => ShowModelFace(mood switch
+    {
+        "happy" => happyTexture,
+        "angry" => yuckTexture,
+        "sad" => hungryTexture,
+        "surprised" => wakeTexture,
+        _ => normalTexture
+    });
+
+    // 별장의 대화: 뛰어올랐다가 쿵 떨어진다. sinceLanding: 바닥에 닿은 뒤 지난 시간(초). 아직이면 음수. 말을 빨리 넘겨도 닿는 때가 화면의 흔들림과 맞는다
+    public void JumpForTalk(float sinceLanding)
+    {
+        float at = Mathf.Max(0f, JumpLands + sinceLanding);
+        if (at < JumpSeconds)
+            animator.Play(JumpId, 0, at / JumpSeconds);
+    }
 
     // 3라운드 뒤의 대화: 조리대 위의 둘에게 눈높이를 맞추고, 속삭인다. 다시 앉는 것은 SitUp
     public void LeanToGuests(GuestCue cue)
