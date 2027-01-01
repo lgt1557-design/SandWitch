@@ -160,9 +160,9 @@ public static class ShopDayCheck
         string Next(ShopProgress shop, TaleTime time) => tales.NextFor(shop, time)?.Id;
 
         var shop = new ShopProgress(0);
-        expect(Next(shop, TaleTime.Morning) == "open" && Next(shop, TaleTime.Evening) == null, "새 가게는 아침에 시작 컷신이 나온다");
+        expect(Next(shop, TaleTime.Morning) == "prologue" && Next(shop, TaleTime.Evening) == null, "새 가게는 아침에 시작 컷신이 나온다");
         expect(!tales.StaffIsOpen(shop), "첫 직원을 소개받기 전에는 알림판이 닫혀 있다");
-        shop.See("open");
+        shop.See("prologue");
         expect(Next(shop, TaleTime.Morning) == null && Next(shop, TaleTime.Evening) == null, "본 장면은 다시 나오지 않고, 장사를 하기 전에는 토끼가 오지 않는다");
         shop.FinishTrading();
         shop.FinishTrading();
@@ -172,8 +172,8 @@ public static class ShopDayCheck
 
         ShopSaveData saved = JsonUtility.FromJson<ShopSaveData>(JsonUtility.ToJson(shop.ToSaveData()));
         var again = new ShopProgress(saved);
-        expect(again.HasSeen("open") && again.HasSeen("rabbit") && again.TradedDays == 1, "본 장면과 장사한 날의 수가 저장에 남는다");
-        expect(!new ShopProgress(new ShopProgress(0).ToSaveData()).HasSeen("open"), "장면을 보다가 끈 새 가게는 처음부터 다시 본다");
+        expect(again.HasSeen("prologue") && again.HasSeen("rabbit") && again.TradedDays == 1, "본 장면과 장사한 날의 수가 저장에 남는다");
+        expect(!new ShopProgress(new ShopProgress(0).ToSaveData()).HasSeen("prologue"), "장면을 보다가 끈 새 가게는 처음부터 다시 본다");
         var old = new ShopProgress(JsonUtility.FromJson<ShopSaveData>("{\"version\":15,\"day\":3,\"traded\":true}"));
         expect(tales.StaffIsOpen(old) && Next(old, TaleTime.Morning) == null && Next(old, TaleTime.Evening) == null && old.TradedDays == 3, "장면이 없던 저장은 시작과 토끼를 본 것으로 읽고 알림판이 열려 있다");
         expect(new ShopProgress(old.ToSaveData()).TradedDays == 3, "옛 저장을 다시 읽어도 장사한 날이 늘지 않는다");
@@ -185,7 +185,10 @@ public static class ShopDayCheck
         staff.StartNextDay();
         friend.Learn(5f);
         expect(staff.Workers.Count == 1 && tales.FirstStaff.Experience == 0f, "자고 나면 일하고, 숙련도는 데이터 에셋에 쌓이지 않는다");
-        expect(GameText.Get("story.name.hare") == tales.FirstStaff.Name, "대화의 이름표와 직원의 이름이 같다");
+        expect(TaleLine.Of("rabbit").Any(line => line.Text.Contains(tales.FirstStaff.Name)), "대사에 나오는 첫 토끼의 이름이 직원의 이름과 같다");
+        List<TaleLine> first = TaleLine.Of("prologue");
+        int treat = first.FindIndex(line => line.Makes);
+        expect(treat >= 0 && first.FindIndex(line => line.Eats) > treat, "시작 컷신에서 만들어 준 다음에 먹는다");
 
         expect(tales.Tales.Select(tale => tale.Id).Distinct().Count() == tales.Tales.Count, "장면마다 이름이 다르다");
         foreach (Tale tale in tales.Tales)

@@ -22,7 +22,7 @@ public class TaleStage : MonoBehaviour
     [SerializeField] private Transform door, aisle;
     [Tooltip("장면 동안 모래가 서는 자리 (조리대 앞)")]
     [SerializeField] private Transform witchSpot;
-    [Tooltip("만들어 준 샌드위치. 바 위에 놓였다가 먹는 줄(eat)이 지나면 사라진다")]
+    [Tooltip("만들어 준 샌드위치. 바 위에 놓였다가 먹는 줄(꼬리표 eat)이 지나면 사라진다")]
     [SerializeField] private GameObject sandwich;
 
     [Header("발밑의 자국 (FootShadowsView와 같은 것)")]
@@ -127,6 +127,8 @@ public class TaleStage : MonoBehaviour
 
     private IEnumerator Say(TaleLine line)
     {
+        if (line.IsHere)
+            Enter(line.Who)?.Arrive();
         if (!skipping)
             yield return Fade(line.IsDark ? 1f : 0f);
         bool isFirst = true;
@@ -146,9 +148,9 @@ public class TaleStage : MonoBehaviour
             actor.Arrive();
 
         actors.Find(actor => actor.Who == line.Who)?.Show(line.Mood);
+        TaleSound sound = line.Sound == null ? null : day.Tales.SoundOf(line.Sound);
         if (!skipping)
         {
-            PlaySound(line.Sound);
             Line = line;
             letters = 0f;
         }
@@ -161,11 +163,17 @@ public class TaleStage : MonoBehaviour
                     break;
                 letters = line.Text.Length;
             }
+            if (sound != null && (!sound.afterText || LineShown))
+            {
+                if (sound.clip != null)
+                    voice.PlayOneShot(sound.clip, sound.volume);
+                sound = null;
+            }
             HearSkip();
             yield return null;
         }
         Line = null;
-        if (line.Mood == GuestFigure.Mood.Eat)
+        if (line.Eats)
             Destroy(served);   // 다 먹었다
         foreach (string who in line.Leaves)
             Leave(who);
@@ -226,16 +234,17 @@ public class TaleStage : MonoBehaviour
 
     // ---------- 사람 ----------
 
-    private void Enter(string who)
+    // 문에서 걸어 들어오기 시작한다. 모형이 없거나 이미 있으면 null
+    private TaleActor Enter(string who)
     {
         TaleCast cast = CastOf(who);
         if (cast == null || cast.prefab == null)
         {
             Debug.LogWarning($"[이야기] {who}의 모형이 없어서 들어오지 못했습니다 (TaleRules의 Cast).");
-            return;
+            return null;
         }
         if (actors.Any(actor => actor.Who == who && !actor.IsLeaving))
-            return;
+            return null;
         int place = Enumerable.Range(0, seats.LineLength).Where(number => actors.All(actor => actor.Place != number)).DefaultIfEmpty(seats.LineLength - 1).First();
         GuestSeats.Seat spot = seats.TakeoutAt(place);
         GameObject body = Instantiate(cast.prefab, Doorstep, door.rotation, transform);
@@ -243,6 +252,7 @@ public class TaleStage : MonoBehaviour
         var actor = new TaleActor(cast, body, place);
         actor.Walk(spot.way.Select(point => point.position).Prepend(aisle.position).Append(spot.sit.position), spot.sit.rotation, false);
         actors.Add(actor);
+        return actor;
     }
 
     // 들어온 길로 나간다. 줄에서 한 걸음 물러나 옆에 선 사람을 지나간다
@@ -276,11 +286,5 @@ public class TaleStage : MonoBehaviour
             actor.Remove();
         actors.Clear();
         Destroy(served);
-    }
-
-    private void PlaySound(string sound)
-    {
-        if (sound != null && day.Tales.SoundOf(sound) is TaleSound made && made.clip != null)
-            voice.PlayOneShot(made.clip, made.volume);
     }
 }

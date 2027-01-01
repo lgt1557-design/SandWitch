@@ -46,7 +46,7 @@ public class Tale
 [Serializable]
 public class TaleCast
 {
-    [Tooltip("대사에 적는 이름 (toby, hare...). 화면의 이름은 번역표의 story.name.이름")]
+    [Tooltip("대사에 적는 이름 (toby, 그리고 in_ 뒤에 적는 hare...). 화면의 이름은 번역표의 story.name.이름")]
     public string who = "";
     [Tooltip("걸어 들어오는 모형. 모래는 플레이어라서 비워 둔다")]
     public GameObject prefab;
@@ -62,11 +62,13 @@ public class TaleCast
 [Serializable]
 public class TaleSound
 {
-    [Tooltip("대사의 꼬리표 sound_ 뒤에 적는 이름")]
+    [Tooltip("대사의 꼬리표와 같은 이름 (growl, knock, crash)")]
     public string name = "";
     [Tooltip("비어 있으면 소리 없이 지나간다")]
     public AudioClip clip;
     [Range(0f, 1f)] public float volume = 0.7f;            // TODO(임시)
+    [Tooltip("켜면 줄의 글자가 다 나온 뒤에 난다")]
+    public bool afterText;
 }
 
 // 이야기의 표: 어느 장면이 언제 나오고, 누가 나오나. 게임 중에 안 바뀐다. (Docs/공모전_스토리.md)
@@ -77,13 +79,13 @@ public class TaleRules : ScriptableObject
     [Tooltip("위에서부터 보고, 때가 된 첫 장면이 나온다")]
     [SerializeField] private List<Tale> tales = new List<Tale>
     {
-        new Tale("open", TaleTime.Morning),
-        new Tale("rabbit", TaleTime.Evening, tradedDays: 1, after: "open", gift: TaleGift.FirstStaff),
+        new Tale("prologue", TaleTime.Morning),
+        new Tale("rabbit", TaleTime.Evening, tradedDays: 1, after: "prologue", gift: TaleGift.FirstStaff),
     };
     [Tooltip("토비가 데려오는 첫 직원. 계약금은 없고 시급은 점수대로다. 특성은 뽑을 때처럼 무작위다")]
     [SerializeField] private ShopWorker firstStaff = new ShopWorker(ShopJob.Server, 0, 0, 2, 2);   // TODO(임시): 점수
     [SerializeField] private List<TaleCast> cast = new List<TaleCast>();
-    [SerializeField] private List<TaleSound> sounds = new List<TaleSound> { new TaleSound { name = "growl" } };
+    [SerializeField] private List<TaleSound> sounds = new List<TaleSound> { new TaleSound { name = "growl", afterText = true } };
 
     public IReadOnlyList<Tale> Tales => tales;
     public ShopWorker FirstStaff => firstStaff;

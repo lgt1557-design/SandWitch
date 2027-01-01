@@ -28,7 +28,7 @@ public class ShopProgress
         (7000, 10100), (7750, 11200), (8500, 12300), (9250, 13400), (10000, 14500), (10750, 15600), (11500, 16700)
     };
 
-    private static readonly string[] OldTales = { "open", "rabbit" };   // 저장 버전 15까지의 가게는 이미 열려 있었고, 직원도 소개 없이 뽑았다
+    private static readonly string[] OldTales = { "prologue", "rabbit" };   // 저장 버전 15까지의 가게는 이미 열려 있었고, 직원도 소개 없이 뽑았다
 
     private readonly List<string> seenTales = new List<string>();
     private readonly List<string> ownedItems = new List<string>();
