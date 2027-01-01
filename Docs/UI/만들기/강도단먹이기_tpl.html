@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>강도단 먹이기: 화면 시안 셋</title><style>/*CSS*/
+.g{position:absolute;background:#3a2212;border:4px solid #1c130e;border-radius:8px;overflow:hidden}.g i{position:absolute;left:0;top:0;bottom:0;display:block}.g b{position:absolute;inset:0;font-weight:400;color:#fff;text-align:center;text-shadow:0 2px #1c130e,0 -2px #1c130e,2px 0 #1c130e,-2px 0 #1c130e}
+.br{position:absolute;color:#ffd24a;-webkit-text-stroke:9px #1c130e;paint-order:stroke fill;line-height:1}
+.ar{position:absolute;width:0;height:0;border:26px solid transparent;border-top:34px solid #ffd24a;border-bottom:0;filter:drop-shadow(0 3px 0 #1c130e) drop-shadow(0 -4px 0 #1c130e) drop-shadow(3px 0 0 #1c130e) drop-shadow(-3px 0 0 #1c130e)}
+.kc{position:absolute;background:#ffcf3d;border:3px solid #1c130e;border-bottom-width:9px;border-radius:9px;color:#1c130e;text-align:center}</style></head><body><main>
+<h1>강도단 먹이기: 화면 시안 셋</h1>
+<p>장소는 모래의 가게 안이고, 카메라는 숲 라운드와 같다. 대장 하나와 부하 셋이며, <b style="font-weight:400;color:#ffdf94">[ ]</b> 로 먹일 사람을 바꾼다. 강도와 가게 안은 이 시안에 쓰려고 만든 임시 모형이다.</p>
+<div class="bar"><span id="b1"></span><span id="b2"></span><span id="b3"></span><span id="b4"></span><span><button id="play">움직여 보기</button><input id="time" type="range" min="0" max="90" step="0.1" aria-label="지난 시간"></span></div>
+<div id="view"><div id="st"></div></div>
+<h2>견주기</h2>
+<table><tr><th></th><th>1안 한 줄 상 <span class="pick">추천</span></th><th>2안 큰 대장</th><th>3안 모아 보는 판</th></tr>
+<tr><th>게이지의 자리</th><td>네 사람 바로 앞의 상 위</td><td>대장은 지금의 식초병, 부하는 오른쪽 상의 작은 막대</td><td>내 조리대 왼쪽에 넷을 모은 판 하나</td></tr>
+<tr><th>고른 사람</th><td>머리 위 화살표와 게이지를 감싸는 [ ]</td><td>1안과 같다. 대장일 때는 병을 감싼다</td><td>판의 줄을 감싸는 [ ]와 머리 위 화살표</td></tr>
+<tr><th>좋은 점</th><td>사람과 게이지가 붙어 있어 누가 배고픈지 바로 안다. 선 차례와 [ ]의 왼쪽, 오른쪽이 똑같다</td><td>지켜야 할 대장이 가장 크게 보인다. 대장의 병과 자리를 숲에서 그대로 가져온다</td><td>넷을 한눈에 견준다. 손 바로 옆이라 눈을 적게 옮긴다</td></tr>
+<tr><th>나쁜 점</th><td>화면 양 끝까지 눈을 옮겨야 한다</td><td>병과 막대, 두 가지 모양을 읽어야 한다. 부하가 작다</td><td>사람보다 판을 보게 되어 강도의 반응을 놓친다. 상의 왼쪽 아래를 가린다</td></tr></table>
+<h2>함께 정할 것</h2>
+<p>부하 셋은 제안이다. 넷이면 1안과 3안에서 한 사람이 너무 작아진다. 시간 90초, 게이지가 차고 내려가는 빠르기, 먹이는 차례는 움직임을 보이려고 넣은 값이다.</p>
+<p>벌레는 지금 게임의 그림과 규칙 그대로다. 글쇠 하나나 끝의 두 칸을 가리고 Space로 내쫓는다. [ ]와 겹치지 않는다.</p>
+</main><script>/*JS*/
+choices('#b1','안',[['1','1안 한 줄 상'],['2','2안 큰 대장'],['3','3안 모아 보는 판']],'1');choices('#b2','판',['먹이는 중','대장이 위급','대장만 남음'],'먹이는 중');choices('#b3','벌레',[['없음','벌레 없음'],['글쇠','글쇠를 가림'],['끝','끝의 두 칸을 가림']],'끝');choices('#b4','주문',[['좁게','좁은 주문서'],['넓게','넓은 주문서']],'좁게');
+// 사람: 0 대장, 1~3 부하. at = 머리 가운데 x, 머리 위 y, 옮길 x, y
+const MAN=['boss','0','1','2'],COL=['#332c34','#a5484a','#5f8a4c','#c98f35'],NAME=['대장','부하','부하','부하'];
+const LAY={1:{dy:50,p:[[208,135,0],[627,215,0],[1291,215,0],[1700,220,0]]},2:{dy:0,p:[[215,70,0],[1322,280,0],[1552,270,-20],[1775,280,-78]]},3:{dy:100,p:[[480,175,0],[762,225,0],[1088,225,0],[1363,228,0]]}};
+const SEQ=[1,1,0,1,1,2,2,0,2,2,3,3,0,3,3,0,0,0],EACH=5;
+const faceOf=v=>v>=100?'ui_FaceHappy':v<25?'ui_FaceAngry':v<60?'ui_FaceHungry':'ui_FaceHappy';
+function bar(i,v,x,y,w,h,sel){const low=i===0&&v<25,c=v>=100?'#5c9a3f':low&&Math.floor(S.t*4)%2?'#ff6a4a':low?'#d8382f':i===0?'#d9822b':'#e0a63a';
+  let q=`<div class="g" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><i style="width:${v}%;background:${c}"></i>${i===0?'<i style="left:25%;width:4px;background:#1c130e"></i>':''}<b style="${i===0&&v<100?'text-align:left;padding-left:9px;':''}font-size:${h*.58}px;line-height:${h-9}px">${v>=100?'배부름':i===0?'대장':''}</b></div>`;
+  if(i===0&&v<100)for(let k=0;k<3;k++)q+=`<div style="left:${x+w*v/100-16-k*17}px;top:${y+h/2-11}px;width:0;height:0;border:11px solid transparent;border-right:13px solid #fff;border-left:0;opacity:${.25+.75*((Math.floor(S.t*5)+k)%3===0)}"></div>`;
+  if(sel)q+=`<div class="br" style="left:${x-34}px;top:${y-h*.36}px;font-size:${h*1.6}px">[</div><div class="br" style="left:${x+w+6}px;top:${y-h*.36}px;font-size:${h*1.6}px">]</div>`;return q}
+const key=(t,x,y,w=52)=>`<div class="kc" style="left:${x}px;top:${y}px;width:${w}px;height:58px;font-size:${t.length>1?25:34}px;line-height:44px">${t}</div>`;
+function bottle(v,x,y,k){const B=ART.ui_BottleBack,F=ART.ui_BottleFront,w=B.w*k,h=B.h*k,X=x+(B.x-F.x)*k,Y=y+(B.y-F.y)*k,low=v<25;return ui('ui_BottleBack',X,Y,w,h)+`<div style="left:${X}px;top:${Y}px;width:${w}px;height:${h}px;-webkit-mask:url(${B.src}) 0 0/100% 100%;mask:url(${B.src}) 0 0/100% 100%"><div style="position:absolute;left:0;right:0;bottom:0;height:${4+v*.72}%;background:${v>=100?'#6fae4a':low?'#d8382f':'#e39a33'};border-top:5px solid #fff3c9"></div></div>`+ui('ui_BottleFront',x,y,F.w*k,F.h*k)}
+function draw(){const k=S.안,L=LAY[k],n=Math.min(SEQ.length-1,Math.floor(S.t/EACH)),part=S.t/EACH-Math.floor(S.t/EACH),v=[60-S.t,0,0,0],ate=S.t>=EACH&&part*EACH<1.4?SEQ[Math.max(0,Math.floor(S.t/EACH)-1)]:-1;
+  for(let i=0;i<Math.floor(S.t/EACH)&&i<SEQ.length;i++)v[SEQ[i]]+=SEQ[i]?25:22;let cur=SEQ[n];
+  if(S.판==='대장이 위급'){v[0]=14;cur=0}if(S.판==='대장만 남음'){v[1]=v[2]=v[3]=100;v[0]=Math.max(40,v[0]);cur=0}v.forEach((q,i)=>v[i]=Math.max(0,Math.min(100,q)));
+  let h=pic('bg');const men=(l)=>l.map(i=>{const m=(v[i]>=100||ate===i)?'웃음':'욕심';return pic(`b${k}_${MAN[i]}_${m}`,L.p[i][2],L.dy)}).join('');
+  if(k==='2')h+=men([2,1,3])+pic('bar2')+men([0])+pic('bar2b');else h+=men([0,1,2,3])+pic('bar'+k,0,L.dy);
+  const p=L.p[cur],bob=6*Math.sin(S.t*5);if(!(k==='2'&&cur===0))h+=`<div class="ar" style="left:${Math.max(4,p[0]-26)}px;top:${Math.max(26,p[1]+(k==='2'?0:L.dy)-46-(k==='1'?0:0)+bob)}px"></div>`;
+  const X=723,wide=S.주문==='넓게',key2=wide?1560:1212;h+=rope()+esc()+ticket(S.주문,X,wide?4:3);
+  if(S.벌레==='글쇠')h+=ui('bug_Beetle',X+172-87+2,147-100,174,174,'transform:rotate(-90deg);')+key('Space',key2,118,104);
+  if(S.벌레==='끝')h+=ui('bug_Ladybug',X+236+(wide?400:0),75,150,150)+ui('bug_Ladybug',X+296+(wide?400:0),75,150,150)+key('Space',key2,118,104);
+  const clk=(x,y,w=132,s=40)=>`<div class="tag num" style="left:${x}px;top:${y}px;width:${w}px;height:${s+18}px;font-size:${s}px">${clock(90-S.t)}</div>`;
+  if(k==='1'){h+=clk(894,300);[[62,290],[502,236],[1186,236],[1590,236]].forEach(([x,w],i)=>h+=bar(i,v[i],x,562,w,i?42:52,i===cur));}
+  if(k==='2'){h+=clk(894,300)+bottle(v[0],492,318,.5)+txt('대장',529,646,30,{mid:1,c:'#fff',css:'text-shadow:0 2px #1c130e,0 -2px #1c130e,2px 0 #1c130e,-2px 0 #1c130e;'})+ui(v[0]>=100?'ui_FaceHappy':v[0]<25?'ui_FaceAngry':'ui_FaceHungry',578,344,50,50);
+    if(cur===0)h+=`<div class="br" style="left:428px;top:410px;font-size:190px;transform:scaleX(.7)">[</div><div class="br" style="left:554px;top:410px;font-size:190px;transform:scaleX(.7)">]</div>`;
+    [1322,1550,1777].forEach((c,i)=>h+=bar(i+1,v[i+1],c-82,592+i*3,164,40,i+1===cur))}
+  h+=counter(0);
+  if(k==='3'){h+=ui('ui_PaperTorn',26,596,566,462)+clk(243,576);[0,1,2,3].forEach(i=>{const y=668+i*86;h+=ui(faceOf(v[i]),66,y-4,58,58)+`<div style="left:132px;top:${y+4}px;width:20px;height:42px;background:${COL[i]};border:3px solid #1c130e;border-radius:5px"></div>`+bar(i,v[i],190,y,330,50,i===cur)})}
+  // 다 만든 샌드위치가 고른 사람에게 날아간다
+  if(ate>=0&&S.판==='먹이는 중'){const u=Math.min(1,part*EACH/.7),q=L.p[ate],e=1-(1-u)**2,sx=850+(q[0]-110-850)*e,sy=690+((k==='2'&&ate?470:k==='2'?560:k==='1'?490:440)-690)*e-120*Math.sin(Math.PI*u);if(u<1)h+=pic('sand1_5',sx-ART.sand1_5.x,sy-ART.sand1_5.y)}
+  st.innerHTML=h}
+timeline(32,90);
+</script></body></html>
