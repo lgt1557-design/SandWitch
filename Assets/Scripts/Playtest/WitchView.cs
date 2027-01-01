@@ -197,7 +197,7 @@ public class WitchView : MonoBehaviour
 
     private void Awake()
     {
-        if (lord != null && CastleVisit.IsUnderway)
+        if (lord != null && VillaVisit.IsUnderway)
             SeatLord();
         face = TempUi.CreateImage(transform, "Face", new Vector2(0f, 210f), faceSize, Color.white);
         face.preserveAspect = true;
@@ -568,14 +568,22 @@ public class WitchView : MonoBehaviour
     public void SitForTalk()
     {
         SitUp();
-        ShowTalkFace(false);
+        ShowTalkFace(null);
     }
 
     // 제목 화면(TitleView): 앉아서 웃으며 눈을 깜빡인다
     public void SitForTitle() => SitUp();
     public void ShowTitleFace() => ShowModelFace(Blinks() ? blinkTexture : happyTexture);
 
-    public void ShowTalkFace(bool happy) => ShowModelFace(happy ? happyTexture : normalTexture);
+    // mood: 대사의 꼬리표(happy, angry, sad, surprised). 보통 얼굴이면 null. 화난 얼굴은 아직 따로 없어서 못마땅한 얼굴을 쓴다
+    public void ShowTalkFace(string mood) => ShowModelFace(mood switch
+    {
+        "happy" => happyTexture,
+        "angry" => yuckTexture,
+        "sad" => hungryTexture,
+        "surprised" => wakeTexture,
+        _ => normalTexture
+    });
 
     // 3라운드 뒤의 대화: 조리대 위의 둘에게 눈높이를 맞추고, 속삭인다. 다시 앉는 것은 SitUp
     public void LeanToGuests(GuestCue cue)

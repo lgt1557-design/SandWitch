@@ -7,7 +7,12 @@ using UnityEngine;
 public enum TaleTime { Morning, Evening }
 
 // 장면이 끝나며 바뀌는 것
-public enum TaleGift { None, FirstStaff }
+public enum TaleGift
+{
+    None,
+    FirstStaff,   // 토비가 데려온 첫 직원
+    Villa         // 영주의 별장으로 떠난다. 거기서 다 이기고 돌아와야 본 장면이 된다
+}
 
 // 이야기 장면 하나가 언제 나오나. 대사는 번역표의 "story.이름."에 있다
 [Serializable]
@@ -94,6 +99,7 @@ public class TaleRules : ScriptableObject
     {
         new Tale("prologue", TaleTime.Morning),
         new Tale("rabbit", TaleTime.Evening, tradedDays: 1, after: "prologue", gift: TaleGift.FirstStaff),
+        new Tale("guards", TaleTime.Evening, tradedDays: 3, after: "rabbit", gift: TaleGift.Villa),   // TODO(임시): 날 수
     };
     [Tooltip("토비가 데려오는 첫 직원. 계약금은 없고 시급은 점수대로다. 특성은 뽑을 때처럼 무작위다")]
     [SerializeField] private ShopWorker firstStaff = new ShopWorker(ShopJob.Server, 0, 0, 2, 2);   // TODO(임시): 점수

@@ -4,25 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // 직원을 뽑을 수 없는 까닭
 public enum HiringBlock { None, Small, Full, Money }
-
-// 성에 다녀온 결과. 성의 영수증이 보여 준다
-public class CastleReturn
-{
-    public bool Won { get; }
-    public int Fed { get; }    // 먹인 샌드위치
-    public int Paid { get; }   // 받은 돈 (브론즈)
-
-    public CastleReturn(bool won, int fed, int paid)
-    {
-        Won = won;
-        Fed = fed;
-        Paid = paid;
-    }
-}
 
 // 가게의 하루: 시계를 흘리고, 받은 돈을 가게의 돈에 더하고, 영업이 끝나면 저장한다. 자면 오늘의 정산이 나오고, Enter로 넘기면 다음 날 아침이 된다.
 // 시계는 걸어 다닐 수 있는 동안만 간다. 정산에서는 멈춘다. (Docs/가게_초안.md 8장)
@@ -56,15 +40,11 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     [Tooltip("비어 있으면 스킬이 없고 수첩도 열리지 않는다 (메뉴 Sandwich > 손님과 화면을 씬에 넣기)")]
     [SerializeField] private ShopSkillRules skillRules;
 
-    [Header("영주의 성")]
-    [Tooltip("하인이 오는 날, 보수, 어려움. 비어 있으면 하인이 오지 않는다 (메뉴 Sandwich > 성의 하인을 씬에 넣기)")]
-    [SerializeField] private CastleRules castle;
-    [Tooltip("성의 라운드를 하는 씬")]
-    [SerializeField] private string castleScene = "PlaytestMaking";
-    [Tooltip("성의 영수증이 나온 뒤 이만큼은 Enter를 듣지 않는다(초). 다 찍히기 전에 넘기지 않게")]
-    [SerializeField, Min(0f)] private float castleReceiptSeconds = 1.4f;   // TODO(임시)
-    [Tooltip("새벽 3시가 넘어 하인에게 답하면 이만큼 뒤에 잠든다(초). 답한 뒤의 쪽지를 정산이 가리지 않게")]
-    [SerializeField, Min(0f)] private float servantNoteSeconds = 4f;       // TODO(임시)
+    [Header("영주의 별장")]
+    [Tooltip("별장의 제한 시간과 라운드")]
+    [SerializeField] private VillaRules villa;
+    [Tooltip("별장의 라운드를 하는 씬")]
+    [SerializeField] private string villaScene = "PlaytestMaking";
 
     [Header("새 주문의 안내")]
     [Tooltip("안내가 나온 뒤 이만큼은 Enter를 듣지 않는다. 읽기 전에 넘기지 않게")]
@@ -80,11 +60,9 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     private ShopSaveFile file;
     private float readyAt;
     private float extraReputation;   // 오늘 쓰는 물건이 쌓이는 평판에 더하는 비율
-    private float answeredAt = float.NegativeInfinity;   // 하인에게 답한 때
     private bool hasReceipt;   // 오늘 영업을 마쳤고 정산을 아직 안 봤다. 저장하지 않으므로, 껐다 켜면 정산 없이 잔다
     private bool stockMoved;   // 재료의 수가 바뀌었는데 아직 저장하지 않았다
     private bool sleepsLate;   // 정산을 넘기면 늦잠을 잔다
-    private bool castlePaid;   // 성에서 받은 돈을 더했는데 아직 저장하지 못했다. 저장되면 쪽지를 지운다
 
     public event Action<ShopWorker, int> WagePaid;   // 직원에게 나간 시급. 돈이 없어서 못 준 직원은 알리지 않는다
 
@@ -92,7 +70,6 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     public Weekday Today => Progress.Today;
     public int MinuteOfDay => (int)Progress.Minute;
     public float OversleptAt { get; private set; } = float.NegativeInfinity;   // 늦잠에서 깬 때(Time.time). 화면이 알린다
-    public float MissedCastleAt { get; private set; } = float.NegativeInfinity;   // 저장하지 못해 성에 못 간 때(Time.time). 화면이 알린다
     public bool IsSettling { get; private set; }
     public ShopStep Guiding => guides.Count > 0 ? guides.Peek() : null;   // 지금 방법을 알려 주는 주문
     public int GuidesLeft => guides.Count;
@@ -100,10 +77,7 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
     public TaleRules Tales => tales;
     public Tale DueTale => tales == null || !CanSave || !(run.IsPreparing || run.IsEvening) ? null : tales.NextFor(Progress, run.IsEvening ? TaleTime.Evening : TaleTime.Morning);   // 지금 나올 이야기 장면. 없으면 null. 저장을 못 열어 임시로 연 가게에는 나오지 않는다
     public bool StaffIsOpen => tales == null || !CanSave || tales.StaffIsOpen(Progress);   // 직원을 뽑을 수 있다. 첫 직원을 소개받은 뒤다
-    public CastleReturn CastleResult { get; private set; }   // 성에서 막 돌아와 영수증을 보는 중이다. 아니면 null
-    public bool CanGoOn => (IsSettling || Guiding != null || CastleResult != null) && Time.time >= readyAt;
-    public bool ServantIsHere => castle != null && CanSave && run.IsEvening && Progress.Castle.ServantComes(Progress.Day, castle.Schedule);   // 영주의 하인이 와서 답을 기다린다
-    public int CastleReward => castle.Pay.For(true, Progress.Castle.BestDay);   // 지금 성에 가서 이기면 받는 돈 (브론즈)
+    public bool CanGoOn => (IsSettling || Guiding != null) && Time.time >= readyAt;
     public bool IsInUse(ShopItem item) => Progress.IsInUse(item.Id);   // 산 날에는 아직 거짓이다
     public bool CanSave { get; private set; } = true;   // 거짓이면 켤 때 저장을 열지 못해서, 끌 때까지 아무것도 저장하지 않는다
     public bool SaveFailed { get; private set; }
@@ -131,70 +105,39 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
             foreach (IngredientData item in run.Rules.GoodsAt(Progress.Reputation).Items)
                 Progress.Stock.Add(item, run.Rules.FirstChunks, run.Rules.FirstSlices);
         Progress.Stock.Changed += MarkStock;
-        ReturnFromCastle(loaded);
         StartDay();
-        if (castlePaid)
-            Save();
+        ReturnFromVilla(loaded);
     }
 
-    // 성에서 돌아왔으면 쪽지를 돈으로 바꾼다. loaded: 저장을 읽었다. 못 읽어서 임시로 연 새 가게에는 더하지 않는다
-    private void ReturnFromCastle(bool loaded)
+    // 별장에서 다 이기고 돌아왔으면 떠나온 장면을 본 것으로 적고 떠난 저녁을 이어 간다. loaded: 저장을 읽었다
+    private void ReturnFromVilla(bool loaded)
     {
-        CastleVisit visit = CastleVisit.Now;
+        VillaVisit visit = VillaVisit.Now;
         if (visit == null)
             return;
-        int paid = 0;
-        castlePaid = loaded && castle != null && visit.TryPay(ShopSlots.Current, Progress, castle.Pay, castle.Schedule, castle.ReturnMinute, out paid);
-        if (castlePaid)
+        if (loaded && visit.Won && visit.Slot == ShopSlots.Current)
         {
-            CastleResult = new CastleReturn(visit.Won, visit.SandwichesFed, paid);
-            Debug.Log($"[성] 돌아옴: {(visit.Won ? "이김" : "짐")}, 이긴 라운드 {visit.RoundsWon}, 먹인 샌드위치 {visit.SandwichesFed}, 받은 돈 {paid}브론즈");
+            Progress.See(visit.Tale);
+            run.ResumeLedger(visit.Ledger);
+            hasReceipt = true;
+            Save();
         }
-        else
-        {
-            Debug.LogWarning($"[성] 돈을 더하지 않음: 저장을 읽음 {loaded}, 끝난 방문 {visit.IsOver}, 떠난 칸 {visit.Slot}과 날 {visit.Day}, 지금 칸 {ShopSlots.Current}과 날 {Progress.Day}");
-            CastleVisit.Discard();
-        }
+        VillaVisit.Discard();
     }
 
-    // 하인의 초대에 답한다 (CastleServant). 받아들이면 자고 일어난 아침에 떠난다
-    public void AnswerServant(bool accept)
+    // 이야기 장면(경비대)이 끝나고 별장으로 떠난다. 저장하지 못하면 돌아올 가게가 없으므로 떠나지 않고 false. 그러면 장면만 본 것이 된다.
+    // 장면을 본 것은 이기고 돌아와야 적는다: 별장에서 끄면 다음에 그 저녁의 장면부터 다시 한다.
+    public bool TryLeaveForVilla(Tale tale)
     {
-        if (!ServantIsHere)
-            return;
-        if (accept)
-            Progress.Castle.Accept(Progress.Day);
-        else
-            Progress.Castle.Refuse(Progress.Day, castle.Schedule);
-        answeredAt = Time.time;
-        Save();
-    }
-
-    // 성에 가기로 한 날의 아침이면 떠난다. 성에서 하다가 끄고 다시 켠 아침에도 다시 떠난다. 떠나지 못하면 오늘은 보통 날이고, 하인이 저녁에 다시 온다
-    private void LeaveIfPromised()
-    {
-        int tripDay = Progress.Castle.TripDay;
-        if (tripDay == 0 || tripDay > Progress.Day || tripDay == Progress.Day && TryLeaveForCastle())
-            return;
-        if (SaveFailed)
-            MissedCastleAt = Time.time;
-        Progress.Castle.Miss();
-        Save();
-    }
-
-    // 성으로 떠난다. 문을 열기 전에만 떠날 수 있고, 하루를 다 쓴다. 저장하지 못하면 돌아올 가게가 없으므로 떠나지 않고 false.
-    // 에디터의 시험 메뉴(CastleVisitCheck)도 부른다.
-    public bool TryLeaveForCastle()
-    {
-        if (castle == null || !run.IsPreparing || run.HandsBusy)
+        if (villa == null)
             return false;
         Save();
         if (SaveFailed)
             return false;
         // 주문서 읽는 법(Basics)은 가게를 하는 사람이면 모두 안다
         IEnumerable<string> known = run.OpenOrders.Where(order => Progress.Knows(order.Id)).Select(order => PlaytestRun.LessonOf(order.Stage)).Append(PlaytestGuide.Basics).Select(guide => guide.ToString());
-        CastleVisit.Leave(ShopSlots.Current, Progress.Day, run.Open, run.Rules.Orders.Bins, castle.HardnessAfter(Progress.Castle.WonLast), Progress.Castle, known);
-        SceneCurtain.Go(castleScene, 0f);
+        VillaVisit.Leave(ShopSlots.Current, tale.Id, run.Open, run.Rules.Orders.Bins, villa, known, run.Ledger);
+        SceneCurtain.Go(villaScene, 0f);
         return true;
     }
 
@@ -312,22 +255,12 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         run.Paid += Earn;
         run.Closed += Settle;
         typingInput.EnterPressed += OnEnter;
-        if (CastleResult != null)
-        {
-            run.StopWorking();   // 영수증을 넘기면 저녁이다
-            readyAt = Time.time + castleReceiptSeconds;
-        }
-        else if (Progress.HasTraded)   // 영업을 마치고 껐던 날. 다시 켜도 또 열 수 없다
+        if (Progress.HasTraded)   // 영업을 마치고 껐거나 별장에서 돌아온 날. 또 열 수 없다
             run.StartEvening();
-        else
-            LeaveIfPromised();
     }
 
     private void Update()
     {
-        Keyboard keyboard = Keyboard.current;
-        if (CastleResult != null && Time.timeScale > 0f && keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
-            OnEnter();   // 성의 영수증은 Space로도 넘긴다
         WatchStaff();
         if (!run.IsWorking || run.IsTreating)
             return;
@@ -338,8 +271,8 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
             return;
         if (run.IsOpen)
             run.CloseDoor();   // 앉은 손님까지 받은 뒤에 잠든다
-        else if (!run.HandsBusy && !ServantIsHere && Time.time >= answeredAt + servantNoteSeconds)
-            GoToBed(true);   // 하인이 와 있으면 답을 들은 뒤에 잠든다. 침대에서는 답하지 않고도 잘 수 있다 (사용자, 2026-12-31)
+        else if (!run.HandsBusy)
+            GoToBed(true);
     }
 
     // 재료 하나를 썰어도 수는 여러 번 바뀐다. 파일은 프레임의 끝에 한 번만 쓴다.
@@ -501,14 +434,13 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         foreach (StaffCook cook in cooks)
             cook.GoHome();
         Progress.FinishTrading();   // 번 돈은 받을 때마다 더했다
-        Progress.Castle.RecordDay(run.Ledger.Earned);
         hasReceipt = true;
         Save();
         run.StartEvening();
     }
 
-    // 정산과 성의 영수증, 새 주문의 안내도 Esc로 넘긴다. Enter와 같은 일이다
-    bool IEscWindow.IsOpen => IsSettling || CastleResult != null || Guiding != null;
+    // 정산과 새 주문의 안내도 Esc로 넘긴다. Enter와 같은 일이다
+    bool IEscWindow.IsOpen => IsSettling || Guiding != null;
     void IEscWindow.Close() => OnEnter();
 
     private void OnEnter()
@@ -518,12 +450,6 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         if (Guiding != null)
         {
             FinishGuide();
-            return;
-        }
-        if (CastleResult != null)
-        {
-            CastleResult = null;
-            run.StartEvening();
             return;
         }
         IsSettling = false;
@@ -560,7 +486,6 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         StartDay();
         run.StartMorning();
         Save();
-        LeaveIfPromised();
     }
 
     // 저장하지 않는다는 알림은 지우지 않는다
@@ -577,10 +502,5 @@ public class ShopDay : MonoBehaviour, IVillageClock, IEscWindow
         SaveFailed = !CanSave || !file.TrySave(Progress, out error);
         if (SaveFailed)
             Debug.LogWarning($"[가게] 저장하지 못함: {error}");
-        else if (castlePaid)
-        {
-            castlePaid = false;
-            CastleVisit.Discard();
-        }
     }
 }

@@ -64,10 +64,29 @@ public class WitchTalkView : MonoBehaviour
     [SerializeField] private Vector3 shockLookAt = new Vector3(-0.38f, 1.84f, 1.1f); // TODO(임시)
     [SerializeField, Min(0.01f)] private float shockComeSeconds = 0.2f;               // TODO(임시)
 
+    [Header("영주의 별장: 뛰어올랐다가 쿵, 옆에 선 경비대장")]
+    [Tooltip("영주 앞의 카메라. 마녀보다 커서 더 멀고 높다")]
+    [SerializeField, Min(0.1f)] private float lordDistance = 3.3f;               // TODO(임시)
+    [SerializeField] private float lordHeight = 2.3f;                            // TODO(임시)
+    [Tooltip("별장일 때만 켠다. 말할 때 카메라가 이 사람에게로 옮겨 간다")]
+    [SerializeField] private GuestFigure guard;
+    [Tooltip("경비대장이 말할 때의 카메라 (경비대장에서, 앞 +z, 위 +y, m)")]
+    [SerializeField] private Vector3 guardFrom = new Vector3(0f, 1.85f, 3.2f);    // TODO(임시)
+    [SerializeField] private float guardLookHeight = 1.85f;                      // TODO(임시)
+    [SerializeField, Min(0.01f)] private float turnSeconds = 0.35f;              // TODO(임시)
+    [Tooltip("영주가 뛰어오르는 높이(m)")]
+    [SerializeField, Min(0f)] private float jumpHeight = 1.3f;                   // TODO(임시)
+    [Tooltip("떨어진 뒤 화면이 흔들리는 시간(초)과 크기(m)")]
+    [SerializeField, Min(0.01f)] private float shakeSeconds = 0.6f;              // TODO(임시)
+    [SerializeField, Min(0f)] private float shakeSize = 0.12f;                   // TODO(임시)
+
     [Header("모양")]
     [SerializeField] private Color textColor = new Color(0.24f, 0.157f, 0.078f);
     [SerializeField] private Color thinkPaper = new Color(0.8f, 0.86f, 0.93f);
     [SerializeField, Min(1)] private int textSize = 54;
+
+    private const float CrouchShare = 0.25f;     // 뛰기 전에 웅크리는 몫
+    private const float SquashSeconds = 0.25f;   // 떨어진 뒤 납작해졌다가 돌아오는 시간
 
     private Camera view;
     private Vector3 homePosition;
@@ -76,6 +95,10 @@ public class WitchTalkView : MonoBehaviour
     private float homeClip;
     public const float CloseClip = 0.1f;   // 게임 카메라는 1.7m 안쪽을 그리지 않는다. 그대로 두면 마녀의 팔과 샌드위치가 잘린다
     private Quaternion witchHome;   // 마녀가 앉은 방향
+    private Vector3 witchSeat;      // 마녀가 앉은 자리
+    private Vector3 witchSize;
+    private float guardShare;       // 1이면 경비대장 앞
+    private Renderer[] guardParts = System.Array.Empty<Renderer>();
     private bool talking;
     private bool close;       // 마녀 앞에 가 있거나 가는 중
     private CanvasGroup[] faded;
@@ -99,6 +122,11 @@ public class WitchTalkView : MonoBehaviour
     private void Awake()
     {
         view = Camera.main;
+        if (guard != null)
+        {
+            guard.gameObject.SetActive(VillaVisit.IsUnderway);
+            guardParts = guard.GetComponentsInChildren<Renderer>(true);
+        }
         faded = new CanvasGroup[fadeWhileClose.Length];
         for (int i = 0; i < faded.Length; i++)
             if (!fadeWhileClose[i].TryGetComponent(out faded[i]))
@@ -215,6 +243,8 @@ public class WitchTalkView : MonoBehaviour
             homeFov = view.fieldOfView;
             homeClip = view.nearClipPlane;
             witchHome = witchModel.rotation;
+            witchSeat = witchModel.position;
+            witchSize = witchModel.localScale;
         }
     }
 
@@ -228,7 +258,7 @@ public class WitchTalkView : MonoBehaviour
     {
         WitchTalk.Line line = talk.Now;
         bool told = line.Voice == TalkVoice.Tell;
-        bool byWitch = line.Voice is TalkVoice.Witch or TalkVoice.Stranger;
+        bool byWitch = line.Voice is TalkVoice.Witch or TalkVoice.Stranger, byGuard = line.Voice == TalkVoice.Guard;
         bool thinking = line.Voice == TalkVoice.Think;
         hint.enabled = !talk.Parting;
         box.SetActive(!told && !talk.Waking && !talk.Parting);
@@ -244,16 +274,19 @@ public class WitchTalkView : MonoBehaviour
 
         tagText.text = line.Voice switch
         {
-            TalkVoice.Witch => GameText.Get(run.InCastle ? "talk.name.lord" : "talk.name.witch"),
+            TalkVoice.Witch => GameText.Get(run.InVilla ? "talk.name.lord" : "talk.name.witch"),
+            TalkVoice.Guard => GameText.Get("story.name.guard"),
             TalkVoice.Stranger => GameText.Get("talk.name.stranger"),
-            _ => run.InCastle ? GameText.Get("talk.name.witch") : PlayerName.Shown   // 성에 간 주인공은 마녀 모래다
+            _ => run.InVilla ? GameText.Get("talk.name.witch") : PlayerName.Shown   // 별장에 간 주인공은 마녀 모래다
         };
         tag.sizeDelta = new Vector2(Mathf.Max(180f, tagText.preferredWidth + 70f), tag.sizeDelta.y);
-        tag.anchorMin = tag.anchorMax = tag.pivot = new Vector2(byWitch ? 0f : 1f, 1f);
-        tag.anchoredPosition = new Vector2(byWitch ? 60f : -60f, 58f);
+        tag.anchorMin = tag.anchorMax = tag.pivot = new Vector2(byWitch || byGuard ? 0f : 1f, 1f);
+        tag.anchoredPosition = new Vector2(byWitch || byGuard ? 60f : -60f, 58f);
 
         if (byWitch)
-            witch.ShowTalkFace(line.Happy);
+            witch.ShowTalkFace(line.Mood);
+        if (byGuard && guard != null)
+            guard.Show(System.Enum.TryParse(line.Mood, true, out GuestFigure.Mood mood) ? mood : GuestFigure.Mood.Normal);
         witch.LeanToGuests(talk.Guests);
         Darken(line.Dark ? 1f : 0f);
     }
@@ -278,7 +311,7 @@ public class WitchTalkView : MonoBehaviour
         else if (near <= 0f)
             hatShare = 0f;   // 돌아가는 동안은 그 자리에서 이어 간다
         float hat = Mathf.SmoothStep(0f, 1f, hatShare);
-        Vector3 at = witchModel.position + ahead * Mathf.Lerp(distance, hatDistance, hat) + Vector3.up * Mathf.Lerp(height, hatHeight, hat);
+        Vector3 at = witchSeat + ahead * Mathf.Lerp(run.InVilla ? lordDistance : distance, hatDistance, hat) + Vector3.up * Mathf.Lerp(run.InVilla ? lordHeight : height, hatHeight, hat);
         Quaternion look = Quaternion.LookRotation(-ahead) * Quaternion.Euler(hatTilt * hat, 0f, 0f);
         // 물러나는 길에 조리대와 둘을 뚫고 지나가지 않게, 움직이지 않고 바로 바뀐다. 돌아갈 때는 그 자리에서 이어 간다
         withGuests = run.Talk != null ? run.Talk.Guests != GuestCue.None : withGuests && near > 0f;
@@ -289,10 +322,12 @@ public class WitchTalkView : MonoBehaviour
                 shockShare = run.Talk.Guests == GuestCue.Shocked ? Mathf.MoveTowards(shockShare, 1f, Time.deltaTime / shockComeSeconds) : 0f;
             float shock = Mathf.SmoothStep(0f, 1f, shockShare);
             Vector3 from = Vector3.Lerp(guestsFrom, shockFrom, shock);
-            at = witchModel.position + facing * from;
+            at = witchSeat + facing * from;
             look = Quaternion.LookRotation(facing * (Vector3.Lerp(guestsLookAt, shockLookAt, shock) - from));
         }
+        LookAtGuard(ref at, ref look);
         float share = Mathf.SmoothStep(0f, 1f, near);
+        Jump();
         witchModel.rotation = Quaternion.Slerp(witchHome, facing, share);
         foreach (CanvasGroup group in faded)
             group.alpha = 1f - share;
@@ -305,6 +340,44 @@ public class WitchTalkView : MonoBehaviour
         view.nearClipPlane = near > 0f ? CloseClip : homeClip;
         if (run.Talk != null && run.Talk.Waking)
             LieClose(run.Talk.WakeShare, ahead);
+        else if (run.Talk != null && run.Talk.SinceLanding is >= 0f and var since && since < shakeSeconds)
+            view.transform.position += (view.transform.right * Mathf.Sin(since * 61f) + view.transform.up * Mathf.Sin(since * 47f + 1f)) * (shakeSize * (1f - since / shakeSeconds));
+    }
+
+    // 경비대장이 말하면 그 앞으로 옮겨 가고, 영주가 말하면 돌아온다. 모래가 말하거나 생각할 때는 보던 쪽을 그대로 본다
+    private void LookAtGuard(ref Vector3 at, ref Quaternion look)
+    {
+        if (guard == null || !run.InVilla)
+            return;
+        if (run.Talk == null)
+            guardShare = near > 0f ? guardShare : 0f;
+        else if (run.Talk.Now.Voice == TalkVoice.Guard)
+            guardShare = near < 1f ? 1f : Mathf.MoveTowards(guardShare, 1f, Time.deltaTime / turnSeconds);   // 첫 줄이면 곧장 그리로 다가간다
+        else if (run.Talk.Now.Voice == TalkVoice.Witch)
+            guardShare = Mathf.MoveTowards(guardShare, 0f, Time.deltaTime / turnSeconds);
+        foreach (Renderer part in guardParts)
+            part.forceRenderingOff = near < 0.5f;   // 먹이는 동안에는 주문서 뒤에 겹쳐 보이므로, 다가가 있을 때만 보인다
+        float turned = Mathf.SmoothStep(0f, 1f, guardShare);
+        Transform body = guard.transform;
+        Vector3 from = body.position + body.rotation * guardFrom;
+        at = Vector3.Lerp(at, from, turned);
+        look = Quaternion.Slerp(look, Quaternion.LookRotation(body.position + Vector3.up * guardLookHeight - from), turned);
+    }
+
+    // 웅크렸다가 뛰어올라 떨어지고, 닿는 순간 납작해졌다가 돌아온다
+    private void Jump()
+    {
+        float share = run.Talk != null ? run.Talk.QuakeShare : 0f, up = 0f, flat = 0f;
+        if (share > 0f && share < 1f)
+        {
+            float air = Mathf.InverseLerp(CrouchShare, 1f, share);
+            up = 4f * air * (1f - air);
+            flat = share < CrouchShare ? Mathf.Sin(share / CrouchShare * Mathf.PI) : 0f;
+        }
+        else if (share >= 1f)
+            flat = Mathf.Clamp01(1f - run.Talk.SinceLanding / SquashSeconds);
+        witchModel.position = witchSeat + Vector3.up * (up * jumpHeight);
+        witchModel.localScale = Vector3.Scale(witchSize, new Vector3(1f + flat * 0.06f, 1f - flat * 0.12f, 1f + flat * 0.06f));
     }
 
     // 코앞의 얼굴을 보다가, 놀라 확 물러나 살짝 지나쳤다가 제자리에 선다

@@ -197,6 +197,9 @@ public class LunchRun : MonoBehaviour
     // 새 주문의 안내나 정산을 읽는다. 그동안 걷지 못하고 시계도 멈춘다.
     public void StopWorking() => IsPreparing = IsEvening = false;
 
+    // 영업을 마친 날에 별장에 다녀왔다. 떠나기 전의 장부로 정산한다. SetDay 다음에 부른다
+    public void ResumeLedger(LunchLedger ledger) => Ledger = ledger;
+
     // 이야기 장면이 시작하고 끝난다 (TaleStage). 그동안 정산처럼 걷지 못하고 시계가 멈추고, 끝나면 하던 아침이나 저녁으로 돌아간다
     public void StartTale()
     {

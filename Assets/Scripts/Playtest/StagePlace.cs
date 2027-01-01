@@ -6,7 +6,7 @@ using UnityEngine;
 //  - 1라운드: 게이지가 오르면 조리대에 넝쿨이 자란다. 게이지가 내려가도 그대로이고, 지면 방부터 다시
 //    넝쿨이 다 자라면 방의 벽 널빤지가 하나씩 떨어져 숲이 드러나고, 깨는 순간 남은 것이 와르르 무너진다 (RoomBoards)
 //  - 2라운드부터: 다 자란 넝쿨과 숲
-// 영주의 성에서는 때가 다르다: 1~3라운드는 넝쿨 없는 연회장, 3라운드를 깨는 순간(경주하는 라운드의 앞) 벽이 한꺼번에 무너지고 4라운드는 성의 정원(숲)이다. (가게_초안.md 9장 "성의 규칙")
+// 영주의 별장에서는 때가 다르다: 넝쿨 없는 목조 방에서 하고, 1라운드 뒤 영주가 쿵 떨어지면 널빤지 몇 장이, 2라운드 뒤의 쿵에는 남은 것이 모두 무너져 숲이 나온다. (Docs/공모전_스토리.md)
 // 소리(ForestSounds)도 여기의 CounterIsForest를 읽는다.
 public class StagePlace : MonoBehaviour
 {
@@ -26,11 +26,9 @@ public class StagePlace : MonoBehaviour
     [Tooltip("숲의 햇살과 떨어지는 잎. 벽이 열리기 전에는 방 안에 비치지 않게 끈다. 숲은 방에 완전히 가려지므로 늘 켜 둔다(타이핑 중에 켜면 화면이 끊긴다)")]
     [SerializeField] private GameObject forestAir;
 
-    [Header("영주의 성")]
-    [Tooltip("연회장과 의자를 담은 묶음. 성에 갔을 때만 켠다. 의자는 벽이 무너져도 남는다")]
-    [SerializeField] private GameObject castle;
-    [Tooltip("목조 방 대신 보이고 무너지는 연회장. 비우면 성에서도 숲의 방이다")]
-    [SerializeField] private RoomBoards hall;
+    [Header("영주의 별장")]
+    [Tooltip("첫 쿵에 떨어지는 널빤지: 1라운드에서 방이 다 드러날 때까지 떨어지는 것 가운데 얼마나 (0~1)")]
+    [SerializeField, Range(0f, 1f)] private float quakeShare = 0.35f;   // TODO(임시)
 
     private static readonly int GrowId = Shader.PropertyToID("_Grow");
 
@@ -38,32 +36,25 @@ public class StagePlace : MonoBehaviour
     private WitchHunger seenWitch;   // 라운드마다 새로 생긴다: 바뀌면 새 라운드
     private bool wasForest;
     private bool wasTitle;
-    private bool inCastle;
+    private bool inVilla;
 
     public float Growth { get; private set; }   // 지금 보이는 넝쿨이 자란 정도 (0~1)
 
     // 조리대가 숲이 된 정도 (0~1). 제목 화면이 아닌데 마녀가 없는 때(튜토리얼)는 목조 방이다
     public float CounterTarget =>
-        inCastle ? (SceneryIsForest ? 1f : 0f) :
+        inVilla ? (SceneryIsForest ? 1f : 0f) :
         run.AtTitle ? 1f : run.Witch == null ? 0f : run.StartsInForest ? 1f : Mathf.InverseLerp(counterStartAt, counterDoneAt, run.Witch.Peak);
     public bool CounterIsForest => CounterTarget >= 1f;
-    // 1라운드에서 풍경이 숲으로 드러난 정도 (0~1): 조리대가 다 된 뒤부터 가득 찰 때까지
-    private float SceneryTarget => inCastle || run.Witch == null ? 0f : Mathf.InverseLerp(counterDoneAt, 1f, run.Witch.Peak);
-    public bool SceneryIsForest => inCastle ? GardenIsOpen : run.AtTitle || run.Witch != null && (run.StartsInForest || run.Witch.Result == FeedResult.Full);
-    // 성: 경주하는 라운드이거나, 바로 앞 라운드를 깼다
-    private bool GardenIsOpen => run.Witch != null && (run.Round.Race || run.Witch.Result == FeedResult.Full && run.NextRound != null && run.NextRound.Race);
-    public bool IsHall => inCastle && !SceneryIsForest;   // 벽이 무너지기 전의 연회장이다. 숲의 바람이 불지 않는다
-    public RoomBoards Hall => hall;                       // 소리(ForestSounds)가 무너지는 때를 듣는다. 없으면 null
+    // 별장: 첫 쿵 뒤로 떨어져 있는 정도. 숲: 1라운드에서 풍경이 숲으로 드러난 정도 (0~1): 조리대가 다 된 뒤부터 가득 찰 때까지
+    private float SceneryTarget => inVilla ? (IsShaken ? quakeShare : 0f) : run.Witch == null ? 0f : Mathf.InverseLerp(counterDoneAt, 1f, run.Witch.Peak);
+    public bool SceneryIsForest => inVilla ? run.Talk != null && run.Talk.Landed && run.Talk.OpensForest : run.AtTitle || run.Witch != null && (run.StartsInForest || run.Witch.Result == FeedResult.Full);
+    // 별장이 한 번 흔들렸다. 대화를 건너뛰어도 다음 라운드에는 떨어져 있다
+    private bool IsShaken => run.RoundIndex > 0 || run.Talk != null && run.Talk.Landed;
 
     private void Awake()
     {
         block = new MaterialPropertyBlock();
-        inCastle = hall != null && CastleVisit.IsUnderway;
-        if (!inCastle)
-            return;
-        room.gameObject.SetActive(false);
-        castle.SetActive(true);
-        room = hall;   // 이제부터 되돌리고 무너뜨리는 방은 연회장이다
+        inVilla = VillaVisit.IsUnderway;
     }
 
     private void Update()
@@ -87,7 +78,7 @@ public class StagePlace : MonoBehaviour
         bool isForest = SceneryIsForest;
         if (newRound && isForest)
             room.gameObject.SetActive(false);
-        else if (newRound)
+        else if (newRound && !(inVilla && IsShaken))
             room.Restore();
         else if (isForest && !wasForest)
             room.Collapse();

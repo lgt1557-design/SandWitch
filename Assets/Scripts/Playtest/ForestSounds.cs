@@ -154,8 +154,6 @@ public class ForestSounds : MonoBehaviour
         meal.Bitten += HearBite;
         room.BoardLanded += HearBoard;
         room.Collapsed += HearCollapse;
-        if (place.Hall != null)
-            place.Hall.Collapsed += HearCollapse;
         lids.Rattled += HearLidRattle;
         lids.Popped += HearLidPop;
         eaten.Sounded += HearEaten;
@@ -172,8 +170,6 @@ public class ForestSounds : MonoBehaviour
         meal.Bitten -= HearBite;
         room.BoardLanded -= HearBoard;
         room.Collapsed -= HearCollapse;
-        if (place.Hall != null)
-            place.Hall.Collapsed -= HearCollapse;
         lids.Rattled -= HearLidRattle;
         lids.Popped -= HearLidPop;
         eaten.Sounded -= HearEaten;
@@ -211,11 +207,9 @@ public class ForestSounds : MonoBehaviour
         }
     }
 
-    // 바다 같은 다른 스킨을 골랐으면 그 풍경의 소리가 따로 있어 바람은 불지 않는다. 성의 연회장에서도 불지 않는다.
+    // 바다 같은 다른 스킨을 골랐으면 그 풍경의 소리가 따로 있어 바람은 불지 않는다.
     private void HearWind()
     {
-        if (place.IsHall)
-            return;
         windIn -= Time.deltaTime;
         if (windIn > 0f)
             return;

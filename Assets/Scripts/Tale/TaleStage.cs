@@ -120,6 +120,12 @@ public class TaleStage : MonoBehaviour
         if (actors.Count > 0)
             yield return Fade(1f);
         Clear();
+        if (tale.Gift == TaleGift.Villa)   // 까만 채로 떠난다
+        {
+            yield return Fade(1f);
+            if (day.TryLeaveForVilla(tale))
+                yield break;
+        }
         yield return Fade(0f);
         day.FinishTale(tale);
         IsPlaying = false;

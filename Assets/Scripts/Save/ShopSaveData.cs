@@ -25,12 +25,6 @@ public class ShopSaveData
     public List<ShopWorker> joiningStaff = new List<ShopWorker>(); // 내일부터 일할 사람. staff에는 없다
     public List<ShopWorker> applicants = new List<ShopWorker>();   // 오늘 남은 지원자
     public int applicantDay;                                       // 지원자를 뽑은 날. 0이면 뽑은 적이 없다
-    public List<int> recentEarnings = new List<int>();             // 최근에 장사한 날마다 번 돈. 브론즈. 오래된 것부터
-    public int castleTripDay;                                      // 영주의 성에 가기로 한 날. 0이면 없다
-    public int castleServantDay;                                   // 하인이 이날 저녁부터 온다. 0이면 아직 정해지지 않았다
-    public bool castleWon;                                         // 성에서 한 번이라도 이겼다
-    public bool castleWonLast;                                     // 지난번에 성에서 이겼다
-    public List<string> castleGuides = new List<string>();         // 성에서 이미 본 안내 (PlaytestGuide의 이름)
     public List<Skill> skills = new List<Skill>();                 // 플레이어가 올린 스킬. 받은 포인트는 평판으로 센다
 
     public List<string> seenTales = new List<string>();            // 본 이야기 장면의 이름 (Tale의 id)

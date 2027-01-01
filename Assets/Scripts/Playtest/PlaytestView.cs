@@ -107,7 +107,7 @@ public class PlaytestView : MonoBehaviour
                 ("button.resume", PlaytestSettings.StartColor, () => run.SetPaused(false)),
                 ("button.retry", PlaytestSettings.ButtonColor, run.Retry),
                 ("button.quit", PlaytestSettings.QuitColor, run.Quit),
-            }.Where(button => button.key != "button.retry" || !CastleVisit.IsUnderway).ToArray());   // 성에서는 한 번 지면 끝이다
+            });
         slots = ShopSlotsView.Create(panel.transform, font, 42, panelTextColor, art, run);
         nameField = PlaytestNameField.Create(panel.transform, font, 54, panelTextColor, run);
         nameField.gameObject.SetActive(false);
@@ -221,8 +221,8 @@ public class PlaytestView : MonoBehaviour
             PlaytestState.Thanks => "hint.continue",
             PlaytestState.Naming => "hint.name",
             PlaytestState.RoundResult => run.InTutorial ? "hint.continue" : "hint.next",
-            PlaytestState.Finished => run.Endless != null ? "hint.endless" : run.Cleared || run.InCastle ? "hint.continue" : "hint.retry",
-            PlaytestState.Playing when run.IsPaused && run.InCastle => "castle.quit",   // 버튼 아래에 한 줄
+            PlaytestState.Finished => run.Endless != null ? "hint.endless" : run.Cleared ? "hint.continue" : "hint.retry",
+            PlaytestState.Playing when run.IsPaused && run.InVilla => "villa.quit",   // 버튼 아래에 한 줄
             _ => ""   // 설정과 칸 수는 버튼으로 (제목 화면에서 연 설정창은 Enter나 Esc로도 닫힌다)
         };
         hintText.text = next != "" ? GameText.Get(next) : "";
@@ -258,9 +258,9 @@ public class PlaytestView : MonoBehaviour
             FeedResult.Starved => "result.starved",
             _ => "result.time"
         };
-        string tries = run.InCastle ? "" : "  ·  " + GameText.Get("result.try", run.Attempt);   // 성은 라운드마다 한 번뿐이라 도전의 수도 최고 기록도 없다
+        string tries = "  ·  " + GameText.Get("result.try", run.Attempt);
         var sb = new StringBuilder($"<b>{run.TextOf(title)}</b>\n{(OneRound ? "" : GameText.Get("result.round", run.RoundIndex + 1, run.Rounds.Count) + "  ·  ")}{GameText.Get("result.bins", run.Level.BinCount)}{tries}\n\n");
-        sb.AppendLine(run.Cleared ? GameText.Get("result.seconds", run.Witch.Elapsed) + (!run.InCastle && run.BestTime < float.MaxValue ? "  ·  " + GameText.Get("result.best", run.BestTime) : "")
+        sb.AppendLine(run.Cleared ? GameText.Get("result.seconds", run.Witch.Elapsed) + (run.BestTime < float.MaxValue ? "  ·  " + GameText.Get("result.best", run.BestTime) : "")
                                   : GameText.Get("result.gauge", run.Witch.Fullness * 100f));
         sb.AppendLine(GameText.Get("result.sandwiches", run.SandwichesFed));
         if (run.SecondsPerKey > 0f)

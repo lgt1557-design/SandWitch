@@ -56,14 +56,6 @@ public class TurtleRaceNumbers
     [Tooltip("장면의 마지막 이만큼(초) 동안 화면이 다시 밝아진다")]
     [SerializeField, Min(0f)] private float closeSeconds = 0.5f;      // TODO(임시)
 
-    // 토끼의 빠르기만 다른 사본. 원래 것은 그대로다 (영주의 성)
-    public TurtleRaceNumbers WithHareSpeed(float speed)
-    {
-        var copy = (TurtleRaceNumbers)MemberwiseClone();
-        copy.hareSpeed = speed;
-        return copy;
-    }
-
     public int Laps => laps;
     public float HareSpeed => hareSpeed;
     public float TurtleSpeed => turtleSpeed;

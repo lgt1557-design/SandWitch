@@ -83,8 +83,7 @@ public class LunchHudView : MonoBehaviour
         clock.color = closing || minute >= lateHour * 60 ? lateColor : inkColor;
         money.Show(day.Progress.Money);
         bool showNotice = day.LoadNotice != "" && (!day.CanSave || Time.timeSinceLevelLoad < noticeSeconds);
-        notice.text = Time.time < day.MissedCastleAt + noticeSeconds ? GameText.Get("castle.missed")
-            : Time.time < day.OversleptAt + noticeSeconds ? GameText.Get("shop.overslept")
+        notice.text = Time.time < day.OversleptAt + noticeSeconds ? GameText.Get("shop.overslept")
             : showNotice ? GameText.Get(day.LoadNotice) : "";
     }
 
