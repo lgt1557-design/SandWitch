@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>이야기의 다섯 소리</title><style>
+body{margin:0;background:#3b2a1e;color:#3b2a1e;font:17px/1.5 "Jua","Malgun Gothic",sans-serif}main{max-width:900px;margin:0 auto;padding:28px 16px 90px}
+h1{color:#f6e7c6;margin:0 0 4px}main>p{color:#e2cda4;margin:0 0 18px}section{background:#f6e7c6;border:3px solid #24170f;border-radius:6px;padding:14px 18px;margin:12px 0}
+section.on{outline:4px solid #e0a13a}h2{margin:0;font-size:22px}section p{margin:2px 0 10px;color:#6b4f38}.row{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:2px solid #24170f;border-radius:5px;background:#7a4a26;color:#fff;padding:10px 16px;min-width:150px}button small{display:block;color:#f0d9b0}button.pick{background:#4d8a2f}button.both{background:#a33a24}
+footer{position:fixed;left:0;right:0;bottom:0;background:#24170f;color:#f6e7c6;padding:12px;text-align:center}
+</style></head><body><main><h1>이야기의 다섯 소리</h1><p>누르면 들리고 그것이 골라집니다. 키보드는 ↑ ↓ 로 줄을 옮기고 1 2 3 으로 듣기.</p><div id="list"></div></main><footer>고른 것: <b id="out"></b></footer><script>
+const D=/*DATA*/;
+const L=[["문쾅","문을 쾅","경비대, 피프, 강도단이 들어올 때. “경비대다! 모두 하던 일을 멈춰라!”",["짧게 한 번","울림이 조금 길게","열리고 나서 쾅"]],
+["쿵","영주의 쿵","영주가 맛있어서 뛰어올랐다 내려올 때. “맛있어서... 몸이 절로 뜨는구려!”",["짧고 묵직하게","쿵 하고 덜컹","쿵쿵 이어지게"]],
+["부서짐","물건이 부서짐","화면이 흔들릴 때. “가게도 길목도 내 거다. 다 부숴라!”",["짧게 한 번","와장창","길게 계속"]],
+["힘","마녀의 힘","모래의 눈이 붉게 번쩍일 때. “먹었으면, 갔어야지.”",["바로 울리기","차오르기","크게 울리다 꺼지기"]],
+["화염","화염","불길이 화면을 덮을 때. “약속은 꼭 지켜야 한다고 했어.” 이 줄은 마녀의 힘과 함께 납니다.",["확 붙고 길게","빠르게 확","천천히 커지기"]]];
+let at=0,pick=L.map(()=>0),now=[];const list=document.getElementById("list");
+const stop=()=>{now.forEach(a=>a.pause());now=[]},play=(n,v=.7)=>{const a=new Audio(D[n]);a.volume=v;a.play();now.push(a)};
+function choose(r,i){at=r;pick[r]=i;stop();play(L[r][0]+"_"+i);show()}
+function show(){[...list.children].forEach((s,r)=>{s.className=r==at?"on":"";[...s.querySelectorAll("button:not(.both)")].forEach((b,i)=>b.className=pick[r]==i+1?"pick":"")});
+document.getElementById("out").textContent=L.map((l,r)=>l[1]+" "+(pick[r]||"?")).join(", ")}
+L.forEach((l,r)=>{const s=document.createElement("section");s.innerHTML=`<h2>${l[1]}</h2><p>${l[2]}</p><div class="row"></div>`;const row=s.lastChild;
+l[3].forEach((t,i)=>{const b=document.createElement("button");b.innerHTML=`${i+1}번<small>${t}</small>`;b.onclick=()=>choose(r,i+1);row.append(b)});
+if(r==4){const b=document.createElement("button");b.className="both";b.innerHTML="함께 듣기<small>고른 힘 + 고른 화염</small>";b.onclick=()=>{stop();play("힘_"+(pick[3]||1));play("화염_"+(pick[4]||1))};row.append(b)}list.append(s)});
+onkeydown=e=>{if(e.repeat)return;if(e.code=="ArrowDown"||e.code=="ArrowUp"){at=(at+(e.code=="ArrowDown"?1:4))%5;show();list.children[at].scrollIntoView({block:"center"});e.preventDefault()}const k=e.code.match(/^(?:Digit|Numpad)([123])$/);if(k)choose(at,+k[1])};show();
+</script></body></html>
