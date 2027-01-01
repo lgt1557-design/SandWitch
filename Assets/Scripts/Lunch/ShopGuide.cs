@@ -22,7 +22,6 @@ public class ShopGuide : MonoBehaviour
     [SerializeField] private StockDeskView stockPanel;
     [SerializeField] private ShopBed bed;
     [SerializeField] private ShopTodo todo;
-    [SerializeField] private ShopSkillBook skillBook;
     [Tooltip("가게를 고치고 넓히는 목수의 자리")]
     [SerializeField] private ItemShop carpenter;
     [Tooltip("가게의 구역 카메라. 비어 있으면 늘 앞쪽이 보인다")]
@@ -112,13 +111,6 @@ public class ShopGuide : MonoBehaviour
         }
         else if (Time.unscaledTime < ShownAt + readSeconds)
             return;
-        else if (Now == ShopLesson.Skill)
-        {
-            if (!keyboard[ShopSkillBook.OpenKey].wasPressedThisFrame)
-                return;
-            End();
-            skillBook.Toggle();
-        }
         else if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
             End();
     }

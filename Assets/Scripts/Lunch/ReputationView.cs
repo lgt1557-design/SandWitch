@@ -70,10 +70,7 @@ public class ReputationView : MonoBehaviour
         Image starPicture = UiArt.NewPicture(gauge, "Star", new Vector2(-side, 0f), Vector2.one * roundSize, art.Star);
         star = starPicture.rectTransform;
         if (skillBook != null)
-        {
-            TempUi.MakeButton(starPicture, skillBook.Toggle);
             skillBook.Changed += ShowPoints;
-        }
         Image rim = TempUi.CreateRounded(star, "SkillPoints", pointsAt, Vector2.one * pointsSize, pointsSize / 2f, paperColor);
         points = rim.gameObject;
         TempUi.CreateRounded(rim.transform, "Red", Vector2.zero, Vector2.one * (pointsSize - 6f), pointsSize / 2f - 3f, pointsColor);

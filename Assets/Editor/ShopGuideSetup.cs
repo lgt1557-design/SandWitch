@@ -45,10 +45,10 @@ public static class ShopGuideSetup
         var stockPanel = Find<StockDeskView>();
         Link(guide, ("run", run), ("day", Find<ShopDay>()), ("pause", pause), ("player", player), ("trip", trip),
              ("controller", Find<MakingController>()), ("market", Find<IngredientMarket>()), ("stockPanel", stockPanel), ("bed", Find<ShopBed>()),
-             ("todo", todo), ("skillBook", Find<ShopSkillBook>()), ("carpenter", carpenter), ("areas", Find<AreaCamera>()));
+             ("todo", todo), ("carpenter", carpenter), ("areas", Find<AreaCamera>()));
         Link(guide.GetComponent<ShopGuideView>(), ("guide", guide), ("pause", pause), ("todo", todo), ("trip", trip), ("player", player.transform),
              ("ticket", Find<TicketView>()), ("guests", Find<LunchGuestsView>()), ("todoNote", Find<TodoNoteView>()), ("todoSign", todoSign),
-             ("stockPanel", stockPanel), ("reputation", Find<ReputationView>()),
+             ("stockPanel", stockPanel), ("skillBook", Find<ShopSkillBook>()),
              ("bag", Read(signs, "bag")), ("font", Read(todoSign, "font")), ("art", Read(signs, "art")));
         Link(todo, ("carpenter", carpenter));
         Link(todoSign, ("carpenter", carpenter), ("hiring", Find<HiringBoard>()));

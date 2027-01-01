@@ -15,6 +15,7 @@ public class StockDeskView : MonoBehaviour
     [SerializeField] private CuttingBoard board;
     [SerializeField] private IngredientMarket market;
     [SerializeField] private ShopBed bed;
+    [SerializeField] private ShopSkillBook skillBook;
     [SerializeField] private BinFoodLook foodLook;
     [SerializeField] private Transform player;
     [SerializeField] private Camera view;
@@ -183,6 +184,7 @@ public class StockDeskView : MonoBehaviour
         }
         hint.text = !view.enabled ? ""   // 마을에 나가 있다. 아래쪽은 대화창이 쓴다
             : bed.IsHere ? GameText.Get(bed.Hint)
+            : skillBook.IsHere ? GameText.Get("shop.cauldron")
             : run.IsEvening ? GameText.Get("shop.go_bed") : "";
     }
 

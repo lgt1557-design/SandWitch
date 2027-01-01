@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using UnityEngine;
 
-// 목수에게 산 가구와 장식을 보여 준다: 탁자마다 까는 천과 바 뒤 칸막이 위의 황금 샌드위치. 산 다음 날부터 보인다. 보여 주기만 한다. (Docs/가구와장식_제안.md)
+// 목수에게 산 가구와 장식을 보여 준다: 탁자마다 까는 천, 바 뒤 칸막이 위의 황금 샌드위치, 마녀의 방의 달 깔개. 산 다음 날부터 보인다. 보여 주기만 한다. (Docs/가구와장식_제안.md)
 // 천은 탁자마다 하나이고, 꽃무늬를 사면 무늬(재질)만 바뀐다. 아직 안 산 탁자의 천은 GuestSeats가 탁자와 함께 숨긴다.
 public class FurnitureView : MonoBehaviour
 {

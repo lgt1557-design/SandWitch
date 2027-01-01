@@ -387,15 +387,15 @@ public static class ShopDayCheck
         expect(ledger.ShopTips == 20 && ledger.Earned == 280 && ledger.Reputation == 19 && ledger.ShopReputation == 4, "팁이 없는 손님은 가게 덕분도 없고, 번 돈은 두 번 세지 않는다");
     }
 
-    // 가구와 장식: 천, 꽃무늬 천, 황금 샌드위치. 목수의 줄 맨 뒤에 이 차례로 있고, 천만 팁을 10%p씩 더한다 (Docs/가구와장식_제안.md)
+    // 가구와 장식: 천, 꽃무늬 천, 달 깔개, 황금 샌드위치. 목수의 줄 맨 뒤에 이 차례로 있고, 천만 팁을 10%p씩 더한다 (Docs/가구와장식_제안.md)
     private static ShopItem[] CheckFurniture(Action<bool, string> expect, LunchRules rules, ShopItem[] widens)
     {
         ShopItem[] all = AssetDatabase.FindAssets("t:ShopItem").Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<ShopItem>).ToArray();
         ShopItem[] furniture = all.Where(item => item.Decor != ShopDecor.None).OrderBy(item => item.Price).ToArray();
-        expect(furniture.Select(item => item.Id).SequenceEqual(new[] { "cloth", "cloth_flower", "gold_sandwich" }), "가구와 장식은 천, 꽃무늬 천, 황금 샌드위치다");
-        expect(furniture.Select(item => item.Price).SequenceEqual(new[] { 60 * Coins.Silver, 120 * Coins.Silver, 400 * Coins.Silver }), "가구와 장식의 값은 60, 120, 400실버다");
+        expect(furniture.Select(item => item.Id).SequenceEqual(new[] { "cloth", "cloth_flower", "moon_rug", "gold_sandwich" }), "가구와 장식은 천, 꽃무늬 천, 달 깔개, 황금 샌드위치다");
+        expect(furniture.Select(item => item.Price).SequenceEqual(new[] { 60 * Coins.Silver, 120 * Coins.Silver, 150 * Coins.Silver, 400 * Coins.Silver }), "가구와 장식의 값은 60, 120, 150, 400실버다");
         expect(furniture.All(item => item.Picture != null && item.ExtraReputation == 0f && item.Tables == 0 && item.Wider == 0 && item.Repairs == ShopPart.None), "가구와 장식은 그림이 있고, 평판과 탁자와 크기를 바꾸지 않는다");
-        expect(furniture.All(item => item.ImprovesShop && Mathf.Approximately(item.ExtraTip, item.Decor == ShopDecor.Tables ? 0.1f : 0f)), "천은 팁을 10%씩 더해 가게 덕분에 들고, 황금 샌드위치는 효과가 없다");
+        expect(furniture.All(item => item.ImprovesShop && Mathf.Approximately(item.ExtraTip, item.Decor == ShopDecor.Tables ? 0.1f : 0f)), "천은 팁을 10%씩 더해 가게 덕분에 들고, 깔개와 황금 샌드위치는 효과가 없다");
 
         // 다 넓히고 천을 둘 다 깐 가게에서, 인내심이 그대로인 손님
         float shop = widens.Concat(furniture).Sum(item => item.ExtraTip);
@@ -416,7 +416,7 @@ public static class ShopDayCheck
             Debug.LogWarning("[가게 하루 검사] Lunch 씬이 열려 있지 않아 목수의 줄은 보지 않았습니다.");
         else
         {
-            expect(carpenter.Items.Skip(carpenter.Items.Count - furniture.Length).SequenceEqual(furniture), "목수의 줄 맨 뒤는 천, 꽃무늬 천, 황금 샌드위치다 (메뉴 Sandwich > 가구를 씬에 넣기)");
+            expect(carpenter.Items.Skip(carpenter.Items.Count - furniture.Length).SequenceEqual(furniture), "목수의 줄 맨 뒤는 천, 꽃무늬 천, 달 깔개, 황금 샌드위치다 (메뉴 Sandwich > 가구를 씬에 넣기)");
             expect(carpenter.Items.Distinct().Count() == carpenter.Items.Count, "목수의 줄에 같은 물건이 두 번 없다");
         }
         return furniture;

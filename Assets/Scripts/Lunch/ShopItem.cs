@@ -5,8 +5,8 @@ using UnityEngine;
 [Flags]
 public enum ShopPart { None = 0, Floor = 1, Walls = 2 }
 
-// 꾸미는 곳. 산 물건은 FurnitureView가 보여 준다
-public enum ShopDecor { None, Tables, Wall }
+// 꾸미는 곳. 산 물건은 FurnitureView가 보여 준다. Room은 마녀의 방
+public enum ShopDecor { None, Tables, Wall, Room }
 
 // 마을에서 파는 물건 하나(ItemShop). 게임 중에 안 바뀐다. 이름과 설명은 번역표의 shop.item.{id}.name / .text 에 있다.
 [CreateAssetMenu(menuName = "SandWitch/Shop Item")]
@@ -28,7 +28,7 @@ public class ShopItem : ScriptableObject
     [SerializeField, Min(0)] private int wider;
     [Tooltip("고쳐지는 곳. 고치기 전에는 낡은 모습으로 보인다")]
     [SerializeField] private ShopPart repairs;
-    [Tooltip("가구와 장식. 탁자마다 까는 천이면 Tables, 벽 위에 놓는 것이면 Wall")]
+    [Tooltip("가구와 장식. 탁자마다 까는 천이면 Tables, 벽 위에 놓는 것이면 Wall, 마녀의 방에 놓는 것이면 Room")]
     [SerializeField] private ShopDecor decor;
 
     public string Id => id;

@@ -1,6 +1,6 @@
 # 탁자 천과 황금 샌드위치 후보를 지금 가게에 놓고 게임 카메라로 찍는다. 저장소 맨 위에서:
 #   blender -b --factory-startup -P Docs/Art/모델/만들기/가구/view.py -- 결과폴더 할일
-# 할일: 천:지금|A|B|C | 꽃:A|B|C | 금:A|B|C | 아이콘:AAA (고른 천, 꽃무늬, 황금 샌드위치. 목수의 판에 나오는 그림 셋을 결과폴더에 넣는다)
+# 할일: 천:지금|A|B|C | 꽃:A|B|C | 금:A|B|C | 깔개 (달 깔개의 그림 하나) | 아이콘:AAA (고른 천, 꽃무늬, 황금 샌드위치. 목수의 판에 나오는 그림 셋을 결과폴더에 넣는다)
 # 가게와 카메라는 뒤쪽건물/small_view.py(가장 큰 가게)를, 자리는 씬 Lunch의 값(2026-12-31)을 쓴다. 말풍선은 게임의 그림을 화면 크기 그대로 얹는다
 import sys, os; HOME_ = os.path.dirname(os.path.abspath(__file__)); sys.dont_write_bytecode = True; ARG9 = sys.argv[sys.argv.index('--')+1:]; OUT9 = os.path.abspath(ARG9[0]); KIND9, *PICK9 = ARG9[1].split(':'); PICK9 = (PICK9 or ['지금'])[0]; os.makedirs(OUT9, exist_ok=True)
 SV = os.path.abspath(HOME_+'/../뒤쪽건물/small_view.py'); T9 = open(SV, encoding='utf-8').read(); SCENE = KIND9 in ('천', '꽃', '금')
@@ -46,12 +46,13 @@ if SCENE:
     if KIND9 == '금': cam((-18, 6.2, -19.4), 42, 0, 30)
     else: cam((-12.7, 6.6, -25.2), 47, 0, 34)
     g = f'{OUT9}/{KIND9}_{PICK9}_가까이.png'; shot(g); save(pixels(g), g[:-3]+'jpg'); os.remove(f); os.remove(g)
-if KIND9 == '아이콘':
+if KIND9 in ('아이콘', '깔개'):
     for o in list(bpy.data.objects):
         if o.type == 'MESH': o.hide_render = True
     sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = 1024; sc.render.resolution_percentage = 100; sc.render.image_settings.color_mode = 'RGBA'; base9 = set(bpy.data.objects)
-    for name, k in zip(('Cloth', 'ClothFlower', 'GoldSandwich'), PICK9):
+    for name, k in zip(('Cloth', 'ClothFlower', 'GoldSandwich'), PICK9) if KIND9 == '아이콘' else (('MoonRug', 0),):
         if name == 'GoldSandwich': trophy(k, 0, 0, 0); at, far, fov = (0, .24, 0), 4.2, 15
+        elif name == 'MoonRug': put(rm.make(rm.rug_moon), '깔개', 0, 0, 1024, vg.WOOD, line=.0105); at, far, fov = (0, 0, 0), 9, 20
         else: game('Prop_GuestTable', 0, 0); lay('꽃' if 'Flower' in name else '천', k, ((0, 0),)); at, far, fov = (0, .38, 0), 7, 18
         p9, y9 = math.radians(38), math.radians(-28 if name != 'GoldSandwich' else -18); eye = (at[0]-far*math.sin(y9)*math.cos(p9), at[1]+far*math.sin(p9), at[2]-far*math.cos(y9)*math.cos(p9)); cam(eye, 38, math.degrees(y9), fov)
         q9 = f'{OUT9}/_{name}.png'; shot(q9); save(fit(pixels(q9), 512, 512), f'{OUT9}/UI_{name}Icon.png'); os.remove(q9)
