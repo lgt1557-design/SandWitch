@@ -49,7 +49,7 @@ public static class ShopGuideSetup
         Link(guide.GetComponent<ShopGuideView>(), ("guide", guide), ("pause", pause), ("todo", todo), ("trip", trip), ("player", player.transform),
              ("ticket", Find<TicketView>()), ("guests", Find<LunchGuestsView>()), ("todoNote", Find<TodoNoteView>()), ("todoSign", todoSign),
              ("stockPanel", stockPanel), ("reputation", Find<ReputationView>()),
-             ("bag", Read(signs, "bag")), ("font", Read(signs, "font")), ("art", Read(signs, "art")));
+             ("bag", Read(signs, "bag")), ("font", Read(todoSign, "font")), ("art", Read(signs, "art")));
         Link(todo, ("carpenter", carpenter));
         Link(todoSign, ("carpenter", carpenter), ("hiring", Find<HiringBoard>()));
         MakeRoomForBoards(Read(signs, "art"));

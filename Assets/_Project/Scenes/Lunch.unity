@@ -460,6 +460,7 @@ MonoBehaviour:
   day: {fileID: 1868614934}
   board: {fileID: 1035667185}
   market: {fileID: 331231088}
+  carpenter: {fileID: 1531436556}
   doneSeconds: 2
 --- !u!4 &25945171
 Transform:
@@ -2894,7 +2895,7 @@ MonoBehaviour:
   stockPanel: {fileID: 1369908218}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
-  cardAt: {x: -808, y: 408}
+  cardAt: {x: -808, y: 379}
   cardSize: {x: 236, y: 56}
   letterSize: 22
   inkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
@@ -5096,6 +5097,7 @@ RectTransform:
   - {fileID: 491274363}
   - {fileID: 1695437893}
   - {fileID: 1746199627}
+  - {fileID: 1330682510}
   - {fileID: 1287231385}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -15883,7 +15885,7 @@ MonoBehaviour:
   guests: {fileID: 939918768}
   view: {fileID: 123578148}
   payLayer: {fileID: 750170004}
-  cardAt: {x: 745, y: 443}
+  cardAt: {x: 733, y: 434}
   cardSize: {x: 394, y: 164}
   lineAt: 34
   paperColor: {r: 1, g: 0.945, b: 0.81, a: 1}
@@ -16618,7 +16620,7 @@ MonoBehaviour:
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   foodLook: {fileID: 11400000, guid: 60a1ae8062a425c4d871bc89ba3eab2c, type: 2}
   skillBook: {fileID: 1746199629}
-  gaugeAt: {x: 741, y: 407}
+  gaugeAt: {x: 729, y: 398}
   barSize: {x: 236, y: 34}
   roundSize: 66
   edge: 5
@@ -20488,6 +20490,109 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 6ece64a4f0c1559abd910efe6825384e, type: 3}
   m_PrefabInstance: {fileID: 1663333094}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1330682509
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1330682510}
+  - component: {fileID: 1330682512}
+  - component: {fileID: 1330682511}
+  m_Layer: 0
+  m_Name: ShopGuide
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1330682510
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1330682509}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 261717300}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1330682511
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1330682509}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0931c0cf2810f59d17ecde496101900c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShopGuideView
+  guide: {fileID: 1330682512}
+  pause: {fileID: 912322490}
+  todo: {fileID: 25945170}
+  trip: {fileID: 1073354205}
+  player: {fileID: 1891894410}
+  ticket: {fileID: 1536196257}
+  guests: {fileID: 939918768}
+  todoNote: {fileID: 1376203431}
+  todoSign: {fileID: 1493400209}
+  stockPanel: {fileID: 1369908218}
+  reputation: {fileID: 1081002043}
+  bag: {fileID: 21300000, guid: 7f501d8710a240de2069df3655fd3a69, type: 3}
+  font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
+  shadeColor: {r: 0.063, g: 0.039, b: 0.016, a: 0.9}
+  titleColor: {r: 1, g: 0.878, b: 0.541, a: 1}
+  textColor: {r: 1, g: 1, b: 1, a: 1}
+  detailColor: {r: 0.945, g: 0.894, b: 0.784, a: 1}
+  keyColor: {r: 0.957, g: 0.902, b: 0.769, a: 1}
+  pressColor: {r: 1, g: 0.85, b: 0.3, a: 1}
+  keyInkColor: {r: 0.24, g: 0.157, b: 0.078, a: 1}
+  holePadding: 16
+  holeRadius: 26
+  fadeSeconds: 0.15
+  playerHole: {x: 280, y: 330}
+  guestHole: {x: 330, y: 380}
+  stepSeconds: 0.45
+--- !u!114 &1330682512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1330682509}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7ebcaa68534a4610b157486002c46d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShopGuide
+  run: {fileID: 1868614933}
+  day: {fileID: 1868614934}
+  pause: {fileID: 912322490}
+  player: {fileID: 1891894412}
+  trip: {fileID: 1073354205}
+  controller: {fileID: 1913917038}
+  market: {fileID: 76506896}
+  stockPanel: {fileID: 1369908218}
+  bed: {fileID: 1113242872}
+  todo: {fileID: 25945170}
+  skillBook: {fileID: 1746199629}
+  carpenter: {fileID: 1531436556}
+  areas: {fileID: 123578154}
+  readSeconds: 0.4
+  walkDistance: 2
 --- !u!1 &1348687058
 GameObject:
   m_ObjectHideFlags: 0
@@ -20853,7 +20958,7 @@ MonoBehaviour:
   player: {fileID: 1891894410}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
-  topAt: {x: 745, y: 356}
+  topAt: {x: 733, y: 318}
   width: 394
   margin: {x: 24, y: 58}
   rowSize: {x: 346, y: 52}
@@ -22655,6 +22760,8 @@ MonoBehaviour:
   doorButton: {fileID: 211126099}
   areas: {fileID: 123578154}
   panel: {fileID: 917570930}
+  carpenter: {fileID: 1531436556}
+  hiring: {fileID: 1097271729}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
   art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   counter: {fileID: 1825104978}
@@ -25800,6 +25907,7 @@ MonoBehaviour:
   servant: {fileID: 1128000658}
   areas: {fileID: 123578154}
   font: {fileID: 12800000, guid: a9d7b39faa0a27e47b0928eca798dee5, type: 3}
+  art: {fileID: 11400000, guid: dabc2d427e9c0ae4d87509619478d2fb, type: 2}
   hintHeight: 3.1
   waitingAt: {x: -770, y: 455}
   besideDoorButton: {x: 290, y: 0}
