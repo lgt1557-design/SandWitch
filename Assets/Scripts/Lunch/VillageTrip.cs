@@ -119,6 +119,7 @@ public class VillageTrip : MonoBehaviour
         leaving = false;
         DoorHere = null;
         Show(false);   // 마을이 꺼지면서 하던 대화도 끝난다
+        hiringBoard.Close();   // 채용창을 연 채 새벽 3시를 넘겼다. 나중에 스스로 닫히면 누운 주인공이 걷게 된다
         player.StandAt(morningSpot);
         bed.WakeUp();
         Moved?.Invoke();

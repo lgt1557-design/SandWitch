@@ -62,7 +62,7 @@ public class ShopBed : MonoBehaviour
 
     private void FallAsleep()
     {
-        if (run.IsOpen)   // 눕는 사이에 문을 열었다
+        if (run.IsOpen || day.Guiding != null)   // 눕는 사이에 문을 열었다. 새 주문의 안내를 읽는 중이면 곧 열린다
         {
             Turn(Rest.GettingUp);
             return;

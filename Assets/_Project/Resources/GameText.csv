@@ -443,9 +443,9 @@ shop.receipt.lost,놓친 손님 {0}명,Guests lost: {0}
 shop.receipt.mistakes,잘못 만든 값,Mistakes
 shop.receipt.tips,빨리 준 팁,Tips for speed
 shop.receipt.from_shop,가게 덕분 +{0},Thanks to the shop +{0}
-shop.receipt.earned,오늘 번 돈,Earned today
+shop.receipt.earned,오늘 번 돈,Earned
 shop.receipt.money,가진 돈,Money
-shop.receipt.reputation,평판 +{0},Reputation +{0}
+shop.receipt.reputation,평판 +{0},Rep +{0}
 shop.receipt.opened,오늘 열린 것,New today
 shop.next,<b>Enter</b>를 눌러 계속,Press <b>Enter</b> to go on
 shop.sleep,<b>E</b>를 눌러 잠자기,Press <b>E</b> to sleep
@@ -496,10 +496,10 @@ todo.slice_veg,야채 썰기,Slice the veggies
 todo.open,가게 문 열기,Open the shop
 todo.make,첫 샌드위치 만들기,Make a sandwich
 todo.serve,손님에게 갖다주기,Bring it to the guest
-todo.refill,{0} 채우기,Restock {0}
+todo.refill,{0} 채우기,Refill {0}
 todo.close,오늘은 마감하기,Close for the day
 todo.last,남은 손님 받기,Serve the last guests
-todo.new,새 재료 {0} 썰기,Slice the new {0}
+todo.new,새 재료 {0} 썰기,Slice {0}
 todo.carpenter,목수에게 가 보기,Visit the carpenter
 todo.hire,직원 뽑기,Hire someone
 todo.sleep,침대에서 잠자기,Sleep in the bed
@@ -538,8 +538,8 @@ shop.buy,<b>Space</b>를 눌러 사기,Press <b>Space</b> to buy
 shop.short,{0} 더 모으면 살 수 있어요,{0} more to go
 shop.bought,샀어요! 내일부터 써요,Yours! Ready tomorrow
 shop.using,가게에서 쓰고 있어요,In use at your shop
-shop.one_a_day,목수는 하루에 하나만 만들어요,The carpenter does one job a day
-shop.carpenter.title,목수 토비,Toby the Carpenter
+shop.one_a_day,목수는 하루에 하나만 만들어요,Only one job a day
+shop.carpenter.title,목수 토비,Carpenter Toby
 shop.carpenter.subtitle,가구와 가게 공사,Furniture and building work
 shop.item.table_3.name,세 번째 탁자,Third table
 shop.item.table_3.text,손님이 한 명 더 앉아요,Seats one more guest
@@ -789,7 +789,7 @@ skill.walk.value,{0}% 빨리,{0}% faster
 skill.patience.name,느긋한 손님,Patient guests
 skill.patience.text,손님이 더 오래 기다려 줘요,Guests wait a little longer
 skill.patience.value,{0}초 더,{0}s longer
-shop.menu_tip,준비된 메뉴 {0}개 · 팁 +{1}%,Menus ready: {0} · Tip +{1}%
+shop.menu_tip,준비된 메뉴 {0}개 · 팁 +{1}%,Menus {0} · Tip +{1}%
 skill.shopping.name,장보기,Bargains
 skill.shopping.text,재료를 더 싸게 사요,Buy ingredients for less
 skill.shopping.value,{0}% 싸게,{0}% off
