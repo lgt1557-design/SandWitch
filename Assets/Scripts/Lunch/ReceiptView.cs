@@ -107,7 +107,7 @@ public class ReceiptView : MonoBehaviour
         rule.gameObject.SetActive(false);
         printing.AppendCallback(() => rule.gameObject.SetActive(true));
         nextY -= 42f;
-        CoinText earned = Line(GameText.Get("shop.receipt.earned"), 0, 54, inkColor);
+        CoinText earned = Line(GameText.Get("shop.receipt.earned"), 0, 48, inkColor);
         printing.AppendCallback(() => CountStarted?.Invoke(countSeconds))
                 .Append(DOVirtual.Int(0, ledger.Earned, countSeconds, value => earned.Show(value)).SetEase(Ease.OutCubic));
         float countedAt = printing.Duration(false);
