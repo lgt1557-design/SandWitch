@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -5,12 +6,14 @@ using UnityEngine;
 using static SetupLink;
 
 // 이야기 장면(TaleStage, TaleView)을 씬 Lunch에 넣고, 이야기의 표(TaleRules)를 만든다(메뉴 Sandwich > 이야기 장면을 씬에 넣기). 게임 중에는 쓰이지 않는다. (Docs/이어하기/이야기틀_넘겨주기.md)
-// 이미 있으면 연결만 고치고, 표와 Inspector에서 바꾼 값은 그대로 둔다. 표에 없는 사람만 더한다. 여러 번 눌러도 결과가 같다.
+// 이미 있으면 연결만 고치고, 표와 Inspector에서 바꾼 값은 그대로 둔다. 표에 없는 사람만 더하고, 초상화와 소리는 폴더에 있는 파일로 채운다. 여러 번 눌러도 결과가 같다.
 public static class TaleSetup
 {
     public const string RulesPath = "Assets/_Project/Data/Lunch/TaleRules.asset";
     private const string UndoName = "이야기 장면";
     private const string People = "Assets/_Project/Art/Characters/";
+    private const string Portraits = "Assets/_Project/Art/UI/Portraits/Tale/";   // UI_Tale_이름_표정.png. 표정은 Normal, Happy, Angry, Sad, Surprised
+    private const string Sounds = "Assets/_Project/Audio/Tale/";                 // Tale_소리이름.wav
 
     [MenuItem("Sandwich/이야기 장면을 씬에 넣기")]
     private static void AddToScene()
@@ -36,7 +39,7 @@ public static class TaleSetup
             Debug.LogError($"[이야기] 모형을 찾지 못했습니다: 토비 {toby != null}, 토끼 {hare != null}. 씬은 바꾸지 않았습니다.");
             return;
         }
-        TaleRules rules = RulesOf(("toby", toby), ("hare", hare));
+        TaleRules rules = RulesOf(("morae", null), ("toby", toby), ("hare", hare));   // 모래는 플레이어라서 모형이 없다
 
         var stage = Find<TaleStage>();
         if (stage == null)
@@ -93,13 +96,49 @@ public static class TaleSetup
                 row.FindPropertyRelative("height").floatValue = 2.6f;     // TODO(임시): 빈 칸에는 TaleCast의 처음 값이 들어오지 않는다
                 row.FindPropertyRelative("moveRate").floatValue = 1.6f;   // TODO(임시)
                 row.FindPropertyRelative("portrait").objectReferenceValue = null;
-                row.FindPropertyRelative("happyPortrait").objectReferenceValue = null;
+                row.FindPropertyRelative("faces").ClearArray();
+            }
+            for (int i = 0; i < cast.arraySize; i++)
+                LinkPortraits(cast.GetArrayElementAtIndex(i));
+            SerializedProperty sounds = edit.FindProperty("sounds");
+            for (int i = 0; i < sounds.arraySize; i++)
+            {
+                SerializedProperty sound = sounds.GetArrayElementAtIndex(i);
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{Sounds}Tale_{Capital(sound.FindPropertyRelative("name").stringValue)}.wav");
+                if (clip != null)
+                    sound.FindPropertyRelative("clip").objectReferenceValue = clip;
             }
             edit.ApplyModifiedProperties();
         }
         AssetDatabase.SaveAssetIfDirty(rules);
         return rules;
     }
+
+    // 폴더에 있는 초상화를 잇는다. 없는 것은 그대로 둔다
+    private static void LinkPortraits(SerializedProperty row)
+    {
+        string who = Capital(row.FindPropertyRelative("who").stringValue);
+        if (PortraitAt(who, "Normal") is Sprite normal)
+            row.FindPropertyRelative("portrait").objectReferenceValue = normal;
+        List<(string mood, Sprite portrait)> made = TaleLine.Faces.Select(mood => (mood, PortraitAt(who, Capital(mood)))).Where(face => face.Item2 != null).ToList();
+        if (made.Count == 0)
+            return;
+        SerializedProperty faces = row.FindPropertyRelative("faces");
+        faces.arraySize = made.Count;
+        for (int i = 0; i < made.Count; i++)
+        {
+            faces.GetArrayElementAtIndex(i).FindPropertyRelative("mood").stringValue = made[i].mood;
+            faces.GetArrayElementAtIndex(i).FindPropertyRelative("portrait").objectReferenceValue = made[i].portrait;
+        }
+    }
+
+    private static Sprite PortraitAt(string who, string face)
+    {
+        var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{Portraits}UI_Tale_{who}_{face}.png");
+        return sprite != null ? sprite : null;   // Unity의 가짜 null을 진짜 null로 바꿔야 is로 거를 수 있다
+    }
+
+    private static string Capital(string word) => word.Length == 0 ? word : char.ToUpperInvariant(word[0]) + word.Substring(1);
 
     private static T Find<T>() where T : Object => Object.FindFirstObjectByType<T>(FindObjectsInactive.Include);
 

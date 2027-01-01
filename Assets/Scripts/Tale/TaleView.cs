@@ -72,7 +72,7 @@ public class TaleView : MonoBehaviour
             return;
         string who = line.Who == TaleLine.Think ? TaleLine.Witch : line.Who;
         TaleCast cast = stage.CastOf(who);
-        Sprite face = cast == null ? null : line.Mood == GuestFigure.Mood.Happy && cast.happyPortrait != null ? cast.happyPortrait : cast.portrait;
+        Sprite face = cast?.PortraitOf(line.Face);
         portrait.enabled = face != null;
         portrait.sprite = face;
 

@@ -9,7 +9,7 @@ public class TaleLine
 {
     public const string Witch = "morae", Tell = "tell", Think = "think";
     private const string In = "in", Out = "out", InOf = "in_", OutOf = "out_", HereTag = "here", DarkTag = "dark", MakeTag = "make", EatTag = "eat";
-    private static readonly string[] Moods = { "happy", "angry", "sad", "surprised", EatTag };
+    public static readonly IReadOnlyList<string> Faces = new[] { "happy", "angry", "sad", "surprised" };
     private static readonly string[] Sounds = { "growl", "knock", "crash" };
     private const string AfterTreat = "_fed";   // 만들어 준 뒤의 대사는 장면 이름에 이것을 붙여 따로 적는다
 
@@ -24,7 +24,8 @@ public class TaleLine
     public string Sound => tags.FirstOrDefault(Sounds.Contains);   // TaleRules의 소리 이름. 없으면 null
     public IEnumerable<string> Enters => tags.Contains(In) ? OthersOf(InOf).Prepend(Who) : OthersOf(InOf);
     public IEnumerable<string> Leaves => tags.Contains(Out) ? OthersOf(OutOf).Prepend(Who) : OthersOf(OutOf);
-    public GuestFigure.Mood Mood { get; }
+    public string Face => tags.FirstOrDefault(Faces.Contains);     // 얼굴 꼬리표. 보통 얼굴이면 null
+    public GuestFigure.Mood Mood { get; }                          // 모형의 얼굴
     public string UnknownTag => tags.FirstOrDefault(tag => !IsKnown(tag));   // 잘못 적은 꼬리표. 없으면 null. 에디터의 검사가 본다
 
     private TaleLine(string key)
@@ -33,7 +34,7 @@ public class TaleLine
         Who = parts.Length > 3 ? parts[3] : "";
         tags = parts.Skip(4).ToArray();
         Text = GameText.Get(key);
-        Mood = Enum.TryParse(tags.FirstOrDefault(Moods.Contains), true, out GuestFigure.Mood mood) ? mood : GuestFigure.Mood.Normal;   // sad와 surprised는 모형에 얼굴이 없어서 보통 얼굴이다
+        Mood = Enum.TryParse(Face ?? (Eats ? EatTag : ""), true, out GuestFigure.Mood mood) ? mood : GuestFigure.Mood.Normal;   // sad와 surprised는 모형에 얼굴이 없어서 보통 얼굴이다. 초상화에는 있다
     }
 
     // 장면의 줄 모두. 번역표에 적힌 차례대로. 만들어 준 뒤의 줄이 그 뒤에 이어진다
@@ -42,6 +43,6 @@ public class TaleLine
     private IEnumerable<string> OthersOf(string start) => tags.Where(tag => tag.StartsWith(start, StringComparison.Ordinal)).Select(tag => tag.Substring(start.Length));
 
     private static bool IsKnown(string tag) =>
-        tag == In || tag == Out || tag == HereTag || tag == DarkTag || tag == MakeTag || Moods.Contains(tag) || Sounds.Contains(tag)
+        tag == In || tag == Out || tag == HereTag || tag == DarkTag || tag == MakeTag || tag == EatTag || Faces.Contains(tag) || Sounds.Contains(tag)
         || new[] { InOf, OutOf }.Any(start => tag.Length > start.Length && tag.StartsWith(start, StringComparison.Ordinal));
 }

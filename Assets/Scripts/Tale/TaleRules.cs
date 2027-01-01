@@ -54,9 +54,22 @@ public class TaleCast
     [Min(0.1f)] public float height = 2.6f;                // TODO(임시)
     [Tooltip("표정이 없는 모형(직원 토끼)이 걷는 동작의 빠르기 배율. 손님 모형은 스스로 맞춘다")]
     [Min(0.1f)] public float moveRate = 1.6f;              // TODO(임시): StaffCommute와 같은 값
-    [Tooltip("대화창의 초상화. 비어 있으면 글만 나온다")]
+    [Tooltip("대화창의 초상화. 비어 있으면 글만 나온다. 중요한 사람만 있다")]
     public Sprite portrait;
-    public Sprite happyPortrait;
+    [Tooltip("표정이 있는 초상화. 없는 표정은 위의 보통 얼굴로 나온다")]
+    public List<TaleFace> faces = new List<TaleFace>();
+
+    // mood: 대사의 얼굴 꼬리표. 보통 얼굴이면 null
+    public Sprite PortraitOf(string mood) => faces.Find(face => face.mood == mood) is TaleFace made && made.portrait != null ? made.portrait : portrait;
+}
+
+// 한 사람의 표정 하나
+[Serializable]
+public class TaleFace
+{
+    [Tooltip("대사의 꼬리표와 같은 이름 (happy, angry, sad, surprised)")]
+    public string mood = "";
+    public Sprite portrait;
 }
 
 [Serializable]

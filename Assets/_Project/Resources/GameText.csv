@@ -804,6 +804,13 @@ skill.takeout.text,포장 샌드위치를 더 비싸게 팔아요,Takeout sandwi
 skill.takeout.value,{0}% 더,{0}% more
 story.name.morae,모래,Morae
 story.name.toby,토비,Toby
+story.name.guard,경비대장,Guard Captain
+story.name.lord,구스토,Gusto
+story.name.rival,포르테,Forte
+story.name.chef,스타카토,Staccato
+story.name.boss,강도 대장,Bandit Boss
+story.name.thug,강도,Bandit
+story.name.pip,피프,Pip
 story.ui.hint,Enter 다음  ·  Tab 건너뛰기,Enter: next  ·  Tab: skip
 story.ui.make,<b>Enter</b>를 눌러 만들기,Press <b>Enter</b> to start making
 story.prologue.01.toby.happy.here,"자, 마지막 못! 조리대, 의자, 손질대, 침대까지 다 됐어.","There, last nail! Counter, chairs, prep table, bed. All done."
