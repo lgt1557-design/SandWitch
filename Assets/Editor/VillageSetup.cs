@@ -113,7 +113,7 @@ public static class VillageSetup
         var village = Object.FindFirstObjectByType<Village>(FindObjectsInactive.Include);
         if (village == null)
             village = NewVillage(shopCamera, shadows);
-        Build(village, shadows, player);
+        Build(village, shadows, player, run);
         var villageCamera = village.GetComponentInChildren<Camera>(true);
         var talk = village.GetComponent<VillageTalk>();
         Link(talk, ("village", village), ("player", player));
@@ -186,7 +186,7 @@ public static class VillageSetup
     }
 
     // 누를 때마다 새로 만드는 것
-    private static void Build(Village village, FootShadowsView shadows, PlayerMover player)
+    private static void Build(Village village, FootShadowsView shadows, PlayerMover player, LunchRun run)
     {
         Transform root = village.transform;
         root.GetComponentInChildren<Camera>(true).backgroundColor = Color.black;   // 맵 밖은 검은색이다
@@ -213,11 +213,11 @@ public static class VillageSetup
         // 마르타가 오는 날에는 하루 종일 양탄자를 편다
         Link(root.GetComponent<VillagerWares>(), ("village", village), ("owner", root.Find("Villagers/marta").GetComponent<Villager>()), ("place", places.Find(RugPlace).GetComponent<VillagePlace>()),
              ("wares", root.Find("Scenery/Prop_MarketRug").gameObject));
-        BuildPassers(root, village, shadows, player);
+        BuildPassers(root, village, shadows, player, run);
     }
 
     // 수와 빠르기처럼 Inspector에서 바꾼 값은 그대로 두고 모델과 걷는 줄만 새로 놓는다
-    private static void BuildPassers(Transform root, Village village, FootShadowsView shadows, PlayerMover player)
+    private static void BuildPassers(Transform root, Village village, FootShadowsView shadows, PlayerMover player, LunchRun run)
     {
         Transform road = root.Find("Passers");
         if (road == null)
@@ -237,7 +237,7 @@ public static class VillageSetup
             model.SetActive(false);   // 길에 나올 때 RoadWalkers가 켠다
             figures.Add(model.GetComponent<GuestFigure>());
         }
-        Link(walkers, ("village", village), ("player", player));
+        Link(walkers, ("village", village), ("player", player), ("run", run));
         LinkAll(walkers, "people", figures.ToArray());
         using var edit = new SerializedObject(walkers);
         SetLane("toRight", VillageRoad.LaneToRight);

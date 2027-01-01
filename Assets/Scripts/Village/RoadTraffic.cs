@@ -84,6 +84,8 @@ public class RoadTraffic
     private readonly int people;
     private float untilNext;
 
+    public bool IsClosed { get; set; }   // 새로 나오지 않는다. 이미 걷던 사람은 끝까지 걸어 나간다
+
     public event Action<Walker> Entered;
     public event Action<Walker> Left;
 
@@ -95,7 +97,7 @@ public class RoadTraffic
         this.lanes = Array.ConvertAll(lanes, points => new Lane(points));
     }
 
-    // 마을에 막 나왔다. 전부터 걷고 있던 것처럼 길 위에 고르게 세운다
+    // 마을에 막 나왔다. 전부터 걷고 있던 것처럼 길 위에 고르게 세운다. 닫혀 있으면 길이 비어 있다
     public void Fill()
     {
         free.Clear();
@@ -104,7 +106,7 @@ public class RoadTraffic
         foreach (Lane lane in lanes)
             lane.Walkers.Clear();
 
-        int all = Mathf.Min(rules.count, people), first = random.Next(lanes.Length);
+        int all = IsClosed ? 0 : Mathf.Min(rules.count, people), first = random.Next(lanes.Length);
         for (int l = 0; l < lanes.Length; l++)
         {
             Lane lane = lanes[(first + l) % lanes.Length];
@@ -136,7 +138,7 @@ public class RoadTraffic
         }
 
         untilNext -= seconds;
-        if (untilNext > 0f || free.Count == 0 || people - free.Count >= rules.count)
+        if (IsClosed || untilNext > 0f || free.Count == 0 || people - free.Count >= rules.count)
             return;
         Lane open = OpenLane();
         if (open == null)
